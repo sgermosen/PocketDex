@@ -9,22 +9,7 @@
   "parts": [
     {
       "id": "body", "shape": "ball", "r": [0.6, 0.66, 0.52], "sq": [2.25, 2.2], "at": [0, 0.72, 0],
-      "c": ["a-10", "a+8"], "nu": 52, "nv": 34, "deform": [["dent", [0, 0.07], [0.21, 0.24], 0.17, 0.2]]
-    },
-    {
-      "id": "throat", "shape": "ball", "r": [0.2, 0.225, 0.08], "at": [0, 0.79, 0.4], "c": ["f", "d", 0.1, 0.95],
-      "mat": "matte", "ao": 0.4
-    },
-    {
-      "id": "lips", "shape": "ring", "R": [0.19, 0.215], "r": 0.032, "rot": [88, 0, 0], "at": [0, 0.79, 0.5], "c": "f",
-      "mat": "satin", "nu": 34, "nv": 9
-    },
-    {
-      "id": "night", "at": [0, 0.72, 0.5],
-      "parts": [
-        { "id": "tongue", "shape": "ball", "r": [0.13, 0.06, 0.07], "at": [0, -0.09, 0], "c": "f+12", "mat": "satin" },
-        { "use": "moon", "at": [0, 0.05, 0.02], "size": 0.2, "c": "e", "mat": "glow" }
-      ]
+      "c": ["a-10", "a+8"], "nu": 52, "nv": 34
     },
     {
       "id": "duvet", "shape": "sheet", "at": [0, 0.5, 0.5], "w": [1, 1.3], "len": 0.38, "t": 0.07, "wrap": 0.62,
@@ -49,11 +34,13 @@
         { "shape": "ball", "r": [0.04, 0.06, 0.045], "at": [0.05, 0.47, 0.09], "rot": [0, 0, 40], "c": "a+8" }
       ]
     },
-    { "use": "shoe", "kind": "slipper", "x": 0.27, "z": 0.16, "size": 0.82, "c": "b", "c2": "c" }
+    { "use": "shoe", "kind": "slipper", "x": 0.27, "z": 0.16, "size": 0.82, "c": "b", "c2": "c" },
+    { "use": "moon", "id": "lamp", "bone": "body", "at": [0.5, 1.32, -0.3], "size": 0.34, "c": "e", "mat": "glow" }
   ],
   "face": {
-    "y": 1.1, "gap": 0.5, "eye": { "kind": "asleep", "size": 0.14, "ink": "#4a1f3c", "glow": "#ffd98a" },
-    "mouth": false, "blush": "#ff7f9c", "blushX": 0.42, "blushY": -0.11
+    "y": 0.98, "gap": 0.5, "eye": { "kind": "asleep", "size": 0.17, "ink": "#4a1f3c", "glow": "#ffd98a" },
+    "mouth": "yawn", "blush": "#ff7f9c", "blushX": 0.42, "blushY": -0.13, "happy": "laugh", "mouthY": -0.2,
+    "mouthSize": 0.2
   },
   "life": { "speed": 0.8, "breath": 1.6 },
   "pose": { "head": [-6, 0, 5] }

@@ -2,10 +2,10 @@
   "id": "hushabye",
   "name": "Hushabye",
   "memory": "The very first lullaby. Nobody remembers the words, everybody remembers the voice.",
-  "pal": { "a": "#e79c8c", "b": "#ffe9a8", "c": "#fff3e2", "d": "#f4c45c", "n": "#2f3580", "v": "#6a5fc0" },
+  "pal": { "a": "#b57f55", "b": "#ffe9a8", "c": "#fff3e2", "d": "#f4c45c", "n": "#4f8f6a", "v": "#7fb98a" },
   "mat": "vinyl",
   "yaw": -12,
-  "life": { "float": 0.16, "speed": 0.75, "hop": 0.2, "breath": 1.4 },
+  "life": { "speed": 0.75, "hop": 0.2, "breath": 1.4 },
   "parts": [
     {
       "use": "moon", "id": "cradle", "bone": "root", "at": [0, 0.6, 0], "size": 1.62, "fat": 1.1, "turn": 90,
@@ -23,10 +23,7 @@
     {
       "id": "blanket", "shape": "ball", "sq": [2.4, 2.6], "r": [0.47, 0.26, 0.4], "at": [0, 0.5, 0.12],
       "rot": [-12, 0, 0], "c": ["n-4", "n+8"], "mat": "cloth", "bone": "body",
-      "paint": [
-        { "p": "spray", "c": "v", "at": [0.42, 0.5], "r": 0.3, "a": 0.6 },
-        { "p": "dots", "c": "b", "nu": 13, "nv": 5, "r": 0.045, "shape": "star" }
-      ]
+      "paint": [{ "p": "gingham", "c": "c", "nu": 14, "nv": 6, "a": 0.45, "line": "#e8674f" }]
     },
     {
       "id": "edge", "shape": "tube",
@@ -37,25 +34,11 @@
       "use": "arm", "on": { "at": "shoulder", "p": "torso" }, "len": 0.27, "r": 0.085, "c": "a+4", "up": -8, "fwd": 52
     },
     { "use": "paw", "mirror": false, "x": 0.33, "y": 0.33, "z": 0.5, "r": [0.13, 0.14, 0.09], "c": "a+4", "pad": "c" },
-    {
-      "id": "cordR", "mirror": true, "bone": "root", "shape": "tube",
-      "path": [[0.5, 0.9, 0], [0.5, 1.25, -0.05], [0.3, 1.98, -0.08]], "r": 0.026, "c": "b", "mat": "satin", "nu": 7
-    },
-    {
-      "use": "cloud", "id": "sky", "bone": "root", "at": [0, 1.92, -0.08], "size": [0.52, 0.2, 0.24], "n": 7,
-      "c": ["#cfd8f7", "#ffffff", 0.1, 0.8]
-    },
-    {
-      "id": "mobile", "at": [-0.02, 1.95, 0.12], "move": ["dangle", 8, 0.4],
-      "parts": [
-        { "shape": "tube", "path": [[0, 0, 0], [0.005, -0.12, 0]], "r": 0.012, "c": "b" },
-        { "use": "star", "at": [0, -0.2, 0], "rot": [0, 0, 8], "size": 0.19, "c": "b" }
-      ]
-    }
+    { "id": "cap", "use": "nightcap", "dir": 1, "c": "n", "trim": "c", "pom": 0.085 }
   ],
   "face": {
-    "on": ["body", "snout"], "y": 1.14, "eye": { "kind": "oval", "size": 0.15, "ink": "#4a2030", "glow": "#ff9f8a" },
-    "skin": "a+4", "mouth": "smile", "mouthY": -0.22, "happy": "yawn", "blush": "#f0707c", "mouthSize": 0.07
+    "on": ["body", "snout"], "y": 1.14, "eye": { "kind": "oval", "size": 0.15, "ink": "#3a2016", "glow": "#ffb45a" },
+    "skin": "a+4", "mouth": "smile", "mouthY": -0.22, "happy": "yawn", "blush": "#ef8a70", "mouthSize": 0.07
   },
   "pose": { "head": [2, 0, 7] }
 }

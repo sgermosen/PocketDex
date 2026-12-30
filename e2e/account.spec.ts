@@ -92,7 +92,8 @@ test('registering asks one thing after the other and says first what is stored',
   await expect(box).toHaveAttribute('aria-checked', 'false');
   await expect(at(game, 'account-create')).toBeDisabled();
   await game.picture('register-4-terms', { also: ['small'] });
-  await game.tap('Privacy notice');
+  // exactly: the box has both names in its sentence
+  await game.page.getByText('Privacy notice', { exact: true }).filter({ visible: true }).click();
   await game.picture('read-privacy', { also: ['small'] });
   await isSeen(game, 'Your position never leaves your phone.');
   await game.do((g) => g.nav.back());

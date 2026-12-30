@@ -158,7 +158,7 @@ function Overview({ back, onLetter, onChild, onLeave }: OverviewProps) {
             testID="account-export"
           />
           <Row icon="safety" title={t('account.manage.privacy')} onPress={() => readLegal('privacy-notice')} />
-          <Row icon="report" title={t('account.manage.terms')} onPress={() => readLegal('terms-of-use')} />
+          <Row icon="approvals" title={t('account.manage.terms')} onPress={() => readLegal('terms-of-use')} />
         </Rows>
       </Group>
 

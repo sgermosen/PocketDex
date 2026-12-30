@@ -26,13 +26,12 @@
           "mat": "gloss", "nu": 22, "nv": 4, "rot": [90, 0, 0]
         },
         {
-          "id": "cap0", "shape": "slab", "out": "flower", "petals": 6, "notch": 0.3, "size": [0.31, 0.31],
-          "depth": 0.09, "bevel": 0.035, "half": true, "at": [0, 0, 0.02], "rot": [0, 0, 8], "c": ["b-4", "b+10"],
-          "mat": "gloss"
+          "id": "cap0", "shape": "slab", "out": "circle", "size": [0.29, 0.29], "depth": 0.08, "bevel": 0.03,
+          "half": true, "at": [0, 0, 0.02], "rot": [0, 0, 0], "c": ["b-4", "b+10"], "mat": "gloss"
         },
         {
-          "shape": "ball", "half": true, "r": [0.055, 0.055, 0.035], "at": [0, 0, 0.06], "c": "d", "mat": "gloss",
-          "nu": 12, "nv": 8
+          "shape": "ball", "sq": 4, "r": [0.115, 0.032, 0.035], "at": [0, 0, 0.075], "rot": [0, 0, -18], "c": "b-18",
+          "mat": "gloss", "nu": 14, "nv": 8
         }
       ]
     },
@@ -45,13 +44,12 @@
           "mat": "gloss", "nu": 22, "nv": 4, "rot": [90, 0, 0]
         },
         {
-          "id": "cap1", "shape": "slab", "out": "flower", "petals": 6, "notch": 0.3, "size": [0.31, 0.31],
-          "depth": 0.09, "bevel": 0.035, "half": true, "at": [0, 0, 0.02], "rot": [0, 0, -10], "c": ["y-4", "y+10"],
-          "mat": "gloss"
+          "id": "cap1", "shape": "slab", "out": "circle", "size": [0.29, 0.29], "depth": 0.08, "bevel": 0.03,
+          "half": true, "at": [0, 0, 0.02], "rot": [0, 0, 0], "c": ["y-4", "y+10"], "mat": "gloss"
         },
         {
-          "shape": "ball", "half": true, "r": [0.055, 0.055, 0.035], "at": [0, 0, 0.06], "c": "d", "mat": "gloss",
-          "nu": 12, "nv": 8
+          "shape": "ball", "sq": 4, "r": [0.115, 0.032, 0.035], "at": [0, 0, 0.075], "rot": [0, 0, -18], "c": "y-18",
+          "mat": "gloss", "nu": 14, "nv": 8
         }
       ]
     },
@@ -64,13 +62,12 @@
           "mat": "gloss", "nu": 22, "nv": 4, "rot": [90, 0, 0]
         },
         {
-          "id": "cap2", "shape": "slab", "out": "flower", "petals": 6, "notch": 0.3, "size": [0.31, 0.31],
-          "depth": 0.09, "bevel": 0.035, "half": true, "at": [0, 0, 0.02], "rot": [0, 0, 4], "c": ["t-4", "t+10"],
-          "mat": "gloss"
+          "id": "cap2", "shape": "slab", "out": "circle", "size": [0.29, 0.29], "depth": 0.08, "bevel": 0.03,
+          "half": true, "at": [0, 0, 0.02], "rot": [0, 0, 0], "c": ["t-4", "t+10"], "mat": "gloss"
         },
         {
-          "shape": "ball", "half": true, "r": [0.055, 0.055, 0.035], "at": [0, 0, 0.06], "c": "d", "mat": "gloss",
-          "nu": 12, "nv": 8
+          "shape": "ball", "sq": 4, "r": [0.115, 0.032, 0.035], "at": [0, 0, 0.075], "rot": [0, 0, -18], "c": "t-18",
+          "mat": "gloss", "nu": 14, "nv": 8
         }
       ]
     },
@@ -146,12 +143,9 @@
               "c": "f", "mat": "gloss", "nu": 14, "nv": 4
             },
             {
-              "shape": "tube", "path": [[-0.045, 0.18, 0], [-0.045, 0.3, 0]], "r": 0.021, "c": "k", "mat": "metal",
-              "nu": 7, "nv": 2
-            },
-            {
-              "shape": "tube", "path": [[0.045, 0.18, 0], [0.045, 0.3, 0]], "r": 0.021, "c": "k", "mat": "metal",
-              "nu": 7, "nv": 2
+              "shape": "lathe",
+              "prof": [[0, 0.15], [0.1, 0.15, 0.01], [0.105, 0.3, 0.03], [0.06, 0.34, 0.02], [0, 0.345]], "c": "t",
+              "mat": "gloss", "nu": 14
             }
           ]
         }

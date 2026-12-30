@@ -66,16 +66,16 @@
       ]
     },
     {
-      "id": "door", "shape": "slab", "out": "arch", "size": [0.46, 0.47], "depth": 0.2, "bevel": 0.02,
-      "at": [0, 0.455, 0.475], "c": ["b", "b+20"], "mat": "ember", "glow": 0.5
+      "id": "door", "shape": "slab", "out": "arch", "size": [0.5, 0.42], "depth": 0.2, "bevel": 0.02,
+      "at": [0, 0.47, 0.475], "c": ["b", "b+20"], "mat": "ember", "glow": 0.5, "rot": [0, 0, 180]
     },
     {
-      "shape": "loop", "out": "arch", "size": [0.5, 0.5], "r": 0.042, "asp": [1, 1.2], "at": [0, 0.455, 0.575],
-      "c": "c"
+      "shape": "loop", "out": "arch", "size": [0.54, 0.45], "r": 0.042, "asp": [1, 1.2], "at": [0, 0.47, 0.575],
+      "c": "c", "rot": [0, 0, 180]
     },
     {
       "id": "tongue", "shape": "sheet", "w": [0.27, 0.3], "len": 0.26, "t": 0.04, "kick": 0.5, "round": 0.1,
-      "at": [0, 0.27, 0.56], "rot": [-26, 0, 0], "c": ["e-6", "e+8"], "mat": "flock",
+      "at": [0, 0.29, 0.58], "rot": [-26, 0, 0], "c": ["e-6", "e+8"], "mat": "flock",
       "paint": [{ "p": "border", "c": "b", "w": 0.025, "inset": 0.02 }]
     },
     {

@@ -3,7 +3,7 @@
   "name": "Boogentle",
   "memory": "You may stay in the wardrobe. But you have to be nice. It has been nice ever since.",
   "pal": {
-    "a": "#8f78cc", "b": "#e9bd84", "c": "#c3a8ea", "d": "#4a3c6e", "e": "#f2c04c", "f": "#fff1e2", "g": "#5fb3c4"
+    "a": "#f0935f", "b": "#e9bd84", "c": "#ffc08f", "d": "#4a3c6e", "e": "#f2c04c", "f": "#fff1e2", "g": "#5fb3c4"
   },
   "mat": "wood",
   "yaw": -14,
@@ -26,7 +26,7 @@
       "depth": 0.04, "bevel": 0.01, "at": [0, 0.82, 0.05], "c": "d", "mat": "matte"
     },
     {
-      "id": "body", "shape": "fluff", "at": [-0.17, 0.66, 0.14], "r": [0.41, 0.45, 0.29], "bumps": 60, "amp": 0.14,
+      "id": "body", "shape": "fluff", "at": [-0.17, 0.66, 0.14], "r": [0.41, 0.45, 0.29], "bumps": 44, "amp": 0.2,
       "c": ["a-6", "c"], "mat": "flock"
     },
     {
@@ -79,13 +79,18 @@
       "c": "b-14"
     },
     {
-      "id": "horns", "bone": "head", "at": [-0.17, 1.03, 0.14],
+      "id": "hanger", "bone": "head", "at": [-0.17, 1.1, 0.16],
       "parts": [
         {
-          "shape": "tube", "mirror": true, "path": [[0.17, -0.03, 0], [0.23, 0.07, 0], [0.24, 0.17, 0.01]],
-          "r": [0.07, 0.05, 0.02], "c": "f", "mat": "matte"
+          "shape": "tube", "path": [[-0.27, -0.05, 0], [0, 0.11, 0], [0.27, -0.05, 0], [-0.27, -0.05, 0]], "r": 0.03,
+          "c": "b-26", "mat": "wood", "nu": 8, "nv": 24
+        },
+        {
+          "shape": "tube", "path": [[0, 0.1, 0], [0, 0.2, 0], [0.05, 0.26, 0], [0, 0.31, 0], [-0.05, 0.27, 0]],
+          "r": 0.018, "c": "e", "mat": "metal", "nu": 7, "nv": 14
         }
-      ]
+      ],
+      "rot": [0, 0, -9]
     },
     {
       "id": "feet", "bone": "root", "at": [-0.17, 0, 0],
@@ -115,8 +120,8 @@
     }
   ],
   "face": {
-    "y": 0.74, "gap": 0.4, "eye": { "kind": "puppy", "size": 0.18, "ink": "#2a1c48", "glow": "#ff9dc0" },
-    "mouth": "tooth", "happy": "open", "mouthSize": 0.11, "blush": "#ff9dc0", "x": -0.17
+    "y": 0.74, "gap": 0.4, "eye": { "kind": "puppy", "size": 0.18, "ink": "#3a1c1c", "glow": "#ffd98a" },
+    "mouth": "smile", "happy": "open", "mouthSize": 0.11, "blush": "#ff7f8a", "x": -0.17
   },
   "pose": { "head": [0, 0, 5] }
 }

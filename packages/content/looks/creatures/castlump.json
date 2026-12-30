@@ -86,6 +86,10 @@
           ]
         }
       ]
+    },
+    {
+      "id": "hinge", "mirror": true, "bone": "body", "shape": "ball", "r": [0.07, 0.08, 0.08], "at": [0.71, 0.25, 0],
+      "c": "e", "mat": "gloss", "nu": 12, "nv": 8
     }
   ],
   "face": {

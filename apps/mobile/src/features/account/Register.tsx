@@ -223,7 +223,7 @@ export function Register({ back, code }: { back: (() => void) | null; code: stri
     <Leaf
       key="terms"
       {...frame}
-      icon="report"
+      icon="approvals"
       heading={t('account.register.termsTitle')}
       text={t('account.register.termsText')}
       footer={
