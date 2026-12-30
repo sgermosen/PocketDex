@@ -24,23 +24,30 @@ export function readOutline(text: string): Outline {
   const broken = (number: number, why: string) => new PlainError(`Line ${number} of the outline: ${why}`);
   const rings: Ring[] = [];
   let ring: Ring | null = null;
-  // the first line is a name, often just "none"
-  for (const { words, number } of lines.slice(1)) {
+  // the first line is the name of all, often just "none". Where it is missing, the first ring begins at once
+  const hasName = !(lines[1] && pointIn(lines[1].words));
+  for (const { words, number } of lines.slice(hasName ? 1 : 0)) {
+    const point = pointIn(words);
     if (words === 'END') {
       if (!ring) return rings;
       if (ring.points.length < 3) throw broken(number, 'a ring has at least three points');
       rings.push(ring);
       ring = null;
     } else if (!ring) {
+      // taken for a name, a corner of the country would be missing without a word
+      if (point) throw broken(number, `"${words}" is a point. Expected is the name of a ring, for example 1`);
       ring = { hole: words.startsWith('!'), points: [] };
     } else {
-      const [x = Number.NaN, y = Number.NaN, ...more] = words.split(/\s+/).map(Number);
-      if (more.length || !(Math.abs(x) <= 180 && Math.abs(y) <= 90))
-        throw broken(number, `"${words}" is not a point. Expected are two numbers, the longitude first`);
-      ring.points.push({ x, y });
+      if (!point) throw broken(number, `"${words}" is not a point. Expected are two numbers, the longitude first`);
+      ring.points.push(point);
     }
   }
   throw broken(lines.at(-1)?.number ?? 1, 'the file ends too early. Behind the last ring stands one more END');
+}
+
+function pointIn(words: string): Vec2 | null {
+  const [x = Number.NaN, y = Number.NaN, ...more] = words.split(/\s+/).map(Number);
+  return !more.length && Math.abs(x) <= 180 && Math.abs(y) <= 90 ? { x, y } : null;
 }
 
 export interface Squares {

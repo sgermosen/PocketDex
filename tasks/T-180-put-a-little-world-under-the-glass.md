@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:34
 by: 2026-12-29-a
 needs: [T-029]
-files: [apps/mobile/src/stage/globe/Miniature.tsx (new), apps/mobile/src/stage/globe/miniature.ts (new), apps/mobile/src/stage/globe/SmallLife.tsx (new), apps/mobile/src/stage/globe/Shaken.tsx (new), apps/mobile/src/stage/globe/lamp-light.ts (new), apps/mobile/src/stage/globe/RoomLights.tsx (new), apps/mobile/src/stage/globe/flight.ts (new), apps/mobile/src/stage/globe/rising.ts (new), apps/mobile/src/stage/globe/use-globe-view.ts (new), apps/mobile/src/stage/globe/use-unit.ts (new), apps/mobile/src/stage/clay/little-world.ts (new), apps/mobile/src/stage/clay/outside.ts, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/Landmarks.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/src/stage/place.ts, apps/mobile/src/stage/actors/Figure.tsx, apps/mobile/src/stage/globe/Wild.tsx, apps/mobile/test/stage/miniature.test.ts (new), apps/mobile/test/stage/miniature-flight.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_GLOBE.md]
+files: [apps/mobile/src/stage/globe/Miniature.tsx (new), apps/mobile/src/stage/globe/miniature.ts (new), apps/mobile/src/stage/globe/SmallLife.tsx (new), apps/mobile/src/stage/globe/Shaken.tsx (new), apps/mobile/src/stage/globe/lamp-light.ts (new), apps/mobile/src/stage/globe/RoomLights.tsx (new), apps/mobile/src/stage/globe/AtHome.tsx (new), apps/mobile/src/stage/globe/small-moves.ts (new), apps/mobile/src/stage/globe/flight.ts (new), apps/mobile/src/stage/globe/rising.ts (new), apps/mobile/src/stage/globe/use-globe-view.ts (new), apps/mobile/src/stage/globe/use-unit.ts (new), apps/mobile/src/stage/clay/little-world.ts (new), apps/mobile/src/stage/clay/outside.ts, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/Landmarks.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/src/stage/place.ts, apps/mobile/src/stage/actors/Figure.tsx, apps/mobile/src/stage/globe/Wild.tsx, apps/mobile/test/stage/miniature.test.ts (new), apps/mobile/test/stage/miniature-flight.test.ts (new), apps/mobile/test/stage/miniature-life.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_GLOBE.md]
 verify: npx vitest run --project mobile stage/miniature && npm run typecheck -- mobile && npm run e2e -- stage -g globe
 ---
 
@@ -51,10 +51,11 @@ door to the edge, two or three things that exist only in this globe. A child wan
 ## Where it stands
 **In work** since 03:33 UTC, 30 December (page 2026-12-29-a, lane "little-world").
 **Works in the real engine:** the little world of all eight globes (`globe/miniature.ts` = who stands where, pure; `clay/little-world.ts` = land, hills, paths, pond, house; `globe/Miniature.tsx`), windows and light in front of the door when it is
-dark, smoke and "z" (`globe/SmallLife.tsx`), the shaking (`globe/Shaken.tsx`), the way through the glass (`globe/flight.ts`, `rising.ts`, `use-globe-view.ts`). Unit tests: `stage/miniature.test.ts`, `stage/miniature-flight.test.ts`.
-**Missing:** a film of the flight with held time (`holdTime`, `pass` in `e2e/support/games.ts`), pictures of the seven other globes with their own models and on small and tablet, own tests at the end of `e2e/stage.spec.ts` (`globe-walk` there has to
-wait with `g.stage(…, true)` now, because a walk that has just begun starts outside), `ADD_A_GLOBE.md`, the numbers "after".
-**The very next step:** `e2e/zz-little-world-look.spec.ts` (scratch, is deleted at the end) with `services.assets.ensure(realm)` and with held time.
+dark, smoke and "z" (`globe/SmallLife.tsx`), the shaking (`globe/Shaken.tsx`), the way through the glass (`globe/flight.ts`, `rising.ts`, `use-globe-view.ts`). Unit tests: `stage/miniature*.test.ts` (15).
+The own tests at the end of `e2e/stage.spec.ts` ("the globe from outside", four of them) and the paragraph in `ADD_A_GLOBE.md` are written, the tests have not been played yet.
+**Missing:** a film of the flight with held time (`holdTime`, `pass` in `e2e/support/games.ts`), pictures of all globes with the friend, the lamps of the room and the clearer glass in the real engine, on small and tablet, too, a run of `stage`, `cosmetics` and
+`story`, the numbers "after".
+**The very next step:** look at the pictures of `e2e/zz-little-world-look.spec.ts` (scratch, is deleted at the end): `node tools/look.mjs zz-little-world-look -g "look film|look asleep|look day|look screens"`.
 
 What the globe from outside costs (browser without a graphics card on a machine of GitHub, 390 x 844, 12 seconds each):
 
@@ -85,6 +86,10 @@ Decisions, each with its reason:
 - *The gate in the little world is the same door as the one in the streets* (`{ on: 'gate' }`): it opens the saga, also while the globe is asleep
 - *A crocheted mat between the globe and the table*, in the colours of the globe: a brown foot on a brown table cannot be told apart. The table is not glossy any more, because it mirrored a bright blue patch next to the globe
 - *Lamps of a room far behind, out of focus* (`RoomLights.tsx`): the camera looks down, so it never sees the sky, and behind the globe there was one flat colour
+- *The friend that walks with the family is at home until then* (`AtHome.tsx`): it sleeps at the front, where nothing hides it, and wakes up for a moment when a finger touches it. So the globe is not a pretty ornament but the place where my own friend lives. It
+  costs 9,000 triangles. Whoever has no friend yet sees the house itself snore
+- *"Has just begun" is measured by the clock* (`outing.startedAt`), not by the playing time: that one is counted in steps of many seconds, and on a slow computer the flight never came
+- *In the evening the glass is clearer* (`CLEARER` in `Around.tsx`): the pale veil that makes it glass by day looks like dust in front of lit windows
 - *The picture is composed for globe and foot together* (`overviewShot`): the foot is wider than the glass and reaches further down, so the middle lies a little lower than the ground of the little world
 
 ## Seen from outside (04:40 UTC, by somebody who builds nothing here)

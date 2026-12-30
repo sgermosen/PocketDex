@@ -106,7 +106,7 @@
   "face": {
     "y": 0.76, "gap": 0.42, "eye": { "kind": "round", "size": 0.2, "ink": "#2a3145", "glow": "#ffb066" },
     "mouth": "teeth", "happy": "laugh", "sad": "wobble", "mouthY": -0.146, "mouthSize": 0.23, "blush": "#f2a07a",
-    "blushX": 0.33, "blushY": -0.12
+    "blushX": 0.33, "blushY": -0.12, "skin": "#b9cddd"
   },
   "pose": { "head": [-4, 0, 3] },
   "life": { "speed": 1.25 },

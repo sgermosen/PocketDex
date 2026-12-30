@@ -2,14 +2,7 @@ import type { SpeciesId } from '@game/core';
 import { useEffect, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
-import Animated, {
-  cancelAnimation,
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import type { Drawing } from '../../ui/icons/draw.ts';
@@ -22,6 +15,7 @@ import { whereIsLegend } from './poster.ts';
 import { DOORWAY, GATE, gateOf, HINGES, WAY } from './prints/gate.ts';
 import type { Inks } from './prints/print.ts';
 import { Trail } from './Trail.tsx';
+import { useStanding } from './use-standing.ts';
 
 const VIEW = [0, 0, GATE.width, GATE.height] as const;
 
@@ -48,7 +42,7 @@ export function Gate({ poster, legend, closed = false, width, inks, accent, sky 
   const open = where !== 'path';
   const sign = DRAWINGS[iconOr(poster.event.theme.icon, 'sun')];
   const print = useMemo(() => gateOf({ inks, accent, sky, sign, open }), [inks, accent, sky, sign, open]);
-  const waits = useWaiting(where === 'waiting');
+  const waits = useStanding({ glad: where === 'waiting' });
   const swing = useSwing(open);
   if (!species) return null;
 
@@ -111,26 +105,6 @@ export function Gate({ poster, legend, closed = false, width, inks, accent, sky 
       </View>
     </Heard>
   );
-}
-
-/** Whoever waits is not a picture: it moves from one foot to the other, and hops when it may come out. */
-function useWaiting(free: boolean) {
-  const { calm } = useTheme();
-  const time = useSharedValue(0);
-  useEffect(() => {
-    if (calm) return;
-    time.value = withRepeat(withTiming(1, { duration: 4_400, easing: Easing.linear }), -1);
-    return () => {
-      cancelAnimation(time);
-      time.value = 0;
-    };
-  }, [calm, time]);
-  return useAnimatedStyle(() => {
-    const turn = Math.sin(time.value * Math.PI * 4);
-    // two small hops, then a while of standing and looking
-    const hop = free && time.value < 0.3 ? Math.abs(Math.sin((time.value / 0.3) * Math.PI * 2)) : 0;
-    return { transform: [{ translateY: -9 * hop }, { rotate: `${turn * 1.8}deg` }] };
-  });
 }
 
 function useSwing(open: boolean) {

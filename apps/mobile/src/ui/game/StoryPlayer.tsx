@@ -21,7 +21,7 @@ import { colours } from '../theme/colours.ts';
 import { useTheme } from '../theme/theme.tsx';
 import { SPACE, TOUCH } from '../theme/tokens.ts';
 import { hush, say } from '../voice.ts';
-import { CharacterPortrait, isCast, sideOf } from './CharacterPortrait.tsx';
+import { CharacterPortrait, isCast, MISTY, sideOf } from './CharacterPortrait.tsx';
 import type { PortraitSpecies } from './Portrait.tsx';
 import type { ReadOnHandle } from './ReadOn.tsx';
 import { ReadOn } from './ReadOn.tsx';
@@ -32,6 +32,8 @@ export interface StoryPlayerProps {
   beats: readonly StoryBeat[];
   /** Finds a Brumigo that speaks, for its name and picture: (id) => content.speciesById.get(id). */
   speciesOf?: (id: string) => PortraitSpecies | undefined;
+  /** The Brumigo that is still in the Mist at this moment of the story. Nobody knows yet who it is. */
+  misted?: string | undefined;
   /** After the last bubble. */
   onDone: () => void;
   /** Shows a way to leave early, for stories that were already read. */
@@ -49,7 +51,7 @@ const FACE = { usual: 116, short: 88 };
 const SHORT_PHONE = 620;
 
 /** People of the story talk in big bubbles. Touch anywhere: first the whole text, then what is left of it, then the next bubble. */
-export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight }: StoryPlayerProps) {
+export function StoryPlayer({ beats, speciesOf, misted, onDone, onSkip, onBeat, onHeight }: StoryPlayerProps) {
   const t = useText();
   const { calm, readAloud, language } = useTheme();
   const { height } = useWindowDimensions();
@@ -65,7 +67,8 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
   const speaker = beat?.speaker ?? 'narrator';
   const cast = isCast(speaker) ? speaker : null;
   const species = cast ? undefined : speciesOf?.(speaker);
-  const name = cast ? t(`common.cast.${cast}`) : (species?.name ?? '');
+  const inMist = speaker === misted;
+  const name = cast ? t(`common.cast.${cast}`) : inMist ? t('shell.story.misted') : (species?.name ?? '');
   /** For whoever listens to a screen reader. */
   const line = `${name}. ${text}`;
 
@@ -111,7 +114,7 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
   }, [complete, speaking, speaker]);
 
   if (!beat) return null;
-  const tint = cast ? CAST_COLOURS[cast] : (species?.tint[0] ?? colours.wood);
+  const tint = cast ? CAST_COLOURS[cast] : inMist ? MISTY : (species?.tint[0] ?? colours.wood);
   const side = sideOf(speaker);
 
   const forward = (): void => {
@@ -156,6 +159,7 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
             speaker={speaker}
             species={species}
             face={beat.face}
+            misted={inMist}
             speaking={!complete || speaking}
             size={height < SHORT_PHONE ? FACE.short : FACE.usual}
             label={name}
@@ -179,14 +183,16 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
                 feeling={null}
                 testID="story-read"
               />
-              <View style={styles.dots} aria-hidden>
-                {beats.map((one, i) => (
-                  <View
-                    key={`${i} ${one.text}`}
-                    style={[styles.dot, { backgroundColor: i <= index ? tint : colours.paperEdge }]}
-                  />
-                ))}
-              </View>
+              {beats.length > 1 ? (
+                <View style={styles.dots} aria-hidden>
+                  {beats.map((one, i) => (
+                    <View
+                      key={`${i} ${one.text}`}
+                      style={[styles.dot, { backgroundColor: i <= index ? tint : colours.paperEdge }]}
+                    />
+                  ))}
+                </View>
+              ) : null}
               <Onward ready={complete} last={index + 1 >= beats.length} onPress={forward} />
             </View>
           </SpeechBubble>

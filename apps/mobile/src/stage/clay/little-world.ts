@@ -191,9 +191,10 @@ function stairs(kit: Modeller, [x, , z]: V3, hill: Miniature['hills'][number], t
 
 /** Little bushes, buttons and flowers where nothing else stands: they make the big things big. */
 function tufts(kit: Modeller, world: Miniature, theme: Colours, dice: () => number): void {
-  const { home, pieces, pond, hills, paths, ground } = world;
+  const { home, friend, pieces, pond, hills, paths, ground } = world;
   const taken: Array<[x: number, z: number, room: number]> = [
     [home.at[0], home.at[2], home.room],
+    [friend.at[0], friend.at[2], friend.room],
     [pond.x, pond.z, pond.radius * 1.25],
     ...pieces
       .filter(({ role }) => role !== 'boat')
@@ -202,7 +203,11 @@ function tufts(kit: Modeller, world: Miniature, theme: Colours, dice: () => numb
   ];
   const bush = [blend(theme.ground, '#ffffff', 0.5), blend(theme.accent, '#ffffff', 0.45)];
   const petals = [theme.accent, '#ffffff', '#ffd166', theme.water];
-  for (let tries = 0, made = 0; tries < 500 && made < 36; tries++) {
+  const flower = (x: number, z: number, i: number): void => {
+    const color = petals[i % petals.length]!;
+    kit.ball([0.0115, 0.009, 0.0115], { at: [x, ground(x, z) + 0.007, z], color, finish: 'gloss', shade: 0 }, 4);
+  };
+  for (let tries = 0, made = 0; tries < 500 && made < 32; tries++) {
     const [angle, away] = [dice() * Math.PI * 2, Math.sqrt(dice()) * (LAND - 0.05)];
     const [x, z] = [Math.sin(angle) * away, Math.cos(angle) * away];
     const wide = mix(0.022, 0.042, dice());
@@ -222,18 +227,18 @@ function tufts(kit: Modeller, world: Miniature, theme: Colours, dice: () => numb
     } else
       for (let i = 0; i < 3; i++) {
         const a = i * 2.1 + dice();
-        const [fx, fz] = [x + Math.sin(a) * wide * 0.7, z + Math.cos(a) * wide * 0.7];
-        kit.ball(
-          [0.0115, 0.009, 0.0115],
-          {
-            at: [fx, ground(fx, fz) + 0.007, fz],
-            color: petals[(made + i) % petals.length]!,
-            finish: 'gloss',
-            shade: 0,
-          },
-          4,
-        );
+        flower(x + Math.sin(a) * wide * 0.7, z + Math.cos(a) * wide * 0.7, made + i);
       }
+  }
+  // on the slopes, too: from behind a hill would be nothing but a cushion
+  for (const { x, z, radius } of hills) {
+    const many = Math.round(radius * 40);
+    for (let i = 0; i < many; i++) {
+      const angle = ((i + 0.7 * dice()) / many) * Math.PI * 2;
+      const away = radius - mix(0.022, 0.05, dice());
+      const [a, b] = [x + Math.sin(angle) * away, z + Math.cos(angle) * away];
+      if (!paths.some(({ wide, line }) => line.some(([c, , d]) => Math.hypot(a - c, b - d) < wide))) flower(a, b, i);
+    }
   }
 }
 

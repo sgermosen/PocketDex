@@ -9,7 +9,7 @@ export const GATE = { width: 320, height: 204 } as const;
 /** Where somebody stands in it: the middle, and how large. */
 export const DOORWAY = { x: 160, y: 131, size: 94 } as const;
 /** The path comes from above, passes on the left, and ends at the doorstep. */
-export const WAY = 'M160 -4C158 26 92 26 54 56C18 84 26 134 66 160C88 174 108 180 132 189';
+export const WAY = 'M160 -4C158 26 92 26 54 56C18 84 26 134 66 158C88 171 108 177 132 183';
 /** Where the two doors hang on their posts. */
 export const HINGES = [114, 206] as const;
 
@@ -80,7 +80,7 @@ export function gateOf({ inks: { key, second }, accent, sky, sign, open }: GateL
   return {
     ground: [
       open
-        ? { d: rays(160, 112, 50, 180, 26, { turn: 3 }), fill: second, opacity: 0.5, clip: 'M-10 -4H330V184H-10Z' }
+        ? { d: rays(160, 110, 50, 109, 26, { turn: 3 }), fill: second, opacity: 0.55 }
         : { d: screen(160, 104, 60, 104, 8, 2.2), fill: second, opacity: 0.8 },
       ...piece(meadow, mix(second, PAPER, 0.42), 2.6),
       { d: grain(8, 182, 304, 17, 34, 3), fill: key, opacity: 0.5, clip: meadow },

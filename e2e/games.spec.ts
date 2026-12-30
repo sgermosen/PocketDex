@@ -7,7 +7,7 @@ import { MINI_GAMES, miniGameFor } from '@game/core';
 import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, SIZES, test } from './support/game.ts';
 import type { Played } from './support/games.ts';
-import { besideAThumb, holdTime, pass, play, touch } from './support/games.ts';
+import { holdTime, pass, play, restAThumb, touch } from './support/games.ts';
 
 const WAYS: Record<Way, { title: string; settings: object; sizes: readonly Size[]; whole: boolean }> = {
   gesture: { title: 'with a gesture', settings: {}, sizes: ['phone', 'small', 'tablet'], whole: true },
@@ -79,7 +79,8 @@ for (const mood of ['jumpy', 'grumpy', 'curious'] as const)
     await game.open({ age: 'kid' });
     await holdTime(game);
     const played = await start(game, mood);
-    for await (const _ of play(game, { ...played, finger: await besideAThumb(game) }));
+    await restAThumb(game);
+    for await (const _ of play(game, played));
     expect(await score(game)).toBeGreaterThanOrEqual(0.8);
   });
 
@@ -93,7 +94,7 @@ test('a lantern that is lit shines on when somebody touches it once more', async
   for await (const moment of play(game, await start(game, 'scared'))) {
     if (moment !== 'plays') continue;
     const lit = (await lights()).indexOf(1);
-    await touch(game.page.mouse, game.control(/ lantern$/).nth(lit));
+    await touch(game, game.control(/ lantern$/).nth(lit));
     await pass(game, 1);
     expect((await lights())[lit]).toBe(1);
     await game.picture('a-lantern-once-more');

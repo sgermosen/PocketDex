@@ -68,6 +68,8 @@ function Tables({ me, first }: { me: string; first: string | null }) {
   }, [value, state]);
 
   const toList = (): void => setPlace({ at: 'list' });
+  // the answer of the server may come when this player looks at something else already
+  const close = (id: string): void => setPlace((now) => ('id' in now && now.id === id ? { at: 'list' } : now));
   const trade = value.find(({ id }) => id === open);
   if (trade && place.at === 'answer' && myTurn(trade, me) === 'answer') {
     const { playerId, nickname } = sidesOf(trade, me).other;
@@ -95,7 +97,7 @@ function Tables({ me, first }: { me: string; first: string | null }) {
         me={me}
         face={faces.get(sidesOf(trade, me).other.playerId) ?? null}
         onChoose={() => setPlace({ at: 'answer', id: trade.id })}
-        onBack={toList}
+        onBack={() => close(trade.id)}
       />
     );
   if (place.at === 'new')
@@ -104,7 +106,7 @@ function Tables({ me, first }: { me: string; first: string | null }) {
         me={me}
         away={away}
         onBack={() => (value.length ? toList() : nav.back())}
-        onBegun={({ id }) => setPlace({ at: 'table', id })}
+        onBegun={({ id }) => setPlace((now) => (now.at === 'new' ? { at: 'table', id } : now))}
       />
     );
   if (value.length)

@@ -164,6 +164,19 @@ describe('moving a guest into a family account', () => {
     expect(family).toMatchObject([{ id: 'family-walk', objective: { kind: 'walk', meters: 2000 } }]);
   });
 
+  it('brings no week that is still to come: the family would take it for the latest', () => {
+    const p = played();
+    const { familyWeek } = p.state.quests;
+    const brought = (week: string, now = p.now) =>
+      adopt(p.set((s) => void (s.quests.familyWeek = week)).state, now).quests.familyWeek;
+    expect(brought('9999-W99')).toBe(familyWeek);
+    expect(brought('2025-W07')).toBe('2025-W07');
+    // Sunday evening in Greenwich is Monday in New Zealand
+    const sunday = Date.parse('2026-10-18T19:00:00Z');
+    expect(brought('2026-W43', sunday)).toBe('2026-W43');
+    expect(brought('2026-W44', sunday)).toBe('2026-W43');
+  });
+
   it('takes the board of a running festival, never of an invented one', () => {
     const p = new Play({ now: '2026-12-24T12:00:00Z' }).outside();
     p.walk(300);

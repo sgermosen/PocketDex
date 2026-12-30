@@ -27,6 +27,8 @@ export interface Setting {
   say(text: string): void;
   /** Everything that went wrong. */
   complain(text: string): void;
+  /** For a command that rests in between, and only a test has no time for that. */
+  wait?(ms: number): Promise<unknown>;
 }
 
 /** The person typed something that cannot work. Shown together with the usage. */

@@ -18,7 +18,7 @@ import type { Squares } from './squares.ts';
 import { useMoving } from './use-moving.ts';
 import { useStreets } from './use-streets.ts';
 
-export interface MapViewProps extends Pick<GlassProps, 'own' | 'stands'> {
+export interface MapViewProps extends Pick<GlassProps, 'own' | 'stands' | 'meadow'> {
   /** Where the map opens. Everything lies on the flat ground around this place, so another one is another map: give it a key. */
   ground: LatLng;
   radiusM: number;
@@ -44,7 +44,7 @@ const ARROW = 44;
 const EDGE = 4;
 
 export const MapView = memo(function MapView(props: MapViewProps) {
-  const { ground, radiusM, squares, old, own, stands, onHeld, onRest, onRadius } = props;
+  const { ground, radiusM, squares, old, own, stands, meadow, onHeld, onRest, onRadius } = props;
   const t = useText();
   const { bigButtons } = useTheme();
   const [size, setSize] = useState<Size>({ width: 0, height: 0 });
@@ -142,7 +142,7 @@ export const MapView = memo(function MapView(props: MapViewProps) {
               ) : null}
             </Group>
           </Canvas>
-          <Glass width={width} height={height} own={own} held={held} stands={stands} />
+          <Glass width={width} height={height} own={own} held={held} stands={stands} meadow={meadow} />
         </View>
       </GestureDetector>
       {still || width <= 0

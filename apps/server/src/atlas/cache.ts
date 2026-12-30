@@ -1,5 +1,6 @@
 /** Keeps region packs on disk. The same folder can be given to the "files" provider of another server. */
 import { randomBytes } from 'node:crypto';
+import { constants } from 'node:fs';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
@@ -15,6 +16,15 @@ export interface PackStore {
 const pack = promisify(gzip);
 const unpack = promisify(gunzip);
 
+/**
+ * Linux notes at every file when somebody has read it last. In a folder with a whole country exactly those squares would stand out in which
+ * families play, so the system is asked to leave it. It only does that for the owner of a file, and a map is better than none.
+ */
+const readWithoutTrace = (path: string): Promise<Buffer | null> =>
+  readFile(path, { flag: constants.O_RDONLY | constants.O_NOATIME })
+    .catch(() => readFile(path))
+    .catch(() => null);
+
 /** folder/12/x/y.json.gz, or .json for packs that somebody made by hand. */
 export function packFolder(folder: string): PackStore {
   const pathOf = (id: string): string => {
@@ -24,8 +34,8 @@ export function packFolder(folder: string): PackStore {
   return {
     async read(id) {
       const path = pathOf(id);
-      const compressed = await readFile(`${path}.gz`).catch(() => null);
-      const plain = compressed ? null : await readFile(path).catch(() => null);
+      const compressed = await readWithoutTrace(`${path}.gz`);
+      const plain = compressed ? null : await readWithoutTrace(path);
       try {
         const text = compressed ? await unpack(compressed) : plain;
         if (!text) return null;

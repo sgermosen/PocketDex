@@ -19,7 +19,7 @@ import {
 import { fromMiddle, meadow } from '../../src/stage/clay/meadow.ts';
 import type { V3 } from '../../src/stage/math.ts';
 import { seeded, turnBetween } from '../../src/stage/math.ts';
-import { flight, perchesOf } from '../../src/stage/scenes/garden-butterflies.ts';
+import { flight, perchesOf, sizeSeenFrom } from '../../src/stage/scenes/garden-butterflies.ts';
 import { atHome, changed, guestsOf, sleepsAt } from '../../src/stage/scenes/garden-guests.ts';
 import type { Dweller, Idea } from '../../src/stage/scenes/garden-life.ts';
 import { createLife, MOST_WALKERS } from '../../src/stage/scenes/garden-life.ts';
@@ -646,5 +646,12 @@ describe('butterflies', () => {
       expect(highest).toBeGreaterThan(0.9);
       expect(flight(i, 5, perches, true).at).toEqual(flight(i, 50, perches, true).at);
     }
+  });
+
+  it('hide nobody, however close to our eyes they fly', () => {
+    const eye: V3 = [0.5, 1, 4];
+    const onTheScreen = (far: number): number => sizeSeenFrom(eye, [0.5, 1, 4 - far]) / far;
+    for (const far of [0.2, 1, 3, 5.9]) expect(onTheScreen(far)).toBeCloseTo(onTheScreen(6));
+    expect(sizeSeenFrom(eye, [0.5, 1, -6])).toBe(1);
   });
 });

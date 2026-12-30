@@ -79,8 +79,8 @@ has confirmed could get 97 letters a day; two parents who leave together were to
 missing without a word. Decisions about these below, marked *(attack)*. Tried for real: three storms and fifty times the case of GitHub on a real PostgreSQL, nobody with a confirmed address was lost.
 Then 30 lines were broken one after the other in a copy: a test notices each of them (the locks only on a real PostgreSQL). A real backup was restored twice, with and without `forget`: nobody came back who had left, nobody was lost who had
 confirmed. A server was killed eight times in the middle of both jobs: no half family, and each of 200 letters arrived. An hour after the end nothing leads to the family any more, except for the number of the phone (60 days,
-DATA_MAP). `accounts/ jobs config mail`: 200 of 200 on both databases.
-Next step: all tests of the server once, `e2e/family-phones`, and `npm run tasks -- done T-078`.
+DATA_MAP). `accounts/ jobs config mail`: 200 of 200 on both databases; all tests of the server: 980 of 980; `e2e/family-phones`: green.
+Next step: read the tests of the other projects (they run right now), then `npm run tasks -- done T-078`.
 
 **Works:** all six steps, with tests. Tried by hand: `setup.sh`, `stack.sh` and `pages.mjs` in a copy with the real parser of
 `docker compose`; `main.ts` in production mode without the four settings (names each one and stops); `backup.sh run`, `restore`, `forget` with real psql and age; 24 rounds in which 16 families confirm,
@@ -98,7 +98,7 @@ Decisions, each with its reason:
 - **Two marks have to agree** before anything is erased: `verified_at IS NULL` and a `verify_sent_at` that is old enough. So there is no `COALESCE(verify_sent_at, created_at)` for accounts that the version
   before opens during an update; no such version was ever in production.
 - **A restored backup** would make families unconfirmed that have opened the link since, and this job would delete them within the hour. So `forget` also brings `verified_at` and `verify_sent_at` from the
-  live database, and without one `restore` lets the 14 days begin again.
+  live database, and without one `restore` lets the 14 days begin again. Without one nobody knows either who has chosen "Keep my account" in the hours since: these families go on the old day, and `infra/README.md` says so *(attack)*.
 - **One run erases up to 10,000 accounts, not 200:** a network may register 100 in an hour, so three of them were enough to make every address stay longer than the letter says. Measured on PostgreSQL: 10,000 in
   24 seconds. The same number holds for deletions that somebody has asked for and for families who do not play any more. It needs the index that T-106 brings as soon as there are many orders.
 - **One account that cannot be erased does not keep the others:** the job goes on, erases the rest and then ends red. A letter now needs the address, so a missing data key could have stopped all deletions.

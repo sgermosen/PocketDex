@@ -179,7 +179,7 @@
   "face": {
     "on": "ball", "y": 1.13, "gap": 0.43, "wink": 1,
     "eye": { "kind": "oval", "size": 0.235, "ink": "k", "glow": "#ff8a4c" }, "mouth": false, "blush": "#ff9d9d",
-    "blushX": 0.31, "blushY": -0.15, "blushSize": 0.075
+    "blushX": 0.31, "blushY": -0.15, "blushSize": 0.075, "skin": "#e6ebf0"
   },
   "pose": { "head": [-4, 0, 7], "body": [-3, 0, -4] },
   "life": { "breath": 1, "sway": 2, "speed": 1.1, "hop": 0.28 }

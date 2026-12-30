@@ -73,6 +73,8 @@ export function Poster({
   const icon: IconName = iconOr(event.theme.icon, 'sun');
   const [extra] = Object.keys(event.bonus ?? {}) as (keyof NonNullable<EventDef['bonus']>)[];
   const bonus = extra ? BONUS[extra] : undefined;
+  /** A number stays with the word beside it. */
+  const day = (date: string): string => t.date(date).replace(/(\d) /, '$1\u00a0').replace(/ (\d)/, '\u00a0$1');
   const guests = useMemo(() => (poster ? guestsOf(poster) : []), [poster]);
 
   return (
@@ -87,9 +89,7 @@ export function Poster({
       <View style={[styles.column, { width: column }]}>
         <Dates
           text={
-            poster
-              ? t('festival.dates', { from: t.date(from), to: t.date(to) })
-              : t('festival.begins', { date: t.date(from) })
+            poster ? t('festival.dates', { from: day(from), to: day(to) }) : t('festival.begins', { date: day(from) })
           }
           {...(yearly ? { again: t('festival.yearly') } : {})}
           inks={inks}
@@ -121,7 +121,7 @@ export function Poster({
               />
               <View ref={place?.(CARD)} collapsable={false}>
                 {chosen ? (
-                  <TaskCard task={chosen} onFetch={() => onFetch?.(chosen.quest.id)} />
+                  <TaskCard task={chosen} leaving={busy} onFetch={() => onFetch?.(chosen.quest.id)} />
                 ) : (
                   <Speaker face="happy" text={t('festival.allDone')} />
                 )}
@@ -143,7 +143,7 @@ export function Poster({
           ) : null}
           <View style={[styles.column, styles.end, { width: column }]}>
             <Divider width={column} inks={inks} icon={icon} />
-            <Guests ids={guests} width={inner} ink={inks.key} />
+            <Guests ids={guests} width={column} inks={inks} />
             {bonus ? <Ticket icon={bonus.icon} text={t(bonus.words)} inks={inks} /> : null}
           </View>
         </>

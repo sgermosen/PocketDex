@@ -5,9 +5,11 @@ phase: 2
 tier: opus
 size: M
 area: art
-status: open
+status: taken
+since: 2026-12-30 05:26
+by: 2026-12-29-a
 needs: [T-090, T-091, T-092, T-093, T-094, T-165]
-files: [packages/creature-factory/src/paint/eyes.ts, packages/creature-factory/src/paint/mouths.ts, packages/creature-factory/src/bake/face.ts, packages/creature-factory/src/rig/clips.ts, packages/creature-factory/src/rig/motion.ts, packages/creature-factory/src/assemble.ts, packages/creature-factory/src/check/inspect.ts, packages/creature-factory/src/check/check.ts, packages/creature-factory/test/*, packages/creature-factory/README.md, packages/content/looks/README.md]
+files: [packages/creature-factory/src/paint/eyes.ts, packages/creature-factory/src/paint/mouths.ts, packages/creature-factory/src/bake/face.ts, packages/creature-factory/src/rig/clips.ts, packages/creature-factory/src/rig/motion.ts, packages/creature-factory/src/assemble.ts, packages/creature-factory/src/check/inspect.ts, packages/creature-factory/src/check/check.ts, packages/creature-factory/src/geometry/*, packages/creature-factory/src/export/model.ts, packages/creature-factory/test/*, packages/creature-factory/README.md, packages/content/looks/README.md]
 verify: npx vitest run --project creature-factory && npm run looks:check
 parts: []
 ---
@@ -30,9 +32,18 @@ ones on top. The factory makes all of them, so one repair there mends hundreds o
 | **One eye alone is always a right eye** | `face.ts`, faces with `"eyes": 1` | On the left it slants the wrong way when sad or grumpy. And the trick `wink` always shuts the same eye: with `"wink": -1` both are shut |
 | **The mouth `whistle` looks like the letters "lo"**: beside the round lips stands a curve for the breath, and from a distance it is part of the mouth | `mouths.ts`, `whistle` | Two people who saw the creatures for the first time took it for a broken or crossed-out mouth, weight 4 of 4. Pufftridge and Soxolo got another mouth for it (T-165). Wheezebra, Undercarrot, Windnocent, Gnomotion, Drawlrus, Covertorch, Splatrick, Mushrumour and Thumblot still have it |
 | *"not drawn yet"* | `--near`, `--globe` | Stands on recipes that exist and are only not built. Say "not built yet" |
+| **Every part with the outline `arch` loses its lower left corner** and looks like a guitar pick: windows of the bucket house, doors of the boot lighthouse and the slipper, the fireplace of Hearthold. 16 recipes use it, or the kit parts `window` and `door` | `geometry/outline-shapes.ts` (`roundPolygon`), `geometry/outlines.ts` (`outline`) | Measured by a judge: a corner with rounding 0 becomes 11 points at the same place, `outline()` counts a false turn between them and puts nearly all points on the arc. Cure, tried on a scratch copy: drop points that lie on each other. The largest error with 12 points falls from 0.52 to 0.03 |
+| **Too many painted parts: nobody hears of it before the real build.** `patterns are 45 % sharp`, seven of 25 recipes, although check and pictures were quiet | `export/model.ts:95`, `check/*` | `looks:check` and the preview have to say it too, and the README should explain `density` |
+| **Above 3,600 triangles every part silently becomes coarser**, and round things get corners: several recipes were built at 0.79 | `assemble.ts:462` | Print the quality that was used and the triangles of each part |
+| **Boats are told that they are below the ground.** For them 0 is the line of the water | `inspect.ts:203` | A false warning |
+| **A row with `closed` that ends before `u` 1 runs back through itself**, with doubled copies and a gap | `assemble.ts`, `#row` | Way around until then: five points from 0 to 1 |
+| **The baked shadow counts an open shape as full** and paints a dark smudge on its neighbours | `geometry/occlusion.ts` | Nothing warns. A closed lid cured it at the biscuit well |
 
 Told by the artists, **not checked by anybody else**: the greeting adds 112 degrees also to an arm that is up already (`motion.ts:191`, `clips.ts:362`) · the spine is limited below the chin without a word (`assemble.ts:165-179`) · how far something sways does not grow with springs · bands get blurred
-(`bake/skin.ts:55`, `STRIP` 64) · the kit part `bow` is a knot when it is small, the outline `arch` loses a corner. Look first, repair only what you see yourself.
+(`bake/skin.ts:55`, `STRIP` 64) · the kit part `bow` is a knot when it is small · an icon on a ball becomes twice as wide as high (`geometry/patch.ts`, `size()`) · the glow of a part ignores its paint and covers its edge (`bake/skin.ts`) · a `tube` with `up: "out"` pinches where its path is straight · a profile that runs downwards is turned round
+without a word (`runsDown()`) · *Unexpected end of JSON input* when somebody else is just writing a recipe. Look first, repair only what you see yourself.
+
+**The weakest things that are left** are the first ones of T-019, all with warnings: `well-backyard-wilds`, `bluebell-lamp`, `washing-line-bridge`, `cracked-slab-sprout`, `watering-can-falls`, and `cassette-bench` with ribbons like broken wires, although it is the most frequent thing of the attic. Step 5 is the moment for them.
 
 ## Steps
 1. **Look before you touch anything**: one sheet with the twelve creatures named above, all expressions, and a second one with the lowest point of each clip against the ground. Keep both, they are the "before".
@@ -40,7 +51,8 @@ Told by the artists, **not checked by anybody else**: the greeting adds 112 degr
 3. **Hover**: `float` becomes what the README says: the height of the lowest point, and the swing is a part of it. `ground` in the checker looks at the lowest point of **every clip**, says who sinks in by more than 0.05, and by how much.
 4. Eyebrows, one eye alone, the wink, the word on the sheet: each with a test. The mouth `whistle` keeps its round lips and loses the curve beside them.
 5. `looks:check` has 92 warnings. Read all of them with the pictures beside you, repair what is wrong and write `"meant": true` or the word that the checker knows for what is right, so that a new warning is seen again.
-6. The README of the looks: `face.skin` also decides the shade around closed eyes; the size of icons is in units, and icons are stretched on a ball; half balls have polar coordinates, so rings at a place do not show.
+6. The README of the looks, with what cost the artists hours: `glow` 0.42 (the strength of `ember`) is a seventh of real light and does nothing on cream, 0.7 is seen; rounded corners in a `lathe` cost three to five rows each, the hidden ends of a `tube` two to four; a `slab` with a `bevel` below 0.015 costs half; soft boxes need `nu` 16 and `nv` 8;
+   leaving out `nu` and `nv` makes a thing with many parts coarse; a `slab` fills the bay of a crescent; `dent` works only where `z` is above 0; `stripes.shift` moves the left edge; `fluteAt` fades out at both ends. And `face.skin` also decides the shade around closed eyes; the size of icons is in units, and icons are stretched on a ball; half balls have polar coordinates, so rings at a place do not show.
 7. `npm run assets`, then the same two sheets as in step 1: "after". Look at the whole sheet of all 368 once more.
 
 ## Easy to get wrong
@@ -53,3 +65,6 @@ Told by the artists, **not checked by anybody else**: the greeting adds 112 degr
 - [ ] No clip of any creature goes more than 0.05 below the ground, and the checker says so by itself
 - [ ] `looks:check` has no warning left that nobody has decided about
 - [ ] The two sheets were looked at by somebody who did not make the change
+
+## Where it stands
+Just started.

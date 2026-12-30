@@ -175,9 +175,11 @@ export function TradeTable({ trade, me, face, onChoose, onBack }: TradeTableProp
             </Words>
           ) : null}
           {turn === 'answer' && trade.wants ? <Wish speciesId={trade.wants} name={name} /> : null}
-          <Words kind="label" color="soft" align="center" testID="until">
-            {t('trade.until', { day: t.date(trade.expiresAt) })}
-          </Words>
+          {quiet ? null : (
+            <Words kind="label" color="soft" align="center" testID="until">
+              {t('trade.until', { day: t.date(trade.expiresAt) })}
+            </Words>
+          )}
         </View>
       )}
     </Page>
@@ -263,7 +265,8 @@ const styles = StyleSheet.create({
   beside: { flexDirection: 'row', gap: SPACE.medium },
   // the big step stays on top
   stacked: { flexDirection: 'column-reverse', gap: SPACE.small },
-  half: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+  // both as high as the higher one, also when only one of them needs two lines
+  half: { alignSelf: 'stretch', flexGrow: 1, flexShrink: 1, flexBasis: 0 },
   whole: { alignSelf: 'stretch' },
   below: { gap: SPACE.small, alignItems: 'center' },
   wish: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },

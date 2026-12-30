@@ -100,6 +100,23 @@ test('a small child touches whoever speaks, and does not close the story when so
   }
 });
 
+test('who is still in the Mist looks like it, and keeps its name to itself', async ({ game }) => {
+  const story = game.page.getByTestId('story');
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.nav.push('story', { beats: 'intro', stage: 'ea-12' }));
+  await hear(game, /Now her own name is gone/);
+  await touchTheStory(game);
+  await hear(game, /You I know/);
+  await expect(story.getByText('Somebody in the Mist')).toBeVisible();
+  await expect(story.getByText('Memorabelle')).toHaveCount(0);
+  await game.picture('misted', { also: ['small', 'tablet'] });
+  await game.tap('Skip');
+  await game.at('globe');
+  await game.do((g) => g.nav.push('story', { beats: 'outro', stage: 'ea-12' }));
+  await hear(game, /The man with the goose/);
+  await expect(story.getByText('Memorabelle')).toBeVisible();
+});
+
 test('a stage without a story opens nothing', async ({ game }) => {
   await game.open({ age: 'kid' });
   await game.do((g) => g.nav.push('story', { beats: 'outro', stage: 'ch-05' }));
@@ -271,8 +288,11 @@ test('read to me: each line is spoken when it is its turn, and only once', async
   await game.page.waitForTimeout(900);
   expect((await spoken()).at(-1), 'nobody says it again').toBeNull();
   expect(await times(/This patch/)).toBe(2);
-  // a touch says it once more, and nobody talks on when the phone goes to bed
+  // a touch says it once more, on the words or on the face, and nobody talks on when the phone goes to bed
   await game.text(/This patch/).click();
+  expect(await times(/This patch/)).toBe(3);
+  await game.page.getByTestId('campfire-card').getByRole('img', { name: 'Quiltimoth' }).first().click();
+  expect(await times(/This patch/)).toBe(4);
   expect((await spoken()).at(-1)).toMatch(/This patch/);
   await game.tap('Home');
   await expect(game.page.getByTestId('good-night')).toBeVisible();

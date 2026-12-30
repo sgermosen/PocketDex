@@ -83,7 +83,7 @@ stand and the photo spot. The scene only shows and tells what was touched. All b
 **Works, seen in pictures:** twelve friends by day (phone, small, tablet) and at night (phone, small, tablet), one friend (phone, small, tablet), dusk, 300 friends with four pots, also with low quality and in calm mode, planting and hatching while somebody looks, a new friend who walks in from
 the side, somebody who was let go and walks out, close-ups of friends and pots, four other globes (`backyard-wilds`, `puddle-harbor`, `snowdrift-lane`, `echo-attic`), friends who are still eggs, letters that rise from every sleeper. Meadow, fence, hills, things of the globe, stall, wardrobe, photo spot, string of lights, mushrooms that shine in the evening, picnic quilt, butterflies; pots empty, growing,
 ready. In calm mode nobody moved a single point in 8 seconds (measured with `__game.touchables()`).
-**Works in unit tests** (`test/stage/garden.test.ts`, 38 tests; `rig.test.ts`, `stream.test.ts`): places, guests, five minutes of daily life for four families, camera on four screens, close-up of every size of friend at every place, furniture closed
+**Works in unit tests** (`test/stage/garden.test.ts`, 39 tests; `rig.test.ts`, `stream.test.ts`): places, guests, five minutes of daily life for four families, camera on four screens, close-up of every size of friend at every place, furniture closed
 and small, lawn green in every globe by day and at night.
 **Works in the browser with a real finger:** two friends, three pots, three doors and the grass (`-g answers`, passed at 02:33 in 1.2 minutes).
 **Written, but not yet seen:** the globes `crumb-kingdom`, `hullabaloo-fair` and `dreamlight-library`.
@@ -120,6 +120,7 @@ Decisions, each with its reason:
   others who fill the picture in front of it (a flower pot filled the corner of one picture, a slice of toast the lower half of another: around the buttons one sees it, so all of the visible picture counts), then every degree. Rather aside than from
   above: the friend turns to us anyway, but from above one sees hats and lids instead of faces
 - *The camera stands in nobody, and in both lower corners of the picture there is grass* (`ROOM`, `onTheLawn`): with more sides to choose from it once stood in the middle of a flower, and once a picket and the end of the lawn came into the picture
+- *Butterflies never look larger than from six metres* (`sizeSeenFrom`): they are large enough to be seen from the other end of the garden, and in the first close-up under the real screen one of them was as large as a face
 - *Whoever we look at follows us with its eyes* (`rig.stand`): the camera flies around it, and with the place where the camera was at the beginning the friend looked past us. It also turns to us when a finger turns the picture. All who wave look there, too
 - *Walkers take one bend around others, and never cross the way of another walker*. With straight lines two friends walked through each other every few minutes
 - *Butterflies*: also a garden with one single friend has something that moves

@@ -1,5 +1,5 @@
 /** The globe on the map, seen from above. It stands still in the middle, and the streets move below it: so no thumb covers the place that is being chosen. */
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import Animated, {
@@ -13,6 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Stop } from 'react-native-svg';
 import { colours, Icon, mix, SPRING, useTheme, Words } from '../../ui/index.ts';
+import { Meadow } from './Meadow.tsx';
 import type { Size } from './placing.ts';
 import { glassOf } from './placing.ts';
 
@@ -23,6 +24,8 @@ export interface GlassProps extends Size {
   held: SharedValue<number>;
   /** no = somebody is still looking for the place. now = it comes to stand in this moment. */
   stands: 'no' | 'now' | 'already';
+  /** It stands, but without streets. */
+  meadow: boolean;
 }
 
 /** Felt ring around the glass, with a seam. */
@@ -34,7 +37,7 @@ const TAG = 20;
 const LIFT_MS = 240;
 export const LANDS_MS = LIFT_MS + 210;
 
-export function Glass({ width, height, own, held, stands }: GlassProps) {
+export function Glass({ width, height, own, held, stands, meadow }: GlassProps) {
   const { calm } = useTheme();
   const r = glassOf(Math.min(width, height)) / 2;
   /** 0 = held over the map, 1 = it stands. */
@@ -56,9 +59,17 @@ export function Glass({ width, height, own, held, stands }: GlassProps) {
     );
     wave.value = withDelay(LANDS_MS, withTiming(1, { duration: 900, easing: Easing.out(Easing.quad) }));
   }, [stands, calm, there, lift, wave]);
+  const green = useSharedValue(meadow ? 1 : 0);
+  /** Once it has grown it stays, so that it can fade when the streets come. */
+  const [grass, setGrass] = useState(meadow);
+  if (meadow && !grass) setGrass(true);
+  useEffect(() => {
+    green.value = withTiming(meadow ? 1 : 0, { duration: 500 });
+  }, [meadow, green]);
 
   const dome = useAnimatedStyle(() => ({ transform: [{ scale: 1 + lift.value * 0.12 }] }));
   const lit = useAnimatedStyle(() => ({ opacity: there.value }));
+  const grown = useAnimatedStyle(() => ({ opacity: there.value * green.value }));
   const ring = useAnimatedStyle(() => ({
     opacity: wave.value === 0 ? 0 : (1 - wave.value) * 0.8,
     transform: [{ scale: 1 + wave.value * 0.22 }],
@@ -69,6 +80,7 @@ export function Glass({ width, height, own, held, stands }: GlassProps) {
 
   /** The pin of a tablet is seen from further away. */
   const large = r > 170 ? 1.4 : r < 90 ? 0.85 : 1;
+  const readable = Math.max(1, large);
   const box = 2 * (r + AIR);
   const middle = box / 2;
   const place = { left: width / 2 - middle, top: height / 2 - middle, width: box, height: box };
@@ -87,7 +99,10 @@ export function Glass({ width, height, own, held, stands }: GlassProps) {
         />
       </Svg>
       <Animated.View style={[styles.layer, place, dome]}>
-        <Svg width={box} height={box}>
+        <Animated.View style={[StyleSheet.absoluteFill, grown]}>
+          {grass ? <Meadow side={box} r={r - RIM / 2} /> : null}
+        </Animated.View>
+        <Svg width={box} height={box} style={StyleSheet.absoluteFill}>
           <Defs>
             <RadialGradient id="glass-body" cx="0.4" cy="0.34" r="0.68">
               <Stop offset="0" stopColor="#ffffff" stopOpacity={0.2} />
@@ -178,8 +193,12 @@ export function Glass({ width, height, own, held, stands }: GlassProps) {
           </Svg>
         </Animated.View>
         {own ? (
-          <View style={[styles.tag, { top: middle + r * own.share - TAG / 2 }]}>
-            <Words kind="label" style={styles.said} testID="place-own">
+          <View style={[styles.tag, { top: middle + r * own.share - (TAG * readable) / 2 }]}>
+            <Words
+              kind="label"
+              style={[styles.said, { fontSize: 12 * readable, lineHeight: 16 * readable }]}
+              testID="place-own"
+            >
               {own.label}
             </Words>
           </View>
@@ -223,8 +242,6 @@ const styles = StyleSheet.create({
   layer: { position: 'absolute' },
   tag: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   said: {
-    fontSize: 12,
-    lineHeight: 16,
     paddingHorizontal: 7,
     borderWidth: 2,
     borderColor: colours.honeyDeep,

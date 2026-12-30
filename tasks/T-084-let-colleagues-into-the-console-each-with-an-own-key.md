@@ -113,6 +113,7 @@ Is each protection proven? In a copy of the server 63 of them were taken away on
   (`staff.passwords`). `ADMIN_NETWORKS` is still the first door
 - **A known address answered later than an unknown one,** by 0.1 to 0.2 ms (600 tries each, PostgreSQL): the line `login.failed` was written behind the answer, but begun before it. Now it begins when the answer has left, and both take the same time
 - **`test/support/waiting.ts`:** a test about the same moment keeps its transaction open until PostgreSQL says that somebody waits for it, and circles are counted by the transactions that have to begin again. The first version of my own test slept for 300 ms and counted lines of the log: two of the protections could be taken away, and it stayed green
+- **Proven:** each of the thirteen protections of this attack was taken away once, in a copy, in front of PostgreSQL, and a test noticed every one. The storm was green with 12 seeds on each database
 - **`test/console/storm.test.ts`:** six people sign in and out, change passwords, apps and each other at random, twelve at the same moment. At the end every account is what the log says when it is read from the beginning, there is an owner, and nobody has waited in a circle. `ROUNDS=300` on PostgreSQL is green as well
 - **One-time passwords are twenty letters of `newCode()`** in groups of five, 96 bits as before. Whoever types them needs no dashes and no capital letters: that is only true as long as the one-time password waits for an own one (`passwordOf`)
 

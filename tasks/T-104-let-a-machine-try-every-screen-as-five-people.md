@@ -61,6 +61,9 @@ parts: []
 **Seen by the second pair of eyes of T-064 (30 December):** `ui/controls/Toy.tsx`, `ui/surfaces/Card.tsx`, `ui/surfaces/Row.tsx`, `ui/game/Badges.tsx` and `ui/game/ThumbPad.tsx` say "chosen" and "resting" only through `accessibilityState`. A phone reads that, the browser version of React Native ignores it, so step 5 "Ears only" would hear
 no difference. `Toggle`, `Segmented`, `TabBar` and `LookPicker` show how it is done: `aria-checked`, `aria-selected`, `aria-disabled` work on both.
 
+**Seen from outside** (2026-12-29-a, 30 December, lane "settings"): `useWindowDimensions().fontScale` decides about the layout in about thirty places (`grep -rn fontScale apps/mobile/src`), and in the browser it is always 1. When they ask `useLetterScale()` instead, the pictures show them as well. Two that a phone shows already, measured with the letters of the game:
+`Row` keeps 100 points for "the longest words", but *OpenStreetMap* needs 128 and *Colaboradores* 118. With letters of 1.7 on 320 points both are torn on the page `credits`. In `settings` the name moves below the medallion (`useNameBelow` in `MeCard.tsx`), and the ribbon leaves out its picture (`RibbonTitle.tsx`): both start with the first large letter on a phone narrower than 360.
+
 ## Easy to get wrong
 - Letters of the phone up to 200 % are normal in families with grandparents. A text that is cut is worse than a page that scrolls. Never lower `grow` to make a test green
 - "Big buttons" means **without a gesture**, not only bigger: hold, draw, swipe and rhythm have a way with single touches. In a duet both people may touch one after the other

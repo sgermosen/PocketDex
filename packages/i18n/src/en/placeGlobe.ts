@@ -73,7 +73,7 @@ export const placeGlobe = {
 
   stands: {
     title: 'Your globe stands.',
-    text: 'Now your own streets are waiting for you.',
+    text: 'Now your own streets are waiting.',
     meadow: 'The streets come as soon as there is a connection. Until then it is a meadow.',
     none: 'We have no map of this place yet. Until then it is a meadow.',
     /** Below it: why. */
