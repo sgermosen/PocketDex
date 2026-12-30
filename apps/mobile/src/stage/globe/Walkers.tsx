@@ -16,6 +16,7 @@ import { seeded } from '../math.ts';
 import { stageHeight } from '../scenes/sizes.ts';
 import type { Follower, Walk } from './follow.ts';
 import { createFollower, yawOfHeading } from './follow.ts';
+import { walkSound } from './sound.ts';
 import { dotsAlong } from './trail.ts';
 
 export const KEEPER_M = 3.3;
@@ -38,7 +39,10 @@ export function KeeperOutside({ look, follower, ground }: { look: KeeperLook; fo
   const [start] = useState(playerSpot);
   const lead = (dt: number): Readonly<Walk> => {
     const goal = playerSpot();
-    return follower.step(goal, goal.yaw, dt);
+    const walk = follower.step(goal, goal.yaw, dt);
+    // from outside of the glass nobody sees a foot
+    walkSound.walk(walk.walking && cameraNow.scale >= 1, dt);
+    return walk;
   };
   return <Figure keeper={look} height={KEEPER_M} at={start} ground={ground} lead={lead} grow={markerSize} />;
 }

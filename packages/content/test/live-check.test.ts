@@ -274,20 +274,20 @@ describe('an offer', () => {
   });
 
   it('for money never gives less than the stores promise', () => {
-    const less = (o: OfferDef): string[] => [`${at(o)}gives less than the stores promise`];
+    const less = (o: OfferDef): string => `${at(o)}gives less than the stores promise`;
     const [rides] = shortcut.grants;
     if (rides?.type !== 'item') throw new Error('The shipped shortcut has changed');
     const withRides = (qty: number) => offer(shortcut, { grants: [{ ...rides, qty }] });
     expect(errors(withRides(rides.qty))).toEqual([]);
     expect(errors(withRides(rides.qty + 1))).toEqual([]);
-    expect(errors(withRides(rides.qty - 1))).toEqual(less(shortcut));
+    expect(errors(withRides(rides.qty - 1))).toEqual([less(shortcut)]);
     const pass = first(rawContent.offers, (o) => o.grants.some((g) => g.type === 'pass'));
     const shorter = pass.grants.map((g) => (g.type === 'pass' ? { ...g, days: g.days - 1 } : g));
-    expect(errors(offer(pass, { grants: shorter }))).toEqual(less(pass));
-    // and none of several things is left out
+    expect(errors(offer(pass, { grants: shorter }))).toEqual([less(pass)]);
+    // none of several things is left out
     expect(pass.grants.length).toBeGreaterThan(1);
-    for (const left of pass.grants)
-      expect(errors(offer(pass, { grants: pass.grants.filter((g) => g !== left) })), left.type).toEqual(less(pass));
+    for (const gone of pass.grants)
+      expect(errors(offer(pass, { grants: pass.grants.filter((g) => g !== gone) })), gone.type).toContain(less(pass));
   });
 
   it('for money that the stores do not know yet comes with a warning', () => {

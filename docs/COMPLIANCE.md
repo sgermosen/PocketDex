@@ -190,7 +190,7 @@ Not law. We build for them now, because changing later is expensive.
 | Proposal | What it would ask | We |
 |---|---|---|
 | [KIDS Act](https://digital-strategy.ec.europa.eu/en/faqs/kids-act-explained), 17 September 2026 | Under 13 only through a grown-up. Location, camera, microphone and push off at first. No contact that nobody asked for. No streaks and no presents for logging in. Tools for parents | Do this already. Look again when the final text is there |
-| [Digital Fairness Act](https://commission.europa.eu/document/download/0575d59f-554f-4a9e-b54b-e6b717175809_en?filename=Proposal+for+a+Digital+Fairness+Act_0.pdf), 11 November 2026 | Real prices for virtual money. No paid surprises for minors. **No "pay to progress" for minors** | First two: yes. The third may hit **Cloud Rides, Lantern Keys and the 10 extra Light of the Keeper Pass**, although only a grown-up can buy them. One switch takes the shortcuts out of the store. L11 |
+| [Digital Fairness Act](https://commission.europa.eu/document/download/0575d59f-554f-4a9e-b54b-e6b717175809_en?filename=Proposal+for+a+Digital+Fairness+Act_0.pdf), 11 November 2026 | Real prices for virtual money. No paid surprises for minors. **No "pay to progress" for minors** | First two: yes. The third may hit **Cloud Rides and the 10 extra Light of the Keeper Pass**, although only a grown-up can buy them. One switch takes the shortcuts out of the store. L11 |
 
 ## 5. The stores
 
@@ -371,7 +371,7 @@ Give the lawyer this page and the folder [legal/](legal/README.md). Ask for answ
 | **L8** | Metres walked per day: "consumer health data" in Washington, "health record" for the FTC? | No, a number of a game. We still declare it in both stores |
 | **L9** | Are we a "trader" in the stores? Which address becomes public? Do gifts between families make us a hosting service or a platform (Digital Services Act)? | Trader: yes, as soon as we sell. Hosting service at most |
 | **L10** | Who is the seller, the store or we? Who offers the cancel button and the information? Is the agreement in the store enough to end the 14 days? | The store does it for Apple and Google. We help everybody |
-| **L11** | Cloud Rides, Lantern Keys and the extra Light of the Keeper Pass: allowed today, and under the Digital Fairness Act? | Today yes. Tomorrow perhaps not: we can switch them off |
+| **L11** | Cloud Rides and the extra Light of the Keeper Pass: allowed today, and under the Digital Fairness Act? | Today yes. Tomorrow perhaps not: we can switch them off |
 | **L12** | ODbL: is the public code of our map builder enough as an offer? May "quiet places" stay a separate list? | Yes to both |
 | **L13** | Cyber Resilience Act: are we the manufacturer of a product, and do we have to register for reports? | Yes, as soon as we sell |
 | **L14** | [Terms of use](legal/en/terms-of-use.md): liability, minors, changes, law, disputes, minimum terms of Apple | - |

@@ -183,12 +183,15 @@ export function createMixer(deps: MixerDeps): Mixer {
 
   // ---------------------------------------------------------------- loops
 
-  const applyLoop = (l: Loop): void => l.voice.volume(clamp(l.volume * l.back * volumes.sounds * deps.gain(l.id)));
-  /** A loop that nobody can hear rests as well. After the first tap, a call or a change in the settings it comes back softly. */
+  /** What nobody can hear rests: it only costs battery. */
+  const loopsPlay = (): boolean => unlocked && !paused && volumes.sounds > 0;
+  function applyLoop(l: Loop): void {
+    l.voice.volume(clamp(l.volume * l.back * volumes.sounds * deps.gain(l.id)));
+  }
+  /** After the first tap, a call or a change in the settings a loop comes back softly. */
   function playLoop(l: Loop): void {
-    const on = unlocked && !paused && volumes.sounds > 0;
-    if (l.voice.playing() === on) return;
-    if (!on) return l.voice.pause();
+    if (!loopsPlay()) return l.voice.pause();
+    if (l.voice.playing()) return;
     l.back = 0;
     applyLoop(l);
     l.voice.play();
@@ -264,7 +267,7 @@ export function createMixer(deps: MixerDeps): Mixer {
       loops.add(entry);
       applyLoop(entry);
       entry.voice.rate(options.rate ?? 1);
-      if (unlocked && !paused && volumes.sounds > 0) entry.voice.play();
+      if (loopsPlay()) entry.voice.play();
       return {
         set(change) {
           if (!loops.has(entry)) return;

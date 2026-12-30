@@ -1,28 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { AssetSource } from '../src/contracts/services.ts';
-import type { Mixer, Voice } from '../src/services/shared/mixer.ts';
+import type { Mixer } from '../src/services/shared/mixer.ts';
 import { createMixer } from '../src/services/shared/mixer.ts';
 import { ManualTime } from './support/time.ts';
-
-class PretendVoice implements Voice {
-  readonly source: AssetSource;
-  readonly loop: boolean;
-  level = 1;
-  speed = 1;
-  on = false;
-  released = false;
-  constructor(source: AssetSource, loop: boolean) {
-    this.source = source;
-    this.loop = loop;
-  }
-  play = (): void => void (this.on = true);
-  pause = (): void => void (this.on = false);
-  rewind = (): void => undefined;
-  volume = (value: number): void => void (this.level = value);
-  rate = (value: number): void => void (this.speed = value);
-  playing = (): boolean => this.on && !this.released;
-  release = (): void => void (this.released = true);
-}
+import { PretendVoice } from './support/voice.ts';
 
 describe('the mixing desk', () => {
   let time: ManualTime;
@@ -147,6 +127,49 @@ describe('the mixing desk', () => {
     expect(of(30)).toBeUndefined();
   });
 
+  it('starts a loop with the first tap when it was opened before', async () => {
+    const hum = mixer.loop(id('encounter-hum'), { volume: 0.5 });
+    expect(of(30)!.playing()).toBe(false);
+    mixer.unlock();
+    expect(of(30)!.playing()).toBe(true);
+    // nobody has faded it in: it does not burst in on its own
+    expect(of(30)!.level).toBe(0);
+    await time.pass(600);
+    expect(of(30)!.level).toBeGreaterThan(0.15);
+    expect(of(30)!.level).toBeLessThan(0.35);
+    await time.pass(1_000);
+    expect(of(30)!.level).toBe(0.5);
+    expect(time.waiting).toBe(0);
+    hum.stop();
+    expect(live()).toEqual([]);
+  });
+
+  it('starts a loop that was closed before the first tap never', async () => {
+    mixer.loop(id('encounter-hum')).stop();
+    mixer.unlock();
+    await time.pass(2_000);
+    expect(live()).toEqual([]);
+  });
+
+  it('plays a loop at once when somebody asks for it', async () => {
+    mixer.unlock();
+    mixer.loop(id('encounter-hum'), { volume: 0.5 });
+    expect(of(30)!.level).toBe(0.5);
+    expect(time.waiting).toBe(0);
+  });
+
+  it('lets a loop that goes into the background keep still, also while its file is still being opened', async () => {
+    mixer.unlock();
+    mixer.loop(id('encounter-hum'));
+    // a player that still loads does not say that it plays, and would begin later
+    const loading = of(30)!;
+    let told = '';
+    loading.playing = () => false;
+    loading.pause = () => void (told = 'pause');
+    mixer.pause();
+    expect(told).toBe('pause');
+  });
+
   it('repairs music that a call has stopped', async () => {
     mixer.unlock();
     mixer.music(id('cozy-hollow'));
@@ -167,5 +190,22 @@ describe('the mixing desk', () => {
     mixer.setVolumes({ music: 0.5, sounds: 1 });
     expect(of(1)!.playing()).toBe(true);
     expect(of(1)!.level).toBeCloseTo(0.5, 6);
+  });
+
+  it('does not play a loop that nobody can hear either', async () => {
+    mixer.unlock();
+    mixer.setVolumes({ music: 1, sounds: 0 });
+    const hum = mixer.loop(id('encounter-hum'), { volume: 0.5 });
+    hum.set({ volume: 0.8 });
+    mixer.pause();
+    mixer.resume();
+    await time.pass(2_000);
+    expect(of(30)!.playing()).toBe(false);
+    mixer.setVolumes({ music: 1, sounds: 0.5 });
+    expect(of(30)!.playing()).toBe(true);
+    await time.pass(2_000);
+    expect(of(30)!.level).toBeCloseTo(0.4, 6);
+    mixer.setVolumes({ music: 1, sounds: 0 });
+    expect(of(30)!.playing()).toBe(false);
   });
 });
