@@ -72,4 +72,6 @@ Just started.
 
 **Start it on GitHub:** `node tools/save.mjs --trailer "[load] families=5 minutes=3"`. Read it: `gh api repos/OWNER/REPO/actions/workflows/load.yml/runs`, then the log of the job. The first lines of `infra/load.sh` list the settings.
 
-**Missing:** the runs with 100, 500 and 1,000 families, the tables in `infra/README.md` and `docs/DEPLOYMENT.md`, repairs of what is slow.
+**Found and repaired (06:20):** the front door had 256 MB; 2,000 open lines need 200 of them, and after the restart of a server Caddy only collected garbage and was killed in the end. Now 1 GB and two processors in `infra/compose.base.yml`.
+
+**Missing:** the runs of 25 minutes with 100, 500 and 1,000 families, the tables in `infra/README.md` and `docs/DEPLOYMENT.md`.

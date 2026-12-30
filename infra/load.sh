@@ -66,6 +66,9 @@ costs() {
   sql "SELECT relname AS read_without_index, seq_scan AS times, seq_tup_read AS rows, n_live_tup AS size
        FROM pg_stat_user_tables WHERE seq_tup_read > 100000 ORDER BY seq_tup_read DESC LIMIT 6"
   sql "SELECT pg_stat_statements_reset() IS NOT NULL AS begin_anew" >/dev/null
+  # a container that had too little memory was killed and started again by itself
+  docker ps --quiet --filter label=com.docker.compose.project=$project |
+    xargs docker inspect --format '{{.RestartCount}} times {{.Name}} was killed and came back' | grep -v '^0 ' || true
   compose logs --no-color --no-log-prefix --since "${since}s" server server-2 | grep -E '"level":(50|60)' | cut -c1-600 | head -n 5 || true
 }
 # In the middle one server is started anew, as deploy.sh does it. The lines of all families are on this one, because Caddy prefers it.
