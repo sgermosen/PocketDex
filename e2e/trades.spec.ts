@@ -1,9 +1,10 @@
 /** Two people trade a Brumigo: both show one, both look, both nod, and for a child a grown-up of its family says yes. */
 import type { FriendInfo, OfferedCreature, TradeInfo } from '@game/core';
 import { DEFAULT_AVATAR } from '@game/core';
-import { addKid, becomeFriends, befriendOnServer, pair, signUp, tremble } from './support/family.ts';
+import { addKid, becomeFriends, befriendOnServer, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
+import { tremble } from './support/tremble.ts';
 
 type Pictures = NonNullable<Parameters<Game['picture']>[1]>;
 const ALL: Pictures = { also: ['small', 'tablet'] };

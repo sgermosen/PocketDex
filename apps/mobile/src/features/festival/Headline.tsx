@@ -57,7 +57,7 @@ export const Headline = memo(function Headline({ name, print, width }: { name: s
           <Path d={set.bars} />
         </G>
         {set.free.map(({ x, y, size }) => (
-          <G key={x}>
+          <G key={`${x} ${y}`}>
             <Path d={star(x, y, size / 2, size / 5, 8, 1)} fill={inks.second} />
             <Path d={star(x, y, size / 4, size / 9, 4, 0.6)} fill={inks.key} />
           </G>

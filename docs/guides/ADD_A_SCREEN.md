@@ -494,8 +494,8 @@ counts days or reads `BALANCE` into a second file, as `features/settings/mishaps
 More phones: `test('...', async ({ game: mum, anotherPhone }) => { const kid = await anotherPhone({ age: 'kid' }); ...`. A family with an account: `signUp(mum)`, `await pair(kid, await addKid(mum))`, `joinAsGrownUp(mum, dad)` from
 `e2e/support/family.ts`. `signUp(mum, { confirmed: false })` leaves the letter unopened, `confirm(mum, email)` opens it later: in between there is no child, no code and no purchase. **Phones with an account live in the real time** (`inRealTime`),
 because the server refuses what is older than a week. So a real festival may be on, and `setTime` back to May would throw away in silence what the phone does. Every error in the console fails the test. Test every state of section 13 that your screen can have.
-From the same file: `becomeFriends(mum, dad)` for two families who know each other, `befriendOnServer(game)` for a Brumigo that may be traded, and **`tremble(control, 'mark-of-what-comes')`** touches a button and then the same place again in every picture of the next third of a second. Play it wherever one page of
-yours takes the place of another one.
+From the same file: `becomeFriends(mum, dad)` for two families who know each other, `befriendOnServer(game)` for a Brumigo that may be traded. **`tremble(control, 'mark-of-what-comes')`** from `e2e/support/tremble.ts` touches a button and then the same place again in every picture of the next third of a second:
+play it wherever one page of yours takes the place of another one.
 
 Weeks of walking in one line, for guests, from `e2e/support/journey.ts`: `await makeFriends(game, ['fortling', 'plumpo'])`, `await goToStage(game, 'ch-04', { ready: true })` stands in front of its Cheer-Off, `await winCheerOff(game, 'ch-04')`.
 

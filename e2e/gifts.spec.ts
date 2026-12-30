@@ -1,10 +1,11 @@
 /** Parcels: one of twelve pictures and perhaps a treat. Whoever cannot read sends one, and shakes another one open. */
 import type { EmoteId } from '@game/core';
 import { front } from './support/everybody.ts';
-import { addKid, becomeFriends, pair, signUp, tremble } from './support/family.ts';
+import { addKid, becomeFriends, pair, signUp } from './support/family.ts';
 import { unreachable } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
+import { tremble } from './support/tremble.ts';
 import { listen } from './support/voice.ts';
 
 const all: Parameters<Game['picture']>[1] = { also: ['small', 'tablet'] };

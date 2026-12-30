@@ -33,6 +33,29 @@ window.fetch = async (what, how) => {
   return blob ? new Response(blob) : load(what, how);
 };
 
+/**
+ * A mouse is one finger, and some moments of the game need two people. So a click leaves a thumb where it was, and the next click on it lifts it again.
+ * Real fingers are left alone.
+ */
+const resting = new Map();
+const restsHere = ({ target }) => [...resting.keys()].some((place) => place.contains(target));
+addEventListener(
+  'pointerdown',
+  (e) => {
+    const place = e.pointerType === 'mouse' && e.target.closest('[data-testid^="thumb-"]');
+    if (!place) return;
+    const before = resting.get(place);
+    if (!before) return resting.set(place, e);
+    e.stopImmediatePropagation();
+    resting.delete(place);
+    const { pointerId, pointerType, clientX, clientY } = before;
+    place.dispatchEvent(new PointerEvent('pointerup', { pointerId, pointerType, clientX, clientY, bubbles: true }));
+  },
+  true,
+);
+for (const kind of ['pointerup', 'pointermove', 'pointerleave', 'pointerout', 'lostpointercapture'])
+  addEventListener(kind, (e) => e.isTrusted && restsHere(e) && e.stopImmediatePropagation(), true);
+
 const all = packs.reduce((sum, { bytes }) => sum + bytes, 0);
 let here = 0;
 async function receive({ name }) {

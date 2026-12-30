@@ -83,3 +83,5 @@ Both stores want eight pictures per language and size, and they must show **the 
 fingers on the camera: `camera.ts`. Button names in the notes: `docs/store/buttons.ts` (a wrong one was tried by hand: the check fails). Documents are up to date.
 
 **In `release.yml` since 07:16 UTC** (put in by the lead): the job `pictures`. It runs when somebody starts the release by hand, or when a commit says `[rehearse-release] [store pictures]`. The next rehearsal proves it.
+
+**Seen from outside** (2026-12-29-a, T-099, 08:43 UTC): `npm run check` stops at its lint since your save of 08:36 UTC, for everybody: `e2e/store/shoot.ts:136` assigns inside of an expression (`noAssignInExpressions`). Two lines in braces are enough: `eyes = await game.page.context().newCDPSession(game.page);` and `cameras.set(game.page, eyes);`

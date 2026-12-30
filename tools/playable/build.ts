@@ -96,7 +96,8 @@ export function boot(template: string, packs: ReadonlyArray<{ name: string; byte
   return template.replace("['{{packs}}']", () => JSON.stringify(packs)).replace('{{game}}', () => game);
 }
 /** The page around the phone is dark and the game is not, so a browser would paint a white sheet until the first picture. */
-const NIGHT = '<style>html{background:#262a5c}</style>';
+// a second click on a word marks it, and nobody wants blue words in a game
+const NIGHT = '<style>html{background:#262a5c}body{-webkit-user-select:none;user-select:none}</style>';
 const WAIT =
   '<div style="position:fixed;inset:auto 25% 50%;height:10px;border-radius:5px;background:#ffffff33;overflow:hidden"><div id="bar" style="width:0;height:100%;border-radius:5px;background:#ffc857"></div></div>';
 

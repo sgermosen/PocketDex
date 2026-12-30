@@ -85,15 +85,15 @@ describe('rubbish', () => {
     const cursors = ['', 'x', '1', `1.${id}x`, `-1.${id}`, `1e3.${id}`, `.${id}`, `1.${id.toUpperCase()}`, `1.2.${id}`];
     for (const list of ['players', 'orders']) {
       for (const cursor of [...cursors, `${'9'.repeat(16)}.${id}`, `1.${id}'--`])
-        expect(await send('GET', `${list}?cursor=${encodeURIComponent(cursor)}`), cursor).toMatchObject(REFUSED);
+        expect(await send('GET', `${list}?${new URLSearchParams({ cursor })}`), cursor).toMatchObject(REFUSED);
       expect((await send('GET', `${list}?cursor=${'9'.repeat(15)}.${id}`)).status).toBe(200);
       expect(await send('GET', `${list}?cursor=1.${id}&cursor=2.${id}`)).toMatchObject(REFUSED);
       expect(await send('GET', `${list}?limit=1000000`)).toMatchObject(REFUSED);
     }
     expect(await send('GET', `players?query=${'a'.repeat(255)}`)).toMatchObject(REFUSED);
     expect(await send('GET', 'players?query=a&query=b')).toMatchObject(REFUSED);
-    for (const typed of ['%00', '%F0%9F%98%80', '%E2%80%AE', '%5C', '%25%25', 'a%00b', "';--", '%7B%7D', '%0a@%0a'])
-      expect((await send('GET', `players?query=${typed.replaceAll("'", '%27')}`)).status, typed).toBe(200);
+    for (const query of ['\u0000', '\u202e', '\\', '%%', 'a\u0000b', "';--", '{}', '\n@\n', '\ufffd', '\u{1f3a9}'])
+      expect((await send('GET', `players?${new URLSearchParams({ query })}`)).status, query).toBe(200);
     // nothing but spaces is no search at all: the page sends that when somebody has emptied the field
     expect((await send('GET', 'players?query=%20')).body).toEqual((await send('GET', 'players')).body);
   });

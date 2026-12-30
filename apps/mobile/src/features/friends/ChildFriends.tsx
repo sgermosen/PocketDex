@@ -94,7 +94,7 @@ function Line({ kid, friend, again }: { kid: Kid; friend: FriendInfo; again(): v
   }
   return (
     <Row
-      picture={<KeeperMedallion avatar={friend.avatar} size={56} label={name} />}
+      picture={<KeeperMedallion avatar={friend.avatar} size={56} label="" />}
       title={name}
       text={
         status === 'friend'
