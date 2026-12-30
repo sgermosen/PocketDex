@@ -1,0 +1,233 @@
+import type { ComponentRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import type { TextInput } from 'react-native';
+import { NetError } from '../../contracts/services.ts';
+import { nav, openOutside } from '../../nav/index.ts';
+import { services } from '../../services/index.ts';
+import { useDevice, useSession } from '../../state/index.ts';
+import { Button, LegalText, problemText, tell, TextField, toast, useText } from '../../ui/index.ts';
+import { PASSWORD_LENGTH } from '@game/core';
+import { agreement, emailLooksRight, passwordNote, yearOk } from './account.ts';
+import { AddressField, Leaf, Lines, Note, PasswordField } from './parts.tsx';
+import { readLegal } from './ReadLegal.tsx';
+import { tellRefused } from './leaving.ts';
+
+const PAGES = 4;
+/** Something about one of these belongs under its field. Everything else is said above both. */
+const FIELD_OF: Readonly<Record<string, 'email' | 'password'>> = { emailTaken: 'email', weakPassword: 'password' };
+
+/** One question after the other: what for, how old, how to sign in, agreed. Nothing leaves the phone before the last button. */
+export function Register({ back, code }: { back: (() => void) | null; code: string | undefined }) {
+  const t = useText();
+  const [at, setAt] = useState(0);
+  const [year, setYear] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [agreed, setAgreed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  /** The server has said no. The words are for the page with the address. */
+  const [no, setNo] = useState<{ code: string; text: string } | null>(null);
+  const [notAdult, setNotAdult] = useState(false);
+  /** Somebody has tried to go on: only then a page says what is missing. */
+  const [tried, setTried] = useState(false);
+  const second = useRef<ComponentRef<typeof TextInput>>(null);
+  const box = useMemo(() => agreement(t), [t]);
+
+  const turnTo = (page: number): void => {
+    setTried(false);
+    setAt(page);
+  };
+  const goBack = busy ? () => undefined : at > 0 ? () => turnTo(at - 1) : back;
+  /** Goes on when this page is complete, otherwise it says what is missing. */
+  const next = (complete: boolean): void => {
+    if (complete) turnTo(at + 1);
+    else setTried(true);
+  };
+
+  async function make(): Promise<void> {
+    setBusy(true);
+    setNo(null);
+    try {
+      await useSession.getState().register({
+        email: email.trim(),
+        password,
+        birthYear: Number(year),
+        ...(code ? { familyCode: code } : {}),
+      });
+      tellRefused();
+      // the account brought a player who has not seen the welcome yet: our page with the letter is gone
+      if (nav.current !== 'account')
+        void tell({ title: t('account.letter.title'), text: t('account.letter.text'), icon: 'envelope', grownUp: true });
+    } catch (error) {
+      setPassword('');
+      // the account is there, and only the way of the game into it has stumbled: that comes later by itself
+      if (useSession.getState().status === 'signedIn') return toast({ text: problemText(t, error), key: 'refused' });
+      const why = error instanceof NetError ? error.code : 'unknown';
+      if (why === 'notAdult') return setNotAdult(true);
+      setNo({ code: why, text: problemText(t, error) });
+      turnTo(2);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (notAdult)
+    return (
+      <Leaf
+        title={t('account.register.title')}
+        back={null}
+        icon="parents"
+        heading={t('account.register.noTitle')}
+        text={t('account.register.noText')}
+        footer={
+          <Button
+            label={t('account.register.noBack')}
+            icon="tab-globe"
+            size="big"
+            wide
+            // closes every page of the grown-ups, so the game that lies below them is there again
+            onPress={() => useDevice.getState().closeParentArea()}
+            testID="account-no"
+          />
+        }
+      />
+    );
+
+  const step = { have: at + 1, need: PAGES };
+  const frame = { title: t('account.register.title'), back: goBack, step };
+  const forward = (complete: boolean) => (
+    <Button
+      label={t('common.button.next')}
+      icon="sign-next"
+      size="big"
+      wide
+      onPress={() => next(complete)}
+      testID="account-next"
+    />
+  );
+
+  if (at === 0)
+    return (
+      <Leaf key="why" {...frame} footer={forward(true)}>
+        {code ? <Note icon="phone-pair" text={t('account.register.chair')} /> : null}
+        <Lines
+          title={t('account.register.why')}
+          lines={[
+            { icon: 'phone', text: t('account.register.whyBreaks') },
+            { icon: 'tab-family', text: t('account.register.whyPhones') },
+            { icon: 'friends', text: t('account.register.whyTogether') },
+          ]}
+        />
+        <Lines
+          title={t('account.register.stored')}
+          lines={[
+            { icon: 'envelope', text: t('account.register.storedAddress') },
+            { icon: 'safety', text: t('account.register.storedPassword') },
+            { icon: 'tab-album', text: t('account.register.storedGame') },
+          ]}
+        />
+      </Leaf>
+    );
+
+  if (at === 1) {
+    const right = yearOk(year, services.clock.now());
+    return (
+      <Leaf
+        key="year"
+        {...frame}
+        icon="calendar"
+        heading={t('account.register.yearTitle')}
+        text={t('account.register.yearText')}
+        footer={forward(right)}
+      >
+        <TextField
+          label={t('account.register.year')}
+          value={year}
+          onChangeText={(text) => setYear(text.replace(/\D/g, ''))}
+          problem={tried && !right ? t('account.register.yearWrong') : undefined}
+          icon="sign-calendar"
+          keyboardType="number-pad"
+          autoComplete="off"
+          maxLength={4}
+          returnKeyType="next"
+          onSubmitEditing={() => next(right)}
+          testID="account-year"
+        />
+      </Leaf>
+    );
+  }
+
+  if (at === 2) {
+    const address = emailLooksRight(email);
+    const missing = passwordNote(password);
+    const field = no && FIELD_OF[no.code];
+    const right = address && missing === 0;
+    return (
+      <Leaf
+        key="address"
+        {...frame}
+        heading={t('account.register.addressTitle')}
+        footer={forward(right)}
+      >
+        {no && !field ? <Note icon="sign-careful" text={no.text} important /> : null}
+        <AddressField
+          value={email}
+          onChange={(text) => {
+            setEmail(text);
+            setNo(null);
+          }}
+          problem={field === 'email' ? no?.text : tried && !address ? t('account.field.emailWrong') : undefined}
+          onSubmit={() => second.current?.focus()}
+        />
+        <PasswordField
+          ref={second}
+          kind="new"
+          value={password}
+          onChange={(text) => {
+            setPassword(text);
+            if (field === 'password') setNo(null);
+          }}
+          problem={
+            field === 'password'
+              ? no?.text
+              : missing > 0 && (tried || password.length > 0)
+                ? t('account.field.passwordShort', { count: missing })
+                : undefined
+          }
+          hint={t('account.field.passwordHint', { min: PASSWORD_LENGTH.min })}
+          onSubmit={() => next(right)}
+        />
+      </Leaf>
+    );
+  }
+
+  return (
+    <Leaf
+      key="terms"
+      {...frame}
+      icon="report"
+      heading={t('account.register.termsTitle')}
+      text={t('account.register.termsText')}
+      footer={
+        <Button
+          label={t('account.register.make')}
+          icon="tab-family"
+          size="big"
+          wide
+          disabled={!agreed}
+          busy={busy}
+          onPress={() => void make()}
+          testID="account-create"
+        />
+      }
+    >
+      <LegalText
+        blocks={box}
+        ticked={[agreed]}
+        onTick={(_, on) => setAgreed(on)}
+        onDocument={readLegal}
+        onLink={(url) => void openOutside(url)}
+      />
+    </Leaf>
+  );
+}

@@ -1,0 +1,154 @@
+/** The pages that only show the way: for a guest, for the phone of a child, and for a phone that is not connected any more. */
+import { StyleSheet, View } from 'react-native';
+import { nav } from '../../nav/index.ts';
+import { useGame, useSession } from '../../state/index.ts';
+import type { IconName } from '../../ui/index.ts';
+import { Button, Card, Icon, KeeperMedallion, SPACE, useText, Words } from '../../ui/index.ts';
+import type { Step } from './account.ts';
+import { forgetGuest, signOut } from './leaving.ts';
+import { Leaf } from './parts.tsx';
+
+interface WayProps {
+  icon: IconName;
+  title: string;
+  text: string;
+  onPress(): void;
+  testID: string;
+}
+const Way = ({ icon, title, text, onPress, testID }: WayProps) => (
+  <Card label={`${title}. ${text}`} onPress={onPress} style={styles.way} testID={testID}>
+    <Icon name={icon} size={52} />
+    <View style={styles.words}>
+      <Words kind="heading">{title}</Words>
+      <Words kind="label" color="soft">
+        {text}
+      </Words>
+    </View>
+  </Card>
+);
+
+/** A guest: three ways in, and a small one out. */
+export function Choose({ onStep }: { onStep(step: Step): void }) {
+  const t = useText();
+  const playing = useGame((g) => g.phase === 'playing');
+  return (
+    <Leaf
+      title={t('account.title')}
+      back={null}
+      icon="account"
+      heading={t('account.choose.title')}
+      text={t('account.choose.text')}
+    >
+      <Way
+        icon="tab-family"
+        title={t('account.choose.make')}
+        text={t('account.choose.makeText')}
+        onPress={() => onStep('register')}
+        testID="account-make"
+      />
+      <Way
+        icon="lantern"
+        title={t('account.choose.have')}
+        text={t('account.choose.haveText')}
+        onPress={() => onStep('login')}
+        testID="account-have"
+      />
+      {nav.has('joinFamily') ? (
+        <Way
+          icon="phone-pair"
+          title={t('account.choose.join')}
+          text={t('account.choose.joinText')}
+          onPress={() => nav.push('joinFamily')}
+          testID="account-join"
+        />
+      ) : null}
+      {playing ? (
+        <Button
+          label={t('account.choose.forget')}
+          icon="sign-trash"
+          kind="quiet"
+          onPress={() => void forgetGuest()}
+          style={styles.last}
+          testID="account-forget"
+        />
+      ) : null}
+    </Leaf>
+  );
+}
+
+/** Who sits in front of this phone, big enough to be recognised by somebody who cannot read. */
+function Me() {
+  const t = useText();
+  const { avatar, nickname } = useGame((g) => g.player.profile);
+  const name = t.nickname(nickname);
+  return (
+    <View style={styles.me}>
+      <KeeperMedallion avatar={avatar} size={128} label={name} />
+    </View>
+  );
+}
+
+/** The phone of a child: who plays here, and the way off the table. Everything else is on the phones of the grown-ups. */
+export function Child() {
+  const t = useText();
+  const { nickname } = useGame((g) => g.player.profile);
+  return (
+    <Leaf title={t('account.kid.title')} back={null} picture={<Me />} heading={t.nickname(nickname)} text={t('account.kid.text')}>
+      <Button
+        label={t('account.kid.leave')}
+        icon="phone-pair"
+        kind="secondary"
+        onPress={() => void signOut()}
+        style={styles.last}
+        testID="account-sign-out"
+      />
+    </Leaf>
+  );
+}
+
+/** The server does not know this phone any more. The game is still on it, and that comes first. */
+export function Again({ onLogin }: { onLogin(): void }) {
+  const t = useText();
+  const kid = useSession((s) => s.role === 'kid');
+  return (
+    <Leaf
+      title={t('account.title')}
+      back={null}
+      picture={<Me />}
+      heading={t('account.again.title')}
+      text={t('account.again.text')}
+      footer={
+        !kid ? (
+          <Button
+            label={t('account.again.signIn')}
+            icon="lantern"
+            size="big"
+            wide
+            onPress={onLogin}
+            testID="account-again"
+          />
+        ) : nav.has('joinFamily') ? (
+          <Button
+            label={t('account.again.join')}
+            icon="phone-pair"
+            size="big"
+            wide
+            onPress={() => nav.push('joinFamily')}
+            testID="account-join"
+          />
+        ) : null
+      }
+    >
+      <Words align="center" kind="strong">
+        {t(kid ? 'account.again.kid' : 'account.again.adult')}
+      </Words>
+    </Leaf>
+  );
+}
+
+const styles = StyleSheet.create({
+  way: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  words: { flex: 1, gap: 2 },
+  last: { marginTop: SPACE.normal },
+  me: { alignItems: 'center' },
+});

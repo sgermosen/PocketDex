@@ -91,7 +91,9 @@ export const BigPicture = ({ look, size }: { look: CosmeticDef; size: number }) 
         <View style={styles.table} />
       </View>
     )}
-    <CosmeticPicture cosmetic={look} size={Math.round(size * 0.74)} />
+    <View>
+      <CosmeticPicture cosmetic={look} size={Math.round(size * 0.74)} />
+    </View>
   </View>
 );
 

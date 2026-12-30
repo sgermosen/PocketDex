@@ -1,0 +1,51 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/apps/mobile/src/features/account/AccountScreen.tsx b/apps/mobile/src/features/account/AccountScreen.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..ed2e5e2f1b3117799eb9d25e440ae4a1d63a8cfe
+--- /dev/null
++++ b/apps/mobile/src/features/account/AccountScreen.tsx
+@@ -0,0 +1,42 @@
++import { useEffect, useState } from 'react';
++import type { Screens } from '../../contracts/nav.ts';
++import { useSession } from '../../state/index.ts';
++import type { Step } from './account.ts';
++import { page } from './account.ts';
++import { Again, Child, Choose } from './Doors.tsx';
++import { Letter } from './Letter.tsx';
++import { Login } from './Login.tsx';
++import { tellRefused } from './leaving.ts';
++import { Manage } from './Manage.tsx';
++import { Register } from './Register.tsx';
++
++/**
++ * The family account. Which page is right follows from who holds the phone (account.ts); a step on top of it is what somebody has just asked for,
++ * and "back" takes that step away again.
++ */
++export function AccountScreen({ params }: { params: Screens['account'] }) {
++  const { status, role, problem, emailVerified, deleteAfter } = useSession();
++  const [steps, setSteps] = useState<ReadonlyArray<Step | undefined>>([params?.step]);
++  const go = (step: Step): void => setSteps((all) => [...all, step]);
++  const back = steps.length > 1 ? () => setSteps((all) => all.slice(0, -1)) : null;
++  useEffect(() => {
++    if (problem === 'importRefused') tellRefused();
++  }, [problem]);
++
++  switch (page({ status, role, problem, emailVerified, deleteAfter }, steps.at(-1))) {
++    case 'choose':
++      return <Choose onStep={go} />;
++    case 'register':
++      return <Register back={back} code={params?.code} />;
++    case 'login':
++      return <Login back={back} again={problem === 'expired'} onRegister={() => go('register')} />;
++    case 'letter':
++      return <Letter back={back} onManage={() => go('manage')} />;
++    case 'manage':
++      return <Manage back={back} onLetter={() => setSteps([undefined])} />;
++    case 'child':
++      return <Child />;
++    case 'again':
++      return <Again onLogin={() => go('login')} />;
++  }
++}
