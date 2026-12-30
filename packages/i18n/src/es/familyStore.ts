@@ -32,8 +32,8 @@ export const familyStore = {
     ride: 'Nunca hace falta. Un viaje a la semana es gratis para todo el mundo.',
   },
   passLeft: {
-    one: 'Todavía queda {count} día con paseo.',
-    other: 'Todavía quedan {count} días con paseo.',
+    one: 'El pase todavía tiene {count} día con paseo.',
+    other: 'El pase todavía tiene {count} días con paseo.',
   },
   has: '{name} ya lo tiene.',
   enough: '{name} ya lo recibió hoy. Con eso basta por un día.',
