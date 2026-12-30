@@ -1,82 +1,21 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
-diff --git a/apps/mobile/src/debug/controls.ts b/apps/mobile/src/debug/controls.ts
-index 87a106e75de9bf925ec02e9233929f266cc27187..220a600f59dc88ab02a37ca0eb50cefac29f7950 100644
---- a/apps/mobile/src/debug/controls.ts
-+++ b/apps/mobile/src/debug/controls.ts
-@@ -151,8 +151,9 @@ export const controls = {
- 
-   /** true = no network. */
-   offline: (on: boolean): void => airplane.switch(on),
--  permit: (which: 'steps' | 'location' | 'camera', permission: Permission): void =>
--    simulation.setPermission(which, permission),
-+  /** answer: what somebody taps when the phone asks. 'unasked' = "no, but ask me again", as on Android after a first "no". */
-+  permit: (which: 'steps' | 'location' | 'camera', permission: Permission, answer?: Permission): void =>
-+    simulation.setPermission(which, permission, answer),
-   /** Holds a QR code in front of the camera. Waits until a scanner is open; false = none was opened. */
-   async scan(text: string, timeoutMs = 5_000): Promise<boolean> {
-     for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50)) {
-diff --git a/apps/mobile/src/services/harness/simulation.ts b/apps/mobile/src/services/harness/simulation.ts
-index 7902e86827426bb0b12188d2a97a1ad3d26f61ca..9ae875b7072f3acc75ccc89895b4fc25f074ffb7 100644
---- a/apps/mobile/src/services/harness/simulation.ts
-+++ b/apps/mobile/src/services/harness/simulation.ts
-@@ -51,7 +51,8 @@ export interface Simulation {
-   setTime(time: string): void;
-   /** Moves the clock forward without walking. */
-   skip(ms: number): void;
--  setPermission(which: Asked, permission: Permission): void;
-+  /** answer: what somebody taps when the phone asks. 'unasked' = "no, but ask me again". */
-+  setPermission(which: Asked, permission: Permission, answer?: Permission): void;
- }
- 
- const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
-@@ -62,6 +63,7 @@ export function createSimulation(realNow: () => number = Date.now): Simulation {
-   const fixListeners = createListeners<[GpsFix]>();
-   const seconds = createListeners<[]>();
-   const permissions: Record<Asked, Permission> = { steps: 'granted', location: 'granted', camera: 'granted' };
-+  const answers: Record<Asked, Permission> = { ...permissions };
-   let offset = 0;
-   let heading = 0;
-   let strideM: number = BALANCE.movement.strideM.kid;
-@@ -84,7 +86,10 @@ export function createSimulation(realNow: () => number = Date.now): Simulation {
-   const sensor = (which: Asked) => ({
-     status: async (): Promise<Permission> => permissions[which],
-     async request(): Promise<Permission> {
--      if (permissions[which] === 'unasked') permissions[which] = 'granted';
-+      if (permissions[which] === 'unasked') {
-+        write('asked', which);
-+        permissions[which] = answers[which];
-+      }
-       return permissions[which];
-     },
-   });
-@@ -165,8 +170,9 @@ export function createSimulation(realNow: () => number = Date.now): Simulation {
-     skip(ms) {
-       offset += ms;
-     },
--    setPermission(which, permission) {
-+    setPermission(which, permission, answer = 'granted') {
-       permissions[which] = permission;
-+      answers[which] = answer;
-     },
-   };
- }
 diff --git a/e2e/garden.spec.ts b/e2e/garden.spec.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..d9194941486b07ae6257cbe2c1a7f2772cb96295
+index 0000000000000000000000000000000000000000..74efadc58cfc44a857c620530f95a56747a47a26
 --- /dev/null
 +++ b/e2e/garden.spec.ts
-@@ -0,0 +1,383 @@
+@@ -0,0 +1,385 @@
 +/** The garden: one kind next step, dream pots that grow with real steps, everybody who lives there, and a goodbye that is asked for once. */
 +import { largeLetters } from './support/evening.ts';
-+import type { Game } from './support/game.ts';
++import type { Game, Size } from './support/game.ts';
 +import { expect, test } from './support/game.ts';
 +import { makeFriends } from './support/journey.ts';
 +import { listen } from './support/voice.ts';
 +
 +const MAY = '2026-05-25T15:00';
-+const ALL = { also: ['small', 'tablet'] } as const;
++const ALL: { also: Size[] } = { also: ['small', 'tablet'] };
 +const FAMILY = ['snoozle', 'soxolo', 'mallowink', 'plumpo', 'fortling', 'grandoze', 'pillowatt'];
 +
 +const garden = (game: Game) => game.do((g) => g.nav.reset('garden'));
@@ -397,11 +336,13 @@ index 0000000000000000000000000000000000000000..d9194941486b07ae6257cbe2c1a7f277
 +  await seeds(game, 1);
 +  await grow(game, [null]);
 +  await game.do((g) => g.stores.device.getState().change({ calmMotion: true, bigButtons: true }));
-+  await largeLetters(game);
 +  await garden(game);
 +  await game.settled(4_000);
++  await largeLetters(game);
 +  await game.picture('large-letters', ALL);
 +  await id(game, 'pot-1').click();
++  await game.settled();
++  await largeLetters(game);
 +  await game.picture('large-letters-seeds', ALL);
 +});
 +

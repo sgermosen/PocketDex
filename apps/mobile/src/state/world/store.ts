@@ -213,7 +213,16 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
       end();
       const mine = starts;
       lately = [];
-      set({ mode, moving: false, tooFast: false, calm: true, outside: false, route: [], sensors: 'idle', askable: false });
+      set({
+        mode,
+        moving: false,
+        tooFast: false,
+        calm: true,
+        outside: false,
+        route: [],
+        sensors: 'idle',
+        askable: false,
+      });
       const { safety } = game.getState().player;
       if (!safety.modes[mode]) return set({ sensors: 'denied' });
       if (mode === 'gps' && !(device.getState().region === 'ready' && hasStreets(get().map)))
