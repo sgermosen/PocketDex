@@ -121,6 +121,9 @@ another name, a game without an end, a page that waits for somebody) is found th
    in the moment in which it hands it over* (`SensorSubscription.kt`). A phone that is busy drawing hands over a whole second at once, so only the first push of it arrived, and out of one push in a second nobody can hear steps. **Repaired (11:39 UTC)** in `services/phone/steps.ts`: on Android nothing is left out any more. `apps/mobile/test/steps.test.ts` pretends that library and that phone
    now: 0 of 40 steps without the repair, all of them with it. When steps are missing the finger writes down what the sensor felt and who listens to it (`pushes` in `phone.ts`)
 
-**Next step:** read the twelfth try (sent 11:40 UTC). It has the walk, the second friend in the Mist and the campfire to show.
+12. **(11:42 to 13:05 UTC, `finger-mya2byiq`) The walk is green, too: 171 steps are 94 m, and the app says 89 m** (still with `expo-sensors`, repaired at 11:39). The attic, the first friend and two thumbs were green once more. Then the 75 minutes of the day were over in the middle of the second friend, who stood there half out of the Mist:
+   the emulator had ended after ten minutes and began anew, and this machine was slow (a look took 35 seconds during the meeting, 23 the time before). Every picture of `life-2/` was looked at and is right. **The day may last 125 minutes since 13:06 UTC** (`DAY_MS` in `player.ts`, `look.yml`, `MINUTES` in `tools/look.mjs`)
+
+**Next step:** read the thirteenth try (sent 12:46 UTC, still with 75 minutes). It walks with our own step module of T-295. The second friend, the campfire and *opened again* after them are what no try has shown yet. The fourteenth takes the native build of 12:57 UTC, with the repaired module.
 
 **Seen from outside (T-275, 13:05 UTC):** the finger now also counts the media sessions of the game, which take the buttons of the headphones away from a podcast. Until a native build with `plugins/repair-sound.gradle` is there, this one line is red ("the phone knew N media sessions of ours") although every chapter may be green. That is the fault of the old app and not of your play.
