@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 08:36
+by: 2026-12-30-a
 needs: []
 files: [apps/mobile/src/ui/surfaces/use-size.ts (new), apps/mobile/src/ui/surfaces/Swiper.tsx, apps/mobile/src/ui/surfaces/Shelf.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/surfaces/SoftEdges.tsx, apps/mobile/src/ui/surfaces/ScrollWindow.tsx, apps/mobile/src/ui/controls/Segmented.tsx, apps/mobile/src/ui/controls/Slider.tsx, apps/mobile/src/ui/game/ProgressRibbon.tsx, apps/mobile/src/ui/game/StoryPlayer.tsx, apps/mobile/src/ui/game/PeoplePicker.tsx, apps/mobile/src/ui/shell/Toasts.tsx, apps/mobile/src/stage/OnStage.tsx, e2e/sizes.spec.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npm run e2e -- sizes on-stage
@@ -48,3 +50,6 @@ lost.
 - [ ] Every screen of the game looks the same whether the phone tells its sizes or not, and a test says so
 - [ ] A slider can be moved, a shelf is full and a swiper shows its card when no size was ever told
 - [ ] The real Android app was looked at once: `npm run look -- phone -g "screen-shop|screen-wardrobe|screen-album|screen-photo|screen-settings"`
+
+## Where it stands
+Just started.
