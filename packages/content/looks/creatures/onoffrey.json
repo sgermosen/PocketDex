@@ -1,288 +1,68 @@
 {
- "id": "onoffrey",
- "name": "Onoffrey",
- "memory": "Off, count to ten, on again. It works on people, too.",
- "pal": {
-  "a": "#f2b8b4",
-  "b": "#34458a",
-  "c": "#fff0dc",
-  "d": "#b07a62",
-  "g": "#ffdf9a",
-  "m": "#dfe3e8",
-  "y": "#ffc933"
- },
- "mat": "ceramic",
- "yaw": -17,
- "spine": [
-  0.35,
-  1.05
- ],
- "life": {
-  "speed": 0.8,
-  "hop": 0.22
- },
- "parts": [
-  {
-   "id": "body",
-   "shape": "slab",
-   "out": "rect",
-   "radius": 0.27,
-   "size": [
-    1.16,
-    1.24
-   ],
-   "depth": 0.4,
-   "bevel": 0.15,
-   "puff": 0.05,
-   "at": [
-    0,
-    0.74,
-    0
-   ],
-   "c": [
-    "a-6",
-    "a+16",
-    0.05,
-    0.95
-   ]
+  "id": "onoffrey",
+  "name": "Onoffrey",
+  "memory": "Off, count to ten, on again. It works on people, too.",
+  "pal": {
+    "a": "#f2b8b4", "b": "#34458a", "c": "#fff0dc", "d": "#b07a62", "g": "#ffdf9a", "m": "#dfe3e8", "y": "#ffc933"
   },
-  {
-   "id": "halo",
-   "shape": "slab",
-   "out": "rect",
-   "radius": 0.32,
-   "size": [
-    1.32,
-    1.4
-   ],
-   "depth": 0.1,
-   "bevel": 0.045,
-   "at": [
-    0,
-    0.74,
-    -0.14
-   ],
-   "c": [
-    "g-4",
-    "a-10",
-    0.2,
-    0.85
-   ],
-   "mat": "ember",
-   "glow": 0.55,
-   "glowAt": [
-    0,
-    0.6
-   ]
-  },
-  {
-   "id": "well",
-   "shape": "slab",
-   "out": "rect",
-   "radius": 0.13,
-   "size": [
-    0.42,
-    0.8
-   ],
-   "depth": 0.06,
-   "bevel": 0.025,
-   "half": true,
-   "at": [
-    0,
-    0.76,
-    0.235
-   ],
-   "c": "c",
-   "mat": "ceramic"
-  },
-  {
-   "id": "lever",
-   "at": [
-    0,
-    0.74,
-    0.27
-   ],
-   "rot": [
-    -14,
-    0,
-    0
-   ],
-   "move": [
-    "sway",
-    5,
-    0.25,
-    0,
-    0
-   ],
-   "pivot": [
-    0,
-    0,
-    0
-   ],
-   "cheer": [
-    -12,
-    0,
-    0
-   ],
-   "droop": [
-    34,
-    0,
-    0
-   ],
-   "parts": [
+  "mat": "ceramic",
+  "yaw": -17,
+  "spine": [0.35, 1.05],
+  "life": { "speed": 0.8, "hop": 0.22 },
+  "parts": [
     {
-     "shape": "slab",
-     "out": "rect",
-     "radius": 0.09,
-     "size": [
-      0.21,
-      0.34
-     ],
-     "depth": 0.24,
-     "bevel": 0.06,
-     "puff": 0.02,
-     "at": [
-      0,
-      0.05,
-      0.05
-     ],
-     "c": [
-      "y-8",
-      "y+12"
-     ],
-     "mat": "gloss"
-    }
-   ]
-  },
-  {
-   "use": "foot",
-   "x": 0.27,
-   "z": 0.05,
-   "r": [
-    0.13,
-    0.12,
-    0.17
-   ],
-   "c": "b",
-   "mat": "gloss",
-   "yaw": 14
-  },
-  {
-   "id": "sun",
-   "at": [
-    0,
-    1.06,
-    0.285
-   ],
-   "parts": [
-    {
-     "shape": "slab",
-     "out": "burst",
-     "points": 9,
-     "inner": 0.72,
-     "size": [
-      0.17,
-      0.17
-     ],
-     "depth": 0.03,
-     "bevel": 0.01,
-     "half": true,
-     "c": "y",
-     "mat": "ember"
-    }
-   ]
-  },
-  {
-   "id": "moon",
-   "use": "moon",
-   "at": [
-    0,
-    0.46,
-    0.285
-   ],
-   "size": 0.1,
-   "c": "b"
-  }
- ],
- "stickers": [
-  {
-   "at": [
-    0.33,
-    0.4
-   ],
-   "size": [
-    0.16,
-    0.2
-   ],
-   "roll": -18,
-   "paint": [
-    {
-     "p": "oval",
-     "c": "d",
-     "at": [
-      0.5,
-      0.5
-     ],
-     "r": [
-      0.3,
-      0.36
-     ],
-     "a": 0.35
+      "id": "body", "shape": "slab", "out": "rect", "radius": 0.27, "size": [1.16, 1.24], "depth": 0.4, "bevel": 0.15,
+      "puff": 0.05, "at": [0, 0.74, 0], "c": ["a-6", "a+16", 0.05, 0.95]
     },
     {
-     "p": "rings",
-     "c": "d",
-     "n": 4,
-     "r": 0.048,
-     "w": 0.42,
-     "squash": 1.35
+      "id": "halo", "shape": "slab", "out": "rect", "radius": 0.32, "size": [1.32, 1.4], "depth": 0.1, "bevel": 0.045,
+      "at": [0, 0.74, -0.14], "c": ["g-4", "a-10", 0.2, 0.85], "mat": "ember", "glow": 0.55, "glowAt": [0, 0.6]
+    },
+    {
+      "id": "well", "shape": "slab", "out": "rect", "radius": 0.13, "size": [0.42, 0.8], "depth": 0.06, "bevel": 0.025,
+      "half": true, "at": [0, 0.76, 0.235], "c": "c", "mat": "ceramic"
+    },
+    {
+      "id": "lever", "at": [0, 0.74, 0.27], "rot": [-14, 0, 0], "move": ["sway", 5, 0.25, 0, 0], "pivot": [0, 0, 0],
+      "cheer": [-12, 0, 0], "droop": [34, 0, 0],
+      "parts": [
+        {
+          "shape": "slab", "out": "rect", "radius": 0.09, "size": [0.21, 0.34], "depth": 0.24, "bevel": 0.06,
+          "puff": 0.02, "at": [0, 0.05, 0.05], "c": ["y-8", "y+12"], "mat": "gloss"
+        }
+      ]
+    },
+    { "use": "foot", "x": 0.27, "z": 0.05, "r": [0.13, 0.12, 0.17], "c": "b", "mat": "gloss", "yaw": 14 },
+    {
+      "id": "sun", "at": [0, 1.06, 0.285],
+      "parts": [
+        {
+          "shape": "slab", "out": "burst", "points": 9, "inner": 0.72, "size": [0.17, 0.17], "depth": 0.03,
+          "bevel": 0.01, "half": true, "c": "y", "mat": "ember"
+        }
+      ]
+    },
+    { "id": "moon", "use": "moon", "at": [0, 0.46, 0.285], "size": 0.1, "c": "b" }
+  ],
+  "stickers": [
+    {
+      "at": [0.33, 0.4], "size": [0.16, 0.2], "roll": -18,
+      "paint": [
+        { "p": "oval", "c": "d", "at": [0.5, 0.5], "r": [0.3, 0.36], "a": 0.35 },
+        { "p": "rings", "c": "d", "n": 4, "r": 0.048, "w": 0.42, "squash": 1.35 }
+      ]
     }
-   ]
-  }
- ],
- "faces": [
-  {
-   "x": 0.36,
-   "y": 0.95,
-   "eyes": 1,
-   "eye": {
-    "kind": "smiling",
-    "size": 0.19,
-    "ink": "#28305e",
-    "glow": "#ffb77a"
-   },
-   "mouth": false,
-   "blush": "#ef7f86",
-   "blushX": 0.0,
-   "blushSize": 0.1,
-   "blushY": -0.24
-  }
- ],
- "face": {
-  "x": -0.36,
-  "y": 0.95,
-  "eyes": 1,
-  "eye": {
-   "kind": "round",
-   "size": 0.2,
-   "ink": "#28305e",
-   "glow": "#ffb77a"
+  ],
+  "faces": [
+    {
+      "x": 0.36, "y": 0.95, "eyes": 1, "eye": { "kind": "smiling", "size": 0.19, "ink": "#28305e", "glow": "#ffb77a" },
+      "mouth": false, "blush": "#ef7f86", "blushX": 0, "blushSize": 0.1, "blushY": -0.24
+    }
+  ],
+  "face": {
+    "x": -0.36, "y": 0.95, "eyes": 1, "eye": { "kind": "round", "size": 0.2, "ink": "#28305e", "glow": "#ffb77a" },
+    "mouth": "open", "happy": "laugh", "mouthX": 0.36, "mouthY": -0.7, "mouthSize": 0.12, "blush": "#ef7f86",
+    "blushX": 0, "blushY": -0.26, "blushSize": 0.1
   },
-  "mouth": "open",
-  "happy": "laugh",
-  "mouthX": 0.36,
-  "mouthY": -0.7,
-  "mouthSize": 0.12,
-  "blush": "#ef7f86",
-  "blushX": 0.0,
-  "blushY": -0.26,
-  "blushSize": 0.1
- },
- "pose": {
-  "head": [
-   3,
-   0,
-   6
-  ]
- }
+  "pose": { "head": [3, 0, 6] }
 }
