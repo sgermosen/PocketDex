@@ -12,9 +12,9 @@ import type {
 import {
   addCreature,
   autoAction,
-  charmEffect,
   createMatch,
   DAY,
+  effectOn,
   execute,
   MINUTE,
   newPlayer,
@@ -179,8 +179,8 @@ export class Play {
   /** The charm of this round with the wanted effect, if it is on the table. */
   charm(effect: 'soft' | 'plain' | 'prickly') {
     const e = this.state.encounter!;
-    const { element } = this.content.speciesById.get(e.speciesId)!;
-    return e.charms.find((c) => charmEffect(c, element) === effect);
+    const species = this.content.speciesById.get(e.speciesId)!;
+    return e.charms.find((c) => effectOn(c, species) === effect);
   }
 
   /** Clears the Mist of the running encounter like somebody who understands it. */

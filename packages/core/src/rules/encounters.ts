@@ -1,7 +1,7 @@
 /** Clearing the Mist: meet, feel, soothe, ribbon. No step depends on luck. */
 
 import { BALANCE } from '../balance.ts';
-import { charmEffect, charmMultiplier, softSpotsOf } from '../chart.ts';
+import { effectOn, multiplierOf, softSpotsFor, softSpotsOf } from '../chart.ts';
 import type { CommandOf, GameEvent } from '../commands.ts';
 import type { Species } from '../content-types.ts';
 import { addCreature, buddyElement, joinLevel, markAlbum } from '../creature.ts';
@@ -79,11 +79,14 @@ function meetPersonal(g: Engine, id: string): Met {
 
 function offerCharms(g: Engine, species: Species, count: number, id: string, round: number): ElementId[] {
   const rng = g.rng('charms', `${id}:${round}`);
-  const soft = rng.shuffle(softSpotsOf(species.element));
-  const rest = rng.shuffle(ELEMENTS.filter((e) => !soft.includes(e)));
-  // one soft spot is always there; explorers see both
-  const charms = [soft[0]!, ...rest.slice(0, count - 1)];
-  if (count > 3) charms[charms.length - 1] = soft[1]!;
+  const [one, other] = rng.shuffle(softSpotsOf(species.element));
+  const own = species.softSpot?.needs;
+  const all = softSpotsFor(species);
+  const rest = rng.shuffle(ELEMENTS.filter((e) => !all.includes(e)));
+  // one soft spot is always there, every second time the own one; explorers see two, and the own one is always among them
+  const first = own && rng.chance(0.5) ? own : one!;
+  const charms = [first, ...rest.slice(0, count - 1)];
+  if (count > 3) charms[charms.length - 1] = first === own ? one! : (own ?? other!);
   return rng.shuffle(charms);
 }
 
@@ -148,10 +151,14 @@ function encounterOf(g: Engine, phase: EncounterPhase): Encounter {
   return e;
 }
 
+/** The faces on the table. An update may give somebody another feeling in the middle of a meeting: its face has to be there. */
+export const facesOf = ({ feelings }: Pick<Encounter, 'feelings'>, mood: MoodId): MoodId[] =>
+  feelings.includes(mood) ? feelings : [...feelings.slice(0, -1), mood];
+
 export function purifyFeeling(g: Engine, cmd: CommandOf<'purify.feeling'>): void {
   const e = encounterOf(g, 'feel');
-  if (!e.feelings.includes(cmd.guess)) fail('invalid', 'That face is not on the table');
   const mood = g.species(e.speciesId).mood;
+  if (!facesOf(e, mood).includes(cmd.guess)) fail('invalid', 'That face is not on the table');
   const right = cmd.guess === mood;
   g.s.stats.feelingsAsked++;
   if (right) {
@@ -170,7 +177,7 @@ export function purifyRound(g: Engine, cmd: CommandOf<'purify.round'>): void {
   if (!e.charms.includes(cmd.charm)) fail('invalid', 'That charm is not on the table');
   const score = share(cmd.score, 'score');
   const species = g.species(e.speciesId);
-  const effect = charmEffect(cmd.charm, species.element);
+  const effect = effectOn(cmd.charm, species);
 
   let byTreat = 0;
   const favouriteTreat = species.treat === cmd.treat;
@@ -181,8 +188,8 @@ export function purifyRound(g: Engine, cmd: CommandOf<'purify.round'>): void {
   }
   const power = P.charmPower + s.level * P.perKeeperLevel + masteryLevel(s.charms[cmd.charm]) * P.perMasteryLevel;
   const buddy = buddyElement(s, g.c);
-  const byBuddy = buddy && charmEffect(buddy, species.element) === 'soft' ? P.buddyPower : 0;
-  const byCharm = power * charmMultiplier(cmd.charm, species.element) + byBuddy;
+  const byBuddy = buddy && effectOn(buddy, species) === 'soft' ? P.buddyPower : 0;
+  const byCharm = power * multiplierOf(effect) + byBuddy;
   const byGame = P.gamePower * Math.max(P.minGameScore, score);
 
   e.mist = Math.max(0, e.mist - byCharm - byGame - byTreat);

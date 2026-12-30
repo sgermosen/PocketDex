@@ -36,6 +36,8 @@ export interface FormDraft {
   ring?: Ring;
   daypart?: Daypart;
   build?: Build;
+  /** Its own soft spot, and why. Not its element, not what that needs anyway, and not what that grumbles at. */
+  wish?: [needs: ElementId, because: string];
   /** What the previous form needs to become this one. Defaults: 2 hearts, then 4 hearts. */
   needs?: { hearts?: number; thread?: number; item?: string; when?: GlowUp['when'] };
 }
@@ -84,6 +86,7 @@ const make = (
   rarity,
   line,
   stage,
+  ...(f.wish ? { softSpot: { needs: f.wish[0], because: f.wish[1] } } : {}),
   treat: f.treat ?? t.treat,
   ring: f.ring ?? t.ring ?? 0,
   ...(f.daypart ?? t.daypart ? { daypart: (f.daypart ?? t.daypart)! } : {}),

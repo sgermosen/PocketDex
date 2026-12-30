@@ -36,6 +36,7 @@ import { LevelButton } from './LevelButton.tsx';
 import { middleBeside, mouthReach } from './mouth.ts';
 import type { Move } from './Painted.tsx';
 import { PaintedFriend } from './Painted.tsx';
+import { createRest } from './rest.ts';
 import { BreakTray, GlowTray, MoreTray } from './Trays.tsx';
 import { Treats } from './Treats.tsx';
 import { readClock, useClock } from './use-clock.ts';
@@ -179,12 +180,12 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
     );
     return true;
   }
-  const grownAt = useRef(0);
+  const [rest] = useState(() => createRest(LEVEL_REST_MS, () => readClock().now));
   function grow(): void {
-    if (readClock().now - grownAt.current < LEVEL_REST_MS) return feel.tap();
+    if (rest.lasts()) return feel.tap();
     const result = run({ type: 'creature.level', uid });
     if (!result.ok) return refuse(t(`common.error.${result.error}`), 'medal');
-    grownAt.current = readClock().now;
+    rest.begin();
     feel.success();
     cheer(result.events);
     playFx('burst', { at: mouth() ?? undefined, tints: [species.tint[1], '#fff3cf', species.tint[0]] });

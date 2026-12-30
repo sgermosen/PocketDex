@@ -31,7 +31,8 @@ Played on 30 December with the code of the app against the real server, fifteen 
 - `apps/server/src/services/guard.ts`: `futureMs`, and that the time of a player never goes back
 - `packages/core/src/rules/encounters.ts`, `meetWild`: a half hour and its short grace
 
-## Two ways, neither tried
+## Steps
+Choose one of two ways. Neither has been tried.
 1. **Wait.** The phone moves nothing. It stays in its later time, as it does already after an empty battery, and sends only what is not in the future any more. After three hours everybody is there. The price: for so long the server does not know the walk, so gifts, trades and the family jar have to wait as well (`onServer` sends the whole queue first),
    and the globe goes to sleep too early. Bearable for hours, not for days.
 2. **Believe.** The server takes a walk from the future when the phone has the seeds of that day, and the time of this player stands still until the truth has caught up. Nobody gains anything, because every day still comes once. The price: a change in `guard.ts`, which is the lock against cheating, and an answer to what happens to the walk of the true evening after it.

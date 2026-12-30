@@ -29,7 +29,7 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(() => world?.close());
 
-/** Afternoon of a Saturday in autumn. The last night of summer time in Europe is the next one but six. */
+/** Afternoon of a Saturday in autumn. In Europe summer time ends in the night after the next Saturday. */
 const SATURDAY = Date.parse('2027-10-23T13:00:00Z');
 
 class Tablet {
