@@ -21,6 +21,7 @@ import type { Base } from './base.ts';
 import { Devices } from './devices.ts';
 import { Export } from './export.ts';
 import { Families } from './families.ts';
+import { FamilyNews } from './family-news.ts';
 import { Farewell } from './farewell.ts';
 import { Friends } from './friends.ts';
 import { Gifts } from './gifts.ts';
@@ -58,6 +59,8 @@ export interface Services {
   devices: Devices;
   sessions: Sessions;
   players: Players;
+  /** Tells everybody how full the jar of the family is. Call `look` after the commit. */
+  familyNews: FamilyNews;
   families: Families;
   outbox: Outbox;
   accounts: Accounts;
@@ -115,7 +118,8 @@ export function createServices(
   const devices = new Devices(base, adapters.integrity, limiter);
   const sessions = new Sessions(base, notices);
   const players = new Players(base, live, notices);
-  const families = new Families(base, players, notices);
+  const familyNews = new FamilyNews(base, players, live, background);
+  const families = new Families(base, players, familyNews, notices);
   const outbox = new Outbox(base, adapters.mailer);
   const accounts = new Accounts({
     base,
@@ -125,11 +129,12 @@ export function createServices(
     devices,
     sessions,
     players,
+    familyNews,
     families,
     outbox,
     notices,
   });
-  const farewell = new Farewell(base, accounts, families, sessions, notices, outbox);
+  const farewell = new Farewell(base, accounts, familyNews, families, sessions, notices, outbox);
   const exporter = new Export(base, accounts, families, sessions);
   const stores = new Map(adapters.stores.map((s) => [s.provider, s]));
   const settlement = new Settlement(base, live, players, background, stores);
@@ -153,6 +158,7 @@ export function createServices(
     devices,
     sessions,
     players,
+    familyNews,
     families,
     outbox,
     accounts,
@@ -161,8 +167,8 @@ export function createServices(
     stores,
     settlement,
     orders,
-    sync: new Sync(base, players, live, families),
-    guestImport: new GuestImport(base, players, live),
+    sync: new Sync(base, players, live, families, familyNews),
+    guestImport: new GuestImport(base, players, live, familyNews),
     assets: new Assets(base),
     atlas: new AtlasCache(base, adapters.atlas),
     jobs: new JobRunner(base),

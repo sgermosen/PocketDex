@@ -86,11 +86,12 @@ the 5 seconds of `packages/content/test/validate.test.ts:22` (T-103), which a cr
 Decisions, each with its reason:
 - **The sheet is `tall`.** Collected cards become small; a sheet as high as its content would sink with every touch.
 - **The button card lies in the footer, right above *Collect*.** The touch and what it does are in one place, and it can be seen wherever the list stands. In the list it would be out of sight on small phones.
+- **Title and way back stay where they are, only the list below them scrolls.** They used to scroll away with it, and because the board leads the eye by itself, a small phone opened without any visible way home. (Review, 30 December.)
 - **The list is a `ScrollView` of its own** (`Page scroll={false}`), because the eye is led (`use-guide.ts`): when the sheet opens and a second after each touch it moves to the next one that rings, if that one cannot be seen completely.
-  Never by itself while somebody reads. It uses `useEdges` and `SoftEdges` of the kit, like every page.
+  Never by itself while somebody reads. A card that is higher than the room for it shows its beginning: what it is counts more than what it brings. It uses `useEdges` and `SoftEdges` of the kit, like every page.
 - **The arrow stands at the right end of the presents;** below the picture for the left hand and on phones narrower than 360, where presents and arrow do not fit side by side.
-- **Everything on the board can be heard with a touch** (`Heard.tsx`): an open quest (its picture swings once), a collected one and the button card. Whoever cannot read learns what it wants and what it is good for. For a screen reader the row says the
-  same without a touch. Wick says the good end, so that this can be heard as well.
+- **Everything on the board can be heard with a touch** (`Heard.tsx`): an open quest (its picture swings once), its presents ("60 buttons and Wind Chime": nobody knows them by the picture alone), a collected one and the button card. It gives way a
+  little under the finger. Whoever cannot read learns what it wants and what it is good for. For a screen reader the row says the same without a touch. Wick says the good end, so that this can be heard as well.
 - **A second touch within 0.4 s belongs to the first.** A small or trembling finger touches twice, and *Collect* stands in the same place for the next quest: without this one trembling touch would take two presents, or change two cards.
 - **A collected card keeps its small picture** beside the title: a child that cannot read knows which one it was.
 - **"Done" stays in the place of the button for a second** after the last claim, so that the button card does not slide away while a button is sewn on. After a full card it is there for 1.9 s even if something else rings:

@@ -8,6 +8,7 @@ import { adoptGuest, BALANCE, DAY, SCHEMA_VERSION } from '@game/core';
 import { z } from 'zod';
 import { refuse } from '../http/errors.ts';
 import type { Base } from './base.ts';
+import type { FamilyNews } from './family-news.ts';
 import type { LiveStore } from './live.ts';
 import type { PlayerRow, Players } from './players.ts';
 import type { PlayerSession } from './sessions.ts';
@@ -24,11 +25,13 @@ export class GuestImport {
   private readonly base: Base;
   private readonly players: Players;
   private readonly live: LiveStore;
+  private readonly familyNews: FamilyNews;
 
-  constructor(base: Base, players: Players, live: LiveStore) {
+  constructor(base: Base, players: Players, live: LiveStore, familyNews: FamilyNews) {
     this.base = base;
     this.players = players;
     this.live = live;
+    this.familyNews = familyNews;
   }
 
   run(session: PlayerSession, { state: save }: ImportRequest): Promise<PlayerResponse> {
@@ -41,7 +44,11 @@ export class GuestImport {
       if (row.importedAt !== null) throw refuse('alreadyImported');
       if (hasPlayed(row.state)) throw refuse('importRefused', 'This player has already started to play');
       const now = Math.max(clock.now(), row.guard.at);
-      const next = adopt(save, row, adoptGuest(save, row.id, this.live.content, now));
+      const [quest] = await t.query(
+        "SELECT 1 FROM players WHERE family_id = $1 AND state #> '{quests,family,0}' IS NOT NULL LIMIT 1",
+        [row.familyId],
+      );
+      const next = adopt(save, row, adoptGuest(save, row.id, this.live.content, now), { joins: !!quest });
       row.booking.replace(row.state, next, 'import');
       row.state = next;
       row.changed = true;
@@ -49,6 +56,7 @@ export class GuestImport {
       row.liveVersion = this.live.version;
       await this.players.save(t, row);
       await t.query('UPDATE players SET imported_at = $2 WHERE id = $1', [row.id, now]);
+      t.afterCommit(() => this.familyNews.look(row.familyId));
       const excess = tooMuch(save);
       if (excess) await signal(t, row.id, 'save', excess, now);
       return this.players.view(row);
@@ -58,8 +66,16 @@ export class GuestImport {
 
 const hasPlayed = (s: PlayerState): boolean => s.stats.meters > 0 || Object.keys(s.creatures).length > 0;
 
-/** What the account already knows better than the phone: who this is, and what the grown-up has decided. */
-function adopt(save: PlayerState, { state: old, role }: PlayerRow, taken: PlayerState): PlayerState {
+/**
+ * What the account already knows better than the phone: who this is, and what the grown-up has decided.
+ * `joins`: the family works on a quest already.
+ */
+function adopt(
+  save: PlayerState,
+  { state: old, role }: PlayerRow,
+  taken: PlayerState,
+  { joins }: { joins: boolean },
+): PlayerState {
   const { purchases, monthlyCapCents } = old.safety;
   // a grown-up brings the own settings along; those of a child come from the parent area of the account
   const safety = role === 'adult' ? { ...taken.safety, purchases, monthlyCapCents } : old.safety;
@@ -75,8 +91,9 @@ function adopt(save: PlayerState, { state: old, role }: PlayerRow, taken: Player
       helper: save.profile?.ageBand === old.profile.ageBand ? taken.profile.helper : old.profile.helper,
     },
     safety,
-    // the family quest belongs to the family: whoever arrives later joins the one that is running
-    quests: old.quests.family.length
+    // The family quest belongs to the family. Whoever arrives later joins the one that is running, a moment after this
+    // (family-news.ts), and the own one stays behind: with a higher number it would push the others out of theirs
+    quests: joins
       ? {
           ...taken.quests,
           family: old.quests.family,

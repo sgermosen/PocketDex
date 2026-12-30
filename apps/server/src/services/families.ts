@@ -18,6 +18,7 @@ import { addDays } from '../lib/clock.ts';
 import { newCode } from '../lib/codes.ts';
 import { newId } from '../lib/ids.ts';
 import type { Base } from './base.ts';
+import type { FamilyNews } from './family-news.ts';
 import type { Notices } from './notices.ts';
 import type { PlayerRow, Players } from './players.ts';
 import type { PlayerSession } from './sessions.ts';
@@ -43,11 +44,13 @@ const nameContext = (familyId: string): string => `family:${familyId}`;
 export class Families {
   private readonly base: Base;
   private readonly players: Players;
+  private readonly familyNews: FamilyNews;
   private readonly notices: Notices;
 
-  constructor(base: Base, players: Players, notices: Notices) {
+  constructor(base: Base, players: Players, familyNews: FamilyNews, notices: Notices) {
     this.base = base;
     this.players = players;
+    this.familyNews = familyNews;
     this.notices = notices;
   }
 
@@ -196,6 +199,7 @@ export class Families {
         this.base.clock.now(),
       ]);
       await this.notices.send(t, { topic: 'family', family: session.familyId });
+      t.afterCommit(() => this.familyNews.look(session.familyId));
       return { playerId: row.id, role: 'kid', nickname, ageBand, avatar, level: row.state.level };
     });
   }

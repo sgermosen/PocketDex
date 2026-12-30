@@ -91,10 +91,15 @@ describe('passwords', () => {
     const hash = await slow.hash('walk in the park');
     const time = async (stored: string | null) => {
       const start = process.hrtime.bigint();
-      for (let i = 0; i < 5; i++) await slow.verify('wrong password', stored);
+      await slow.verify('wrong password', stored);
       return Number(process.hrtime.bigint() - start);
     };
-    const [known, unknown] = [await time(hash), await time(null)];
+    // in turns, and the quickest of each: a busy machine makes a measurement longer, never shorter
+    let [known, unknown] = [Infinity, Infinity];
+    for (let i = 0; i < 5; i++) {
+      known = Math.min(known, await time(hash));
+      unknown = Math.min(unknown, await time(null));
+    }
     expect(Math.max(known, unknown) / Math.min(known, unknown)).toBeLessThan(2.5);
     expect(await slow.verify('x', 'not a hash')).toEqual({ ok: false, outdated: false });
   });

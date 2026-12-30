@@ -1,9 +1,9 @@
 /** Sprites as files and as materials for flat signs: rings, glows, soft shadows. */
-import { ViroMaterials } from '@reactvision/react-viro';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { AssetSource } from '../../contracts/services.ts';
 import { director } from '../director.ts';
 import { made } from '../files/made.ts';
+import { lessons, useKnown } from './engine-knows.ts';
 import type { SpriteName } from './sprites.ts';
 import { drawSprite } from './sprites.ts';
 
@@ -45,29 +45,45 @@ export function useSprites(names: readonly SpriteName[]): Files | null {
   return files.key === key ? files.files : null;
 }
 
-const created = new Set<string>();
 /** shine = adds its light to what is behind it, cover = lies on top like paint. */
 export type Blend = 'shine' | 'cover';
 
-/** Name of a material with this sprite in this colour. The picture must have been loaded with useSprites. */
-export function spriteMaterial(sprite: SpriteName, color: string, blend: Blend): string | null {
-  const source = found.get(sprite);
-  if (!source) return null;
-  const name = `stage-${blend}-${sprite}-${color.replace('#', '')}`;
-  if (!created.has(name)) {
-    created.add(name);
-    ViroMaterials.createMaterials({
-      [name]: {
-        lightingModel: 'Constant',
-        diffuseTexture: source as { uri: string },
-        diffuseColor: color,
-        blendMode: blend === 'shine' ? 'Add' : 'Alpha',
-        writesToDepthBuffer: false,
-        cullMode: 'None',
-        wrapS: 'Clamp',
-        wrapT: 'Clamp',
-      },
-    } as Parameters<typeof ViroMaterials.createMaterials>[0]);
-  }
-  return name;
+const nameOf = (sprite: SpriteName, color: string, blend: Blend): string =>
+  `stage-${blend}-${sprite}-${color.replace('#', '')}`;
+const lookOf = (picture: AssetSource, color: string, blend: Blend): object => ({
+  lightingModel: 'Constant',
+  diffuseTexture: picture,
+  diffuseColor: color,
+  blendMode: blend === 'shine' ? 'Add' : 'Alpha',
+  writesToDepthBuffer: false,
+  cullMode: 'None',
+  wrapS: 'Clamp',
+  wrapT: 'Clamp',
+});
+
+/** Names of the materials with this sprite, one for each colour. null until the engine knows them all: the curtain waits for that. */
+export function useSpriteMaterials(
+  sprite: SpriteName,
+  colors: readonly string[],
+  blend: Blend,
+): readonly string[] | null {
+  const key = colors.join();
+  const names = useMemo(() => key.split(',').map((color) => nameOf(sprite, color, blend)), [sprite, key, blend]);
+  const picture = useSprites([sprite])?.[sprite];
+  const known = useKnown(names);
+  useEffect(() => {
+    if (known) return;
+    if (picture)
+      lessons.teach(
+        Object.fromEntries(
+          key.split(',').map((color) => [nameOf(sprite, color, blend), lookOf(picture, color, blend)]),
+        ),
+      );
+    return director.loading(true, `${blend} ${sprite}`);
+  }, [known, picture, sprite, key, blend]);
+  return known ? names : null;
 }
+
+/** Name of the material with this sprite in this colour, for a flat sign. null until the engine knows it. */
+export const useSpriteMaterial = (sprite: SpriteName, color: string, blend: Blend): string | null =>
+  useSpriteMaterials(sprite, [color], blend)?.[0] ?? null;

@@ -4,7 +4,7 @@ import type { RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../../state/index.ts';
 import type { Blend } from '../look/sprite-materials.ts';
-import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
+import { useSpriteMaterials } from '../look/sprite-materials.ts';
 import type { SpriteName } from '../look/sprites.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
@@ -73,7 +73,7 @@ export function Trail({ walker, ground, steps }: TrailProps) {
 }
 
 function Marks({ look, walker, ground }: { look: TrailLook } & Omit<TrailProps, 'steps'>) {
-  const ready = useSprites([look.sprite]);
+  const materials = useSpriteMaterials(look.sprite, look.colors, look.blend);
   const nodes = useRef<Array<ViroNode | null>>([]);
   const [trail] = useState(() => createTrail(MARKS, look));
   const [shown] = useState(() => new Map<number, number>());
@@ -98,31 +98,26 @@ function Marks({ look, walker, ground }: { look: TrailLook } & Omit<TrailProps, 
       }),
     [trail, shown, walker, ground, look],
   );
-  if (!ready) return null;
-  return Array.from({ length: MARKS }, (_, i) => {
-    const material = spriteMaterial(look.sprite, look.colors[i % look.colors.length]!, look.blend);
-    return (
-      <ViroNode
-        key={i}
-        ref={(node: ViroNode | null) => {
-          nodes.current[i] = node;
-        }}
-        scale={HIDDEN}
-        {...(look.flat ? {} : { transformBehaviors: ['billboard'] })}
-      >
-        {material ? (
-          <ViroQuad
-            {...(look.flat ? { rotation: [-90, 0, 0] as V3 } : {})}
-            width={look.width}
-            height={look.width}
-            opacity={look === STEPS ? 0.6 : 0.95}
-            materials={[material]}
-            shadowCastingBitMask={0}
-            renderingOrder={2}
-            ignoreEventHandling
-          />
-        ) : null}
-      </ViroNode>
-    );
-  });
+  if (!materials) return null;
+  return Array.from({ length: MARKS }, (_, i) => (
+    <ViroNode
+      key={i}
+      ref={(node: ViroNode | null) => {
+        nodes.current[i] = node;
+      }}
+      scale={HIDDEN}
+      {...(look.flat ? {} : { transformBehaviors: ['billboard'] })}
+    >
+      <ViroQuad
+        {...(look.flat ? { rotation: [-90, 0, 0] as V3 } : {})}
+        width={look.width}
+        height={look.width}
+        opacity={look === STEPS ? 0.6 : 0.95}
+        materials={[materials[i % materials.length]!]}
+        shadowCastingBitMask={0}
+        renderingOrder={2}
+        ignoreEventHandling
+      />
+    </ViroNode>
+  ));
 }

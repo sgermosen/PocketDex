@@ -14,7 +14,7 @@ import { rig } from './camera/rig.ts';
 import { keepGoing } from './clock.ts';
 import { director } from './director.ts';
 import { Fingers } from './Fingers.tsx';
-import { registerMaterials } from './look/materials.ts';
+import { registerMaterials, useMaterialsKnown } from './look/materials.ts';
 import { loop } from './loop.ts';
 import { setPictureRefs } from './picture';
 import { Root } from './Root.tsx';
@@ -39,7 +39,8 @@ export function Stage({ covered = false }: StageProps) {
   const navigator = useRef<unknown>(null);
   const quality = useQuality();
   const calm = useCalm();
-  const engine = useStore(director.store, (state) => state.engine);
+  const known = useMaterialsKnown();
+  const engine = useStore(director.store, (state) => (known ? state.engine : 'none'));
 
   useEffect(() => {
     setPictureRefs({ view, navigator });

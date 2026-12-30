@@ -75,7 +75,7 @@ jar of the daughter, on every phone, without anybody doing anything for it. The 
 - [ ] `npm run status -- --details` no longer names the route, and `npm run check` is green
 
 ## Where it stands
-In work since 2026-12-30 02:22. **Nothing of it is in the code yet.** The very next step: step 1 in `family-quest.ts`, with its tests in `quests.test.ts`; then the server from step 2 on.
+In work since 2026-12-30 02:22. **Works:** the rules (step 1), in `family-quest.ts` with tests in `quests.test.ts`; also what the route will answer, `familyQuestInfo(members, content)`, so that no rule lives in the server. **Missing:** the server. The very next step: step 2, `services/family-news.ts`.
 
 **Decisions, each with its reason**
 - **Only the same quest adds up**: the share of a member counts when number *and* id of the quest are the same. `familyQuest` is `pool[number % pool.length]`, so after a release with one more family quest the same number means another quest, and metres would fill a jar of Brumigos for nothing.
@@ -85,3 +85,4 @@ In work since 2026-12-30 02:22. **Nothing of it is in the code yet.** The very n
   (`packages/core/src/rules/quest-board.ts`, not in the list above, nobody works on it) hands the old one over when the family is one number further: the family only goes on when the jar was full. This follows from the data alone, so it also heals after a crash.
 - **A guest never brings a family quest along when somebody in the family has one.** An honest guest at quest 5, or a forged one at 10,000, would otherwise move the whole family on and wipe the running jar.
 - The rule how full the jar is and who counts lives once, in `family-quest.ts`; `familyNews` and the route both use it.
+- `familyNews(members, content?)`: the content says which quest somebody gets who is moved to another number, because after a release that can be another one than the family has. Without it (simulation, older tests) it is the one of whoever is furthest.

@@ -11,7 +11,7 @@ import { GATE, HOME_LANTERN, homeLantern, lampSpot, lanternGate, paperLantern, w
 import { Particles } from '../effects/Effects.tsx';
 import type { Layer } from '../effects/recipes.ts';
 import { useModel } from '../files/models.ts';
-import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
+import { useSpriteMaterial, useSprites } from '../look/sprite-materials.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
 import { size } from '../place.ts';
@@ -91,8 +91,7 @@ function useNear(walker: RefObject<Readonly<Walk>>, x: number, z: number): boole
 
 /** Column of light that is seen from far away. */
 function Beam({ color, height, width, opacity }: { color: string; height: number; width: number; opacity: number }) {
-  const ready = useSprites(['streak', 'glow']);
-  const material = ready && spriteMaterial('streak', color, 'shine');
+  const material = useSpriteMaterial('streak', color, 'shine');
   return material ? (
     <ViroNode position={[0, height / 2, 0]} transformBehaviors={['billboardY']}>
       <ViroQuad
@@ -280,8 +279,7 @@ export function Home({
 }
 
 function Halo({ color, at, width, opacity }: { color: string; at: V3; width: number; opacity: number }) {
-  const ready = useSprites(['glow']);
-  const material = ready && spriteMaterial('glow', color, 'shine');
+  const material = useSpriteMaterial('glow', color, 'shine');
   return material ? (
     <ViroQuad
       position={at}

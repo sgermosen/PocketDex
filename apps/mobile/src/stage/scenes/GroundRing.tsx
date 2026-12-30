@@ -2,7 +2,7 @@
 import { ViroNode, ViroQuad } from '@reactvision/react-viro';
 import type { RefObject } from 'react';
 import { useEffect, useRef } from 'react';
-import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
+import { useSpriteMaterial } from '../look/sprite-materials.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
 import { size, turn } from '../place.ts';
@@ -18,7 +18,8 @@ interface GroundRingProps {
 }
 
 export function GroundRing({ color, width, at = [0, 0, 0], opacity = 0.75, pushed }: GroundRingProps) {
-  const ready = useSprites(['ring', 'glow']);
+  const ring = useSpriteMaterial('ring', color, 'shine');
+  const glow = useSpriteMaterial('glow', color, 'shine');
   const node = useRef<ViroNode>(null);
   useEffect(
     () =>
@@ -31,10 +32,6 @@ export function GroundRing({ color, width, at = [0, 0, 0], opacity = 0.75, pushe
       }),
     [pushed],
   );
-  const [ring, glow] = [
-    ready && spriteMaterial('ring', color, 'shine'),
-    ready && spriteMaterial('glow', color, 'shine'),
-  ];
   if (!ring || !glow) return null;
   const flat = { rotation: [-90, 0, 0] as V3, shadowCastingBitMask: 0, ignoreEventHandling: true };
   return (

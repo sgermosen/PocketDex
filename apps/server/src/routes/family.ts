@@ -18,7 +18,7 @@ const familyName = z
   );
 
 export const familyRoutes: Area = ({ router, services }) => {
-  const { accounts, base, families, farewell, players } = services;
+  const { accounts, base, families, familyNews, farewell, players } = services;
 
   router.route('GET /v1/me', {
     access: 'player',
@@ -96,6 +96,11 @@ export const familyRoutes: Area = ({ router, services }) => {
     body: safetySchema.partial(),
     limits: [{ by: 'family', max: 120, windowS: 3_600 }],
     handler: ({ session, params, body }) => families.changeSafety(session, params.id, body),
+  });
+
+  router.route('GET /v1/family/quest', {
+    access: 'player',
+    handler: ({ session }) => familyNews.quest(session),
   });
 
   router.route('GET /v1/family/report', {

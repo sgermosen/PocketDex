@@ -1,5 +1,6 @@
 /** All named materials of the 3D stage and the one place that changes their uniforms. */
 import { ViroMaterials } from '@reactvision/react-viro';
+import { lessons, useKnown } from './engine-knows.ts';
 import type { ShaderPieces } from './shaders.ts';
 import * as shaders from './shaders.ts';
 
@@ -84,6 +85,7 @@ const TABLE = {
 export type MaterialName = keyof typeof TABLE;
 const NAMES = Object.keys(TABLE) as MaterialName[];
 export const engineName = (name: MaterialName): string => `stage-${name}`;
+const ENGINE_NAMES = NAMES.map(engineName);
 
 /** Must be drawn after everything that is solid. */
 export const seeThrough = (name: MaterialName): boolean => 'writesToDepthBuffer' in TABLE[name][0] && name !== 'sky';
@@ -110,8 +112,10 @@ export function registerMaterials(): void {
       materialUniforms: uniforms.map((uniform) => ({ name: uniform, type: 'vec4', value: FIRST[uniform] })),
     };
   }
-  ViroMaterials.createMaterials(definitions as Parameters<typeof ViroMaterials.createMaterials>[0]);
+  lessons.teach(definitions);
 }
+/** No view of the engine may be created earlier. */
+export const useMaterialsKnown = (): boolean => useKnown(ENGINE_NAMES);
 
 const push = (name: MaterialName, uniform: Uniform, value: Vec4): void =>
   ViroMaterials.updateShaderUniform(engineName(name), uniform, 'vec4', value);

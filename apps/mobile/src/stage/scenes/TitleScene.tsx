@@ -10,7 +10,7 @@ import { burst } from '../effects/Effects.tsx';
 import { Air } from '../look/Air.tsx';
 import { paint, painted } from '../look/materials.ts';
 import { attic } from '../look/moods.ts';
-import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
+import { useSpriteMaterial } from '../look/sprite-materials.ts';
 import { Weather } from '../look/Weather.tsx';
 import { loop } from '../loop.ts';
 import { ease, mix, pop } from '../math.ts';
@@ -30,7 +30,8 @@ export function TitleScene({ scene }: { scene: Extract<StageScene, { kind: 'titl
     { target: [0, 0.21, 0], yaw: 0, pitch: 13, distance: Math.max(1.35, distance), fov: 34 },
     { yaw: 14, pitch: [8, 24], zoom: [0.85, 1.2] },
   );
-  const sprites = useSprites(['glow', 'streak']);
+  const halos = useSpriteMaterial('glow', '#ff9b3d', 'shine');
+  const beams = useSpriteMaterial('streak', '#5f74c4', 'shine');
   const flame = useRef<ViroNode>(null);
   const halo = useRef<ViroNode>(null);
   const woke = useRef(lit);
@@ -79,8 +80,6 @@ export function TitleScene({ scene }: { scene: Extract<StageScene, { kind: 'titl
     });
   }, [lit]);
 
-  const halos = sprites && spriteMaterial('glow', '#ff9b3d', 'shine');
-  const beams = sprites && spriteMaterial('streak', '#5f74c4', 'shine');
   return (
     <>
       <Weather mood={lit ? LIT : DARK} shadowWidth={3.2} shadowMap={quality.shadowMap} shadowAt={[0, 0, -0.2]} />
