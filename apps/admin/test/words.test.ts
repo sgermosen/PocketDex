@@ -59,7 +59,7 @@ describe('signals', () => {
       '47 minutes of walking too many',
     );
     expect(signalText({ rule: 'integrity', detail: 'no proof' })).toBe('No proof');
-    expect(signalText({ rule: 'awake', detail: '2027-03-09' })).toMatch(/Mar.9/);
+    expect(signalText({ rule: 'awake', detail: '2027-03-09' })).toMatch(/^9.Mar.2027$/);
     expect(signalText({ rule: 'phones', detail: '4 families' })).toBe('4 families');
   });
 });
