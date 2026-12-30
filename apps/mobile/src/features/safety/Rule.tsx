@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { IconName } from '../../ui/index.ts';
-import { Icon, Rows, Slider, SPACE, TOUCH, Toggle, useText, Words } from '../../ui/index.ts';
+import { colours, Icon, Rows, Slider, SPACE, TOUCH, Toggle, useText, Words } from '../../ui/index.ts';
 
 export interface RuleProps {
   icon: IconName;
@@ -28,7 +28,13 @@ export function Rule({ icon, title, value, end, text, children, testID }: RulePr
         </Words>
         {end ??
           (value ? (
-            <Words kind="number" color="accent" align="right" style={styles.value} testID={testID && `${testID}-value`}>
+            <Words
+              kind="number"
+              color={colours.navy}
+              align="right"
+              style={styles.value}
+              testID={testID && `${testID}-value`}
+            >
               {value}
             </Words>
           ) : null)}
@@ -117,7 +123,7 @@ export function Group({ title, children }: { title: string; children: React.Reac
 const styles = StyleSheet.create({
   group: { gap: SPACE.small },
   heading: { marginLeft: SPACE.tiny },
-  rule: { gap: SPACE.small, paddingVertical: SPACE.medium, paddingHorizontal: SPACE.normal },
+  rule: { gap: SPACE.tiny, paddingVertical: SPACE.medium, paddingHorizontal: SPACE.normal },
   head: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, minHeight: TOUCH - 8 },
   title: { flex: 1, minWidth: 0 },
   value: { flexShrink: 0, maxWidth: '45%' },

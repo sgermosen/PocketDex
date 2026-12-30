@@ -54,8 +54,8 @@ export const rules = {
     last: 'Siempre queda encendida una forma de caminar.',
     gentle: 'Modo suave',
     gentleText: 'Para piernas que necesitan descanso: el camino en el mapa cuenta del todo. Nadie pregunta por qué.',
-    noPlace: 'El teléfono se guarda su posición',
-    noPlaceText: 'El mapa en vivo la necesita. Puedes permitirla en los ajustes del teléfono.',
+    noPlace: 'El teléfono dice que no',
+    noPlaceText: 'El mapa en vivo necesita la posición. Puedes permitirla en los ajustes del teléfono.',
   },
 
   usual: {
@@ -75,7 +75,7 @@ export const rules = {
     limit: 'Límite por mes',
     less: 'Menos',
     more: 'Más',
-    dollars: 'dólares estadounidenses al mes, para toda la familia',
+    dollars: 'Dólares estadounidenses al mes, para toda la familia.',
     about: 'Aquí son más o menos {price}.',
     tomorrow: 'Desde mañana, {time}. Hasta entonces el límite es {now}.',
     today: 'Desde hoy, {time}. Hasta entonces el límite es {now}.',

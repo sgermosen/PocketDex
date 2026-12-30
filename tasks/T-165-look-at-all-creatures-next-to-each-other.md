@@ -188,11 +188,11 @@ what is different now. **MUST** comes first; for all others the line names the e
 - [x] lullawolf (done: no red: a soft blue blanket with stars in one paw, the straw house is a night lamp with a ring and a lit window, only two small teeth): What it carries in its paw is a soft blue blanket, nothing red. The little house is a night lamp.
 
 **Hullabaloo Fair**
-- [ ] letgorilla: **MUST.** One forearm up with the other hand in the bend of the arm is an insult in half of Europe and America. It lets go: both arms high, palms open, above it the swing or the strings of the balloons.
-- [ ] hatishoo: The face of the rabbit looks out and sneezes, the lining is light and starry; the hat does not swallow anybody.
-- [ ] cardbeep: With Robstacle: a bare brown box with a box as a head belongs to somebody. Painted cardboard (turquoise, yellow, drawn dials and buttons), a head that is no box (a colander, a round tin, a funnel), eyes like everybody else's without red.
-- [ ] robstacle: See Cardbeep. They are one family, so change both together; it sulks, it is not evil.
-- [ ] boalero: Feathers, not coils: long loose loops hung over a hook, pink with plum tips. No heap.
+- [x] letgorilla: **done.** both long arms go up together, palms open and fingers spread, one shoe lost; dusty blue with a peach face instead of violet, forehead of a gorilla.
+- [x] hatishoo: **done.** the hat stands upright, a pink rabbit with the red nose looks out in the middle of Ah... ah..., lilac lining with golden stars, the handkerchief is the endless chain of silk scarves.
+- [x] cardbeep: **done.** a round turquoise biscuit tin as head with the biscuit under its lid, a yellow painted shoebox with dial and buttons, big eyes on the tin; the red bottle caps are its ears. The text says biscuit tin now, in English and Spanish.
+- [x] robstacle: **done.** same tin head with the lid pulled down over a sulking face, a wide yellow box with the stripe of a road barrier and a meter that is low on hugs. Stayborg got the same tin and paint, so that the three stay a family.
+- [x] boalero: **done.** single feathers with plum tips, one long loose loop over a coat stand, a crest, grandpa's bowler hat on the other hook; no heap.
 
 **Remarks of the lead about the redrawn ones** (30 December, sheets of the festivals, the harbour, the kitchen, the cosy globe, the garden, the snow and the library; for whoever finishes this task, together with what the strangers say):
 - *kneezer:* the printed pea pod between the legs reads as a big mouth with green teeth. Put it higher and smaller, or on the side of the bag.

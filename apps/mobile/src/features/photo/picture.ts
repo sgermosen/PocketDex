@@ -161,6 +161,10 @@ export function stick(stickers: readonly Sticker[], icon: StickerIcon, tall: num
   };
   return [...kept, inside(made, tall)];
 }
+/** The picture gets another shape, because somebody unfolds the phone: what was near the lower edge stays near it. */
+export const reshape = (stickers: readonly Sticker[], from: number, to: number): Sticker[] =>
+  stickers.map((one) => inside({ ...one, y: (one.y / from) * to }, to));
+
 /** A frame comes or goes: what lies where it was glued makes room for it. What a child has moved stays where the child wants it. */
 export function reframe(stickers: readonly Sticker[], tall: number, framed: boolean): Sticker[] {
   const [before, after] = [spotsOf(tall, !framed), spotsOf(tall, framed)];

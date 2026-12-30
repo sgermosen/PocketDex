@@ -47,7 +47,7 @@ export function Bars({ days, measure }: BarsProps) {
   const grows = useAnimatedStyle(() => ({ transform: [{ scaleY: grown.value }] }));
 
   const part = width / days.length;
-  const thick = Math.min(28, part * 0.64);
+  const thick = Math.min(28, part * 0.68);
   const everyDay = days.length <= 7;
 
   const touch = ({ nativeEvent }: GestureResponderEvent): void => {
@@ -60,9 +60,13 @@ export function Bars({ days, measure }: BarsProps) {
 
   return (
     <View style={styles.all}>
-      <View testID="day-line">
-        <Words kind="strong" align="center" accessibilityLiveRegion="polite">
-          {t('parents.report.day', { day: dayName(t, days[chosen]!.dayKey, now), numbers: dayText(t, days[chosen]!) })}
+      {/* two lines on every day, so that nothing below jumps under the finger */}
+      <View testID="day-line" accessible accessibilityRole="text" accessibilityLiveRegion="polite">
+        <Words kind="label" align="center" color="soft" lines={1}>
+          {dayName(t, days[chosen]!.dayKey, now)}
+        </Words>
+        <Words kind="strong" align="center">
+          {dayText(t, days[chosen]!)}
         </Words>
       </View>
       {/* one place to touch for all days: thirty of them are too thin for a thumb, but a finger can slide over them */}

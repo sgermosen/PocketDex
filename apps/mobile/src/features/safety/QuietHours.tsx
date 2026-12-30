@@ -2,7 +2,7 @@ import type { SafetySettings } from '@game/core';
 import { BALANCE } from '@game/core';
 import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { SPACE, Stepper, useText, Words } from '../../ui/index.ts';
+import { feel, IconButton, SPACE, useText, Words } from '../../ui/index.ts';
 import { SwitchRule } from './Rule.tsx';
 import type { Patch } from './rule-book.ts';
 import { hasQuiet, quarterFrom, quietLabel } from './rules.ts';
@@ -63,31 +63,35 @@ interface ClockProps {
   onStep(way: 1 | -1): void;
   testID: string;
 }
+/** Not a <Stepper>: a clock has no end, and the buttons of the two lie exactly below each other, however wide the time is. */
 function Clock({ title, earlier, later, minute, onStep, testID }: ClockProps) {
   const t = useText();
+  const step = (way: 1 | -1) => () => {
+    feel.step();
+    onStep(way);
+  };
   return (
-    <View style={styles.clock}>
+    <View style={styles.clock} testID={testID}>
       <Words kind="strong" style={styles.word}>
         {title}
       </Words>
-      <Stepper
-        label={title}
-        lessLabel={earlier}
-        moreLabel={later}
-        value={minute}
-        // a clock has no end
-        min={Number.NEGATIVE_INFINITY}
-        max={Number.POSITIVE_INFINITY}
-        format={t.time}
-        onChange={(next) => onStep(next > minute ? 1 : -1)}
-        testID={testID}
-      />
+      <View style={styles.time}>
+        <IconButton icon="sign-minus" label={earlier} feeling={null} onPress={step(-1)} />
+        <View style={styles.value} accessibilityLiveRegion="polite">
+          <Words kind="heading" lines={1} align="center">
+            {t.time(minute)}
+          </Words>
+        </View>
+        <IconButton icon="sign-plus" label={later} feeling={null} onPress={step(1)} />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  clocks: { gap: SPACE.small },
+  clocks: { gap: SPACE.small, paddingBottom: SPACE.tiny },
   clock: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: SPACE.small },
-  word: { flexShrink: 1 },
+  word: { minWidth: 52, flexShrink: 1 },
+  time: { flex: 1, maxWidth: 232, flexDirection: 'row', alignItems: 'center', gap: SPACE.tiny },
+  value: { flex: 1, minWidth: 0 },
 });
