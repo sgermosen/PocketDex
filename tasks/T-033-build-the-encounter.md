@@ -120,6 +120,9 @@ and midnight: all of that holds. Found, and being repaired in this order:
 - [ ] 320 x 568 with five charms (every grown-up has five): from letters of 1.5 on they lie over what Wick says, and with 1.3 the treats hang below the edge. The glass shrinks to a dot with large letters and big buttons. "Página nueva en tu álbum" is cut
 - [ ] An answer goes away by itself faster than the notes of the game say that a second-grader reads. Hearts and burst start in the middle of the screen and not at the painted friend
 
+**Seen from outside** (2026-12-29-a, 11:38 UTC, by the second pair of eyes of the welcome): in the great moment a touch leads on after 3.0 seconds (`COLOURS.touch`, `Onward` in `Colours.tsx`), but the name only comes after 3.5. A child who does not stop touching never sees who it is.
+In the welcome a test that touches every 140 ms from the ribbon on proved it; there a touch counts 1.2 seconds after the name now (`JoinsUs.tsx`). Thank you for the hint about the reason: it was right, and it is repaired in the same way.
+
 **Seen from outside** (2026-12-29-a, 09:21 UTC, by the builder of the games): without the 3D picture the painted friend did not answer the cues of a game. **Repaired (10:10 UTC):** `usePainted()` hears by itself whatever is asked of the
 stage (`useCue`), also `clip`: it hops for every good touch, waves when the shy one looks out, and its head sinks at the end of the lullaby. The Mist that it loses lies behind the toys now (`Painted.tsx`), with `playFx` it lay over them. The
 second thing, two sheets of Mist at once during the statue, is written down in T-105.
