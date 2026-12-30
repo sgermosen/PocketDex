@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { LANGUAGES } from '@game/i18n';
 import { expect, it } from 'vitest';
-import { beside, page, REFUSED, shorter, UNPACK } from '../playable/build.ts';
+import { beside, boot, intoPacks, page, shorter } from '../playable/build.ts';
 
 const read = (name: string): string =>
   readFileSync(fileURLToPath(new URL(`../playable/${name}`, import.meta.url)), 'utf8');
@@ -15,32 +15,70 @@ it('works in any folder: no address begins at the root of the server', () => {
   expect(beside('get("/v1/live") // see docs/assets/x')).toBe('get("/v1/live") // see docs/assets/x');
 });
 
-it('gives every file a short name', () => {
-  const file = 'assets/assets/generated/images/snoozle.0c5e1b2a3c4d5e6f0c5e1b2a3c4d5e6f.webp';
-  const { code, names } = shorter(`module.exports = "./${file}"; const other = "./assets/unknown.webp";`, [file]);
-  expect(code).toBe('module.exports = "./files/0c5e1b2a.webp"; const other = "./assets/unknown.webp";');
-  expect([...names]).toEqual([[file, 'files/0c5e1b2a.webp']]);
+it('asks for a picture by its short name, and leaves letters beside the page', () => {
+  const picture = 'assets/assets/generated/images/snoozle.0c5e1b2a3c4d5e6f0c5e1b2a3c4d5e6f.webp';
+  const letters = 'assets/fonts/Baloo.9f5e1b2a3c4d5e6f0c5e1b2a3c4d5e6f.ttf';
+  const { code, names } = shorter(`a = "./${picture}"; b = './${letters}'; c = "./assets/unknown.webp";`, [
+    picture,
+    letters,
+  ]);
+  expect(code).toBe('a = window.files["0c5e1b2a.webp"]; b = "./9f5e1b2a.ttf"; c = "./assets/unknown.webp";');
+  expect([...names.values()]).toEqual(['0c5e1b2a.webp', '9f5e1b2a.ttf']);
   expect(() => shorter('', ['assets/without-a-sum.webp'])).toThrow('has no sum in its name');
 });
 
-it('gives the game a model that travelled as text', async () => {
+it('begins a new pack when one is full, and never cuts a file in two', () => {
+  const file = (name: string, size: number) => ({ name, bytes: Buffer.alloc(size, name) });
+  const packs = intoPacks([file('a', 30), file('b', 30), file('c', 300), file('d', 3)], 100).map((text) =>
+    JSON.parse(text),
+  );
+  expect(packs.map((pack) => Object.keys(pack))).toEqual([['a', 'b'], ['c'], ['d']]);
+  expect(Buffer.from(packs[1].c, 'base64')).toEqual(file('c', 300).bytes);
+});
+
+it('unpacks everything before the game starts, and gives it models as if they lay beside the page', async () => {
   const model = Buffer.from([0x67, 0x6c, 0x54, 0x46, 0, 255, 128, 7]);
-  const asked: string[] = [];
-  const load = async (url: string) => {
-    asked.push(url);
-    return url.endsWith('.json') ? Response.json({ base64: model.toString('base64') }) : new Response('as it is');
-  };
-  const window: { fetch: (url: string) => Promise<Response> } = { fetch: load };
-  new Function('window', UNPACK.replaceAll(/<\/?script>/g, ''))(window);
-  expect(Buffer.from(await (await window.fetch('./assets/a.glb')).arrayBuffer())).toEqual(model);
-  expect(await (await window.fetch('./assets/a.webp')).text()).toBe('as it is');
-  expect(asked).toEqual(['./assets/a.glb.json', './assets/a.webp']);
-  expect(['a.glb', 'viro-web.data', 'a.data.json', 'a.webp'].map((name) => REFUSED.test(name))).toEqual([
-    true,
-    true,
-    false,
-    false,
-  ]);
+  const [pack = ''] = intoPacks([{ name: '0c5e1b2a.glb', bytes: model }]);
+  const kept = new Map<string, Blob>();
+  const bar = { style: { width: '0' } };
+  let started = '';
+  const over = new Promise<void>((done) => {
+    const window: Record<string, unknown> = {
+      fetch: async (url: string) => {
+        if (url === 'files-1.json') return new Response(pack);
+        return new Response(kept.get(url) ?? `the server's ${url}`);
+      },
+    };
+    const document = {
+      getElementById: () => bar,
+      createElement: () => ({}),
+      body: {
+        append: ({ src }: { src: string }) => {
+          started = src;
+          done();
+        },
+      },
+    };
+    const address = {
+      createObjectURL: (blob: Blob) => {
+        kept.set(`blob:${kept.size}`, blob);
+        return `blob:${kept.size - 1}`;
+      },
+    };
+    const code = boot(read('boot.js'), [{ name: 'files-1.json', bytes: pack.length }], 'game-1.js');
+    new Function('window', 'document', 'URL', code)(window, document, address);
+    Object.assign(globalThis, { playable: window });
+  });
+  await over;
+  const { playable } = globalThis as unknown as { playable: { files: object; fetch: typeof fetch } };
+  Reflect.deleteProperty(globalThis, 'playable');
+  expect(started).toBe('game-1.js');
+  expect(bar.style.width).toBe('100%');
+  expect(playable.files).toEqual({ '0c5e1b2a.glb': 'blob:0' });
+  expect(kept.get('blob:0')?.type).toBe('model/gltf-binary');
+  for (const address of ['blob:0', './viro/0c5e1b2a.glb'])
+    expect(Buffer.from(await (await playable.fetch(address)).arrayBuffer())).toEqual(model);
+  expect(await (await playable.fetch('./other.webp')).text()).toBe("the server's ./other.webp");
 });
 
 it('speaks every language of the game', () => {

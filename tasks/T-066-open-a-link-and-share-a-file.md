@@ -68,9 +68,6 @@ The same question stands in front of single buttons on pages for children: 15 mo
 - [x] `npm run privacy:check` is green: no new permission and no new library.
 
 ## Where it stands
-Just started.
-
-## Where it stands
 **Works, all steps.** `openLink` and `shareFile` on the real phone and on the pretend one (diary: `opened`, `shared`), `askOnce()` and `openOutside(url)` from `nav/index.ts`, the fifteen minutes of the sunset with `askOnce()`, words, guide.
 Checked: `ui/outside` with the real door and the real pile of screens, `e2e/globe.spec.ts` "fifteen minutes" (the rooms are closed right behind the yes), types, `privacy:check`.
 

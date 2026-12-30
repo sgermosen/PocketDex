@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { hush, say } from '../../src/ui/voice.ts';
+import { hush, say, toSay } from '../../src/ui/voice.ts';
 
 const heard = vi.hoisted((): string[] => []);
 vi.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
@@ -25,4 +25,11 @@ it('lets a screen that goes to sleep stop its own line, but not what the next sc
   expect(heard.at(-1)).toBe('Once upon a time');
   stopStory();
   expect(heard.at(-1)).toBe('(silence)');
+});
+
+it('takes a breath after a headline, which has no full stop', () => {
+  expect(toSay('A new page', 'It is in the album.')).toBe('A new page. It is in the album.');
+  expect(toSay('Walk home?', 'The sun is getting low')).toBe('Walk home? The sun is getting low.');
+  expect(toSay('¿Volvemos a casa?', undefined, ' ')).toBe('¿Volvemos a casa?');
+  expect(toSay('He said “hello!”', '')).toBe('He said “hello!”');
 });

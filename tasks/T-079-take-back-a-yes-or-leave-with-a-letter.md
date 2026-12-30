@@ -5,7 +5,9 @@ phase: 2
 tier: opus
 size: M
 area: server
-status: open
+status: taken
+since: 2026-12-30 01:14
+by: 2026-12-29-a
 needs: [T-078]
 files: [packages/core/src/routes.ts, apps/server/src/db/migrations/006_letters.sql (new), apps/server/src/services/consents.ts (new), apps/server/src/services/farewell.ts, apps/server/src/services/accounts.ts, apps/server/src/services/index.ts, apps/server/src/services/export.ts, apps/server/src/mail/texts.ts, apps/server/src/mail/templates.ts, apps/server/src/mail/index.ts, apps/server/src/routes/auth.ts, apps/server/src/routes/links.ts, apps/server/src/routes/link-texts.ts, apps/server/src/jobs/index.ts, apps/server/test/accounts/letters.test.ts (new), apps/server/test/support/world.ts, apps/server/test/public.test.ts, apps/server/test/adapters/mail.test.ts, apps/server/test/jobs.test.ts, apps/mobile/test/privacy-gate.test.ts, e2e/letters.spec.ts (new), docs/legal/en/delete-your-account.md, docs/legal/es/delete-your-account.md, docs/legal/DATA_MAP.md, docs/legal/RELEASE_CHECKLIST.md, docs/COMPLIANCE.md, docs/SECURITY.md, docs/DEPLOYMENT.md, .env.example]
 verify: npx vitest run --project server accounts/ public mail jobs && npx vitest run --project mobile privacy-gate && npm run e2e -- letters
@@ -65,3 +67,6 @@ app with accounts. Whoever can read the letters of an address owns the account: 
 - [ ] Every sentence of text 3 and of the page "Delete your account" is true.
 - [ ] A second agent has looked for a way to delete somebody else's child or account, and for a way to learn whether an address is known.
 - [ ] `npm run check` is green.
+
+## Where it stands
+Just started.

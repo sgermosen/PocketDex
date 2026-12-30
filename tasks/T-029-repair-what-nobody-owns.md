@@ -32,3 +32,15 @@ The readers of the backlog found faults between the screens. Each is small, none
 - [ ] `npm run check` is green
 
 ## Where it stands
+- **1, speed:** done. `stage/Root.tsx` calls `useMeter` while the globe or the garden is open and in front. `quality.test.ts` (6).
+- **2, things move:** built, `things.test.ts` (4) is green; the picture before and after is still missing.
+- **3 to 6:** not begun.
+- **Next step:** pictures of 2 with `e2e/zz-shell-things.spec.ts` (scratch, delete it afterwards), then step 3 in `ui/surfaces/Dialog.tsx`.
+
+**Decisions**
+- *The meter counts no frame while a model or a piece of the map is on its way, and warms up again afterwards* (`push(dt, undisturbed)`): on the globe something still arrives long after the curtain has opened, and a phone would be called slow for the rest of the day because of it.
+- *In a browser the harness fixes the level*: it has no graphics card and would fall to `low` in the middle of a test. A test build on a real phone measures (T-105 needs that).
+- *Which clip a thing has comes from the list of the factory* (`FoundModel.clips`): eight things have none, and the engine would look for a missing clip ten times.
+- *A thing that is too far away pauses in its pose* (`Model still`) and goes on from there: only `run` changes in the object for the engine, so nothing jumps back.
+- *Every thing begins up to 1.8 s later than its neighbour*, by its place: four lamps in a row would nod in time.
+- *Near is 55 m*: behind that a lamp that sways is a few pixels wide.

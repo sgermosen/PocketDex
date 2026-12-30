@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,6 +17,7 @@ import { colours } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
 import { Ink, ThemeProvider, useTheme } from '../theme/theme.tsx';
 import { ROUND, SHADOW, SPACE, seam } from '../theme/tokens.ts';
+import { say, toSay } from '../voice.ts';
 import { ScrollWindow } from './ScrollWindow.tsx';
 
 export interface Answer {
@@ -93,6 +94,22 @@ export function Dialogs() {
   );
 }
 
+/** Whoever cannot read hears the question, and again after a touch. What grown-ups are asked is not said aloud. */
+function useSpoken({ title, text }: Asked, open: boolean): (() => void) | undefined {
+  const { grownUp, readAloud, language } = useTheme();
+  const line = toSay(title, text);
+  const stop = useRef<() => void>(undefined);
+  const read = useCallback(() => {
+    stop.current = say({ text: line, language });
+  }, [line, language]);
+  const byItself = readAloud && !grownUp;
+  useEffect(() => {
+    if (open && byItself) read();
+    return () => stop.current?.();
+  }, [open, byItself, read]);
+  return grownUp ? undefined : read;
+}
+
 /** Points above the keyboard in which a question with a field and two answers has room. */
 const ROOMY = 440;
 
@@ -103,6 +120,7 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
   const { covered, typing } = useRoomToType();
   const tight = covered > 0 && height - insets.top - covered < ROOMY;
   const t = useText();
+  const read = useSpoken(asked, open);
   const here = useSharedValue(0);
   useEffect(() => {
     here.value = open ? glide(1, calm, 'pop') : withTiming(0, { duration: 150 }, () => scheduleOnRN(onGone));
@@ -163,14 +181,16 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
                       <Icon name={asked.icon} size={grownUp ? 44 : 72} />
                     </View>
                   ) : null)}
-                <Words kind="title" align="center">
-                  {asked.title}
-                </Words>
-                {asked.text ? (
-                  <Words kind="body" align="center" color="soft">
-                    {asked.text}
+                <Pressable style={styles.words} accessible={false} disabled={!read} onPress={read}>
+                  <Words kind="title" align="center">
+                    {asked.title}
                   </Words>
-                ) : null}
+                  {asked.text ? (
+                    <Words kind="body" align="center" color="soft">
+                      {asked.text}
+                    </Words>
+                  ) : null}
+                </Pressable>
                 {asked.field}
               </ScrollWindow>
             </TypingProvider>
@@ -222,6 +242,7 @@ const styles = StyleSheet.create({
   },
   window: { flexShrink: 1 },
   content: { alignItems: 'center', gap: SPACE.medium },
+  words: { gap: SPACE.medium },
   patch: {
     width: 112,
     height: 112,

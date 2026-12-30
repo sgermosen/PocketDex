@@ -102,7 +102,12 @@
       "owners": ["Copyright 2000-2021 JetBrains s.r.o."],
       "address": "https://github.com/JetBrains/java-annotations"
     },
-    { "name": "JSR-305", "licence": "Apache-2.0", "address": "https://github.com/findbugsproject/findbugs" },
+    {
+      "name": "JSR-305",
+      "licence": "BSD-3-Clause",
+      "notice": "notices/jsr-305.txt",
+      "address": "https://github.com/amaembo/jsr-305"
+    },
     {
       "name": "Kotlin",
       "licence": "Apache-2.0",

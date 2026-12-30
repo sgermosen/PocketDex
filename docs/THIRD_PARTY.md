@@ -648,7 +648,7 @@ npm does not know these, so they are listed by hand in `tools/licences/by-hand.j
 | Infer annotations | MIT | react-native | https://github.com/facebook/infer |
 | javax.inject | Apache-2.0 | react-native | https://github.com/javax-inject/javax-inject |
 | JetBrains annotations | Apache-2.0 | react-native | https://github.com/JetBrains/java-annotations |
-| JSR-305 | Apache-2.0 | react-native | https://github.com/findbugsproject/findbugs |
+| JSR-305 | BSD-3-Clause | react-native | https://github.com/amaembo/jsr-305 |
 | Kotlin | Apache-2.0 | react-native | https://github.com/JetBrains/kotlin |
 | kotlinx.coroutines | Apache-2.0 | react-native | https://github.com/Kotlin/kotlinx.coroutines |
 | LLVM | Apache-2.0 | react-native | https://llvm.org |

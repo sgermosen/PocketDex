@@ -1,10 +1,8 @@
 /** The app plus everything that may stand in front of any screen. */
-import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { App } from './App.tsx';
 import { config } from './config.ts';
 import { GrownUpQuestion } from './services/grown-up/GrownUpQuestion.tsx';
-import { startStores } from './state/start.ts';
 
 type Tools = Array<React.ComponentType>;
 
@@ -27,9 +25,6 @@ function testTools(): Tools {
 const tools = testTools();
 
 export function Root() {
-  useEffect(() => {
-    void startStores();
-  }, []);
   return (
     <SafeAreaProvider>
       <App />

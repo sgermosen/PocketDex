@@ -133,9 +133,13 @@ describe('the way to a friendship', () => {
     expect(heard).toEqual([]);
     expect(await questionsOf(world, two.kid)).toHaveLength(1);
     await sign(world, two.kid);
+    const stored = () => world.db.query('SELECT * FROM friendships WHERE $1::UUID IN (a_id, b_id)', [one.kid.id]);
+    const before = await stored();
+    world.clock.advance(1_000);
     expect((await accept(two.kid, one.kid)).body.status).toBe('friend');
     expect((await ask(one.kid, two.kid)).body.status).toBe('friend');
-    expect(await rowsOf(world, one.kid, two.kid)).toHaveLength(1);
+    expect(before).toHaveLength(1);
+    expect(await stored()).toEqual(before);
   });
 
   it('cannot be written into the database without four times yes', async () => {

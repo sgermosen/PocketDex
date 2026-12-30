@@ -65,14 +65,15 @@ Begun 30 December, 00:02 UTC. Order of work: the list of words with its test, th
 
 - Works: steps 1 to 7. The list of words with a bad and a good sentence for every entry, used by the content, the texts of the app, the stores and `tools/test/words.test.ts` for everything outside of the game. `tools/test/charter.test.ts` compares the table
   of the charter with the tests; 13 rows name tests that exist, three of them an open task as well (T-027, T-074, T-102), and E14 waits for T-110. E6, E9 (the numbers) and E12 have new tests
-- Proven in a copy of the project outside of this folder, one change after the other, everything taken back each time (names in brackets = the test that turned red):
+- Proven in a copy of the project outside of this folder, one change after the other, each taken back before the next one:
   - Both sentences of *Done when* in a letter, a legal text, a text of the app and an item, in English and in Spanish: a test and, for items and stores, the command as well name the place, the word and the reason. For an item the place is "item firefly-jar description" and not a file
-  - A new file `services/birthday.ts` with one Spanish sentence; a renamed test, a renamed browser test, a skipped test, a row that is gone from a table, T-027 set to `done`, words instead of a proof, a rule taken out of the table: red, each with a message that says what to do
-  - The rules themselves, broken in the code, and always one of the tests was red that the table names. E1: a seed for money, a ride that brings anybody. E2: a pass that brings experience, three shortcuts a day, free rides that pile up. E3: a night that costs hearts. E4: longer walks, longer days, later nights, a thing that calls
-    the sun back. E6: a feature that plans a note, a library for push on the server. E7: ten buttons for a new day, a streak, quests of the day. E8: buttons for money. E9: a price on another shelf, a door for grown-ups that lets everybody in, a purchase without asking, a limit of 100 dollars. E10: an offer with an end, a festival that
-    does not come back. E12: a leaderboard, a rank, a goal for new friends. E13: a globe that takes everybody for calm
-- Missing: the same for E5 (browser) and for the four places in the server (E2, twice E9, E12), they wait for a turn of the machine; the last run of all checks
-- Next step: those runs, then the review
+  - "Only {days} days left" and "Termina en {time}" in a text of the app; a new file `services/birthday.ts` with one Spanish sentence; a renamed test, a renamed browser test, a skipped test, a row that is gone from a table, a test in a folder that nobody runs, T-027 set to `done`, words instead of a proof, a rule taken out of the table: red,
+    each with a message that says what to do
+  - The rules themselves, broken in the code, and always one of the tests was red that the table names. E1: a seed for money, a ride that brings anybody. E2: a pass that brings experience, three shortcuts a day, free rides that pile up, rides for sale although the operators have switched them off. E3: a night that costs hearts. E4: longer walks, longer days, later nights, a thing that calls
+    the sun back. E5: a campfire where Home is small (in the browser, with a style on the running page). E6: a feature that plans a note, a library for push on the server. E7: ten buttons for a new day, a streak, quests of the day. E8: buttons for money. E9: a price on another shelf, a door for grown-ups that lets everybody in, a purchase without asking, a limit of 100 dollars, a child that orders, a store that nobody has opened. E10: an offer with an end, a festival that
+    does not come back. E12: a leaderboard, a rank, a goal for new friends, buttons for whoever comes with an invitation. E13: a globe that takes everybody for calm
+- Missing: the last run of all checks waits for a turn of the machine
+- Next step: that run, then the review by somebody else
 
 Found while reading, and decided:
 - **Spanish creatures and stories were never checked by `npm run check`** (3,253 texts): `content:check` looks at English only, `--language=es` had to be typed by hand. A test in `packages/content` does it from now on, for every language in `translations`.
@@ -87,6 +88,7 @@ Found while reading, and decided:
 - **The language of a text outside of the game** is taken from the file name or from the nearest key or variable that is called like a language. Without any, all lists are tried. Later, a Portuguese word that is bad in Spanish needs its language written beside it.
 - **The texts for the stores are read by `tools/test/words.test.ts` as well**, because `store:check` runs by itself only before a release (`release.yml`), and a word should be found on the day when it is written. `brand.json` is no place for texts: it holds the address of the repository, which ends like a forbidden word.
 - **The gate reads tests with the parser, not with a pattern**, so a name in a comment or in a text does not count. Rows of a table of examples count (`it.each`), because many mistakes of the content check are such rows.
+- **A proof has to lie where tests are run**: `test/**/*.test.ts` of a package or `e2e/*.spec.ts`. A file with another name or in another folder would be found by the gate and run by nobody.
 - **A file that the charter names may switch no test off** (`skip`, `only`, `todo`, `fixme` and so on), not even another one. House rule 10 forbids it anyway, no test of the repository is switched off today, and "is this very test off?" would need much more code.
 - **E6, push addresses:** `check-privacy.test.ts` already refuses them in the source and in the settings of the app, so the table names those tests instead of a third check. New are: one file in `state` at most plans notes, and neither a library nor an address for push on the server.
 - **E9, numbers:** nobody would have noticed a change of the 10 and 30 dollars in `balance.ts`, every test compared with the constant. Now the numbers of the charter stand in a test.

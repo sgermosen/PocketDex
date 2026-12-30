@@ -1,8 +1,34 @@
-/** What the frame around all screens does by itself: the light of the phone, and the rooms of the grown-ups. */
+/** What the frame around all screens does by itself: the start, the light of the phone, and the rooms of the grown-ups. */
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 
 const TYPED = 'lantern@family.test';
+
+test('when the phone cannot be read, Wick says so instead of a picture for ever, and trying again helps', async ({
+  game,
+}) => {
+  const { page } = game;
+  // the disk makes one mistake, in the first moment of the first start
+  await page.addInitScript(() => {
+    if (window.name === 'started before') return;
+    window.name = 'started before';
+    const open = indexedDB.open.bind(indexedDB);
+    let broken = true;
+    indexedDB.open = (...name) => {
+      if (!broken) return open(...name);
+      broken = false;
+      throw new Error('disk I/O error');
+    };
+  });
+  await page.goto('/?sky');
+  await expect(page.getByTestId('tripped')).toBeVisible();
+  await expect(page.getByTestId('opening')).toHaveCount(0);
+  await game.picture('tripped-at-the-start', { also: ['small', 'tablet'] });
+  // one note for a grown-up, and nobody else stumbled over the same mistake
+  expect(game.trouble.splice(0)).toEqual([expect.stringMatching(/Stumble \w{5} in start: Error: disk/)]);
+  await game.tap('Try again');
+  await game.at('welcome');
+});
 
 test('the phone stays bright from the first thumb to the good night, without a gap between two screens', async ({
   game,

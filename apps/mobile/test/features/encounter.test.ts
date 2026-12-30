@@ -1,10 +1,13 @@
 import { content } from '@game/content';
 import type { Command, ElementId, GameEvent, PlayerState, Profile, SpawnKind } from '@game/core';
 import { charmEffect, DAY, ELEMENTS, execute, newPlayer, SOFT_SPOTS } from '@game/core';
+import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import type { Scene, Step } from '../../src/features/encounter/beats.ts';
 import { begin, canWait, FACE_MIST, helpFor, LAST_MIST, mistShown, next } from '../../src/features/encounter/beats.ts';
 import { pauseOf } from '../../src/features/encounter/pace.ts';
+import type { Listeners } from '../../src/features/encounter/wick.ts';
+import { wickSays } from '../../src/features/encounter/wick.ts';
 import { pauseFor } from '../../src/meet/pace.ts';
 
 const WEDNESDAY = Date.parse('2026-10-14T14:00:00Z');
@@ -229,6 +232,76 @@ describe('steps that come too late', () => {
       { step: 'sealed', events: [] },
     ];
     for (const step of late) expect(next(before, step), step.step).toBe(before);
+  });
+});
+
+describe.each(['en', 'es'])('what Wick says (%s)', (language) => {
+  const t = createTranslator(language);
+  const said = ({ scene, species }: Meeting, listeners: Partial<Listeners> = {}) =>
+    wickSays(scene, species, { helper: 'classic', helped: false, aloud: false, ...listeners }, t)?.text ?? null;
+  const ready = (options?: ConstructorParameters<typeof Meeting>[0]) =>
+    new Meeting(options).step({ step: 'go' }).feel().step({ step: 'found' }).step({ step: 'go' });
+
+  it('asks for the feeling, and talks about the body after a face that did not fit', () => {
+    const meeting = new Meeting();
+    expect(said(meeting)).toBe(t('encounter.meet.somebody'));
+    meeting.step({ step: 'go' });
+    expect(said(meeting)).toBe(t('encounter.feel.ask'));
+    // whoever cannot read has to hear the three words
+    for (const mood of meeting.scene.e.feelings)
+      expect(said(meeting, { aloud: true })?.toLowerCase()).toContain(t(`common.mood.${mood}`).toLowerCase());
+    expect(said(meeting.feel('wrong'))).toBe(t('encounter.hint.sleepy'));
+    expect(said(meeting.step({ step: 'found' }))).toContain(t('common.mood.sleepy'));
+  });
+
+  it('gives the reason for a charm that lies on the table, and little ones hear it with the question', () => {
+    const meeting = ready();
+    const question = t('encounter.soothe.ask');
+    const reason = t(`common.because.dream.${helpFor('dream', meeting.scene.e.charms)!.why}`);
+    expect(said(meeting)).toBe(question);
+    expect(said(meeting, { helped: true })).toBe(reason);
+    expect(said(meeting, { helper: 'little', helped: true })).toBe(`${question} ${reason}`);
+    expect(said(meeting.soothe('prickly', 0).step({ step: 'go' }))).toBe(t('encounter.soothe.next'));
+  });
+
+  it('explains what this charm has done, and never that somebody was wrong', () => {
+    for (const charm of ELEMENTS) {
+      const meeting = ready();
+      meeting.scene = { ...meeting.scene, beat: 'answer' };
+      const effect = charmEffect(charm, 'dream');
+      const round = { type: 'encounter.round', charm, effect, byCharm: 10, byGame: 10, byTreat: 0, mist: 10 } as const;
+      const answer = (favouriteTreat: boolean) => {
+        meeting.scene = { ...meeting.scene, answer: { round: { ...round, favouriteTreat }, to: 'soothe' } };
+        return said(meeting);
+      };
+      const [first] = SOFT_SPOTS.dream;
+      const expected = {
+        soft: t(`common.because.dream.${first.needs === charm ? 'first' : 'second'}`),
+        plain: t('common.effect.plain'),
+        prickly: t('common.grumble.dream'),
+      }[effect];
+      expect(answer(false), charm).toBe(expected);
+      expect(answer(true), charm).toBe(effect === 'plain' ? t('encounter.soothe.favourite') : expected);
+    }
+  });
+
+  it('says where it waits after the last round', () => {
+    const walk = (kind: SpawnKind) => {
+      const meeting = ready({ who: 'hushabye', kind });
+      while (meeting.player.encounter) meeting.soothe('prickly', 0).step({ step: 'go' });
+      return said(meeting);
+    };
+    expect(walk('walkby')).toContain('150');
+    expect(walk('stage')).toBe(t('encounter.walk.here'));
+  });
+
+  it('is silent while somebody plays, draws or looks at the colours', () => {
+    const { scene, species } = ready();
+    for (const beat of ['game', 'ribbon', 'colours', 'card'] as const)
+      expect(
+        wickSays({ ...scene, beat }, species, { helper: 'little', helped: true, aloud: true }, t),
+        beat,
+      ).toBeNull();
   });
 });
 

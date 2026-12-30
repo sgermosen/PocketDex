@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: server
-status: open
+status: taken
+since: 2026-12-30 01:14
+by: 2026-12-29-a
 needs: []
 files: [packages/core/src/family-quest.ts, packages/core/src/balance.ts, packages/core/test/quests.test.ts, apps/server/src/services/family-news.ts (new), apps/server/src/services/index.ts, apps/server/src/services/sync.ts, apps/server/src/services/import.ts, apps/server/src/services/families.ts, apps/server/src/services/accounts.ts, apps/server/src/services/farewell.ts, apps/server/src/services/live.ts, apps/server/src/routes/family.ts, apps/server/test/family-jar.test.ts (new), apps/server/README.md, docs/UX_BLUEPRINT.md]
 verify: npx vitest run --project core quests && npx vitest run --project server family-jar same-result
@@ -71,3 +73,6 @@ jar of the daughter, on every phone, without anybody doing anything for it. The 
 - [ ] The tests of `quests.test.ts` that exist today are green without a change
 - [ ] A walk of an hour with four phones causes fewer than a hundred extra saves (count them in a test with the clock of the world)
 - [ ] `npm run status -- --details` no longer names the route, and `npm run check` is green
+
+## Where it stands
+Just started.

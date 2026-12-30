@@ -33,7 +33,7 @@ A higher tier may always take a cheaper task. A cheaper tier that gets stuck twi
 
 ## How to work on a task
 
-1. `take` it and save. Everybody works on the shared branch, see [AGENTS.md](../AGENTS.md#continue-where-the-last-one-stopped); contributors from outside use a branch and a pull request.
+1. `take` it and save. Do you go on with the ones that wait for it? Take them as well, so that nobody else begins them; leave the others to others. Everybody works on the shared branch, see [AGENTS.md](../AGENTS.md#continue-where-the-last-one-stopped); contributors from outside use a branch and a pull request.
 2. Read `AGENTS.md`, the task, and only the files that the task names.
 3. Do it. Save every step that works. Keep *Where it stands* true while you work: you may be cut off at any moment.
 4. Run the `verify` command, `npx biome check <your files>` and `npm run check`. Then `done` and save. Is only the unfinished task of somebody else red? Name it under *Where it stands*, and finish yours.

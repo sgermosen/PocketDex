@@ -5,7 +5,9 @@ phase: 1
 tier: opus
 size: L
 area: server
-status: open
+status: taken
+since: 2026-12-30 01:14
+by: 2026-12-29-a
 needs: [T-080]
 files: [apps/server/src/db/migrations/012_trades.sql (new), apps/server/src/services/trades.ts (new), apps/server/src/services/index.ts, apps/server/src/services/live.ts, apps/server/src/routes/trades.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, packages/core/src/creature.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, packages/core/test/friends.test.ts, apps/mobile/test/privacy-gate.test.ts, apps/server/test/trades/* (new), docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md, docs/SECURITY.md]
 verify: npx vitest run --project server trades/ friends/ && npx vitest run --project core friends && npx vitest run --project mobile privacy-gate
@@ -81,3 +83,6 @@ or be shown one and given another. The screens are T-063.
 - [ ] A second agent has read `atTheTable`, `check` and `finish` and looked for a way to double or lose a Brumigo
 - [ ] T-063 has been read again: `getUid` in the nod, a trade that comes back as `cancelled`, `notReady` for "not possible right now"
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

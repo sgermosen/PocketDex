@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: S
 area: server
-status: open
+status: taken
+since: 2026-12-30 01:14
+by: 2026-12-29-a
 needs: []
 files: [.github/workflows/ci.yml, apps/server/test/db.test.ts, apps/server/test/shop/orders.test.ts, e2e/support/stand.mjs, apps/server/README.md, docs/ARCHITECTURE.md]
 verify: npx vitest run --project server db shop/orders
@@ -73,3 +75,6 @@ try it by hand once. By hand it will be forgotten. After this task every push pr
 - [ ] You have seen that it catches a forgotten lock. Take `FOR UPDATE` out of `Families.lock`: the test of step 3 must be red with `TEST_DATABASE_URL` and green without. Put it back, then the same with `Players.lock` and "is safe when the same queue arrives many times at once" (`test/play/sync.test.ts`). This was read from the code and not tried: if one of them stays green, find out why and
       write a test that turns red. Without a database on your computer: on a branch of your own, which you delete afterwards
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

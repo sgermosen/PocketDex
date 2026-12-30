@@ -201,7 +201,8 @@ describe('the outbox of developers', () => {
       `To: parent@example.com\nFrom: Game <game@example.com>\nDate: 2026-12-24T10:05:00.000Z\nSubject: ${mail.subject}\n\n${mail.text}`,
     );
     expect((await stat(path)).mode & 0o777).toBe(0o600);
-    expect(printed[0]).toContain(path);
+    // both are written at the same time, so either of them may be told first
+    expect(printed.toSorted()[0]).toContain(path);
   });
 
   it('stays inside of its folder, whatever the subject says', async () => {

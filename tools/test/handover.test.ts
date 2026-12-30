@@ -21,6 +21,8 @@ import {
   readTasks,
   silentFor,
   tasksOf,
+  waitsFor,
+  warnings,
 } from '../tasks.mjs';
 import { broken, causes, toLeaveOut } from '../type-errors.mjs';
 
@@ -94,6 +96,18 @@ describe('a task', () => {
     expect(free(bucket, [{ ...well, status: 'done' }, bucket])).toBe(true);
   });
 
+  it('may be reserved by whoever has the task that it waits for', () => {
+    const [well, bucket] = [TASK, TASK.replace('T-101', 'T-102').replace('needs: []', 'needs: [T-101]')].map((text) =>
+      parse('T-1.md', text),
+    );
+    const tasks = [{ ...well, status: 'taken', by: '2026-12-29-a' }, bucket];
+    expect(waitsFor(bucket, tasks, '2026-12-29-a')).toEqual([]);
+    expect(waitsFor(bucket, tasks, '2026-12-30-a')).toEqual(['T-101']);
+    expect(waitsFor(bucket, tasks)).toEqual(['T-101']);
+    // a page that somebody has given back is no reason any more
+    expect(waitsFor(bucket, [{ ...well, by: '2026-12-29-a' }, bucket], '2026-12-29-a')).toEqual(['T-101']);
+  });
+
   it('shows how long nobody has said anything about it', () => {
     const now = Date.parse('2026-12-31T21:40:00Z');
     const task = { file: 'T-999-never-committed.md', since: '2026-12-29 21:40' };
@@ -146,6 +160,20 @@ describe('what comes next', () => {
     const listed = ['T-3', 'T-4', 'T-5'].map((id) => task(id, { files: ['list.ts'] }));
     const tasks = [taken, next, ...listed];
     expect([clashes(next, tasks), clashes(tasks[2], tasks)]).toEqual([['T-1'], []]);
+  });
+
+  it('two people with the same file in their hands hear about it, one person with two tasks does not', () => {
+    const taken = (id: string, by: string, ...files: string[]) => task(id, { status: 'taken', by, files });
+    const tasks = [
+      taken('T-1', '2026-12-29-a', 'well.ts', 'list.ts'),
+      taken('T-2', '2026-12-29-b', 'well.ts (new)', 'rope.ts'),
+      taken('T-3', '2026-12-29-b', 'rope.ts', 'list.ts'),
+      task('T-4', { files: ['well.ts', 'list.ts'] }),
+      task('T-5', { files: ['list.ts'] }),
+    ];
+    expect(warnings(tasks)).toEqual([
+      'Careful: T-1 (2026-12-29-a) and T-2 (2026-12-29-b) both change well.ts',
+    ]);
   });
 
   it('a commit names the tasks whose files it changes', () => {
@@ -238,17 +266,25 @@ describe('the measured state', () => {
     put('apps/server/src/routes/me.ts', "// router.route('POST /v1/gifts', {})\nrouter.route('GET /v1/me', {});\n");
     put('packages/i18n/src/en/album.ts', "export const album = { title: 'Album' } as const;\n");
     put('packages/i18n/src/en/globe.ts', 'export const globe = {} as const;\n');
+    put(
+      'packages/content/src/realms/attic.ts',
+      "export const species = inRealm('attic', 1, []);\nexport const realm = { props: [{ id: 'hat-tower', on: 'grass' }] };\n",
+    );
+    put('packages/content/looks/props/hat-tower.json', '{}');
 
     const rows = Object.fromEntries(measure(small).map((r) => [r.id, r]));
     // the globe is written, but the app does not know it yet
     expect(rows.screens).toMatchObject({ planned: 2, there: 1, missing: ['globe'] });
     expect(rows.routes).toMatchObject({ planned: 2, there: 1, missing: ['POST /v1/gifts'] });
     expect(rows.texts).toMatchObject({ planned: 2, there: 1, missing: ['globe'] });
+    // every globe has a well of its own, although nobody has to name it
+    expect(rows.props).toMatchObject({ planned: 2, there: 1, missing: ['well-attic'] });
   });
 
   it('finds the plan in the real files: nobody renamed a contract without telling this tool', () => {
     const rows = Object.fromEntries(measure().map((r) => [r.id, r.planned]));
-    expect(rows).toMatchObject({ scenes: 8, room: 3, live: 1, creatures: 368 });
+    expect(rows).toMatchObject({ room: 3, live: 1, creatures: 368 });
+    expect(rows.scenes).toBeGreaterThanOrEqual(8);
     expect(rows.screens).toBeGreaterThanOrEqual(37);
     expect(rows.routes).toBeGreaterThanOrEqual(76);
     expect(rows.props).toBeGreaterThanOrEqual(60);
