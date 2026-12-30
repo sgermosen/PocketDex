@@ -397,7 +397,9 @@ buttons with it), and `Painted` with `usePainted` and `Middle` for phones withou
   1.7 times: **never give a fixed height to something with words in it**. One line: `lines={1}`, it shrinks a little before it is cut, and may give back everything that it
   has grown. Beside a picture or a button large letters leave a column that is too narrow for a long word: `useWindowDimensions().fontScale` tells how large they are, `useCrowded()` when there is no room for two columns, and then the words go below. A browser follows `__game.letters(2)`.
 - `colours.paper`, `.ink`, `.inkSoft`, `.honey`...; `ELEMENT_COLOURS[element].main`, `MOOD_COLOURS[mood]`, `RARITY_COLOURS[rarity]`, `realmColours(realm.theme)`. `useTheme().accent` is the colour of the globe as a toy.
-  `vinyl(hex)` makes `{ face, light, shade, lip, rim, on }` of any colour, and `on` can always be read on `face`. Ink on the 3D picture cannot: put a `Card` under it.
+  `vinyl(hex)` makes `{ face, light, shade, lip, rim, on, ink }` of any colour. `on` can always be read on `face`, and `ink` on paper. Ink on the 3D picture cannot: put a `Card` under it.
+- **A colour that somebody else has chosen is no colour for words.** A creature may be white, a globe honey yellow. `<Words color="accent">` (also `good`, `careful`, `stop`) takes the colour as deep as it has to be, and for one of your own you take `vinyl(colour).ink`. Shapes and pictures keep the colour as it is; a border on paper needs
+  `readableUnder(colour, colours.paperLight, 1.6)`. `npm run e2e -- pale` measures every word on every screen, on the picture itself.
 - `SPACE` hair 2, tiny 4, small 8, medium 12, normal 16, large 24, huge 32, giant 48. `ROUND` small 10, medium 16, large 24, huge 32, full. `SHADOW.low toy high float pressedIn` for `boxShadow`. What is no box draws its own shadow (`ARROW_SHADES` in `src/games/drawings/arrows.ts`): an iPhone leaves `filter: 'drop-shadow(…)'` out. `TOUCH` 56, `TOUCH_BIG` 72.
 - `Page` and `OnStage` add safe edges, HUD (80) and tab bar (78 and the edge) by themselves. Without them: `useSafeAreaInsets()`, and `useRoom()` with `top` = HUD or 0, `bottom` = tab bar with the edge or 0.
 - Build for 320 x 568 first, then 390 x 844. Tablet 820 x 1180: nothing wider than `READING_WIDTH` (560), in the middle. `useWindowDimensions()`, never `Dimensions.get()`.
@@ -467,7 +469,8 @@ it there for the height of a line, so our own `ui/text/letters.android.ts` enlar
 
 `npm run e2e -- sizes -g "@bag"` lays your screen on a phone that has never told a size beside the usual one. To play any other test on such a phone: `await loseSizes(game)` from `e2e/support/sizes.ts` before `open()`.
 
-The real apps show your page with `npm run look -- phone -g "screen-bag"` and `iphone`, once it has its line in `apps/mobile/src/debug/parade.ts`.
+The real apps show your page with `npm run look -- phone -g "screen-bag"` and `iphone`, once it has its line in `apps/mobile/src/debug/parade.ts`. `-g "large letters: screen-bag"` shows it with the largest letters of the phone. Whatever Skia draws (the map, ribbons, sparks, some games) is missing on the Android phone of GitHub as long as the 3D picture is there, and on no
+real phone: `-g "without 3D: game-lullaby"` leaves the 3D picture out and shows it.
 
 ```ts
 // e2e/bag.spec.ts
