@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 05:47
 by: 2026-12-30-a
 needs: []
-files: [e2e/album.spec.ts, e2e/cosmetics.spec.ts, e2e/garden.spec.ts, e2e/photo.spec.ts, e2e/shell.spec.ts, e2e/store.spec.ts, e2e/support/game.ts, e2e/support/family.ts, apps/mobile/src/features/store/Doors.tsx, apps/mobile/src/features/album/use-turning.ts, apps/mobile/src/features/album/turning.ts (new), apps/mobile/src/features/garden/use-arrival.ts, apps/mobile/src/features/garden/GardenScreen.tsx, apps/mobile/src/state/session/store.ts, apps/mobile/test/session.test.ts, apps/mobile/test/features/album.test.ts, apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts]
+files: [e2e/album.spec.ts, e2e/cosmetics.spec.ts, e2e/garden.spec.ts, e2e/photo.spec.ts, e2e/shell.spec.ts, e2e/store.spec.ts, e2e/support/game.ts, e2e/support/family.ts, apps/mobile/src/features/store/Doors.tsx, apps/mobile/src/features/album/use-turning.ts, apps/mobile/src/features/album/turning.ts (new), apps/mobile/src/features/garden/use-arrival.ts, apps/mobile/src/features/garden/GardenScreen.tsx, apps/mobile/src/state/session/store.ts, apps/mobile/test/session.test.ts, apps/mobile/test/features/album.test.ts, apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts, packages/i18n/src/en/album.ts, packages/i18n/src/es/album.ts]
 verify: npm run look -- album cosmetics garden photo shell store
 parts: []
 ---
@@ -87,7 +87,12 @@ at the very end one commit with `[whole game]` in its message.
 - `story:103` and `story:127`: written into T-036, both are the test. `wardrobe:161` and `wardrobe:193`: written into T-045, the second one is repaired
 
 What each of them was, and what was done. The lines at which the garden stopped on GitHub (193, 254, 467) say the same. The new tests were played here in a copy with the old code as well: red there, green with the repair (album, garden, door of the store).
-On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 225, 440`, `album:138`, `photo:526`, `store:536`. Whole files green there once: `garden`, `cosmetics`, `album`, `photo`, `store`, and `shell` except for *a long note*, which has been written anew since and is green here. The second round is on its way (07:33 UTC). `album:138` also touched the book before the shield of the first moments was gone, and so the first finger was lost on purpose: the test waits for it now.
+On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 225, 440`, `album:138`, `photo:526`, `store:536`. Whole files there, 08:20 UTC:
+- `garden` (17), `cosmetics` (8) and `store` (20): **green twice in a row**
+- `shell`: green once as a whole file (19). In the round before only *a long note* was red, which has been written anew since. One more round is on its way
+- `album` and `photo`: green once, then `album` was red in seven places because of what others had changed meanwhile (last line of the table). Repaired, two more rounds are on their way
+
+`album:138` also touched the book before the shield of the first moments was gone, and so the first finger was lost on purpose: the test waits for it now.
 
 | Test | Whose fault | What was done |
 |---|---|---|
@@ -103,3 +108,4 @@ On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 2
 
 **Seen from outside** (2026-12-29-a, T-099, 07:53 UTC), one word in `features/garden/GardenScreen.tsx`, which you hold: on a real phone the row `who` never wraps, so the name of a friend is cut to what level and hearts leave of the line, also with usual letters: on a small phone *Dozibel* needs 68 points and gets 49, on one of 390 every name from about 13 letters on is too long (calculated with Yoga and our own fonts). A row never wraps there when exactly one thing in it may both grow and shrink
 ([ADD_A_SCREEN, 15](../docs/guides/ADD_A_SCREEN.md#15-the-flow-in-the-browser)). `style={styles.level}` on the words with the level and `level: { flexShrink: 1 }` repairs it, and the browser shows what it shows today. Then delete its line in `WAITS` of `apps/mobile/test/ui/rows-that-wrap.test.ts`.
+| `album`, seven tests at 07:50 | Four times **the app**: since 06:22 the line between the arrows of the smallest phone is one line, and "Here is room for all your friends" and "368 Brumigos live in your album" were cut there. Three times the test: it made the name of a friend from its id, and Snoozle is called Dozibel now | Shorter words in both languages. The test reads names from the content |

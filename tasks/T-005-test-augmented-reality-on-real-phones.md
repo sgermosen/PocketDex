@@ -26,6 +26,7 @@ The machines of this project have no camera, no hand and no pocket. So nobody ha
 4. Correct the five ways on that page where they were wrong. They were written without a phone, too.
 
 ## Easy to get wrong
+- No machine of ours can take this over: the 3D engine comes for the processors of phones only (`arm64-v8a`, `armeabi-v7a`; looked up in `viro_renderer-release.aar` 3.6.0 on 30 December 2026), and the ARCore for emulators is made for those of computers. The simulator of the iPhone has no ARKit at all
 - A debug build says nothing about speed, warmth and battery, and an app with test controls nothing about steps
 - Everybody can read this repository: no name, no address, no street, no picture of people or of a room
 

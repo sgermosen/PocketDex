@@ -88,7 +88,7 @@ The journey sends children here for four kinds of goals (treats, hearts, levels,
 - [x] `npm run check` is green
 
 ## Where it stands
-**Found by `everybody` (T-104, 30 December):** `creature`: nothing is left to do. With letters of 2.0 on 320 x 568 the treats begin below the edge of their card and are pulled up. T-104 changed the close button and the bubble in `features/outing/Handshake.tsx` (56 points, the bubble ends above the thumbs), and in `ui/game/ThumbPad.tsx` a long name goes into a second line.
+**Found by `everybody` (T-104, 30 December):** `creature`: nothing is left to do. With letters of 2.0 on 320 x 568 the treats begin below the edge of their card and are pulled up. T-104 changed the close button and the bubble in `features/outing/Handshake.tsx` (56 points, the bubble ends above the thumbs), and in `ui/game/ThumbPad.tsx` a long name goes into a second line. When the last treat of a kind is eaten, the next kind hears nothing for 0.4 s (`Treats.tsx`).
 
 - **Works:** the whole page and the Glow-Up, in both languages, on `small`, `phone` and `tablet`: treats by touch and by hand, levels and every reason why one waits, the card with every kind of Glow-Up, buddy, team and "who takes a break?",
   name, photo, album page, sending home, a friend who is gone, the Glow-Up alone and for two (also with `bigButtons` and in the last second before five). `e2e/creature.spec.ts` plays all of it, the unit tests are in `apps/mobile/test/features/creature.test.ts`.
