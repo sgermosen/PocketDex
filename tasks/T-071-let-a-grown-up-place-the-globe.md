@@ -77,9 +77,17 @@ phone.** Whoever does not want to give a position finds the town in a list. Whoe
 - `placeGlobe.meadow`, *"The streets come as soon as there is a connection"*, is not true there. It needs a second sentence, for example *"We have no map of this place yet. Until then it is a meadow."* (`home.noMap` says it in a similar way.)
 
 ## Where it stands
-**Found by `everybody` (T-104, 30 December):** `placeGlobe`: nothing is wrong, also with letters of 2.0 on 320 x 568 in both languages.
+**Built in the lane "place" (30 December 2026), then played, attacked, looked at and repaired by somebody who has not built it (2026-12-29-a).** `e2e/place-globe.spec.ts` has 15 tests, one of them goes through all pages in Spanish with the largest letters on the smallest phone.
 
-**Looked at by 2026-12-29-a (30 December 2026), who has not built it.** Being played, attacked and repaired since 08:00 UTC. Repaired so far, each with a test:
+**Where to find what:** `placing.ts` = all numbers · `squares.ts` = which squares are asked for, and when · `cells.ts`, `marks.ts`, `painter.ts`, `use-streets.ts` = the picture of the streets · `use-moving.ts` = fingers, arrows, size · `MapView.tsx` with `Glass.tsx` and `Meadow.tsx`, in the frame of `MapCard.tsx` ·
+the pages `First`, `Here`, `FindTown`, `MapPage` (with `HowFar` and `Standing`), `ShowCode` and `ReadCode` (`CopyGlobe.tsx`) · `put.ts` = the globe comes down. When the globe leaves a place, the 3D files of its streets are deleted (`stage/globe/work.ts`).
+
+**Not here, but elsewhere:**
+- **Nobody has touched the map on a real phone.** The first page was seen in the real Android app (`phone-my9ssftm`), line for line as in the browser. The map itself cannot be painted on that emulator (T-261). Line V10 of the sheet in [`apps/mobile/README.md`](../apps/mobile/README.md#the-sheet) asks for it.
+- The map has no names of streets, because the squares have none: [T-263](T-263-write-the-names-of-the-streets-on-the-map-of-the-globe.md).
+- The list of open apps of an Android phone and a screenshot still show the code: [T-205](T-205-keep-the-code-of-the-globe-out-of-the-list-of-open-apps.md).
+
+**What the second pair of eyes has repaired**, each with a test where a browser can prove it:
 - **The map stays where the globe is put down.** With a finger still on it, or on a phone that takes its time to write, it went on moving: the page then said *"Your globe stands"* over a place where it does not stand. From the touch on *Place it here* on nothing moves any more (`busy`), and the map glides back to the
   place that is meant.
 - **The map is sharp in the end.** Whoever touched the bead at the end of its string and then where it had been saw blurred streets from then on, with signs twice as large: the picture for the large globe was still being painted, and was laid down last. When everything rests, the picture that will be there in
@@ -98,18 +106,7 @@ phone.** Whoever does not want to give a position finds the town in a list. Whoe
 - **What a second pair of eyes has played besides the tests:** everything switched on at once in Spanish (big buttons, left hand, calm motion, reading aloud, letters of 1.3) on 390 and 320 points; a foldable phone closed and open, a square window, a tablet; the question for a grown-up while somebody types a town,
   looks for the street or shows the code (what was typed stays); a server that needs five seconds; the way back while the phone still looks; the app closed right after the globe was placed; a globe on the 180th meridian; the evening, midnight and a walk that is under way. Nothing was lost in any of them.
 
-**All steps are built, played in the browser and looked at (lane "place", 30 December 2026).** The task stays taken until somebody who has not built it has played it.
-
-**Works:** the store (`placeGlobe`, `lookAround`), `placing.ts`, the words in both languages, the map (`cells.ts`, `marks.ts`, `squares.ts`, `painter.ts`, `use-streets.ts`, `use-moving.ts`,
-`Glass.tsx`, `Meadow.tsx`, `MapView.tsx`) and all pages: `First`, `Here`, `FindTown`, `MapPage` (with `MapCard`, `HowFar` and `Standing`), `ShowCode` and `ReadCode` in `CopyGlobe.tsx`. The screen is registered, so the grown-ups' room shows its row *Where the globe stands*. When the globe leaves a place,
-the 3D files of its streets are deleted (`stage/globe/work.ts`, tests in `test/stage/map-work.test.ts`). The 14 browser tests are green, played in groups of three to five. One of them goes through all pages in Spanish with the largest letters on the smallest phone: `everybody.spec.ts` sees only the first one.
-
-**Missing:**
-- Nobody has seen the page on a real phone. How smooth the map is there, the two fingers and a real camera are asked for in T-261.
-- The map has no names of streets, because the squares have none: [T-263](T-263-write-the-names-of-the-streets-on-the-map-of-the-globe.md).
-- `npm run check` as a whole was not run here, only its parts for these files.
-
-**The very next step:** a second pair of eyes: `npm run e2e -- place-globe`, then the pictures in `.shots/place-globe`, as a parent who does not trust us yet.
+**Found by `everybody` (T-104, 30 December):** `placeGlobe`: nothing is wrong, also with letters of 2.0 on 320 x 568 in both languages.
 
 **Measured** with four squares of a town, in a browser without a graphics card, while about twenty others used the same 4 processors: 62 pictures a second while a finger pushes the map (half of them after 16.6 ms, 95 of 100 after 21 ms, the longest 75 ms, when a new picture of the streets is laid down). The page itself
 needs 1.7 ms for each of them. The streets of the largest globe came after 1 to 6 seconds, and after a phone was unfolded they were sharp again within 1.2 seconds.

@@ -444,7 +444,11 @@ test('the thank you needs no network, and every part tells who made it and what 
       .first(),
   ).toBeAttached();
   await leave(game, 'licence');
+  // when the list does not come, the page stays and another try brings it
+  await game.page.route(/licences/, (route) => route.abort(), { times: 1 });
   await touch(game, 'credit-software');
+  await expect(game.text('The list does not open.')).toBeVisible();
+  await game.tap('Try again');
   const parts = at(game, 'software').getByTestId(/^part-/);
   await expect(parts.first()).toContainText('MIT');
   await parts.first().click();
