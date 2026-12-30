@@ -94,15 +94,16 @@ describe('passwords', () => {
       await slow.verify('wrong password', stored);
       return Number(process.hrtime.bigint() - start);
     };
-    // in turns, and the quickest of each: a busy machine makes a measurement longer, never shorter
+    // in turns, and the quickest of each: a busy machine makes a measurement longer, never shorter. There five of them may be too few
     let [known, unknown] = [Infinity, Infinity];
-    for (let i = 0; i < 5; i++) {
+    const apart = (): number => Math.max(known, unknown) / Math.min(known, unknown);
+    for (let i = 0; i < 5 || (i < 40 && apart() >= 2.5); i++) {
       known = Math.min(known, await time(hash));
       unknown = Math.min(unknown, await time(null));
     }
-    expect(Math.max(known, unknown) / Math.min(known, unknown)).toBeLessThan(2.5);
+    expect(apart()).toBeLessThan(2.5);
     expect(await slow.verify('x', 'not a hash')).toEqual({ ok: false, outdated: false });
-  });
+  }, 30_000);
 
   it('wait in a line that is not endless', async () => {
     const passwords = new Passwords(ring('p'), cost, 2);

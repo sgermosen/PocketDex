@@ -12,6 +12,8 @@ export const approvals = {
   /** Beside each of the two in a trade. */
   moves: 'Moves to {name}',
   movesToYou: 'Moves to you',
+  /** Below it, when somebody loses a part of its level there. */
+  begins: 'Begins at level {level}',
   know: 'Only say yes when you know this\u00a0family.',
   yes: 'Yes',
   no: 'No',

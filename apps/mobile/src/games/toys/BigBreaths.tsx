@@ -25,6 +25,7 @@ import { useFinger } from '../parts/finger.ts';
 import { Glass } from '../parts/Glass.tsx';
 import { Handle } from '../parts/Handle.tsx';
 import { Lights } from '../parts/Lights.tsx';
+import { nudge } from '../parts/nudge.ts';
 import { Pad } from '../parts/Pad.tsx';
 import type { Spot } from '../room.ts';
 
@@ -77,7 +78,7 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
       const begins = before.phase === 'waits';
       if (begins || is.inhaling !== was.inhaling) {
         sing(is.inhaling);
-        if (!begins) services.haptics.play('soft');
+        if (!begins) nudge('soft');
       }
       const good = now.game.holding === is.inhaling;
       if (begins || good !== (before.game.holding === was.inhaling))

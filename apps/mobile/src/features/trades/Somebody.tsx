@@ -27,13 +27,14 @@ export interface Facts {
   said: string;
   known: boolean;
 }
-export function useFacts(offer: OfferedCreature | null): Facts {
+/** begins = the level that it has with this player, when that is less than now. */
+export function useFacts(offer: OfferedCreature | null, begins: number | null = null): Facts {
   const t = useText();
   const species = useGame((g) => (offer ? g.content.speciesById.get(offer.speciesId) : undefined));
   if (!offer) return { name: '', facts: '', brief: '', said: '', known: false };
   const name = species?.name ?? '?';
   const brief = [
-    t('common.word.level', { level: offer.level }),
+    begins === null ? t('common.word.level', { level: offer.level }) : t('trade.levelWithYou', { level: begins }),
     ...(offer.size === 'normal' ? [] : [t(`common.size.${offer.size}`)]),
   ];
   const facts = [...brief, ...(offer.prismatic ? [t('common.word.prismatic')] : [])];

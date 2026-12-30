@@ -16,6 +16,7 @@ import { Button, READING_WIDTH, SPACE, Speaker, useSize, useText, useTheme } fro
 import { useClock } from './clock.ts';
 import type { Model, Timed } from './models/model.ts';
 import { FRAME } from './numbers.ts';
+import { nudge } from './parts/nudge.ts';
 import type { Box, Room } from './room.ts';
 import { clamp, roomOf } from './room.ts';
 import type { Round } from './round.ts';
@@ -99,7 +100,7 @@ export function Play<State extends Timed, Input>({
       if (now.phase === before.phase) return;
       if (now.phase === 'over') latest.current.onDone(round.score());
       if (now.phase !== 'rejoices') return;
-      services.haptics.play('soft');
+      nudge('soft');
       const { missing: drawn, room: place } = latest.current;
       if (!drawn) stage.cue({ cue: 'hearts', key: creature });
       else if (place)

@@ -1,6 +1,14 @@
 /** Whose turn it is at a table where two people trade, and who may lie on it. Nothing here knows React. */
-import type { Creature, GameContent, MemberInfo, PlayerState, SafetySettings, TradeInfo } from '@game/core';
-import { canTrade, tradesWith } from '@game/core';
+import type {
+  Creature,
+  GameContent,
+  MemberInfo,
+  OfferedCreature,
+  PlayerState,
+  SafetySettings,
+  TradeInfo,
+} from '@game/core';
+import { canTrade, levelWith, tradesWith } from '@game/core';
 import type { Person } from '../../state/people-of.ts';
 
 /**
@@ -69,6 +77,24 @@ export function lineOf(trade: TradeInfo, me: string): Line {
 /** Whom this player may choose, by the rules of the own family. Whether the other family allows it, the server knows. */
 export const partners = (safety: Pick<SafetySettings, 'trading'>, people: readonly Person[]): Person[] =>
   people.filter(({ family }) => tradesWith(safety, family ? 'family' : 'friend'));
+
+/** The keeper level of everybody whom this phone knows. The one of a friend is 0 until both families have agreed. */
+export const keepersOf = (
+  ...people: readonly (readonly Pick<MemberInfo, 'playerId' | 'level'>[])[]
+): ReadonlyMap<string, number> =>
+  new Map(
+    people
+      .flat()
+      .filter(({ level }) => level > 0)
+      .map(({ playerId, level }) => [playerId, level]),
+  );
+
+/** With which level it begins in its new home, when that is less than now. null = it keeps its level, or nobody here can know. */
+export function beginsAt(offer: OfferedCreature | null, keeperLevel: number | undefined): number | null {
+  if (!offer || !keeperLevel) return null;
+  const level = levelWith(keeperLevel, offer.level);
+  return level < offer.level ? level : null;
+}
 
 const isOver = (trade: TradeInfo): boolean => myTurn(trade, '') === 'over';
 

@@ -25,6 +25,7 @@ import { useFinger } from '../parts/finger.ts';
 import { Glass } from '../parts/Glass.tsx';
 import { Handle } from '../parts/Handle.tsx';
 import { Lights } from '../parts/Lights.tsx';
+import { nudge } from '../parts/nudge.ts';
 import { Pad } from '../parts/Pad.tsx';
 import type { Spot } from '../room.ts';
 
@@ -65,14 +66,14 @@ export function Statue({ round, room, creature }: ToysProps<State, StatueInput>)
   useEffect(
     () =>
       store.subscribe(({ game }, before) => {
-        if (game.done > before.game.done) services.haptics.play('soft');
+        if (game.done > before.game.done) nudge('soft');
         if (game.mood === before.game.mood) return;
         if (game.mood === 'peeks') {
           services.audio.play('peek-out');
           stage.cue({ cue: 'clip', key: creature, clip: 'wave' });
         } else if (game.mood === 'ducks') {
           services.audio.play('peek-hide');
-          services.haptics.play('tick');
+          nudge('tick');
           wobble.value = withSequence(withTiming(7, { duration: 70 }), withSpring(0, SPRING.sway));
         }
       }),

@@ -14,6 +14,7 @@ import { Coach } from '../parts/Coach.tsx';
 import { useFinger } from '../parts/finger.ts';
 import { Glass } from '../parts/Glass.tsx';
 import { Handle } from '../parts/Handle.tsx';
+import { nudge } from '../parts/nudge.ts';
 import type { Spot } from '../room.ts';
 
 /** Nobody has to hit the heart exactly: this far from its middle a hand still warms it, times its width. */
@@ -49,7 +50,7 @@ export function WarmHeart({ round, room }: ToysProps<Warmth, WarmthInput>) {
       }
       const full = (warm: number): number => Math.floor((warm / game.steps) * HEART.parts + 1e-6);
       if (full(game.warm) > full(before.game.warm)) {
-        services.haptics.play('soft');
+        nudge('soft');
         if (share < 1) playFx('hearts', { at: { x: origin.x + at.x, y: origin.y + at.y - size * 0.3 } });
       }
     });

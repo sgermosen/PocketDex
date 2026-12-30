@@ -10,6 +10,8 @@ export const FRAME = {
   enough: 8,
   /** A small celebration, then the game is over. */
   joy: 0.6,
+  /** From one touch in the hand to the next one at least. Milliseconds of the phone. */
+  nudge: 80,
 } as const;
 
 /** big-breaths. `speed` does not count: nobody shall breathe faster. */

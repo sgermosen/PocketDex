@@ -24,6 +24,8 @@ export interface Bubbles extends Timed {
   coming: ReadonlyArray<Pick<Bubble, 'x' | 'cold'>>;
   born: number;
   air: readonly Bubble[];
+  /** The one that is shown to whoever does not know what to do. It laughs, and it is the same one from the moment it comes until it is gone. */
+  asks: Bubble | null;
   /** Seconds on the clock from which the next one may come; with fixed places one number for each place. */
   next: readonly number[];
   popped: number;
@@ -72,6 +74,7 @@ export const tickleBubbles: Model<Bubbles, BubbleInput> = {
       coming: guests(rng),
       born: 1,
       air: [first],
+      asks: first,
       next: big ? Array.from({ length: BUBBLES.places }, (_, i) => i * 0.45) : [0],
       popped: 0,
       sneezed: 0,
@@ -88,9 +91,12 @@ export const tickleBubbles: Model<Bubbles, BubbleInput> = {
       air = air.filter((one) => !gone.includes(one));
       if (state.fixed) for (const one of gone) next[one.x] = time + BUBBLES.pause;
     }
+    let asks = state.asks && air.includes(state.asks) ? state.asks : null;
     const arrives = (x: number): void => {
       const { cold } = state.coming[born % MANY]!;
-      air = [...air, { id: born, born: time, life: state.life, x, cold }];
+      const bubble: Bubble = { id: born, born: time, life: state.life, x, cold };
+      air = [...air, bubble];
+      if (!cold) asks ??= bubble;
       born++;
     };
     if (state.fixed) {
@@ -100,7 +106,7 @@ export const tickleBubbles: Model<Bubbles, BubbleInput> = {
       arrives(state.coming[born % MANY]!.x);
       next[0] = time + (air.length < BUBBLES.few ? BUBBLES.soon : state.life / BUBBLES.most);
     }
-    return { ...state, time, air, born, next };
+    return { ...state, time, air, asks, born, next };
   },
   touch: (state, { pop }) => {
     const bubble = state.air.find((one) => one.id === pop);

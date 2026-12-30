@@ -5,10 +5,12 @@
  */
 import { Direction, Edge, Errata, loadYoga, PositionType } from 'yoga-layout/load';
 import { dress, length } from './dress.mjs';
-import { lineOf, longestWord, ruler, SHARPNESS } from './ruler.mjs';
+import { longestWord, ruler, twinOf } from './ruler.mjs';
 
 /** Letters are rounded in another way. A mistake is a gap, a line or the whole screen: nothing on our screens is closer together than 8 points. */
 const TOLERANCE = 6;
+/** Pixels of the screen for one of our points, on the phone of tools/look.mjs. */
+const SHARPNESS = 2.625;
 
 /** React keeps what it knows about an element on the element: two versions in turns, and its newest properties say which one counts. */
 function fibreOf(element) {
@@ -58,6 +60,7 @@ const wordsOf = (element) => {
   return words ? `"${words.slice(0, 40)}"` : 'something without words';
 };
 
+const isSeen = (element) => element.checkVisibility({ opacityProperty: true });
 const isHidden = (element) => getComputedStyle(element).display === 'none';
 const isOurs = (element) => !!nativeOf(element) || [...element.children].some(isOurs);
 
@@ -71,15 +74,12 @@ function build(element, above, rules, yoga, pieces) {
 
   const native = nativeOf(element);
   const box = yoga.Node.create(yoga.rules[mode]);
-  const piece = { element, box, above, kind: native?.kind, shrinks: native?.shrinks, room: Number.POSITIVE_INFINITY };
+  const piece = { element, box, above, kind: native?.kind, shrinks: native?.shrinks };
   pieces.push(piece);
   if (native) dress(box, native.style);
   if (native?.kind === 'Text') {
-    box.setMeasureFunc(
-      ruler(element, (height) => {
-        piece.room = Math.min(piece.room, height);
-      }),
-    );
+    piece.ask = twinOf(element);
+    box.setMeasureFunc(ruler(piece.ask));
     return [box];
   }
   if (native?.kind === 'TextInput') {
@@ -109,7 +109,7 @@ function build(element, above, rules, yoga, pieces) {
 /** How far the phone is off, in points: { width: 34, left: -17 }. */
 function differences({ element, box, above, kind }) {
   // what nobody sees needs no place either: a picture for which there is no room at all, a note that has not come yet
-  if (element.offsetWidth === undefined || !element.checkVisibility({ opacityProperty: true })) return [];
+  if (element.offsetWidth === undefined || !isSeen(element)) return [];
   const { left, top, width, height } = box.getComputedLayout();
   const off = { width: width - element.offsetWidth, height: height - element.offsetHeight };
   // here the longest word stands out of a box that is too narrow, a phone makes its letters smaller (apps/mobile/src/ui/text/whole.native.ts)
@@ -123,19 +123,10 @@ function differences({ element, box, above, kind }) {
     if (off.left > 0 && off.left <= standsOut + 1) off.left = 0;
     off.top = top - element.offsetTop - around.clientTop;
   }
-  // a browser makes a line lower when its box is too low, a phone lets it stand out above and below: both write the same, or see missingFor
+  // a browser makes a line lower when its box is too low, a phone lets it stand out above and below: both write the same, or see dotsIn
   const line = kind === 'Text' ? Number.parseFloat(getComputedStyle(element).lineHeight) || 0 : 0;
   const enough = { height: Math.max(TOLERANCE, line - 1), top: Math.max(TOLERANCE, line / 2) };
   return Object.entries(off).filter(([what, by]) => Math.abs(by) > (enough[what] ?? TOLERANCE));
-}
-/**
- * Phones make the letters of a line smaller until it fits, also into its height. But a line stays as high as it is however small its letters get, so in a
- * box that is too low they end as a dot (apps/mobile/src/ui/text/shrink.ts draws it here, too). How much is missing, in points.
- */
-function missingFor({ element, room, shrinks }) {
-  if (!shrinks || !element.checkVisibility({ opacityProperty: true })) return 0;
-  // `|| 0`: nobody has said how high its line is, so its letters do, and it shrinks with them
-  return Math.max(0, lineOf(element) - room - 0.01) || 0;
 }
 const NAMES = { width: 'wider', height: 'higher', left: 'further right', top: 'further down' };
 const LESS = { width: 'narrower', height: 'lower', left: 'further left', top: 'further up' };
@@ -145,6 +136,33 @@ const inWords = ({ element }, off) =>
   `${nameIt(element)} is ${off
     .map(([what, by]) => `${Math.abs(Math.round(by))} points ${(by > 0 ? NAMES : LESS)[what]}`)
     .join(' and ')} on a phone than here`;
+
+/**
+ * Phones make the letters of a line smaller until it fits, also into its height. But a line stays as high as it is however small its letters get, so in a
+ * box that is too low they end as a dot (apps/mobile/src/ui/text/shrink.ts draws it here, too).
+ * Android counts a line in whole pixels, rounded up: a box that is exactly as high is too low on many phones. On a long page this adds up to 15 points and
+ * is no mistake, so everything is laid out once more, for this question alone.
+ */
+function dotsIn(pieces, layOut) {
+  const texts = pieces.filter(({ ask }) => ask);
+  for (const piece of texts) {
+    const line = Number.parseFloat(getComputedStyle(piece.element).lineHeight);
+    piece.line = Math.ceil(line * SHARPNESS - 0.01) / SHARPNESS;
+    piece.room = Number.POSITIVE_INFINITY;
+    const heard = (height) => {
+      piece.room = Math.min(piece.room, height);
+    };
+    piece.box.setMeasureFunc(ruler(piece.ask, piece.line / line || 1, heard));
+    piece.box.markDirty();
+  }
+  layOut();
+  return texts
+    .filter(({ element, shrinks, line, room }) => shrinks && line - room > 0.01 && isSeen(element))
+    .map(({ element, line, room }) => {
+      const missing = (line - room).toFixed(1);
+      return `${nameIt(element)} is a dot on a phone: its box is ${missing} points lower than its line`;
+    });
+}
 
 /** toys: false = as if `Layout` did nothing, to see whether a mistake would be found. */
 globalThis.__layOutAsOnAPhone = async ({ toys = true } = {}) => {
@@ -167,22 +185,19 @@ globalThis.__layOutAsOnAPhone = async ({ toys = true } = {}) => {
   [...top.children]
     .flatMap((child) => build(child, null, 'compatibility', yoga, pieces))
     .forEach((child, i) => root.insertChild(child, i));
-  root.calculateLayout(innerWidth, innerHeight, Direction.LTR);
+  const layOut = () => root.calculateLayout(innerWidth, innerHeight, Direction.LTR);
+  layOut();
 
   // what lies in a box that is wrong is wrong as well: only the outermost one is worth a sentence
   const wrong = new Set();
   const said = [];
   for (const piece of pieces) {
-    const missing = missingFor(piece);
-    if (missing)
-      said.push(
-        `${nameIt(piece.element)} is a dot on a phone: its box is ${missing.toFixed(1)} points lower than its line`,
-      );
     const off = differences(piece);
     if (!off.length) continue;
     wrong.add(piece);
     if (!wrong.has(piece.above)) said.push(inWords(piece, off));
   }
+  said.push(...dotsIn(pieces, layOut));
   root.freeRecursive();
   return { known: pieces.filter(({ kind }) => kind).length, unlike: [...new Set(said)] };
 };

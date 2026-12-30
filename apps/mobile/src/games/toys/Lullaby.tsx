@@ -21,6 +21,7 @@ import { useFinger } from '../parts/finger.ts';
 import { Glass } from '../parts/Glass.tsx';
 import { Handle } from '../parts/Handle.tsx';
 import { Night } from '../parts/Night.tsx';
+import { nudge } from '../parts/nudge.ts';
 import { Shine, useShining } from '../parts/Shine.tsx';
 import type { Spot } from '../room.ts';
 
@@ -83,7 +84,7 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
         const share = game.swings / game.steps;
         // the song has two halves, there and back, and gets quieter every time
         if (game.swings % 2 === 1) services.audio.play('lullaby-sway', { volume: 1 - share * 0.7 });
-        services.haptics.play('tick');
+        nudge('tick');
         if (share === 1) stage.cue({ cue: 'clip', key: creature, clip: 'sleep' });
       }),
     [store, stage, creature, manner, aim],

@@ -269,6 +269,22 @@ describe('App Store notifications', () => {
     expect(await send(notification('ONE_TIME_CHARGE', revoked))).toEqual([]);
   });
 
+  it('about a refund that Apple has taken back in the meantime cost nobody anything', async () => {
+    const apple = new FakeAppStoreApi();
+    const shop = store({ api: apple.key }, { fetch: apple.fetch });
+    const late = notification('REFUND', inner({ revocationDate: Date.now() }));
+    const known = `Production/${notice.transactionId}`;
+    apple.transactions.set(known, inner());
+    expect(await send(late, shop)).toEqual([]);
+    // it counts when Apple still says so, does not know it, or does not say anything
+    apple.transactions.set(known, inner({ revocationDate: Date.now() }));
+    expect(await send(late, shop)).toEqual([{ kind: 'refund', ...notice }]);
+    apple.transactions.delete(known);
+    expect(await send(late, shop)).toHaveLength(1);
+    apple.answer = () => Promise.reject(new TypeError('fetch failed'));
+    expect(await send(late, shop)).toHaveLength(1);
+  });
+
   it('about anything else change nothing', async () => {
     for (const type of ['TEST', 'REFUND_DECLINED', 'CONSUMPTION_REQUEST', 'DID_RENEW', 'SOMETHING_NEW']) {
       expect(await send(notification(type, type === 'TEST' ? undefined : inner())), type).toEqual([]);

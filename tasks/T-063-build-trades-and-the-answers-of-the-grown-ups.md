@@ -79,7 +79,7 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 
 ## Where it stands
 **Seen from outside** (2026-12-29-a, 09:19 UTC, by the builder of T-081): `Somebody.tsx` shows the level that the Brumigo has with its friend, but `sysTrade` cuts it to what the new keeper can lead (`levelLimit`). A child sees *Level 10*, nods, and gets a lower one. Say it before the nod, or show the level that will arrive:
-`Math.min(offer.level, levelLimit(player.level))` for whoever receives, with a short line when it is less. The love goes down to one heart as well.
+`Math.min(offer.level, levelLimit(player.level))` for whoever receives, with a short line when it is less. The love goes down to one heart as well. **Repaired** 09:29, see *A lower level* under *Decisions*.
 
 **Found by `everybody` (T-104, 30 December):** `approvals`: the arrow and the face beside each friend of a trade are pictures without a name (en, es, two of each): `aria-hidden`, the words *Moves to ...* say it already. `trades` is fine. **Repaired** 06:28, `Moves.tsx`.
 
@@ -114,6 +114,8 @@ the grown-up of a child say no; what has gone to sleep is one quiet line. At 07:
   Played with `tremble()` in `e2e/trades.spec.ts`, "two children ask".
 - **A *Not this time* is told until something else has ended with the same person** (`sortTrades`): twenty tables a day are allowed with one friend (T-081, `tradeAsksPerDay`), and a page full of refusals tells a child only that it is not wanted. Every Brumigo that has come keeps its line.
 - **Whoever leaves while a Brumigo is chosen is not replaced without a word:** *With whom?* comes back and stays, also when only one is left and `<PeoplePicker>` has chosen that one by itself (`choose` in `BeginTrade.tsx`, `e2e/trades.spec.ts`, "whoever leaves").
+- **A lower level is told before anybody nods.** A new keeper cannot lead a Brumigo of level 18, so it begins at level 7 there, and the rest does not come back. The table shows the number that arrives (*Level 7 with you*), the honest sentence before the nod says it in both directions (whoever gives a strong one to a little sister has to know
+  it as well), and the question for the grown-up has *Begins at level 7* below *Moves to ...*. One rule for the server and all these places: `levelWith()` in `packages/core/src/creature.ts`. Of a friend of another family the grown-up's phone does not know the keeper level, and says nothing then.
 - **A low table** begins at 146 points for a side (160 with large letters): below that, the face and the level lay on the seam. It was found on a phone of 360 x 640, with a sentence of two lines above the table.
 - The big step is called *Choose a Brumigo* / *Elegir un Brumigo*: "somebody" alone is wider than its half of a phone of 360 points. The button below the creatures says *Show it to Whistling Tortoise* where there is room, and only *Show it* on a narrower page, because the face on it says the same.
 - The name of a species is always one line: all 368 are one long word, in both languages, and `lines={2}` tears it apart ("Swoonflowe / r"). One line shrinks a little instead.

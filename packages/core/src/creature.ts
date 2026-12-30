@@ -56,6 +56,9 @@ export const levelLimit = (keeperLevel: number): number =>
     BALANCE.creature.levelLimitBase + keeperLevel * BALANCE.creature.levelLimitPerKeeper,
   );
 
+/** What is left of a level when somebody moves in after a trade. The rest does not come back when it moves home again. */
+export const levelWith = (keeperLevel: number, level: number): number => Math.min(levelLimit(keeperLevel), level);
+
 /** Level of a creature that joins on a walk: farther out and later on they bring more along. */
 export const joinLevel = (keeperLevel: number, ring: number): number => {
   const { joinPerRing, joinPerKeeperLevels } = BALANCE.creature;

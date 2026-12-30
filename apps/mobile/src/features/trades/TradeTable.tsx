@@ -13,7 +13,7 @@ import { Moves } from './Moves.tsx';
 import { refusal } from './refusal.ts';
 import { useFacts } from './Somebody.tsx';
 import { HOPS_MS, TwoHands } from './TwoHands.tsx';
-import { lineOf, movedIn, myTurn, sidesOf } from './trades.ts';
+import { beginsAt, lineOf, movedIn, myTurn, sidesOf } from './trades.ts';
 import { trading } from './use-trades.ts';
 
 export interface TradeTableProps {
@@ -23,6 +23,8 @@ export interface TradeTableProps {
   kids: ReadonlySet<string>;
   /** null = somebody whose face this phone does not know any more. */
   face: AvatarLook | null;
+  /** The keeper level of the other one, when this phone knows it. */
+  keeper: number | undefined;
   onChoose(): void;
   onBack(): void;
 }
@@ -30,15 +32,17 @@ export interface TradeTableProps {
 const isConflict = (error: unknown): boolean => error instanceof NetError && error.code === 'conflict';
 
 /** One table on two phones: who lies there, how far the two have come, and one step. Whoever has had enough leaves at any time. */
-export function TradeTable({ trade, me, kids, face, onChoose, onBack }: TradeTableProps) {
+export function TradeTable({ trade, me, kids, face, keeper, onChoose, onBack }: TradeTableProps) {
   const t = useText();
   const { width, height } = useWindowDimensions();
   const low = height < 640;
   const own = useGame((g) => g.player.profile.avatar);
+  const level = useGame((g) => g.player.level);
   const { mine, other } = sidesOf(trade, me);
   const avatar = face ?? DEFAULT_AVATAR;
   const name = t.nickname(other.nickname);
-  const theirs = useFacts(other.offer);
+  const begins = beginsAt(other.offer, level);
+  const theirs = useFacts(other.offer, begins);
   const ours = useFacts(mine.offer);
   const turn = myTurn(trade, me, kids);
   const feast = useFeast(trade, me);
@@ -48,9 +52,16 @@ export function TradeTable({ trade, me, kids, face, onChoose, onBack }: TradeTab
 
   /** give and get = the two that are drawn in this moment. A newer answer may already know somebody whom nobody here has looked at. */
   async function nod(give: OfferedCreature, get: OfferedCreature): Promise<void> {
+    const words = { mine: ours.name, theirs: theirs.name, name };
+    const here = beginsAt(get, level);
+    const there = beginsAt(give, keeper);
     const yes = await ask({
       title: t('trade.honest.title'),
-      text: t('trade.honest.text', { mine: ours.name, theirs: theirs.name, name }),
+      text: here
+        ? t('trade.honest.less', { ...words, level: here })
+        : there
+          ? t('trade.honest.lessThere', { ...words, level: there })
+          : t('trade.honest.text', words),
       picture: (
         <Moves
           size={64}
@@ -175,7 +186,7 @@ export function TradeTable({ trade, me, kids, face, onChoose, onBack }: TradeTab
         </Words>
       )}
       <TwoHands
-        other={{ name, avatar, offer, nodded: other.confirmed }}
+        other={{ name, avatar, offer, begins, nodded: other.confirmed }}
         mine={{ name: t('family.you'), avatar: own, offer: mine.offer, nodded: mine.confirmed }}
         swapped={feast.on}
         onChoose={turn === 'answer' && !doing ? onChoose : undefined}
