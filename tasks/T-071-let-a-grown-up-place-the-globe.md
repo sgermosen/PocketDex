@@ -83,7 +83,7 @@ phone.** Whoever does not want to give a position finds the town in a list. Whoe
 
 **Works:** the store (`placeGlobe`, `lookAround`), `placing.ts`, the words in both languages, the map (`cells.ts`, `marks.ts`, `squares.ts`, `painter.ts`, `use-streets.ts`, `use-moving.ts`,
 `Glass.tsx`, `Meadow.tsx`, `MapView.tsx`) and all pages: `First`, `Here`, `FindTown`, `MapPage` (with `MapCard`, `HowFar` and `Standing`), `ShowCode` and `ReadCode` in `CopyGlobe.tsx`. The screen is registered, so the grown-ups' room shows its row *Where the globe stands*. When the globe leaves a place,
-the 3D files of its streets are deleted (`stage/globe/work.ts`, tests in `test/stage/map-work.test.ts`). The 13 browser tests are green, played in groups of three or four.
+the 3D files of its streets are deleted (`stage/globe/work.ts`, tests in `test/stage/map-work.test.ts`). The 14 browser tests are green, played in groups of three to five. One of them goes through all pages in Spanish with the largest letters on the smallest phone: `everybody.spec.ts` sees only the first one.
 
 **Missing:**
 - Nobody has seen the page on a real phone. How smooth the map is there, the two fingers and a real camera are asked for in T-261.
@@ -93,7 +93,7 @@ the 3D files of its streets are deleted (`stage/globe/work.ts`, tests in `test/s
 **The very next step:** a second pair of eyes: `npm run e2e -- place-globe`, then the pictures in `.shots/place-globe`, as a parent who does not trust us yet.
 
 **Measured** with four squares of a town, in a browser without a graphics card, while about twenty others used the same 4 processors: 62 pictures a second while a finger pushes the map (half of them after 16.6 ms, 95 of 100 after 21 ms, the longest 75 ms, when a new picture of the streets is laid down). The page itself
-needs 1.7 ms for each of them.
+needs 1.7 ms for each of them. The streets of the largest globe came after 1 to 6 seconds, and after a phone was unfolded they were sharp again within 1.2 seconds.
 
 What was decided, and why:
 - **"The middle has not moved" means less than one metre.** The share code rounds to a centimetre and an arrow there and back again leaves a few millimetres; one point on the smallest map is 1.6 m. The exact old middle is kept then, so that the other phones stay in the same world.

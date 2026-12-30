@@ -100,6 +100,18 @@ minutes: `e2e/place-globe.spec.ts` (T-071) and `features/creature/CreatureScreen
 of 5 seconds while many worked at the same time; its heaviest test may take 30 now. After that all 275 tests of `stage/` were green.
 **Next step:** `npm run check` in one piece as soon as the folder is quiet, and a look at the garden on real phones with the newest app (`npm run look -- phone -g garden`): how many pictures per second does it paint with 14 friends?
 
+**Looked at by fresh eyes** (30 December, from 07:00 UTC): somebody who did not build it read every line, played the real screen in the browser and repaired what was wrong. Each repair has a test:
+- *The camera comes back by itself* (`returns` in `Limits`, `rig.ts`): after a drag the small buttons lay up to 227 points beside their pots, and stayed there for ever. Five seconds without a finger, then it turns back slowly. Only a set that
+  asks for it does that; the close-up does not, there nothing lies on the picture
+- *Every friend is seen from a side of its own*: the turn of a finger at friend A was still in the picture of friend B, and between two friends the camera started for the whole meadow for a moment
+- *Nobody steps between our eyes and the friend that we look at* (`SIGHT` in `garden-life.ts`): strollers kept away from the friend, not from the line to the camera. In 26 of 540 looks somebody hid more than a third of a face, now in 1 of 1,080
+- *Friends, pots and doors are heard* (`useAnswers`): with 3D a touch made neither a sound nor a tick, without 3D it did
+- *Whoever this version of the game does not know is not shown* (`knownOf`), as in the list of everybody: an egg stood there that nobody could visit
+- *Midnight sends nobody away*: the guests of the next day came in the middle of a visit, as soon as a family has more friends than places
+- *Lawn and hills change their clothes when night falls* (`Ground`): a garden that was open since the afternoon kept brown hills under a blue moon. The old ones stay until the new ones are loaded, so nobody ever stands in the air. A phone that is
+  taken out of the pocket asks the clock at once
+- *No small thing is cut in half by the edge of the picture*: both groups of mushrooms at the front were, on every screen
+
 **Seen on GitHub** (01:13 UTC, commit `d0b84dd`): "garden by day" did everything right until its very last line, the touch on the bare ground. Nobody ever stands in front of the pots, so it was not a friend: on a slow computer the answer of a
 touch comes later than the next question. The touches have a test of their own now: it touches everything, waits until the stage has told about all of it, and compares the whole list.
 
@@ -135,7 +147,7 @@ Decisions, each with its reason:
 - *Butterflies*: also a garden with one single friend has something that moves
 - *`director.complete()` and `__game.stage(ms, true)`*: the curtain opens after 3.5 s, on a computer without a graphics card half of the models are still on their way then. Pictures for people wait until the last file is there
 - *When a pot is added, whoever stood in front stays in front*, and the others walk to one of the nearest new places: nobody crosses the whole meadow because of a purchase
-- *At night the lawn and the hills wear blue themselves* (`nightDress`): sand in the light of a blue moon looks like mud. It is chosen once per visit, so that nobody carries the lawn away when night falls while somebody watches
+- *At night the lawn and the hills wear blue themselves* (`nightDress`): sand in the light of a blue moon looks like mud
 - *Lamps do not shine on lawn and hills* (`lamps={false}` in `Made`): orange light on grass made a khaki stain, just where T-043 lays its buttons. A painted pool of light in the middle does it instead
 - *The curtain has the colour of the garden's own haze at this time of the day*: no bright flash before the night
 - *All particles come in small portions* (`effects/stream.ts`, with a test that plays the engine): `VROParticleEmitter.cpp` loses one particle of a steady stream in every second, so letters over sleepers (one in 1.2 s) never appeared. It also loses a
@@ -157,7 +169,7 @@ Decisions, each with its reason:
   for every size
 - *The front lamp shines also with low quality*, only the one behind is left out: without it the night was dark on just the phones that have the weakest screens
 - *A heap of earth with a hollow lies in empty pots and under the seedling*: an empty pot of plain earth looked finished. Now one sees that something belongs in there
-- *How many friends can be seen is decided once per visit*: a phone that finds out while somebody looks that it is slow must not send half of the family away
+- *How many friends can be seen, and who, is decided once per visit*: a phone that finds out while somebody looks that it is slow must not send half of the family away, and neither must midnight
 
 **Seen from outside** (2026-12-30-a, T-176): `look/sprite-materials.ts` has changed. `spriteMaterial` is `null` until the engine has heard of the material (on the iPhone the sheet was faster and stayed grey), `useSprites` draws again by itself when it has.
 `GardenLights.tsx` is right as it is: always `sprites && spriteMaterial(...)`, in the component that calls `useSprites`. A test looks after that (`stage/heard`).

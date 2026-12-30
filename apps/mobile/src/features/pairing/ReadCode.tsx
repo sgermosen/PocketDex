@@ -24,7 +24,7 @@ export interface ReadCodeProps {
  */
 export function ReadCode({ again = false, back, byHand, onByHand, onCode, children }: ReadCodeProps) {
   const t = useText();
-  const { low, high } = useRoomFor();
+  const { low, high, crowded } = useRoomFor();
   const way = wayToPhones(t);
   const [typed, setTyped] = useState('');
   /** The camera has read something else: a code of a friend, or the one on a box of cereals. */
@@ -58,6 +58,8 @@ export function ReadCode({ again = false, back, byHand, onByHand, onCode, childr
   const only = low ? (byHand ? 'hand' : 'camera') : null;
   // beside the window of the camera one sentence says both, so that the window has room
   const where = only === 'camera' ? 'pairing.join.whereInShort' : 'pairing.join.where';
+  // half of it would lie below the edge there. With large letters it would fill the screen from below, and it is better to scroll
+  const atEdge = only === 'camera' && !crowded;
   return (
     <Leaf
       title={t('pairing.join.title')}
@@ -67,14 +69,17 @@ export function ReadCode({ again = false, back, byHand, onByHand, onCode, childr
       text={t(again && only !== 'hand' ? 'pairing.join.again' : where, way)}
       footer={
         only === 'camera' ? (
-          <Button
-            label={t('pairing.join.type')}
-            icon="sign-edit"
-            kind="secondary"
-            wide
-            onPress={() => onByHand(true)}
-            testID="pairing-type"
-          />
+          <>
+            <Button
+              label={t('pairing.join.type')}
+              icon="sign-edit"
+              kind="secondary"
+              wide
+              onPress={() => onByHand(true)}
+              testID="pairing-type"
+            />
+            {atEdge ? children : null}
+          </>
         ) : undefined
       }
       testID="pairing-read"
@@ -100,7 +105,7 @@ export function ReadCode({ again = false, back, byHand, onByHand, onCode, childr
           />
         </View>
       )}
-      {children}
+      {atEdge ? null : children}
     </Leaf>
   );
 }

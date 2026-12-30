@@ -77,7 +77,7 @@ export const placeGlobe = {
     go: 'Ir al globo',
   },
   enough: {
-    title: 'Se queda donde estaba',
+    title: 'Se queda donde\u00a0estaba',
     text: 'El globo ya se movió tres veces hoy. Mañana puede moverse otra\u00a0vez.',
   },
 
@@ -106,7 +106,7 @@ export const placeGlobe = {
     ask: '¿Quitar el globo?',
     text: 'Este teléfono olvida el lugar y tú juegas en la pradera. Todos los amigos se quedan.',
     yes: 'Quitarlo',
-    title: 'Ahora juegas en la pradera.',
+    title: 'Ahora juegas en\u00a0la\u00a0pradera.',
     done: 'Todos los amigos se quedan.',
   },
 } as const satisfies Translation<typeof source>;

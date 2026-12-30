@@ -1,0 +1,156 @@
+/**
+ * Runs inside the page: lays everything that is open out a second time as a phone does, and says what comes out differently.
+ * The styles are the ones that the app has written. They hang in the fibres of React; the browser itself only knows what react-native-web has made of
+ * them. The letters are measured by the browser, and the engine is Yoga, which lays React Native out on every phone.
+ */
+import { Direction, Edge, Errata, loadYoga, PositionType } from 'yoga-layout/load';
+import { dress, length } from './dress.mjs';
+import { ruler } from './ruler.mjs';
+
+/** Rounding and the last hair of a letter. A mistake is a line, a gap or the whole screen. */
+const TOLERANCE = 2.5;
+/** Points of the screen for one of ours, on the phone of tools/look.mjs. */
+const SHARPNESS = 2.625;
+
+/** React keeps what it knows about an element on the element. */
+const fibreOf = (element) => element[Object.keys(element).find((key) => key.startsWith('__reactFiber$')) ?? ''];
+function nameOf(type) {
+  if (!type || typeof type === 'string') return '';
+  return type.displayName || type.name || nameOf(type.render ?? type.type);
+}
+/** The components that belong to this element alone, from the inside to the outside. */
+function* componentsOf(element) {
+  for (let at = fibreOf(element)?.return; at && typeof at.type !== 'string'; at = at.return)
+    yield { name: nameOf(at.type), props: at.memoizedProps };
+}
+
+/** What a phone would make of it. null = a wrapper or a drawing that only the browser has. */
+function nativeOf(element) {
+  for (const { name, props } of componentsOf(element)) {
+    if (name !== 'View' && name !== 'Text' && name !== 'TextInput') continue;
+    const style = Object.assign({}, ...[props.style].flat(Number.POSITIVE_INFINITY).filter(Boolean));
+    // what moves has written its newest size into the element
+    for (const key of ['width', 'height', 'top', 'left', 'right', 'bottom'])
+      if (typeof style[key] === 'number') style[key] = length(element.style[key]) ?? style[key];
+    return { kind: name, style };
+  }
+  return null;
+}
+/** The rules that `Layout` in apps/mobile/src/ui/controls/Toy.tsx hands to React Native for this element and everything in it. */
+const rulesOf = (element) => [...componentsOf(element)].find(({ name }) => name === 'Layout')?.props.mode;
+
+/** Whoever wrote it: names of our own components, from the inside to the outside. */
+function authorsOf(element) {
+  const names = [];
+  for (let at = fibreOf(element)?.return; at && names.length < 4; at = at.return) {
+    const name = nameOf(at.type);
+    const ours =
+      name.length > 2 &&
+      !/^(View|Text|Pressable|Layout|Animated|ForwardRef|ScrollView|Gesture|Styled|Virtualized)/.test(name);
+    if (ours && names.at(-1) !== name) names.push(name);
+  }
+  return names.join(' in ');
+}
+const wordsOf = (element) => {
+  const words = (element.getAttribute('aria-label') || element.textContent || '').trim().replace(/\s+/g, ' ');
+  return words ? `"${words.slice(0, 40)}"` : 'something without words';
+};
+
+const isHidden = (element) => getComputedStyle(element).display === 'none';
+const isOurs = (element) => !!nativeOf(element) || [...element.children].some(isOurs);
+
+/** A box for this element and for everything in it. */
+function build(element, above, rules, yoga, pieces) {
+  if (isHidden(element)) return [];
+  const mode = rulesOf(element) ?? rules;
+  const inside = (piece) => [...element.children].flatMap((child) => build(child, piece, mode, yoga, pieces));
+  const css = getComputedStyle(element);
+  if (css.display === 'contents') return inside(above);
+
+  const native = nativeOf(element);
+  const box = yoga.Node.create(yoga.rules[mode]);
+  const piece = { element, box, above, placed: !!native };
+  pieces.push(piece);
+  if (native) dress(box, native.style);
+  if (native?.kind === 'Text') {
+    box.setMeasureFunc(ruler(element));
+    return [box];
+  }
+  if (native?.kind === 'TextInput') {
+    if (length(native.style.height) === undefined) box.setHeight(element.offsetHeight);
+    return [box];
+  }
+  if (!native && (css.position === 'absolute' || css.position === 'fixed')) box.setPositionType(PositionType.Absolute);
+  if (!native && !isOurs(element)) {
+    // a drawing or a picture: as large as it is
+    box.setWidth(element.offsetWidth ?? length(css.width));
+    box.setHeight(element.offsetHeight ?? length(css.height));
+    return [box];
+  }
+  if (!native) {
+    for (const edge of ['Left', 'Right', 'Top', 'Bottom']) {
+      const place = length(element.style[edge.toLowerCase()]);
+      if (place !== undefined) box.setPosition(Edge[edge], place);
+    }
+    if (Number(css.flexGrow) > 0) box.setFlexGrow(Number(css.flexGrow));
+    if (element.style.height.endsWith('%')) box.setHeight(element.style.height);
+    if (element.style.width.endsWith('%')) box.setWidth(element.style.width);
+  }
+  inside(piece).forEach((child, i) => box.insertChild(child, i));
+  return [box];
+}
+
+/** How far the phone is off, in points: { width: 34, left: -17 }. */
+function differences({ element, box, above, placed }) {
+  if (element.offsetWidth === undefined) return [];
+  const { left, top, width, height } = box.getComputedLayout();
+  const off = { width: width - element.offsetWidth, height: height - element.offsetHeight };
+  const around = above?.element;
+  if (placed && around && element.offsetParent === around) {
+    off.left = left - element.offsetLeft - around.clientLeft;
+    off.top = top - element.offsetTop - around.clientTop;
+  }
+  return Object.entries(off).filter(([, by]) => Math.abs(by) > TOLERANCE);
+}
+const NAMES = { width: 'wider', height: 'higher', left: 'further right', top: 'further down' };
+const LESS = { width: 'narrower', height: 'lower', left: 'further left', top: 'further up' };
+const inWords = ({ element }, off) =>
+  `${wordsOf(element)} (${authorsOf(element)}) is ${off
+    .map(([what, by]) => `${Math.abs(Math.round(by))} points ${(by > 0 ? NAMES : LESS)[what]}`)
+    .join(' and ')} on a phone than here`;
+
+/** toys: false = as if `Layout` did nothing, to see whether a mistake would be found. */
+globalThis.__layOutAsOnAPhone = async ({ toys = true } = {}) => {
+  const yoga = await loadYoga();
+  const made = (errata) => {
+    const config = yoga.Config.create();
+    config.setErrata(errata);
+    config.setPointScaleFactor(SHARPNESS);
+    config.setUseWebDefaults(false);
+    return config;
+  };
+  const habits = made(Errata.All);
+  yoga.rules = { compatibility: habits, strict: toys ? made(Errata.None) : habits };
+
+  const root = yoga.Node.create(habits);
+  root.setWidth(innerWidth);
+  root.setHeight(innerHeight);
+  const pieces = [];
+  const top = document.getElementById('root');
+  [...top.children]
+    .flatMap((child) => build(child, null, 'compatibility', yoga, pieces))
+    .forEach((child, i) => root.insertChild(child, i));
+  root.calculateLayout(innerWidth, innerHeight, Direction.LTR);
+
+  // what lies in a box that is wrong is wrong as well: only the outermost one is worth a sentence
+  const wrong = new Set();
+  const said = [];
+  for (const piece of pieces) {
+    const off = differences(piece);
+    if (!off.length) continue;
+    wrong.add(piece);
+    if (!wrong.has(piece.above)) said.push(inWords(piece, off));
+  }
+  root.freeRecursive();
+  return { known: pieces.filter(({ placed }) => placed).length, unlike: [...new Set(said)] };
+};
