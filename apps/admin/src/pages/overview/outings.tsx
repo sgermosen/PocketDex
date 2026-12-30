@@ -84,12 +84,12 @@ function GuardedCard({
       </Card>
     );
   const columns = parts.map(({ read, ...part }) => ({ ...part, ...columnsOf(days, read, t.weekOf) }));
-  const [{ places, weekly }] = columns as [(typeof columns)[number]];
+  const { places, weekly } = columns[0]!;
   const hasGaps = columns.some(({ values }) => values.includes(null));
   return (
     <DayChartCard
       title={title}
-      text={[text, hasGaps && t.fewDays].filter(Boolean).join(' ')}
+      text={[text, hasGaps && (weekly ? t.fewWeeks : t.fewDays)].filter(Boolean).join(' ')}
       label={title}
       kind="columns"
       height={168}

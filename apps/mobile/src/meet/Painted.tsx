@@ -10,7 +10,8 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import { MistPuffs, MistVeil } from '../fx/index.ts';
+import { MistPuffs, MistVeil, mistAtTheEdge } from '../fx/index.ts';
+import { useOverTheEdge } from '../stage/index.ts';
 import { glide, Portrait, usePicture, useTheme } from '../ui/index.ts';
 import { ACTING_S, poseOf } from './acting.ts';
 import { Halo } from './Halo.tsx';
@@ -46,6 +47,8 @@ export function Painted({ species, prismatic, mist, moves, still = false, room }
   const side = width < WIDE.from ? SIZE : WIDE.size;
   const { mood } = species;
   const { jump, shiver, swell, spin, away, wave, asleep, friend, puffs, settled } = moves;
+  const veil = friend ? 0 : mist * VEIL;
+  useOverTheEdge(mistAtTheEdge(veil));
   // without its pictures there are only drawings, and two drawn faces do not fit on each other
   const bright = usePicture(species.id);
   const dim = usePicture(`${species.id}.mist`);
@@ -113,7 +116,7 @@ export function Painted({ species, prismatic, mist, moves, still = false, room }
           <Portrait species={species} size={side} look="misted" />
         </Animated.View>
       </Animated.View>
-      <MistVeil amount={friend ? 0 : mist * VEIL} />
+      <MistVeil amount={veil} />
       {/* not with playFx: over the whole screen it would hide the toys of a game */}
       {puffs ? <MistPuffs at={{ x: width / 2, y: to }} onDone={settled} /> : null}
     </View>

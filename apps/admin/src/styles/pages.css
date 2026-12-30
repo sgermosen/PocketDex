@@ -204,8 +204,12 @@
   font-size: 13.5px;
 }
 
+.together > .too-few {
+  margin-block: 14px;
+}
+
 .together > .too-few + .muted {
-  margin-top: 14px;
+  margin-top: 0;
 }
 
 .side-by-side {

@@ -73,7 +73,9 @@ h1:focus { outline: 0 }
 a { display: inline-block; padding: 9px 0; color: inherit; font-weight: bold; text-underline-offset: 3px }
 label { display: block; margin: 18px 0 6px; font-weight: bold }
 input { box-sizing: border-box; width: 100%; padding: 12px 14px; border: 2px solid var(--soft); border-radius: 12px; background: transparent; color: inherit; font: inherit }
-button { display: block; box-sizing: border-box; width: 100%; margin-top: 14px; padding: 13px 20px; border: 0; border-radius: 27px; background: var(--accent); color: #fff; font: inherit; font-weight: bold; line-height: 1.4; text-wrap: balance; cursor: pointer; -webkit-user-select: none; user-select: none }
+button { display: block; box-sizing: border-box; width: 100%; margin-top: 14px; padding: 13px 20px; border: 0; border-radius: 27px; background: var(--accent); color: #fff; font: inherit; font-weight: bold; line-height: 1.4; text-wrap: balance; cursor: pointer }
+/* the second tap of somebody who taps everything twice comes while the next buttons still wait, and it marks no word in blue */
+main:has(:disabled) { -webkit-user-select: none; user-select: none }
 #buttons { margin-top: 26px }
 #buttons:empty, #problem:empty { display: none }
 .waiting button { opacity: .5 }

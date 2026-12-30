@@ -72,6 +72,7 @@ export const t = {
   minutesText: 'Good only when the way grows as well.',
   fewThatDay: 'too few families',
   fewDays: 'Days with too few families stay empty.',
+  fewWeeks: 'A week stays empty when one of its days had too few families.',
 
   activeTitle: 'Active every day',
   activeText: 'Everybody who took at least one step in the game.',

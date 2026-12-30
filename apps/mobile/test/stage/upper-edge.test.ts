@@ -1,5 +1,6 @@
 import { content } from '@game/content';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { mistAtTheEdge } from '../../src/fx/mist-edge.ts';
 import { asleep, attic, campNight, outdoors } from '../../src/stage/look/moods.ts';
 import { lightAtTheEdge, upperEdge } from '../../src/stage/look/upper-edge.ts';
 
@@ -35,5 +36,52 @@ describe('the edge of the picture behind the clock of the phone', () => {
     stop();
     expect(light).toEqual([false, false, true, true, true, true, false, false, false]);
     expect(changes).toBe(2);
+  });
+});
+
+describe('what is painted over the picture, up to the edge', () => {
+  const taken: Array<() => void> = [];
+  const cover = (by: Parameters<typeof upperEdge.cover>[0]) => {
+    const away = upperEdge.cover(by);
+    taken.push(away);
+    return away;
+  };
+  afterEach(() => {
+    for (const away of taken.splice(0)) away();
+    upperEdge.settle(0);
+  });
+
+  it('gives the clock dark letters on thick Mist, and its own ones as soon as somebody peeks out', () => {
+    upperEdge.settle(0.12);
+    const thick = cover(mistAtTheEdge(1));
+    expect(upperEdge.isLight()).toBe(true);
+    thick();
+    expect(upperEdge.isLight()).toBe(false);
+    // little Mist lies low
+    cover(mistAtTheEdge(0.3));
+    expect(upperEdge.isLight()).toBe(false);
+  });
+
+  it('gives it white letters while a game makes it night above a light sky', () => {
+    upperEdge.settle(0.6);
+    expect(upperEdge.isLight()).toBe(true);
+    const night = cover({ light: 0.02, share: 0.84 });
+    expect(upperEdge.isLight()).toBe(false);
+    // the sky behind it changes meanwhile, and is what counts afterwards
+    upperEdge.settle(0.7);
+    expect(upperEdge.isLight()).toBe(false);
+    night();
+    expect(upperEdge.isLight()).toBe(true);
+  });
+
+  it('is counted once, however often it is taken away', () => {
+    upperEdge.settle(0.1);
+    const first = cover(mistAtTheEdge(1));
+    const second = cover(mistAtTheEdge(1));
+    first();
+    first();
+    expect(upperEdge.isLight()).toBe(true);
+    second();
+    expect(upperEdge.isLight()).toBe(false);
   });
 });

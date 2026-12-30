@@ -75,6 +75,7 @@ class Reader {
         if (!complaint.startsWith('a control without a name')) wrong.push(`${size}: ${complaint}`);
       if (await this.page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
         wrong.push(`${size}: it has to be moved to the side`);
+      if (await this.page.evaluate(() => String(getSelection()))) wrong.push(`${size}: something is marked in blue`);
     }
     await this.page.setViewportSize(SCREENS.phone);
     expect([...wrong, ...this.trouble], `picture "${name}"`).toEqual([]);

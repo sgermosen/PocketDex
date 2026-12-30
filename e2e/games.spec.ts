@@ -352,6 +352,18 @@ test('the statue hides in its Mist, also on a phone that does not tell how large
   await expect(game.page.locator('canvas')).toHaveCount(2);
 });
 
+test('the clock of the phone can be read on the pale Mist, and in the evening behind it', async ({ game }) => {
+  const dark = async (): Promise<boolean> => (await game.state()).lightEdge;
+  await game.open({ age: 'kid' });
+  expect(await dark(), 'white letters below the evening sky of this globe').toBe(false);
+  await start(game, 'shy');
+  expect(await dark(), 'dark letters on the Mist').toBe(true);
+  // nobody touches anything: it dares to look out, and the Mist lies low
+  await expect.poll(dark, { timeout: 20_000 * PATIENCE }).toBe(false);
+  await leave(game);
+  expect(await dark()).toBe(false);
+});
+
 test('a game waits while something else lies over it', async ({ game }) => {
   await game.open({ age: 'kid' });
   await holdTime(game);

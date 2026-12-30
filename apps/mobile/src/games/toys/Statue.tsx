@@ -11,9 +11,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useStore } from 'zustand';
-import { MistVeil } from '../../fx/index.ts';
+import { MistVeil, mistAtTheEdge } from '../../fx/index.ts';
 import { services } from '../../services/index.ts';
-import { useStageApi } from '../../stage/index.ts';
+import { useOverTheEdge, useStageApi } from '../../stage/index.ts';
 import { colours, Drawn, Icon, SPRING, useText, useTheme } from '../../ui/index.ts';
 import { SHUT_EYES, SHY_EYES } from '../drawings/shy-eyes.ts';
 import type { Statue as State, StatueInput } from '../models/statue.ts';
@@ -51,11 +51,12 @@ export function Statue({ round, room, creature }: ToysProps<State, StatueInput>)
   const more = Math.max(1, scale);
   const at: Spot = { x: hands.middle.x, y: hands.bottom - size / 2 - 6 };
 
+  const mist = joy ? 0 : mood === 'peeks' ? STATUE.shown : STATUE.hidden;
   const veil = useSharedValue<number>(STATUE.hidden);
   useEffect(() => {
-    const to = joy ? 0 : mood === 'peeks' ? STATUE.shown : STATUE.hidden;
-    veil.value = withTiming(to, { duration: mood === 'ducks' ? 240 : 700, easing: Easing.inOut(Easing.quad) });
-  }, [mood, joy, veil]);
+    veil.value = withTiming(mist, { duration: mood === 'ducks' ? 240 : 700, easing: Easing.inOut(Easing.quad) });
+  }, [mist, mood, veil]);
+  useOverTheEdge(mistAtTheEdge(mist));
 
   const time = useAmbient();
   const finger = useSharedValue<Spot>(at);
