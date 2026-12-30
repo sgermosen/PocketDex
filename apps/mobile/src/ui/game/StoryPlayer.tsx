@@ -19,7 +19,7 @@ import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
 import { useTheme } from '../theme/theme.tsx';
-import { SPACE } from '../theme/tokens.ts';
+import { SPACE, TOUCH } from '../theme/tokens.ts';
 import { hush, say } from '../voice.ts';
 import { CharacterPortrait, isCast, sideOf } from './CharacterPortrait.tsx';
 import type { PortraitSpecies } from './Portrait.tsx';
@@ -141,7 +141,7 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
       {/* the whole picture turns the page; the arrow is the button for screen readers */}
       <Pressable style={StyleSheet.absoluteFill} onPress={forward} accessible={false} importantForAccessibility="no" />
       <View
-        style={styles.box}
+        style={[styles.box, onSkip && styles.below]}
         pointerEvents="box-none"
         onLayout={({ nativeEvent }) => onHeight?.(nativeEvent.layout.height)}
       >
@@ -189,16 +189,16 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
             </View>
           </SpeechBubble>
         </Pressable>
-        {onSkip ? (
-          <IconButton
-            icon="sign-skip"
-            label={t('common.button.skip')}
-            onPress={leave}
-            style={[styles.skip, side === 'left' ? { right: SPACE.normal } : { left: SPACE.normal }]}
-            testID="story-skip"
-          />
-        ) : null}
       </View>
+      {onSkip ? (
+        <IconButton
+          icon="sign-skip"
+          label={t('common.button.skip')}
+          onPress={leave}
+          style={styles.skip}
+          testID="story-skip"
+        />
+      ) : null}
       {/* children touch twice: the second touch must not take away what the first one has just shown */}
       <FirstMoments key={`${index} ${parts} ${complete}`} />
     </View>
@@ -234,9 +234,9 @@ function Onward({ ready, last, onPress }: { ready: boolean; last: boolean; onPre
 const styles = StyleSheet.create({
   scene: { flex: 1, justifyContent: 'flex-end' },
   box: {
+    flexShrink: 1,
     width: '100%',
     maxWidth: 560,
-    maxHeight: '100%',
     alignSelf: 'center',
     padding: SPACE.normal,
     paddingBottom: SPACE.large,
@@ -247,5 +247,7 @@ const styles = StyleSheet.create({
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: SPACE.small },
   dots: { flexDirection: 'row', gap: 7 },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  skip: { position: 'absolute', top: SPACE.huge },
+  // up here nobody ever has a face: small children touch the one who speaks, and the next one often stands on the other side
+  skip: { position: 'absolute', top: 0, right: SPACE.normal },
+  below: { marginTop: TOUCH + SPACE.small },
 });

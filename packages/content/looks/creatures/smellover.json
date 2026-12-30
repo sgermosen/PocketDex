@@ -134,7 +134,7 @@
     { "id": "peg", "bone": "head", "use": "peg", "size": 0.25, "at": [-0.068, 1.448, 0.585], "rot": [-10, 0, -14] }
   ],
   "face": {
-    "on": "puff", "skin": "#ddbcc6", "x": -0.08, "y": 1.5, "gap": 0.53,
+    "on": "puff", "skin": "#f3e2e9", "x": -0.08, "y": 1.5, "gap": 0.53,
     "eye": {
       "kind": "stern", "size": 0.23, "ink": "k", "glow": "#ffa05c", "shape": { "look": [0.3, 0.04], "lid": 0.24 }
     },

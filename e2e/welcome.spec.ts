@@ -246,7 +246,8 @@ test('somebody who said another age goes back, and loses nothing', async ({ game
 test('a careful grown-up reads first, and comes back to the same place', async ({ game }) => {
   await game.open({ as: 'new' });
   await wake(game);
-  // nobody plays on this phone yet, and both ways are open all the same
+  // nobody plays on this phone yet, and both ways are open all the same: the second one asks for a grown-up first
+  await game.do((g) => g.grownUp('yes'));
   for (const [button, screen] of [
     ['welcome-privacy', 'legal'],
     ['welcome-join', 'joinFamily'],

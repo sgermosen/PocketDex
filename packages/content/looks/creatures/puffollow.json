@@ -94,7 +94,7 @@
     }
   ],
   "face": {
-    "on": "head", "skin": "#e4c4cc", "x": -0.08, "y": 1.06, "gap": 0.48,
+    "on": "head", "skin": "#f3e2e9", "x": -0.08, "y": 1.06, "gap": 0.48,
     "eye": {
       "kind": "puppy", "size": 0.25, "ink": "k", "glow": "#ffa05c",
       "shape": { "worry": false, "lid": 0.02, "low": 0.1, "look": [0, -0.06] }

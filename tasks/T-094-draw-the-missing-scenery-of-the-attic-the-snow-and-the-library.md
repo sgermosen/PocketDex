@@ -123,7 +123,7 @@ colours and one clear shape.
   corners at few segments. The cornice of the house hides the seam between wall and gable. Its roof is a `ball` that lies on its side, so that its large face can be painted: the cat has left a track in the snow, and slipped once at the edge.
 - **Dreamlight Library: 8 of 8 finished** (`page-leaf-tree`, `potted-star`, `rolling-library-ladder`, `open-book-bench`, `lidded-telescope`, `inkwell-boat`, `page-corner-moon`, `book-canyon-wall`), all without a warning, one
   sheet with all eight looked at. Decided: the pages of the bench follow a wave and have lines at their edges, because flat pages made a laptop. The boat has a row of lit portholes instead of a label (the label was an eye)
-  and writes a line of ink on the water. The moon is a flat tube, not a `slab` (a slab fills the bay of a crescent), and gold is its reverse, so the folded tip shows the reverse as real paper does. The two books in the
+  and writes a line of ink on the water. The moon is a flat tube, not a `slab` (a slab fills the bay of a crescent), and orange is its reverse, so the folded tip shows the reverse as real paper does. The two books in the
   middle of the wall lean together like a tent, so the light between them can be seen from both sides.
 - **The two wells: finished** (`well-snowdrift-lane`, `well-dreamlight-library`), no warnings, looked at from all sides. Decided: the pot carries a knitted row of snowflakes (`nordic`), and one slice of carrot is a heart, because this
   is a wishing well. The inkwell stands on a letter, because dark blue glass disappears on the dark blue ground of the library; the inside of its lid is a night sky, so the open lid says something from the front as well.

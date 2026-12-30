@@ -85,6 +85,21 @@ test('whoever touches everything twice misses no word, and is at the fire again'
   await expect(game.control('And then?')).toBeInViewport();
 });
 
+test('a small child touches whoever speaks, and does not close the story when somebody on the other side begins', async ({
+  game,
+}) => {
+  await game.open({ age: 'little', size: 'small' });
+  await game.do((g) => g.nav.push('story', { beats: 'intro', realm: 'cozy-hollow' }));
+  const face = game.page.getByTestId('story').getByRole('img', { name: 'Nana Mira' });
+  await hear(game, /This is the Hollow/);
+  const { x, y, width, height } = (await face.boundingBox())!;
+  for (const words of [/It is so foggy/, /Five minutes ago/, /That was my grandson/]) {
+    await somethingToRead(game);
+    await game.page.mouse.click(x + width / 2, y + height / 2);
+    await hear(game, words);
+  }
+});
+
 test('a stage without a story opens nothing', async ({ game }) => {
   await game.open({ age: 'kid' });
   await game.do((g) => g.nav.push('story', { beats: 'outro', stage: 'ch-05' }));
