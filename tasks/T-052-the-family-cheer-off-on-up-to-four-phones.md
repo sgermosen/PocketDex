@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 05:53
+by: 2026-12-30-a
 needs: [T-021, T-051, T-064, T-083]
 files: [apps/mobile/src/features/match/index.ts (new), apps/mobile/src/features/match/coop/CoopScreen.tsx (new), apps/mobile/src/features/match/coop/Table.tsx (new), apps/mobile/src/features/match/coop/CodePictures.tsx (new), apps/mobile/src/features/match/coop/EmoteTray.tsx (new), apps/mobile/src/features/match/coop/room.ts (new), apps/mobile/src/features/match/coop/signs.ts (new), apps/mobile/src/features/match/coop/use-line.ts (new), apps/mobile/src/state/party/store.ts, apps/mobile/src/services/realtime/client.ts, packages/i18n/src/en/together.ts, packages/i18n/src/es/together.ts, apps/mobile/test/features/coop.test.ts (new), apps/mobile/test/party.test.ts, apps/mobile/test/realtime.test.ts, e2e/coop.spec.ts (new)]
 verify: npx vitest run --project mobile features/coop party realtime && npm run e2e -- coop
@@ -88,3 +90,6 @@ A family cheers at the same moment, everybody on the own phone, at one table. No
 - [ ] Reloading, a tunnel of five seconds and a leaving player end neither the match nor the good mood
 - [ ] Four players with long names fit on the small phone, in both languages, with the ring in reach of a thumb
 - [ ] Every state above has a picture that was looked at; `npm run check` is green
+
+## Where it stands
+Just started.
