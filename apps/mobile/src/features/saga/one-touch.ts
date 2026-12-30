@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import type { ScreenId } from '../../contracts/nav.ts';
 import { nav } from '../../nav/index.ts';
 
@@ -13,26 +13,20 @@ export function onlyOn(screen: ScreenId, action: () => void): () => void {
 }
 
 /**
- * The big step turns into another one under the finger: the present was opened, the other globe is there. The next taps still
- * belong to the old one. `step` = what the button does now.
+ * The big step turns into another one under the finger: the present was opened, the other globe is there. The taps that come right
+ * behind it still belong to the old one. `step` = what the button does now.
  */
 export function useOneStep(screen: ScreenId, step: string): (action: () => void) => () => void {
-  const now = useRef(step);
-  const fresh = useRef(false);
-  useEffect(() => {
-    if (now.current === step) return;
-    now.current = step;
-    fresh.current = true;
-    const timer = setTimeout(() => {
-      fresh.current = false;
-    }, JUST_CHANGED_MS);
-    return () => {
-      clearTimeout(timer);
-      fresh.current = false;
-    };
-  }, [step]);
+  const done = useRef<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   return (action) =>
     onlyOn(screen, () => {
-      if (!fresh.current) action();
+      if (done.current !== null && done.current !== step) return;
+      done.current = step;
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => {
+        done.current = null;
+      }, JUST_CHANGED_MS);
+      action();
     });
 }

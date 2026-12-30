@@ -138,7 +138,9 @@ export function Path({ realm, height, sign }: PathProps) {
                 width={width}
                 top={start}
               />
-              {friend && beyond ? <Beside species={friend} stop={stop} next={beyond} width={width} top={start} /> : null}
+              {friend && beyond ? (
+                <Beside species={friend} stop={stop} next={beyond} width={width} top={start} />
+              ) : null}
             </Fragment>
           );
         })}

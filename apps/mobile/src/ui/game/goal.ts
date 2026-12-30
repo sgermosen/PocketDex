@@ -30,7 +30,7 @@ const ICONS: Record<Objective['kind'], IconName> = {
   well: 'stage-well',
   feed: 'treats',
   hearts: 'heart',
-  levelup: 'thread',
+  levelup: 'brumigo',
   glowup: 'glow-up',
   hatch: 'pot',
   match: 'stage-match',
@@ -95,7 +95,8 @@ function iconOf(goal: Objective): IconName {
 
 export function pictureOf(goal: Objective, content: GameContent): GoalPicture {
   const wanted = goal.kind === 'purify' ? wantedBy(goal, content) : undefined;
-  const about = cornerOf(wanted);
+  // a spool alone is only a spool: somebody who gets thread grows
+  const about = goal.kind === 'levelup' ? 'thread' : cornerOf(wanted);
   return {
     icon: iconOf(goal),
     ...(about ? { about } : {}),

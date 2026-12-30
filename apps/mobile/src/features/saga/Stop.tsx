@@ -223,6 +223,7 @@ export const Title = memo(function Title({ stop, last, width, top }: Placed & { 
             kind={here ? 'strong' : 'label'}
             color={here || last ? 'ink' : 'soft'}
             align={last ? 'center' : 'left'}
+            maxFontSizeMultiplier={GROWS}
           >
             {stage.title}
           </Words>
@@ -233,6 +234,8 @@ export const Title = memo(function Title({ stop, last, width, top }: Placed & { 
 });
 /** Titles with three lines fit in here without touching the friends above and below. */
 const ROW = STEP - 40;
+/** More, and the names of two stops would touch. On the postcard they grow as far as every heading. */
+const GROWS = 1.3;
 
 /** A friend who lives in this globe stands beside the way, between two stops. */
 export const Beside = memo(function Beside({

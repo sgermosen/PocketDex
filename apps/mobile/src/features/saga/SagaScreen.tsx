@@ -80,17 +80,19 @@ export function SagaScreen({ params }: { params: Screens['saga'] }) {
   return (
     <ThemeProvider realm={theme}>
       <View style={[styles.screen, { backgroundColor: realm.theme.sky[0] }]} testID="saga">
-        {/* in the order in which it is read; what lies in front of what is written in the styles */}
-        <View style={[styles.sign, { top: insets.top + shelf - 4 }]} pointerEvents="none">
-          <View style={styles.threads}>
-            <View style={styles.thread} />
-            <View style={styles.thread} />
+        {/* in the order in which it is read; zIndex says what lies in front */}
+        <View style={[styles.sign, { top: insets.top + shelf - 4 }]} pointerEvents="box-none">
+          <View style={styles.hanging} pointerEvents="none">
+            <View style={styles.threads}>
+              <View style={styles.thread} />
+              <View style={styles.thread} />
+            </View>
+            <Card round={14} style={styles.board}>
+              <Words ref={room.heading} kind="heading" align="center" lines={1}>
+                {realm.name}
+              </Words>
+            </Card>
           </View>
-          <Card round={14} style={styles.board}>
-            <Words ref={room.heading} kind="heading" align="center" lines={1}>
-              {realm.name}
-            </Words>
-          </Card>
           {asleep ? <AsleepNote key={asleep.realm.id} {...asleep} onGone={quiet} /> : null}
         </View>
         <View style={[styles.cabinet, { paddingTop: insets.top + room.top }]}>
@@ -189,19 +191,27 @@ function BigStep({ looked, onTravelled }: { looked: RealmId; onTravelled: (realm
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  window: { position: 'absolute', left: 0, right: 0, zIndex: -1 },
+  window: { position: 'absolute', left: 0, right: 0 },
   cabinet: {
-    zIndex: 1,
+    zIndex: 2,
     backgroundColor: colours.wood,
     backgroundImage: `linear-gradient(180deg, ${colours.woodLight}, ${colours.wood} 70%, #c5854a)`,
     boxShadow: '0px 5px 14px rgba(60,32,14,0.4)',
   },
   planks: { ...StyleSheet.absoluteFill, justifyContent: 'space-evenly' },
   plank: { height: 2, backgroundColor: 'rgba(122,72,34,0.22)' },
-  sign: { position: 'absolute', left: SPACE.large, right: SPACE.large, alignItems: 'center', gap: SPACE.small },
+  sign: {
+    position: 'absolute',
+    left: SPACE.large,
+    right: SPACE.large,
+    zIndex: 1,
+    alignItems: 'center',
+    gap: SPACE.small,
+  },
+  hanging: { alignItems: 'center', maxWidth: '100%' },
   threads: { width: 96, height: THREAD + 8, flexDirection: 'row', justifyContent: 'space-between' },
   thread: { width: 3, borderRadius: 2, backgroundColor: '#8f5730' },
-  board: { marginTop: -4 - SPACE.small, paddingVertical: 4, paddingHorizontal: SPACE.large, maxWidth: '100%' },
+  board: { marginTop: -4, paddingVertical: 4, paddingHorizontal: SPACE.large, maxWidth: '100%' },
   footer: {
     position: 'absolute',
     left: 0,
