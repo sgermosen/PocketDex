@@ -120,7 +120,7 @@ export function OnStage({
         </View>
       ) : null}
       {footer ? (
-        <View style={styles.part} onLayout={measure('foot')} pointerEvents="box-none">
+        <View style={[styles.part, styles.foot]} onLayout={measure('foot')} pointerEvents="box-none">
           {footer}
         </View>
       ) : null}
@@ -177,6 +177,8 @@ const styles = StyleSheet.create({
   },
   // a toy in the middle may darken the whole screen, the way out stays bright
   head: { zIndex: 1 },
+  // very large letters: what can scroll in here gives way, so that the button below it stays on the screen
+  foot: { flexShrink: 1 },
   free: { flex: 1, alignSelf: 'stretch' },
   instead: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   side: {

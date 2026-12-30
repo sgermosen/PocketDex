@@ -47,7 +47,7 @@
    ],
    "c": "w",
    "mat": "satin",
-   "density": 1.4,
+   "density": 0.55,
    "paint": [
     {
      "p": "bands",
@@ -729,7 +729,8 @@
    "mat": "cloth",
    "relief": 0.5,
    "nu": 28,
-   "nv": 8
+   "nv": 8,
+   "density": 0.8
   },
   {
    "id": "cushionB",
@@ -784,7 +785,8 @@
      0.14,
      1
     ]
-   ]
+   ],
+   "density": 0.8
   },
   {
    "id": "cushionC",
@@ -815,7 +817,8 @@
    "mat": "cloth",
    "relief": 0.5,
    "nu": 26,
-   "nv": 12
+   "nv": 12,
+   "density": 0.8
   }
  ]
 }

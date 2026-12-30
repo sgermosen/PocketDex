@@ -18,7 +18,10 @@ export interface SwiperProps {
   edge?: number;
 }
 
-/** Cards that lie next to each other. They move with a finger, and with two arrows for everybody who does not swipe. */
+/**
+ * Cards that lie next to each other. They move with a finger, and with two arrows for everybody who does not swipe. All of them
+ * stand on the same line. Where the room is too low they get smaller, never the arrows: a card with `flexShrink: 1` can scroll inside.
+ */
 export function Swiper({ children, onCard, edge = SPACE.normal }: SwiperProps) {
   const t = useText();
   const { calm, accent } = useTheme();
@@ -109,9 +112,9 @@ export function Swiper({ children, onCard, edge = SPACE.normal }: SwiperProps) {
 }
 
 const styles = StyleSheet.create({
-  box: { width: '100%', gap: SPACE.small },
-  scroller: { flexGrow: 0 },
-  card: { justifyContent: 'flex-end', paddingBottom: SPACE.small },
+  box: { flexShrink: 1, width: '100%', gap: SPACE.small },
+  scroller: { flexGrow: 0, flexShrink: 1 },
+  card: { flexGrow: 1, flexShrink: 1, justifyContent: 'flex-end', paddingBottom: SPACE.small },
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.large },
   dots: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, minHeight: 24 },
   dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: 'rgba(43,37,64,0.35)' },

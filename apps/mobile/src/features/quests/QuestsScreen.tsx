@@ -1,6 +1,6 @@
 import { activeEvents } from '@game/core';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FlipInEasyX, LinearTransition } from 'react-native-reanimated';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
@@ -33,11 +33,14 @@ import { useGuide } from './use-guide.ts';
 
 /** The sheet has slid in, now the eye can be led. */
 const ARRIVED_MS = 450;
+/** On a lower phone every line counts: without a piece of the second card the board looks as if there was only one. */
+const LOW = 640;
 const GLIDE = LinearTransition.duration(DURATION.normal);
 
 export function QuestsScreen() {
   const t = useText();
   const { calm } = useTheme();
+  const low = useWindowDimensions().height < LOW;
   const quests = useGame((g) => g.player.quests);
   const day = useGame((g) => g.player.day);
   const content = useGame((g) => g.content);
@@ -121,7 +124,7 @@ export function QuestsScreen() {
       <View ref={guide.window} collapsable={false} style={styles.window}>
         <ScrollView ref={guide.list} {...scrolls} showsVerticalScrollIndicator={false}>
           <View ref={guide.content} collapsable={false} style={styles.content}>
-            {board.finished ? null : (
+            {board.finished || low ? null : (
               <Words color="soft" align="center">
                 {t('quests.waiting')}
               </Words>

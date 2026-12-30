@@ -70,5 +70,5 @@ export function CampfireScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   // the cards come in from the edge of the screen
-  cards: { marginHorizontal: -SPACE.normal },
+  cards: { flexShrink: 1, marginHorizontal: -SPACE.normal },
 });

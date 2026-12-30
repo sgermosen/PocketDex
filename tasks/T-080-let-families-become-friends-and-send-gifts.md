@@ -6,7 +6,7 @@ tier: opus
 size: L
 area: server
 status: taken
-since: 2026-12-29 23:26
+since: 2026-12-30 02:51
 by: 2026-12-29-a
 needs: []
 files: [apps/server/src/db/migrations/010_friends.sql (new), apps/server/src/db/migrations/011_gifts.sql (new), apps/server/src/services/approvals.ts (new), apps/server/src/services/approval-texts.ts (new), apps/server/src/services/friends.ts (new), apps/server/src/services/friends-table.ts (new), apps/server/src/services/gifts.ts (new), apps/server/src/services/index.ts, apps/server/src/routes/friends.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, apps/server/test/friends/* (new), apps/server/test/accounts/leaving.test.ts, apps/server/README.md, docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/SECURITY.md, docs/GAME_DESIGN.md]

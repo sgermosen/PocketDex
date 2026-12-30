@@ -104,11 +104,12 @@ test('whoever has had enough can stop after a while, and keeps what was reached'
 test('a game waits while something else lies over it', async ({ game }) => {
   await game.open({ age: 'kid' });
   await holdTime(game);
-  const played = await start(game, 'shy');
+  const played = await start(game, 'scared');
   await game.do((g) => g.nav.push('gallery', { page: 'type' }));
-  await pass(game, played.spec.seconds * 2);
+  // long enough to show the whole row to nobody
+  await pass(game, 6);
   await expect(game.page.getByTestId('game-glass')).toBeHidden();
-  await leave(game);
+  await game.do((g) => g.nav.back());
   for await (const _ of play(game, played));
   expect(await score(game)).toBeGreaterThanOrEqual(0.8);
 });
