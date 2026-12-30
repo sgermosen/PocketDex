@@ -83,7 +83,7 @@ at the very end one commit with `[whole game]` in its message.
 - `story:103` and `story:127`: written into T-036, both are the test. `wardrobe:161` and `wardrobe:193`: written into T-045, the second one is repaired
 
 What each of them was, and what was done. The lines at which the garden stopped on GitHub (193, 254, 467) say the same. The new tests were played here in a copy with the old code as well: red there, green with the repair (album, garden, door of the store).
-On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 225, 440`, `album:138`, `photo:526`, `store:536`. Whole files green there once: `cosmetics`, `album`, `photo`, `store`, and `shell` except for *a long note*, which has been written anew since and is green here. The second round is on its way, and so is `garden` with the repair of the line `garden:196`. `album:138` also touched the book before the shield of the first moments was gone, and so the first finger was lost on purpose: the test waits for it now.
+On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 225, 440`, `album:138`, `photo:526`, `store:536`. Whole files green there once: `cosmetics`, `album`, `photo`, `store`, and `shell` except for *a long note*, which has been written anew since and is green here. The second round is on its way (07:33 UTC), and so is `garden` with the repair of the line `garden:196`. `album:138` also touched the book before the shield of the first moments was gone, and so the first finger was lost on purpose: the test waits for it now.
 
 | Test | Whose fault | What was done |
 |---|---|---|
