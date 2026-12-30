@@ -63,7 +63,7 @@ The last column is what is allowed: the two that the element needs anyway, its g
 **Seen from outside** (2026-12-30-a, T-279, 11:10 UTC): a sentence has **at most 60 letters, in English and in Spanish**, and `npm run content:check` refuses a longer one. On the smallest phone it stands between the friend and five charms, and each line more takes away a piece of the face.
 
 ## Where it stands
-**Written** (2026-12-30-a, 11:25 UTC): all 48 in English and in Spanish, each at most 60 letters. All twelve charms are used: bloom, cozy, play, shine and tune 6 each; breeze 4; pebble, splash and sweet 3 each; dream and frost 2 each; zap 1. No family has a charm twice, and only Seed and Spark has one charm twice (`play`: Beanwhile and Wobbolt). Tanglebright has the ribbon `wave` now, like a garland that hangs crooked.
+**Written** (2026-12-30-a, 11:16 UTC): all 48 in English and in Spanish, each at most 60 letters. All twelve charms are used: bloom, cozy, play, shine and tune 6 each; breeze 4; pebble, splash and sweet 3 each; dream and frost 2 each; zap 1. No family has a charm twice, and only Seed and Spark has one charm twice (`play`: Beanwhile and Wobbolt). Tanglebright has the ribbon `wave` now, like a garland that hangs crooked.
 
 **What the editor looks at first:**
 - Rememberet and the days of the dead: the hat still knows Grandpa's song. It is meant to be warm and says no more than that
