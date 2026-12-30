@@ -266,10 +266,10 @@ describe('a release', () => {
 
   it('notices a release that asks for less, and a new row that nobody plays', () => {
     const [android, ios] = ['android', 'ios'].map((name) => `${name} is sent without "npm test"`);
-    const only = `      - run: npm test\n        if: ${SENDING}\n`;
-    expect(release).toContain(only);
-    expect(faultsOfRelease(release.replace(only, ''), charter)).toEqual([android, ios]);
-    expect(faultsOfRelease(release.replace(only, only.replace(SENDING, 'false')), charter)).toEqual([android, ios]);
+    const [whole] = /^ {6}- run: npm test\n(?: {8}if: .+\n)?/m.exec(release)!;
+    expect(faultsOfRelease(release.replace(whole, ''), charter)).toEqual([android, ios]);
+    const never = '      - run: npm test\n        if: false\n';
+    expect(faultsOfRelease(release.replace(whole, never), charter)).toEqual([android, ios]);
     // the build for iPhones stands behind the one for Android
     const [first, second] = release.split('\n  ios:\n') as [string, string];
     const hasty = `${first}\n  ios:\n${second.replace('needs: [assets, texts]', 'needs: [assets]')}`;
