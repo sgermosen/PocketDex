@@ -6,7 +6,7 @@ tier: sonnet
 size: M
 area: app
 status: taken
-since: 2026-12-30 09:22
+since: 2026-12-30 09:23
 by: 2026-12-30-a
 needs: [T-071]
 files: [packages/core/src/api.ts, apps/server/src/atlas/osm/names.ts (new), apps/server/src/atlas/osm/sort.ts, apps/server/src/atlas/osm/convert.ts, apps/server/src/atlas/osm/limits.ts, apps/server/src/atlas/cache.ts, apps/server/src/atlas/index.ts, apps/server/src/atlas/synthetic/town.ts, apps/server/test/adapters/atlas-osm.test.ts, apps/server/test/adapters/atlas-limits.test.ts, apps/mobile/src/features/place-globe/cells.ts, apps/mobile/src/features/place-globe/names.ts (new), apps/mobile/src/features/place-globe/painter.ts, apps/mobile/test/features/place-globe.test.ts]
