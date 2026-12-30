@@ -8,6 +8,7 @@ import { markerOf } from '../../state/stories.ts';
 import { colours, Icon, IconButton, Portrait, ROUND, SHADOW, SPACE, useText } from '../../ui/index.ts';
 import { Landscape } from './Landscape.tsx';
 import { wonMatch } from './next-step.ts';
+import { onlyOn } from './one-touch.ts';
 
 /** The story of a stage that fits now: how it begins, or what happened when it is over. null = none is told. */
 export function storyOn(def: StageDef, cleared: boolean): { beats: StoryRef['beats']; first: StoryBeat } | null {
@@ -69,7 +70,7 @@ export function Picture({ realm, def, progress }: PictureProps) {
         <IconButton
           icon="sign-close"
           label={t('common.button.close')}
-          onPress={nav.back}
+          onPress={onlyOn('stage', nav.back)}
           feeling="back"
           testID="back"
         />
@@ -80,7 +81,7 @@ export function Picture({ realm, def, progress }: PictureProps) {
             icon="story"
             label={t('saga.step.story')}
             {...(untold ? { badge: true as const } : {})}
-            onPress={() => nav.push('story', { beats: story.beats, stage: def.id })}
+            onPress={onlyOn('stage', () => nav.push('story', { beats: story.beats, stage: def.id }))}
             testID="hear"
           />
         </View>

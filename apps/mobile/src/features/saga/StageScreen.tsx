@@ -17,6 +17,7 @@ import {
   EmptyState,
   feel,
   GoalRow,
+  inSentences,
   Icon,
   Page,
   Rewards,
@@ -34,6 +35,7 @@ import {
 } from '../../ui/index.ts';
 import type { NextStep } from './next-step.ts';
 import { cheersTogether, nextStep, waitingGuardian } from './next-step.ts';
+import { onlyOn, useOneStep } from './one-touch.ts';
 import { Picture, storyOn } from './Picture.tsx';
 import { StepButton } from './StepButton.tsx';
 import { travelTo } from './travel.ts';
@@ -76,7 +78,8 @@ function Postcard({ realm, def }: CardOf) {
   const p = peekStage(player, realm, def);
   const step = nextStep(player, content, realm, def);
   const bonus = def.bonus ?? [];
-  const guardian = waitingGuardian(def, p);
+  // nowhere any more? Then its Cheer-Off is open once more, and nobody waits outside
+  const guardian = step.step === 'match' ? null : waitingGuardian(def, p);
   const together = nav.has('coop') && cheersTogether(player, realm, def);
   // a small phone has room for one of them without scrolling, and what there is to do comes first
   const low = useWindowDimensions().height < 640;
@@ -91,7 +94,7 @@ function Postcard({ realm, def }: CardOf) {
               label={t('saga.card.together')}
               icon="stage-together"
               kind="secondary"
-              onPress={() => nav.push('coop', { stage: def.id })}
+              onPress={onlyOn('stage', () => nav.push('coop', { stage: def.id }))}
               testID="together"
             />
           ) : null}
@@ -227,7 +230,10 @@ function Presents({ def, progress }: { def: StageDef; progress: StageProgress })
         </View>
       )}
       <View style={styles.group}>
-        <View style={styles.three} accessible accessibilityRole="text" accessibilityLabel={t('saga.card.present')}>
+        <View style={styles.three} accessible accessibilityRole="text" accessibilityLabel={inSentences([
+              stars ? t('common.count.stars', { count: stars }) : undefined,
+              t('saga.card.present'),
+            ])}>
           {[1, 2, 3].map((star) => (
             <Star key={star} sewn={stars >= star} size={26} />
           ))}
@@ -242,6 +248,7 @@ function Presents({ def, progress }: { def: StageDef; progress: StageProgress })
 function Next({ step, realm, def }: CardOf & { step: NextStep }) {
   const t = useText();
   const big = { size: 'big', wide: true, testID: 'next-step' } as const;
+  const once = useOneStep('stage', step.step);
   if (step.step === 'earlier') {
     const { stage } = step;
     return (
@@ -250,26 +257,26 @@ function Next({ step, realm, def }: CardOf & { step: NextStep }) {
         over={t('saga.card.first')}
         name={stage.title}
         label={t('saga.card.firstTo', { stage: stage.title })}
-        onPress={() => {
+        onPress={once(() => {
           // the other card comes instead of this one, so that one touch leads back to the way
           nav.back();
           nav.push('stage', { id: stage.id });
-        }}
+        })}
         testID="next-step"
       />
     );
   }
   if (step.step === 'present')
-    return <Button {...big} label={t('saga.card.presentOpen')} icon="gift" onPress={() => openPresent(def, t)} />;
+    return <Button {...big} label={t('saga.card.presentOpen')} icon="gift" onPress={once(() => openPresent(def, t))} />;
   if (step.step === 'done')
-    return <Button {...big} label={t('common.button.done')} icon="sign-check" feeling="close" onPress={nav.back} />;
+    return <Button {...big} label={t('common.button.done')} icon="sign-check" feeling="close" onPress={once(nav.back)} />;
   if (step.step === 'travel')
     return (
       <Button
         {...big}
         label={t('saga.step.travel', { globe: realm.name })}
         icon="globe"
-        onPress={() => void travelTo(realm.id, t)}
+        onPress={once(() => void travelTo(realm.id, t))}
       />
     );
   if (step.step === 'match' && nav.has('match'))
@@ -278,12 +285,12 @@ function Next({ step, realm, def }: CardOf & { step: NextStep }) {
         {...big}
         label={t('saga.card.cheerOff')}
         icon="stage-match"
-        onPress={() => nav.push('match', { stage: def.id })}
+        onPress={once(() => nav.push('match', { stage: def.id }))}
       />
     );
   if (step.step === 'garden' && nav.has('garden'))
-    return <Button {...big} label={t('home.asleep.garden')} icon="tab-garden" onPress={() => nav.reset('garden')} />;
-  return <Button {...big} label={t('common.button.letsGo')} icon="walk" onPress={() => nav.reset('globe')} />;
+    return <Button {...big} label={t('home.asleep.garden')} icon="tab-garden" onPress={once(() => nav.reset('garden'))} />;
+  return <Button {...big} label={t('common.button.letsGo')} icon="walk" onPress={once(() => nav.reset('globe'))} />;
 }
 
 function openPresent(def: StageDef, t: Translator): void {

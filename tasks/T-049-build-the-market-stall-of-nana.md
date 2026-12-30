@@ -88,4 +88,7 @@ Built, then played by somebody else.
 - Screen readers said "Buy, 70": it is "Buy, 70 buttons" now, and what a thing does and why it cannot be had is said when it is touched. Families with *Read aloud* hear it as well
 - The same hat lay on the screen four times, and the button showed another one. *"It suits you"* about the glass of a globe became *"Oh, how lovely."* Hats lie on a table in the round picture
 
+**Missing for `done`:** only the whole `npm run check`. All 14 flows of the verify command, its unit tests, all tests of `mobile`, `i18n` and the charter, the types of every package, Biome on the files of this task and `tasks -- check` are green, and all pictures were looked at.
+Run it once when the folder is quiet, tick the last box, then `node tools/tasks.mjs done T-049`.
+
 **Cannot be tried here:** real screen readers and the letter size of a real phone (tested by hand-made letters at 1.3 times). *To the garden* appears by itself with the garden screen (T-043), whose test should touch it once.

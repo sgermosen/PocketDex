@@ -16,7 +16,10 @@ const answer = (game: Game, yes: boolean): Promise<void> =>
 const isSeen = (game: Game, words: string | RegExp): Promise<void> => expect(game.text(words)).toBeVisible();
 
 async function openAccount(game: Game, step?: 'register' | 'login' | 'manage'): Promise<void> {
-  await game.do((g, wish) => g.nav.push('account', wish ? { step: wish } : undefined), step);
+  await game.do((g, wish) => {
+    g.grownUp('yes');
+    g.nav.push('account', wish ? { step: wish } : undefined);
+  }, step);
   await game.at('account');
 }
 interface Person {
@@ -460,7 +463,10 @@ test('a second grown-up takes a chair with a code', async ({ game: mum, anotherP
   });
   const dad = await anotherPhone();
   await inRealTime(dad);
-  await dad.do((g, word) => g.nav.push('account', { step: 'register', code: word }), code);
+  await dad.do((g, word) => {
+    g.grownUp('yes');
+    g.nav.push('account', { step: 'register', code: word });
+  }, code);
   await isSeen(dad, 'You take a chair in the family that gave you this code.');
   await dad.picture('chair', { also: ['small'] });
   await fillIn(dad, { email: newAddress() });

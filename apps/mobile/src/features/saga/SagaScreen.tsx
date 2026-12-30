@@ -29,6 +29,7 @@ import { AsleepNote } from './AsleepNote.tsx';
 import { GlobeShelf, shelfHeight } from './GlobeShelf.tsx';
 import { FrontHill } from './Landscape.tsx';
 import { bigStep } from './next-step.ts';
+import { useOneStep } from './one-touch.ts';
 import { Path } from './Path.tsx';
 import { StepButton } from './StepButton.tsx';
 import { travelTo } from './travel.ts';
@@ -79,10 +80,7 @@ export function SagaScreen({ params }: { params: Screens['saga'] }) {
   return (
     <ThemeProvider realm={theme}>
       <View style={[styles.screen, { backgroundColor: realm.theme.sky[0] }]} testID="saga">
-        <Animated.View key={realm.id} entering={FadeIn.duration(DURATION.normal)} style={[styles.window, window]}>
-          <Path realm={realm} height={window.height} sign={sign + UNDER} />
-        </Animated.View>
-        <FrontHill theme={realm.theme} height={front} />
+        {/* in the order in which it is read; what lies in front of what is written in the styles */}
         <View style={[styles.sign, { top: insets.top + shelf - 4 }]} pointerEvents="none">
           <View style={styles.threads}>
             <View style={styles.thread} />
@@ -93,7 +91,7 @@ export function SagaScreen({ params }: { params: Screens['saga'] }) {
               {realm.name}
             </Words>
           </Card>
-          {asleep ? <AsleepNote key={asleep.at} realm={asleep.realm} onGone={quiet} /> : null}
+          {asleep ? <AsleepNote key={asleep.realm.id} {...asleep} onGone={quiet} /> : null}
         </View>
         <View style={[styles.cabinet, { paddingTop: insets.top + room.top }]}>
           <View style={styles.planks} pointerEvents="none">
@@ -103,6 +101,10 @@ export function SagaScreen({ params }: { params: Screens['saga'] }) {
           </View>
           <GlobeShelf size={globe} looked={realm.id} onLook={look} />
         </View>
+        <Animated.View key={realm.id} entering={FadeIn.duration(DURATION.normal)} style={[styles.window, window]}>
+          <Path realm={realm} height={window.height} sign={sign + UNDER} />
+        </Animated.View>
+        <FrontHill theme={realm.theme} height={front} />
         <View style={[styles.footer, { bottom: room.bottom + SPACE.normal }]} pointerEvents="box-none">
           <View onLayout={({ nativeEvent }) => setButton((old) => Math.ceil(nativeEvent.layout.height) || old)}>
             <BigStep
@@ -134,6 +136,7 @@ function BigStep({ looked, onTravelled }: { looked: RealmId; onTravelled: (realm
   const player = useGame((g) => g.player);
   const content = useGame((g) => g.content);
   const step = useMemo(() => bigStep(player, content, looked), [player, content, looked]);
+  const once = useOneStep('saga', `${step.to} ${looked}`);
   switch (step.to) {
     case 'stage':
       return (
@@ -142,7 +145,7 @@ function BigStep({ looked, onTravelled }: { looked: RealmId; onTravelled: (realm
           over={t('saga.step.onward')}
           name={step.stage.title}
           label={t('saga.step.onwardTo', { stage: step.stage.title })}
-          onPress={() => nav.push('stage', { id: step.stage.id })}
+          onPress={once(() => nav.push('stage', { id: step.stage.id }))}
           testID="big-step"
         />
       );
@@ -153,7 +156,7 @@ function BigStep({ looked, onTravelled }: { looked: RealmId; onTravelled: (realm
           icon="story"
           size="big"
           wide
-          onPress={() => nav.push('story', step.story)}
+          onPress={once(() => nav.push('story', step.story))}
           testID="big-step"
         />
       );
@@ -164,9 +167,9 @@ function BigStep({ looked, onTravelled }: { looked: RealmId; onTravelled: (realm
           icon="globe"
           size="big"
           wide
-          onPress={() => {
+          onPress={once(() => {
             if (travelTo(step.realm.id, t)) onTravelled(step.realm.id);
-          }}
+          })}
           testID="big-step"
         />
       );
@@ -177,7 +180,7 @@ function BigStep({ looked, onTravelled }: { looked: RealmId; onTravelled: (realm
           icon="walk"
           size="big"
           wide
-          onPress={() => nav.reset('globe')}
+          onPress={once(() => nav.reset('globe'))}
           testID="big-step"
         />
       );
@@ -186,8 +189,9 @@ function BigStep({ looked, onTravelled }: { looked: RealmId; onTravelled: (realm
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  window: { position: 'absolute', left: 0, right: 0 },
+  window: { position: 'absolute', left: 0, right: 0, zIndex: -1 },
   cabinet: {
+    zIndex: 1,
     backgroundColor: colours.wood,
     backgroundImage: `linear-gradient(180deg, ${colours.woodLight}, ${colours.wood} 70%, #c5854a)`,
     boxShadow: '0px 5px 14px rgba(60,32,14,0.4)',

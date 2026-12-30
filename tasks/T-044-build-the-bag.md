@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 02:59
+by: 2026-12-30-a
 needs: [T-021, T-028]
 files: [apps/mobile/src/features/bag/index.ts (new), apps/mobile/src/features/bag/BagScreen.tsx (new), apps/mobile/src/features/bag/Guests.tsx (new), apps/mobile/src/features/bag/pockets.ts (new), apps/mobile/src/features/bag/use.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/bag.ts, packages/i18n/src/es/bag.ts, apps/mobile/test/features/bag.test.ts (new), e2e/bag.spec.ts (new)]
 verify: npx vitest run --project mobile features/bag && npm run e2e -- bag
@@ -85,3 +87,6 @@ says so in one kind sentence and stays inside.
 - [ ] No button is ever refused right after it was offered (unit test over all things and states)
 - [ ] Every reason was seen in both languages, all 49 things fit on `small` without a cut name
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.
