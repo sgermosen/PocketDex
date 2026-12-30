@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
 import { createSamePlace } from '../../src/ui/surfaces/same-place.ts';
 
-const CLOSED = { wide: 400, room: 500, length: 1_500 };
-const BOOK = { wide: 840, room: 900, length: 800 };
-const SQUARE = { wide: 840, room: 600, length: 800 };
+const CLOSED = { wide: 400, inner: 400, room: 500, length: 1_500 };
+const BOOK = { wide: 840, inner: 840, room: 900, length: 800 };
+const SQUARE = { wide: 840, inner: 840, room: 600, length: 800 };
 
 /** The phone was unfolded long ago. */
 const LATER = 1_000;

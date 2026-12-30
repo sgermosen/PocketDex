@@ -1,6 +1,6 @@
 ---
 id: T-018
-title: Translate Dreamlight Library into Portuguese
+title: Translate Moonpage Library into Portuguese
 phase: 5
 tier: local
 size: S
@@ -12,7 +12,7 @@ verify: npx tsx tools/content-check.ts --language=pt --only=dreamlight-library
 ---
 
 ## Goal
-Families in Brazil should meet the creatures of Dreamlight Library in their own language.
+Families in Brazil should meet the creatures of Moonpage Library in their own language.
 
 ## Steps
 1. Read `docs/guides/TRANSLATE.md` and section 3 of `docs/STORY_BIBLE.md`.

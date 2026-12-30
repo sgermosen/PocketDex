@@ -13,10 +13,10 @@ parts: []
 ---
 
 ## Goal
-The whole story walks towards the Tick-Tock Tower, at the end of the Dreamlight Library. On the map it does not exist: scenery is scattered by weight (`PropSpec`), so a tower would stand there twenty times or not at all. A family should see it from far away and walk to it.
+The whole story walks towards the Tick-Tock Tower, at the end of the Moonpage Library. On the map it does not exist: scenery is scattered by weight (`PropSpec`), so a tower would stand there twenty times or not at all. A family should see it from far away and walk to it.
 
 ## Read first
-- `docs/STORY_BIBLE.md`, the part "8 · Dreamlight Library"; stages `dl-11` and `dl-12` in `packages/content/src/realms/dreamlight-library.ts`
+- `docs/STORY_BIBLE.md`, the part "8 · Moonpage Library"; stages `dl-11` and `dl-12` in `packages/content/src/realms/dreamlight-library.ts`
 - `packages/globe/src/models/props.ts`, all of it; `PropSpec` in `packages/core/src/look.ts`
 - `packages/content/looks/README.md`, the part about props
 

@@ -122,6 +122,8 @@ export async function quickFinger(game: Game, screen: ScreenId): Promise<string[
     const twice = await touch(2);
     if (!twice?.other) continue;
     const once = await touch(1);
+    // the switch between two languages: whoever touches it twice is where he was, and reads on
+    if (/^(English|Español)$/.test(name)) continue;
     if (once && once.now !== twice.now) wrong.push(`the second touch of "${name}" lands on "${twice.other}"`);
   }
   await again();

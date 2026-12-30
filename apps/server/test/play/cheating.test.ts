@@ -2,6 +2,7 @@
 import type { Command, QueuedCommand } from '@game/core';
 import { BALANCE, DAY, HOUR, MINUTE } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { forgetOldCommands } from '../../src/services/sync.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
@@ -123,17 +124,24 @@ describe('time', () => {
     ).toEqual(['invalid', undefined]);
   });
 
-  it('may be a week old, not more', async () => {
+  it('may be as old as a long holiday, but nothing that could have been played before is played again', async () => {
     const phone = await world.parent();
-    world.clock.advance(8 * DAY);
     const tick: Command = { type: 'tick', activeMs: 0 };
+    const start = world.clock.now();
+    world.clock.advance(30 * DAY);
+    const holiday = [0, 1, 2 * DAY, 29 * DAY].map((later) => phone.queue([tick], start + later)[0]!);
+    // the first one is as old as the account itself
+    expect(await send(phone, holiday)).toEqual(['invalid', undefined, undefined, undefined]);
+
+    // whoever waits until the ids are forgotten finds that the clock has moved on
+    world.clock.advance(TRUST.maxAgeMs + DAY + 1);
     const now = world.clock.now();
-    expect(
-      await send(phone, [
-        ...phone.queue([tick], now - TRUST.maxAgeMs - 1),
-        ...phone.queue([tick], now - TRUST.maxAgeMs),
-      ]),
-    ).toEqual(['invalid', undefined]);
+    expect(await world.db.query('SELECT 1 FROM command_ids WHERE player_id = $1', [phone.id])).toHaveLength(4);
+    await forgetOldCommands(world.db, now);
+    expect(await world.db.query('SELECT 1 FROM command_ids WHERE player_id = $1', [phone.id])).toEqual([]);
+    expect(await send(phone, holiday)).toEqual(holiday.map(() => 'invalid'));
+    // only the clock of a phone that runs behind a little is put right
+    expect(await send(phone, phone.queue([tick], now - TRUST.maxAgeMs))).toEqual([undefined]);
   });
 
   it('never runs backwards', async () => {

@@ -461,7 +461,7 @@ test('the evening comes, and a grown-up may give fifteen minutes more', async ({
   await game.do((g, ms) => g.passTime(ms), 22 * MINUTE);
   await expect(game.text(/The sun is getting low/)).toBeVisible();
   await game.picture('dusk-note');
-  expect(await watched, 'points of the button that the note has ever covered').toBeLessThan(10);
+  expect(await watched, 'points of the button that the note has ever covered').toBeLessThanOrEqual(0);
   await game.page.setViewportSize(SIZES.phone);
   await game.picture('dusk', { languages: ['en'] });
   await game.do((g, ms) => g.passTime(ms), 4 * MINUTE);

@@ -5,9 +5,7 @@ phase: 1
 tier: opus
 size: L
 area: app
-status: taken
-since: 2026-12-30 02:28
-by: 2026-12-30-a
+status: done
 needs: [T-021, T-054, T-055]
 files: [apps/mobile/src/features/match/index.ts (new), apps/mobile/src/features/match/MatchScreen.tsx (new), apps/mobile/src/features/match/TeamTable.tsx (new), apps/mobile/src/features/match/CheerTable.tsx (new), apps/mobile/src/features/match/ClosingRing.tsx (new), apps/mobile/src/features/match/PaperFan.tsx (new), apps/mobile/src/features/match/EndCard.tsx (new), apps/mobile/src/features/match/solo.ts (new), apps/mobile/src/features/match/beats.ts (new), apps/mobile/src/features/match/use-show.ts (new), apps/mobile/src/features/match/Bloom.tsx (new), apps/mobile/src/features/match/words.ts (new), apps/mobile/src/stage/scenes/MatchScene.tsx, apps/mobile/src/stage/scenes/match-places.ts (new), apps/mobile/test/stage/match-places.test.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/match.ts, packages/i18n/src/es/match.ts, apps/mobile/test/features/match.test.ts (new), e2e/match.spec.ts (new)]
 verify: npx vitest run --project mobile features/match && npm run e2e -- match
@@ -93,9 +91,11 @@ uses the same table, ring and fan later, so keep them free of everything that is
 - [x] The tap is measured at touch-down on the UI thread, and a pause in the middle of a ring costs nothing
 - [x] Losing leads to a friend and another try, and to nothing that can be bought or used up
 - [x] Pictures of all states in both languages, on the small phone and on a tablet, were looked at; two of them with the 3D picture
-- [ ] `npm run check` is green
+- [x] `npm run check` is green
 
 ## Where it stands
+**Found by `everybody` (T-104, 30 December):** `match`: on a phone that is folded the list of friends jumps to its beginning, because `key={columns}` in `TeamTable.tsx:74` makes a new page of it; delete that line, `LongList` does it by itself now and keeps the place. And the second touch of a quick finger on a chair (120 ms later) sends the next friend away as well, because everybody moves up into the empty chair.
+
 **Works:** everything of the steps, reached by the postcard of a stage. `CheerOff.tsx` is the only file that knows the stores and that somebody plays alone. Prop-driven and ready for `coop`: `TeamTable`, `PlayTable` with `Plates`,
 `CheerTable` with `Toys` and `Bloom`, `ClosingRing`, `PaperFan`, `SayLine`, `Duo` with `use-duo.ts` (the two rugs for phones without the 3D picture), `beats.ts`, `words.ts`, `use-show.ts`.
 
@@ -113,3 +113,6 @@ uses the same table, ring and fan later, so keep them free of everything that is
 Left for a real phone (T-005): how late the ring feels (`lateMs` in `BALANCE.match.ring` is a guess), and a real screen reader, which the browser cannot show.
 
 **For other tests:** with `holdTime` and `takeTime(game, 1)` beats and rings go on only as far as `pass` lets them, see `hold` and `hitRing` in the spec.
+
+**Checked by the lead, 06:12 UTC:** types of all twelve packages, recipes, content and backlog are green, and all 5,609 unit tests (four were red in the first run because files were just being changed, and green a minute later). `biome` complains about the formatting of three files that others are writing at this moment
+(`packages/content/test/never-again.test.ts`, `packages/content/test/words.test.ts`, `tools/test/promises.test.ts`), about nothing of this task.

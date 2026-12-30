@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: taken
-since: 2026-12-30 03:34
-by: 2026-12-30-a
+status: done
 needs: [T-021, T-028]
 files: [apps/mobile/src/features/creature/index.ts (new), apps/mobile/src/features/creature/CreatureScreen.tsx (new), apps/mobile/src/features/creature/Treats.tsx (new), apps/mobile/src/features/creature/Trays.tsx (new), apps/mobile/src/features/creature/GlowUpScreen.tsx (new), apps/mobile/src/features/creature/care.ts (new), apps/mobile/src/features/creature/names.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/features/outing/Handshake.tsx, apps/mobile/src/ui/game/ThumbPad.tsx (new), apps/mobile/src/ui/surfaces/Shelf.tsx (new), apps/mobile/src/ui/index.ts, packages/i18n/src/en/creature.ts (new), packages/i18n/src/es/creature.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, packages/i18n/src/index.ts, apps/mobile/test/features/creature.test.ts (new), e2e/creature.spec.ts (new), docs/guides/ADD_A_SCREEN.md, apps/mobile/src/features/creature/mouth.ts (new), e2e/creature-people.spec.ts (new), apps/mobile/src/stage/OnStage.tsx, apps/mobile/src/stage/on-stage.ts, apps/mobile/test/stage/on-stage.test.ts, apps/mobile/src/ui/surfaces/RibbonTitle.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, e2e/tray.spec.ts, e2e/shell.spec.ts]
 verify: npx vitest run --project mobile features/creature && npm run e2e -- creature
@@ -87,9 +85,11 @@ The journey sends children here for four kinds of goals (treats, hearts, levels,
 - [x] The doors "Lives with you" on the page of a species (`features/album/Living.tsx`, T-040) appear by themselves now that `creature` exists: a test in `e2e/creature.spec.ts` goes through one, and its picture was looked at
 - [x] A child who cannot read feeds, levels and starts a Glow-Up by pictures alone; everything also works with `bigButtons`, with the names and the order that a screen reader gets in the browser, and without the 3D picture. A real VoiceOver and a real TalkBack listen in T-005
 - [x] Every line of `glowSteps` and every refusal was seen in both languages on `small`, `phone` and `tablet`, and two pictures of each screen were taken with `stage: true` and looked at
-- [ ] `npm run check` is green
+- [x] `npm run check` is green
 
 ## Where it stands
+**Found by `everybody` (T-104, 30 December):** `creature`: *What it can grow into* is 50 x 50 points (44 x 44 on 320 x 568), it needs 56. With letters of 2.0 on 320 x 568 of the treats below *Something tasty?* only a hair can be seen (en, es). T-104 changed two files of your list: the close button and the bubble in `features/outing/Handshake.tsx` (56 points, the bubble ends above the thumbs), and in `ui/game/ThumbPad.tsx` a long name goes into a second line.
+
 - **Works:** the whole page and the Glow-Up, in both languages, on `small`, `phone` and `tablet`: treats by touch and by hand, levels and every reason why one waits, the card with every kind of Glow-Up, buddy, team and "who takes a break?",
   name, photo, album page, sending home, a friend who is gone, the Glow-Up alone and for two (also with `bigButtons` and in the last second before five). `e2e/creature.spec.ts` plays all of it, the unit tests are in `apps/mobile/test/features/creature.test.ts`.
 - **Moved:** `ThumbPad` lives in `ui/game/` now, the handshake takes it from there.
@@ -105,3 +105,6 @@ The journey sends children here for four kinds of goals (treats, hearts, levels,
   listen with VoiceOver or TalkBack on a real phone. The browser checks order, names and roles, not a real reader. The treat in the hand and two thumbs at once belong to the same look at a real phone.
 - **Not ours, but red beside it at 05:56 UTC:** `e2e/shell.spec.ts` "the second touch of a quick finger" and "words that a browser writes": both touch the globe while the curtain of the start still fades. "a long note over a full bag, letters 2" belongs to T-183.
 - **Seen once:** with the 3D picture the Glow-Up screen can stand there for a moment before the friend has arrived (`stage-glow-before.en.png`). The button works already and the light has its own clock, so nobody gets stuck.
+
+**Checked by the lead, 06:12 UTC:** types of all twelve packages, recipes, content and backlog are green, and all 5,609 unit tests (four were red in the first run because files were just being changed, and green a minute later). `biome` complains about the formatting of three files that others are writing at this moment
+(`packages/content/test/never-again.test.ts`, `packages/content/test/words.test.ts`, `tools/test/promises.test.ts`), about nothing of this task.

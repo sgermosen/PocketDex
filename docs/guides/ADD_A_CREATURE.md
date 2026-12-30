@@ -5,7 +5,7 @@ A Brumigo is **one block of data and one toy recipe**. No code.
 ## 1. Find the moment (the part that matters)
 
 Read [STORY_BIBLE.md section 4](../STORY_BIBLE.md#4-how-to-write-a-brumigo). Write one sentence about a small thing that happens in families. Test it:
-a child smiles **and** a tired grown-up feels seen. Then search the web for the name you want: no existing character, toy, game or brand.
+a child smiles, a tired grown-up feels seen, **and** nobody gets hurt when a child copies it. Then search the web for the name you want: no existing character, toy, game or brand.
 
 ## 2. Write the block
 

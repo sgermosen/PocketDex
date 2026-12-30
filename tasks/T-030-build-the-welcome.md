@@ -103,6 +103,8 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
   began at the door, in the light of the afternoon, and looks at the clock only every 30 seconds. `open()` forgets the phone before now
 
 ## Where it stands
+**Found by `everybody` (T-104, 30 December):** `welcome`: *Language* / *Idioma* in the corner is 48 x 56 points in every size; children need 56 x 56 (`size={48}` in `ShelfStory.tsx:72`, `TheKeeper.tsx:97`, `Talk.tsx:20`, and the globe in `Lantern.tsx`). And a screen reader finds no heading: put `<SpokenTitle>` (new in `ui/`) in front of the first beat.
+
 **Works:** the whole welcome can be played, from the dark attic to the door, with and without the 3D picture: `features/welcome/` is registered in `features/index.ts`.
 Beat 1 `Lantern.tsx`, 2 `WhoPlays.tsx`, 3 `TheKeeper.tsx`, 4 `ShelfStory.tsx`, 5 `FriendsToChoose.tsx`, 6 `FirstMeeting.tsx`, 7 `Door.tsx`. What is decided without a picture has tests (`nav/first.ts`, `beats.ts`,
 `keeper.ts`, `meeting.ts`, `rehearsal.ts`, `ui/game/look.ts`).

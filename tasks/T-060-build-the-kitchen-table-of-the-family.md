@@ -70,6 +70,8 @@ finds the teacup, the only way into the grown-ups' room. It answers one question
 - [ ] `npm run check` is green.
 
 ## Where it stands
+**Found by `everybody` (T-104, 30 December):** `family`: nothing is wrong. With letters of 2.0 on 320 x 568 one sees the upper half of the table first, as you wrote.
+
 **Built and looked at by a second pair of eyes.**
 - `table.ts` lays the table (places, one size of letters for all names, jar, state), `Table.tsx` draws wood, cloth, chairs and faces, `Jar.tsx` with `felt.ts` the glass and its twelve pieces, `Cards.tsx` everything below, `Doors.tsx` the
   four doors, `FamilyScreen.tsx` puts it together and opens the jar.
@@ -83,4 +85,4 @@ finds the teacup, the only way into the grown-ups' room. It answers one question
 - The large letters in the test are those of the phone now (`letters: 1.5`), so the picture `large` is true. *Big buttons* make the doors larger, as far as their neighbours allow. Names of two lines sit in a card that fits them. The blue card of a phone that is away is lower on the smallest phones, so the jar looks out above it.
 - The words when a jar is full are true for a guest alone as well: *You filled it together.*
 - New tests: small fingers that drum on everything, a Spanish family without a network, the order for a screen reader, the full jar in `reactions.test.ts`. All 14 tests of `e2e/family.spec.ts` were green, typecheck and biome too. `npm run check` is read on GitHub by the lead.
-- The eight pictures for children promise less than the sentence on the table: T-262.
+- The eight pictures for children promise less than the sentence on the table: T-264.

@@ -86,6 +86,8 @@ haircut in real life finds the same thing here, so the figure can always be the 
 - [ ] Pictures in both languages were looked at on `phone`, `small` and `tablet`; the look-over has no complaints; `npm run check` is green
 
 ## Where it stands
+**Found by `everybody` (T-104, 30 December):** `wardrobe`: the small tabs *Size, Skin, Hair, Hair colour, Helpers, Favourite colour* are 44 x 49 points on 320, 48 x 53 on 400 x 640 and 53 x 58 with big buttons, and the drawers 52 x 57 on the open phone (840 wide, `TOUCH - 4` in `WardrobeScreen.tsx:221`): children need 56. And that second row of tabs has no name of its own for a screen reader.
+
 Built, and played by a second pair of eyes.
 
 - **Works:** every step. `features/wardrobe/`: `drawers.ts` (pure: what lies where, where it waits, both dice), `use-dressing.ts` (what is worn, a breath ahead of the store; sends 150 ms after the last touch and when the screen goes), `Things.tsx` (drawers, plates, the line of words),

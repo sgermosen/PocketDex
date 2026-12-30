@@ -7,9 +7,10 @@ Texts live in two places: the interface in `packages/i18n/src/<language>/`, and 
 
 1. Copy `en/` to your language code, or open the existing one.
 2. Translate meaning and joke, not words. A Brumigo gets a *name* of its own when a child who speaks only your language would not hear the joke in the English one or could not say it: at most 14 letters, the pun in a comment beside it. In Spanish that is four in five.
+   Two words become one, so say it aloud and listen to the middle: "Todopack" was a schoolbag to us, and naked pictures to every teacher in Mexico. `HEARD_IN_NAMES` in `packages/content/src/words.ts` refuses what everybody hears.
 3. Keep the placeholders (`{name}`, `{count}`) and the length: buttons at most 18 characters, bubbles at most 140.
 4. Use the word list in [STORY_BIBLE section 3](../STORY_BIBLE.md#3-words-we-use). The forbidden words are forbidden in every language: nobody is caught, hurt or trained.
-   A new language brings its own list in `packages/content/src/words.ts`, with a bad and a good sentence for every entry in `packages/content/test/support/sentences.ts`.
+   A new language brings its own two lists in `packages/content/src/words.ts`, for texts and for names, with a bad and a good example for every entry in `packages/content/test/support/sentences.ts`.
 5. Speak to a child informally, to a grown-up politely.
 6. Give every player a name in your language: `packages/i18n/src/nicknames.ts`. The English pair (*Brave Lantern*) is what is stored and sent, so nobody ever compares yours: it is only shown.
    Every noun appears once, a pair has at most 22 characters, and no word may be rude in any country that speaks your language.

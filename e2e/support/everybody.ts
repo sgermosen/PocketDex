@@ -82,8 +82,14 @@ const WAYS: { [S in Exclude<ScreenId, 'gallery'>]: Way<S> } = {
     until: 'feeling-question',
     after: (g) => g.run({ type: 'purify.leave' }),
   },
-  // the walk of the encounter is still on
-  campfire: { home: 'guest', before: (g) => g.walk(320, 45) },
+  campfire: {
+    home: 'guest',
+    before: async (g) => {
+      g.run({ type: 'outing.start', together: true });
+      await g.move('steps');
+      await g.walk(320, 45);
+    },
+  },
   coop: { home: 'family', params: { stage: 'ch-04' } },
   family: { home: 'family' },
   friends: { home: 'family' },

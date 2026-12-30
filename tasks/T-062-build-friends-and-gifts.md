@@ -82,6 +82,8 @@ strangers, and nobody ever has to answer. Every sentence here is written for som
     that is high and has nothing else on it.
 
 ## Where it stands
+**Found by `everybody` (T-104, 30 December):** `gifts`: with letters of 2.0 on 320 x 568 the hand that shows the shaking lies on the words *Shake it!* / *¡Sacúdelo!*. `friends` is fine. T-104 changed `ui/surfaces/LongList.tsx`, which is in your list: it keeps its place when a phone is folded, and gives itself a new `key` when `numColumns` changes.
+
 2026-12-30, 05:55 UTC (page 2026-12-29-a, lane "friends"). Both screens are complete.
 
 **Works and was looked at** in both languages, on a small phone, a phone and a tablet: the page of the friends with nobody, few and many; letters and their trays; a friend, and the end of it; guest and unconfirmed address; the rules; the scanner and its refusals; the code by hand; a parcel that arrives, is

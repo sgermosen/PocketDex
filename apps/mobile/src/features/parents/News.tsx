@@ -7,7 +7,7 @@ import { nav, openOutside } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useSession } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
-import { Button, Card, colours, Icon, problemText, SPACE, useText, Words } from '../../ui/index.ts';
+import { Button, Card, colours, Icon, problemText, SPACE, toSay, useText, Words } from '../../ui/index.ts';
 import type { News } from './doors.ts';
 
 interface Said {
@@ -65,7 +65,7 @@ function say(t: Translator, news: News, { approvals, deleteAfter }: SessionStore
 export function NewsCard({ news }: { news: News }) {
   const t = useText();
   const { icon, title, text, onPress, outside } = say(t, news, useSession());
-  const label = text ? `${title}. ${text}` : title;
+  const label = text ? `${toSay(title)} ${text}` : title;
   const inside = (
     <>
       <Icon name={icon} size={44} />

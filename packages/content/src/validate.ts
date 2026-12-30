@@ -46,6 +46,12 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     const bad = forbiddenWord(value, words);
     if (bad) error(where, `uses "${bad.word}", which is on the list of forbidden words: it ${WHY_NOT[bad.why]}`);
   };
+  /** The name of a creature, a globe or a festival: often two words in one. */
+  const invented = (where: string, name: string, max: number): void => {
+    text(where, name, max);
+    const heard = heardInName(name, words);
+    if (heard) error(where, `lets people hear "${heard}", and that ${WHY_NOT.rude}`);
+  };
   const unique = (what: string, ids: string[]): void => {
     const seen = new Set<string>();
     for (const id of ids) {
@@ -93,7 +99,7 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
   };
   for (const s of raw.species) {
     const at = `creature ${s.id}`;
-    text(`${at} name`, s.name, LIMITS.name);
+    invented(`${at} name`, s.name, LIMITS.name);
     text(`${at} moment`, s.moment, LIMITS.moment);
     text(`${at} mischief`, s.mischief, LIMITS.mischief);
     text(`${at} gift`, s.gift, LIMITS.gift);
@@ -104,8 +110,6 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     for (const part of ['askTogether', 'gift'] as const)
       if (forbiddenWord(s[part], words, ['secrets'])) error(`${at} ${part}`, 'speaks about secrets: children should not be asked for them, talk about surprises instead');
     if (FOREIGN_NAME.test(s.name)) error(`${at} name`, 'sounds like another franchise');
-    const heard = heardInName(s.name, words);
-    if (heard) error(`${at} name`, `lets people hear "${heard}", and that ${WHY_NOT.rude}`);
     const other = names.get(s.name.toLowerCase());
     if (other) error(`${at} name`, `is already used by ${other}`);
     names.set(s.name.toLowerCase(), s.id);
@@ -141,7 +145,7 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     const at = `globe ${r.id}`;
     const mine = raw.species.filter((s) => s.realm === r.id);
     const roles = (role: Species['role']): number => mine.filter((s) => s.role === role).length;
-    text(`${at} name`, r.name, 28);
+    invented(`${at} name`, r.name, 28);
     text(`${at} tagline`, r.tagline, 90);
     text(`${at} description`, r.description, 260);
     text(`${at} well`, r.wellName, 32);
@@ -184,7 +188,7 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
   // ---------------------------------------------------------------- festivals
   for (const e of raw.events) {
     const at = `festival ${e.id}`;
-    text(`${at} name`, e.name, 40);
+    invented(`${at} name`, e.name, 40);
     text(`${at} tagline`, e.tagline, 80);
     text(`${at} description`, e.description, 220);
     for (const id of e.species) if (species.get(id)?.eventId !== e.id) error(at, `lists "${id}", which does not belong to it`);

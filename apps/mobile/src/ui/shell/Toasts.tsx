@@ -14,8 +14,8 @@ import { colours } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
 import { Ink, useTheme } from '../theme/theme.tsx';
 import { SHADOW, SPACE, seam, TOUCH } from '../theme/tokens.ts';
-import type { NoteShape, WaitingToast } from './toasts.ts';
-import { dropToast, noteLine, noteShape, roomAbove, stayFor, useNoteLines, useToasts } from './toasts.ts';
+import type { NotePlace, NoteShape, WaitingToast } from './toasts.ts';
+import { dropToast, noteLine, noteShape, stayFor, useNoteLines, useToasts } from './toasts.ts';
 
 interface ToastsProps {
   /** Space that the HUD needs, for screens that do not say where their own top ends. */
@@ -25,19 +25,21 @@ interface ToastsProps {
 }
 
 /** From above the edge of the screen. */
-const FROM_OUTSIDE = 90;
-/** Below something that can be touched a note only takes a small step, so that it never flies over a button. */
-const FROM_BELOW_A_BAR = 14;
+const FROM_OUTSIDE = -90;
+/** Below something that can be touched: a small step up into its place, and never a flight over a button. */
+const FROM_BELOW = 14;
 
-/** Where the way back ends, and a little air. */
-const BESIDE = SPACE.normal + TOUCH + SPACE.small;
+/** The buttons at one edge of the screen, and a little air. */
+const EDGE = SPACE.normal + TOUCH + SPACE.small;
 
 /** Mounted once by App.tsx. */
 export function Toasts({ top = 0, sheet = false }: ToastsProps) {
   const insets = useSafeAreaInsets();
   const waiting = useToasts((state) => state.waiting);
   const line = useNoteLines((lines) => (sheet ? 0 : noteLine(lines, top)));
-  const { width, fontScale } = useWindowDimensions();
+  const stage = useNoteLines((lines) => Object.keys(lines).length > 0);
+  const { leftHanded } = useTheme();
+  const { width, height, fontScale } = useWindowDimensions();
   const typing = useKeyboard() > 0;
   const [now] = waiting;
   return (
@@ -47,8 +49,8 @@ export function Toasts({ top = 0, sheet = false }: ToastsProps) {
           key={`${now.id} ${width} ${fontScale}`}
           note={now}
           others={waiting.length}
-          room={roomAbove({ sheet, typing, width })}
-          way={line > 0 ? FROM_BELOW_A_BAR : FROM_OUTSIDE}
+          place={{ sheet, stage, typing, leftHanded, width, height }}
+          way={line > 0 ? FROM_BELOW : FROM_OUTSIDE}
         />
       ) : null}
     </View>
@@ -58,14 +60,12 @@ export function Toasts({ top = 0, sheet = false }: ToastsProps) {
 interface NoteProps {
   note: WaitingToast;
   others: number;
-  /** How high it may be before it gives way. */
-  room: number;
-  /** How far it drops in. */
+  place: NotePlace;
+  /** Where it comes from and goes to, in points from its place. */
   way: number;
 }
-function Note({ note, others, room, way }: NoteProps) {
+function Note({ note, others, place, way }: NoteProps) {
   const { calm, realm } = useTheme();
-  const { width } = useWindowDimensions();
   const tint = note.colour ?? realm.accent;
   const here = useSharedValue(0);
   const pulled = useSharedValue(0);
@@ -73,8 +73,9 @@ function Note({ note, others, room, way }: NoteProps) {
   const leaving = useRef(false);
   const [left, setLeft] = useState(false);
   const [measured, setMeasured] = useState<{ text: string } & Partial<Record<NoteShape, number>>>({ text: note.text });
-  const shape = noteShape(room, measured.text === note.text ? measured : {});
+  const shape = noteShape(place, measured.text === note.text ? measured : {});
   const small = shape !== 'free';
+  const aside = shape === 'toLeft' || shape === 'toRight' ? shape : null;
 
   const leave = (): void => {
     if (leaving.current) return;
@@ -113,7 +114,7 @@ function Note({ note, others, room, way }: NoteProps) {
   });
   const style = useAnimatedStyle(() => ({
     opacity: interpolate(here.value, [0, 0.4], [0, 1], 'clamp'),
-    transform: [{ translateY: (1 - here.value) * -way + pulled.value }, { rotate: `${(1 - here.value) * -3}deg` }],
+    transform: [{ translateY: (1 - here.value) * way + pulled.value }, { rotate: `${(1 - here.value) * -3}deg` }],
   }));
 
   return (
@@ -121,7 +122,7 @@ function Note({ note, others, room, way }: NoteProps) {
       <Animated.View
         style={[
           styles.note,
-          shape === 'beside' && [styles.beside, { maxWidth: width - BESIDE - SPACE.medium }],
+          aside && [styles[aside], { maxWidth: place.width - EDGE - SPACE.medium }],
           { borderColor: mix(tint, colours.paper, 0.35) },
           style,
         ]}
@@ -150,7 +151,7 @@ function Note({ note, others, room, way }: NoteProps) {
             )}
           </View>
           <Ink value={colours.ink}>
-            <Words kind={small ? 'label' : 'strong'} lines={shape === 'beside' ? 6 : 4} style={styles.text}>
+            <Words kind={small ? 'label' : 'strong'} lines={aside ? 6 : 4} style={styles.text}>
               {note.text}
             </Words>
           </Ink>
@@ -169,7 +170,8 @@ const styles = StyleSheet.create({
     backgroundColor: colours.paperLight,
     boxShadow: SHADOW.float,
   },
-  beside: { marginLeft: BESIDE - SPACE.medium },
+  toRight: { marginLeft: EDGE - SPACE.medium },
+  toLeft: { marginRight: EDGE - SPACE.medium },
   press: {
     flexDirection: 'row',
     alignItems: 'center',
