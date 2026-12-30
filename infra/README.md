@@ -325,8 +325,8 @@ sh infra/stack.sh production exec server-1 game quiet add 51.47781 -0.00148 60 w
 
 What happens then: a server keeps a square for an hour, and a phone asks for a newer one once a day, when the app is opened and no walk is running. A phone that stays closed or without network has the old map until then.
 
-**Does it have to be faster, for many people?** `CLOSED_PATHS=/v1/atlas/*` ([how](../docs/DEPLOYMENT.md#8-emergency-switches)) only stops phones that have no map yet. For everybody at once there is only a new version of the
-app or everything off, so also write to the families nearby that you know. On their own phone they can take the place out at once: _How shall we walk?_ → _Is a place here not safe?_
+**Does it have to be faster?** Nothing at the server is: phones play on without it. Do not close `/v1/atlas/*` for this, it would also keep the new map from them. Write to the families nearby that you know:
+on their own phone they take the place out at once, _How shall we walk?_ → _Is a place here not safe?_
 
 **2. Repair the map, if it is wrong.** Correct the place at [openstreetmap.org](https://www.openstreetmap.org/fixthemap). Most of the time that is all: the maps are made again
 [every half year](../docs/DEPLOYMENT.md#2-staging-in-one-evening), the place stays quiet until then, and phones that have the old map get the new one within a day after it is on the server.

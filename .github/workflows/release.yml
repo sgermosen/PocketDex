@@ -30,7 +30,7 @@ on:
   push:
     branches: ["claude/**", "release/**"]
 concurrency:
-  group: release-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[rehearse-release]') }}
+  group: release-${{ github.ref }}-${{ contains(join(github.event.commits.*.message), '[rehearse-release]') }}
 permissions:
   contents: read
 env:
@@ -43,16 +43,16 @@ env:
 jobs:
   assets:
     name: Models and sounds
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[rehearse-release]')
+    if: github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.message), '[rehearse-release]')
     uses: ./.github/workflows/assets.yml
     with: { environment: "${{ inputs.mode == 'send' && 'stores' || '' }}" }
     secrets: inherit
 
   texts:
-    name: Store texts
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[rehearse-release]')
+    name: Store texts and charter
+    if: github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.message), '[rehearse-release]')
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -62,6 +62,16 @@ jobs:
       - run: npm run store:check -- --release
       # every creature and every piece of scenery has its model
       - run: npm run content:check -- --complete
+      # docs/ENGAGEMENT.md is a release gate: whatever leaves has passed every test that it names, on exactly this commit.
+      # tools/test/charter.test.ts compares these lines with its table. Nothing leaves in a rehearsal, so that one stays quick
+      - run: npx playwright install --with-deps chromium
+        if: inputs.mode == 'send'
+      - run: sudo apt-get install -y --no-install-recommends ffmpeg
+        if: inputs.mode == 'send'
+      - run: npm test
+        if: inputs.mode == 'send'
+      - run: npm run e2e -- encounter globe outing store
+        if: inputs.mode == 'send'
 
   android:
     name: Google Play

@@ -79,7 +79,7 @@ small reason, with an end that can be seen: twelve stops per globe.
 
 ## Done when
 - [x] A new player sees one stop to go to, a finished globe and all eight globes finished look right and have a big step
-- [ ] Every value of `nextStep` was reached in the browser test, and the big button does what it says
+- [x] Every value of `nextStep` was reached in the browser test, and the big button does what it says
 - [ ] A child who cannot read sees from the pictures what to do for each of the 14 kinds of goals
 - [x] Pictures of all states were looked at in English and Spanish, and the look-over has no complaints
 - [ ] `npm run check` is green
@@ -87,15 +87,17 @@ small reason, with an end that can be seen: twelve stops per globe.
 ## Where it stands
 All eleven steps are built, both screens are registered, and somebody who had not built them has played them.
 - **Works:** the shelf, the way, the big step, the postcard, the presents, the Lantern Key, all in both languages. `e2e/saga.spec.ts` (every state) and `e2e/saga-people.spec.ts` (five people) are the proof.
-- **Looked at by 2026-12-30-a:** played as somebody who drums, somebody in a hurry, a grandmother with large letters, somebody with a screen reader and a Spanish family without network. Repaired, each with a test:
+- **Looked at by 2026-12-30-a:** played as somebody who drums, somebody in a hurry, a grandmother with large letters, somebody with a screen reader and a Spanish family without network. Repaired, with tests in `e2e/saga-people.spec.ts` (what is only to look at has pictures):
   - a second quick tap on a stop closed its postcard again (`ui/surfaces/Sheet.tsx`, for every sheet: together with T-040)
   - drumming on "Open the present" closed the card and landed on the tab bar; drumming on "To Backyard Wilds" opened a story there; two fingers opened two screens (`one-touch.ts`)
   - the reader of the screen heard the whole way first and the name of the globe near the end; now name, shelf, stop by stop with its friends, Mist, big step. It hears how many stars a card has
   - "Quiltimoth is waiting for you" stood over the button "To the Cheer-Off" when the guardian had gone away again
   - without letters: every goal, and the paper of a sleeping globe, is said after a touch; a card without a story says what there is to do when the family has everything read aloud
-  - with large letters the name of a stage was cut on the big button; two quick touches on the key asked twice
+  - with large letters the name of a stage was cut on the big button; beside the stop it was cut by the hill, so it is left out there when there is no room
+  - two quick touches on the Lantern Key are one question (this test came after the repair, nobody has seen it fail)
   - to look at: things of the globe on every postcard, the glow of the last stop was cut off, the Mist began with a hard line, "let a Brumigo grow" shows a Brumigo and not only a spool
-- **Missing, because of T-043:** the garden. Until then a feeding goal says "Let's go!". "Cheer together" is left out until `coop` exists (T-052). `e2e/saga.spec.ts` looks with `nav.has` and presses the button by itself as soon as the screen is there. **Next step:** when T-043 is
-  done, run `npm run e2e -- saga`, tick the second line, run `npm run check` and say `done`.
-- **Not ticked:** the third line. The stages use 13 of the 14 kinds of goals (`hatch` is in none), and each has its own picture, but only the walks with real families (T-004) can tell whether a child understands them. The whole `npm run check` was not run here.
+- **Garden and Cheer-Off:** both screens are there now (T-043 and T-051 are still in work), and the test presses the button into each. "Cheer together" is left out until `coop` exists (T-052); the test looks with `nav.has` and expects it by itself then.
+- **Not ticked, the third line:** the stages use 13 of the 14 kinds of goals (`hatch` is in none), and each has its own picture, but no child has looked. Only people can say it (T-004). Whoever closes this task decides whether it waits for that.
+- **Not ticked, the last line:** the whole `npm run check` was not run by the second pair of eyes. Types of the app and of the browser tests, biome on these files, the unit tests of the journey and of `ui`, `npm run e2e -- saga` (19 tests) and `tasks -- check` are green.
+- **Next step:** run `npm run check`, decide about the third line, say `done`.
 - Nobody has seen it on a real phone. The Mist is only drawn while nothing lies above the journey: in the browser its drawing board broke when a story was closed.

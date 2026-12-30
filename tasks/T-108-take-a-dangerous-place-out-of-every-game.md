@@ -58,8 +58,8 @@ enough for everybody, one touch is enough for the own phone, and a map that some
 - Texts for grown-ups, calm, without blame: nobody has done anything wrong
 
 ## Done when
-- [ ] Checklist 9.5 played on a real phone or in the browser harness with a moved clock: `quiet add` on Monday, on Tuesday nobody waits there, the phone had the map before. Write down what you did in your page of the journal
-- [ ] `git grep -n "never asks\|never ask for it again\|same square twice"` finds nothing that is no longer true
+- [x] Checklist 9.5 played on a real phone or in the browser harness with a moved clock: `quiet add` on Monday, on Tuesday nobody waits there, the phone had the map before. Write down what you did in your page of the journal
+- [x] `git grep -n "never asks\|never ask for it again\|same square twice"` finds nothing that is no longer true
 - [ ] A second agent has read what leaves the phone in this change
 - [ ] `npm run check` is green, pictures of the sheet in both languages were looked at
 
@@ -72,4 +72,10 @@ enough for everybody, one touch is enough for the own phone, and a map that some
 - An empty square (the open sea, or a region that the map service did not know) counts as fresh for one day at the server, so with your step 5 a family gets its streets a day later without doing anything. Please keep asking for empty squares, too.
 
 ## Where it stands
-Just started.
+Everything of steps 1 to 8 is built: the command, the circles in the map, asking once a day, "Is a place here not safe?" in the sheet of the ways, the documents. Checklist 9.5 was played, see the page 2026-12-30-a of the journal.
+
+**Other than in the steps, with the reasons in the journal:** the own places lie in the secure storage and not under `region/quiet`; one button below the list instead of one in each line; the list says the side as well.
+**Files outside of the list above:** `packages/globe/src/map/meadow.ts`, `packages/globe/README.md`, `packages/globe/test/relief.test.ts`, `packages/core/src/api.ts`, `apps/server/src/atlas/tile.ts` (`squareOf`), `apps/server/README.md`,
+`apps/mobile/src/contracts/state.ts` and `state/index.ts` (`quietPlaces`, `keepQuiet`, `forgetQuiet`), `state/world/store.ts`, `features/globe/around.ts` with its test, the tests `device`, `world-loop`, `ui/outside`, `docs/guides/ADD_A_SCREEN.md`.
+
+**Next:** a second agent reads what leaves the phone (`apps/mobile/src/state/regions.ts`, `renew` in `services/net/client.ts`, the two tests in `e2e/globe.spec.ts`), then `npm run check`.

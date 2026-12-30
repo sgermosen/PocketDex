@@ -77,8 +77,8 @@ apps/mobile/
   The real room (AR, `stage/ar/`) is a second engine that **takes the place** of the stage while it is open; two at the same time would melt a
   phone and share one clock. The curtain closes, the first engine goes, 250 ms nothing, the second one comes. The pause is needed: an engine that
   goes throws all built materials away, also those of the one after it. The wish of the screen stays all the time, and the director goes on
-  without frames, so that no curtain stays shut, but never while the app is in the background: iOS ends an app that draws there. What may open it and what is asked before: only `stage/ar/entrance.ts`. Screens use
-  `useRealRoom`.
+  without frames, so that no curtain stays shut, but never while the app is in the background: iOS ends an app that draws there. What may open
+  it and what is asked before: only `stage/ar/entrance.ts`. Screens use `useRealRoom`.
 - **The engine never gets a file that lies inside of the Android package**, only an address that begins with `file://`
   (`stage/files/unpack.ts`). It copies a packed file to one fixed place each time while other threads read it, and two equal tulips in one
   moment end the app. Models go through `<Model>`, which takes care of that; no other place may use `Viro3DObject`.

@@ -85,3 +85,7 @@ Decisions, each with its reason (they count from the moment they stand here, als
 - **The list of free software is read when somebody opens it** (more than 100 KB). When that fails there is a sad Wick and *Try again*, and the rest of the page stays.
 - **Only the flame that is chosen moves** in *How much help?*, and none in the settings: whoever comes here to find rest gets it, and a page with five living flames cost a slow computer half of its pictures.
 - **Repaired on the way:** `useCalm()` of the 3D world did not hear when the phone itself asks for less motion (only the switch of the game). `readBytes()` could not read a file of the app in the browser version: the list of free software and the list of towns did not open there.
+
+## Seen from outside
+**Seen from outside** (2026-12-30-a, 04:27 UTC): `e2e/settings.spec.ts` takes `picturesOf`, `titleIn` and `unbroken` from `features/settings/settings.ts`, and that file leads to `@game/core`. Node 24 refuses the way from a test through the app back into a package, so since commit `2f536f0` **not one browser test starts on GitHub**, in none of the eight
+parts (run 52677705545). `npx vitest run --project tools browser-tests` says it in a second. The three belong into a file of the app that stays among itself (only `import type` from packages), as `meet/edge.ts` does.

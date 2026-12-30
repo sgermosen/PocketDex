@@ -5,7 +5,9 @@ phase: 3
 tier: sonnet
 size: S
 area: ops
-status: open
+status: taken
+since: 2026-12-30 04:27
+by: 2026-12-30-a
 needs: [T-096, T-103]
 files: [.github/workflows/release.yml, tools/test/charter.test.ts, docs/legal/RELEASE_CHECKLIST.md]
 verify: npx vitest run --project tools charter
@@ -35,3 +37,6 @@ stands in between.
 ## Done when
 - [ ] That rehearsal stops before both builds, and with the repaired test it builds. The numbers of both runs stand in the journal
 - [ ] `npm test` taken out of `release.yml`: `tools/test/charter.test.ts` is red. A second browser test in the table that the release does not play: red as well
+
+## Where it stands
+Just started.

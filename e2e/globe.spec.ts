@@ -227,7 +227,7 @@ test('a grown-up says that a place is not safe: nobody waits there any more, at 
   await game.tap('How shall we walk?');
   await expect(game.control(/Is a place here not safe/)).toBeVisible();
   await expect(game.control(/Forget my quiet places/)).toBeHidden();
-  await game.settled();
+  await game.settled(2_000);
   await game.picture('ways-live', { also: ['small'] });
 
   // a child who holds this phone does not get further
@@ -252,14 +252,15 @@ test('a grown-up says that a place is not safe: nobody waits there any more, at 
   await expect(game.text('Done, on this phone')).toBeVisible();
   await game.picture('not-here-done', { also: ['small'] });
   const left = await game.do((g, bad) => {
-    const { near, wells, map, sensors } = g.stores.world.getState();
+    const { near, wells, map, mode, sensors } = g.stores.world.getState();
     const close = [...near, ...wells, ...(map?.places ?? [])].filter(
       ({ pos }) => Math.hypot(pos.x - bad.x, pos.y - bad.y) < 38,
     );
-    return { close: close.length, sensors, circles: map?.quiet.length };
+    // a pretend phone that stands still hears nothing from the satellites after a while
+    return { close: close.length, live: mode === 'gps' && /ok|weak/.test(sensors), circles: map?.quiet.length };
   }, before);
   // the walk goes on
-  expect(left).toEqual({ close: 0, sensors: 'ok', circles: 1 });
+  expect(left).toEqual({ close: 0, live: true, circles: 1 });
   expect((await game.state()).player.outing).not.toBeNull();
   expect((await game.state()).device.parentOpen).toBe(false);
 
@@ -276,7 +277,7 @@ test('a grown-up says that a place is not safe: nobody waits there any more, at 
   await game.at('globe');
   await game.tap('How shall we walk?');
   await expect(game.control(/Forget my quiet places/)).toBeVisible();
-  await game.settled();
+  await game.settled(2_000);
   await game.picture('ways-forget', { also: ['small'] });
   await game.tap(/Forget my quiet places/);
   await expect(game.control(/Forget my quiet places/)).toBeHidden();

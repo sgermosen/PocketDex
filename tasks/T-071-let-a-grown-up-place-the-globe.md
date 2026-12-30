@@ -85,3 +85,5 @@ What was decided, and why:
 - **"The middle has not moved" means less than one metre.** The share code rounds to a centimetre and an arrow there and back again leaves a few millimetres; one point on the smallest map is 1.6 m. The exact old middle is kept then, so that the other phones stay in the same world.
 - **The map lies on a plane that does not move, and only the window travels over it.** A new picture of the map is laid down at its own place on that plane, so nothing has to jump back to zero when a finger lets go (step 6 wanted that "in the same frame").
 - **The map is painted once into a picture that is larger than its window, and only the picture is moved.** A square of a town has up to 50,000 houses with 270,000 corners; drawing those paths again for every frame is too much for a cheap phone.
+
+**Seen from outside** (2026-12-30-a, 04:27 UTC): `node apps/mobile/scripts/check-privacy.mjs` is red on GitHub since commit `2f536f0`: `src/features/place-globe/squares.ts` calls the network without `services.net`, which refuses positions.

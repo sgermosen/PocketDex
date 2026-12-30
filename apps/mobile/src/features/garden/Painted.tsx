@@ -21,7 +21,7 @@ export interface PaintedProps {
 export function Painted({ room, friends, star, onFriend, onGround }: PaintedProps) {
   const t = useText();
   const seats = familyPhoto(star ? 1 : friends.length, room);
-  const big = star ? Math.max(0, Math.min(208, room.height - 12, room.width)) : 0;
+  const big = star ? Math.max(0, Math.min(room.width > 500 ? 320 : 208, room.height - 12, room.width)) : 0;
   return (
     <>
       {star ? (
