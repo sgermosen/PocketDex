@@ -5,11 +5,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { StageScene } from '../../contracts/stage.ts';
 import { services } from '../../services/index.ts';
 import { useGame, useWorld } from '../../state/index.ts';
-import { cameraNow } from '../camera/now.ts';
+import { cameraNow, TRUE_M } from '../camera/now.ts';
 import type { Limits } from '../camera/rig.ts';
 import { rig, STILL } from '../camera/rig.ts';
 import type { Shot } from '../camera/shots.ts';
-import { TRUE_M } from '../camera/world.ts';
 import type { Phase } from '../director.ts';
 import { director } from '../director.ts';
 import { loop } from '../loop.ts';
@@ -19,7 +18,7 @@ import { turn } from '../place.ts';
 import { useFrameSize } from '../scenes/use-shot.ts';
 import { useCalm } from '../use-quality.ts';
 import type { Way } from './flight.ts';
-import { fogIn, isThrough, shotOnWay, VEIL_S, veilAt, wayBetween, worldsAt } from './flight.ts';
+import { fogIn, hazeAt, isThrough, shotOnWay, VEIL_S, veilAt, wayBetween, worldsAt } from './flight.ts';
 import type { Follower, Walk } from './follow.ts';
 import { cameraOfHeading, cameraTowards, createLazyTurn, headingOfYaw } from './follow.ts';
 import { mapWork } from './MapLayer.tsx';
@@ -244,12 +243,8 @@ export function useGlobeView(
 
       const { distance } = rig.shot;
       const { scale } = cameraNow;
-      const open = distance > TRUE_M ? 3 * reach : 0;
-      fog.current = fogIn(
-        [(distance * 0.9 + 38 + open) * scale, (distance + 172 + open * 2) * scale],
-        distance * scale,
-        worldsNow.mist,
-      );
+      const [near, far] = hazeAt(distance, reach, glassOf(reach));
+      fog.current = fogIn([near * scale, far * scale], distance * scale, worldsNow.mist);
     });
     return () => {
       stop();

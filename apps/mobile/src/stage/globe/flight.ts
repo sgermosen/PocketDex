@@ -2,6 +2,7 @@
  * The way through the glass: between the whole snow globe on its table and the keeper in the streets. The little world folds into the ground,
  * then there is only mist, then the real streets come out of it. Pure.
  */
+import { TRUE_M } from '../camera/now.ts';
 import type { Shot } from '../camera/shots.ts';
 import { clamp, mix, mix3, smooth, turnBetween } from '../math.ts';
 
@@ -22,6 +23,17 @@ export function worldsAt(distance: number, glass: number): Worlds {
   const little = smooth(ONLY_MIST, LITTLE_STANDS, away);
   const streets = smooth(ONLY_MIST, STREETS_STAND, away);
   return { little, streets, mist: 1 - Math.max(little, streets) };
+}
+
+/**
+ * Metres to where the haze begins and where nothing else is left. Down in the streets it hides what is far away. From high above everybody sees
+ * the whole town, and on the way between the two the haze comes and goes as evenly as the camera flies.
+ */
+export function hazeAt(distance: number, radiusM: number, glass: number): [begins: number, ends: number] {
+  const near = distance * 0.9 + 38;
+  const far = distance + 172;
+  const high = smooth(0, Math.log((glass * STREETS_STAND) / TRUE_M), Math.log(distance / TRUE_M));
+  return [near * (1 + (3 * radiusM) / near) ** high, far * (1 + (6 * radiusM) / far) ** high];
 }
 
 /** Where the fog begins and ends when mist comes into the clear air: from far away towards the camera, until nothing else is left. */

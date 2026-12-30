@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { Shot } from '../../src/stage/camera/shots.ts';
-import { fogIn, isThrough, shotOnWay, VEIL_S, veilAt, wayBetween, worldsAt } from '../../src/stage/globe/flight.ts';
+import {
+  fogIn,
+  hazeAt,
+  isThrough,
+  shotOnWay,
+  VEIL_S,
+  veilAt,
+  wayBetween,
+  worldsAt,
+} from '../../src/stage/globe/flight.ts';
 import { followShot, glassOf, overviewShot } from '../../src/stage/globe/view.ts';
 import { turnBetween } from '../../src/stage/math.ts';
 
@@ -12,6 +21,7 @@ const SCREENS = [
 ];
 const RADII = [250, 800, 2_000];
 interface Flight {
+  radiusM: number;
   glass: number;
   from: Shot;
   to: Shot;
@@ -23,8 +33,8 @@ const flights = SCREENS.flatMap(({ screen, margins }) =>
     const outside = overviewShot(radiusM, screen, margins);
     const inside = followShot([radiusM * 0.6, 4, -radiusM * 0.3], -120, 1, screen, margins);
     return [
-      { glass, from: outside, to: inside },
-      { glass, from: inside, to: outside },
+      { radiusM, glass, from: outside, to: inside },
+      { radiusM, glass, from: inside, to: outside },
     ];
   }),
 );
@@ -74,6 +84,28 @@ describe('the way through the glass', () => {
       const last = shots.at(-1)!;
       expect(last.target.every((v, k) => Math.abs(v - to.target[k]!) < 0.01)).toBe(true);
       expect(Math.cos(((last.yaw - to.yaw) * Math.PI) / 180)).toBeCloseTo(1, 6);
+    }
+  });
+
+  it('shows the whole town from above, and lets the haze of the streets come from picture to picture', () => {
+    for (const flight of flights) {
+      const { radiusM, glass } = flight;
+      const shots = frames(flight);
+      const hazes = shots.map(({ distance }) => hazeAt(distance, radiusM, glass));
+      for (const [i, haze] of hazes.slice(1).entries())
+        for (const k of [0, 1] as const)
+          expect(
+            Math.abs(Math.log(haze[k] / hazes[i]![k])),
+            `metre ${Math.round(shots[i]!.distance)} of a globe of ${radiusM} m`,
+          ).toBeLessThan(0.12);
+      // the streets have just come out of the mist
+      const above = shots
+        .filter(({ distance }) => worldsAt(distance, glass).streets > 0.99)
+        .map((shot) => shot.distance);
+      const [begins] = hazeAt(Math.max(...above), radiusM, glass);
+      expect(begins).toBeGreaterThan(radiusM * 2.5);
+      const [, ends] = hazeAt(Math.min(...above), radiusM, glass);
+      expect(ends).toBeLessThan(200);
     }
   });
 

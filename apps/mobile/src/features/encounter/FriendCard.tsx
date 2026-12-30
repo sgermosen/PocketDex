@@ -41,6 +41,8 @@ const REST = 252;
 const TALK = 66;
 /** A low phone gets smaller letters, so that the question and its button are there at once. */
 const LOW = 700;
+/** So low that one sign has to say both: with two of them the question that belongs to these two would hide below the edge. */
+const LOWEST = 600;
 /** The name is sewn over the upper edge of the page. */
 const OVER = 26;
 
@@ -51,6 +53,7 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const low = height < LOW;
+  const oneSign = height < LOWEST;
   const { above, below, scrolls } = useEdges();
   const page = useRef<ScrollViewInstance>(null);
   const { isNew, duet } = friend;
@@ -66,6 +69,7 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
     stop.current = say({ text: toSay(...lines), language });
   };
   const greeting = t(isNew ? 'encounter.card.newPage' : 'encounter.card.again');
+  const together = t('encounter.card.together');
   const read = (): void => speak(species.moment, closing);
   /** Whoever cannot read has not heard yet who it is. */
   const introduce = (): void => speak(species.name, greeting, species.moment, closing);
@@ -98,10 +102,15 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
             showsVerticalScrollIndicator={false}
             {...scrolls}
           >
-            <View style={styles.tags}>
-              <Tag icon={isNew ? 'tab-album' : 'emote-hi'} label={greeting} colour={colours.honey} lines={2} />
-              {duet ? (
-                <Tag icon="hand-in-hand" label={t('encounter.card.together')} colour={species.tint[1]} lines={2} />
+            <View style={styles.tags} accessible accessibilityLabel={toSay(greeting, duet ? together : undefined)}>
+              <Tag
+                icon={duet && oneSign ? 'hand-in-hand' : isNew ? 'tab-album' : 'emote-hi'}
+                label={greeting}
+                colour={colours.honey}
+                lines={2}
+              />
+              {duet && !oneSign ? (
+                <Tag icon="hand-in-hand" label={together} colour={species.tint[1]} lines={2} />
               ) : null}
             </View>
             <Words kind={low ? 'strong' : 'story'} align="center" onPress={read}>
