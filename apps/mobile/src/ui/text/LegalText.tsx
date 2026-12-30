@@ -102,7 +102,12 @@ const List = ({ list, onFollow }: { list: List; onFollow(word: LegalWord): void 
     {list.items.map((words, i) => {
       const number = list.style === 'numbers' ? `${i + 1}.` : null;
       return (
-        <View key={i} style={styles.item} accessible accessibilityLabel={number ? `${number} ${plain(words)}` : plain(words)}>
+        <View
+          key={i}
+          style={styles.item}
+          accessible
+          accessibilityLabel={number ? `${number} ${plain(words)}` : plain(words)}
+        >
           {list.style === 'boxes' ? (
             <View style={styles.square} />
           ) : (

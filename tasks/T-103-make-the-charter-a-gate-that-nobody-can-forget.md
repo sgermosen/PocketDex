@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 00:02
 by: 2026-12-29-a
 needs: []
-files: [packages/content/src/words.ts (new), packages/content/src/index.ts, packages/content/src/validate.ts, packages/content/test/words.test.ts (new), packages/content/test/support/sentences.ts (new), packages/content/test/validate.test.ts, packages/i18n/test/texts.test.ts, docs/store/check.ts, tools/test/words.test.ts (new), tools/test/charter.test.ts (new), packages/core/test/charter.test.ts, apps/server/test/accounts/family.test.ts, docs/ENGAGEMENT.md, docs/STORY_BIBLE.md]
+files: [packages/content/src/words.ts (new), packages/content/src/index.ts, packages/content/src/validate.ts, packages/content/test/words.test.ts (new), packages/content/test/support/sentences.ts (new), packages/content/test/validate.test.ts, packages/i18n/test/texts.test.ts, docs/store/check.ts, tools/test/words.test.ts (new), tools/test/charter.test.ts (new), packages/core/test/charter.test.ts, apps/server/test/accounts/family.test.ts, docs/ENGAGEMENT.md, docs/STORY_BIBLE.md, docs/guides/TRANSLATE.md, docs/guides/ADD_A_SCREEN.md, packages/content/looks/README.md]
 verify: npx vitest run --project tools words charter && npx vitest run --project content && npx vitest run --project i18n && npx vitest run --project core charter && npm run store:check
 parts: []
 ---
@@ -63,9 +63,10 @@ and the reasons for permissions are checked by none of them. Many people and age
 ## Where it stands
 Begun 30 December, 00:02 UTC. Order of work: the list of words with its test, then the three places that use it, then the texts outside of the game, then the table of the charter with E6 and E12.
 
-- Works: `packages/content/src/words.ts` with a bad and a good sentence for every entry (`packages/content/test/support/sentences.ts`); `validateContent` uses it and says the reason; the content of every language is checked by a test. The texts of the app and of the stores use the same list. `tools/test/words.test.ts` reads everything outside of the game
-- Missing: the table of the charter with its test, E6, E12, the documents, the proof in a copy
-- Next step: `tools/test/charter.test.ts`
+- Works: steps 1 to 7. The list of words with a bad and a good sentence for every entry, used by the content, the texts of the app, the stores and `tools/test/words.test.ts` for everything outside of the game. `tools/test/charter.test.ts` compares the table
+  of the charter with the tests; 13 rows name tests that exist, three of them an open task as well (T-027, T-074, T-102), and E14 waits for T-110. E6, E9 (the numbers) and E12 have new tests
+- Missing: the proof in a copy that each broken rule turns red (section *Done when*), the last run of all checks
+- Next step: that copy, outside of this folder
 
 Found while reading, and decided:
 - **Spanish creatures and stories were never checked by `npm run check`** (3,253 texts): `content:check` looks at English only, `--language=es` had to be typed by hand. A test in `packages/content` does it from now on, for every language in `translations`.
@@ -74,3 +75,12 @@ Found while reading, and decided:
 - "index" is let through although it ends like the word of other games ("index finger", `index.ts`), and so are "mata de albahaca", "tu compra ya está en la mochila" and similar good sentences that the old lists refused.
 - New besides `guilt`: words that stood in only one language or only in the store list now count for both and everywhere (hunt, battle and their Spanish forms, "limited time", "download now"), and Spanish commands with an accent ("atrápalo"). No text of today turned red.
 - String literals are read with `parseSync` of `vite` (it is installed at the root), not with a pattern: a quote inside of a comment or a regular expression, as in `infra/pages.mjs`, would turn inside and outside around for the rest of the file.
+- **The language of a text outside of the game** is taken from the file name or from the nearest key or variable that is called like a language. Without any, all lists are tried. Later, a Portuguese word that is bad in Spanish needs its language written beside it.
+- **The texts for the stores are read by `tools/test/words.test.ts` as well**, because `store:check` runs neither in `npm run check` nor in the build. `brand.json` is no place for texts: it holds the address of the repository, which ends like a forbidden word.
+- **The gate reads tests with the parser, not with a pattern**, so a name in a comment or in a text does not count. Rows of a table of examples count (`it.each`), because many mistakes of the content check are such rows.
+- **A file that the charter names may switch no test off** (`skip`, `only`, `todo`, `fixme` and so on), not even another one. House rule 10 forbids it anyway, no test of the repository is switched off today, and "is this very test off?" would need much more code.
+- **E6, push addresses:** `check-privacy.test.ts` already refuses them in the source and in the settings of the app, so the table names those tests instead of a third check. New are: one file in `state` at most plans notes, and neither a library nor an address for push on the server.
+- **E9, numbers:** nobody would have noticed a change of the 10 and 30 dollars in `balance.ts`, every test compared with the constant. Now the numbers of the charter stand in a test.
+- **E2, "at most 10 % more encounters"** moved from "Proven by" into the rule, it is a promise. No machine runs the simulator yet, so the row names T-102.
+- **E12:** a goal of a quest may not be a friend, a present or a trade either: that would be a reward for inviting.
+- The test "opening the game every day for a month gives nothing" counted six days. Now it counts thirty, because the charter names it.

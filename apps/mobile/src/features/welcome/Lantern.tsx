@@ -37,6 +37,7 @@ const HELP_AFTER_MS = 4_000;
 /** Time to see the flame, before it talks. */
 const LOOK_MS = 2_600;
 const CORNER = 48;
+const GLOVE = 92;
 /** Keeps its place from the beginning, so that the lantern stands still when Wick begins to talk. */
 const TALK_HEIGHT = 104 + SPACE.small + TOUCH_BIG;
 
@@ -50,7 +51,7 @@ export interface LanternProps {
 export function Lantern({ lit, onLight, onNext }: LanternProps) {
   const t = useText();
   const { calm, language } = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const missing = useStageMissing();
   const [strikes, setStrikes] = useState(lit ? STRIKES : 0);
   const [help, setHelp] = useState(false);
@@ -168,6 +169,8 @@ export function Lantern({ lit, onLight, onNext }: LanternProps) {
           <CoachMark
             gesture={{ kind: 'rub', width: 110 }}
             at={{ x: width / 2, y: middle + 6 }}
+            // the sentence stands below the foot of the lantern
+            size={Math.max(GLOVE, lanternSize(width, height) / 2)}
             text={t('onboarding.lantern.wake')}
           />
         ) : null}
@@ -216,12 +219,12 @@ function Drawing({ lit, strikes }: { lit: boolean; strikes: number }) {
   }, [strikes, calm, swing]);
   const move = useAnimatedStyle(() => ({ transform: [{ rotate: `${swing.value}deg` }] }));
   return (
-    <>
+    <View style={styles.drawing}>
       <Glow strikes={strikes} />
       <Animated.View style={[styles.hangs, move]}>
         <DrawnLantern size={lanternSize(width, height)} lit={lit} />
       </Animated.View>
-    </>
+    </View>
   );
 }
 
@@ -232,6 +235,7 @@ const styles = StyleSheet.create({
   target: { width: TARGET, height: TARGET, borderRadius: TARGET / 2 },
   talk: { minHeight: TALK_HEIGHT, gap: SPACE.small },
   stretch: { flex: 1 },
+  drawing: { alignItems: 'center', justifyContent: 'center' },
   hangs: { transformOrigin: 'top' },
   glow: {
     position: 'absolute',

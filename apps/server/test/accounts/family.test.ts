@@ -108,7 +108,7 @@ describe('second grown-up', () => {
     expect(await third.call('POST /v1/auth/register', { body })).toMatchObject({ status: 403, error: 'code' });
   });
 
-  it('brings nothing into any bag, neither for who invites nor for who comes', async () => {
+  it('brings nothing for anybody, neither for who invites nor for who comes', async () => {
     const parent = await world.parent();
     const things = async (p: Phone) => {
       const { wallet, bag, wardrobe, xp } = (await p.ok('GET /v1/player')).state;

@@ -33,13 +33,13 @@ export function wickSays(
       const [first, second, third] = e.feelings.map((one) => t(`common.mood.${one}`).toLocaleLowerCase());
       // whoever cannot read has to hear the three words
       const text = aloud && third ? t('encounter.feel.askAloud', { first: first!, second: second!, third }) : null;
-      return { text: text ?? t('encounter.feel.ask'), face: 'calm' };
+      return { text: text ?? t('encounter.feel.ask'), face: 'happy' };
     }
 
     case 'soothe': {
       const question = t(e.round > 1 ? 'encounter.soothe.next' : 'encounter.soothe.ask');
       const soft = helped ? helpFor(element, e.charms) : null;
-      if (!soft) return { text: question, face: 'calm' };
+      if (!soft) return { text: question, face: 'happy' };
       const reason = t(`common.because.${element}.${soft.why}`);
       // little ones hear it from the beginning, so they have not heard the question yet
       return { text: HELP_MS[helper] === 0 ? `${question} ${reason}` : reason, face: 'happy' };

@@ -19,22 +19,29 @@ This charter is a **release gate**: a change that breaks a rule is not merged, n
 
 ## 2. The rules
 
+The last column names the tests that hold a rule, or the task that will bring one, and [a test](../tools/test/charter.test.ts) reads it. `npm run check` is red when a
+named test is gone, renamed or switched off, and when a named task is done: whoever finishes it writes its test into the table. A name can be the one of a test, of a
+group of tests or of a row in a table of examples. Several stand with a comma between them, and a name without a file belongs to the file before it.
+
+The words of E10 and E11 are one list, `packages/content/src/words.ts`. Pictures have no test: that nobody in them suffers is looked at
+[before a creature is handed in](../packages/content/looks/README.md#14-before-you-hand-it-in).
+
 | # | Rule | Proven by |
 |---|---|---|
-| E1 | No paid randomness, ever | Content check refuses it |
-| E2 | Money never buys strength. The one shortcut (Cloud Ride) replaces rain, not effort: at most two a day, one free a week, can be switched off | Content check, simulator: at most 10 % more encounters |
-| E3 | Rest costs nothing. After 30 days away everything is as it was | Engine test |
-| E4 | Every outing ends: sunset at 25 minutes by default, 60 minutes a day, quiet hours | Engine tests |
-| E5 | The campfire's biggest button is **Home** | End-to-end test |
-| E6 | Nothing calls the child back. Notifications are off by default, for grown-ups only, never because of absence | Notification service test |
-| E7 | No streaks, no log-in rewards, no quests of the day: a new day gives nothing and takes nothing | Engine tests, charter test on the state's fields |
-| E8 | Prices in real money. Nothing that is earned (buttons, thread) can be bought | Content check |
-| E9 | Children never see real prices. The family store is behind the parent gate, off until a grown-up switches it on and confirms the limit for a month in the same step (10 US dollars to begin with, never more than 30) | Route and screen tests |
-| E10 | No false urgency: no countdowns, no "last chance", no orders to buy | Word check on all texts |
-| E11 | No guilt: creatures are never sad about absence or money. "Mist" is a feeling that got too big, not suffering | Word check, art checklist |
-| E12 | No ranking between children, no reward for inviting | API review |
-| E13 | Stand still to play: encounters open only when the phone is calm | Walking filter test |
-| E14 | We measure outings with a grown-up, metres per screen minute and ends at the campfire. More screen time alone is a *bad* sign | Admin metrics |
+| E1 | No paid randomness, ever | `packages/content/test/validate.test.ts`: "random content is never sold", `packages/content/test/finish.test.ts`: "sell nothing that is left to luck, for buttons or for money", `packages/core/test/charter.test.ts`: "whoever comes with a Cloud Ride is known before" |
+| E2 | Money never buys strength. The one shortcut (Cloud Ride) replaces rain, not effort: at most two a day, one free a week, can be switched off. After 30 days a family that pays has met at most 10 % more Brumigos | `packages/core/test/charter.test.ts`: "what can be bought is a look, room for Light, or less rain", "two shortcuts a day are the end, whatever is in the bag", `packages/core/test/calendar.test.ts`: "brings one free Cloud Ride that does not pile up", `apps/server/test/shop/orders.test.ts`: "for something that replaces walking is only possible when the operators sell such things", T-102 |
+| E3 | Rest costs nothing. After 30 days away everything is as it was | `packages/core/test/charter.test.ts`: "after a month away every friend, every heart and every goal is as it was", `packages/core/test/calendar.test.ts`: "takes nothing away" |
+| E4 | Every outing ends: sunset at 25 minutes by default, 60 minutes a day, quiet hours | `packages/core/test/outings.test.ts`: "lasts 25 active minutes, announces dusk once and ends with a sunset", "sixty minutes for a child, no limit for a grown-up", "quiet hours end a running outing, kindly", `packages/core/test/charter.test.ts`: "sunset cannot be bought away or tapped away" |
+| E5 | The campfire's biggest button is **Home** | `e2e/outing.spec.ts`: "the campfire tells the day, and its biggest button is Home" |
+| E6 | Nothing calls the child back. Notifications are off by default, for grown-ups only, never because of absence | `tools/test/charter.test.ts`: "one file of the app at most plans notes", "the server has no way to ring a phone", `apps/mobile/test/check-privacy.test.ts`: "refuses an address for push messages", "keeps every promise", T-027 |
+| E7 | No streaks, no log-in rewards, no quests of the day: a new day gives nothing and takes nothing | `packages/core/test/charter.test.ts`: "no field of the state counts days in a row or remembers an absence", "opening the game every day for a month gives nothing", `packages/core/test/quests.test.ts`: "wait until they are done, however long that takes", "pay the same for one walk a week as for one a day" |
+| E8 | Prices in real money. Nothing that is earned (buttons, thread) can be bought | `packages/content/test/validate.test.ts`: "progress is never sold", `packages/content/test/finish.test.ts`: "sell for money only looks, more room in the lantern and a way through a rainy day" |
+| E9 | Children never see real prices. The family store is behind the parent gate, off until a grown-up switches it on and confirms the limit for a month in the same step (10 US dollars to begin with, never more than 30) | `packages/content/test/mistakes.test.ts`: "real money outside the family store", `packages/core/test/charter.test.ts`: "begins closed, with ten dollars a month, and nobody can allow more than thirty", `apps/server/test/shop/orders.test.ts`: "needs a verified grown-up who has switched purchases on", "is never made by a child, nor for a child of somebody else", `apps/mobile/test/ui/nav.test.ts`: "open only when a grown-up has agreed", `apps/mobile/test/payments.test.ts`: "asks for the grown-up before every purchase, and orders nothing without a yes", T-074 |
+| E10 | No false urgency: no countdowns, no "last chance", no orders to buy | `packages/core/test/charter.test.ts`: "nothing on a shelf or a quest board has an end that somebody could count down", "a festival has days, not hours, and comes back every year", `packages/i18n/test/texts.test.ts`: "never uses a word that we do not write", `packages/content/test/validate.test.ts`: "has no errors and no forbidden words in %s", `tools/test/words.test.ts`: "no word of other games, of pressure or of guilt", "every file that speaks to people is on the list" |
+| E11 | No guilt: creatures are never sad about absence or money. "Mist" is a feeling that got too big, not suffering | `packages/content/test/words.test.ts`: "refuses the bad sentences and says which part of them is wrong", `packages/i18n/test/texts.test.ts`: "never uses a word that we do not write", `packages/content/test/validate.test.ts`: "has no errors and no forbidden words in %s", `tools/test/words.test.ts`: "no word of other games, of pressure or of guilt" |
+| E12 | No ranking between children, no reward for inviting | `packages/core/test/charter.test.ts`: "no request to the server has to do with ranks or invitations, except the one for a second grown-up", "nothing that is stored or told about a player says how good somebody is", "no goal is reached with friends, presents or invitations", `apps/server/test/accounts/family.test.ts`: "brings nothing for anybody, neither for who invites nor for who comes" |
+| E13 | Stand still to play: encounters open only when the phone is calm | `apps/mobile/test/world-loop.test.ts`: "nobody can be met while walking, and a moment later they can", `e2e/globe.spec.ts`: "says hello only to those who stand still" |
+| E14 | We measure outings with a grown-up, metres per screen minute and ends at the campfire. More screen time alone is a *bad* sign | T-110 |
 
 ## 3. When somebody proposes a new feature
 

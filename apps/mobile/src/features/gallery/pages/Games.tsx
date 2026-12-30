@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SoothingGame } from '../../../games/index.ts';
 import { Middle, Painted, usePainted } from '../../../meet/index.ts';
+import { useArrived } from '../../../nav/index.ts';
 import { OnStage, useStageMissing } from '../../../stage/index.ts';
 import { Button, IconButton, Segmented, SPACE, Words } from '../../../ui/index.ts';
 
@@ -28,6 +29,7 @@ export function Games({ first = '' }: { first?: string | undefined }) {
   const [share, setShare] = useState(0);
   const [score, setScore] = useState<number | null>(null);
   const missing = useStageMissing();
+  const arrived = useArrived();
   const moves = usePainted();
   const [room, setRoom] = useState<{ middle: number; height: number } | null>(null);
   const species = creatureOf(mood);
@@ -84,7 +86,7 @@ export function Games({ first = '' }: { first?: string | undefined }) {
         scene={{ kind: 'encounter', creature: { key: 'gallery', speciesId: species.id }, mist, realm: 'cozy-hollow' }}
         panel={playing ? undefined : chooser}
       >
-        <Middle onRoom={setRoom} />
+        {arrived ? <Middle onRoom={setRoom} /> : null}
       </OnStage>
       {playing ? (
         <SoothingGame

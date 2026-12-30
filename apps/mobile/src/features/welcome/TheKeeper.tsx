@@ -23,8 +23,8 @@ import type { Draft } from './keeper.ts';
 import { lookOf, withLook } from './keeper.ts';
 import { Talk } from './Talk.tsx';
 
-/** Points of the drawing, on a phone without the 3D picture. */
-const MOST = 320;
+/** Points of the drawing, on a tablet without the 3D picture. */
+const MOST = 460;
 const NARROW = 340;
 
 export interface TheKeeperProps {

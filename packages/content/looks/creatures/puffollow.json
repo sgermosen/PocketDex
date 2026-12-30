@@ -1,0 +1,94 @@
+{
+  "id": "puffollow",
+  "name": "Puffollow",
+  "memory": "You changed seats four times that evening, and it still says that nobody plays as well as you.",
+  "pal": {"a": "#b7a7b8", "b": "#ff8b3d", "h": "#ffbe55", "m": "#fff1e2", "t": "#c07f43", "w": "#8a6245", "k": "#4a3448"},
+  "mat": "matte",
+  "yaw": -6,
+  "spine": [0.5, 0.95],
+  "parts": [
+    {
+      "id": "body",
+      "parts": [
+        {
+          "id": "curl",
+          "bone": "body",
+          "shape": "tube",
+          "path": [[-0.36, 0.22, 0.12], [-0.28, 0.1, 0.1], [-0.08, 0.12, 0.06], [0.15, 0.2, 0.02], [0.36, 0.4, 0], [0.38, 0.7, -0.02], [0.17, 0.92, -0.08], [-0.1, 0.99, -0.1]],
+          "r": [0.025, 0.06, 0.115, 0.19, 0.275, 0.32, 0.31, 0.3],
+          "c": ["b", "a", 0.03, 0.52],
+          "glow": 0.55,
+          "glowAt": [0.34, 0.0],
+          "nu": 20,
+          "nv": 24
+        },
+        {"id": "head", "bone": "head", "shape": "ball", "r": [0.47, 0.43, 0.42], "at": [-0.2, 1.03, 0.13], "c": ["a-12", "a+3"], "nu": 30, "nv": 20}
+      ]
+    },
+    {"id": "crown", "bone": "head", "shape": "fluff", "r": [0.51, 0.47, 0.42], "at": [-0.2, 1.06, 0.01], "bumps": 17, "amp": 0.25, "seed": 3, "c": ["a-13", "a+4"], "nu": 28, "nv": 20},
+    {
+      "id": "lobes",
+      "bone": "body",
+      "parts": [
+        {"shape": "fluff", "r": [0.357, 0.336, 0.35], "at": [0.38, 0.68, -0.02], "bumps": 14, "amp": 0.27, "width": 2.0, "seed": 5, "c": ["#b7a7b8", "#b7a7b8"], "nu": 24, "nv": 17},
+        {"shape": "fluff", "r": [0.25, 0.235, 0.245], "at": [0.27, 0.36, 0.0], "bumps": 11, "amp": 0.27, "width": 2.0, "seed": 2, "c": ["#d39c88", "#b7a7b8"], "nu": 20, "nv": 14},
+        {"shape": "fluff", "r": [0.158, 0.149, 0.155], "at": [0.05, 0.19, 0.03], "bumps": 8, "amp": 0.27, "width": 2.0, "seed": 6, "c": ["#f48f50", "#c4a2a3"], "nu": 14, "nv": 10}
+      ]
+    },
+    {
+      "id": "earL",
+      "bone": "head",
+      "move": ["sway", 6, 0.7, 0.2],
+      "at": [-0.56, 1.33, 0.08],
+      "rot": [0, 0, 4.0],
+      "parts": [{"shape": "fluff", "r": [0.185, 0.31, 0.15], "at": [-0.09, -0.24, 0.02], "bumps": 10, "amp": 0.3, "width": 2.1, "seed": 4, "c": ["a-22", "a-6"], "deform": [["taper", 0.62]], "nu": 18, "nv": 14}]
+    },
+    {
+      "id": "earR",
+      "bone": "head",
+      "move": ["sway", 6, 0.7, 0.6],
+      "at": [0.17, 1.34, 0.02],
+      "rot": [0, 0, 14.0],
+      "parts": [{"shape": "fluff", "r": [0.185, 0.31, 0.15], "at": [0.09, -0.24, 0.02], "bumps": 10, "amp": 0.3, "width": 2.1, "seed": 7, "c": ["a-22", "a-6"], "deform": [["taper", 0.62]], "nu": 18, "nv": 14}]
+    },
+    {
+      "id": "skewer",
+      "bone": "head",
+      "at": [0.13, 1.36, -0.08],
+      "rot": [-4, 0, -46],
+      "parts": [
+        {"shape": "tube", "path": [[0, -0.12, 0], [0.012, 0.136, 0], [-0.006, 0.58, 0]], "r": [0.028, 0.024, 0.014], "c": ["w-8", "w+8"], "mat": "wood", "nu": 7, "nv": 5},
+        {
+          "shape": "lathe",
+          "prof": [[0, 0, 0.02], [0.125, 0, 0.05], [0.135, 0.21, 0.055], [0, 0.215, 0.02]],
+          "at": [-0.004, 0.34, 0],
+          "rot": [0, 0, 3],
+          "c": ["m", "t", 0.36, 0.74],
+          "mat": "matte",
+          "deform": [["lump", 0.008, 3, 2]],
+          "nu": 16,
+          "nv": 8
+        }
+      ]
+    },
+    {"id": "spark0", "bone": "body", "loose": true, "move": ["bob", 0.05, 0.45, 0.0], "shape": "ball", "r": 0.034, "at": [-0.5, 0.3, 0.12], "c": "h", "mat": "glow", "nu": 8, "nv": 6},
+    {"id": "spark1", "bone": "body", "loose": true, "move": ["bob", 0.05, 0.45, 0.37], "shape": "ball", "r": 0.024, "at": [-0.42, 0.46, 0.16], "c": "h", "mat": "glow", "nu": 8, "nv": 6},
+    {"id": "spark2", "bone": "body", "loose": true, "move": ["bob", 0.05, 0.45, 0.74], "shape": "ball", "r": 0.018, "at": [-0.58, 0.5, 0.06], "c": "h", "mat": "glow", "nu": 8, "nv": 6}
+  ],
+  "face": {
+    "on": "head",
+    "x": -0.21,
+    "y": 1.06,
+    "gap": 0.48,
+    "eye": {"kind": "puppy", "size": 0.25, "ink": "k", "glow": "#ffa05c", "shape": {"worry": false, "lid": 0.02, "low": 0.1, "look": [0, -0.06]}},
+    "mouth": "smile",
+    "happy": "open",
+    "mouthY": -0.215,
+    "mouthSize": 0.12,
+    "blush": "#ff9a86",
+    "blushY": -0.15,
+    "blushSize": 0.1
+  },
+  "pose": {"body": [0, 0, 5], "head": [2, 0, 10]},
+  "life": {"breath": 1.5, "sway": 3, "speed": 1.15, "hop": 0.3}
+}

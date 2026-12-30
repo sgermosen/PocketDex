@@ -59,8 +59,10 @@ the child gives him Tock back. He sits down. He stays for dinner. Hurry was the 
 | album | album | álbum | sticker album with one page spread per globe |
 | `chime` | wind chime | campanilla | calls Brumigos while you walk |
 
-**Never write:** catch, capture, monster, fight, attack, damage, enemy, kill, dex, evolve, trainer, gym, raid, stop, lure,
-shiny, candy (as currency), stardust, hurry up, last chance, don't miss, buy now, "it misses you".
+**Never write** words of other games ("catch the monster"), of hurry ("last chance, buy now") or of guilt ("it misses you").
+Tests read every text with one list that knows them all, in every language: [`words.ts`](../packages/content/src/words.ts), and
+[good and bad sentences](../packages/content/test/support/sentences.ts) for each of them. Two things only people can see: no place
+on the map is a "stop", and no currency is called "candy".
 
 ## 4. How to write a Brumigo
 
@@ -225,6 +227,6 @@ globe and always leaves in a hurry, usually forgetting something.
 2. The silhouette cannot be named as somebody else's character by a reviewer who knows Pokémon, Teenieping, Sanrio and Pixar.
 3. Name searched on the web: no existing character, toy or brand in classes 9, 28 or 41.
 4. No wand, transformation, spoken spell, tarot-shaped card, ball, or trading-card frame.
-5. `npm run content:check` passes. It also refuses the forbidden words above.
+5. `npm run content:check` passes. It also refuses the words that we never write (section 3).
 
 Background and evidence: [`research/01-references-and-ip.md`](research/01-references-and-ip.md).

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import texts from '../../apps/mobile/plugins/texts/en.json' with { type: 'json' };
 import rules from '../../apps/mobile/privacy-rules.json' with { type: 'json' };
-import { androidProblems, iosProblems } from '../native-privacy.mjs';
+import { androidProblems, classesBefore, classesIn, iosProblems } from '../native-privacy.mjs';
 
 const permissions = (...names: string[]) =>
   ['package: com.example.mirabrilla', ...names.map((n) => `uses-permission: name='${n}'`)].join('\n');
@@ -13,6 +13,53 @@ const CLEAN = [
   `    A: ${ANDROID}:name(0x01010003)="com.reactvision.ViroTelemetryEnabled" (Raw: "com.reactvision.ViroTelemetryEnabled")`,
   `    A: ${ANDROID}:value(0x01010024)=false`,
 ].join('\n');
+
+/** The smallest piece of Android code with these names in it. Only the first ones are classes of its own. */
+function dex(own: string[], mentioned: string[]): Buffer {
+  const names = [...own, ...mentioned];
+  const strings = 0x70;
+  const types = strings + names.length * 4;
+  const classes = types + names.length * 4;
+  const texts = names.map((name) =>
+    Buffer.concat([
+      Buffer.from(name.length < 128 ? [name.length] : [(name.length & 127) | 128, name.length >> 7]),
+      Buffer.from(`${name}\0`),
+    ]),
+  );
+  const head = Buffer.alloc(classes + own.length * 32);
+  head.writeUInt32LE(strings, 0x3c);
+  head.writeUInt32LE(types, 0x44);
+  head.writeUInt32LE(own.length, 0x60);
+  head.writeUInt32LE(classes, 0x64);
+  let place = head.length;
+  for (const [i, text] of texts.entries()) {
+    head.writeUInt32LE(place, strings + i * 4);
+    head.writeUInt32LE(i, types + i * 4);
+    if (i < own.length) head.writeUInt32LE(i, classes + i * 32);
+    place += text.length;
+  }
+  return Buffer.concat([head, ...texts]);
+}
+
+describe('the classes of the Android app', () => {
+  const long = `Lexpo/modules/${'camera/'.repeat(20)}View;`;
+  const code = dex(['La;', long], ['Lcom/google/mlkit/vision/Scanner;']);
+
+  it('are those that it contains, not those that it mentions', () => {
+    expect(classesIn(code)).toEqual(['La;', long]);
+    expect(classesIn(dex([], ['Lcom/google/mlkit/vision/Scanner;']))).toEqual([]);
+  });
+
+  it('are found although R8 has given them short names', () => {
+    const list = [
+      '# compiler: R8',
+      'com.google.mlkit.vision.Scanner -> a:',
+      '    1:1:void <init>():20:20 -> <init>',
+      'expo.modules.camera.View -> expo.modules.camera.View:',
+    ].join('\n');
+    expect(classesBefore(list)).toEqual(['Lcom/google/mlkit/vision/Scanner;', 'Lexpo/modules/camera/View;']);
+  });
+});
 
 describe('privacy check of the Android app', () => {
   const check = (names: string[], manifest = CLEAN, classes = '') =>

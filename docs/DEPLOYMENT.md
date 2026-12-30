@@ -410,7 +410,8 @@ globe along.
 
 1. `git tag v1.0.0 && git push origin v1.0.0` starts the workflow _Containers_. One part of it **waits for your "yes"**, because it signs the models with the key of the environment `stores` (3.6): open the
    run under _Actions_ → _Review deployments_ → `stores` → _Approve and deploy_. When the rehearsal is green as well, it tries the finished image together with its models, and only then publishes
-   `ghcr.io/OWNER/REPO/server:1.0.0`.
+   `ghcr.io/OWNER/REPO/server:1.0.0`. The page of the run shows the exact name: always in small letters, Docker knows no others.
+   - It does not ask? Then there is no environment `stores` yet, or it has no _required reviewer_ (3.6).
    - _"… is not allowed to deploy to stores"_: the environment only knows chosen branches. Settings → Environments → `stores` → _Deployment branches and tags_ → add the tags `v*`, then start the run again.
    - _"… are not a pair"_: `ASSET_SIGNING_KEY` in `stores` and the repository variable `ASSET_PUBLIC_KEY` do not come from the same call of `keys` (3.5), or one of them is missing.
    - It publishes nothing without models, and nothing that the apps would refuse. Never go around that.

@@ -7,14 +7,14 @@ size: S
 area: app
 status: open
 needs: [T-028, T-070]
-files: [apps/mobile/src/contracts/state.ts, apps/mobile/src/state/device.ts, apps/mobile/src/state/reminder.ts (new), apps/mobile/src/state/start.ts, apps/mobile/src/features/parents/*, packages/i18n/src/en/parents.ts, packages/i18n/src/es/parents.ts, apps/mobile/test/reminder.test.ts (new), e2e/reminder.spec.ts (new), docs/UX_BLUEPRINT.md]
+files: [apps/mobile/src/contracts/state.ts, apps/mobile/src/state/device.ts, apps/mobile/src/state/reminder.ts (new), apps/mobile/src/state/start.ts, apps/mobile/src/features/parents/*, packages/i18n/src/en/parents.ts, packages/i18n/src/es/parents.ts, apps/mobile/test/reminder.test.ts (new), e2e/reminder.spec.ts (new), docs/UX_BLUEPRINT.md, docs/ENGAGEMENT.md]
 verify: npx vitest run --project mobile reminder && npm run e2e -- reminder && npm run typecheck
 parts: []
 ---
 
 ## Goal
 We tell both stores that the app asks for notifications because of "a reminder for a family walk, at the hour you chose. Made on the phone, no push service" (`docs/store/REVIEW_NOTES.md`, `docs/COMPLIANCE.md` row `POST_NOTIFICATIONS`). The
-service is there, but nothing in the app uses it: no setting, no screen, no plan. Rule E6 of the charter even names a test for it that does not exist. Either this is built, or the permission and these sentences have to go. We build it, small.
+service is there, but nothing in the app uses it: no setting, no screen, no plan. Rule E6 of the charter waits for the proof. Either this is built, or the permission and these sentences have to go. We build it, small.
 
 ## Read first
 - `docs/ENGAGEMENT.md` rules E6, E7, E10, E11, and rule E6 in `docs/research/03-engagement-psychology.md`: at most two a week, 8:00 to 19:00, on school days not before 16:00
@@ -49,9 +49,10 @@ from it and then never again: so it can never call somebody back who has gone. I
 - The text is written when the note is planned: a new language needs a new plan
 - Summer time: `tz` of today is not `tz` of next Sunday. One hour off until the app is opened once is acceptable; two notes on one day are not
 - No word of absence, no number, no name of a child, nothing that begins with "Don't forget"
-- Nobody but this file calls `services.notifications`: a pot that is ready or a gift that has arrived is no reason to ring
+- Nobody but this file calls `services.notifications`: a pot that is ready or a gift that has arrived is no reason to ring. `tools/test/charter.test.ts` holds that: outside of `services` one single file may contain the word `notifications`, and it lies in `state`.
+  So `start.ts` and the screen call functions of `reminder.ts` and do not hand the service over
 
 ## Done when
-- [ ] `apps/mobile/test/reminder.test.ts` proves E6: off at first, for grown-ups only, two a week at most, silent after the fourth time
+- [ ] `apps/mobile/test/reminder.test.ts` proves E6: off at first, for grown-ups only, two a week at most, silent after the fourth time. The names of these tests stand in the row E6 of `docs/ENGAGEMENT.md` instead of `T-027`
 - [ ] Both languages were looked at, also with the permission refused
 - [ ] `npm run check` is green

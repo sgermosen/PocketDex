@@ -38,6 +38,7 @@ export type AssetKind = 'model' | 'image' | 'sound' | 'info';
 export interface ModelInfo {
   height: number;
   clips: Record<string, number>;
+  bounds?: { min: number[]; max: number[] };
 }
 export interface Packs {
   /** Reads what is on the phone. */

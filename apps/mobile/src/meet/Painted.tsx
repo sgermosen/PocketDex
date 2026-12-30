@@ -18,6 +18,7 @@ import type { StageCue } from '../contracts/stage.ts';
 import { MistVeil, playFx } from '../fx/index.ts';
 import { glide, Portrait, usePicture, useTheme } from '../ui/index.ts';
 import { ACTING_S, poseOf } from './acting.ts';
+import { Halo } from './Halo.tsx';
 
 const SIZE = 200;
 /** On a tablet a friend may be as big as the room around it. */
@@ -163,8 +164,16 @@ export function Painted({ species, prismatic, mist, moves, still = false, room }
     };
   });
   const grey = useAnimatedStyle(() => ({ opacity: cover.value }));
+  const behind = useAnimatedStyle(() => ({
+    transform: [{ translateY: middle.value - side / 2 }, { scale: fit.value }],
+  }));
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden testID="painted-friend">
+      {friend ? (
+        <Animated.View style={[styles.friend, { width: side, height: side }, behind]}>
+          <Halo tint={species.tint} size={side} />
+        </Animated.View>
+      ) : null}
       <Animated.View style={[styles.friend, { width: side, height: side }, place]}>
         {face || friend ? <Portrait species={species} size={side} prismatic={prismatic && friend} /> : null}
         <Animated.View style={[styles.grey, face || friend ? grey : null]}>

@@ -135,9 +135,10 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
   await stopTime(game);
   await expect(part(game, 'answer-soft')).toBeVisible();
   await game.picture('answer', { also: ['small'] });
-  await part(game, 'encounter-on').click();
   await goOn(game);
 
+  // nobody has to touch anything to go on
+  await expect(part(game, 'answer-soft')).toBeHidden();
   await sootheTheRest(game, 'snoozle');
   await game.picture('ribbon', { also: ['small', 'tablet'] });
   await drawRibbon(game, known('snoozle').seal);

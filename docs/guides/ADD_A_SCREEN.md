@@ -377,7 +377,7 @@ buttons with it), and `Painted` with `usePainted` and `Middle` for phones withou
   `.second` (why a soft spot helps, in the order of `SOFT_SPOTS`), `grumble.<element>`, `count.*` (brumigos pages hearts stars buttons
   thread light wells minutes hours days outings metres kilometres players), `progress` ("{have} of {need}"), `timesItem`, `day.*`, `network.*`, `error.<GameErrorCode>`.
 - Buttons up to 18 letters, bubbles up to 140. Spanish is a quarter longer: neutral, "tú" and "ustedes", simple past, fixed words in [TRANSLATE.md](TRANSLATE.md). `npm run missing -w @game/i18n` lists the gaps.
-- Tests refuse words of fight, hurry and guilt, missing keys, other parameters and double spaces: `packages/i18n/test/texts.test.ts`. No streaks, no "only today", no "we missed you" ([ENGAGEMENT.md](../ENGAGEMENT.md)).
+- Tests refuse words of fight, hurry and guilt, missing keys, other parameters and double spaces: `packages/i18n/test/texts.test.ts`, with the list in `packages/content/src/words.ts`. No streaks, no "only today", no "we missed you" ([ENGAGEMENT.md](../ENGAGEMENT.md)).
 
 ## 13. Empty, waiting, offline, broken
 

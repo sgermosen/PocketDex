@@ -138,7 +138,8 @@ export interface AssetService {
   model(id: string): AssetSource | null;
   /** '<species>' portrait, '<species>.mist' silhouette, '<character>.<face>'. */
   image(id: string): AssetSource | null;
-  info(id: string): { height: number; clips: Record<string, number> } | null;
+  /** `bounds` = the box around the model, which is one unit high. */
+  info(id: string): { height: number; clips: Record<string, number>; bounds?: { min: number[]; max: number[] } } | null;
   pack(id: string): { state: 'missing' | 'loading' | 'ready'; progress: number };
   /** Downloads, checks signature and hashes, and stores a pack. Safe to call again. */
   ensure(id: string): Promise<void>;

@@ -8,6 +8,8 @@ export interface FoundModel {
   source: AssetSource;
   /** Metres that it is tall in a real room. */
   height: number;
+  /** How wide it is for every unit of its height: a sofa needs more room than a candle. */
+  wide: number;
   /** Lengths of its clips in seconds. */
   clips: Record<string, number>;
 }
@@ -17,7 +19,9 @@ export function findModel(id: string): FoundModel | null {
   const source = services.assets.model(id);
   if (!source) return null;
   const info = services.assets.info(id);
-  return { source, height: info?.height || 1, clips: info?.clips ?? NO_CLIPS };
+  const [left = -0.5, right = 0.5] = [info?.bounds?.min[0], info?.bounds?.max[0]];
+  const wide = 2 * Math.max(-left, right);
+  return { source, height: info?.height || 1, wide, clips: info?.clips ?? NO_CLIPS };
 }
 
 /** null as long as it is missing. */

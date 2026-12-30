@@ -5,7 +5,7 @@ import { first, problemsAfter } from './support/break.ts';
 
 describe('the shipped content', () => {
   it.each(['en', ...Object.keys(translations)])(
-    'has no errors and no forbidden words in the language "%s"',
+    'has no errors and no forbidden words in %s',
     (language) => {
       expect(validateContent(rawContentIn(language), language).filter((p) => p.level === 'error')).toEqual([]);
     },

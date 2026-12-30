@@ -3,12 +3,33 @@
  * Libraries like to bring such things along silently. Rules: apps/mobile/privacy-rules.json.
  *
  *   node tools/native-privacy.mjs --apk=app-release.apk      needs ANDROID_HOME
+ *        --mapping=<mapping.txt of the same build>           names of the classes before R8 made them short
  *   node tools/native-privacy.mjs --app=Mirabrilla.app       needs macOS
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+/**
+ * Names of the classes that a piece of Android code (classes.dex) really contains, as "Lcom/example/Thing;". What it only mentions does not count:
+ * the camera mentions Google's scanner, although it was built without it.
+ */
+export function classesIn(dex) {
+  const at = (offset) => dex.readUInt32LE(offset);
+  const [strings, types, count, classes] = [0x3c, 0x44, 0x60, 0x64].map(at);
+  return Array.from({ length: count }, (_, i) => {
+    const type = at(classes + i * 32);
+    let start = at(strings + at(types + type * 4) * 4);
+    // in front of the text stands its length, in as many bytes as it needs
+    while (dex[start] & 0x80) start++;
+    return dex.toString('latin1', start + 1, dex.indexOf(0, start + 1));
+  });
+}
+
+/** The same names out of the list of R8, which gives most classes a short one: "com.example.Thing -> a.b:" */
+export const classesBefore = (mapping) =>
+  [...mapping.matchAll(/^(\S+) -> \S+:$/gm)].map(([, name]) => `L${name.replaceAll('.', '/')};`);
 
 /** A <meta-data> entry spans two lines: its name, then its value. */
 function isOffInManifest(manifest, name) {
@@ -17,7 +38,7 @@ function isOffInManifest(manifest, name) {
   return at >= 0 && /android:value[^\n]*="?false"?/.test(lines[at + 1] ?? '');
 }
 
-/** permissions and manifest: the texts of `aapt2 dump permissions` and `aapt2 dump xmltree`. */
+/** permissions and manifest: the texts of `aapt2 dump permissions` and `aapt2 dump xmltree`. classes: the names of all classes in one text. */
 export function androidProblems({ permissions, manifest, classes = '' }, rules) {
   const problems = [];
   const asked = [...permissions.matchAll(/uses-permission(?:-sdk-23)?: name='([^']+)'/g)].map((m) => m[1]);
@@ -53,7 +74,7 @@ export function iosProblems({ plist, frameworks }, rules) {
   return problems;
 }
 
-function readAndroid(apk) {
+function readAndroid(apk, mapping) {
   const tools = join(process.env.ANDROID_HOME ?? '', 'build-tools');
   const newest = readdirSync(tools)
     .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
@@ -62,12 +83,12 @@ function readAndroid(apk) {
   const entries = execFileSync('unzip', ['-Z1', apk], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n');
   const classes = entries
     .filter((name) => /^classes\d*\.dex$/.test(name))
-    .map((name) => execFileSync('unzip', ['-p', apk, name], { maxBuffer: 1 << 30 }).toString('latin1'))
-    .join('');
+    .flatMap((name) => classesIn(execFileSync('unzip', ['-p', apk, name], { maxBuffer: 1 << 30 })));
+  const before = mapping ? classesBefore(readFileSync(mapping, 'utf8')) : [];
   return {
     permissions: aapt('dump', 'permissions', apk),
     manifest: aapt('dump', 'xmltree', '--file', 'AndroidManifest.xml', apk),
-    classes,
+    classes: [...classes, ...before].join('\n'),
   };
 }
 
@@ -88,7 +109,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const apk = option('apk');
   const app = option('app');
   if (!apk && !app) throw new Error('Needs --apk or --app. See the top of this file.');
-  const problems = apk ? androidProblems(readAndroid(apk), rules.android) : iosProblems(readIos(app), rules.ios);
+  const problems = apk
+    ? androidProblems(readAndroid(apk, option('mapping')), rules.android)
+    : iosProblems(readIos(app), rules.ios);
   for (const problem of problems)
     console.log(`::error::The app ${problem}, which apps/mobile/privacy-rules.json does not allow.`);
   if (!problems.length) console.log('The app asks only for what we decided, and contains no known tracker.');

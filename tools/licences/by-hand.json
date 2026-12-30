@@ -95,7 +95,12 @@
       "address": "https://github.com/Kotlin/kotlinx.coroutines"
     },
     { "name": "LLVM", "licence": "Apache-2.0", "address": "https://llvm.org" },
-    { "name": "LLVM before 2019", "licence": "NCSA", "notice": "texts/NCSA.txt", "address": "https://llvm.org" },
+    {
+      "name": "LLVM before 2019",
+      "licence": "NCSA",
+      "notice": "notices/llvm-before-2019.txt",
+      "address": "https://llvm.org"
+    },
     {
       "name": "OkHttp",
       "licence": "Apache-2.0",
@@ -563,11 +568,11 @@
       "address": "https://github.com/ReactVision/virocore"
     }
   ],
-  "@reactvision/viro-web-renderer": [
+  "canvaskit-wasm": [
     {
       "name": "Emscripten",
       "licence": "MIT",
-      "owners": ["© 2010-2024 Emscripten authors"],
+      "owners": ["Copyright (c) 2010-2014 Emscripten authors, see AUTHORS file."],
       "address": "https://emscripten.org"
     },
     {
@@ -575,13 +580,6 @@
       "licence": "MIT",
       "owners": ["Copyright © 2005-2020 Rich Felker, et al."],
       "address": "https://musl.libc.org"
-    },
-    {
-      "name": "Roboto",
-      "licence": "Apache-2.0",
-      "owners": ["Copyright the Roboto Project Authors"],
-      "address": "https://github.com/googlefonts/roboto"
-    },
-    { "name": "SDL", "licence": "Zlib", "owners": ["© 1997-2024 Sam Lantinga"], "address": "https://www.libsdl.org" }
+    }
   ]
 }

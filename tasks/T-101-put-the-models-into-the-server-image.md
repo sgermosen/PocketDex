@@ -65,9 +65,9 @@ every check calls an empty shelf "well". A family that wakes its second globe in
 - Until T-019 is done, `npm run assets` ends with an error and so does this workflow. That is right: never add `|| true`. Creatures that are not drawn yet (T-090 to T-092) do not stop it; `release.yml` refuses an app without them
 
 ## Done when
-- [ ] The test shows all kinds of bad lists, and `node infra/smoke.mjs http://localhost:8787 --packs …` fails against `npm run dev:server` with an empty `ASSETS_DIR`
+- [x] The test shows all kinds of bad lists, and `node infra/smoke.mjs http://localhost:8787 --packs …` fails against `npm run dev:server` with an empty `ASSETS_DIR`
 - [ ] A run for a tag is green, and `docker run --rm --entrypoint ls IMAGE build/assets` shows `manifest.json`, `creatures` and `props`
-- [ ] `docs/DEPLOYMENT.md` and `infra/README.md` say where the packs come from and what happens on the way back
+- [x] `docs/DEPLOYMENT.md` and `infra/README.md` say where the packs come from and what happens on the way back
 - [ ] `npm run check` is green
 
 ## Where it stands
@@ -80,9 +80,28 @@ A phone takes an older list when its version is the one that it knows (`service.
 
 Both documents are written: `docs/DEPLOYMENT.md` 1.1, 2.3, 3.5, 3.6, ways B and C, 6.2, 6.3 and 7; `infra/README.md` "New version, and the way back", "Keys", "Alarms", "More players", "When something is wrong".
 
-**Missing:** step 6, below.
+Seen on this machine: `npm run dev:server` with an empty `ASSETS_DIR` fails with `--packs` and passes without; the built server, with the folders of the image and all 19 packs at the default place, passes with `--packs`; 26 mistakes put into a copy
+on purpose (gate, smoke test, alarm, both workflows, app) are all noticed by the tests.
 
-**Next step:** the last proofs on this machine (`dev:server` with an empty folder), then the review by somebody else.
+**Missing:** step 6. Nobody has seen the job `publish` run yet: there is no Docker here, and only the owner may push a tag.
+
+**Next step:** the review by somebody else, then the owner:
+
+**Step 6, about half an hour, most of it waiting**
+1. Once, if it is not there yet ([3.5](../docs/DEPLOYMENT.md#35-keys-that-you-make-yourself), [3.6](../docs/DEPLOYMENT.md#36-everything-else)): make the key pair. Environment `stores` with yourself as _required reviewer_ and the secret `ASSET_SIGNING_KEY`; repository
+   variable `ASSET_PUBLIC_KEY`. If the environment only allows chosen branches, add the tags `v*`.
+2. A tag on the shared branch, **not** on `master`:
+   ```bash
+   git fetch origin && git tag v0.0.1-packs origin/claude/hopeful-lamport-b1xenn && git push origin v0.0.1-packs
+   ```
+3. _Actions → Containers_ → the run of `v0.0.1-packs` → _Review deployments_ → `stores` → _Approve and deploy_. These have to become green: _Build and rehearse_ (Intel and ARM), _Models and sounds_ (7.5 minutes on 30 December, run 52640766194), _Publish_.
+   When the two keys are not a pair, _Publish_ ends red at its first step and nothing is published.
+4. Look inside. The package is private at first, so `docker login ghcr.io` comes before; the exact name stands on the page of the run:
+   ```bash
+   docker run --rm --entrypoint ls ghcr.io/OWNER/REPO/server:0.0.1-packs build/assets      # audio, creatures, index.json, manifest.json, props
+   ```
+5. Tick the second box and write the number of the run into the journal.
+6. Take it away again: _Package settings → Delete this package_ (there is nothing else in it), and `git push origin --delete v0.0.1-packs && git tag -d v0.0.1-packs`. So the repository can still get its new name before the first real version (T-119).
 
 **Decisions**
 - *A list with nothing but the pack `core` counts as empty.* The app brings `core` along, so such a server gives families as little as an empty one.

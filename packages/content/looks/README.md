@@ -324,7 +324,7 @@ sits on the head), **packs** touch the back with their front side, **lanterns** 
 
 - [ ] The brief is there: the idea, the feeling, the funny detail
 - [ ] `--card`, all round: nothing hovers, nothing pokes through, the back is not empty, and you know who it is when it is small or only a shape in the Mist
-- [ ] `--card`, faces and moments: six different feelings, happy looks happy, misted shows the feeling, nothing flies off
+- [ ] `--card`, faces and moments: six different feelings, happy looks happy, misted shows the feeling and nobody looks hurt, nothing flies off
 - [ ] `--near`: next to its family and its neighbours in the album different outlines, different colours, one hand
 - [ ] No red, no orange that you cannot explain
 - [ ] `memory` says in one sentence what a grown-up should feel

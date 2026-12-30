@@ -22,7 +22,10 @@ const PLACES = [
   'tools/album-page/words.json',
   'tools/playable/words.json',
 ];
-/** Where such a file could come new. The two packages for texts have tests of their own, and what is generated comes from texts that are read here. */
+/**
+ * Where such a file could come new. The two packages for texts have tests of their own, and what is generated comes from
+ * texts that are read here.
+ */
 const PROGRAMS = ['apps', 'infra', 'packages', 'tools'];
 const NOT_HERE =
   /(^|\/)(\.[^/]+|node_modules|test|generated|dist[^/]*|build|assets|public|android|ios)$|^packages\/(content|i18n)$/;
@@ -95,9 +98,11 @@ function faultsIn(file: string, texts: Text[], whys?: readonly Why[]): string[] 
 
 /** Letters that English does not have. Everything for people is there in all languages, what is only for us is English. */
 const FOREIGN = /[¿¡]|(?![a-z])\p{L}/iu;
-/** A whole sentence: not a single word, a list of towns or a pattern. */
-const isForPeople = ({ text }: Text): boolean =>
-  FOREIGN.test(text) && /(\S+\s+){3}/.test(text) && /[¿¡]|[.!?…]["”»)]*\s*$/.test(text);
+/** A whole sentence: not a single word, a list of towns, a pattern, or English about somebody whose name has an accent. */
+function isForPeople({ text }: Text): boolean {
+  const withoutNames = text.replace(/(?<=[^.!?…] )\p{Lu}\p{L}*/gu, '');
+  return FOREIGN.test(withoutNames) && /(\S+\s+){3}/.test(text) && /[¿¡]|[.!?…]["”»)]*\s*$/.test(text);
+}
 
 function* programsIn(folder: string): Generator<string> {
   for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
@@ -117,7 +122,7 @@ describe('no word of other games, of pressure or of guilt', () => {
   });
 
   /** "Damage" and other words of the law are fine here. */
-  it.each(languages)('in the legal texts in the language "%s"', (language) => {
+  it.each(languages)('in the legal texts in %s', (language) => {
     const files = filesIn(`docs/legal/${language}`, /\.md$/);
     expect(files.length).toBeGreaterThan(0);
     expect(files.flatMap((file) => faultsIn(file, textsOf(file), ['pressure', 'guilt']))).toEqual([]);
@@ -138,11 +143,14 @@ describe('no word of other games, of pressure or of guilt', () => {
 it('every file that speaks to people is on the list', () => {
   const files = PROGRAMS.flatMap((folder) => [...programsIn(folder)]);
   expect(files.length).toBeGreaterThan(500);
-  const others = files.filter((file) => {
-    const source = PLACES.includes(file) ? '' : read(file);
+  const speaking = files.filter((file) => {
+    const source = read(file);
     return FOREIGN.test(source) && textsOf(file, source).some(isForPeople);
   });
+  const others = speaking.filter((file) => !PLACES.includes(file));
   expect(others, 'write it into PLACES at the top of this test, so that its words are checked').toEqual([]);
+  // the search would find all of them by itself, only what is English alone it cannot see
+  expect(PLACES.filter((file) => !speaking.includes(file))).toEqual(['apps/mobile/plugins/texts/en.json']);
 });
 
 describe('the check', () => {
@@ -207,6 +215,7 @@ describe('the check', () => {
       'contraseña',
       'München = Munich; Nürnberg = Nuremberg; Köln = Cologne',
       'uno dos tres cuatro cinco seis dieciséis',
+      'Copyright 2024 José Álvarez and many others.',
       'niñ[oa]s?|hij[oa]s?',
     ])
       expect(speaks(text), text).toBe(false);

@@ -87,9 +87,8 @@ should talk while they do it. Nothing depends on luck, and nothing can be lost.
 - [ ] `npm run check` is green
 
 ## Seen from outside
-Looked at by somebody who builds nothing here (30 December, 00:05 UTC). Repair it or say why not, then take the line out.
-- The card at the end, 390 points, English: the label *"A new page in your album"* runs over the seam and out of the card (`q8-card`). Look at every language and size with the longest name of a Brumigo
-- Same card: below the question the upper edge of the next thing peeks out right above the seam and looks like a leftover. Either enough of it is visible to say "there is more", or nothing
+Looked at by somebody who builds nothing here (30 December, 00:05 UTC). Both are repaired: the label has its own row below the name, was tried with the longest names and texts in both languages on all sizes, and stays inside of the
+seam. The card has soft edges: when it has to scroll, its last line fades out. That only happens on 320 x 568 with the longest texts, and half of the button is still there to be touched.
 
 ## Where it stands
 **Works:** the whole meeting can be played from the Mist to the card, with and without the 3D picture, and the globe opens it by itself. `src/meet/` with all its pieces (the welcome uses them too), all texts in both languages,
@@ -123,3 +122,8 @@ unit tests for `beats.ts` and `tracing.ts` with the real rules, `e2e/support/mee
   closes without a question. A treat that is gone in the meantime means: the same round without it
 - **While the question "Shall it wait here for you?" is open, no beat runs** and the game is taken away. After "I'll stay" it begins again, but the Mist that it had thinned does not come back
 - **Two sentences of the chart were changed** (dream: a blanket, a lullaby): "First, a blanket." and "Then, a lullaby." did not work alone, and here each one stands alone
+- **Whoever touches the friend gets an answer**: its voice and a hop, and after the ribbon its trick once more. Children touch what they love. With the 3D picture the stage says when it was hit, and a finger may still turn the picture
+- **A chosen treat gets the same green sign as the right face.** Only pressed in, nobody saw which one was chosen. The question stands beside the treats, that leaves a small phone 26 points more for the friend
+- **On a low phone (below 700 points) the card has smaller letters**, so that the question and its button are there at once, and five charms are smaller, so that somebody fits above them
+- **Rays in its two colours around the painted friend** (`Halo.tsx`): without the 3D picture the moment with the name was too quiet after the burst
+- **`stopTime` and `goOn` in the browser tests**: under load a beat was over before its pictures were taken

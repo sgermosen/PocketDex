@@ -18,7 +18,7 @@ const NARROW = 360;
 /** The upper edge. Its right corner stays empty: there comes the door into the real room. */
 export function TopRow({ later, rounds, numbers }: TopRowProps) {
   const t = useText();
-  const { width } = useWindowDimensions();
+  const narrow = useWindowDimensions().width < NARROW;
   return (
     <View style={styles.row} pointerEvents="box-none">
       <View style={styles.corner} pointerEvents="box-none">
@@ -34,7 +34,7 @@ export function TopRow({ later, rounds, numbers }: TopRowProps) {
       </View>
       {rounds ? (
         <Animated.View
-          style={styles.lanterns}
+          style={[styles.lanterns, narrow && styles.close]}
           entering={FadeIn.duration(300)}
           exiting={FadeOut.duration(200)}
           accessible
@@ -42,7 +42,7 @@ export function TopRow({ later, rounds, numbers }: TopRowProps) {
           testID="encounter-rounds"
         >
           {Array.from({ length: rounds.rounds }, (_, i) => (
-            <Icon key={i} name={i < rounds.round ? 'light' : 'lantern-asleep'} size={width < NARROW ? 24 : 32} />
+            <Icon key={i} name={i < rounds.round ? 'light' : 'lantern-asleep'} size={narrow ? 22 : 32} />
           ))}
           {numbers ? (
             <Words kind="label" style={styles.number}>
@@ -68,5 +68,6 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     backgroundColor: 'rgba(255,253,246,0.9)',
   },
+  close: { paddingHorizontal: SPACE.small },
   number: { marginLeft: SPACE.tiny },
 });

@@ -7,7 +7,7 @@ size: M
 area: content
 status: open
 needs: []
-files: [packages/core/src/balance.ts, packages/content/src/*, packages/content/test/family/*, tools/simulate/targets.ts, tools/test/simulate.test.ts, docs/GAME_DESIGN.md, .github/workflows/balance.yml (new)]
+files: [packages/core/src/balance.ts, packages/content/src/*, packages/content/test/family/*, tools/simulate/targets.ts, tools/test/simulate.test.ts, docs/GAME_DESIGN.md, .github/workflows/balance.yml (new), docs/ENGAGEMENT.md]
 verify: npm run simulate && npx vitest run --project tools simulate && npm test
 parts: []
 ---
@@ -59,4 +59,5 @@ parts: []
 - [ ] `npm run simulate` ends with 0 and shows twelve targets
 - [ ] Section 16 has the measured values with date and commit, and the output is in the journal
 - [ ] A commit that sets `spawn.walkByEveryM` to 300 turns `balance.yml` red. Take it back
+- [ ] The row E2 of `docs/ENGAGEMENT.md` does not name `T-102` any more, and a sentence above the table says who watches the 10 %. Otherwise `tools/test/charter.test.ts` is red as soon as this task is done
 - [ ] `npm run check` is green

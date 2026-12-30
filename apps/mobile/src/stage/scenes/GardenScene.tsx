@@ -18,6 +18,7 @@ import { useBounce } from '../use-bounce.ts';
 import { useQuality } from '../use-quality.ts';
 import { Butterflies } from './Butterflies.tsx';
 import { realmOf, themeOf } from './colours.ts';
+import { friendHeight, friendWidth } from './GardenFriend.tsx';
 import { GardenFriends } from './GardenFriends.tsx';
 import { GardenLights } from './GardenLights.tsx';
 import { GardenPots } from './GardenPots.tsx';
@@ -26,6 +27,7 @@ import { EVENING, GRASS, gardenMood, nightDress } from './garden-mood.ts';
 import type { Door } from './garden-places.ts';
 import { BALL, BASKET, BLANKET, DOORS, gardenWith, MOST_FRIENDS, POT } from './garden-places.ts';
 import type { Obstacle } from './garden-view.ts';
+import { BLOOM } from './garden-view.ts';
 import { Thing } from './Scenery.tsx';
 import { arrange } from './scenery.ts';
 import { useDaytime } from './use-daytime.ts';
@@ -77,13 +79,15 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
       (seen: string): Obstacle[] => [
         ...friends.flatMap((friend) => {
           const at = friend.uid === seen ? undefined : castMember(friend.uid)?.pilot.goal;
-          return at ? [{ x: at.x, z: at.z, height: 0.75, half: 0.34 }] : [];
+          return at ? [{ x: at.x, z: at.z, height: friendHeight(friend), half: friendWidth(friend) / 2 }] : [];
         }),
-        ...garden.pots.map(({ x, z }, i) => ({ x, z, height: pots[i]?.seed ? 1.05 : 0.6, half: POT.half })),
+        ...garden.pots.map(({ x, z }, i) => ({ x, z, height: pots[i]?.seed ? BLOOM.tall : POT.rim, half: POT.half })),
       ],
     [friends, pots, garden],
   );
-  const distance = useGardenView(watched || !uid ? focus : undefined, pots, garden, others);
+  const star = watched ? creatures[watched]! : null;
+  const size = star ? { tall: friendHeight(star), wide: friendWidth(star) } : undefined;
+  const distance = useGardenView(watched || !uid ? focus : undefined, size, pots, garden, others);
   const mood = useMemo(() => gardenMood(theme, time.part, distance + 5), [theme, time.part, distance]);
   useGround((at) => ({ on: 'ground', pos: { x: at[0], y: -at[2] } }));
 

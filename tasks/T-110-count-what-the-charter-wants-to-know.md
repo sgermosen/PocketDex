@@ -48,7 +48,7 @@ Charter rule E14 and `docs/MARKETING.md` 11 name four numbers that decide whethe
 5. **The page.** A new first row *"What we steer by"* with four tiles: *Set out as two* (good from 60 %), *Ended at the campfire* (70 %), *Metres per screen minute* (compared with the 28 days before), *Week 6 against week 2* (50 %). Each with one sentence of what it means, `null` as *"Too few families to say"*. `playedTogetherShare` keeps its card, its text gets *"Only families with more than one phone can be seen here."*
    Screen minutes are drawn in grey, without an arrow that praises growth: more minutes and the same metres is a bad day.
 6. **Texts for people.** DATA_MAP D (row `player_days`) and the row `metrics_days` with `metrics_weeks`. Privacy notice, row "Activity", both languages, with a new date in the head: *"… creatures helped, conversations counted, outings (begun by two? ended at the campfire?)"*. *"… criaturas ayudadas, conversaciones contadas, paseos (¿los empezaron dos? ¿terminaron en la fogata?)"*. Do it before wave 1: later a new date means that every family is asked again.
-   MARKETING 11: the three "Missing" become the name of the tile. ENGAGEMENT E14: file and name of the test. ROADMAP 5: take out "Numbers of the charter".
+   MARKETING 11: the three "Missing" become the name of the tile. ENGAGEMENT E14: file and exact name of the test instead of `T-110` (`tools/test/charter.test.ts` is red otherwise). ROADMAP 5: take out "Numbers of the charter".
 
 ## Easy to get wrong
 - Never a list of families, never a number for one family, no comparison of children, in no route and no export. The family report of the parents stays as it is: a parent does not need to know "0 of 3 ended at the campfire"

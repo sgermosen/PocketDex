@@ -39,7 +39,11 @@ export function filled(blocks: readonly LegalBlock[], values: Readonly<Record<st
 /** Every word of the block that leads somewhere, each goal once. */
 export function leadsTo(block: LegalBlock): LegalWord[] {
   const lines =
-    block.kind === 'list' ? block.items : block.kind === 'table' ? [...block.head, ...block.rows.flat()] : [block.words];
+    block.kind === 'list'
+      ? block.items
+      : block.kind === 'table'
+        ? [...block.head, ...block.rows.flat()]
+        : [block.words];
   const goals = new Map<string, LegalWord>();
   for (const word of lines.flat()) {
     const goal = word.document ?? word.link;
@@ -89,7 +93,8 @@ export function sharesOf(table: LegalTable, width: number): number[] {
   const least = columns.map(
     (cells) =>
       AIR +
-      LETTER * Math.min(LONGEST_WORD, Math.max(...cells.flatMap((cell) => cell.split(/\s+/)).map((word) => word.length))),
+      LETTER *
+        Math.min(LONGEST_WORD, Math.max(...cells.flatMap((cell) => cell.split(/\s+/)).map((word) => word.length))),
   );
   const wish = columns.map((cells) => Math.sqrt(sum(cells.map((cell) => cell.length))));
   const rest = Math.max(0, width - sum(least));
@@ -97,12 +102,17 @@ export function sharesOf(table: LegalTable, width: number): number[] {
   return widths.map((one) => one / sum(widths));
 }
 
+/** "If ..." is no name of a column but the beginning of a sentence, which goes on in the cell. */
+const DOTS = /\s*(?:\.\.\.|…)$/;
+
 /** A line of a table for a screen reader. It names the column of every cell, because nobody hears where a cell stands. */
-export const spoken = (table: LegalTable, row: readonly LegalWords[]): string =>
-  row
+export function spoken(table: LegalTable, row: readonly LegalWords[]): string {
+  const heads = table.head.map(plain);
+  return row
     .map((cell, i) => {
-      const column = plain(table.head[i] ?? []);
+      const head = heads[i];
       const text = plain(cell).replace(/\.$/, '');
-      return column ? `${column}: ${text}` : text;
+      return head ? `${DOTS.test(head) ? head.replace(DOTS, '') : `${head}:`} ${text}` : text;
     })
-    .join('. ');
+    .join(heads.some((head) => DOTS.test(head)) ? ', ' : '. ');
+}

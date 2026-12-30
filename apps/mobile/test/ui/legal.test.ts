@@ -1,0 +1,191 @@
+import { describe, expect, it } from 'vitest';
+import type { LegalBlock, LegalId, LegalWords } from '../../src/contracts/legal.ts';
+import { LEGAL } from '../../src/generated/legal.ts';
+import { isIconName } from '../../src/ui/icons/names.ts';
+import type { LegalTable } from '../../src/ui/text/legal.ts';
+import { filled, leadsTo, plain, shapeOf, sharesOf, signpost, spoken } from '../../src/ui/text/legal.ts';
+
+const words = (...texts: string[]): LegalWords => texts.map((text) => ({ text }));
+const table = (head: string[], ...rows: string[][]): LegalTable => ({
+  kind: 'table',
+  head: head.map((text) => words(text)),
+  rows: rows.map((row) => row.map((text) => words(text))),
+});
+/** Every line of a block, as the screen draws it. */
+const linesOf = (block: LegalBlock): readonly LegalWords[] =>
+  block.kind === 'list' ? block.items : block.kind === 'table' ? block.rows.flat() : [block.words];
+
+const ALL = (['en', 'es'] as const).flatMap((language) =>
+  (Object.keys(LEGAL[language]) as LegalId[]).map((id) => ({ language, id, blocks: LEGAL[language][id].blocks })),
+);
+
+describe('all legal texts', () => {
+  it('are the same seven in both languages', () => {
+    expect(Object.keys(LEGAL.en)).toHaveLength(7);
+    expect(Object.keys(LEGAL.es)).toEqual(Object.keys(LEGAL.en));
+  });
+
+  describe.each(ALL)('$id in $language', ({ blocks }) => {
+    it('has no line without a word', () => {
+      expect(blocks.length).toBeGreaterThan(0);
+      for (const block of blocks) {
+        const lines = linesOf(block);
+        expect(lines.length).toBeGreaterThan(0);
+        for (const line of lines) expect(plain(line).trim()).not.toBe('');
+        if (block.kind !== 'table') continue;
+        for (const row of block.rows) {
+          expect(row).toHaveLength(block.rows[0]!.length);
+          if (block.head.length > 0) expect(row).toHaveLength(block.head.length);
+          expect(spoken(block, row)).not.toMatch(/^[:.]|\.\.|: *(?:\.|$)/);
+        }
+      }
+    });
+
+    it('has a button for everything that is underlined', () => {
+      for (const block of blocks) {
+        const lines = block.kind === 'table' ? [...block.head, ...block.rows.flat()] : linesOf(block);
+        const goals = new Set(lines.flat().flatMap((word) => word.document ?? word.link ?? []));
+        const buttons = leadsTo(block);
+        expect(new Set(buttons.map((word) => word.document ?? word.link))).toEqual(goals);
+        expect(new Set(buttons.map((word) => signpost(word).title)).size).toBe(goals.size);
+        for (const word of buttons) {
+          const { icon, title } = signpost(word);
+          expect(isIconName(icon)).toBe(true);
+          expect(title.trim()).not.toBe('');
+          if (word.document) expect(LEGAL.en[word.document]).toBeDefined();
+          else expect(word.link).toMatch(/^(?:https:\/\/|mailto:)\S+$/);
+        }
+      }
+    });
+
+    it('gives every word of a table enough room on the smallest phone', () => {
+      for (const block of blocks)
+        if (block.kind === 'table' && shapeOf(block, 320) === 'columns') {
+          const shares = sharesOf(block, 288);
+          expect(shares.reduce((all, one) => all + one)).toBeCloseTo(1);
+          for (const [i, share] of shares.entries()) {
+            const longest = Math.max(
+              ...[block.head[i] ?? [], ...block.rows.map((row) => row[i]!)]
+                .flatMap((cell) => plain(cell).split(/\s+/))
+                // an address may break
+                .map((word) => (/[@/]|\w\.\w/.test(word) ? 0 : word.length)),
+            );
+            // 8 points for a letter, 10 for the air at each side
+            expect(share * 288 - 20).toBeGreaterThanOrEqual(longest * 8);
+          }
+        }
+    });
+  });
+});
+
+describe('filled', () => {
+  const blocks: readonly LegalBlock[] = [
+    { kind: 'heading', level: 2, words: [{ text: 'May we keep {nickname}’s game safe?', bold: true }] },
+    { kind: 'text', words: words('Nothing to fill in.') },
+    { kind: 'list', style: 'boxes', items: [words('I look after {nickname}.'), words('I agree.')] },
+    table(['We store'], ['the game of {nickname}'], ['the day: {date}']),
+  ];
+
+  it('puts the name wherever it is asked for, and keeps how the word looks', () => {
+    const [title, , boxes, rows] = filled(blocks, { nickname: 'Brave Lantern' });
+    expect(title).toEqual({
+      kind: 'heading',
+      level: 2,
+      words: [{ text: 'May we keep Brave Lantern’s game safe?', bold: true }],
+    });
+    expect(linesOf(boxes!).map(plain)).toEqual(['I look after Brave Lantern.', 'I agree.']);
+    expect(linesOf(rows!).map(plain)[0]).toBe('the game of Brave Lantern');
+  });
+
+  it('leaves a gap open that nobody can fill, so that it is noticed', () => {
+    expect(linesOf(filled(blocks, { nickname: 'Brave Lantern' })[3]!).map(plain)[1]).toBe('the day: {date}');
+    expect(plain((filled(blocks, {})[0] as { words: LegalWords }).words)).toContain('{nickname}');
+  });
+
+  it('gives back the same block when nothing in it has changed', () => {
+    const next = filled(blocks, { nickname: 'Brave Lantern' });
+    expect(next[1]).toBe(blocks[1]);
+    expect(next[0]).not.toBe(blocks[0]);
+    expect(filled(blocks, {})).toBe(blocks);
+  });
+
+  it.each(['en', 'es'] as const)('fills the consent in %s completely', (language) => {
+    const text = filled(LEGAL[language]['parental-consent'].blocks, { nickname: 'Otto' });
+    const all = text.flatMap(linesOf).map(plain).join('\n');
+    expect(all).toContain('Otto');
+    expect(all).not.toMatch(/[{}]/);
+  });
+});
+
+describe('where a word leads', () => {
+  it('names each goal once', () => {
+    const goals = leadsTo({
+      kind: 'list',
+      style: 'points',
+      items: [
+        [
+          { text: 'our rules', document: 'community-rules' },
+          { text: ' and ' },
+          { text: 'ICO', link: 'https://ico.org.uk/' },
+        ],
+        [{ text: 'the rules again', document: 'community-rules' }],
+      ],
+    });
+    expect(goals.map((word) => word.text)).toEqual(['our rules', 'ICO']);
+  });
+
+  it('says it on a button', () => {
+    expect(signpost({ text: 'community rules', document: 'community-rules' })).toEqual({
+      icon: 'sign-next',
+      title: 'Community rules',
+    });
+    expect(signpost({ text: 'write to us', link: 'mailto:support@example.com?subject=Hello' })).toEqual({
+      icon: 'sign-mail',
+      title: 'support@example.com',
+    });
+    // "list" alone would tell nobody where it leads
+    expect(signpost({ text: 'list', link: 'https://www.edpb.europa.eu/about-edpb/our-members_en' })).toEqual({
+      icon: 'sign-link',
+      title: 'List',
+      text: 'edpb.europa.eu',
+    });
+    expect(signpost({ text: 'reportaproblem.apple.com', link: 'https://reportaproblem.apple.com' })).toEqual({
+      icon: 'sign-link',
+      title: 'reportaproblem.apple.com',
+    });
+  });
+});
+
+describe('tables', () => {
+  const two = table(['We store', 'We never store'], ['a name', 'the real name.']);
+  const four = table(['What', 'Why', 'Law', 'Deleted'], ['your address', 'to write to you', 'contract', 'with it']);
+
+  it('keeps two columns side by side everywhere, and more of them only where there is room', () => {
+    for (const width of [200, 320, 599, 820]) expect(shapeOf(two, width)).toBe('columns');
+    expect([320, 599, 600, 820].map((width) => shapeOf(four, width))).toEqual(['cards', 'cards', 'columns', 'columns']);
+  });
+
+  it('gives more room to the column where more is written', () => {
+    const [short, long] = sharesOf(table(['If', 'then'], ['a dog comes', 'we stand still '.repeat(9)]), 360);
+    expect(long).toBeGreaterThan(short! * 1.4);
+    // one address does not take everything
+    const [name, address] = sharesOf(table([], ['Everything else', 'a-very-long-name-of-somebody@example.com']), 288);
+    expect(name).toBeGreaterThan(0.35);
+    expect(name! + address!).toBeCloseTo(1);
+  });
+
+  it('names the columns for whoever cannot see them', () => {
+    expect(spoken(two, two.rows[0]!)).toBe('We store: a name. We never store: the real name');
+    expect(
+      spoken(table([], ['1. Eyes up', 'The street comes first.']), [
+        words('1. Eyes up'),
+        words('The street comes first.'),
+      ]),
+    ).toBe('1. Eyes up. The street comes first');
+    expect(spoken(table(['Contact', ''], ['Phone', '555']), [words('Phone'), words('555')])).toBe(
+      'Contact: Phone. 555',
+    );
+    const sentence = table(['If ...', 'then ...'], ['a dog comes', 'we stand still. We ask first.']);
+    expect(spoken(sentence, sentence.rows[0]!)).toBe('If a dog comes, then we stand still. We ask first');
+  });
+});

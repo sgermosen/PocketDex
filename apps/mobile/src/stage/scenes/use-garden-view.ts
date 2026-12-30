@@ -9,15 +9,13 @@ import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
 import type { Garden } from './garden-places.ts';
 import { away, POT } from './garden-places.ts';
-import type { Obstacle } from './garden-view.ts';
-import { FOV, freeView, wholeGarden } from './garden-view.ts';
+import type { Obstacle, Size } from './garden-view.ts';
+import { BLOOM, CLOSE_SHARE, closeUp, FACE, FOV, freeView, wholeGarden } from './garden-view.ts';
 import { useFit, useFrameSize, useShot } from './use-shot.ts';
 
 const WIDE: Limits = { yaw: 60, pitch: [10, 50], zoom: [0.35, 1.15] };
-const NEAR: Limits = { yaw: 45, pitch: [6, 40], zoom: [0.6, 1.5] };
+const NEAR: Limits = { yaw: 45, pitch: [6, 45], zoom: [0.7, 1.8] };
 const POT_PITCH = 18;
-/** We look at its face, not at its feet. */
-const FACE_M = 0.46;
 
 /** Uid of the friend, or number of the pot, that `focus` means. */
 export function lookedAt(focus: string | undefined, pots: readonly Pot[]): { uid: string | null; pot: number } {
@@ -25,9 +23,10 @@ export function lookedAt(focus: string | undefined, pots: readonly Pot[]): { uid
   return { uid: focus && !focus.startsWith('pot-') ? focus : null, pot };
 }
 
-/** Answers how far away the camera stands. */
+/** Answers how far away the camera stands. `size` = of the friend that we look at. */
 export function useGardenView(
   focus: string | undefined,
+  size: Size | undefined,
   pots: readonly Pot[],
   garden: Garden,
   others: (uid: string) => readonly Obstacle[],
@@ -35,7 +34,9 @@ export function useGardenView(
   const { uid, pot } = lookedAt(focus, pots);
   const { screen, margins } = useFrameSize();
   const whole = useMemo(() => wholeGarden(garden, screen, margins), [garden, screen, margins]);
-  const near = useFit(1.6, 1.45, FOV, 0.85);
+  const { tall, wide } = size ?? BLOOM;
+  const { width, height } = closeUp({ tall, wide });
+  const near = useFit(width, height, FOV, CLOSE_SHARE);
   const [friend, setFriend] = useState<{ uid: string; target: V3; yaw: number; pitch: number } | null>(null);
 
   useEffect(() => {
@@ -49,9 +50,10 @@ export function useGardenView(
       if (place === last) return;
       last = place;
       const raised = garden.pots.some((at) => away(at, { x, z }) < 0.2) ? POT.earth : 0;
-      setFriend({ uid, target: [x, FACE_M + raised, z], ...freeView({ x, z }, 0.7, others(uid)) });
+      const view = freeView({ x, z }, { tall, wide }, others(uid), near);
+      setFriend({ uid, target: [x, tall * FACE + raised, z], ...view });
     });
-  }, [uid, garden, others]);
+  }, [uid, garden, others, tall, wide, near]);
 
   const at = garden.pots[pot];
   const shot: Shot = at

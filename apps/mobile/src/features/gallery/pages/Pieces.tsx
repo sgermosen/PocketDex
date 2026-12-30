@@ -28,7 +28,19 @@ import { bonusGoals, friends, goals, keepers, people } from './samples.ts';
 
 const QUESTION: readonly MoodId[] = ['shy', 'grumpy', 'curious'];
 
-export function Pieces() {
+/** first: 'scanner' shows only the window of the scanner. */
+export const Pieces = ({ first }: { first?: string | undefined }) => (first === 'scanner' ? <Scanner /> : <All />);
+
+function Scanner() {
+  const [codes, setCodes] = useState(0);
+  return (
+    <Block title={`Window of the scanner. Codes so far: ${codes}`}>
+      <ScanWindow hint="Hold a code in front of it" onCode={() => setCodes((n) => n + 1)} />
+    </Block>
+  );
+}
+
+function All() {
   const t = useText();
   const content = useGame((g) => g.content);
   const guardian = content.realms[0]!.stages.at(-1)!;
@@ -38,7 +50,6 @@ export function Pieces() {
   const [alone, setAlone] = useState<string | null>(null);
   const [nobody, setSomebody] = useState<string | null>(null);
   const [sister, setAnother] = useState<string | null>('sister');
-  const [codes, setCodes] = useState(0);
   return (
     <>
       <Block title="Friends: met, in the Mist, not met yet" row>
@@ -135,11 +146,7 @@ export function Pieces() {
       <Block title="Invitation">
         <QrCode value={inviteLink('7KQ2M9XW')} label="Invitation code" size={200} />
       </Block>
-      <Block title={`Window of the scanner. Codes so far: ${codes}`}>
-        <View testID="scan-window">
-          <ScanWindow hint="Hold a code in front of it" onCode={() => setCodes((n) => n + 1)} />
-        </View>
-      </Block>
+      <Scanner />
       <Block title="Coach mark">
         <Card style={styles.coach}>
           <CoachMark gesture={{ kind: 'tap' }} at={{ x: 60, y: 50 }} size={76} />

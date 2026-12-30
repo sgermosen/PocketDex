@@ -11,13 +11,13 @@ import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } fr
 import { posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DOCUMENT = 'docs/THIRD_PARTY.md';
-const DATA = 'apps/mobile/assets/licences.data';
-const BY_HAND = 'tools/licences/by-hand.json';
+const APP = 'apps/mobile';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(`${root}${path}`, 'utf8');
 const unique = (items) => [...new Set(items)];
+/** `localeCompare` would sort differently on another machine. */
+const compare = (a, b) => (a < b ? -1 : Number(a > b));
 
 /** The text of each one lies in tools/licences/texts/. */
 export const ALLOWED = new Set([
@@ -39,18 +39,18 @@ export const ALLOWED = new Set([
   'PostgreSQL',
   // Only asks to publish changes to its own files; we use it unchanged (CSS tool inside the bundlers, list of web addresses in OkHttp).
   'MPL-2.0',
-  // Native parts of the app
   'BSL-1.0',
   'NCSA',
   'MIT-Modern-Variant',
   'Unicode-3.0',
-  'FTL',
-  'IJG',
   'libpng-2.0',
   'dtoa',
   'blessing',
+  // A finished program only has to carry one sentence of these three. Their texts are that sentence and the way to the rest.
+  'FTL',
+  'IJG',
   'DNG SDK License Agreement',
-  // Not open source, but free of charge inside of an app: there is no other way to the shop, the messages and the AR of Android.
+  // Not open source, but free of charge inside an app. There is no other way to the shop, the messages and the AR of Android.
   'Android Software Development Kit License',
   'Play Integrity API Terms of Service',
   'ARCore Additional Terms of Service',
@@ -69,10 +69,8 @@ const ONLY_BUILDS = [
   /^react-devtools-core$/,
 ];
 
-/** And yet inside: the bundler puts `require` of the first and all of the second at the top of every bundle. */
-const TOP_OF_EVERY_BUNDLE = ['node_modules/@expo/cli', 'node_modules/@react-native/js-polyfills'];
-
-const FONTS = 'node_modules/@expo-google-fonts/';
+/** And yet inside. The bundler puts `require` of the first and all of the second at the top of every bundle, the third draws in the browser. */
+const ALSO_INSIDE = ['@expo/cli', '@react-native/js-polyfills', '@reactvision/viro-web-renderer'];
 
 /** Of "(MIT OR GPL-3.0)" the first side that is allowed counts for us, "MIT AND OFL-1.1" needs both. */
 const chosen = (licence) =>
@@ -111,17 +109,22 @@ const OWNER =
   /^\W*(?:©|\([cC]\)\s+\d)|\bCopyright:?\s+(?:\([cC]\)|©|[\d<]|(?!(?:Licen[cs]e|Notice|Holder|Owner|Statement))[A-Z])/;
 
 /** Separates the owners from the text, because hundreds of packages share the same few texts. Paragraphs stay: somebody reads this on a phone. */
-export function notice(text) {
-  const owners = [];
-  const rest = [];
-  for (const line of text.split(/\r?\n/)) {
-    const words = line.replace(/^\/\/ ?/, '').trim();
-    if (!OWNER.test(words)) rest.push(words);
-    // "Copyright (c) <year> <owner>" is a form that nobody has filled in
-    else if (!/<year>/i.test(words)) owners.push(words);
-  }
-  const paragraphs = rest.join('\n').split(/\n{2,}/).map((paragraph) => paragraph.replace(/\s+/g, ' ').trim());
-  return { owners, text: paragraphs.filter(Boolean).join('\n\n') };
+export function notice(file) {
+  const lines = file
+    .replaceAll('\r', '')
+    // speaks about the owner in the line above
+    .replace(/\n[\s/*]*(?=all rights reserved\.?$)/gim, ' ')
+    .split('\n')
+    // a comment or a quotation
+    .map((line) => line.trim().replace(/^(?:\/\/|>) ?/, ''));
+  const names = lines.filter((line) => OWNER.test(line)).map((line) => line.replace(/^\* /, ''));
+  const paragraphs = lines
+    .filter((line) => !OWNER.test(line))
+    .join('\n')
+    .split(/\n{2,}/)
+    .map((paragraph) => paragraph.replace(/\s+/g, ' ').trim());
+  // "Copyright (c) <year> <owner>" is a form that nobody has filled in
+  return { owners: names.filter((line) => !/<year>/i.test(line)), text: paragraphs.filter(Boolean).join('\n\n') };
 }
 
 /** For whoever names a licence without bringing its text along. */
@@ -148,14 +151,19 @@ function licenceOf(place, info) {
   if (info.license) return info.license;
   if (!existsSync(`${root}${place}/package.json`)) return 'UNKNOWN';
   const { license, licenses } = JSON.parse(read(`${place}/package.json`));
-  return typeof license === 'string' ? license : (license?.type ?? licenses?.map((l) => l.type).join(' OR ') ?? 'UNKNOWN');
+  return typeof license === 'string'
+    ? license
+    : (license?.type ?? licenses?.map((l) => l.type).join(' OR ') ?? 'UNKNOWN');
 }
 
 /** The files of a package with its notices. Next to LICENSE-MIT the one for the other choice does not count. */
 function noticeFiles(place, licence) {
   const files = readdirSync(`${root}${place}`, { withFileTypes: true })
-    .filter((file) => file.isFile() && /^(?:licen[cs]e|copying|notice)/i.test(file.name))
+    .filter((file) => file.isFile())
     .map((file) => file.name)
+    .filter(
+      (name) => /^(?:licen[cs]e|copying|notice|third.party)/i.test(name) && !/\.(?:[cm]?[jt]sx?|json)$/i.test(name),
+    )
     .sort();
   const ofChoice = files.filter((file) => file.toUpperCase().includes(`-${licence.toUpperCase()}`));
   return (ofChoice.length ? ofChoice : files).map((file) => `${place}/${file}`);
@@ -167,42 +175,115 @@ function authorOf(place) {
   return (author?.name ?? author)?.replace(/\s*[<(].*/, '');
 }
 
-/** "baloo-2" is "Baloo 2" for people. */
-const fontName = (place) =>
-  place
-    .slice(FONTS.length)
-    .split('-')
-    .map((word) => word[0].toUpperCase() + word.slice(1))
-    .join(' ');
+/** People know "@expo-google-fonts/baloo-2" as "Baloo 2". */
+const titleOf = (name) =>
+  /^@expo-google-fonts\//.test(name)
+    ? name.replace(/^.*\//, '').replace(/(?:^|-)./g, (first) => first.replace('-', ' ').toUpperCase())
+    : name;
 
 function packageCredit(place, info) {
   const licence = chosen(licenceOf(place, info));
-  const name = place.startsWith(FONTS) ? fontName(place) : nameOf(place, info);
-  return credit({ name, licence, files: noticeFiles(place, licence), standsBehind: authorOf(place) });
+  const files = noticeFiles(place, licence);
+  return credit({ name: titleOf(nameOf(place, info)), licence, files, standsBehind: authorOf(place) });
 }
 
-const byName = (a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1);
+const partCredit = ({ notice: file, ...part }) => credit({ ...part, files: file ? [`tools/licences/${file}`] : [] });
 
-/** The fonts first, then packages and native parts together. */
-function creditsOf(lock, places, native) {
-  const packages = (some) => some.map((place) => packageCredit(place, lock.packages[place])).sort(byName);
-  const isFont = (place) => place.startsWith(FONTS);
-  const byHand = Object.values(native).flat().map(({ notice: file, ...part }) => credit({ ...part, files: file ? [`tools/licences/${file}`] : [] }));
-  return [...packages(places.filter(isFont)), ...[...packages(places.filter((place) => !isFont(place))), ...byHand].sort(byName)];
+/** The fonts first, because everybody sees them. Then packages and what they carry along, by name. */
+function creditsOf(lock, places, carried) {
+  const isFont = ({ licence }) => licence.includes('OFL-1.1');
+  const credits = [
+    ...places.map((place) => packageCredit(place, lock.packages[place])),
+    ...Object.values(carried).flat().map(partCredit),
+  ].sort((a, b) => compare(a.name.toLowerCase(), b.name.toLowerCase()));
+  return [...credits.filter(isFont), ...credits.filter((each) => !isFont(each))];
 }
 
-/** Two texts are the same when only line breaks and the heading differ: "MIT License", "The MIT License (MIT)" or none. */
-const gist = (text) => text.replace(/^.{0,120}?(?=Permission|Redistribution)/s, '').replace(/\s+/g, '');
+/** "MIT License" or "(The MIT License)" at the top: names a licence and nobody. */
+const HEADING = /^(?:(?=.{0,30}\n).*(?:licen[cs]e|\(MIT\)).*\n\n)+/i;
+/** What makes two texts the same. Their headings, line breaks and quotation marks do not. */
+const wordsOf = (text) => text.replace(HEADING, '').replace(/[^\p{L}\p{N}]+/gu, '');
 
 function dataFile(credits) {
   const texts = [];
   const places = new Map();
   const parts = credits.map(({ text, ...part }) => {
-    const words = gist(text);
+    const words = wordsOf(text);
     if (!places.has(words)) places.set(words, texts.push(text) - 1);
     return JSON.stringify({ ...part, text: places.get(words) });
   });
   const lines = (items) => `[\n${items.join(',\n')}\n]`;
-  // the same package in two versions
+  // a package that is there in two versions is named once
   return `{"parts":${lines(unique(parts))},"texts":${lines(texts.map((text) => JSON.stringify(text)))}}\n`;
 }
+
+/** Everything that npm installs for people who use the app, the server or the console. */
+function shipped(lock) {
+  const rows = new Map();
+  for (const [place, info] of Object.entries(lock.packages)) {
+    if (!place.includes('node_modules/') || info.dev || info.devOptional || info.link) continue;
+    const name = nameOf(place, info);
+    const row = rows.get(name) ?? { name, versions: new Set(), licences: new Set() };
+    row.versions.add(info.version);
+    row.licences.add(licenceOf(place, info));
+    rows.set(name, row);
+  }
+  return [...rows.values()].sort((a, b) => compare(a.name, b.name));
+}
+
+const documentFile = (packages, carried) => `# Third-party software
+
+Generated by \`node tools/licences.mjs\`. Everything below is shipped with the app, the server or the console, or is needed to run them.
+Map data in region packs: © OpenStreetMap contributors, Open Database License. Fonts: Baloo 2 and Nunito, SIL Open Font License.
+Names and places of towns: GeoNames (https://www.geonames.org), CC BY 4.0.
+
+The notices of everything inside the app are in \`apps/mobile/assets/licences.data\`, for the screen "Credits".
+
+| Package | Version | Licence |
+|---|---|---|
+${packages.map(({ name, versions, licences }) => `| ${name} | ${[...versions].sort().join(', ')} | ${[...licences].join(', ')} |`).join('\n')}
+
+## What packages of the app carry along
+
+npm does not know these, so they are listed by hand in \`tools/licences/by-hand.json\`.
+
+| Part | Licence | Comes with | Address |
+|---|---|---|---|
+${Object.entries(carried)
+  .flatMap(([from, parts]) =>
+    parts.map(({ name, licence, address }) => `| ${name} | ${licence} | ${from} | ${address} |`),
+  )
+  .join('\n')}
+`;
+
+function main(check) {
+  const lock = JSON.parse(read('package-lock.json'));
+  const carried = JSON.parse(read('tools/licences/by-hand.json'));
+  const packages = shipped(lock);
+  const places = unique([...reachable(lock, APP), ...ALSO_INSIDE.map((name) => placeOf(lock, APP, name))]);
+  const inside = new Set(places.map((place) => nameOf(place, lock.packages[place])));
+
+  const licences = packages.flatMap(({ name, licences }) => [...licences].map((licence) => ({ name, licence })));
+  const problems = [...licences, ...Object.values(carried).flat()]
+    .filter(({ licence }) => !chosen(licence))
+    .map(({ name, licence }) => `Check by hand: ${name} has the licence "${licence}"`);
+  for (const name of Object.keys(carried))
+    if (!inside.has(name))
+      problems.push(`"${name}" is no longer in the app, but tools/licences/by-hand.json lists what it carries along`);
+
+  if (!problems.length) {
+    const files = {
+      'docs/THIRD_PARTY.md': documentFile(packages, carried),
+      'apps/mobile/assets/licences.data': dataFile(creditsOf(lock, places, carried)),
+    };
+    for (const [file, text] of Object.entries(files))
+      if (!check) writeFileSync(`${root}${file}`, text);
+      else if (!existsSync(`${root}${file}`) || read(file) !== text)
+        problems.push(`${file} is out of date. Run: node tools/licences.mjs`);
+  }
+  for (const problem of problems) console.log(problem);
+  process.exitCode = problems.length ? 1 : 0;
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url))
+  main(process.argv.includes('--check'));

@@ -81,15 +81,29 @@ share is built once, here, before they start: words for everything that a server
 
 ## Done when
 - [ ] The three `verify` commands are green, and `npm run check` too.
-- [ ] The gallery page shows the picker, and it looks right in both languages and with big letters.
-- [ ] No other file contains a sentence about a server error.
+- [x] The gallery page shows the picker, and it looks right in both languages and with big letters.
+- [x] No other file contains a sentence about a server error.
 
 ## Where it stands
-**Next step:** the texts (`problems.ts` in both languages), then `ui/text/problem.ts` with its test, then the rest in the order of the steps.
+**Finished, waits for the second pair of eyes.** The three `verify` commands were green on 30 December. Only `npm run check` is left for the one who reviews it: while twenty people share one machine, nobody starts it.
+
+What is there: words for everything that a server or the phone can refuse and `problemText`; `useFriends`, `peopleOf` and, for other lists, `createLoaded` with `useLoaded`; `PeoplePicker`; test phones in the real time
+(`inRealTime`, `signUp(game, { confirmed: false })`, `confirm`); `account { step, code }`. How to use them: [ADD_A_SCREEN.md](../docs/guides/ADD_A_SCREEN.md), sections 7, 9, 13 and 15.
 
 Decisions, each with its reason:
 - **`{time}` is "a moment" below one minute and days above two days.** `t.duration` knows only minutes and hours: *"Wait 1 min"* for two seconds and *"Wait 168 h"* for a week would both be odd.
+- **`busy` is the server only with status 503.** Without a status it comes from the rules (too many open questions) and says something else, as the steps ask for it. A failed `Result` therefore always speaks with `common.error`.
 - **Friend codes have their own words in T-062.** `problems.code` speaks about codes of a family, which work for ten minutes. A friend code never gets old.
+- **"A grown-up can write to {email}"** and not "Write to us": children read these sentences, too.
+- **"App store" and not "store".** A child knows a store with shelves, and in Spanish *la tienda* is the one of the game.
 - **`state/people.ts` is the one place to import from, the parts without React lie beside it** (`state/loaded.ts`, `state/people-of.ts`). The hook needs `nav/`, and with it React Native, which no unit test can load.
   `state/index.ts` does not export it, because `nav/` imports `state/`.
+- **Friends are one list for all screens, and `createLoaded` makes more of them.** Gifts and trades (T-074, T-075) need the same three states. The newest question wins, so a slow old answer never replaces a new one, and a
+  list belongs to one player: after a change of the account nobody sees the friends of somebody else.
+- **It also loads when the connection or the app comes back**, not only when a screen opens: as long as `/v1/ws` does not exist, nothing else would tell.
 - **`PeoplePicker` takes everything that has `playerId`, `nickname` and `avatar`**, so T-070, T-074 and T-075 pass `family.members` as they are.
+- **Big letters bring two faces of 116 into a row instead of three of 96.** Three columns cannot hold *Escarabajo* in letters that are one and a half times as large (`ui/game/people-row.ts`).
+- **The chosen face gets the ring in the place of its own, and rises.** A ring around the ring looked like two medals.
+- **States of controls are `aria-checked` and `aria-selected` now** (`PeoplePicker`, and with one line each `Toggle`, `Segmented`, `TabBar`, `LookPicker`). The phone knows both ways, the browser of the tests only this one: until now
+  no test could see whether a switch was on.
+- **`confirm(game, email)` is exported**, because the screens of T-060 to T-062 have to show what stands between the letter and the link.

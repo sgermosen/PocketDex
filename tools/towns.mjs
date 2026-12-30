@@ -27,6 +27,7 @@ const TAGS = { es: 'es-419' };
 /**
  * What people call their town, by country: `name at GeoNames > the one we show = other ones`. The one of GeoNames is
  * always found as well. Where people write with our letters we show their own name. Meant is the largest town of that name.
+ * @type {Record<string, string>}
  */
 const NAMES = {
   AR: 'Buenos Aires = Capital Federal, CABA, Bs. As.; Santiago del Estero = Santiago',
@@ -146,7 +147,14 @@ const SPANISH = new Set('AR BO CL CO CR CU DO EC ES GT HN MX NI PA PE PR PY SV U
 /** Quarters, single estates, places that nobody lives in any more: nobody finds the way by them. */
 const NO_LANDMARK = new Set(['PPLA5', 'PPLX', 'PPLL', 'PPLQ', 'PPLH', 'PPLW']);
 
-/** Every place of the package: a row of records, each with its length in front. */
+/** @typedef {{ id: number, name: string, country: string, kind: string, people: number, lat: number, lng: number }} Place */
+/** @typedef {Place & { others: string[] }} Town */
+
+/**
+ * Every place of the package: a row of records, each with its length in front.
+ * @param {Uint8Array} bytes
+ * @returns {Place[]}
+ */
 export function places(bytes) {
   let at = 0;
   const number = () => {
@@ -243,7 +251,11 @@ function register() {
   };
 }
 
-/** The places that somebody can choose, the largest first, with everything that they are called. */
+/**
+ * The places that somebody can choose, the largest first, with everything that they are called.
+ * @param {Place[]} all
+ * @returns {Town[]}
+ */
 export function chosen(all, names = NAMES) {
   const count = new Map();
   const towns = all
@@ -297,7 +309,10 @@ function hints(towns) {
   };
 }
 
-/** The whole file, line by line. `services/towns/search.ts` in the app reads it. */
+/**
+ * The whole file, line by line. `services/towns/search.ts` in the app reads it.
+ * @param {Town[]} towns
+ */
 export function lines(towns) {
   const near = hints(towns);
   const languages = LANGUAGES.map(

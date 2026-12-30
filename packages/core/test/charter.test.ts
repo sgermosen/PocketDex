@@ -268,19 +268,19 @@ describe('E12: nobody is ranked, and nobody earns anything by bringing others', 
   const FORBIDDEN = /(?<!p)rank|leader|high_?score|podium|referr|recruit|invit/i;
   const all = (file: string, pattern: RegExp): string[] => [...code(file).matchAll(pattern)].map((m) => m[1]!);
 
-  it('no request to the server does, except the one for the second grown-up of a family', () => {
+  it('no request to the server has to do with ranks or invitations, except the one for a second grown-up', () => {
     const routes = all('routes.ts', /'((?:GET|POST|PUT|PATCH|DELETE) \/[^']+)'/g);
     expect(routes.length).toBeGreaterThan(60);
     expect(routes.filter((route) => FORBIDDEN.test(route))).toEqual(['POST /v1/family/invite']);
   });
 
-  it('nothing that is stored or told about a player does', () => {
+  it('nothing that is stored or told about a player says how good somebody is', () => {
     const fields = [...fieldsOf(rich().state), ...['state.ts', 'api.ts'].flatMap((f) => all(f, /\b(\w+)\??:/g))];
     expect(fields).toEqual(expect.arrayContaining(['wallet', 'nickname', 'giveUid']));
     expect(fields.filter((name) => FORBIDDEN.test(name))).toEqual([]);
   });
 
-  it('no goal does, and none asks for friends or presents', () => {
+  it('no goal is reached with friends, presents or invitations', () => {
     const types = code('content-types.ts');
     const start = types.indexOf('export type Objective =');
     const goals = [...types.slice(start, types.indexOf('export', start + 1)).matchAll(/kind: '(\w+)'/g)].map(

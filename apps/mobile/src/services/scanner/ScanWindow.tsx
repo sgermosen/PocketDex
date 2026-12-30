@@ -85,11 +85,18 @@ export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
     <View style={styles.all}>
       {open ? (
         <View style={[styles.window, styles.dark, { width: side, height: side }]}>
-          <CodeScanner style={StyleSheet.absoluteFill} onCode={onCode} onProblem={() => setCamera('stuck')} paused={paused} />
+          <CodeScanner
+            style={StyleSheet.absoluteFill}
+            onCode={onCode}
+            onProblem={() => setCamera('stuck')}
+            paused={paused}
+          />
           <Stitches colour={colours.cream} looking={!paused} />
         </View>
       ) : (
-        <View style={[styles.window, styles.shut, { width: Math.min(SIDE, width - 2 * SPACE.normal), minHeight: side }]}>
+        <View
+          style={[styles.window, styles.shut, { width: Math.min(SIDE, width - 2 * SPACE.normal), minHeight: side }]}
+        >
           <Stitches colour={colours.stitch} />
           {camera === 'unasked' ? (
             <Shut

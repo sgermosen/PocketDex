@@ -14,7 +14,7 @@ export const games = {
   },
   /** Gloomy: rub a cold little heart. */
   'warm-heart': {
-    say: 'Rub the little heart until it glows.',
+    say: 'Rub the little heart warm.',
     heart: 'A cold little heart. Rub it warm.',
   },
   /** Shy: it peeks out as long as nothing moves. */
@@ -45,7 +45,7 @@ export const games = {
   },
   /** Jumpy: hop when the ring meets the feet. */
   'tippy-tap': {
-    say: 'Tap when the ring meets the feet.',
+    say: 'When the ring fits... tap!',
     dots: 'One, two, three... and tap!',
     feet: 'Two feet that want to hop',
   },

@@ -11,7 +11,7 @@ import type { Pose2 } from '../actors/pilot.ts';
 import { burst, Particles } from '../effects/Effects.tsx';
 import type { Layer } from '../effects/recipes.ts';
 import { TRUE_COLOURS } from '../effects/recipes.ts';
-import { useModel } from '../files/models.ts';
+import { findModel, useModel } from '../files/models.ts';
 import { loop } from '../loop.ts';
 import { pop, smooth } from '../math.ts';
 import { createRamp, createTimeline } from '../timeline.ts';
@@ -24,6 +24,8 @@ import { stageHeight } from './sizes.ts';
 const FRIEND_M = 0.74;
 export const friendHeight = (creature: Pick<StageCreature, 'size'>): number =>
   FRIEND_M * stageHeight(creature as StageCreature);
+export const friendWidth = (creature: Pick<StageCreature, 'size' | 'speciesId'>): number =>
+  friendHeight(creature) * (findModel(creature.speciesId)?.wide ?? 1);
 
 export interface Placed extends Guest {
   /** Where it stands at first. Later garden-life.ts sends it about. */

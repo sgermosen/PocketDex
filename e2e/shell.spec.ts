@@ -8,9 +8,11 @@ test('the phone stays bright from the first thumb to the good night, without a g
   game,
 }) => {
   await game.open({ age: 'kid' });
-  const light = async () => (await game.do((g) => g.diary())).awake;
-  // a sleeping globe is no reason to empty the battery
-  expect(await light()).toEqual([]);
+  const switched = async () => (await game.do((g) => g.diary())).awake;
+  // the welcome is open for a blink. A sleeping globe is no reason to empty the battery
+  await expect.poll(async () => (await switched()).at(-1) ?? false).toBe(false);
+  const before = (await switched()).length;
+  const light = async () => (await switched()).slice(before);
   await game.tap('Start our walk');
   await game.hold(['Big thumb', 'Little thumb'], 2_600);
   await game.at('globe');

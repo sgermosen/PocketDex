@@ -3,7 +3,7 @@ import type { Creature } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { createPilot } from '../../src/stage/actors/pilot.ts';
 import type { Pose, Screen } from '../../src/stage/camera/shots.ts';
-import { freeArea, poseOf, project } from '../../src/stage/camera/shots.ts';
+import { fitDistance, freeArea, poseOf, project } from '../../src/stage/camera/shots.ts';
 import {
   blanket,
   butterflyBody,
@@ -31,9 +31,19 @@ import {
   FRONT,
   gardenWith,
   MOST_FRIENDS,
+  POT,
   placesFor,
 } from '../../src/stage/scenes/garden-places.ts';
-import { cornersOf, freeView, wholeGarden } from '../../src/stage/scenes/garden-view.ts';
+import {
+  BLOOM,
+  CLOSE_SHARE,
+  closeUp,
+  cornersOf,
+  FACE,
+  FOV,
+  freeView,
+  wholeGarden,
+} from '../../src/stage/scenes/garden-view.ts';
 import { gateFor, wayTo } from '../../src/stage/scenes/garden-ways.ts';
 import { agreement, trianglesOf, volume } from './solid.ts';
 
@@ -126,7 +136,7 @@ describe('the picture of the garden', () => {
     }
   });
 
-  /** Box around something that stands on the ground, on the screen. */
+  /** Box around something that stands on the ground and looks at us, on the screen. */
   const boxOf = (
     { x, z }: { x: number; z: number },
     [low, high]: [number, number],
@@ -134,42 +144,101 @@ describe('the picture of the garden', () => {
     pose: Pose,
     screen: Screen,
   ) => {
-    const [a, b] = [project([x - half, low, z], pose, screen)!, project([x + half, high, z], pose, screen)!];
-    return { left: a.x, right: b.x, top: b.y, bottom: a.y, z };
+    const yaw = (pose.rotation[1] * Math.PI) / 180;
+    const corner = (side: number, y: number) =>
+      project([x + side * half * Math.cos(yaw), y, z - side * half * Math.sin(yaw)], pose, screen);
+    const [a, b] = [corner(-1, low), corner(1, high)];
+    // null = behind the camera
+    return a && b
+      ? { left: a.x, right: b.x, top: b.y, bottom: a.y, near: x * Math.sin(yaw) + z * Math.cos(yaw) }
+      : null;
   };
+  type Box = NonNullable<ReturnType<typeof boxOf>>;
+  /** Share of a box that nothing in front of it covers. */
+  const seenOf = (box: Box, things: readonly (Box | null)[]): number => {
+    const covering = things.filter((thing) => thing !== null).filter(({ near }) => near > box.near + 0.001);
+    let free = 0;
+    for (let row = 0; row < 8; row++)
+      for (let column = 0; column < 8; column++) {
+        const x = box.left + ((column + 0.5) / 8) * (box.right - box.left);
+        const y = box.top + ((row + 0.5) / 8) * (box.bottom - box.top);
+        if (!covering.some((thing) => x > thing.left && x < thing.right && y > thing.top && y < thing.bottom)) free++;
+      }
+    return free / 64;
+  };
+  const potBoxes = (garden: Garden, pose: Pose, screen: Screen) =>
+    garden.pots.flatMap((pot) => [
+      boxOf(pot, [0, 0.55], 0.29, pose, screen),
+      boxOf(pot, [0.66, 1.1], 0.23, pose, screen),
+    ]);
   it('shows the face of every one of twelve friends, also behind flowers', () => {
     for (const { name, screen, garden, pose } of framed)
       for (let i = 0; i < 12; i++) {
         const spots = [...placesFor(garden, family(12, `family-${i}`)).values()].map((spot) => garden.spots[spot]!);
         const inFront = [
           ...spots.map((spot) => boxOf(spot, [0, 0.74], 0.37, pose, screen)),
-          ...garden.pots.flatMap((pot) => [
-            boxOf(pot, [0, 0.55], 0.29, pose, screen),
-            boxOf(pot, [0.66, 1.1], 0.23, pose, screen),
-          ]),
+          ...potBoxes(garden, pose, screen),
         ];
         for (const spot of spots) {
-          const face = boxOf(spot, [0.2, 0.64], 0.26, pose, screen);
-          const covering = inFront.filter(({ z }) => z > spot.z + 0.001);
-          let free = 0;
-          for (let row = 0; row < 8; row++)
-            for (let column = 0; column < 8; column++) {
-              const x = face.left + ((column + 0.5) / 8) * (face.right - face.left);
-              const y = face.top + ((row + 0.5) / 8) * (face.bottom - face.top);
-              if (!covering.some((box) => x > box.left && x < box.right && y > box.top && y < box.bottom)) free++;
-            }
-          expect(free / 64, `${name}, somebody at ${spot.x.toFixed(1)} ${spot.z.toFixed(1)}`).toBeGreaterThan(0.33);
+          const face = boxOf(spot, [0.2, 0.64], 0.26, pose, screen)!;
+          const where = `${name}, somebody at ${spot.x.toFixed(1)} ${spot.z.toFixed(1)}`;
+          expect(seenOf(face, inFront), where).toBeGreaterThan(0.33);
         }
       }
   });
 
-  it('walks around a friend until nobody stands in the way', () => {
-    const place = { x: 0, z: 0 };
-    expect(freeView(place, 0.7, [])).toMatchObject({ yaw: 0, pitch: 15 });
-    const { yaw } = freeView(place, 0.7, [{ x: 0.1, z: 0.9, height: 0.75, half: 0.34 }]);
-    expect(Math.abs(yaw)).toBeGreaterThan(20);
-    // whoever stands behind it does not matter
-    expect(freeView(place, 0.7, [{ x: 0, z: -0.9, height: 0.75, half: 0.34 }]).yaw).toBe(0);
+  it('looks over somebody who is in the way, and around something tall', () => {
+    const viewWith = (...others: Array<{ x: number; z: number; height: number }>) =>
+      freeView(
+        { x: 0, z: 0 },
+        { tall: 0.74, wide: 0.7 },
+        others.map((other) => ({ ...other, half: 0.34 })),
+        3.4,
+      );
+    const straight = { yaw: 0, pitch: 15 };
+    expect(viewWith()).toMatchObject(straight);
+    expect(viewWith({ x: 0, z: 0.9, height: 0.75 }).pitch).toBeGreaterThan(30);
+    expect(Math.abs(viewWith({ x: 0.1, z: 0.9, height: 1.6 }).yaw)).toBeGreaterThan(20);
+    // whoever stands behind it does not matter, and whoever stands behind us neither
+    expect(viewWith({ x: 0, z: -0.9, height: 1.6 }, { x: 0, z: 3.6, height: 1.6 })).toMatchObject(straight);
+  });
+
+  it('shows whoever we look at from close by: all of it, large, and never behind somebody else', () => {
+    for (const [name, screen] of Object.entries(SCREENS))
+      for (const pots of POTS)
+        for (const [i, wide] of [0.6, 0.8, 1.1, 1.5, 1.85].entries()) {
+          const garden = gardenWith(pots);
+          const spots = [...placesFor(garden, family(14, `family-${i}`)).values()].map((spot) => garden.spots[spot]!);
+          const tall = [0.59, 0.74, 0.89][i % 3]!;
+          const { width, height } = closeUp({ tall, wide });
+          const distance = fitDistance({ width, height }, FOV, screen, MARGINS, CLOSE_SHARE);
+          const free = freeArea(screen, MARGINS);
+          for (const spot of spots) {
+            const others = [
+              ...spots.filter((other) => other !== spot).map(({ x, z }) => ({ x, z, height: 0.74, half: 0.37 })),
+              ...garden.pots.map(({ x, z }) => ({ x, z, height: BLOOM.tall, half: POT.half })),
+            ];
+            const view = freeView(spot, { tall, wide }, others, distance);
+            const shot = { target: [spot.x, tall * FACE, spot.z] as V3, ...view, distance, fov: FOV };
+            const pose = poseOf(shot, screen, MARGINS);
+            const box = boxOf(spot, [0, tall], wide / 2, pose, screen)!;
+            const where = `${name}, ${pots} pots, ${wide} wide at ${spot.x.toFixed(1)} ${spot.z.toFixed(1)}`;
+            expect(box.left, where).toBeGreaterThan(free.x);
+            expect(box.right, where).toBeLessThan(free.x + free.width);
+            expect(box.top, where).toBeGreaterThan(free.y);
+            expect(box.bottom, where).toBeLessThan(free.y + free.height);
+            expect(
+              Math.max((box.right - box.left) / free.width, (box.bottom - box.top) / free.height),
+              where,
+            ).toBeGreaterThan(0.4);
+            const inFront = [
+              ...spots.filter((other) => other !== spot).map((other) => boxOf(other, [0, 0.74], 0.37, pose, screen)),
+              ...potBoxes(garden, pose, screen),
+            ];
+            const face = boxOf(spot, [tall * 0.3, tall * 0.9], wide * 0.35, pose, screen)!;
+            expect(seenOf(face, inFront), where).toBeGreaterThan(0.7);
+          }
+        }
   });
 });
 
