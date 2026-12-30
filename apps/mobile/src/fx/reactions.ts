@@ -183,6 +183,18 @@ export const REACTIONS: Table = {
   'quest.done': ({ id }, s) => {
     const quest = s.content.questById.get(id);
     if (!quest) return null;
+    // the jar of a family stands on the kitchen table, and there it glows by itself
+    if (quest.tier === 'family')
+      return {
+        sound: 'goal-reached',
+        touch: 'success',
+        ...unless(s, 'family', {
+          text: s.t('shell.note.questDone', { quest: quest.title }),
+          icon: 'jar',
+          key: `quest:${id}`,
+          onPress: () => s.go('family'),
+        }),
+      };
     // the tasks of a festival hang on its poster, all others on the board
     const festival = s.content.events.find((event) => event.id === quest.eventId);
     const place = festival ? 'festival' : 'quests';

@@ -23,7 +23,7 @@ import {
   Words,
 } from '../../ui/index.ts';
 import type { NameCards, Seat, Sitting, TableLayout } from './table.ts';
-import { CHAIR_ABOVE, lineOf, NAME_OVER, NAME_PADDING } from './table.ts';
+import { CHAIR_ABOVE, inLines, lineOf, NAME_OVER, NAME_PADDING } from './table.ts';
 
 export interface TableProps {
   people: readonly Sitting[];
@@ -99,7 +99,7 @@ function Person({ one, seat, names }: { one: Sitting; seat: Seat; names: NameCar
           maxFontSizeMultiplier={1}
           style={{ fontSize: names.letters, lineHeight: lineOf(names.letters) }}
         >
-          {name}
+          {inLines(name, names)}
         </Words>
       </View>
     </Pressable>

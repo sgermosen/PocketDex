@@ -114,10 +114,12 @@ test('twelve people on a small phone', async ({ game }) => {
 for (const size of ['phone', 'small'] as const)
   test(`a full jar rings until somebody opens it, ${size}`, async ({ game }) => {
     await game.open({ age: 'kid', size });
-    await fill(game, 20);
     await sitDown(game, 4, { role: 'kid' });
     await toTheTable(game);
+    await fill(game, 20);
     await expect(at(game, 'open-jar')).toBeInViewport({ ratio: 1 });
+    // the glow says it. A note would lie on the name of the family and on the teacup
+    await expect(game.text('Done: A Street Full of Friends')).toHaveCount(0);
     await game.picture(`full-${size}`, { also: size === 'phone' ? ['tablet'] : [] });
     const before = (await game.state()).player.wallet.buttons;
     // the glass itself opens as well: that is where a small finger goes
@@ -127,6 +129,39 @@ for (const size of ['phone', 'small'] as const)
     expect((await game.state()).player.wallet.buttons).toBe(before + 150);
     await game.picture(`opened-${size}`, { also: size === 'phone' ? ['tablet'] : [] });
   });
+
+test('small fingers drum on everything, and nothing opens that nobody wanted', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await sitDown(game, 4, { role: 'kid' });
+  await game.do((g) => Object.assign(g.nav, { has: () => true }));
+  // the news on the globe leads to the jar, not to the board
+  await fill(game, 20);
+  await game.text('Done: A Street Full of Friends').click();
+  await game.at('family');
+  await game.settled();
+  const before = (await game.state()).player.wallet.buttons;
+  const { x, y, width, height } = (await at(game, 'open-jar').boundingBox())!;
+  // from one side to the other: under the button there are doors as soon as it is gone
+  for (const share of [0.12, 0.37, 0.63, 0.88, 0.12, 0.37, 0.63, 0.88])
+    await game.page.mouse.click(x + width * share, y + height / 2);
+  await expect(at(game, 'jar-next')).toBeVisible();
+  await game.at('family');
+  expect((await game.state()).player.wallet.buttons).toBe(before + 150);
+  // faces, glass and teacup at once
+  for (const id of ['me', 'jar', 'member-p1', 'jar', 'jar', 'member-p2', 'me', 'me']) await at(game, id).click();
+  await game.at('family');
+  // two doors under two hands: one of them opens, and one step back leads to the table again
+  await game.settled(1_000);
+  await game.page.evaluate(() => {
+    const doors = ['door-gift', 'door-friends'].map(
+      (id) => document.querySelector<HTMLElement>(`[data-testid=${id}]`)!,
+    );
+    for (const door of doors) door.click();
+  });
+  await expect.poll(async () => (await game.state()).screen).not.toBe('family');
+  await game.do((g) => g.nav.back());
+  await game.at('family');
+});
 
 test('a child knows what its grown-ups can see', async ({ game }) => {
   await game.open({ age: 'kid' });

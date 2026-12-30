@@ -100,6 +100,20 @@ describe('answers to what happens in the game', () => {
     expect(done(task!.id, 'quests').open).toEqual([['festival']]);
   });
 
+  it('a full jar leads to the kitchen table, and there it needs no words', () => {
+    const { id } = content.quests.find(({ tier }) => tier === 'family')!;
+    const full = [{ type: 'quest.done', id }] as GameEvent[];
+    const s = scene('globe');
+    const [note] = answerTo(full, s).notes;
+    expect(note?.icon).toBe('jar');
+    note?.onPress?.();
+    expect(s.go).toHaveBeenCalledWith('family');
+    expect(s.open).not.toHaveBeenCalled();
+    const there = answerTo(full, scene('family'));
+    expect(there.notes).toEqual([]);
+    expect(there.sounds.map((one) => one.id)).toEqual(['goal-reached']);
+  });
+
   it('a nickname is used when a creature has one', () => {
     const s = scene();
     s.player.creatures.c1!.nickname = 'Pancake';

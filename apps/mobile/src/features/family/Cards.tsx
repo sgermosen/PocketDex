@@ -1,6 +1,6 @@
 /** What lies below the table: the goal of the jar, a letter for the grown-up, and a line that every child may know. */
 import type { MemberRole } from '@game/core';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import {
@@ -23,6 +23,7 @@ import {
   Words,
 } from '../../ui/index.ts';
 import type { FamilyJar } from './table.ts';
+import { LOWEST } from './table.ts';
 
 /** What the jar waits for, what is in it when it is full, or that another one comes by itself. */
 export function JarCard({ jar }: { jar: FamilyJar | null }) {
@@ -95,11 +96,13 @@ export function Unplugged({ state, role }: { state: 'away' | 'paused'; role: Mem
   const t = useText();
   const words = state === 'away' ? t('family.away') : problemText(t, 'suspended');
   const way = role === 'kid' ? 'joinFamily' : 'account';
+  // on the lowest phones the jar has to look out above it
+  const low = useWindowDimensions().height < LOWEST;
   return (
-    <Card look="felt" colour={colours.sky} style={styles.unplugged} testID={state}>
+    <Card look="felt" colour={colours.sky} style={[styles.unplugged, low && styles.low]} testID={state}>
       <View style={styles.sentence}>
-        <Icon name={state === 'away' ? 'phone-pair' : 'postman'} size={56} />
-        <Words kind="strong" style={styles.words}>
+        <Icon name={state === 'away' ? 'phone-pair' : 'postman'} size={low ? 44 : 56} />
+        <Words kind={low ? 'label' : 'strong'} style={styles.words}>
           {words}
         </Words>
       </View>
@@ -147,6 +150,7 @@ const styles = StyleSheet.create({
   letter: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   words: { flexShrink: 1, flexGrow: 1 },
   unplugged: { alignItems: 'center', gap: SPACE.medium },
+  low: { gap: SPACE.small, paddingVertical: SPACE.medium },
   sentence: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   seen: {
     flexDirection: 'row',
