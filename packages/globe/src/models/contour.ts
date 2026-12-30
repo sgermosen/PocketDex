@@ -60,7 +60,7 @@ export function contour(grid: Grid, field: Field, level: number, tolerance: numb
 /** Longer than this no piece of a curve can be wrong by more than a crumb. */
 const SHORT_M = 1;
 /** Farther away from the curve than this a point belongs to another border, such as that of the way. It stays. */
-const OWN_M = 0.9;
+const OWN_M = 1.2;
 
 /** Lets every line bend where the real curve between two of its points is farther away than `tolerance`. Its ends stay. */
 export function refined(c: Contour, height: (x: number, y: number) => number, tolerance: number): Contour {
