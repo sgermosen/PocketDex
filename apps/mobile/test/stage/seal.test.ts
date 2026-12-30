@@ -17,6 +17,10 @@ it('makes the picture solid at the very end, in the painted world and in the rea
   expect(last(read('ar/RoomScene.tsx'), 'ViroARScene')).toBe('<Seal />');
 });
 
+it('is there for every phone: also with bloom the engine leaves it out as long as nothing blooms', () => {
+  expect(read('look/Seal.tsx')).not.toContain('useQuality');
+});
+
 it('changes no colour, hides nothing and catches no finger', () => {
   const row = /\n {2}seal: \[(.*), \{\}\],\n/.exec(read('look/materials.ts'))?.[1];
   expect(row).toBe("{ ...THROUGH, colorWriteMask: ['Alpha'], readsFromDepthBuffer: false }");

@@ -152,7 +152,7 @@ export const PARADE: Record<string, Step> = {
     await g.setTime('20:15');
     await goForAWalk(g);
   },
-  /** On a slow phone, which draws without bloom: soft flakes must not get a dark edge there (stage/look/Seal.tsx). */
+  /** On a slow phone: soft flakes must not get a dark edge (stage/look/Seal.tsx). */
   'globe-snow': async (g) => {
     g.quality('low');
     g.weather('snow');
