@@ -328,7 +328,8 @@ describe('water', () => {
 
   it('is in a fountain, and whoever meets there stands beside it', async () => {
     const v = village()
-      .way({ highway: 'footway' }, [900, 1000], [1040, 1000], [1040, 1100])
+      .way({ highway: 'residential' }, [900, 900], [900, 1000], [900, 1200])
+      .way({ highway: 'footway' }, [900, 1000], [1100, 1000])
       .way({ highway: 'footway' }, [900, 1200], [1100, 1200])
       .way({ amenity: 'fountain' }, ...circle(1000, 1015, 8))
       // only a point on the map
