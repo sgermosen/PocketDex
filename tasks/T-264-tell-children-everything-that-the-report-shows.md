@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-30 10:04
+by: 2026-12-29-a
 needs: [T-073]
 files: [docs/legal/en/privacy-for-children.md, docs/legal/es/privacy-for-children.md, packages/i18n/src/en/settings.ts, packages/i18n/src/es/settings.ts, e2e/settings.spec.ts, docs/COMPLIANCE.md]
 verify: npm run legal && npx vitest run --project mobile ui/legal && npm run e2e -- settings
@@ -29,3 +31,6 @@ The report for grown-ups shows four numbers about a child: metres, minutes, help
 ## Done when
 - [ ] Table, settings and the pictures name the same four things in both languages.
 - [ ] `npm run check` is green.
+
+## Where it stands
+Just started.
