@@ -1,0 +1,202 @@
+/** The camera of the globe: outside of the glass, behind the keeper, and on the way between the two. */
+import type { RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { StageScene } from '../../contracts/stage.ts';
+import { useGame, useWorld } from '../../state/index.ts';
+import { cameraNow } from '../camera/now.ts';
+import { rig } from '../camera/rig.ts';
+import type { Shot } from '../camera/shots.ts';
+import { TRUE_M } from '../camera/world.ts';
+import { director } from '../director.ts';
+import { loop } from '../loop.ts';
+import type { V3 } from '../math.ts';
+import { useFrameSize } from '../scenes/use-shot.ts';
+import { useCalm } from '../use-quality.ts';
+import type { Way } from './flight.ts';
+import { fogIn, shotOnWay, VEIL_S, veilAt, wayBetween, worldsAt } from './flight.ts';
+import type { Follower, Walk } from './follow.ts';
+import { cameraOfHeading, cameraTowards, createLazyTurn, headingOfYaw } from './follow.ts';
+import { mapWork } from './MapLayer.tsx';
+import { worldsNow } from './rising.ts';
+import { FOLLOW_ZOOM, followShot, glassOf, overviewShot } from './view.ts';
+
+/** The camera leaves the fingers' choice alone for this long. */
+const HANDS_OFF_S = 10;
+/** Degrees to each side in which somebody is well in the picture of an upright phone. */
+const IN_VIEW = 8;
+/** Degrees per second that the globe turns on its table. */
+const TURNS = 1.6;
+/** Before the walk begins, everybody has a moment to look at the whole globe. */
+const LOOK_S = 0.8;
+/** A walk that is older than this goes on where it was: nobody flies through the glass after every meeting. */
+const BEGINS_MS = 15_000;
+const BEGINS_M = 3;
+
+const OUTSIDE = { yaw: null, pitch: [14, 78] as [number, number], zoom: [0.3, 1.12] as [number, number] };
+const INSIDE = { yaw: null, pitch: [6, 66] as [number, number], zoom: FOLLOW_ZOOM };
+
+/** Turn of the camera towards somebody near. null = nobody, or so close that every direction is right. */
+function towards(key: string | undefined, { x, z }: Readonly<Walk>): number | null {
+  const it = key === undefined ? undefined : useWorld.getState().near.find((one) => one.key === key);
+  if (!it) return null;
+  const [east, south] = [it.pos.x - x, -it.pos.y - z];
+  return Math.hypot(east, south) < 4 ? null : cameraTowards(east, south);
+}
+
+const justBegun = (): boolean => {
+  const outing = useGame.getState().player?.outing;
+  return !!outing && !outing.sunset && outing.activeMs < BEGINS_MS && outing.meters < BEGINS_M;
+};
+
+interface Flight {
+  from: Shot;
+  way: Way;
+  /** Below 0: it waits, and everybody looks. */
+  seconds: number;
+  landed(): void;
+}
+
+export interface GlobeView {
+  /** Some of the little world can be seen, or will be in a moment. */
+  outside: boolean;
+  /** Degrees: the front of the snow globe looks there. */
+  facing: number;
+  fog: RefObject<[number, number]>;
+}
+
+export function useGlobeView(
+  scene: Extract<StageScene, { kind: 'globe' }>,
+  radiusM: number,
+  ground: (x: number, z: number) => number,
+  follower: Follower,
+): GlobeView {
+  const wide = scene.view === 'overview';
+  const calm = useCalm();
+  const frame = useFrameSize();
+  const { lookAt } = scene;
+  const latest = useRef({ wide, frame, calm, radiusM, ground, lookAt });
+  useEffect(() => {
+    latest.current = { wide, frame, calm, radiusM, ground, lookAt };
+  });
+  const [first] = useState(() => {
+    const ahead = cameraOfHeading(useWorld.getState().headingDeg);
+    const begins = !wide && !calm && justBegun();
+    return { begins, ahead, facing: begins ? ahead : 0 };
+  });
+  const [outside, setOutside] = useState(wide || first.begins);
+  const fog = useRef<[number, number]>([60, 200]);
+
+  useEffect(() => {
+    const lazy = createLazyTurn(first.ahead);
+    /** Degrees that the globe has turned on its table. */
+    let turned = 0;
+    let flight: Flight | null = null;
+    /** Where the camera was sent last. */
+    let sentWide = latest.current.wide || first.begins;
+
+    const outsideShot = (): Shot => {
+      const { frame: area, radiusM: reach } = latest.current;
+      return overviewShot(reach, first.facing + turned, area.screen, area.margins);
+    };
+    const feet = (): V3 => {
+      const { x, z } = follower.now;
+      return [x, latest.current.ground(x, z), z];
+    };
+    const insideShot = (yaw: number, zoom: number): Shot => {
+      const { frame: area } = latest.current;
+      return followShot(feet(), yaw, zoom, area.screen, area.margins);
+    };
+    const showWorlds = (veil: number): void => {
+      const worlds = worldsAt(rig.shot.distance, glassOf(latest.current.radiusM));
+      Object.assign(worldsNow, worlds, { mist: Math.max(worlds.mist, veil) });
+      setOutside(sentWide || flight !== null || worlds.little > 0);
+    };
+
+    const take = (toWide: boolean, look: number): void => {
+      flight?.landed();
+      sentWide = toWide;
+      const from = rig.shot;
+      rig.allow(toWide ? OUTSIDE : INSIDE);
+      if (toWide) turned = 0;
+      else lazy.set(cameraOfHeading(useWorld.getState().headingDeg));
+      const to = toWide ? outsideShot() : insideShot(lazy.yaw, 1);
+      flight = {
+        from,
+        way: wayBetween(from.distance, to.distance, glassOf(latest.current.radiusM)),
+        seconds: -look,
+        landed: director.loading(false, 'the way through the glass'),
+      };
+    };
+    /** The streets must be there before somebody arrives in them. */
+    const mayFly = (): boolean =>
+      sentWide || (mapWork.store.getState().near && director.store.getState().phase === 'open');
+
+    const fly = (now: Flight, dt: number, quiet: boolean): number => {
+      if (now.seconds > 0 || mayFly()) now.seconds += dt;
+      const to = sentWide ? outsideShot() : insideShot(lazy.yaw, 1);
+      if (quiet) {
+        rig.jump(now.seconds < VEIL_S / 2 ? now.from : to);
+        if (now.seconds >= VEIL_S) end(now);
+        return veilAt(now.seconds);
+      }
+      rig.aim(now.seconds <= 0 ? now.from : shotOnWay(now.from, to, now.way.distance(now.seconds)), 0.05);
+      if (now.seconds >= now.way.seconds) end(now);
+      return 0;
+    };
+    const end = (now: Flight): void => {
+      now.landed();
+      flight = null;
+    };
+
+    // the first picture of the set
+    rig.allow(sentWide ? OUTSIDE : INSIDE);
+    if (sentWide) rig.jump(outsideShot());
+    else {
+      // from above, coming down when the curtain opens
+      const home = insideShot(lazy.yaw, 1);
+      rig.jump(latest.current.calm ? home : { ...home, pitch: home.pitch + 16, distance: home.distance * 1.9 });
+    }
+    showWorlds(0);
+    if (first.begins) take(false, LOOK_S);
+
+    const stop = loop.onFrame(({ dt }) => {
+      const { wide: wanted, calm: quiet, lookAt: friend, radiusM: reach } = latest.current;
+      const now = follower.now;
+      if (wanted !== sentWide) take(wanted, 0);
+      let veil = 0;
+      if (sentWide && !quiet) turned += dt * TURNS;
+      if (flight) veil = fly(flight, dt, quiet);
+      else if (sentWide) rig.aim(outsideShot(), 0.3);
+      else {
+        const way = now.walking ? cameraOfHeading(headingOfYaw(now.yaw)) : towards(friend, now);
+        if (!quiet && way !== null && rig.untouched > HANDS_OFF_S) {
+          if (Math.abs(rig.yaw - lazy.yaw) > 0.01) {
+            // what the fingers have turned is the new beginning
+            lazy.set(rig.yaw);
+            rig.settleYaw(rig.yaw);
+          }
+          lazy.step(way, dt, now.walking ? undefined : IN_VIEW);
+        }
+        // the camera looks ahead of the keeper in the direction that the fingers have chosen
+        const { target } = insideShot(rig.yaw, rig.zoomed);
+        rig.aim({ ...insideShot(lazy.yaw, rig.zoomed), target }, rig.shot.distance > TRUE_M ? 0.3 : 0.14);
+      }
+      showWorlds(veil);
+
+      const { distance } = rig.shot;
+      const { scale } = cameraNow;
+      const open = distance > TRUE_M ? 3 * reach : 0;
+      fog.current = fogIn(
+        [(distance * 0.9 + 38 + open) * scale, (distance + 172 + open * 2) * scale],
+        distance * scale,
+        worldsNow.mist,
+      );
+    });
+    return () => {
+      stop();
+      flight?.landed();
+    };
+  }, [follower, first]);
+
+  return { outside, facing: first.facing, fog };
+}

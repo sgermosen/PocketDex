@@ -81,7 +81,8 @@ export function wayBetween(from: number, to: number, glass: number): Way {
 
 /** The camera on this way. Its ends may move meanwhile: somebody walks, and the globe turns. */
 export function shotOnWay(from: Shot, to: Shot, distance: number): Shot {
-  const done = clamp(Math.log(from.distance / distance) / Math.log(from.distance / to.distance), 0, 1);
+  const all = Math.log(from.distance / to.distance);
+  const done = all ? clamp(Math.log(from.distance / distance) / all, 0, 1) : 1;
   const [near, far] = from.distance < to.distance ? [from, to] : [to, from];
   // the closer the camera is, the slower it may move sideways: so the picture glides evenly
   const aside = smooth(0, 1, (distance - near.distance) / (far.distance * 0.8 - near.distance));
