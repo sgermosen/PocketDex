@@ -24,6 +24,14 @@ const lantern = (game: Game, light: number) =>
 const open = (game: Game, item?: string) => game.do((g, id) => g.nav.push('bag', id ? { item: id } : undefined), item);
 const walk = (game: Game) => game.do((g) => g.run({ type: 'outing.start', together: true }));
 const pick = (game: Game, id: string) => game.page.getByTestId(`thing-${id}`).click();
+/** One note after the other says who has moved in. They would lie on the pictures. */
+async function quiet(game: Game, names: readonly string[]): Promise<void> {
+  for (const name of names) {
+    const note = game.page.getByText(new RegExp(`^${name} moves into your garden`, 'i'));
+    await expect(note).toBeVisible();
+    await expect(note).toHaveCount(0);
+  }
+}
 const chosen = (game: Game) => game.page.getByTestId('chosen');
 const button = (game: Game) => game.page.getByTestId('do');
 
@@ -43,6 +51,7 @@ test('all 49 things have their pocket, and every one says what it is', async ({ 
   test.setTimeout(240_000);
   await game.open({ age: 'kid', at: MAY });
   await makeFriends(game, ['snoozle', 'plumpo', 'fortling']);
+  await quiet(game, ['Snoozle', 'Plumpo', 'Fortling']);
   await fill(game, EVERYTHING);
   await open(game);
   // the first one that helps right now lies in the hand
@@ -85,6 +94,7 @@ test('every picture sentence, on the smallest phone', async ({ game }) => {
   const treat = species.find(({ id }) => id === 'snoozle')!.treat;
   const needs = species.find(({ glowUp }) => glowUp?.item)!;
   await makeFriends(game, ['snoozle', needs.id]);
+  await quiet(game, ['Snoozle', needs.name]);
   await fill(game, EVERYTHING);
   await game.do((g) =>
     g.stores.game.setState(({ player: before }) => ({
@@ -270,6 +280,7 @@ test('treats, seeds and keepsakes lead to the place where they are good for some
   const needs = content.species.find(({ glowUp }) => glowUp?.item)!;
   const { treat } = content.speciesById.get('snoozle')!;
   const [snoozle, other] = await makeFriends(game, ['snoozle', needs.id]);
+  await quiet(game, ['Snoozle', needs.name]);
   await game.do((g, uid) => g.run({ type: 'creature.rename', uid, nickname: 'Little Bear' }), snoozle!);
   const inside = { [treat]: 2, 'seed-small': 1, [needs.glowUp!.item!]: 1 };
   await fill(game, inside);

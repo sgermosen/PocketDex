@@ -62,10 +62,14 @@ export const shown = (
 export const forMoney = (offers: readonly OfferDef[]): OfferDef[] =>
   offers.filter((offer) => offer.section === 'family' && offer.price.currency === 'real');
 
+/** Paid, on its way, given back...: what is worth a line in the list. */
+export type Bought<O extends Order> = O & { status: Exclude<Order['status'], 'expired'> };
 /** Everything that was bought, the newest first. What nobody has paid is no purchase. */
-export const latest = <O extends Order>(orders: readonly O[], now: number): O[] =>
+export const latest = <O extends Order>(orders: readonly O[], now: number): Bought<O>[] =>
   orders
-    .filter((order) => order.status !== 'expired' && (order.status !== 'created' || isOpen(order, now)))
+    .filter(
+      (order): order is Bought<O> => order.status !== 'expired' && (order.status !== 'created' || isOpen(order, now)),
+    )
     .sort((a, b) => b.createdAt - a.createdAt);
 
 export type Door = 'account' | 'child' | 'letter' | 'off' | 'open';

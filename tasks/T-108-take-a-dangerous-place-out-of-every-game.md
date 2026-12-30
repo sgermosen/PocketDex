@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 03:54
+by: 2026-12-30-a
 needs: [T-066, T-109]
 files: [packages/core/src/api.ts, packages/globe/src/types.ts, packages/globe/src/map/join.ts, packages/globe/src/map/ground.ts, packages/globe/src/map/build.ts, packages/globe/src/map/quiet.ts (new), packages/globe/src/index.ts, packages/globe/test/quiet.test.ts (new), apps/server/src/db/migrations/013_quiet.sql (new), apps/server/src/services/quiet.ts (new), apps/server/src/services/atlas.ts, apps/server/src/services/index.ts, apps/server/src/routes/public.ts, apps/server/src/cli/quiet.ts (new), apps/server/src/cli/index.ts, apps/server/test/quiet.test.ts (new), apps/mobile/src/contracts/services.ts, apps/mobile/src/services/net/client.ts, apps/mobile/src/services/shared/keys.ts, apps/mobile/src/state/regions.ts, apps/mobile/src/state/device.ts, apps/mobile/src/state/start.ts, apps/mobile/src/features/globe/WaysSheet.tsx, apps/mobile/src/features/globe/NotHere.tsx (new), apps/mobile/test/regions.test.ts (new), apps/mobile/test/net-client.test.ts, apps/mobile/test/support/server.ts, packages/i18n/src/en/home.ts, packages/i18n/src/es/home.ts, e2e/globe.spec.ts, infra/README.md, docs/DEPLOYMENT.md, docs/COMPLIANCE.md, docs/ROADMAP.md, docs/legal/SAFETY_CONCEPT.md, docs/legal/DATA_MAP.md]
 verify: npx vitest run --project globe && npx vitest run --project server quiet public cli && npx vitest run --project mobile regions device net-client && npm run e2e -- globe
@@ -60,3 +62,6 @@ enough for everybody, one touch is enough for the own phone, and a map that some
 - [ ] `git grep -n "never asks\|never ask for it again\|same square twice"` finds nothing that is no longer true
 - [ ] A second agent has read what leaves the phone in this change
 - [ ] `npm run check` is green, pictures of the sheet in both languages were looked at
+
+## Where it stands
+Just started.

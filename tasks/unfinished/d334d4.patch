@@ -1,6 +1,355 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
+diff --git a/apps/mobile/src/features/index.ts b/apps/mobile/src/features/index.ts
+index 01522f4a152bb465b01d3aecccb9762883ca9a1f..b6aa30f42c81dc96662be024e23f7ab65ba42e10 100644
+--- a/apps/mobile/src/features/index.ts
++++ b/apps/mobile/src/features/index.ts
+@@ -27,6 +27,7 @@ import { screens as safety } from './safety/index.ts';
+ import { screens as saga } from './saga/index.ts';
+ import { screens as settings } from './settings/index.ts';
+ import { screens as shop } from './shop/index.ts';
++import { screens as store } from './store/index.ts';
+ import { screens as story } from './story/index.ts';
+ import { screens as wardrobe } from './wardrobe/index.ts';
+ import { screens as welcome } from './welcome/index.ts';
+@@ -50,6 +51,7 @@ const FEATURES: readonly ScreenTable[] = [
+   saga,
+   settings,
+   shop,
++  store,
+   story,
+   wardrobe,
+   welcome,
+diff --git a/apps/mobile/src/features/store/FamilyStoreScreen.tsx b/apps/mobile/src/features/store/FamilyStoreScreen.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..6d8471e5522e6389c8fa35a64cc852bebbffa3c3
+--- /dev/null
++++ b/apps/mobile/src/features/store/FamilyStoreScreen.tsx
+@@ -0,0 +1,323 @@
++import type { OfferDef, OfferId } from '@game/core';
++import { useRef, useState } from 'react';
++import { StyleSheet, View } from 'react-native';
++import type { Screens } from '../../contracts/nav.ts';
++import { NetError } from '../../contracts/services.ts';
++import { nav } from '../../nav/index.ts';
++import { services } from '../../services/index.ts';
++import type { PurchaseResult } from '../../state/index.ts';
++import { payments, useGame, useSession } from '../../state/index.ts';
++import { useAbout } from '../../state/use-about.ts';
++import {
++  Button,
++  Card,
++  EmptyState,
++  feel,
++  Loading,
++  Page,
++  PeoplePicker,
++  problemText,
++  Row,
++  Rows,
++  SPACE,
++  tell,
++  toast,
++  useText,
++  Words,
++} from '../../ui/index.ts';
++import { Closed, Off } from './Doors.tsx';
++import { OfferCard, OfferPicture } from './OfferCard.tsx';
++import { Orders } from './Orders.tsx';
++import { readLegal } from './read-legal.tsx';
++import type { Buyer } from './store.ts';
++import { door, enoughToday, kindOf, latest, left, mine, shown, spentThisMonth } from './store.ts';
++import type { Books, Till } from './use-till.ts';
++import { changeRules, usePrices, useTill } from './use-till.ts';
++import { Who } from './Who.tsx';
++
++/**
++ * The family store: seven quiet things with a real price. It explains more than it sells. No badge and no news leads here, and nothing in it is
++ * larger, newer or better than the rest.
++ */
++export function FamilyStoreScreen({ params }: { params: Screens['familyStore'] }) {
++  const status = useSession((s) => s.status);
++  const role = useSession((s) => s.role);
++  const emailVerified = useSession((s) => s.emailVerified);
++  // whoever cannot buy here asks nobody for orders and prices
++  const outside = door({ status, role, emailVerified, purchases: 'off' });
++  if (outside === 'account' || outside === 'child' || outside === 'letter') return <Closed door={outside} />;
++  return <Inside wanted={params?.offer} />;
++}
++
++function Inside({ wanted }: { wanted: OfferId | undefined }) {
++  const t = useText();
++  const till = useTill();
++  const { books, problem, again } = till;
++  if (!books)
++    return (
++      <Page title={t('familyStore.title')} ground="paper" onBack={nav.back} testID="store-waits">
++        {problem ? (
++          <EmptyState
++            icon="postman"
++            title={problemText(t, problem)}
++            action={{ label: t('common.button.tryAgain'), icon: 'sign-again', onPress: again }}
++          />
++        ) : (
++          <Loading />
++        )}
++      </Page>
++    );
++  if (books.purchases === 'off')
++    return (
++      <Off capCents={books.capCents}>
++        <Below books={books} till={till} />
++      </Off>
++    );
++  return <Open books={books} till={till} wanted={wanted} />;
++}
++
++type Refusal = { offer: OfferId; is: 'limit' | 'notOnSale' } | { offer: OfferId; is: 'problem'; error: unknown };
++
++function Open({ books, till, wanted }: { books: Books; till: Till; wanted: OfferId | undefined }) {
++  const t = useText();
++  const { prices, state, again } = usePrices();
++  const content = useGame((g) => g.content);
++  const playerId = useSession((s) => s.playerId);
++  const owned = useGame((g) => g.player.wardrobe.owned);
++  const passDays = useGame((g) => g.player.passDays);
++  const people = useSession((s) => s.family?.members) ?? [];
++  const [chosen, choose] = useState<string | null>(null);
++  const [busy, setBusy] = useState<OfferId | null>(null);
++  const [refusal, setRefusal] = useState<Refusal | null>(null);
++  /** Two quick touches come before the page knows that it is busy. */
++  const paying = useRef(false);
++
++  const now = services.clock.now();
++  const { orders, capCents } = books;
++  const offers = shown(content.offers, prices, content.live.flags, wanted);
++  const person = people.find((one) => one.playerId === chosen);
++  const buyer = (id: string): Buyer => ({ playerId: id, ...(id === playerId ? { owned } : {}) });
++
++  function instead(offer: OfferDef): string | null {
++    if (!person) return null;
++    const name = t.nickname(person.nickname);
++    if (mine(offer, buyer(person.playerId), orders, now)) return t('familyStore.has', { name });
++    if (enoughToday(offer, buyer(person.playerId), orders, now)) return t('familyStore.enough', { name });
++    return null;
++  }
++
++  async function buy(offer: OfferDef, forId: string): Promise<void> {
++    const one = people.find(({ playerId: id }) => id === forId);
++    const price = prices[offer.id];
++    if (!one || !price || paying.current || offer.price.currency !== 'real') return;
++    setRefusal(null);
++    const who = buyer(forId);
++    if (mine(offer, who, orders, now) || enoughToday(offer, who, orders, now)) return;
++    if (offer.price.cents > left(capCents, spentThisMonth(orders, now))) {
++      feel.softNo();
++      setRefusal({ offer: offer.id, is: 'limit' });
++      // another grown-up may have changed it a moment ago
++      return till.look();
++    }
++    paying.current = true;
++    setBusy(offer.id);
++    const name = t.nickname(one.nickname);
++    try {
++      const reason = t('familyStore.reason', { offer: offer.name, name, price: price.text });
++      const result = await payments.buy(offer.id, forId, reason);
++      void till.look();
++      say(offer, name, result);
++    } catch (error) {
++      feel.softNo();
++      const code = error instanceof NetError ? error.code : null;
++      if (code === 'monthlyCap') setRefusal({ offer: offer.id, is: 'limit' });
++      else if (code === 'offerUnavailable') setRefusal({ offer: offer.id, is: 'notOnSale' });
++      else setRefusal({ offer: offer.id, is: 'problem', error });
++      // switched off, owned, or bought on another phone: the page shows how it is now, also what the operators have changed
++      void till.look();
++      void useGame
++        .getState()
++        .syncNow()
++        .catch(() => undefined);
++    } finally {
++      paying.current = false;
++      setBusy(null);
++    }
++  }
++
++  function say(offer: OfferDef, name: string, result: PurchaseResult): void {
++    const picture = <OfferPicture offer={offer} size={128} />;
++    switch (result.status) {
++      // somebody has changed their mind, and that needs no words
++      case 'cancelled':
++        return;
++      case 'delivered': {
++        const pass = offer.grants.find((grant) => grant.type === 'pass');
++        const text = t(`familyStore.there.${kindOf(offer)}`, { name, days: pass?.days ?? 0 });
++        return void tell({ title: t('familyStore.there.title'), text, picture, grownUp: true });
++      }
++      case 'pending':
++      case 'checking': {
++        const text = t(`familyStore.${result.status}.text`);
++        return void tell({ title: t(`familyStore.${result.status}.title`), text, picture, grownUp: true });
++      }
++      case 'failed': {
++        const text = result.paid ? problemText(t, 'receiptRefused') : t('familyStore.failed.text');
++        return void tell({ title: t('familyStore.failed.title'), text, icon: 'purse', grownUp: true });
++      }
++    }
++  }
++
++  function touch(offer: OfferDef): void {
++    if (paying.current) return;
++    if (chosen) return void buy(offer, chosen);
++    nav.tray(Who, {
++      people,
++      onPick(id: string) {
++        choose(id);
++        nav.back();
++        void buy(offer, id);
++      },
++    });
++  }
++
++  return (
++    <Page title={t('familyStore.title')} ground="paper" onBack={nav.back} testID="store-open">
++      <Month books={books} now={now} />
++      {people.length > 1 && offers.length > 0 ? (
++        <View style={styles.who} pointerEvents={busy ? 'none' : 'auto'}>
++          <Words kind="heading" align="center">
++            {t('familyStore.who')}
++          </Words>
++          <PeoplePicker
++            people={people}
++            value={chosen}
++            onChange={(id) => {
++              choose(id);
++              setRefusal(null);
++            }}
++            label={t('familyStore.who')}
++            testID="store-who"
++          />
++        </View>
++      ) : null}
++      {offers.map((offer) => (
++        <OfferCard
++          key={offer.id}
++          offer={offer}
++          price={prices[offer.id]!.text}
++          instead={instead(offer)}
++          more={
++            kindOf(offer) === 'pass' && chosen === playerId && passDays > 0
++              ? t('familyStore.passLeft', { count: passDays })
++              : undefined
++          }
++          busy={busy === offer.id}
++          resting={busy !== null && busy !== offer.id}
++          onBuy={() => touch(offer)}
++        >
++          {refusal?.offer === offer.id ? (
++            <View style={styles.refusal}>
++              <Words kind="strong" align="center" accessibilityLiveRegion="polite" testID="store-refusal">
++                {refusal.is === 'problem' ? problemText(t, refusal.error) : t(`familyStore.${refusal.is}`)}
++              </Words>
++              {refusal.is === 'limit' ? (
++                <Button
++                  label={t('familyStore.rules')}
++                  kind="quiet"
++                  onPress={() => nav.push('safety')}
++                  testID="store-rules"
++                />
++              ) : null}
++            </View>
++          ) : null}
++        </OfferCard>
++      ))}
++      {offers.length === 0 && state === 'loading' ? <Loading /> : null}
++      {offers.length === 0 && state !== 'loading' ? (
++        <Card style={styles.silent} testID="store-silent">
++          <Words align="center">{t('familyStore.silent')}</Words>
++          <Button label={t('common.button.tryAgain')} icon="sign-again" kind="secondary" onPress={again} />
++        </Card>
++      ) : null}
++      <Below books={books} till={till} />
++    </Page>
++  );
++}
++
++/** How much of the limit is used, in one calm line. In the money of this store, or in dollars as long as nobody knows better. */
++function Month({ books: { orders, capCents }, now }: { books: Books; now: number }) {
++  const t = useText();
++  const spent = spentThisMonth(orders, now);
++  const about = useAbout(spent, capCents);
++  return (
++    <Rows>
++      <Row
++        icon="calendar"
++        title={
++          about
++            ? t('familyStore.month', { spent: about[0]!, cap: about[1]! })
++            : t('familyStore.monthDollars', { spent: t.number(spent / 100), cap: t.number(capCents / 100) })
++        }
++        text={t('familyStore.monthText')}
++        onPress={() => nav.push('safety')}
++        testID="store-month"
++      />
++    </Rows>
++  );
++}
++
++/** Below everything, also while purchases are off: what was bought, how the money comes back, and the way out. */
++function Below({ books, till }: { books: Books; till: Till }) {
++  const t = useText();
++  const people = useSession((s) => s.family?.members) ?? [];
++  const bought = latest(books.orders, services.clock.now());
++  const [busy, setBusy] = useState(false);
++
++  async function switchOff(): Promise<void> {
++    setBusy(true);
++    try {
++      await changeRules({ purchases: 'off' });
++      feel.off();
++    } catch (error) {
++      feel.softNo();
++      toast({ text: problemText(t, error), key: 'refused' });
++    }
++    setBusy(false);
++  }
++
++  return (
++    <>
++      {bought.length > 0 ? <Orders orders={bought} people={people} look={till.look} /> : null}
++      <Rows>
++        <Row
++          icon="sign-info"
++          title={t('familyStore.refunds')}
++          onPress={() => readLegal('refunds')}
++          testID="store-refunds"
++        />
++        <Row
++          icon="sign-info"
++          title={t('familyStore.terms')}
++          onPress={() => readLegal('terms-of-use')}
++          testID="store-terms"
++        />
++      </Rows>
++      {books.purchases === 'on' ? (
++        <Button
++          label={t('familyStore.switchOff')}
++          kind="quiet"
++          busy={busy}
++          onPress={() => void switchOff()}
++          testID="store-switch-off"
++        />
++      ) : null}
++    </>
++  );
++}
++
++const styles = StyleSheet.create({
++  who: { gap: SPACE.medium },
++  refusal: { alignItems: 'center', gap: SPACE.tiny },
++  silent: { alignItems: 'center', gap: SPACE.medium },
++});
 diff --git a/apps/mobile/src/features/store/index.ts b/apps/mobile/src/features/store/index.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..992bfe33d411b3058e076d8a6c5593fa74cfce7f
