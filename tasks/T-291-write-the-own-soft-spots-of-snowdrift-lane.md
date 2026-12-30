@@ -69,3 +69,5 @@ New ribbons: yaybell `infinity`, sledward `wave`, tobogganza `circle`, spoutfit 
 | slosheep | One sheep... one sheep... one sheep... zzz. | In its dream there are TWO sheep. Which one goes first? |
 
 All the ribbons of the later forms fit their stories; none was changed. The box about the page in the album is the only thing between this task and `done`: it is for the lead.
+
+**The last reader, who had all 368 before them** (2026-12-30-a, 11:28 UTC): new are Yaybell, Mittamigo, Lostopus (a stone in the shoe is no present) and Coatinue (Tiptoegether already asks for one more song), and Frousers in Spanish. No charm was changed. Why: *Decided, and why* in the journal. A missing soft spot is an error of `content:check` now, so nothing about `validate.ts` is left.

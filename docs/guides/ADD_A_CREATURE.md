@@ -54,6 +54,7 @@ Its element already gives it two soft spots, which it shares with many. `wish` i
 - **A tiny joke or a tender truth, at most 60 characters, in Spanish too** (it shares the smallest phone with five charms and the face). Test: would it also fit its neighbour? Then it is not good enough. *"Half a marshmallow"*, *"the third stair"*, *"the good vase"* fit nobody else
 - **The element has to make sense by itself**, because a child sees the picture of the charm before it hears the reason: flowers for bloom, a glass of water for splash, slippers or two warm hands for cozy
 - **Not** its own element, **not** one of the two that this element needs anyway, **not** what it grumbles at (`packages/core/src/chart.ts`). No two forms of a family need the same. In one globe nobody has the same sentence, every charm is somebody's own soft spot, and none belongs to more than five
+- Look at what the others of the same charm say before you write. There are enough questions that answer themselves, naps in which something never happens and songs that are followed by one more
 - It is about a need, never about a mistake. It shames nobody, frightens nobody, and passes the copy test of the story bible
 - In Spanish (`wish` in `packages/content/src/es/`) it is written as a Spanish joke, and not translated: *"Un cohete sin chispa se queda en parche."*
 

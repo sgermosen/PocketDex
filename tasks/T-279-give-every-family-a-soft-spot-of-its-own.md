@@ -81,6 +81,6 @@ After this task every Brumigo of Cozy Hollow, the globe that everybody sees firs
 - **The words:** forty in each language, at most 60 letters in both, which `content:check` holds. The longest is that of sockrates in Spanish
 - **Where one sees it:** Wick's hint and answer, the card "Only Dozibel has this one" on the page in the album, the console, the album as a web page. Pictures: `own-hint`, `own-reason`, `long-reason` (`encounter`), `friend-middle` (`album`)
 - **Later forms:** as in the table above, except plumpion (stays jumpy, star: it hops like a champion), sewprise (jumpy, spiral) and bedgehog (grumpy, star). 14 models were built here and looked at in both clips; T-233 knows that they have to go into the next native build
-- **The other 328:** T-286 to T-293. When the last of them is done the warning in `validate.ts` becomes an error
+- **The other 328:** T-286 to T-293. All are written, so since 11:28 UTC a missing one is an error in `validate.ts`, with two lines in `mistakes.test.ts`
 
 **Look here first when you play it:** a Brumigo of another globe (no own one yet, must be as before); a whole meeting with a little one on the smallest phone in Spanish; whether a buddy of the own element feels right, because it helps as well.

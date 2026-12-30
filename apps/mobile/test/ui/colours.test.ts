@@ -20,8 +20,9 @@ describe('readable in the sun', () => {
     }
   });
 
-  it('text on every toy, whatever colour somebody chooses', () => {
-    const chosen = [
+  /** Whatever colour somebody chooses. */
+  const chosen = (
+    [
       ...content.realms.map(({ id, theme }) => [id, theme.accent]),
       ...content.species.flatMap(({ id, tint }) => tint.map((one) => [id, one])),
       ...ELEMENTS.map((one) => [one, ELEMENT_COLOURS[one].main]),
@@ -37,11 +38,18 @@ describe('readable in the sun', () => {
         '#ffffff',
         '#808080',
       ].map((one) => [one, one]),
-    ] as Array<[string, string]>;
-    const weak = chosen
-      .map(([name, colour]) => ({ name, colour, ...vinyl(colour) }))
-      .filter(({ face, on }) => contrast(face, on) < 4.5);
-    expect(weak).toEqual([]);
+    ] as Array<[string, string]>
+  ).map(([name, colour]) => ({ name, colour, ...vinyl(colour) }));
+
+  it('text on every toy, whatever colour somebody chooses', () => {
+    expect(chosen.filter(({ face, on }) => contrast(face, on) < 4.5)).toEqual([]);
+  });
+
+  it('the colour of a white handkerchief as a word on paper', () => {
+    for (const paper of [colours.paper, colours.paperLight, colours.paperDeep])
+      expect(chosen.filter(({ ink }) => contrast(ink, paper) < 4.5)).toEqual([]);
+    // what can be read already stays as it is
+    expect(vinyl(colours.navy).ink).toBe(colours.navy);
   });
 
   it('a toy has a lit edge above and a darker underside', () => {

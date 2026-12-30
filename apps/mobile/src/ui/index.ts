@@ -97,7 +97,7 @@ export { inSentences, toSay } from './text/sentences.ts';
 export { useSaid } from './text/useSaid.ts';
 export { useText } from './text/useText.ts';
 export { Words } from './text/Words.tsx';
-export { alpha, mix } from './theme/colour-math.ts';
+export { alpha, mix, readableUnder } from './theme/colour-math.ts';
 export type { RealmColours, Vinyl } from './theme/colours.ts';
 export { colours, ELEMENT_COLOURS, MOOD_COLOURS, RARITY_COLOURS, realmColours, vinyl } from './theme/colours.ts';
 export { glide } from './theme/motion.ts';
