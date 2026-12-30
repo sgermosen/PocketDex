@@ -8,11 +8,13 @@ import { Sparkles } from '../../fx/index.ts';
 import { nav, useAwake, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useStage, useStageMissing } from '../../stage/index.ts';
+import { useSleepyBattery } from '../../state/battery.ts';
 import { useDusk } from '../../state/dusk.ts';
 import { useGame } from '../../state/index.ts';
 import { wayOf } from '../../state/way.ts';
 import {
   Button,
+  ECLIPSE_SIGN,
   FirstMoments,
   GrownUpLine,
   Icon,
@@ -27,8 +29,6 @@ import {
   useText,
   useTheme,
 } from '../../ui/index.ts';
-import { ECLIPSE_SIGN } from '../globe/Edges.tsx';
-import { useSleepyBattery } from '../globe/use-sleepy-battery.ts';
 import type { Spot } from './LightRun.tsx';
 import { LightRun } from './LightRun.tsx';
 

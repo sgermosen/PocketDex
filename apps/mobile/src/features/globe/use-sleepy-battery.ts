@@ -1,17 +1,9 @@
 import type { Outing } from '@game/core';
 import { useCallback, useEffect, useState } from 'react';
 import { services } from '../../services/index.ts';
-import { isBatterySleepy } from './now.ts';
 
 /** When the walk began in which it was said. On this phone, because a phone that is almost empty likes to close apps. */
 const SAID = 'walk.battery';
-
-/** What is left in the battery is for calling now. Until it is charged. */
-export function useSleepyBattery(): boolean {
-  const [sleepy, setSleepy] = useState(false);
-  useEffect(() => services.device.onBattery((state) => setSleepy((before) => isBatterySleepy(before, state))), []);
-  return sleepy;
-}
 
 /** "The battery is getting sleepy": said once in a walk. A second time would only make a child worry. */
 export function useBatteryNote(sleepy: boolean, outing: Outing | null): { waits: boolean; said(): void } {

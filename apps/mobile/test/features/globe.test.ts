@@ -7,7 +7,6 @@ import type { DuskWatch } from '../../src/features/globe/now.ts';
 import {
   daylightOf,
   duskOf,
-  isBatterySleepy,
   isCutOff,
   momentOf,
   presentsIn,
@@ -15,6 +14,7 @@ import {
   troubleOf,
   watchDusk,
 } from '../../src/features/globe/now.ts';
+import { isBatterySleepy } from '../../src/services/shared/battery.ts';
 import type { Dusk } from '../../src/state/dusk.ts';
 
 const HERE: Vec2 = { x: 0, y: 0 };
