@@ -31,6 +31,8 @@ import type { Spot } from '../room.ts';
 const MAT = '#93cf86';
 /** The ring begins this many times as wide as the mat. */
 const WIDE = 2.05;
+/** Room below the mat, as a share of its width: the ring can be seen as a whole when it is almost there. */
+const BELOW = 0.22;
 const TOUCH = { great: 'light', good: 'soft', soft: 'tick' } as const;
 const DOTS = Array.from({ length: TAPS.dots }, (_, i) => i);
 
@@ -46,7 +48,8 @@ export function TippyTap({ round, clock, room, tint }: ToysProps<Taps, 'tap'>) {
   const matSize = Math.round(172 * scale);
   const pawSize = matSize * 0.42;
   const dotSize = Math.round(34 * Math.max(0.86, scale));
-  const at: Spot = { x: hands.middle.x, y: hands.bottom - matSize / 2 };
+  const below = big ? 0 : Math.min(matSize * BELOW, hands.bottom - hands.top - matSize);
+  const at: Spot = { x: hands.middle.x, y: hands.bottom - below - matSize / 2 };
 
   /** In calm motion the feet only lift a little. */
   const high = calm ? 0.25 : 1;

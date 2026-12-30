@@ -75,7 +75,7 @@ export const encounter = {
   leave: {
     later: 'Later',
     ask: 'Shall it wait here for you?',
-    yes: 'Yes, see you soon',
+    yes: 'See you soon',
     no: 'I’ll stay',
   },
 } as const;

@@ -69,7 +69,7 @@ export const encounter = {
   leave: {
     later: 'Más tarde',
     ask: '¿Quieres que te espere aquí?',
-    yes: 'Sí, ahora vuelvo',
+    yes: 'Ahora vuelvo',
     no: 'Me quedo',
   },
 } as const satisfies Translation<typeof source>;

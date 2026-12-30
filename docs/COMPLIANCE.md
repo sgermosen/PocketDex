@@ -38,7 +38,7 @@ where it lives. **When a feature breaks a principle, the feature goes.**
 | **Built** | In the code on 24 December 2026, with a test |
 | **Designed** | Decided and written down, not in the code yet |
 | **G1 ... G29** | Something is missing: [section 8](#8-what-is-missing) |
-| **L1 ... L22** | Question for the lawyer: [section 9](#9-questions-for-the-lawyer) |
+| **L1 ... L24** | Question for the lawyer: [section 9](#9-questions-for-the-lawyer) |
 | **-** | Nothing open that we know of |
 
 **Most screens did not exist on that day.** A file name in the tables means: this is code. Everything that a family sees or taps is the design of the
@@ -379,6 +379,8 @@ Give the lawyer this page and the folder [legal/](legal/README.md). Ask for answ
 | **L20** | **A child follows a wrong map and is hurt. Who pays?** Which insurance do we need, and from which day? | Insurance before the first family outside the team |
 | **L21** | UK Online Safety Act: do gifts and twelve fixed pictures make us a "user-to-user service"? | Unclear. Before the UK opens |
 | **L22** | EU Accessibility Act: is the family store a shop in this sense? Do we count as a very small company? | Very small: free of it |
+| **L23** | The 3D engine contains ARCore of Google on both phones, on the iPhone too (seen in its files, not in any document of ours). Do the [additional terms of ARCore](https://developers.google.com/ar/develop/terms) want a sentence in our [terms of use](legal/en/terms-of-use.md), and does the sentence that Android shows belong on the iPhone as well? | Unclear, the terms were not readable from where we work. One sentence more hurts nobody |
+| **L24** | The drawing library Skia contains the *DNG SDK* of Adobe. Its agreement asks whoever sells a product with it to hold Adobe harmless. May we accept that, or do we leave this part out when we build? | We never open such pictures. Harmless for us |
 
 ## 10. What only the owner can do
 

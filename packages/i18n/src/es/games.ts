@@ -5,7 +5,7 @@ import type { Translation } from '../types.ts';
 export const games = {
   enough: 'Así está bien',
   again: 'Otra vez, por favor',
-  slowly: 'Despacito... muy despacito...',
+  slowly: 'Despacito... muy\u00a0despacito...',
 
   'big-breaths': {
     say: '¿Crece? Presiona.\n¿Se encoge? Suelta.',
@@ -14,16 +14,16 @@ export const games = {
     pad: 'Mantén presionado aquí para inhalar',
   },
   'warm-heart': {
-    say: 'Frota el corazoncito hasta que brille.',
+    say: 'Frota el corazoncito hasta que\u00a0brille.',
     heart: 'Un corazoncito con frío. Frótalo para darle calor.',
   },
   statue: {
-    say: 'Apoya un dedo aquí. Muy, muy quieto...',
-    look: 'Sin tocar... ¿Quién se asoma?',
+    say: 'Apoya un dedo aquí.\nMuy, muy quieto...',
+    look: 'Sin tocar... ¿Quién\u00a0se\u00a0asoma?',
     hand: 'Apoya un dedo aquí sin moverlo',
   },
   'night-lights': {
-    say: 'Mira qué farol se enciende...',
+    say: 'Mira qué farol se\u00a0enciende...',
     turn: '¡Ahora tú!\nEn el mismo orden.',
     lantern: {
       round: 'Farol redondo',
@@ -36,12 +36,12 @@ export const games = {
     },
   },
   'tickle-bubbles': {
-    say: '¡Revienta las burbujas que se ríen!',
+    say: '¡Revienta las burbujas que\u00a0se\u00a0ríen!',
     laughs: 'Una burbuja que se ríe',
     sneezes: 'Una burbuja resfriada',
   },
   'tippy-tap': {
-    say: 'Toca cuando el aro llegue a los pies.',
+    say: 'Toca cuando el aro llegue a\u00a0los\u00a0pies.',
     dots: 'Uno, dos, tres... ¡y\u00a0toca!',
     feet: 'Dos pies que quieren saltar',
   },

@@ -1,8 +1,11 @@
-/** Texts for the eight soothing games. Same keys in src/es/games.ts. Wick says the sentences, nobody is ever told off. */
+/**
+ * Texts for the eight soothing games. Same keys in src/es/games.ts. Wick says the sentences, nobody is ever told off. They have at most two
+ * lines on the smallest phone; \u00a0 keeps the last words together, so that none of them stands alone.
+ */
 export const games = {
   enough: 'That is enough',
   again: 'Show me again',
-  slowly: 'Slowly... very slowly...',
+  slowly: 'Slowly... very\u00a0slowly...',
 
   /** Grumpy: breathe with the paper lantern. */
   'big-breaths': {
@@ -14,13 +17,13 @@ export const games = {
   },
   /** Gloomy: rub a cold little heart. */
   'warm-heart': {
-    say: 'Rub the little heart warm.',
+    say: 'Rub the little heart\u00a0warm.',
     heart: 'A cold little heart. Rub it warm.',
   },
   /** Shy: it peeks out as long as nothing moves. */
   statue: {
-    say: 'Rest a finger here. Now be very still...',
-    look: 'Hands off... Who is peeking?',
+    say: 'Rest a finger here.\nNow be very still...',
+    look: 'Hands off... Who\u00a0is\u00a0peeking?',
     hand: 'Rest a finger here and keep still',
   },
   /** Scared: lanterns light up, one after the other. */
@@ -39,7 +42,7 @@ export const games = {
   },
   /** Silly: pop the laughing bubbles, not the ones with a cold. */
   'tickle-bubbles': {
-    say: 'Pop the bubbles that laugh!',
+    say: 'Pop the bubbles that\u00a0laugh!',
     laughs: 'A laughing bubble',
     sneezes: 'A bubble with a cold',
   },
@@ -60,7 +63,7 @@ export const games = {
   },
   /** Sleepy: rock the moon. */
   lullaby: {
-    say: 'Rock the moon, very slowly.',
+    say: 'Rock the moon, very\u00a0slowly.',
     cradle: 'A moon that wants to be rocked',
     moon: 'Rock to the moon',
     star: 'Rock to the star',

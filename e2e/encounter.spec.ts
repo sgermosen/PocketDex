@@ -269,7 +269,7 @@ test('it waits for later, and somebody may change their mind', async ({ game }) 
 
   await game.tap('Later');
   const { mist } = (await encounter(game))!;
-  await game.tap('Yes, see you soon');
+  await game.tap('See you soon');
   await game.at('globe');
   const { player } = await game.state();
   expect(player.encounter).toBeNull();
