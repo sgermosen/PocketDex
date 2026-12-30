@@ -29,7 +29,10 @@ export function pairStep(who: Who, guest: Guest | null = null): PairStep {
 export type Answer = 'child' | 'grownUp';
 export type JoinStep = 'atTable' | 'who' | Answer;
 /** The phone that joins. A child whose session is over comes back to its own chair, so nobody asks who it is. */
-export function joinStep({ status, role, problem }: Omit<Who, 'emailVerified' | 'family'>, answer: Answer | null): JoinStep {
+export function joinStep(
+  { status, role, problem }: Omit<Who, 'emailVerified' | 'family'>,
+  answer: Answer | null,
+): JoinStep {
   if (status === 'guest') return answer ?? 'who';
   return problem === 'expired' && role === 'kid' ? 'child' : 'atTable';
 }
@@ -72,7 +75,8 @@ export const phonesOf = (sessions: readonly DeviceSession[], playerId: string): 
 /** "BCDFGHJK" as people read it aloud: BCDF GHJK. */
 export const split = (code: string): string => `${code.slice(0, 4)} ${code.slice(4)}`;
 /** For the ear: letter by letter, with a breath in the middle. */
-export const spelt = (code: string): string => [code.slice(0, 4), code.slice(4)].map((half) => [...half].join(' ')).join(', ');
+export const spelt = (code: string): string =>
+  [code.slice(0, 4), code.slice(4)].map((half) => [...half].join(' ')).join(', ');
 
 /** Letters that are easily taken for another one are in no code. Typed ones make the whole word wrong, and nobody would find out why. */
 const NEVER = /[^BCDFGHJKMNPQRSTVWXYZ2-9\s-]/i;

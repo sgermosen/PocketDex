@@ -31,6 +31,8 @@ export interface CoachMarkProps {
   at: { x: number; y: number };
   /** One short sentence below the hand. */
   text?: string;
+  /** Points from `at` down to the sentence, when something large stands there. Default: right below the hand. */
+  below?: number;
   size?: number;
   /** For screen readers when there is no text. */
   label?: string;
@@ -41,7 +43,7 @@ const EDGE = 12;
 const LENGTH: Record<Gesture['kind'], number> = { tap: 1300, hold: 2200, drag: 1900, rub: 1700, path: 2600 };
 
 /** A felt glove shows what to do. It never blocks a touch. */
-export function CoachMark({ gesture, at, text, size = 92, label }: CoachMarkProps) {
+export function CoachMark({ gesture, at, text, size = 92, below = size, label }: CoachMarkProps) {
   const { calm } = useTheme();
   const { width } = useWindowDimensions();
   const clock = useSharedValue(0);
@@ -146,7 +148,7 @@ export function CoachMark({ gesture, at, text, size = 92, label }: CoachMarkProp
         <View
           style={[
             styles.note,
-            { top: size, left: Math.min(width - EDGE - NOTE - at.x, Math.max(EDGE - at.x, -NOTE / 2)) },
+            { top: below, left: Math.min(width - EDGE - NOTE - at.x, Math.max(EDGE - at.x, -NOTE / 2)) },
           ]}
         >
           <Ink value={colours.ink}>

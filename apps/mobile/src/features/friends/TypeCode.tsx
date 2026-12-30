@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { nav } from '../../nav/index.ts';
 import { Button, feel, Page, TextField, useText } from '../../ui/index.ts';
 import { readCode } from './friends.ts';
 

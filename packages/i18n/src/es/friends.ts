@@ -12,7 +12,7 @@ export const friends = {
   nobody: 'Las amistades son gente conocida. Un adulto dice que sí a cada una.',
 
   asks: {
-    question: '¿Se conocen?',
+    question: 'Quiere hacer amistad. ¿Se\u00a0conocen?',
     yes: 'Sí, por favor',
     no: 'No, gracias',
     gone: 'Esta pregunta ya no está aquí.',
@@ -22,7 +22,7 @@ export const friends = {
   takeBack: 'Retirarla',
 
   find: {
-    button: 'Buscar a alguien que conoces',
+    button: 'Buscar a alguien que\u00a0conoces',
     title: 'Alguien que conoces',
     hint: 'Pon el otro teléfono delante.',
     read: 'Lo leímos en familia',

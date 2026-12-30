@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: L
 area: ops
-status: open
+status: taken
+since: 2026-12-30 03:49
+by: 2026-12-29-a
 needs: []
 files: [apps/server/src/atlas/outline.ts (new), apps/server/src/atlas/index.ts, apps/server/src/atlas/overpass.ts, apps/server/src/atlas/osm/query.ts, apps/server/src/cli/maps.ts (new), apps/server/src/cli/index.ts, apps/server/src/services/atlas.ts, apps/server/test/maps.test.ts (new), apps/server/test/cli.test.ts, apps/server/test/public.test.ts, apps/server/test/adapters/atlas-service.test.ts, apps/server/README.md, apps/mobile/src/services/net/client.ts, apps/mobile/src/state/device.ts, apps/mobile/test/net-client.test.ts, apps/mobile/test/device.test.ts, infra/compose.maps.yml (new), infra/production.env.example, infra/setup.sh, infra/check.sh, infra/README.md, .gitignore, docs/DEPLOYMENT.md, docs/ROADMAP.md, docs/legal/DATA_MAP.md]
 verify: npx vitest run --project server maps cli public atlas-service && npx vitest run --project mobile net-client device && sh -n infra/check.sh && sh -n infra/setup.sh
@@ -72,3 +74,6 @@ It is also better for privacy. Today the folder of the server shows in which squ
 - [ ] `game maps` in the image makes the squares of a small outline against a pretended map service, and a server with `ATLAS_PROVIDER=files` hands them out
 - [ ] Ireland and the second country are made, the table has its numbers, and a globe in two towns of each shows the streets on a real phone (or this is handed over, see above)
 - [ ] `npm run check` is green
+
+## Where it stands
+A builder works on it since 03:48 UTC, then somebody else attacks it. The map files themselves cannot be reached from its machine, so step 10 will stay open. Nothing is there yet.

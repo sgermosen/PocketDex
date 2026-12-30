@@ -14,7 +14,10 @@ export const settings = {
     when: 'Cuenta desde el próximo encuentro.',
     little: { name: 'Mucha', text: 'Menos Bruma, juegos más lentos, y Wick te muestra qué ayuda.' },
     classic: { name: 'Un poco', text: 'Wick te deja pensar primero, y luego te da una pista.' },
-    explorer: { name: 'Cuando la pido', text: 'Cinco encantos, un poco más de Bruma, y Wick espera a que le pidas ayuda.' },
+    explorer: {
+      name: 'Cuando la pido',
+      text: 'Cinco encantos, un poco más de Bruma, y Wick espera a que le pidas ayuda.',
+    },
   },
 
   sound: {

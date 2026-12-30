@@ -75,23 +75,27 @@ it('leaves every account as the log says after a storm of requests', async () =>
   const step = async (): Promise<void> => {
     const [me, other] = [pick(people), pick(people)];
     const desk: Phone | undefined = me.desks[rng.int(0, me.desks.length)];
-    const what = rng.int(0, 11);
+    const what = rng.int(0, 15);
+    const at = <A extends { status: number; error?: string | undefined }>(what: string, answer: A): A => {
+      if (answer.error === 'session') me.desks = me.desks.filter((d) => d !== desk);
+      return note(what, answer);
+    };
     if (!desk || what < 3) await enter(me);
     else if (what < 4) {
-      note('logout', await desk.call('POST /admin/api/logout'));
+      at('logout', await desk.call('POST /admin/api/logout'));
       me.desks = me.desks.filter((d) => d !== desk);
     } else if (what < 6) {
       const next = `long words ${++me.words}`;
       const answer = await desk.call('POST /admin/api/password', { body: { current: me.password, next } });
-      if (note('password', answer).status === 200) me.password = next;
+      if (at('password', answer).status === 200) me.password = next;
     } else if (what < 8) {
-      const setup = await desk.call('POST /admin/api/otp/setup');
+      const setup = at('new app', await desk.call('POST /admin/api/otp/setup'));
       if (setup.status !== 200) return;
       const { secret } = setup.body;
       const body = { otp: codeNow(world, secret), password: me.password };
-      if (note('app', await desk.call('POST /admin/api/otp/confirm', { body })).status === 200) me.secret = secret;
-    } else if (what < 11) {
-      const { body, status } = note('change', await change({ ...me, phone: desk }, other.id, changes()));
+      if (at('app', await desk.call('POST /admin/api/otp/confirm', { body })).status === 200) me.secret = secret;
+    } else if (what < 15) {
+      const { body, status } = at('change', await change({ ...me, phone: desk }, other.id, changes()));
       if (status === 200 && body.oneTimePassword) other.password = body.oneTimePassword;
     } else {
       // from outside, with the command: the only way to help an owner whom nobody else can help

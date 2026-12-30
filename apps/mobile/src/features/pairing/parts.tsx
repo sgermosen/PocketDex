@@ -17,7 +17,7 @@ import {
   READING_WIDTH,
   SHADOW,
   SPACE,
-  useText,
+  type useText,
   useTheme,
   Words,
 } from '../../ui/index.ts';
@@ -53,7 +53,18 @@ export interface LeafProps {
   children?: React.ReactNode;
 }
 /** One page: calm paper, a picture, one thing at a time. The way back of the phone and the button do the same. */
-export function Leaf({ title, back, icon, picture, heading, text, footer, middle = false, testID, children }: LeafProps) {
+export function Leaf({
+  title,
+  back,
+  icon,
+  picture,
+  heading,
+  text,
+  footer,
+  middle = false,
+  testID,
+  children,
+}: LeafProps) {
   const { calm } = useTheme();
   const { low } = useRoomFor();
   const there = useSharedValue(0);
@@ -134,7 +145,10 @@ const WIDEST = 48;
 /** The letters of a code like wooden tiles, so that two people can compare them one by one. */
 export function Letters({ code, label }: { code: string; label?: string }) {
   const { width, high } = useRoomFor();
-  const tile = Math.min(high ? WIDEST * 1.25 : WIDEST, Math.floor((width - MIDDLE - (code.length - 2) * GAP) / code.length));
+  const tile = Math.min(
+    high ? WIDEST * 1.25 : WIDEST,
+    Math.floor((width - MIDDLE - (code.length - 2) * GAP) / code.length),
+  );
   return (
     <View
       style={styles.letters}

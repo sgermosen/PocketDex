@@ -19,11 +19,13 @@ import { screens as garden } from './garden/index.ts';
 import { screens as globe } from './globe/index.ts';
 import { screens as match } from './match/index.ts';
 import { screens as outing } from './outing/index.ts';
+import { screens as pairing } from './pairing/index.ts';
 import { screens as parents } from './parents/index.ts';
 import { screens as photo } from './photo/index.ts';
 import { screens as quests } from './quests/index.ts';
 import { screens as safety } from './safety/index.ts';
 import { screens as saga } from './saga/index.ts';
+import { screens as settings } from './settings/index.ts';
 import { screens as shop } from './shop/index.ts';
 import { screens as story } from './story/index.ts';
 import { screens as wardrobe } from './wardrobe/index.ts';
@@ -40,11 +42,13 @@ const FEATURES: readonly ScreenTable[] = [
   globe,
   match,
   outing,
+  pairing,
   parents,
   photo,
   quests,
   safety,
   saga,
+  settings,
   shop,
   story,
   wardrobe,

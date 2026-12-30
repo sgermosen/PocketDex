@@ -116,7 +116,13 @@ const styles = StyleSheet.create({
   middle: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   // like a badge that is pinned to a jacket
   name: { marginTop: -14 },
-  beside: { position: 'absolute', borderWidth: 2, alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.low },
+  beside: {
+    position: 'absolute',
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: SHADOW.low,
+  },
   below: { right: -2, bottom: 0 },
   above: { left: -2, top: 0 },
 });

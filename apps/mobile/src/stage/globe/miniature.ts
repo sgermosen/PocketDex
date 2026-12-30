@@ -25,59 +25,63 @@ export interface Pond {
   z: number;
   radius: number;
 }
+/** A soft hill with a flat top, like a cushion that lies on the land. */
+export interface Hill extends Pond {
+  high: number;
+}
 export interface Miniature {
   home: Stand;
   pieces: Piece[];
   pond: Pond;
-  /** From the door to the gate and a few steps farther, on the ground. */
-  path: V3[];
+  hills: Hill[];
+  /** On the ground: from the door through the gate to the edge, and the lane to the landmark. */
+  paths: Array<{ wide: number; line: V3[] }>;
   /** Height of the land. */
   ground(x: number, z: number): number;
 }
 
 /** The land ends here, just before the glass. */
 export const LAND = 0.93;
-export const PATH_WIDE = 0.1;
 /** The inside of the glass that a thing may use. */
 const INSIDE = 0.93;
 
 type Spot = readonly [x: number, z: number, tall: number, room: number, turn: number];
-const HOME: Spot = [-0.33, -0.12, 0.47, 0.25, 16];
-const LANDMARK: Spot = [0.31, -0.4, 0.58, 0.3, -14];
-/** Behind the house, and on the slope to the right. */
+const HOME: Spot = [-0.42, -0.06, 0.47, 0.25, 24];
+const LANDMARK: Spot = [0.09, -0.49, 0.6, 0.3, 0];
+/** On the hill at the right, below it, and at the front. */
 const THINGS: readonly Spot[] = [
-  [-0.07, -0.7, 0.34, 0.165, 6],
-  [0.71, -0.13, 0.3, 0.145, -34],
-  [-0.23, 0.47, 0.17, 0.1, 28],
+  [0.61, -0.4, 0.36, 0.17, -30],
+  [0.76, 0.0, 0.28, 0.125, -48],
+  [-0.23, 0.53, 0.17, 0.1, 28],
 ];
 /** The best places first: half of them is enough for a slow phone. */
 const TREES: readonly Spot[] = [
-  [-0.68, -0.34, 0.38, 0.145, 20],
-  [0.6, 0.5, 0.27, 0.11, -20],
-  [-0.38, -0.64, 0.34, 0.14, 70],
-  [-0.81, 0.05, 0.25, 0.11, 130],
-  [-0.38, 0.7, 0.23, 0.105, -60],
-  [0.38, 0.58, 0.17, 0.085, 40],
+  [-0.61, -0.47, 0.42, 0.14, 20],
+  [0.62, 0.5, 0.27, 0.11, -20],
+  [-0.35, -0.69, 0.35, 0.13, 70],
+  [-0.83, -0.12, 0.28, 0.1, 130],
+  [-0.46, 0.68, 0.23, 0.1, -60],
+  [0.4, 0.62, 0.17, 0.085, 40],
 ];
 /** Next to the path: one near the house, one near the gate. */
 const POSTS: readonly Spot[] = [
-  [0.08, 0.06, 0.24, 0.085, -20],
-  [-0.09, 0.67, 0.22, 0.08, 24],
+  [-0.1, 0.13, 0.24, 0.08, -20],
+  [-0.03, 0.67, 0.22, 0.08, 24],
 ];
-const WELL: Spot = [-0.57, 0.36, 0.25, 0.135, 34];
-const GATE: Spot = [0.17, 0.74, 0.3, 0.145, 9];
-const POND: Spot = [0.45, 0.17, 0.17, 0.2, 0];
+const WELL: Spot = [-0.66, 0.38, 0.25, 0.135, 40];
+const GATE: Spot = [0.19, 0.74, 0.3, 0.135, 11];
+const POND: Spot = [0.45, 0.2, 0.17, 0.2, 0];
 /** In the measures of the house, which is one unit high: next to its door, and on its roof. */
 const LANTERN: V3 = [-0.52, 0, 0.5];
 const ROOF: V3 = [0, 0.84, -0.02];
 
-/** How much of the land rises, and where. */
-const HILLS: ReadonlyArray<readonly [x: number, z: number, high: number, wide: number]> = [
-  [0.33, -0.46, 0.1, 0.34],
-  [-0.52, -0.5, 0.075, 0.3],
-  [-0.33, -0.1, 0.03, 0.34],
-  [0.78, -0.12, 0.04, 0.2],
+const HILLS: readonly Hill[] = [
+  { x: 0.12, z: -0.5, radius: 0.37, high: 0.085 },
+  { x: 0.63, z: -0.4, radius: 0.185, high: 0.05 },
+  { x: -0.55, z: -0.55, radius: 0.15, high: 0.06 },
 ];
+/** This much of a hill is its round edge. */
+const EDGE = 0.07;
 
 const byWeight = (props: readonly PropSpec[], on: PropSpec['on']): PropSpec[] =>
   props.filter((prop) => prop.on === on).sort((a, b) => b.weight - a.weight);
@@ -88,7 +92,7 @@ function cast(props: readonly PropSpec[]) {
   const edge = byWeight(props, 'edge');
   const pavement = [...byWeight(props, 'pavement')].sort((a, b) => b.size[1] - a.size[1]);
   const [common, second, ...rare] = green;
-  const things = [...edge.slice(1), ...rare.reverse(), ...pavement.slice(1), ...(rare.length ? [] : [second])];
+  const things = [...edge.slice(1), ...rare.reverse(), ...(rare.length ? [] : [second]), ...pavement.slice(1), second];
   return {
     landmark: edge[0],
     trees: [common, second],
@@ -98,15 +102,6 @@ function cast(props: readonly PropSpec[]) {
     roof: byWeight(props, 'roof')[0],
   };
 }
-
-const nearest = (path: ReadonlyArray<readonly [number, number]>, x: number, z: number): [away: number, i: number] => {
-  let [best, at] = [9, 0];
-  path.forEach(([px, pz], i) => {
-    const away = Math.hypot(px - x, pz - z);
-    if (away < best) [best, at] = [away, i];
-  });
-  return [best, at];
-};
 
 /** A smooth line through a few places. */
 function line(points: ReadonlyArray<readonly [number, number]>, steps: number): Array<[number, number]> {
@@ -146,32 +141,22 @@ export function miniatureOf(realm: Pick<RealmDef, 'id' | 'props'>): Miniature {
     hz + Math.cos(homeTurn * RAD) * away,
   ];
   const [gx, gz] = [GATE[0] * side, GATE[1]];
-  const outside = 1.19;
-  const path = line(
-    [door(0.13), door(0.24), [-0.12 * side, 0.22], [0.06 * side, 0.36], [0.12 * side, 0.55], [gx, gz], [gx * outside, gz * outside]],
+  const main = line(
+    [door(0.13), door(0.24), [-0.13 * side, 0.3], [0.07 * side, 0.4], [0.15 * side, 0.57], [gx, gz], [gx * 1.17, gz * 1.17]],
     9,
   );
+  const [lx, lz] = [LANDMARK[0] * side, LANDMARK[1]];
+  const lane = line([[0.06 * side, 0.37], [0.13 * side, 0.16], [0.1 * side, -0.04], [lx, lz + 0.24]], 8);
 
-  const spots: Spot[] = [HOME, LANDMARK, ...THINGS, ...TREES, ...POSTS, WELL, GATE].map(
-    ([x, z, tall, room, turn]) => [x * side, z, tall, room, turn * side] as const,
-  );
-  const hills = (x: number, z: number): number =>
-    HILLS.reduce(
-      (sum, [a, b, high, wide]) => sum + high * Math.exp(-((x - a * side) ** 2 + (z - b) ** 2) / (wide * wide * 0.5)),
-      0.012 - 0.045 * smooth(0.55, LAND, Math.hypot(x, z)),
-    );
-  const ways = path.map(([x, z]) => hills(x, z));
+  const hills = HILLS.map((hill): Hill => ({ ...hill, x: hill.x * side }));
   const ground = (x: number, z: number): number => {
-    let y = hills(x, z);
-    // everything stands on a level place, also in the middle of a slope
-    for (const [a, b, , room] of spots) {
-      const level = 1 - smooth(room * 0.8, room * 1.35, Math.hypot(x - a, z - b));
-      if (level > 0) y = mix(y, hills(a, b), level);
+    let y = 0.012 - 0.045 * smooth(0.6, LAND, Math.hypot(x, z));
+    for (const { x: a, z: b, radius, high } of hills) {
+      const inside = clamp((radius - Math.hypot(x - a, z - b)) / EDGE, 0, 1);
+      y = Math.max(y, high * Math.sqrt(1 - (1 - inside) ** 2));
     }
-    const [off, i] = nearest(path, x, z);
-    y = mix(y, ways[i]!, 1 - smooth(PATH_WIDE * 0.6, PATH_WIDE * 1.3, off));
     const shore = Math.hypot(x - pond.x, z - pond.z) / pond.radius;
-    return mix(y, -0.045, 1 - smooth(0.82, 1.22, shore));
+    return mix(y, -0.045, 1 - smooth(0.95, 1.2, shore));
   };
 
   const stand = ([x, z, tall, room, turn]: Spot, scale = 1): Stand => ({
@@ -213,7 +198,12 @@ export function miniatureOf(realm: Pick<RealmDef, 'id' | 'props'>): Miniature {
   });
   TREES.forEach((spot, i) => add('tree', who.trees[i % 3 === 1 ? 1 : 0] ?? who.trees[0], stand(spot)));
 
-  return { home, pieces, pond, path: path.map(([x, z], i): V3 => [x, ways[i]!, z]), ground };
+  const onGround = ([x, z]: readonly [number, number]): V3 => [x, ground(x, z), z];
+  const paths = [
+    { wide: 0.1, line: main.map(onGround) },
+    { wide: 0.06, line: lane.map(onGround) },
+  ];
+  return { home, pieces, pond, hills, paths, ground };
 }
 
 /** Box around a model that is one unit high. */

@@ -1,6 +1,7 @@
 import { DAY, HOUR } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Mail } from '../../src/adapters.ts';
 import { deletionMail } from '../../src/mail/index.ts';
 import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
 import { inactivityMail, knownAddressMail, leavingMail } from '../../src/services/letters.ts';
@@ -317,9 +318,11 @@ describe('a letter that sends somebody back into the game', () => {
   it.each(['en', 'es'])('names the button as the app does: %s', (locale) => {
     const t = createTranslator(locale);
     const [reader, deleteAfter] = [{ to: 'a@example.com', locale, tz: 0 }, world.clock.now()];
-    expect(knownAddressMail(reader, {}).text).toMatch(`["“]${t('account.login.forgot')}["”]`);
+    const quoted = (mail: Mail) =>
+      [...mail.text.replace(/\s+/g, ' ').matchAll(/["“](.+?)["”]/g)].map(([, words]) => words);
+    expect(quoted(knownAddressMail(reader, {}))).toEqual([t('account.login.forgot')]);
     for (const mail of [leavingMail(reader, { deleteAfter }), deletionMail(reader, { deleteAfter })])
-      expect(mail.text.replace(/\s+/g, ' ')).toMatch(`["“]${t('account.manage.keep')}["”]`);
+      expect(quoted(mail)).toEqual([t('account.manage.keep')]);
   });
 });
 

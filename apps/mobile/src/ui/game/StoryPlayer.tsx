@@ -116,6 +116,11 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
     if (index + 1 < beats.length) setIndex(index + 1);
     else onDone();
   };
+  const leave = (): void => {
+    // the screen is still there for a moment, but nobody wants to hear the rest of the sentence
+    hush();
+    onSkip?.();
+  };
 
   return (
     <View style={styles.scene} testID="story">
@@ -181,7 +186,7 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
             icon="sign-skip"
             label={t('common.button.skip')}
             size={48}
-            onPress={onSkip}
+            onPress={leave}
             style={[styles.skip, side === 'left' ? { right: SPACE.normal } : { left: SPACE.normal }]}
             testID="story-skip"
           />

@@ -76,6 +76,9 @@ strangers, and nobody ever has to answer. Every sentence here is written for som
 - [ ] Ending a friendship takes three touches at most and never needs the network of the other side.
 - [ ] All states were looked at in both languages; `npm run check` is green.
 
+## Seen from outside
+- `.shots/zz-friends-look/c02-guest-gifts.es.png`: a tiny postman hangs above the X of the tray, where nothing is on its way (a guest has no gifts). The empty pages c01 to c04 are clear, but their picture is small for so much paper: about 160 points instead of 110 (the one who coordinates, 03:49 UTC)
+
 ## Where it stands
 **In work** since 30 December, 03:10 (page 2026-12-29-a, lane "friends").
 **Written, types and unit tests are green (52):** the words in both languages, the pure modules `friends.ts`, `gifts.ts`, `hands.ts`, the drawing of the parcel, both screens with all their trays, registered in `features/index.ts`.

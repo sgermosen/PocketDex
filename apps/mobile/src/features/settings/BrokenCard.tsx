@@ -73,6 +73,12 @@ export function BrokenCard() {
 
 const styles = StyleSheet.create({
   codes: { paddingVertical: SPACE.small, paddingHorizontal: SPACE.normal, gap: SPACE.tiny },
-  code: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: SPACE.medium },
+  code: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    columnGap: SPACE.medium,
+  },
   write: { paddingVertical: SPACE.small, paddingHorizontal: SPACE.medium },
 });

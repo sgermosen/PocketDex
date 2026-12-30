@@ -6,7 +6,7 @@ tier: sonnet
 size: M
 area: app
 status: taken
-since: 2026-12-30 03:47
+since: 2026-12-30 03:48
 by: 2026-12-29-a
 needs: [T-021, T-054]
 files: [apps/mobile/src/features/festival/index.ts (new), apps/mobile/src/features/festival/FestivalScreen.tsx (new), apps/mobile/src/features/festival/Poster.tsx (new), apps/mobile/src/features/festival/poster.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/fx/reactions.ts, packages/i18n/src/en/festival.ts (new), packages/i18n/src/es/festival.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/festival.test.ts (new), apps/mobile/test/ui/reactions.test.ts, e2e/festival.spec.ts (new)]
@@ -78,4 +78,4 @@ people look forward and never afraid to miss something: whatever is not done com
 - [ ] Every state above has a picture that was looked at; `npm run check` is green
 
 ## Where it stands
-Just started.
+A builder works on it since 03:48 UTC, then somebody else plays it. Its first step is `poster.ts` with its tests. Nothing is there yet.
