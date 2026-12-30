@@ -63,8 +63,8 @@ app with accounts. Whoever can read the letters of an address owns the account: 
 - No *"are you sure? your child will be sad"*. No survey. Leaving is a right (charter E11).
 
 ## Done when
-- [ ] Checklist 3.7 and 10.3 can be ticked: a person with only a mail program takes back a yes and leaves.
-- [ ] Every sentence of text 3 and of the page "Delete your account" is true.
+- [x] Checklist 3.7 and 10.3 can be ticked: a person with only a mail program takes back a yes and leaves.
+- [ ] Every sentence of text 3 and of the page "Delete your account" is true. *Compared one by one. Only "The child can go on playing" waits for T-068.*
 - [ ] A second agent has looked for a way to delete somebody else's child or account, and for a way to learn whether an address is known.
 - [ ] `npm run check` is green.
 
@@ -107,5 +107,6 @@ Twenty-six lines were broken on purpose, one after the other (who gets the lette
 - *Both buttons of a decision look the same.* No colour says which answer we would like better.
 - *Buttons sleep for the first 0.6 seconds of a step.* Many people tap everything twice, and the second tap would land on "Delete the profile", which nobody can undo.
 - *The page counts the letters of a new password itself.* A browser does that only for those that somebody types, not for those of a password manager. Then our server said no, and the page called the link dead.
+- *When the page cannot reach the server, the reason stands above "Try again"*, where the question would have been, not in red below it.
 - *A link that a mail program has cut off gets the same words as one that is too old*, not "try again in a moment".
 - *Dates on the pages are days of the browser*, dates in letters are days of the reader (`mailDay`), as the attacker of T-078 found out.

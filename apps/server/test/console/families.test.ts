@@ -285,7 +285,7 @@ describe('orders', () => {
     const { id } = await buy(world, parent, pack(world).id);
     await world.db.query(
       `INSERT INTO orders (id, family_id, player_id, ordered_by, offer_id, offer, price_cents, provider, status, created_at)
-       SELECT gen_random_uuid(), family_id, player_id, ordered_by, offer_id, offer, price_cents, provider, 'failed', created_at + n / 7
+       SELECT gen_random_uuid(), family_id, player_id, ordered_by, offer_id, offer, price_cents, provider, 'failed', created_at - n / 7
        FROM orders, generate_series(1, 60) n WHERE id = $1`,
       [id],
     );

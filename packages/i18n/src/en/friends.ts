@@ -14,7 +14,7 @@ export const friends = {
 
   asks: {
     /** Below the name of somebody who asks. */
-    question: 'Would like to be friends. Do\u00a0you know each\u00a0other?',
+    question: 'Would like to be friends.\nDo you know each\u00a0other?',
     yes: 'Yes, please',
     no: 'No, thanks',
     /** They have taken it back, or their grown-up has. Nobody says who. */

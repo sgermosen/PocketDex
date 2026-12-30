@@ -59,6 +59,22 @@ test('the buttons change their side for left-handed people, and a note comes in 
   await game.picture('left-handed', { also: ['small'] });
 });
 
+test('the frame knows how large its parts are, also when the phone does not tell it', async ({ game }) => {
+  await game.open({ size: 'small' });
+  await open(game, 'frame/long');
+  await game.settled();
+  const told = await boxOf(game, 'frame-middle');
+  await game.do((g) => g.nav.back());
+  await game.settled();
+  // an Android phone loses this when an animation moves something in the same moment
+  await game.page.evaluate(() => {
+    ResizeObserver.prototype.observe = () => undefined;
+  });
+  await open(game, 'frame/long');
+  await game.settled();
+  expect(await boxOf(game, 'frame-middle')).toEqual(told);
+});
+
 test('a finger in the free middle reaches the 3D picture, on the panel it does not', async ({ game }) => {
   await game.open({ size: 'phone', stage: true });
   await open(game, 'frame/long');

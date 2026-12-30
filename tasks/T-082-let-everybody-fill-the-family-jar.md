@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: M
 area: server
-status: taken
-since: 2026-12-30 02:22
-by: 2026-12-29-a
+status: done
 needs: []
 files: [packages/core/src/family-quest.ts, packages/core/src/balance.ts, packages/core/test/quests.test.ts, apps/server/src/services/family-news.ts (new), apps/server/src/services/index.ts, apps/server/src/services/sync.ts, apps/server/src/services/import.ts, apps/server/src/services/families.ts, apps/server/src/services/accounts.ts, apps/server/src/services/farewell.ts, apps/server/src/services/live.ts, apps/server/src/routes/family.ts, apps/server/test/family-jar.test.ts (new), apps/server/README.md, docs/UX_BLUEPRINT.md]
 verify: npx vitest run --project core quests && npx vitest run --project server family-jar same-result
@@ -51,6 +49,7 @@ jar of the daughter, on every phone, without anybody doing anything for it. The 
    - nobody has one, or `content.questById` does not know it (any more) → `null`
    - `progress`: the larger of the sum of what they did and the fullest jar (`progress + (others ?? 0)`), never more than `targetOf(objective)`. `byMember`: id → what this one did, in the order of the family and **never sorted by it**. `claimedBy`: the ids with `claimed`
    - `title`, `text`, `rewards` from `live.contentIn(language)`, language = first two letters of `state.profile.locale` of whoever asks
+   - *(since the attack: `byMember` and `claimedBy` are gone, the answer names nobody. See "Seen from outside")*
 6. **Tests** in `test/family-jar.test.ts`:
    - mother and child walk, the sum is right on both phones, the full jar is full on both, both collect; the one who synced is not told about the own steps; another family hears nothing
    - forty small syncs of one phone: the revision of the other one rises at most twenty times, and the last one makes the jar full at the right moment
@@ -72,61 +71,55 @@ jar of the daughter, on every phone, without anybody doing anything for it. The 
 - [x] Two phones of one family show the same full jar, and each collects its reward once
 - [x] The tests of `quests.test.ts` that exist today are green without a change
 - [x] A walk of an hour with four phones causes fewer than a hundred extra saves (count them in a test with the clock of the world)
-- [ ] `npm run status -- --details` no longer names the route, and `npm run check` is green
+- [x] `npm run status -- --details` no longer names the route, and `npm run check` is green *(in parts, and with a word about a line of T-042: see "Checked at the end")*
 
 **Seen from outside** (page 2026-12-29-a, 03:35 UTC, by the builder of T-078): `apps/server/src/services/families.ts:208`, `pairCode`, does not lock the family first, as `invite()` does. When the family is erased in the same second, the request ends with an error 500 (foreign key of `pair_codes`),
 shown on a real PostgreSQL. `await this.lock(t, session.familyId);` as the first line of the transaction cures it. Please repair it with a test.
 **Repaired** at 03:51 UTC: seen as an error 500 on the real PostgreSQL first, for a child that is removed as well as for a whole family; now both answer `notFound`. Test "get no code for somebody who is deleted in the same second" in `test/accounts/family.test.ts` (not in the list above, nobody had it).
-Still open, from the attack on T-078 (30 December, read in the code, not tried): `families.ts`, `applyDueRaises` asks for all families first and locks them one by one. When one of them is erased in between, `lock` ends with `notFound`, the job `limits` turns red and the families behind it wait for the next run in 5 minutes.
-Nothing is lost. Leave out a family that is gone.
+From the attack on T-078: `applyDueRaises` in `families.ts` asked for all families first and locked them one by one. When one of them was erased in between, the job `limits` turned red and the families behind it waited for the next run.
+**Repaired** in the attack on this task: it leaves out a family that is gone. Test "are raised for everybody else when a family is deleted while the job is at work".
 
 ## Seen from outside
 **Decided** (2026-12-29-a, 05:42 UTC, for the fresh eyes): `byMember` leaves the contract (`FamilyQuestInfo` in `packages/core/src/api.ts`), the route and `DATA_MAP.md`. What no screen may ever show does not travel to the phones of brothers and sisters, where it needs only one curious look to become a ranking. `progress` says everything that a jar needs. Nothing asks for the route
 today, so nothing breaks; `familyQuestInfo` gets shorter, and its test says that the answer names nobody. The line about it in T-060 belongs to the other account and is only a hint, leave it.
 
-## Where it stands
 **Seen from outside (2026-12-30-a, 06:38 UTC):** `cli.test.ts`, *the demo family (840 minutes from UTC)*, was red on GitHub by chance, one time in about forty. Nothing of yours is wrong, and nobody loses a reward: the news of the others came while the next one was
 already playing, so the server had opened the full jar for him on Monday, and his phone asked for it once more (`notFound`). `seed-demo.ts` waits for the news now (`background.idle()`): 0 of 198, before 1 of 5, 1 of 78, 3 of 400.
 
-**The second pair of eyes is at work** (30 December, since 05:45 UTC). Repaired so far, each with a test that was red before:
-- **A guest's day was missing in the report of the family.** Since news does not bring old days back (`DayBook.record`), the import wrote no `player_days` any more. It says so itself now (`services/import.ts`).
+## Where it stands
+Built on 30 December 2026, 02:22 to 05:45 UTC, then attacked and repaired until 08:10 UTC by somebody who had not built it.
+
+**What is there:** the rules (`core/family-quest.ts`; `nextFamilyQuest` and `sysFamily` in `core/rules/quest-board.ts`), `services/family-news.ts` with everybody who calls it, `LiveStore.contentIn`, `GET /v1/family/quest`, `test/family-jar.test.ts`, the documents (README of the server, DATA_MAP, GAME_DESIGN, UX_BLUEPRINT).
+
+**Checked at the end:** the verify command in memory and on the real PostgreSQL; the whole server project in memory (1,132 tests, one more runs only on a real PostgreSQL) and all rules (528); `family-jar play/ accounts/family jobs` on the real PostgreSQL (114); `same-result` with `FAMILIES=200`; `npm run simulate`, which prints the same lines as with the old rule.
+All other parts of `npm run check` were green as well, one after the other between 07:44 and 08:06. On this disk the types of `e2e` and one test of `tools` were red because of a line that somebody was writing for T-042 at that moment (`e2e/stage.spec.ts:4` takes something from `garden-guests.ts`, which leads to `@game/core`).
+The shared branch did not have it: in a clean copy of 64050ae both are green.
+Storms on the real PostgreSQL, two to seven things at the same moment in one family: walks, claims, children and grown-ups who come, leave and bring old games (24 families, 40 rounds each, 118 full jars). After every round all have the same quest, it is full for all or for nobody, the next one came in a later week, everybody was
+paid once, no error in the log, the ledger is right. A family of which one phone travels has exactly one jar a week, for 61 weeks over New Year.
+Fifteen of the repaired lines were turned back in a copy, one at a time: a test failed each time.
+
+**What the attack found**, each repaired with a test that was red before:
+- **A guest's day was missing in the report of the family.** News does not bring old days back (`DayBook.record`), and so the import wrote no `player_days` any more. It says so itself now (`services/import.ts`).
 - **An invented day ended in an error 500** (`2026-13-45`), and one that is still to come stayed as "last here" for ever (`9999-12-31`). `begunDay` in `core/guest.ts` takes only days that have begun somewhere on Earth, `isDayKey` in `core/time.ts` knows that there is no 30th of February.
-- **Six family quests on one Monday.** "Another week" was also true for the week before: a phone on the other side of the Earth, or one that brings what was played last week, put up the next jar once more. In a family only a later week counts now (`nextFamilyQuest`). A guest
-  is alone and may have put the clock right, so there it stays as it was.
-- **A full jar that a guest had not opened yet was thrown away** when the family had a quest already. It is handed over first (`leaveOwnJar` in `services/import.ts`); an unfinished one stays behind as decided below.
-- **`applyDueRaises` stopped at a family that was deleted in between.** It leaves it out.
-- **The answer of `GET /v1/family/quest` names nobody:** `byMember` is gone as decided above, and `claimedBy` with it. The first sentence of that decision asks for a test that the answer names nobody, and who has not opened the jar yet is nothing for brothers and sisters. The own phone knows it from the own state.
-
-**Next:** the same tests on the real PostgreSQL, the tests of `core` against single wrong lines, the documents (DATA_MAP, README), the whole server project once.
-
-Built on 2026-12-30, 02:22 to 05:45 UTC. **Works:** all seven steps: the rules (`family-quest.ts`, also what the route answers: `familyQuestInfo`), `services/family-news.ts` and all its callers, `LiveStore.contentIn`, the route, `test/family-jar.test.ts` in memory and on a real PostgreSQL, the documents.
-**Missing:** the second pair of eyes, that is the very next step. And `npm run check` was never green as a whole, because others were in the middle of their work. Its parts at 05:27 to 05:40: types, lint, content, recipes and backlog green, 5,378 of 5,381 tests. Red were only files of open tasks: `e2e/place-globe.spec.ts` (T-071, also in the
-types), `features/festival/` (T-053), `CreatureScreen.tsx` (T-041) and `WardrobeScreen.tsx` (T-045). Until this task is `done`, the status names the route under "begun, not finished".
-
-**Checked:** `npm run simulate` prints the same lines as with the old rules (both from a copy of the checkout), `FAMILIES=200 npx vitest run --project server same-result` is green. All server tests on the real PostgreSQL at 04:15: 962 of 964, and the two others are not of this task: `config.test.ts` was being changed in that minute, and
-`live-line/tables.test.ts` (T-083) is unsteady on a busy machine. Ten more runs of that file there: six green, in four of them one or two tests red, not always the same ones. Clear is line 126: it reads how the line of the tablet ended without waiting for that (`await second.end()` would wait).
-**The tests have teeth:** in a copy, one line of the new code was taken away or turned round at a time, 17 times in the server and 24 times in the rules. Each time a test fails now. It did not for one line in the server (the order of the members depended on the dice of the ids) and five in the rules: one of them was superfluous and is gone,
-the others got their test.
+- **Six family quests on one Monday.** "Another week" was also true for the week before: a phone on the other side of the Earth, or one that brings what was played last week without a network, put up the next jar once more. In a family only a later week counts now (`nextFamilyQuest`). A guest is alone and may
+  have put the clock right, so there it stays as it was.
+- **A full jar that a guest had not opened yet was thrown away** when the family had a quest already. It is handed over first (`leaveOwnJar` in `services/import.ts`); an unfinished one stays behind.
+- **The answer of `GET /v1/family/quest` named who did how much and who has opened the jar.** It names nobody: `byMember` went as decided above, and `claimedBy` with it, because who has not opened it yet is nothing for brothers and sisters. The own phone knows it from the own state.
+- `applyDueRaises`, see above. And one more circle of waiting for T-222, written there with its reason: an import saves its player twice in one transaction.
 
 **Known, and left like this:** two guests who bring their old games into one new family at the same moment both keep their own family quest until the news, so one of them may get the reward of a quest that only the other family jar knew. It is worth less than what an old game may bring anyway (`BALANCE.guestLimits`), and it works once in a family.
-`byMember` tells the phones of all members who did what, as the contract and step 5 want it, although T-060 says that no screen may show it. No screen asks for the route today. If that stays so, `byMember` can leave the contract.
+A phone that opens the full jar in the same moment as the family goes on hears `notFound`: the server has opened it already, and the reward is there with the next state.
 
 **Decisions, each with its reason**
-- **`Players.save` notices by itself when the part of somebody has changed**, instead of `Sync.run` as step 3 says (`services/players.ts`, not in the list above, nobody works on it). A Cheer-Off that is won at a table (`sys.match`, "do 8 things together") and a trade ("fill 6 new album pages") move the jar without any sync, and the others
-  would only have heard of it after the next walk of somebody. Now no new area can forget it. `look` is called by hand only where somebody comes or goes.
-- **Only the same quest adds up**: the share of a member counts when number *and* id of the quest are the same. `familyQuest` is `pool[number % pool.length]`, so after a release with one more family quest the same number means another quest, and metres would fill a jar of Brumigos for nothing.
-- **Full for one is full for all.** `others` is rounded down and metres have fractions, so one phone could see a full jar and another one 5,999 of 6,000 m, and that child would lose the reward when the family goes on. As soon as anybody sees it full, everybody with this quest hears a number that fills it.
-- **Less is told at once**, whatever the step: when somebody leaves, the others must not go on with a jar that is fuller than it is. It happens so rarely that it costs nothing.
-- **A phone without network must not eat the reward of the others.** It can send the Sunday walk that fills the jar and the Monday tick in one sync. This player goes to the next number inside of one transaction, nobody ever saw the full jar, and the others lost their reward. So `sysFamily`
-  (`packages/core/src/rules/quest-board.ts`, not in the list above, nobody works on it) hands the old one over when the family is further *and in a later week*: the family only goes on when the jar was full. This follows from the data alone, so it also heals after a crash. In the same week it is
-  somebody who came to the family and has begun quest 0 alone before `look` was there: no reward for a quest that nobody did.
-- **A guest never brings a family quest along when somebody in the family has one.** An honest guest at quest 5, or a forged one at 10,000, would otherwise move the whole family on and wipe the running jar.
-- **A guest cannot bring an easier jar.** The walking goal of a family quest now comes from the content like every other one (`takeQuests` in `packages/core/src/guest.ts`, not in the list above, nobody works on it; test in `saves.test.ts`). Before, a save could say 1,500 instead of 6,000 m, and full for one is full for all.
-- **A guest brings no week that is still to come** (`begunWeek` in `guest.ts`, test in `saves.test.ts`). The latest week counts in a family. A forged `9999-W99`, or an honest phone whose clock was ahead, would have become the week of everybody, and "further and in a later week, so the jar was full" would not have been true for them until the next quest.
-- The rule how full the jar is and who counts lives once, in `family-quest.ts`; `familyNews` and the route both use it.
-- **The deletion of a family locks its players by id first** (`Farewell.eraseFamily`). A `DELETE` takes them as they lie on the disk, and a `look` at the same moment waited in a circle with it: seen on the real PostgreSQL, a test holds it now. The database resolves such a circle after a second, but nobody has to wait for that.
-- **News does not bring back what was deleted.** Every save wrote the numbers of the last day again, also for a child who has been away for months, so `look` would have undone the 90 days of `player_days` with every walk of the mother. `DayBook.record` (`services/day-book.ts`, `players.ts`, not in the list above, nobody works on them) now only writes a day that has changed.
-- **The route shows everybody in the order of the family**, with 0 for whoever did nothing yet, and says nothing else about it: the screen (T-060) must not make a ranking or a gap of it.
-- **A state of an older release goes through `migrate` before anybody reads the jar.** The quick look reads only `quests` of the stored JSON; one member who has not been here since a release without a field that the rules need would stop the news and the route for the whole family. A test holds it.
-- `contentIn` keeps a language only as long as the version of the live settings lives. A language that we do not have gets English, like in the app.
+- **`Players.save` notices by itself when the part of somebody has changed**, instead of `Sync.run` as step 3 says. A Cheer-Off at a table and a trade move the jar without any sync. Now no new area can forget it. `look` is called by hand only where somebody comes or goes.
+- **Only the same quest adds up**: number *and* id. `familyQuest` is `pool[number % pool.length]`, so after a release with one more family quest the same number means another one, and metres would fill a jar of Brumigos.
+- **Full for one is full for all.** `others` is rounded down and metres have fractions, so one phone could see a full jar and another one 5,999 of 6,000 m, and that child would lose the reward when the family goes on.
+- **Less is told at once**, whatever the step: when somebody leaves, nobody goes on with a jar that is fuller than it is.
+- **A phone without network must not eat the reward of the others.** It can bring the Sunday walk that fills the jar and the Monday tick in one sync, and nobody ever saw the full jar. So `sysFamily` hands the old one over when the family is further *and in a later week*: a family only goes on when the jar was full.
+  This follows from the data alone, so it also heals after a crash. In the same week it is somebody who came to the family and has begun alone: no reward for a quest that nobody did.
+- **A guest never brings a family quest along when somebody in the family has one**, no easier goal (`takeQuests` in `core/guest.ts`) and no week that is still to come (`begunWeek`). Otherwise one forged save, or an honest phone with a wrong clock, would move the whole family on, and full for one is full for all.
+- **The deletion of a family locks its players by id first** (`Farewell.eraseFamily`): a `DELETE` takes them as they lie on the disk, and a `look` at the same moment waited in a circle with it.
+- **News does not bring back what was deleted.** Every save wrote the numbers of the last day again, also for a child who has been away for months, and would have undone the 90 days of `player_days`. `DayBook.record` only writes a day that has changed.
+- **A state of an older release goes through `migrate` before anybody reads the jar.** One member who has not been here since then would stop the news and the route for the whole family.
 - `familyNews(members, content?)`: the content says which quest somebody gets who is moved to another number, because after a release that can be another one than the family has. Without it (simulation, older tests) it is the one of whoever is furthest.
+- `contentIn` keeps only languages that exist, and only as long as the version of the live settings lives. Everything else gets English, like in the app.
