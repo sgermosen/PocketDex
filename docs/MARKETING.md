@@ -298,7 +298,7 @@ Honest answer: **it can pay for its servers. It will probably not pay a salary.*
 - 71 to 72 % of European parents say that their children buy nothing in games ([research 06](research/06-market-and-positioning.md), source 39). So 2.5 % is not
   modest, it is hopeful.
 - Of 190,000 mobile games released in 2025, 2,500 passed 500,000 downloads [M25]. The optimistic column means: one of the best 1.3 %.
-- Everything that we sell costs €26.93 together, and we want it that way.
+- Everything that we sell at the launch costs €24.94 together (€26.93 with the Rainy-Day Pack, which is off at first), and we want it that way.
 - To cover servers and bookkeeping of the normal column we need about 380 buying families, that is about 15,000 families. For one salary of €55,000 it is about
   6,700 buying families, that is 267,000 families or 670,000 downloads.
 
