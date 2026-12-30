@@ -7,7 +7,6 @@ import type { DeviceSettings } from '../apps/mobile/src/contracts/state.ts';
 import { picturesOf, titleIn, unbroken } from '../apps/mobile/src/features/settings/settings.ts';
 import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
 import brand from '../brand.json' with { type: 'json' };
-import { largeLetters } from './support/evening.ts';
 import { addKid, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
@@ -403,16 +402,14 @@ test('the thank you needs no network, and every part tells who made it and what 
 // ---------------------------------------------------------------- weak eyes
 
 test('letters twice as large as usual: nothing is cut on the smallest phone', async ({ game }) => {
-  await game.open({ age: 'adult', size: 'small' });
+  await game.open({ age: 'adult', size: 'small', letters: 2 });
   await openSettings(game);
-  await largeLetters(game, 1.7);
-  await game.picture('large-letters', { languages: ['en'] });
+  await game.picture('large-letters');
   await at(game, 'language-es').scrollIntoViewIfNeeded();
-  await game.picture('large-letters-below', { languages: ['en'] });
+  await game.picture('large-letters-below');
   await openText(game, 'privacy-for-children');
-  await largeLetters(game, 1.7);
-  await game.picture('large-letters-pictures', { languages: ['en'] });
+  await game.picture('large-letters-pictures');
   await game.do((g) => g.nav.push('credits'));
-  await largeLetters(game, 1.7);
-  await game.picture('large-letters-credits', { languages: ['en'] });
+  await game.at('credits');
+  await game.picture('large-letters-credits');
 });

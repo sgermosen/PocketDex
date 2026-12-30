@@ -44,7 +44,17 @@ Three small holes, all found by reading the code. A family that has paid must ke
 - [x] The verify command is green, and both tests of step 4 are green three times in a row while something else uses all processors
 
 ## Where it stands
-**Built and tested by 2026-12-29-a. Missing: somebody else who attacks it.**
+**Built by 2026-12-29-a, attacked by somebody else of 2026-12-29-a since 05:03 UTC. Missing: the last tests of the attack.**
+
+**Found by the attack and repaired** (each with a test that was red before):
+- The job `orders` delivered an order again that had been refunded between its list and its turn: content and money. `Payment.again` is the only way back for a refunded order now, and `notice()` sets it for messages without a receipt, which only Apple sends. T-085 narrows that to `REFUND_REVERSED`
+- 120 deliveries that can never be reported hid the one behind them for ever, because the job took the same hundred every time. Both lists are shuffled now
+- A silent Google held the job for ten seconds per order, a hundred orders longer than its lease of ten minutes, and all other jobs behind it. It gives up after a minute and goes on five minutes later with others
+- One refund that could not be booked hid all others of its store, twice a day until they were too old to be found. Each stands for itself now, the job is red and the log names the order
+- A second payment for an order that is delivered already was called `granted` when the phone brought it, so the phone finished it and Google kept the money. `confirm` asks the store about every receipt now and answers `receiptUsed`
+- Half of an emoji as purchase token looked like a store that does not answer, in the log and for the phone
+
+**What the builder wrote:**
 - **Steps 1, 2, 3 and 5** work. 04:50 UTC: `adapters shop config accounts/login` 416 tests green in memory, `shop accounts/login config test/db.test` 117 green on a real PostgreSQL. `npm run typecheck` at 04:58: everything is fine except for `e2e/place-globe.spec.ts`, on which T-071 is working at this moment
 - **Step 4**: `test/db` and `test/build` were green three times in a row at 04:29 UTC, while the others kept all processors busy (load 14 to 20 on 4 processors). On one processor that eight other programs wanted as well, the old test of the database gave up after 20 seconds and the new one passed after 21.
   The one with Ctrl+C passed three times there (24 to 37 seconds); its old version passed, too, so nobody has seen again why it was red. The second signal now follows the line in the log within 20 ms, the server deals with it after 115 ms at most, and it has a second for that. Both tests may take three minutes

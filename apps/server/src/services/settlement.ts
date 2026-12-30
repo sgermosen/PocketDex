@@ -23,7 +23,12 @@ export interface Payment {
   receipt?: StoreReceipt;
   /** Who sent the receipt. */
   by?: string;
+  /** The store has taken a refund back. Nothing else brings a refunded order to life again. */
+  again?: boolean;
 }
+
+/** A silent store takes ten seconds or more for every order, and the other jobs of this server wait for this one. */
+const PATIENCE_MS = MINUTE;
 
 const receiptContext = (orderId: string): string => `receipt:${orderId}`;
 
@@ -67,13 +72,12 @@ export class Settlement {
 
   private async grant(t: Tx, orderId: string, payment: Payment): Promise<OrderRow> {
     const { player, order } = await this.lock(t, orderId);
-    const { transactionId, environment, receipt } = payment;
+    const { transactionId, environment, receipt, again } = payment;
     const now = this.base.clock.now();
     if (order.transaction_id !== null && order.transaction_id !== transactionId)
       throw refuse('receiptUsed', 'This order was paid with another receipt');
-    // a refund that Apple took back arrives without a receipt; an old receipt must not undo a refund, whether the phone
-    // sends it or a late message of Google brings it
-    if (order.status === 'granted' || (order.status === 'refunded' && receipt)) {
+    // the money went back: an old receipt of the phone, a late message or our own job must not deliver it once more
+    if (order.status === 'granted' || (order.status === 'refunded' && !again)) {
       if (receipt && order.finished_at === null) await this.keepReceipt(t, order.id, receipt);
       return order;
     }
@@ -161,7 +165,13 @@ export class Settlement {
       return;
     }
     if (notice.kind === 'refund') {
-      if (order.status === 'granted' || order.status === 'paid') await this.refund(order.id, 'refunded by the store');
+      if (order.status !== 'granted' && order.status !== 'paid') return;
+      try {
+        await this.refund(order.id, 'refunded by the store');
+      } catch (error) {
+        log.error({ err: error, provider, order: order.id }, 'a refund could not be booked');
+        throw error;
+      }
       return;
     }
     if (notice.productId !== storeProductId(order.offer_id)) {
@@ -170,7 +180,8 @@ export class Settlement {
     }
     const { transactionId, environment, receipt } = notice;
     try {
-      await this.paid(order.id, { transactionId, environment, receipt });
+      // a refund that Apple took back arrives as "bought", and Apple's messages bring no receipt
+      await this.paid(order.id, { transactionId, environment, receipt, again: !receipt });
     } catch (error) {
       if (!(error instanceof HttpError && error.code === 'receiptUsed')) throw error;
       // nobody finishes this second payment, so Google gives the money back. Apple does not: a person has to look at it
@@ -191,7 +202,7 @@ export class Settlement {
 
   /**
    * Orders without payment expire; paid ones without delivery and deliveries without a note to the store go on. Each for
-   * itself: Google waits only three days, so one that is broken must not hold up the others.
+   * itself and shuffled: Google waits only three days, so neither one that is broken nor a hundred may hide the others.
    */
   async repair(): Promise<string> {
     const { db, clock, vault, log } = this.base;
@@ -201,7 +212,7 @@ export class Settlement {
       [now - ORDER_OPEN_MS],
     );
     const waiting = await db.query<{ id: string; transaction_id: string }>(
-      "SELECT id, transaction_id FROM orders WHERE status = 'paid' AND player_id IS NOT NULL AND paid_at > $1 LIMIT 100",
+      "SELECT id, transaction_id FROM orders WHERE status = 'paid' AND player_id IS NOT NULL AND paid_at > $1 ORDER BY random() LIMIT 100",
       [now - 30 * DAY],
     );
     let delivered = 0;
@@ -217,11 +228,14 @@ export class Settlement {
     }
     const open = await db.query<OrderRow & { receipt_enc: string }>(
       `SELECT ${ORDER_COLUMNS}, receipt_enc FROM orders
-       WHERE status = 'granted' AND finished_at IS NULL AND receipt_enc IS NOT NULL AND granted_at BETWEEN $1 AND $2 LIMIT 100`,
+       WHERE status = 'granted' AND finished_at IS NULL AND receipt_enc IS NOT NULL AND granted_at BETWEEN $1 AND $2
+       ORDER BY random() LIMIT 100`,
       [now - 7 * DAY, now - 2 * MINUTE],
     );
     let reported = 0;
+    const began = clock.now();
     for (const o of open) {
+      if (clock.now() - began >= PATIENCE_MS) break;
       try {
         await this.finish(o, JSON.parse(vault.open(o.receipt_enc, receiptContext(o.id))) as StoreReceipt);
         reported++;
@@ -234,23 +248,29 @@ export class Settlement {
     return done;
   }
 
-  /** Twice a day: refunds whose notification was lost. A store that is silent must not hide those of the other one. */
+  /** Twice a day: refunds whose notification was lost. Neither a silent store nor a broken order may hide the others. */
   async findRefunds(): Promise<string> {
     const { clock, log } = this.base;
     let found = 0;
+    let broken = 0;
     const missing: StoreProvider[] = [];
     for (const [provider, store] of this.stores) {
+      let list: StoreNotice[] = [];
       try {
-        const list = (await store.refundsSince?.(clock.now() - 3 * DAY - HOUR)) ?? [];
-        for (const notice of list) await this.notice(provider, notice);
-        found += list.length;
+        list = (await store.refundsSince?.(clock.now() - 3 * DAY - HOUR)) ?? [];
       } catch (error) {
         missing.push(provider);
         log.error({ err: error, provider }, 'the refunds of a store were not looked through to the end');
       }
+      found += list.length;
+      // notice() has written down which order it was
+      for (const notice of list) await this.notice(provider, notice).catch(() => broken++);
     }
     const done = `${found} refunds in the last days`;
-    if (missing.length) throw new Error(`Refunds not looked through: ${missing.join(', ')}, the log says why. ${done}`);
+    const trouble: string[] = [];
+    if (missing.length) trouble.push(`Refunds not looked through: ${missing.join(', ')}, the log says why.`);
+    if (broken) trouble.push(`Refunds not booked: ${broken}, the log names them.`);
+    if (trouble.length) throw new Error([...trouble, done].join(' '));
     return done;
   }
 

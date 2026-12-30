@@ -222,6 +222,7 @@ own computer. It holds no secret and needs none.
    docker compose -f infra/compose.maps.yml logs -f maps       # hours, until it says "Overpass container ready"
    ```
 
+   It is ready after a minute? Then it still has the country of the last time: step 6 first.
 3. Make the squares. It says every minute how long it will still take.
 
    ```bash
@@ -232,13 +233,13 @@ own computer. It holds no secret and needs none.
    - **`--edge` is only for an island**, or when the map service has read more than this outline, for example all of Europe. Otherwise leave it out: behind the border it knows nothing, and a family there would
      get half a town. Without `--edge` it says how many squares are missing. Whoever lives in one of them has a meadow without streets, or only the streets of the squares beside it.
      And when another country lies close behind the water, take an extract that has both. Otherwise its coast is empty in this folder, and in step 4 these empty squares go over the good ones of that country.
-   - **_"Is this the sea?"_ Open the three links that stand below it.** They lead to squares in which it has found nothing. Is there open sea in the middle? Then all is well. **Is it land?** Then the
-     extract is smaller than the outline, and a part of the country would have no streets, without any error. Get the right extract (step 6, then 2) and write `--older 0` at the end of the line: every square has
-     to be made again, because those at the border of the small extract are only half full.
+   - **_"Is this the sea?"_ Open the three links that stand below it, before you go on to step 4.** They lead to squares in which it has found nothing. Is there open sea in the middle? Then all is well. **Is it
+     land?** Then the extract is smaller than the outline, and a part of the country would have no streets, without any error. Get the right extract (step 6, then 2), throw the folder away
+     (`sudo rm -r infra/maps/ireland`) and make all of it again: the squares at the border of the small extract are only half full, and nobody can see which ones.
    - _"The map service knows no streets here"_: the extract and the outline do not belong together. Nothing wrong was saved.
    - _"… had streets before and have none now"_: the old maps stay, and nobody loses anything. Open the links. **There are streets?** Then this extract is too small or broken. Get another one, or leave it like this for
-     half a year. **Really nothing any more**, for example a village that has made room for a lake? Then the new one may take its place: delete the file and start again. The line further up,
-     _"12/1967/1338 had streets before"_, is `infra/maps/ireland/12/1967/1338.json.gz`.
+     half a year. **Really nothing any more**, for example a village that has made room for a lake? Then the new one may take its place. Further up it says which one, for example _"12/1967/1338 had streets before"_:
+     `sudo rm infra/maps/ireland/12/1967/1338.json.gz`, and start again.
    - _"The map service is busy"_ again and again, or _"does not answer"_: `docker compose -f infra/compose.maps.yml logs --tail 50 maps` says why. Is the disk full, or the memory? What is made stays. Start again when it is well.
 4. Pack the folder. This file goes to two places: into the server, while the families play, and to the machine with the backups, because **no backup has the maps**.
 
@@ -258,7 +259,8 @@ own computer. It holds no secret and needs none.
 6. The next country: `docker compose -f infra/compose.maps.yml down --volumes`, then again from step 2. The squares in `infra/maps` stay.
 
 **Every half year** the same with a new extract: step 6, then 2 to 5 with `--older 150` at the end of the long line in step 3. It makes every square again that is older than 150 days. Did the notes of a version say
-that the maps have to be made again? Then `--older 0`. **On a new machine unpack the last `.tar` first.** Only beside the old maps does the command notice a town that has lost its streets:
+that the maps have to be made again? Then `--older 1`, and not 0: with it every new start would begin from the beginning. **On a new machine unpack the last `.tar` first**, and again whenever you have thrown the folder
+away. Only beside the old maps does the command notice a town that has lost its streets:
 
 ```bash
 mkdir -p infra/maps/ireland && tar -C infra/maps/ireland -xf ireland.tar

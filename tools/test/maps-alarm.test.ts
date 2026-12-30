@@ -21,7 +21,7 @@ const programs = {
   *--services*) echo server-1 ;;
   *' exec '*)
     for command; do :; done
-    ATLAS_PROVIDER=$(sed -n 's/^ATLAS_PROVIDER=//p' "$SETTINGS" | sed "s/ #.*//; s/[\"']//g") ATLAS_FILES_DIR=$MAPS sh -c "$command" ;;
+    ATLAS_PROVIDER=$(sed -n 's/^ATLAS_PROVIDER=//p' "$SETTINGS" | sed 's/ #.*//' | tr -d '"' | tr -d "'") ATLAS_FILES_DIR=$MAPS sh -c "$command" ;;
   *) echo "server-1 $HEALTH" ;;
 esac`,
   curl: 'exit 0',
@@ -66,9 +66,12 @@ it('check.sh raises the alarm when there is no folder, or nothing in it', () => 
   expect(check('files')).toEqual({ code: 0, out: 'All well\n' });
 });
 
-it.each(['"files"', "'files'", 'files # maps'])('check.sh asks the server and not the file, where it may say %s', (provider) => {
-  expect(check(provider)).toEqual({ code: 1, out: PROBLEM });
-});
+it.each(['"files"', "'files'", 'files # maps'])(
+  'check.sh asks the server and not the file, where it may say %s',
+  (provider) => {
+    expect(check(provider)).toEqual({ code: 1, out: PROBLEM });
+  },
+);
 
 it('check.sh does not expect a folder when the maps are made one by one', () => {
   expect(check('overpass')).toEqual({ code: 0, out: 'All well\n' });

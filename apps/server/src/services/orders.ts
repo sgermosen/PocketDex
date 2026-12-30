@@ -183,7 +183,9 @@ export class Orders {
     if (receipt.provider !== order.provider) throw refuse('receiptRefused', 'This order belongs to another store');
     const store = this.stores.get(order.provider);
     const settled = order.status === 'granted' || order.status === 'refunded';
-    if (settled && (order.finished_at !== null || !store)) return orderInfo(order);
+    // The phone finishes a purchase as soon as we call its order delivered. So the store is asked also about a settled
+    // one: a second payment for it must stay open, then Google gives that money back
+    if (settled && !store) return orderInfo(order);
     // somebody has taken it out of STORE_PROVIDERS for a while. The money is real, so the phone has to keep its receipt
     if (!store) throw refuse('receiptPending', undefined, { retryAfter: 60 });
 

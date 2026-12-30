@@ -134,15 +134,20 @@ test('very large letters on the smallest phone: the longest bubble scrolls, and 
   });
   await game.do((g) => g.nav.push('story', { beats: 'intro', stage: 'ea-12' }));
   await hear(game, /Tiene una historia para cada foto/);
-  const [title, words, onward] = await Promise.all(
+  const [title, words, onward, face, skip] = await Promise.all(
     [
       game.text('Todos los nombres menos el suyo'),
       game.page.getByTestId('story').getByText(/Tiene una historia/),
       game.page.getByTestId('story-next'),
+      game.page.getByTestId('story').getByRole('img', { name: 'Conde Prisas' }),
+      game.page.getByTestId('story-skip'),
     ].map((one) => one.boundingBox()),
   );
   expect(words!.y, 'the text begins below the title').toBeGreaterThan(title!.y + title!.height);
   expect(onward!.y + onward!.height).toBeLessThanOrEqual(568);
+  // the words need all of the room, so there is no free corner. On the other side stands whoever speaks next
+  expect(skip!.x + skip!.width, 'the way to skip stands between the faces').toBeLessThan(face!.x);
+  expect(skip!.x).toBeGreaterThan(320 - face!.x);
   await game.picture('large-letters', { languages: ['es'] });
 
   // nobody turns the page before the end of the sentence was there

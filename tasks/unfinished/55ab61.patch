@@ -2,7 +2,7 @@ Somebody was in the middle of this when it was saved: it did not pass the type c
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
 diff --git a/e2e/place-globe.spec.ts b/e2e/place-globe.spec.ts
-index d6cc22f851f1d181ff280b7409bda2dc040d741d..29fa5e1b22d5b04bcf620430d2dc66250a689e74 100644
+index d6cc22f851f1d181ff280b7409bda2dc040d741d..59f4b9e31cab4d26564fa73408d191288123759f 100644
 --- a/e2e/place-globe.spec.ts
 +++ b/e2e/place-globe.spec.ts
 @@ -6,7 +6,8 @@ import type { LatLng } from '@game/core';
@@ -107,16 +107,24 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..29fa5e1b22d5b04bcf620430d2dc6625
    await expect(at(game, 'place-town')).toBeVisible();
    await expect(at(game, 'place-here')).toHaveCount(0);
    await game.picture('no-position', { also: ['small'] });
-@@ -245,17 +270,18 @@ test('the size is said in minutes, and moves with the bead and with two fingers'
-     { x: x + apart, y, id: 1 },
+@@ -240,22 +265,24 @@ test('the size is said in minutes, and moves with the bead and with two fingers'
+   // two fingers draw together: more streets, a larger globe
+   const box = (await at(game, 'place-map').boundingBox())!;
+   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
++  // as a hand does it: from corner to corner
+   const fingers = (apart: number) => [
+-    { x: x - apart, y, id: 0 },
+-    { x: x + apart, y, id: 1 },
++    { x: x - apart, y: y + apart, id: 0 },
++    { x: x + apart, y: y - apart, id: 1 },
    ];
    const hand = await game.page.context().newCDPSession(game.page);
 -  await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(140).slice(0, 1) });
 -  await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(140) });
 -  for (let apart = 135; apart >= 70; apart -= 5) {
-+  await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(120).slice(0, 1) });
-+  await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(120) });
-+  for (let apart = 115; apart >= 40; apart -= 5) {
++  await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(100).slice(0, 1) });
++  await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(100) });
++  for (let apart = 96; apart >= 32; apart -= 4) {
      await hand.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(apart) });
      await game.page.waitForTimeout(16);
    }
@@ -130,7 +138,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..29fa5e1b22d5b04bcf620430d2dc6625
  });
  
  test('without a network the globe stands in a meadow, and the streets come by themselves', async ({ game }) => {
-@@ -275,7 +301,7 @@ test('without a network the globe stands in a meadow, and the streets come by th
+@@ -275,7 +302,7 @@ test('without a network the globe stands in a meadow, and the streets come by th
    expect((await game.state()).world.map?.attribution).toBe('');
  
    await game.do((g) => g.offline(false));
@@ -139,7 +147,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..29fa5e1b22d5b04bcf620430d2dc6625
    await expect.poll(async () => (await game.state()).world.map?.attribution).not.toBe('');
  });
  
-@@ -332,9 +358,10 @@ test('a second phone reads the same globe from a code, and the code covers itsel
+@@ -332,9 +359,10 @@ test('a second phone reads the same globe from a code, and the code covers itsel
    expect(await second.do((g) => g.scan('https://example.com/not-a-globe'))).toBe(true);
    await expect(second.text('This is not a globe.')).toBeVisible();
    await second.picture('not-a-globe', { languages: ['es'] });
@@ -152,7 +160,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..29fa5e1b22d5b04bcf620430d2dc6625
    await at(second, 'dialog-yes').click();
    await expect(at(second, 'place-go')).toBeVisible();
    const copy = (await globeOf(second))!;
-@@ -373,7 +400,7 @@ test('after a move the other phones of the family are not forgotten, and nothing
+@@ -373,7 +401,7 @@ test('after a move the other phones of the family are not forgotten, and nothing
    expect(project(before.center, after.center).x).toBeCloseTo(before.radiusM / 4, 0);
    expect(after.salt).not.toBe(before.salt);
    expect(await at(game, 'place-map').boundingBox()).toEqual(map);
@@ -161,7 +169,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..29fa5e1b22d5b04bcf620430d2dc6625
    await game.picture('others', { also: ['small', 'tablet'] });
    await at(game, 'place-show').click();
    await expect(game.page.getByRole('img', { name: 'Code with the place of your globe' })).toBeVisible();
-@@ -399,11 +426,12 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
+@@ -399,11 +427,12 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
    const last = (await globeOf(game))!;
  
    await enter(game);
@@ -178,7 +186,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..29fa5e1b22d5b04bcf620430d2dc6625
    await at(game, 'dialog-yes').click();
    expect(await globeOf(game)).toEqual(last);
    await expect(at(game, 'place-say')).toHaveText('Here it stands. Move the map if it should stand somewhere else.');
-@@ -433,7 +461,7 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
+@@ -433,7 +462,7 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
    await streetsAreThere(game);
    await expect(at(game, 'place-own')).toContainText('up to 400 m');
    await game.picture('small-child', { also: ['small', 'tablet'] });
@@ -187,7 +195,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..29fa5e1b22d5b04bcf620430d2dc6625
    await game.at('safety');
    await game.do((g) => g.nav.back());
    await game.at('placeGlobe');
-@@ -454,9 +482,8 @@ test('the globe can be taken away, and the phone forgets the place', async ({ ga
+@@ -454,9 +483,8 @@ test('the globe can be taken away, and the phone forgets the place', async ({ ga
    await game.do((g) => g.place());
    await enter(game);
    await streetsAreThere(game);

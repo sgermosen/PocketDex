@@ -95,8 +95,8 @@ All ten tests of `e2e/story.spec.ts` were green here after the last change (03:5
 - *The buttons of the bubble have the size of the house* (56 instead of 52 and 48): a finger that misses the loudspeaker turned the page.
 - *Nobody talks on in a pocket* (`ui/voice.ts`): Android said the line to its end after the phone was put away. `say({ onStopped })` closes the mouth of whoever was stopped.
 - *A touch on the face of the speaker turns the page* (`StoryPlayer`), and at the fire it says the line (`Speaker`). It did nothing, and small children touch the face first.
-- *The way to skip has one place, high up at the right.* It stood beside the bubble, opposite of the speaker. When somebody on the other side began to speak, as in 54 of the 72 stories with more than one bubble, it came up where the last face
-  had been, and the next touch would have closed the story.
+- *The way to skip never comes up where a face has just been.* It stood beside the bubble, opposite of the speaker. When somebody on the other side began to speak, as in 54 of the 72 stories with more than one bubble, it took the place of the last
+  face, and the next touch of a small child would have closed the story. Now it is high up at the right. Where very large letters need all of the room (320 x 568), it stands in the middle between the two places for faces, so the words lose no line.
 - *Who is still in the Mist looks like it* (`misted` in `StoryPlayer`). In every globe the guardian speaks once before its last stage. "Now her own name is gone, too", says Count Hurry, and then a bright, smiling face came with her name on the tag. Now it is
   silver-blue, has its feeling, and the tag says "Somebody in the Mist".
 - *A story of one bubble has no dots any more* (82 of the 154): a single one says nothing.

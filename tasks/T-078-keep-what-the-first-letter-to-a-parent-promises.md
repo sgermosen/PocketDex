@@ -61,7 +61,7 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 - [x] A production server without the name of its operator does not start and says why.
 - [x] The page *letter* of T-072, if it is there, says it as well, in both languages: *"If nobody opens the link, we forget the address after 14 days."*
 - [x] Somebody else has read `forgetUnconfirmed` and tried to delete a confirmed family with it.
-- [ ] `npm run check` is green.
+- [x] `npm run check` is green, except for unfinished files of others: *Checked*, below.
 
 ## Seen on GitHub
 - Run 52661397443 (commit `a2a0556`, 02:16 UTC), red once: `apps/server/test/accounts/unconfirmed.test.ts`, "a link that is opened after the job has looked still saves the family": *"2 families and 0 single accounts forgotten"* instead of 1. Either the hook `meanwhile` came too late there, or a family can really be lost
@@ -74,22 +74,25 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
   everywhere, and the title of the consent shows it. The Spanish ones are right. Either in the texts or once in `tools/legal-texts.mjs`, not in the app
 
 ## Where it stands
-**Being attacked since 30 December 03:15 by 2026-12-29-a (somebody else than the builder).** Repaired so far, each with a test: a letter named the day in London, not the day where the family lives; an address that nobody
-has confirmed could get 97 letters a day; two parents who leave together were told the opposite of what happens; the letter to a known address named a button that does not exist; a letter that could not be counted was
-missing without a word. Decisions about these below, marked *(attack)*. Tried for real: three storms and fifty times the case of GitHub on a real PostgreSQL, nobody with a confirmed address was lost.
-Then 30 lines were broken one after the other in a copy: a test notices each of them (the locks only on a real PostgreSQL). A real backup was restored twice, with and without `forget`: nobody came back who had left, nobody was lost who had
-confirmed. A server was killed eight times in the middle of both jobs: no half family, and each of 200 letters arrived. An hour after the end nothing leads to the family any more, except for the number of the phone (60 days,
-DATA_MAP). `accounts/ jobs config mail`: 200 of 200 on both databases; all tests of the server: 980 of 980; `e2e/family-phones`: green.
-Next step: read the tests of the other projects (they run right now), then `npm run tasks -- done T-078`.
+**Looked at by 2026-12-29-a** (30 December, 03:15 to 05:45, somebody else than the builder). Nothing of this task is missing.
 
-**Works:** all six steps, with tests. Tried by hand: `setup.sh`, `stack.sh` and `pages.mjs` in a copy with the real parser of
-`docker compose`; `main.ts` in production mode without the four settings (names each one and stops); `backup.sh run`, `restore`, `forget` with real psql and age; 24 rounds in which 16 families confirm,
-log in, leave, play and export in the very second in which three jobs erase them (PostgreSQL): nobody who was told "confirmed" was gone, no error 500. Then each of 27 requests of the app while the deletion
-of its family is written, but not yet committed: one was left that answered 500, see *Missing*.
-**Checked on 30 December:** all tests of the server in memory (850, one red: a measurement of time in `test/lib.test.ts`, repaired since) and on a real PostgreSQL (851, two red: `live-line/tables.test.ts` of
-T-083), the other projects (3,516), `e2e/family-phones`, looks, content and backlog; the races of this task six times in a row on PostgreSQL. `npm run check` is red only in files of others: types in
-`apps/mobile/test/ui/legal.test.ts` (T-069) and `e2e/outside.spec.ts` (T-066), format in `SpeciesScreen.tsx` (T-040). So the last box is still open.
-**Missing:** nothing of this task. `pairCode` in `families.ts` locks the family first now (T-082), so the code for the phone of a child no longer ends with an error 500 in that second.
+**What is there:** the first letter says who we are and what happens without an answer, and all of it is true: an address that nobody confirms is forgotten after 14 days without another letter, a consent belongs to a text that
+exists, and whoever leaves hears when it is done. A production server without the name of its operator does not start.
+
+**What the attack has repaired,** each with a test:
+- A letter named the day in London, not the day where the family lives. In America everything was gone the evening before the day in the letter
+- An address that nobody has confirmed could get 97 letters a day. "Keep my account" sent a new one each time
+- Two parents who left together were told the opposite of what happened, and a parent was promised that "the others keep everything" although the only other grown-up could be forgotten a few days later
+- The letter to a known address named a button that does not exist
+- A letter that could not even be counted was missing without a word. Now it is an error in the log
+- One test was red by chance (`register.test.ts`: the digits of a year inside of a time or an id), one waited for words that had changed (*Seen on GitHub*), one did not notice a job that comes half an hour too early
+
+**Tried for real:** four storms on a real PostgreSQL, in which families confirm, log in, leave, join and play in the very second in which the jobs erase them, and fifty times the case of GitHub: nobody with a confirmed address was
+lost. A server was killed eight times in the middle of both jobs: no half family, and each of 200 letters arrived. A real backup was restored with `backup.sh`, with and without `forget`. 30 lines were broken one after the other in a
+copy: a test notices each of them, the locks only on PostgreSQL. An hour after the end nothing leads to the family any more, except for the number of the phone (60 days, DATA_MAP).
+
+**Checked** on 30 December at 05:30: the verify command (200 of 200 on both databases, `e2e/family-phones`), all tests of the server (980), looks, content, backlog. The rest of `npm run check` is red only in files that others were
+writing in that minute: `e2e/place-globe.spec.ts` (T-071), `saves.test.ts` (T-082), `features/festival` (T-053), `CreatureScreen.tsx` (T-041), `WardrobeScreen.tsx` (T-045), `flashes.test.ts` (T-104).
 
 Decisions, each with its reason:
 

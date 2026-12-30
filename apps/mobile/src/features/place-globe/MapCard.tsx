@@ -4,7 +4,8 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useStore } from 'zustand';
 import { nav } from '../../nav/index.ts';
-import { colours, Icon, READING_WIDTH, ROUND, SHADOW, SPACE, useText, Words } from '../../ui/index.ts';
+import { colours, Icon, mix, READING_WIDTH, ROUND, SHADOW, SPACE, useText, Words } from '../../ui/index.ts';
+import { PALER } from './Glass.tsx';
 import type { MapViewProps } from './MapView.tsx';
 import { MapView } from './MapView.tsx';
 import { GROUND } from './painter.ts';
@@ -113,7 +114,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACE.small,
     paddingVertical: 3,
   },
-  empty: { backgroundColor: GROUND },
+  /** Nothing to say: one sheet of paper with the ground above it. */
+  empty: { backgroundColor: mix(GROUND, colours.paperLight, PALER) },
   small: { fontSize: 12, lineHeight: 16 },
   fromAfar: { fontSize: 14, lineHeight: 20 },
   credit: { marginLeft: 'auto', textAlign: 'right' },

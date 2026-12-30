@@ -85,9 +85,11 @@ the side, somebody who was let go and walks out, close-ups of friends and pots, 
 ready. In calm mode nobody moved a single point in 8 seconds (measured with `__game.touchables()`).
 **Works in unit tests** (`test/stage/garden.test.ts`, 39 tests; `rig.test.ts`, `stream.test.ts`): places, guests, five minutes of daily life for four families, camera on four screens, close-up of every size of friend at every place, furniture closed
 and small, lawn green in every globe by day and at night.
-**Works in the browser with a real finger:** two friends, three pots, three doors and the grass (`-g answers`, passed at 02:33 in 1.2 minutes).
+**Works in the browser with a real finger:** two friends, three pots, three doors and the grass (`-g answers`, passed again at 05:13 in 1.0 minutes).
 **Written, but not yet seen:** the globes `crumb-kingdom`, `hullabaloo-fair` and `dreamlight-library`.
 **The final pictures** (30 December, 04:37 to 05:13 UTC): all five browser tests passed, their pictures were looked at on phone, small and tablet (each test needs up to 170 s without a graphics card).
+**Under the real screen** (T-043, looked at on a phone at 05:19 and 05:28): the small buttons lie right below their pots, a friend who is touched stands free between the numbers at the top and its card, and whoever hatches laughs in its own pot above the card, then goes
+back to the others.
 **On real phones** (pictures of `npm run look`, taken for T-224 and T-261): in the iPhone app the garden is the same picture as in the browser, with light, shadows, butterflies and everybody in their place (30 December, 04:54). On Android it appears, too,
 but a system window of the emulator lies over it (04:32). How many pictures per second a real phone paints with 14 friends, nobody has measured yet.
 **Next step:** `npm run check` as a whole, and a look at the garden on a real phone (`npm run look -- phone -g garden`). `e2e/zz-garden-scene-look.spec.ts` is a scratch file for other looks: delete it at the end.
