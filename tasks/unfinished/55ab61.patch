@@ -1,0 +1,104 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/tools/playable/build.ts b/tools/playable/build.ts
+index 7fe59bb681a9202b1d3027868056ae46d526321a..e730319638e7aecf37611645174eb361ad5bb9dd 100644
+--- a/tools/playable/build.ts
++++ b/tools/playable/build.ts
+@@ -11,6 +11,9 @@ import { readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'no
+ import { basename, extname, join, resolve, sep } from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { promisify } from 'node:util';
++import { content } from '@game/content';
++import type { AssetManifest, SignedManifest } from '@game/core';
++import { activeEvents, DAY } from '@game/core';
+ 
+ const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
+ const run = promisify(execFile);
+@@ -26,6 +29,27 @@ const PACK_BYTES = 4_000_000;
+ /** Hosts that look into every file before a page may be shared know this kind of sound, and not the one of the app. */
+ const HEARD: Record<string, string> = { '.m4a': '.mp3' };
+ 
++/** The page has no server that could send the guests of a festival. Those of the next weeks are in it, otherwise eggs stand there. */
++const WEEKS = 5;
++export const festivals = (now: number): string[] => [
++  ...new Set(
++    Array.from({ length: WEEKS * 7 }, (_, day) => activeEvents(content, { now: now + day * DAY, tz: 'UTC' }))
++      .flat()
++      .map(({ id }) => id),
++  ),
++];
++/** What our server would answer, by the last part of its address: the signed list, and each file of these packs by its sum. */
++export function answers(assets: string, packs: readonly string[]): Array<{ name: string; bytes: Buffer }> {
++  const list = readFileSync(join(assets, 'manifest.json'));
++  const signed = JSON.parse(list.toString()) as SignedManifest;
++  const { packs: known } = JSON.parse(signed.payload) as AssetManifest;
++  const files = known.filter(({ id }) => packs.includes(id)).flatMap((pack) => pack.files);
++  return [
++    { name: 'manifest', bytes: list },
++    ...files.map(({ path, sha256 }) => ({ name: sha256, bytes: readFileSync(join(assets, path)) })),
++  ];
++}
++
+ /** Short names, so that people can read the list. The old ones have the sum of what is inside in them. */
+ export function shorter(code: string, files: readonly string[]): { code: string; names: Map<string, string> } {
+   const names = new Map<string, string>();
+@@ -118,6 +142,7 @@ async function build(folder: string): Promise<void> {
+   const engine = 'viro/viro-web.data';
+   const packed = [
+     { name: basename(engine), bytes: read(engine) },
++    ...answers(at('../../build/assets'), festivals(Date.now())),
+     ...[...names].filter(([, name]) => PACKED.test(name)).map(([file, name]) => ({ name, bytes: read(file) })),
+   ].sort((a, b) => (a.name < b.name ? -1 : 1));
+   const packs = intoPacks(packed).map((text) => ({ name: `files-${sum(text)}.json`, bytes: text.length, text }));
+diff --git a/tools/test/playable.test.ts b/tools/test/playable.test.ts
+index 0f885905840b596f0ea6026f6310b4676fd6d277..f7dec44b2e7dfcbc0ae67334353ec4c2a557191d 100644
+--- a/tools/test/playable.test.ts
++++ b/tools/test/playable.test.ts
+@@ -1,8 +1,10 @@
+-import { readFileSync } from 'node:fs';
++import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { LANGUAGES } from '@game/i18n';
+ import { expect, it } from 'vitest';
+-import { beside, boot, intoPacks, page, shorter } from '../playable/build.ts';
++import { answers, beside, boot, festivals, intoPacks, page, shorter } from '../playable/build.ts';
+ 
+ const read = (name: string): string =>
+   readFileSync(fileURLToPath(new URL(`../playable/${name}`, import.meta.url)), 'utf8');
+@@ -43,6 +45,33 @@ it('begins a new pack when one is full, and never cuts a file in two', () => {
+   expect(Buffer.from(packs[1].c, 'base64')).toEqual(file('c', 300).bytes);
+ });
+ 
++it('brings the guests of the festivals of the next five weeks, because no server can send them', () => {
++  expect(festivals(Date.parse('2026-12-30T12:00:00Z'))).toEqual(['home-lights', 'lantern-friends']);
++  expect(festivals(Date.parse('2026-05-22T12:00:00Z'))).toEqual(['together-days', 'long-light']);
++  expect(festivals(Date.parse('2026-01-10T12:00:00Z'))).toEqual(['lantern-friends']);
++  expect(festivals(Date.parse('2026-11-25T12:00:00Z'))).toEqual(['home-lights']);
++});
++
++it('answers like our server: the signed list, and the files of these packs by their sums', () => {
++  const folder = mkdtempSync(join(tmpdir(), 'playable-'));
++  mkdirSync(join(folder, 'creatures'));
++  for (const name of ['glimmo', 'plumpo']) writeFileSync(join(folder, `creatures/${name}.glb`), name);
++  const pack = (id: string, name: string) => ({
++    id,
++    bytes: 6,
++    files: [{ path: `creatures/${name}.glb`, sha256: `sum-of-${name}`, bytes: 6 }],
++  });
++  const packs = [pack('core', 'plumpo'), pack('home-lights', 'glimmo')];
++  const list = JSON.stringify({ payload: JSON.stringify({ packs }), signature: 'ours' });
++  writeFileSync(join(folder, 'manifest.json'), list);
++  const given = answers(folder, ['home-lights']).map(({ name, bytes }) => [name, bytes.toString()]);
++  rmSync(folder, { recursive: true });
++  expect(given).toEqual([
++    ['manifest', list],
++    ['sum-of-glimmo', 'glimmo'],
++  ]);
++});
++
+ it('unpacks everything before the game starts, and gives it models as if they lay beside the page', async () => {
+   const model = Buffer.from([0x67, 0x6c, 0x54, 0x46, 0, 255, 128, 7]);
+   const [pack = ''] = intoPacks([{ name: '0c5e1b2a.glb', bytes: model }]);

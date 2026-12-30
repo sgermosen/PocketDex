@@ -21,8 +21,3 @@ export interface Model<State extends Timed, Input> {
   score(state: State): number;
   finished(state: State): boolean;
 }
-
-export const between = (value: number, least: number, most: number): number => {
-  'worklet';
-  return Math.min(most, Math.max(least, value));
-};

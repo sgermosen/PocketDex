@@ -111,7 +111,7 @@ test('one touch collects one present, and every third button brings one more', a
   await expect(game.page.getByLabel('2 of 3 buttons on the card')).toBeVisible();
   await expect.poll(() => heard(game), { message: 'the button is sewn on' }).toContain('sticker-press');
   await game.picture('collected', { also: ['small', 'tablet'] });
-  await expect(game.page.getByTestId('back'), 'nothing moves while the next one is in sight').toBeInViewport({
+  await expect(game.text('They wait for you.'), 'nothing moves while the next one is in sight').toBeInViewport({
     ratio: 1,
   });
 
@@ -245,6 +245,21 @@ test('leads the eye to what rings, also on the smallest phone', async ({ game })
   ]);
   await game.do((g) => g.nav.push('quests'));
   await expect(game.page.getByTestId('quest-together-once')).toBeInViewport({ ratio: 1 });
+  await expect(game.page.getByTestId('back'), 'the way home stays where it is').toBeInViewport({ ratio: 1 });
+  await game.picture('ringing-below');
+
+  // the longest one is higher than the room that is left for it: it shows what it is, not what it brings
+  await game.page.getByTestId('back').click();
+  await putUp(game, [
+    ['clear-three', 1],
+    ['walk-round-the-block', 600],
+    ['care-feed-five', 3],
+    ['together-once', 0],
+  ]);
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await game.do((g) => g.nav.push('quests'));
+  await expect(game.text('Una vuelta a la manzana')).toBeInViewport({ ratio: 1 });
+  await game.picture('higher-than-its-window', { languages: ['es'] });
 });
 
 for (const size of ['phone', 'small'] as const)
@@ -258,6 +273,7 @@ for (const size of ['phone', 'small'] as const)
     ]);
     await game.do((g) => g.nav.push('quests'));
     await expect(game.text(/^All done\./)).toBeInViewport({ ratio: 1 });
+    await expect(game.page.getByTestId('back')).toBeInViewport({ ratio: 1 });
     await expect(game.control(ARROWS)).toHaveCount(0);
     await game.picture(`all-done-${size}`, { also: size === 'phone' ? ['tablet'] : [] });
   });

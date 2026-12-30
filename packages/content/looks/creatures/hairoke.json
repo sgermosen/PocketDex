@@ -153,7 +153,7 @@
       "r": [0.032, 0.04, 0.038, 0.018], "c": "c", "paint": [{ "p": "stripes", "c": "m", "n": 3, "w": 0.45 }],
       "mat": "cream", "nu": 12, "nv": 14
     },
-    { "use": "brows", "c": "k+10", "angle": 17, "up": 0.152, "r": 0.021, "size": 0.15 }
+    { "use": "brows", "c": "k+10", "angle": 17, "up": 0.115, "r": 0.023, "size": 0.165 }
   ],
   "face": {
     "on": "paddle", "y": 1.45, "gap": 0.46, "eye": { "kind": "asleep", "size": 0.18, "ink": "k", "glow": "#ff9a5c" },

@@ -1,9 +1,16 @@
 /**
  * Runs in front of the game (build.ts puts it into game.html). Models and pictures come in a few packs: many hosts take only so many files, and
- * some refuse models. The game asks for them by `files['<name>']`, or fetches them as if they lay beside the page.
+ * some refuse models. The game asks for them by `files['<name>']`, or fetches them as if they lay beside the page or on our server: only the
+ * last part of the address counts.
  */
 const packs = ['{{packs}}'];
-const KINDS = { webp: 'image/webp', png: 'image/png', glb: 'model/gltf-binary', data: 'application/octet-stream' };
+const KINDS = {
+  webp: 'image/webp',
+  png: 'image/png',
+  glb: 'model/gltf-binary',
+  data: 'application/octet-stream',
+  manifest: 'application/json',
+};
 window.files = {};
 
 const load = window.fetch;
