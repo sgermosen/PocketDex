@@ -11,7 +11,7 @@ import { planeOf, spotFor } from './floor.ts';
 
 export type RoomState = 'closed' | 'searching' | 'here' | 'lost';
 /** A line of Wick: ar.sign.<hint>, only "stand" is ar.stand. */
-export type RoomHint = 'search' | 'slower' | 'bare' | 'dark' | 'nothing' | 'stand' | 'lost' | 'tap';
+export type RoomHint = 'search' | 'slower' | 'bare' | 'dark' | 'nothing' | 'stand' | 'lost' | 'tap' | 'tapMany';
 /** left = a finger or the screen, walk = nobody stands still any more, fast = a car or a bicycle, broken = the phone cannot do it now. */
 export type ClosedBy = 'left' | 'walk' | 'fast' | 'broken';
 
@@ -77,10 +77,13 @@ export function createRoom(switchTo: (engine: Engine) => void) {
     store.setState({ state, ...change });
   }
   function hintNow(): RoomHint | null {
-    const { state, light, hint } = get();
+    const { state, light, hint, mode } = get();
     if (since.restless >= RESTLESS_MS) return 'stand';
     if (state === 'lost') return 'lost';
-    if (state === 'here') return !tapped && since.state < TAP_LINE_MS ? 'tap' : null;
+    if (state === 'here') {
+      if (tapped || since.state >= TAP_LINE_MS) return null;
+      return mode?.mode === 'photo' && mode.creatures.length > 1 ? 'tapMany' : 'tap';
+    }
     const reason = REASONS[tracking.reason];
     const sure = since.trouble >= REASON_MS;
     // from one trouble into the next: the old line holds until the new one is sure
@@ -97,7 +100,7 @@ export function createRoom(switchTo: (engine: Engine) => void) {
     const next = hintNow();
     if (next === hint) return;
     // a phone in small hands changes its mind all the time: only what matters interrupts
-    const urgent = next === null || next === 'stand' || next === 'tap' || hint === 'stand';
+    const urgent = next === null || next === 'stand' || next === 'tap' || next === 'tapMany' || hint === 'stand';
     if (hint !== null && !urgent && since.line < LINE_MS) return;
     since.line = 0;
     store.setState({ hint: next });

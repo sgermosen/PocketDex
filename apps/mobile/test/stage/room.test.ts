@@ -323,6 +323,17 @@ describe('a visit in the real room', () => {
     expect(engines).toEqual(['room']);
   });
 
+  it('speaks of one friend, and of several', () => {
+    const { room, pass, view } = arrived();
+    const three = ['a', 'b', 'c'].map((key) => ({ key, speciesId: 'snoozle' }));
+    room.change({ mode: 'photo', creatures: three });
+    pass(250);
+    expect(view().hint).toBe('tapMany');
+    room.change({ mode: 'photo', creatures: three.slice(0, 1) });
+    pass(4_000);
+    expect(view().hint).toBe('tap');
+  });
+
   it('is silent about the floor after a while, or as soon as somebody has touched it', () => {
     const slow = arrived();
     slow.pass(12_000);

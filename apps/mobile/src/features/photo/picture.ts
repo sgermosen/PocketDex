@@ -130,7 +130,9 @@ const FRAMED = 0.74;
 const spotsOf = (tall: number, framed: boolean): Array<{ x: number; y: number }> =>
   SPOTS.map(([x, y]) => {
     const share = framed ? FRAMED : 1;
-    return { x: 0.5 + (x - 0.5) * share, y: (0.5 + (y - 0.5) * share) * tall };
+    // the lower ones stay almost where they are: higher up are the faces
+    const down = framed && y > 0.5 ? 0.88 : share;
+    return { x: 0.5 + (x - 0.5) * share, y: (0.5 + (y - 0.5) * down) * tall };
   });
 
 /** Nothing of a sticker is ever cut off. */

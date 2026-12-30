@@ -41,6 +41,7 @@ export const ar = {
     nothing: 'I cannot find a floor. Shall we go on with the picture?',
     lost: 'Where are we? Show me the floor once more.',
     tap: 'Tap the floor, and it comes over.',
+    tapMany: 'Tap the floor, and they come over.',
     table: 'Show me a table or a free spot on the floor.',
     snow: 'Tap the glass.',
   },

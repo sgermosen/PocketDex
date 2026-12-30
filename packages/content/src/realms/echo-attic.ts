@@ -14,8 +14,8 @@ export const species = inRealm('echo-attic', 201, [
       trick: ['notes', 'Press Play'],
     },
     {
-      id: 'mixtapir', name: 'Mixtapir', tint: ['#5d3b2e', '#ff8a6b'], seal: 'spiral', build: 'sturdy',
-      moment: 'Born when the tape hung out like a long brown tongue, and only a pencil could wind it back in.',
+      id: 'mixtapir', name: 'Mixtapir', tint: ['#7c4c9e', '#ff8a6b'], seal: 'spiral', build: 'sturdy',
+      moment: 'Born when the tape hung out like a long golden tongue, and only a pencil could wind it back in.',
       mischief: 'Eats the tape at the best part and hums the rest with its mouth full.',
       gift: 'Finds a song for everything that you do not dare to say.',
       askTogether: 'Which three songs would you put on a tape for me?',
@@ -98,7 +98,7 @@ export const species = inRealm('echo-attic', 201, [
       trick: ['peekaboo', 'Teddy Number Six'],
     },
     {
-      id: 'packodile', name: 'Packodile', tint: ['#4f8a55', '#f0c861'], rarity: 'rare', mood: 'grumpy', seal: 'zigzag',
+      id: 'packodile', name: 'Packodile', tint: ['#b8642c', '#f3c64f'], rarity: 'rare', mood: 'grumpy', seal: 'zigzag',
       moment: 'Born under three people who sat on one suitcase until it closed. A pyjama sleeve still waves goodbye.',
       mischief: 'Swallows the passports first, then asks where the passports are.',
       gift: 'Comes home with a stone, a ticket and a story for each of you.',
@@ -321,7 +321,7 @@ export const species = inRealm('echo-attic', 201, [
 
   // ------------------------------------------------------------ singles: already exactly right
   ...single({ element: 'tune', mood: 'grumpy', seal: 'wave', treat: 'lemon-drop', ring: 1, build: 'bright' }, {
-    id: 'modemoiselle', name: 'Modemoiselle', tint: ['#d2c4a8', '#4fbf6d'], rarity: 'rare',
+    id: 'modemoiselle', name: 'Modemoiselle', tint: ['#d8c7a2', '#3fc46a'], rarity: 'rare',
     moment: 'Born from the song a computer had to sing before it was let into the internet: pshhh, krrr, bee-doo, bee-doo.',
     mischief: 'Shows you a picture of a cat, one line at a time. So far: two ears.',
     gift: 'Makes waiting wonderful: first the ears, then the eyes, and at last the whole cat.',
@@ -329,7 +329,7 @@ export const species = inRealm('echo-attic', 201, [
     trick: ['notes', 'Krrr Beedoo'],
   }),
   ...single({ element: 'tune', mood: 'sleepy', seal: 'moon', treat: 'warm-milk', ring: 0, daypart: 'dusk', build: 'sturdy' }, {
-    id: 'anecdodo', name: 'Anecdodo', tint: ['#7d8ea8', '#e49a4a'],
+    id: 'anecdodo', name: 'Anecdodo', tint: ['#7fa0c9', '#e49a4a'],
     moment: 'Born at the table, when the old story came round again and everybody shouted the last line: "It was not even our dog!"',
     mischief: 'Asks "Do you know this one?", hears "Yes" and tells it anyway.',
     gift: 'Tells it once more, and this time you are in it.',
@@ -337,7 +337,7 @@ export const species = inRealm('echo-attic', 201, [
     trick: ['wink', 'Not Even Our Dog'],
   }),
   ...single({ element: 'zap', mood: 'sleepy', seal: 'circle', treat: 'blueberry', ring: 0 }, {
-    id: 'onoffrey', name: 'Onoffrey', tint: ['#f2b8b4', '#34458a'],
+    id: 'onoffrey', name: 'Onoffrey', tint: ['#f2b8b4', '#ffc933'],
     moment: 'Born from the only repair that everybody in the family can do: off, count to ten, on again.',
     mischief: 'Switches itself off in the middle of a sen...',
     gift: 'Works on bad moods, too: off, count to ten, and on again.',
@@ -353,7 +353,7 @@ export const species = inRealm('echo-attic', 201, [
     trick: ['puff', 'Is It Time Yet?'],
   }),
   ...single({ element: 'dream', mood: 'shy', seal: 'spiral', treat: 'apple-slice', ring: 2, build: 'balanced' }, {
-    id: 'waithare', name: 'Waithare', tint: ['#ead8ba', '#cc4c4c'], rarity: 'epic',
+    id: 'waithare', name: 'Waithare', tint: ['#f0d9ae', '#e23f45'], rarity: 'epic',
     moment: 'Born when somebody said: "Wait here, I will come and find you!" That was in 1994. It is winning.',
     mischief: 'Whispers "Cold... colder..." when you walk past its hiding place.',
     gift: 'Has all the time in the world, and room for one more behind the curtain.',

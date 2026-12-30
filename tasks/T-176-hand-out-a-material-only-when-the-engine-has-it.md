@@ -40,5 +40,7 @@ that: rings on the ground, beams over wells, soft shadows, footprints, the fire.
 ## Where it stands
 **Works:** `stage/look/heard.ts` knows which names the engine has really heard of. The stage opens when that is true for ours, and a sheet with light on it is drawn when that is true for its material (`useSprites`, `spriteMaterial`). Four unit tests, one of them
 looks at every place that uses `spriteMaterial`. In the browser the attic, the lantern, the walk and the overview look as before (`stage`, four tests green, pictures looked at on 30 December).
-**Missing:** the pictures of the real apps with this change (run 52665321906 of "Native apps"). On Android the beams and the dust were missing completely before; if they still are, that is another mistake than this one, and the lines of the log named in T-096 are needed.
-**Next step:** read the pictures in the log of the jobs "Android" and "iOS simulator" (`PICTURE smoke/…`), then tick the boxes.
+**Android, run 52665321906 (commit `35e2835`), picture `3-later.png`:** the warm glow around the lantern is there now, soft, over wall and table; before, nothing was. No complaint of the engine in the log. The blue beam below the window is still missing, and the wall is
+darker than in the browser. Perhaps the picture was taken a moment too early, because both beams are drawn after the glow. The parade (T-261, `npm run look -- phone -g title`) shows the same scene later and says when it was ready.
+**Missing:** the iPhone of the same run, and the beam on Android.
+**Next step:** read the picture of the job "iOS simulator" (`PICTURE smoke/…`) and `.shots/phone/title-dark.png`, then tick the boxes.

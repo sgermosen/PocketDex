@@ -40,6 +40,7 @@ export const ar = {
     nothing: 'No encuentro el suelo. ¿Seguimos con el dibujo?',
     lost: '¿Dónde estamos? Enséñame otra vez el suelo.',
     tap: 'Toca el suelo y vendrá.',
+    tapMany: 'Toca el suelo y vendrán.',
     table: 'Enséñame una mesa o un lugar libre en el suelo.',
     snow: 'Toca el cristal.',
   },

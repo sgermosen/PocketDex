@@ -105,7 +105,8 @@ function Guests({ guests }: { guests: readonly Species[] }) {
   // a low phone needs the room for the chairs: there the sentences wait for a touch
   const { height } = useWindowDimensions();
   const low = height < LOW;
-  const [at, setAt] = useState<number | null>(low ? null : 0);
+  const [touched, setAt] = useState<number | null>(null);
+  const at = touched ?? (low ? null : 0);
   const guest = at === null ? null : (guests[at] ?? null);
   const word = (element: ElementId): string => t(`common.element.${element}`);
   const size = low ? 52 : guests.length > 3 ? 54 : 66;

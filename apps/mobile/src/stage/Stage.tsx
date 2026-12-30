@@ -53,7 +53,7 @@ export function Stage({ covered = false }: StageProps) {
     const subscription = AppState.addEventListener('change', listen);
     return () => subscription.remove();
   }, [covered]);
-  useEffect(keepGoing, []);
+  useEffect(() => keepGoing(() => AppState.currentState === 'background'), []);
   useEffect(() => loop.limit(quality.fps), [quality.fps]);
   useEffect(() => rig.setCalm(calm), [calm]);
 

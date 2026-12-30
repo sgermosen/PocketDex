@@ -33,7 +33,7 @@ export interface ClosingRingProps {
 /** Between the toy and the seam that the ring has to meet. */
 const AIR = 13;
 const THICK = 9;
-/** At the beginning it is so many times as wide. */
+/** At the beginning it is so much wider. The hands of e2e/match.spec.ts read from it how far it is. */
 const WIDE = 1.25;
 /** The eye needs a blink to see that there is a ring. */
 const BLINK_MS = 160;
@@ -113,7 +113,7 @@ export function ClosingRing({ size, middle, reach, tolerance, on, label, onTap }
         <View style={[styles.middle, { bottom: middle - box / 2, width: box, height: box }]} pointerEvents="none">
           <Animated.View style={[styles.round, styles.glow, seam]} />
           <View style={[styles.round, styles.seam]} />
-          <Animated.View style={[styles.round, styles.ring, ring]}>
+          <Animated.View style={[styles.round, styles.ring, ring]} testID="match-light">
             <View style={styles.edge} />
           </Animated.View>
         </View>

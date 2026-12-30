@@ -87,7 +87,8 @@ export const Leaf = memo(function Leaf({
     />
   );
   const festivals = leaf?.groups.some(({ festival }) => festival) ?? false;
-  const head = tight ? HEAD.tight : HEAD.roomy;
+  const { fontScale } = useWindowDimensions();
+  const head = headFor(tight, fontScale);
   const half = (box.height - SPACE.small) / 2;
 
   return (
@@ -201,10 +202,17 @@ function Stickers({ stickers, places, width, height, news, open, labelOf, onOpen
 
 /** Air inside of the coloured patch of a festival. */
 const PANEL = 10;
-const HEAD = { tight: 36, roomy: 56 } as const;
+/** How far the name and the dates of a festival grow with the letters of the phone. */
+const HEAD_GROWS = 1.3;
+/** The smallest phones have no room for large letters and dates. The page of every sticker says the dates once more. */
+const hasDates = (tight: boolean, fontScale: number): boolean => !tight || fontScale <= 1.15;
+const headFor = (tight: boolean, fontScale: number): number =>
+  tight ? (hasDates(tight, fontScale) ? 36 : 30) : Math.round(56 * Math.min(HEAD_GROWS, Math.max(1, fontScale)));
 
 function FestivalHead({ group: { festival }, tight, height }: { group: Group; tight: boolean; height: number }) {
   const t = useText();
+  const { fontScale } = useWindowDimensions();
+  const grows = tight ? NAME_GROWS : HEAD_GROWS;
   const def = festival?.def;
   const accent = def?.theme.accent ?? colours.wood;
   const window = def?.window;
@@ -221,11 +229,17 @@ function FestivalHead({ group: { festival }, tight, height }: { group: Group; ti
         <Icon name={iconOr(def?.theme.icon, 'star')} size={height - 20} />
       </View>
       <View style={styles.words}>
-        <Words kind={tight ? 'label' : 'strong'} lines={1} accessibilityRole="header">
+        <Words kind={tight ? 'label' : 'strong'} lines={1} maxFontSizeMultiplier={grows} accessibilityRole="header">
           {def?.name ?? t('album.someFestival')}
         </Words>
-        {from && to ? (
-          <Words kind="label" color="soft" lines={1} style={tight ? styles.low : undefined}>
+        {from && to && hasDates(tight, fontScale) ? (
+          <Words
+            kind="label"
+            color="soft"
+            lines={1}
+            maxFontSizeMultiplier={grows}
+            style={tight ? styles.low : undefined}
+          >
             {t('album.dates', {
               from: t.date(from, tight ? 'short' : 'long'),
               to: t.date(to, tight ? 'short' : 'long'),

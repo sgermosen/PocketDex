@@ -160,7 +160,8 @@ const NEED = BALANCE.match.sparkleForSpecial;
 export function SpecialToy({ sparks, ready, ...rest }: ToyOf & { sparks: number; ready: boolean }) {
   const t = useText();
   const word = t('match.play.special');
-  const inside = rest.size > 100;
+  /** In the ring it is round like everything that a ring closes around. */
+  const inside = !rest.onPress;
   return (
     <View>
       <SideToy

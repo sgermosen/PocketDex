@@ -1,14 +1,46 @@
 /** The Cheer-Off against the guests of a stage: chairs, ring, special, wind, and what comes after the last guest. */
 import type { StageId } from '@game/core';
 import { BALANCE } from '@game/core';
+import type { Locator } from '@playwright/test';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { holdTime, pass } from './support/games.ts';
 import { goToStage, makeFriends, STRONG, STRONG_TEAM } from './support/journey.ts';
-import { goOn, stopTime } from './support/meet.ts';
+import { goOn, stopTime, takeTime } from './support/meet.ts';
 
 const toy = (game: Game, id: string) => game.page.getByTestId(`match-${id}`).filter({ visible: true });
 const ring = (game: Game) => toy(game, 'ring');
+/** From now on beats and rings stand still, and go on only as far as a test lets them. */
+async function hold(game: Game): Promise<void> {
+  await takeTime(game, 1);
+  await holdTime(game);
+}
+/** With held time: until somebody is there. */
+async function until(game: Game, somebody: Locator): Promise<void> {
+  for (let step = 0; step < 150 && !(await somebody.isVisible()); step++) await pass(game, 0.2);
+  await expect(somebody).toBeVisible();
+}
+/** The big toy is there and answers again. */
+async function myTurn(game: Game): Promise<void> {
+  await until(game, toy(game, 'cheer'));
+  for (let step = 0; step < 100 && !(await toy(game, 'cheer').isEnabled()); step++) await pass(game, 0.2);
+  await expect(toy(game, 'cheer')).toBeEnabled();
+}
+/** 0 = the ring has just come, 1 = it lies exactly on the seam. It begins 2.25 times as wide, see WIDE in ClosingRing.tsx. */
+const ringWay = async (game: Game): Promise<number> =>
+  1 - ((await toy(game, 'light').evaluate((light) => new DOMMatrix(getComputedStyle(light).transform).a)) - 1) / 1.25;
+/** With held time: one finger comes down somewhere below, so many milliseconds after the ring was closed. */
+async function hitRing(game: Game, offMs: number = BALANCE.match.ring.lateMs): Promise<void> {
+  await until(game, ring(game));
+  for (let step = 0; step < 20 && (await ringWay(game)) < 0.05; step++) await pass(game, 0.05);
+  const left = (1 - (await ringWay(game))) * BALANCE.match.ring.closeMs;
+  await pass(game, (left + offMs) / 1000);
+  const { width, height } = game.page.viewportSize()!;
+  await game.page.mouse.move(width * 0.2, height * 0.9);
+  await game.page.mouse.down();
+  await pass(game, 0.1);
+  await game.page.mouse.up();
+}
 /** Notes about new friends lie over everything for a moment. */
 const notesAreGone = (game: Game) =>
   expect(game.page.getByText(/moves into your garden|^Done: /)).toHaveCount(0, { timeout: 40_000 });
@@ -44,18 +76,19 @@ test('chairs, advice, the three toys and the ring', async ({ game }) => {
   await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 10_000 });
   await game.picture('choose', { also: ['small', 'tablet'] });
 
-  await holdTime(game);
+  await hold(game);
   await toy(game, 'cheer').click();
-  await pass(game, 1.1);
+  await until(game, ring(game));
+  await pass(game, 1);
   await game.picture('ring', { also: ['small', 'tablet'] });
 });
 
 /** What a finger does next: hug, the special when it glows, otherwise cheer. Until the last card is there. */
-async function playToTheEnd(game: Game, { hit }: { hit?: () => Promise<void> } = {}): Promise<'won' | 'lost'> {
+async function playToTheEnd(game: Game, { held = false } = {}): Promise<'won' | 'lost'> {
   const { page } = game;
   for (let step = 0; step < 400; step++) {
     for (const end of ['won', 'lost'] as const) if (await toy(game, end).count()) return end;
-    if (hit && (await ring(game).count())) await hit();
+    if (held && (await ring(game).count())) await hitRing(game);
     else if (await toy(game, 'sooner').count()) await page.mouse.click(300, 330);
     else
       for (const id of ['guard', 'special', 'cheer'])
@@ -63,7 +96,8 @@ async function playToTheEnd(game: Game, { hit }: { hit?: () => Promise<void> } =
           await toy(game, id).click();
           break;
         }
-    await page.waitForTimeout(60);
+    if (held) await pass(game, 0.3);
+    else await page.waitForTimeout(60);
   }
   throw new Error('The Cheer-Off does not end');
 }
@@ -82,46 +116,43 @@ test('tray, snack, wind and special', async ({ game }) => {
   await toy(game, 'friend-snoozle').click();
   await expect(game.text('Your turn, Snoozle!')).toBeVisible();
 
-  await holdTime(game);
+  await hold(game);
+  await myTurn(game);
   let windSeen = false;
   let snackSeen = false;
-  for (let turn = 0; turn < 12 && !(await toy(game, 'won').count()) && !(await toy(game, 'lost').count()); turn++) {
-    if (await toy(game, 'special').isEnabled()) break;
-    if (await toy(game, 'cheer').isEnabled()) {
+  for (let turn = 0; turn < 12 && !(await toy(game, 'special').isEnabled()); turn++) {
+    if (windSeen && !snackSeen) {
       await toy(game, 'more').click();
-      if (!snackSeen && (await toy(game, 'snack').count()) && (await toy(game, 'snack').isEnabled())) {
-        snackSeen = true;
-        await toy(game, 'snack').click();
-        await expect(game.text(/Mmm! That was good/)).toBeVisible();
-      } else await toy(game, 'tray-back').click();
-      await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 10_000 });
-      await toy(game, 'cheer').click();
-      await hitRing(game);
+      await toy(game, 'snack').click();
+      await until(game, game.text(/Mmm! That was good/));
+      await myTurn(game);
+      snackSeen = true;
     }
-    await expect(ring(game).or(toy(game, 'won')).or(toy(game, 'lost'))).toBeVisible({ timeout: 20_000 });
+    await toy(game, 'cheer').click();
+    await hitRing(game);
+    await until(game, game.page.getByTestId('fan-closed'));
     if (!windSeen) {
-      await pass(game, 1.1);
+      await until(game, ring(game));
+      await pass(game, 0.6);
       await game.picture('wind', { also: ['small', 'tablet'] });
-      await hitRing(game, BALANCE.match.ring.lateMs - 1_100);
-      await expect(game.page.getByTestId('fan-perfect')).toBeVisible();
-      await stopTime(game);
+      // somewhere in between: the hug is there, but its wind is still felt
+      await hitRing(game, -130);
+      await until(game, game.page.getByTestId('fan-great'));
+      await pass(game, 0.4);
       await game.picture('hug', { also: ['small'] });
-      await goOn(game);
       windSeen = true;
     } else await hitRing(game);
-    await expect(toy(game, 'cheer')).toBeVisible({ timeout: 20_000 });
-    await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 20_000 });
+    await myTurn(game);
   }
-  await expect(toy(game, 'special')).toBeEnabled();
   expect(snackSeen).toBe(true);
+  await expect(toy(game, 'special')).toBeEnabled();
   await pass(game, 1);
   await game.picture('special-ready', { also: ['small', 'tablet'] });
   await toy(game, 'special').click();
   await hitRing(game);
-  await expect(toy(game, 'says')).toBeVisible();
-  await stopTime(game);
+  await until(game, toy(game, 'says'));
+  await pass(game, 0.2);
   await game.picture('special', { also: ['small'] });
-  await goOn(game);
 });
 
 test('big buttons: no ring, won, and the presents are there at once', async ({ game }) => {
@@ -144,19 +175,6 @@ test('big buttons: no ring, won, and the presents are there at once', async ({ g
   await game.at('stage');
 });
 
-/** With held time: the ring runs until so many milliseconds after it was closed, and one finger comes down. */
-async function hitRing(game: Game, offMs: number = BALANCE.match.ring.lateMs): Promise<void> {
-  await expect(ring(game)).toBeVisible({ timeout: 20_000 });
-  await pass(game, (RING_COMES_MS + BALANCE.match.ring.closeMs + offMs) / 1000);
-  const { width, height } = game.page.viewportSize()!;
-  await game.page.mouse.move(width * 0.2, height * 0.9);
-  await game.page.mouse.down();
-  await pass(game, 0.1);
-  await game.page.mouse.up();
-}
-/** From the first picture until the ring begins to close. */
-const RING_COMES_MS = 160;
-
 test('the ring: a finger anywhere below, measured when it comes down, and a question in between costs nothing', async ({
   game,
 }) => {
@@ -166,28 +184,36 @@ test('the ring: a finger anywhere below, measured when it comes down, and a ques
   await toTheCheerOff(game, 'ch-04');
   await toy(game, 'start').click();
   await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 10_000 });
-  await holdTime(game);
+  await hold(game);
   await toy(game, 'cheer').click();
-  await expect(ring(game)).toBeVisible();
+  await until(game, ring(game));
   await pass(game, 1.2);
+  expect(await ringWay(game)).toBeGreaterThan(0.6);
 
   // in the middle of it somebody wants to go
-  await toy(game, 'leave').click();
-  await expect(game.text('Stop cheering?')).toBeVisible();
-  await pass(game, 4);
-  await game.picture('leave', { also: ['small'] });
+  const leave = async (question: string | RegExp) => {
+    await toy(game, 'leave').click();
+    await until(game, game.text(question));
+    await pass(game, 4);
+  };
+  await leave('Stop cheering?');
+  await game.picture('leave', { also: ['small'], languages: ['en'] });
   await game.tap('Go on cheering');
-  await pass(game, 1);
-  await expect(ring(game), 'it closes anew, nobody has cheered').toBeVisible();
+  await until(game, ring(game));
+  expect(await ringWay(game), 'it closes anew, nobody has cheered').toBeLessThan(0.4);
   await expect(toy(game, 'cheer')).toBeVisible();
-  // so much is over already, and the finger comes down when the ring lies on the seam
-  await hitRing(game, BALANCE.match.ring.lateMs - 1_000);
-  await expect(game.text('Perfect!').or(game.text('That is its soft spot!'))).toBeVisible({ timeout: 10_000 });
-  await expect(ring(game)).toBeVisible({ timeout: 20_000 });
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await leave(/animar\?/);
+  await game.picture('leave', { also: ['small'], languages: ['es'] });
+  await game.tap('Seguir animando');
+  await game.do((g) => g.stores.device.getState().change({ locale: 'en' }));
   await hitRing(game);
-  await expect(game.text('The very best hug!')).toBeVisible();
+  await until(game, game.text('It shines!').or(game.text('That is its soft spot!')));
+  await until(game, game.page.getByTestId('fan-closed'));
+  await hitRing(game);
+  await until(game, game.text('The very best hug!'));
 
-  expect(await playToTheEnd(game, { hit: () => hitRing(game) })).toBe('won');
+  expect(await playToTheEnd(game, { held: true })).toBe('won');
   expect((await game.state()).player.stats.matchesWon).toBe(1);
   // the hand has shown it once, that is enough
   expect((await game.state()).player.flags['tip:match.ring']).toBe(1);
@@ -270,8 +296,9 @@ test('with the 3D picture', async ({ game }) => {
   await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 60_000 });
   expect(await game.do((g) => g.stage(60_000)), 'the scene should be ready').toBe(true);
   await game.picture('stage-choose', { also: ['small', 'tablet'] });
-  await holdTime(game);
+  await hold(game);
   await toy(game, 'cheer').click();
-  await pass(game, 1.1);
+  await until(game, ring(game));
+  await pass(game, 1);
   await game.picture('stage-ring', { languages: ['en'] });
 });

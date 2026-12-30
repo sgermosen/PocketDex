@@ -140,8 +140,9 @@ function Friend({ species, look, onOpen }: BodyProps) {
   const realms = useGame((g) => g.player.realms);
   const content = useGame((g) => g.content);
   const treat = content.itemById.get(species.treat);
-  const { width } = useWindowDimensions();
-  const mark = [styles.mark, { width: width < NARROW || width >= WIDE ? '50%' : '25%' } as const];
+  const { width, fontScale } = useWindowDimensions();
+  const pairs = width < NARROW || width >= WIDE || fontScale > 1.2;
+  const mark = [styles.mark, { width: pairs ? '50%' : '25%' } as const];
   const [shimmer, setShimmer] = useState(false);
   const home = homeOf(species, { realms }, content);
   const [first, second] = SOFT_SPOTS[species.element];

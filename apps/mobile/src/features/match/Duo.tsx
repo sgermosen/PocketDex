@@ -44,9 +44,9 @@ export function Duo({ team, guests, view, moves, top, bottom }: DuoProps) {
   const upper = top + Math.max(0, bottom - top - high) * 0.6;
   const wide = Math.min(width, WIDEST);
   const left = (width - wide) / 2;
-  const size = Math.min(250, high * 0.56, wide * 0.44);
+  const size = Math.min(250, high * 0.54, wide * 0.44);
   // what is said comes in below the feet, as soon as there is room for it
-  const words = Math.min(34, Math.max(0, high - size * 1.86));
+  const words = Math.min(34, Math.max(14, high - size * 1.86));
   const own: Spot = { x: left + wide * 0.31, y: upper + high - size * 0.62 - words, size };
   const foe: Spot = { x: left + wide * 0.72, y: upper + size * 0.86 * 0.6, size: size * 0.86 };
   const friend = team[view.active];
