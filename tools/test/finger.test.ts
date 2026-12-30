@@ -86,28 +86,33 @@ describe('the fingers', () => {
     }
   });
 
-  it('know a toy by its words, and rock the moon until it sleeps, however slow the phone is', () => {
-    const at: [number, number, number, number] = [100, 500, 260, 640];
+  it('know a toy by its words', () => {
     for (const locale of ['en', 'es'] as const) {
-      const cradle = thing({ press: true, label: createTranslator(locale)('games.lullaby.cradle'), at });
-      const toy = toyOn([thing({ id: 'game-glass' }), cradle])!;
-      expect(toy.thing).toBe(cradle);
-      const { ms, line } = toy.hand(toy.thing, 0.875, 1);
-      const spec = miniGameFor('sleepy', 'classic', 'common');
-      let moon = lullaby.begin(spec, new Rng(0), false);
-      // one picture in half a second, and the finger is at another place in each of them
-      const pictures = ms / 500;
-      let before = line[0]!.x;
-      for (let i = 1; i <= pictures && !lullaby.finished(moon); i++) {
-        const far = (i / pictures) * (line.length - 1);
-        const from = line[Math.floor(far)]!.x;
-        const x = from + ((line[Math.floor(far) + 1]?.x ?? from) - from) * (far % 1);
-        moon = lullaby.advance(lullaby.touch(moon, { move: (x - before) / 0.875 }), 100);
-        before = x;
-      }
-      expect(moon.swings).toBeGreaterThan(0);
+      const cradle = thing({ press: true, label: createTranslator(locale)('games.lullaby.cradle') });
+      expect(toyOn([thing({ id: 'game-glass' }), cradle])?.thing).toBe(cradle);
     }
     expect(toyOn([thing({ id: 'game-glass' }), thing({ press: true, label: 'Bag' })])).toBeUndefined();
+  });
+
+  it.each([16, 100, 500, 1_000])('rock the moon until it sleeps, on a phone with a picture every %i ms', (picture) => {
+    const label = createTranslator('en')('games.lullaby.cradle');
+    const toy = toyOn([thing({ press: true, label, at: [100, 500, 260, 640] })])!;
+    const density = 0.875;
+    const asleep = [1, 2, 4, 8].some((patience) => {
+      const { ms, line } = toy.hand(toy.thing, density, patience);
+      let moon = lullaby.begin(miniGameFor('sleepy', 'classic', 'common'), new Rng(0), false);
+      let before = line[0]!.x;
+      for (let now = picture; now <= ms && moon.swings < moon.steps; now += picture) {
+        const [corner, part] = [Math.floor((now / ms) * (line.length - 1)), ((now / ms) * (line.length - 1)) % 1];
+        const from = line[corner]!.x;
+        const x = from + ((line[corner + 1]?.x ?? from) - from) * part;
+        // the app counts at most a tenth of a second for each picture
+        moon = lullaby.advance(lullaby.touch(moon, { move: (x - before) / density }), Math.min(100, picture));
+        before = x;
+      }
+      return moon.swings === moon.steps;
+    });
+    expect(asleep).toBe(true);
   });
 
   it('find on the way only what the app really has', () => {
