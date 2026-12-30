@@ -101,6 +101,16 @@ test('a guest finds today, a question for tonight and the ways on', async ({ gam
   await game.at('account');
 });
 
+test('a family with a new phone finds the way back into its account', async ({ game }) => {
+  await game.open();
+  await goIn(game);
+  // the names of the buttons as docs/store/REVIEW_NOTES.md tells them to the testers of the stores
+  await game.tap(/^Sign in/);
+  await game.at('account');
+  await isSeen(game, 'Good to see you');
+  await expect(game.page.getByLabel('Email address').filter({ visible: true })).toBeVisible();
+});
+
 test('a grown-up reads here what the child has walked on its own phone', async ({ game: mum, anotherPhone }) => {
   await mum.open();
   await signUp(mum);

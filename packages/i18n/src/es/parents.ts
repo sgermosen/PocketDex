@@ -40,6 +40,7 @@ export const parents = {
     account: { title: 'Cuenta', text: 'Niños, teléfonos, cerrar sesión.' },
     accountOfChild: { title: 'Cuenta', text: 'Quitar este teléfono de la mesa.' },
     make: { title: 'Crear una cuenta familiar', text: 'La partida vuelve aunque se rompa un teléfono.' },
+    enter: { title: 'Entrar', text: 'Ya tienes una cuenta familiar.' },
     join: { title: 'Unirse a una familia con un código', text: 'Alguien de tu familia te lo muestra.' },
     privacy: { title: 'Privacidad', text: 'Lo que sabemos, y lo que nadie sabe.' },
   },

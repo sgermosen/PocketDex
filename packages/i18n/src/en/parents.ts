@@ -48,6 +48,8 @@ export const parents = {
     account: { title: 'Account', text: 'Children, phones, signing out.' },
     accountOfChild: { title: 'Account', text: 'Take this phone from the table.' },
     make: { title: 'Make a family account', text: 'The game comes back when a phone breaks.' },
+    /** Quoted in docs/store/REVIEW_NOTES.md. */
+    enter: { title: 'Sign in', text: 'You have a family account already.' },
     join: { title: 'Join a family with a code', text: 'Somebody of your family shows it to you.' },
     privacy: { title: 'Privacy', text: 'What we know, and what nobody knows.' },
   },
