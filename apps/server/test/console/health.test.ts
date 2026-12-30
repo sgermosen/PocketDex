@@ -106,10 +106,10 @@ describe('the health page', () => {
       const { base, jobs, outbox } = world.services;
       const write = (name: string) =>
         base.db.tx((t) => outbox.add(t, { to: `${name}@example.com`, subject: 'Hi', text: 'Hi', html: 'Hi' }));
-      /** Minutes go by, and the job runs in each of them. */
-      const wait = async (minutes: number): Promise<void> => {
-        for (let i = 0; i < minutes; i++) {
-          world.clock.advance(MINUTE);
+      /** Time goes by, and the job runs after each step of it. */
+      const wait = async (steps: number, minutes: number): Promise<void> => {
+        for (let i = 0; i < steps; i++) {
+          world.clock.advance(minutes * MINUTE);
           await jobs.runDue();
         }
       };
@@ -118,24 +118,24 @@ describe('the health page', () => {
       await jobs.runDue();
       // one attempt is nothing special: many mail servers want to be asked twice
       expect(await job('mail')).toMatchObject({ ok: true, detail: 'mail queue looked through' });
-      await wait(20);
+      await wait(4, 5);
       await write('otto');
       await outbox.idle();
-      await wait(10);
+      await wait(2, 5);
       expect(await job('mail')).toMatchObject({ ok: true, detail: '2 mails are waiting, the oldest for 30 minutes' });
-      await wait(1);
+      await wait(1, 1);
       expect(await job('mail')).toEqual({
         name: 'mail',
         ok: false,
         lastRun: world.clock.now(),
         detail: '2 mails are waiting, the oldest for 31 minutes',
       });
-      await wait(100);
+      await wait(10, 10);
       expect(await job('mail')).toMatchObject({ ok: false, detail: '2 mails are waiting, the oldest for 2 hours' });
       expect(JSON.stringify(await health())).not.toMatch(/rose|otto|example\.com|550|mailbox/);
       expect(world.log.join('')).not.toMatch(/rose|otto|example\.com|550|mailbox/);
       isDown = false;
-      await wait(60);
+      await wait(1, 180);
       expect(sent.map((mail) => mail.to).sort()).toEqual(['otto@example.com', 'rose@example.com']);
       expect(await job('mail')).toMatchObject({ ok: true, detail: 'mail queue looked through' });
     } finally {
@@ -153,9 +153,10 @@ describe('the health page', () => {
       await outbox.idle();
       for (let n = 0; n < DAY / (10 * MINUTE); n++) {
         world.clock.advance(10 * MINUTE);
-        await jobs.runDue();
+        await outbox.flush();
       }
       expect(await outbox.waiting()).toEqual({ count: 0 });
+      await jobs.runDue();
       expect(await (await desk(world)).job('mail')).toMatchObject({ ok: true });
     } finally {
       await world.close();

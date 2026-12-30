@@ -253,11 +253,15 @@ export const glassFragment: ShaderPiece = {
   ),
 };
 
-/** Mist before our own eyes, in the colour of the haze. stage_mist: x = how much of the picture it hides. */
-export const veilFragment: ShaderPiece = {
-  uniforms: vec4('stage_fog', 'stage_mist'),
-  body: '_output_color = vec4(stage_fog.rgb, stage_mist.x);',
+/**
+ * Mist before our own eyes, in the colour of the haze. stage_mist: x = how much of the picture it hides.
+ * The engine keeps what glows in a picture of its own, and only what glows itself covers anything there. So the veil glows, too, but in black.
+ */
+export const veilSurface: ShaderPiece = {
+  uniforms: vec4('stage_mist'),
+  body: '_surface.diffuse_color = vec4(vec3(0.004), stage_mist.x);',
 };
+export const veilFragment: ShaderPiece = { uniforms: vec4('stage_fog'), body: '_output_color.rgb = stage_fog.rgb;' };
 
 /** Edge of our own globe: only the part near the player can be seen. stage_dome: xyz = player, w = how far it shines (m). */
 export const domeFragment: ShaderPiece = {

@@ -1,6 +1,8 @@
 /** Two people trade a Brumigo: both show one, both look, both nod, and for a child a grown-up of its family says yes. */
+
 import type { ApprovalInfo, FriendInfo, OfferedCreature, TradeInfo } from '@game/core';
 import { DEFAULT_AVATAR } from '@game/core';
+import { belowTheEdge } from './support/bars.ts';
 import { addKid, becomeFriends, befriendOnServer, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
@@ -98,6 +100,7 @@ test('a child and a grown-up trade: every light goes on, and both move at the sa
   await expect(at(mum, 'questions')).toContainText('Brave Lantern would like to trade with\u00a0you.');
   await expect(at(mum, 'know'), 'she does know herself').toHaveCount(0);
   await mum.picture('question', PHONES);
+  expect(await belowTheEdge(mum), 'both answers are seen with the question').toEqual([]);
   await mum.page.getByTestId(/^yes-/).click();
   await expect(mum.page.getByTestId(/^said-yes-/)).toBeVisible();
   await at(mum, 'questions').getByTestId('back').click();
@@ -359,6 +362,7 @@ test('whoever has a lower level in the new home is shown with it, before anybody
   await openQuestions(game);
   await expect(at(game, 'question-far')).toContainText('Begins at level\u00a07');
   await game.picture('lower-question', ALL);
+  expect(await belowTheEdge(game), 'also with everything that a question can have').toEqual([]);
 });
 
 test('what has gone to sleep is one quiet line, and a rule that forbids it says who can change it', async ({

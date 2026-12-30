@@ -1,5 +1,7 @@
 /** Parcels: one of twelve pictures and perhaps a treat. Whoever cannot read sends one, and shakes another one open. */
+
 import type { EmoteId } from '@game/core';
+import { belowTheEdge } from './support/bars.ts';
 import { front } from './support/everybody.ts';
 import { addKid, becomeFriends, pair, signUp } from './support/family.ts';
 import { unreachable } from './support/friendly.ts';
@@ -63,6 +65,7 @@ test('a picture and a treat are packed, and the parcel lies on the other phone',
   await at(mum, 'emote-hug').click();
   await expect.poll(() => heard(mum), { message: 'every picture has a voice' }).toContain('emote-hug');
   await mum.picture('which-picture', all);
+  expect(await belowTheEdge(mum), 'all twelve pictures are seen at once').toEqual([]);
   await at(mum, 'next').click();
   await expect(at(mum, 'send')).toHaveText('Only the picture');
   await at(mum, 'treat-strawberry').click();
@@ -249,4 +252,5 @@ test('without an account there is one letter for the grown-up', async ({ game })
   await expect(at(game, 'guest-letter')).toBeVisible();
   await expect(at(game, 'give')).toHaveCount(0);
   await game.picture('guest', all);
+  expect(await belowTheEdge(game)).toEqual([]);
 });

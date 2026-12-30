@@ -545,13 +545,41 @@ test.describe('the globe from outside', () => {
     }
   });
 
+  test('the light in the globe stays until the next one has arrived', async ({ game }) => {
+    test.setTimeout(180_000);
+    await alone(game);
+    await game.do((g) => g.quality('low'));
+    await outside(game, 'cozy-hollow', { top: 20, bottom: 40 });
+    const brightness = async (): Promise<number> => {
+      const points = await colours(game, [6, 6], { x: 80, y: 280, width: 230, height: 230 });
+      return points.reduce((sum, one) => sum + one, 0) / points.length;
+    };
+    const asleep = await brightness();
+    // on a tired machine the engine waits for a new light a little longer
+    await game.page.evaluate(() => {
+      const { fetch } = window;
+      window.fetch = async (...asked) => {
+        if (String(asked[0]).startsWith('blob:')) await new Promise((done) => setTimeout(done, 6_000));
+        return fetch(...asked);
+      };
+    });
+    await game.do((g) => g.run({ type: 'outing.start', together: true }));
+    const seen: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      await game.page.waitForTimeout(500);
+      seen.push(await brightness());
+    }
+    expect(Math.min(...seen), [asleep, ...seen].map(Math.round).join()).toBeGreaterThan(asleep * 0.9);
+  });
+
   test('for calm eyes nothing flies: mist covers everything, also what shines, before the globe turns into the streets', async ({
     game,
   }) => {
     test.setTimeout(240_000);
     await alone(game);
     await game.do((g) => {
-      g.quality('low');
+      // only from here on lit windows and lamps have a glow around them
+      g.quality('normal');
       g.stores.device.getState().change({ calmMotion: true });
     });
     // while it sleeps, its glass and the lamps of the room shine brightest
