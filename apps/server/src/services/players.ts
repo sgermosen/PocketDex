@@ -216,7 +216,7 @@ export class Players {
   apply(
     row: PlayerRow,
     cmd: Command,
-    when: { now?: number; tz?: number; parent?: boolean; confirmed?: boolean; content?: GameContent } = {},
+    when: { now?: number; tz?: number; shownAt?: number | undefined; parent?: boolean; confirmed?: boolean; content?: GameContent } = {},
   ): Result {
     const now = when.now ?? Math.max(this.base.clock.now(), row.guard.at);
     const content = when.content ?? this.live.content;
@@ -224,6 +224,7 @@ export class Players {
       now,
       tz: when.tz ?? row.guard.tz,
       content,
+      ...(when.shownAt === undefined ? {} : { shownAt: when.shownAt }),
       parent: when.parent ?? false,
       confirmed: when.confirmed ?? false,
     });

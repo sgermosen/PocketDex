@@ -37,13 +37,16 @@ export function joined(first: Command, second: Command): Walk | Tick | null {
 const alike = (a: PlayerState, b: PlayerState): boolean =>
   a.light.current === b.light.current && samePlayer({ ...a, light: b.light }, b);
 
+const shown = ({ shownAt }: QueuedCommand) => (shownAt === undefined ? {} : { shownAt });
+const plain = (e: QueuedCommand): QueuedCommand => ({ id: e.id, at: e.at, tz: e.tz, cmd: e.cmd, ...shown(e) });
+
 export class CommandQueue {
   private entries: Entry[];
   /** The player before the last entry, needed to run it again together with the next one. */
   private beforeLast: PlayerState | null = null;
 
   constructor(entries: readonly QueuedCommand[] = []) {
-    this.entries = entries.map(({ id, at, tz, cmd }) => ({ id, at, tz, cmd }));
+    this.entries = entries.map(plain);
   }
 
   get length(): number {
@@ -55,7 +58,7 @@ export class CommandQueue {
 
   /** Exactly what the server gets, in the order in which it happened. */
   plain(): QueuedCommand[] {
-    return this.entries.map(({ id, at, tz, cmd }) => ({ id, at, tz, cmd }));
+    return this.entries.map(plain);
   }
 
   /**
@@ -64,7 +67,7 @@ export class CommandQueue {
    */
   add(entry: QueuedCommand, before: PlayerState, after: PlayerState, content: GameContent): PlayerState {
     const { last, beforeLast } = this;
-    const cmd = last && !last.sent && beforeLast && last.tz === entry.tz ? joined(last.cmd, entry.cmd) : null;
+    const cmd = last && !last.sent && beforeLast && last.tz === entry.tz && last.shownAt === undefined ? joined(last.cmd, entry.cmd) : null;
     if (last && beforeLast && cmd) {
       const result = execute(beforeLast, cmd, { now: entry.at, tz: entry.tz, content });
       if (result.ok && alike(result.state, after)) {
@@ -91,8 +94,11 @@ export class CommandQueue {
       // here is a pause that is longer than the clock was wrong, or everything before it was made with the right time
       if (entry.at <= next) ahead = 0;
       else ahead = Math.max(ahead, entry.at - next);
-      changed ||= ahead > 0;
-      entry.at -= ahead;
+      if (ahead) {
+        changed = true;
+        entry.shownAt ??= entry.at;
+        entry.at -= ahead;
+      }
       next = entry.at;
     }
     return changed;
@@ -102,7 +108,7 @@ export class CommandQueue {
   take(max: number): QueuedCommand[] {
     const batch = this.entries.slice(0, max);
     for (const entry of batch) entry.sent = true;
-    return batch.map(({ id, at, tz, cmd }) => ({ id, at, tz, cmd }));
+    return batch.map(plain);
   }
 
   /** The server has answered these, whatever the answer was. */
@@ -121,7 +127,7 @@ export class CommandQueue {
     let player = state;
     this.beforeLast = null;
     this.entries = this.entries.filter((e) => {
-      const result = execute(player, e.cmd, { now: e.at, tz: e.tz, content, ...who });
+      const result = execute(player, e.cmd, { now: e.at, tz: e.tz, content, ...shown(e), ...who });
       if (!result.ok) return false;
       this.beforeLast = player;
       player = result.state;

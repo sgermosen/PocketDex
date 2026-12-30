@@ -179,11 +179,12 @@ describe('traffic', () => {
     // a farm
     houses(v, 2800, 1010, 6);
     v.way({ highway: 'unclassified', sidewalk: 'no' }, [1000, 1140], [1200, 1140]);
+    v.way({ highway: 'unclassified', 'sidewalk:both': 'no' }, [1000, 1145], [1200, 1145]);
     v.way({ highway: 'tertiary' }, [1000, 1150], [1200, 1150]);
     const pack = await convert(v);
     expect(roadsOf(pack, 'street')).toEqual([[1000, 1000, 1200, 1000]]);
     expect(roadsOf(pack, 'major')).toContainEqual([1200, 1000, 3000, 1000]);
-    expect(roadsOf(pack, 'major')).toHaveLength(3);
+    expect(roadsOf(pack, 'major')).toHaveLength(4);
   });
 });
 
@@ -305,29 +306,39 @@ describe('water', () => {
       .field({ leisure: 'swimming_pool', access: 'private' }, [1304, 1100], 10, 5)
       .field({ leisure: 'swimming_pool' }, [1505, 1100], 10, 5)
       .field({ leisure: 'swimming_pool' }, [950, 980], 10, 5)
+      // at a playground, away from every path
+      .node({ leisure: 'playground' }, [1100, 960])
+      .field({ leisure: 'swimming_pool' }, [1104, 955], 10, 5)
       // behind a house
       .field({ leisure: 'swimming_pool' }, [950, 950], 10, 5);
     const { water } = await convert(v);
-    expect(water).toHaveLength(5);
-    expect(covers(water, 1110, 1105)).toBe(true);
-    expect(covers(water, 1215, 1215)).toBe(true);
+    for (const [x, y] of [
+      [1110, 1105],
+      [1215, 1215],
+      [1309, 1102],
+      [1510, 1102],
+      [955, 982],
+      [1109, 957],
+    ] as const) {
+      expect(covers(water, x, y), `${x}, ${y}`).toBe(true);
+    }
     expect(covers(water, 955, 952)).toBe(false);
+    expect(water).toHaveLength(6);
   });
 
   it('is in a fountain, and whoever meets there stands beside it', async () => {
     const v = village()
-      .way({ highway: 'footway' }, [900, 1000], [1040, 1000], [1040, 1100])
+      .way({ highway: 'residential' }, [900, 900], [900, 1000], [900, 1200])
+      .way({ highway: 'footway' }, [900, 1000], [1100, 1000])
       .way({ highway: 'footway' }, [900, 1200], [1100, 1200])
       .way({ amenity: 'fountain' }, ...circle(1000, 1015, 8))
       // only a point on the map
-      .node({ amenity: 'fountain' }, [1000, 1206])
-      // out of the wall comes water to drink, and nothing stays there
-      .node({ amenity: 'fountain', drinking_water: 'yes' }, [1090, 1202]);
+      .node({ amenity: 'fountain' }, [1000, 1203]);
     const { water, spots } = await convert(v);
     expect(water).toHaveLength(2);
     expect(covers(water, 1000, 1015)).toBe(true);
-    expect(covers(water, 1000, 1206)).toBe(true);
-    expect(spots.filter((s) => s.k === 'fountain')).toHaveLength(3);
+    expect(covers(water, 1000, 1203)).toBe(true);
+    expect(spots.map((s) => s.k)).toEqual(['fountain', 'fountain']);
     for (const { x, y } of spots) expect(covers(water, x, y), `${x}, ${y}`).toBe(false);
   });
 

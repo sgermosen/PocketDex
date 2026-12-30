@@ -9,7 +9,7 @@ import { WALK_MODES } from '../ids.ts';
 import { lightCap } from '../player.ts';
 import { hash32 } from '../rng.ts';
 import { rollCreature } from '../spawn.ts';
-import { daysBetween, MINUTE } from '../time.ts';
+import { dayKey, daysBetween, MINUTE } from '../time.ts';
 import { finite, ringOf, SOFA } from './guards.ts';
 import { showWaitingTrails } from './trails.ts';
 
@@ -108,13 +108,14 @@ function walkGoals(g: Engine, m: number): void {
 
 /**
  * Everybody who comes along begins a new hundred of numbers. So the tenth visitor of a day is the same one for the phone
- * and for the server, also when only one of them has accepted what the child did after the ninth.
+ * and for the server, also when only one of them has accepted what the child did after the ninth. The first hundred of a day
+ * belongs to the day that the family saw, and the numbers never go back: whoever was met while the clock ran ahead does not
+ * come a second time when that day is really there.
  */
 function newHundred(g: Engine): void {
   const { s } = g;
-  const { day } = s;
-  day.uses['walkby'] = (day.uses['walkby'] ?? 0) + 1;
-  const first = (daysBetween('1970-01-01', day.dayKey) * 1000 + day.uses['walkby']) * 100;
+  const next = Math.floor((Math.max(s.nextUid, s.rng) - 1) / HUNDRED) + 1;
+  const first = Math.max(daysBetween('1970-01-01', dayKey(g.seen)) * 1000 + 1, next) * HUNDRED;
   s.nextUid = Math.max(s.nextUid, first);
   s.rng = Math.max(s.rng, first);
 }
@@ -125,8 +126,8 @@ function surprises(g: Engine, m: number, ring: Ring): void {
   showWaitingTrails(g);
 
   const passBy = (kind: 'walkby' | 'called', label: string, element?: ElementId): void => {
-    const r = rollCreature(g.c, s, g.ctx, ring, g.rng(label), element);
-    if (r) g.personal({ ...r, kind, ring, stay: 'passing' });
+    const r = rollCreature(g.c, s, g.seen, ring, g.rng(label), element);
+    if (r && (!r.eventId || g.isNearDay)) g.personal({ ...r, kind, ring, stay: 'passing' });
   };
   s.nextWalkBy -= m;
   if (s.nextWalkBy <= 0) {

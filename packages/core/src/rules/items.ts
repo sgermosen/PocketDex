@@ -11,7 +11,7 @@ import { targetOf } from '../objectives.ts';
 import { lightCap } from '../player.ts';
 import { currentStage, stageProgress } from '../saga.ts';
 import { rideGuests } from '../spawn.ts';
-import { MINUTE } from '../time.ts';
+import { dayKey, MINUTE } from '../time.ts';
 import { metEnoughAtHome, needOuting } from './guards.ts';
 
 type EffectOf<T extends ItemEffect['type']> = Extract<ItemEffect, { type: T }>;
@@ -99,7 +99,9 @@ function invite(g: Engine, speciesId: string, ring: Ring): void {
 function ride(g: Engine, e: EffectOf<'ride'>, wish: string | undefined): void {
   const { s } = g;
   needOuting(g);
-  const guests = rideGuests(g.c, s, g.ctx, e.ring);
+  // the list that hung there, also when the clock was ahead. How many rides there are in a day has nothing to do with it
+  const seenDay = g.seen.now > g.now && g.isNearDay ? dayKey(g.seen) : s.day.dayKey;
+  const guests = rideGuests(g.c, { ...s, day: { ...s.day, dayKey: seenDay } }, g.seen, e.ring);
   const guest = wish ?? guests[0];
   if (!guest || !guests.includes(guest)) return fail('notReady', 'This visitor is not on today’s list');
   invite(g, guest, e.ring);

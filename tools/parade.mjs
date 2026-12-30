@@ -219,12 +219,15 @@ export const fate = (line, app, pid) =>
     : null;
 
 /** Makes an emulator ready for it. Returns the name of the app. */
-export function install(apk, { size, density } = SMALL) {
+export function install(apk, { size, density } = SMALL, only2D = false) {
   adb('install', '-r', apk);
   const app = adb('shell', 'pm', 'list', 'packages', '-3').match(/package:(\S*mirabrilla\S*)/i)[1];
-  // the AR library asks for an sRGB surface, which only this driver of the emulator has (native.yml)
-  adb('shell', 'settings', 'put', 'global', 'angle_gl_driver_selection_pkgs', app);
-  adb('shell', 'settings', 'put', 'global', 'angle_gl_driver_selection_values', 'angle');
+  // The AR library asks for an sRGB surface, which only this driver of the emulator has (native.yml). With it Skia draws nothing there: the driver
+  // promises three functions that the translation from ARM cannot call (berberis: eglGetProcAddress failed). No phone translates.
+  if (!only2D) {
+    adb('shell', 'settings', 'put', 'global', 'angle_gl_driver_selection_pkgs', app);
+    adb('shell', 'settings', 'put', 'global', 'angle_gl_driver_selection_values', 'angle');
+  }
   // The emulator has apps of its own, and "isn't responding" of one of them twice lay over every picture. The phone reads this wish only when its
   // screen changes, which is in the next two lines, and a message that is there already goes away together with its app
   adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
@@ -241,9 +244,10 @@ export function install(apk, { size, density } = SMALL) {
 const frontOf = (app) =>
   ask('dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"').includes(app);
 
-async function play(apk, large) {
+async function play(apk, way) {
   const how = switchedOn();
-  const app = install(apk);
+  const [large, only2D] = [way === 'large letters', way === 'without 3D'];
+  const app = install(apk, SMALL, only2D);
   // twice as large is as far as the settings of Android go
   if (large) adb('shell', 'settings', 'put', 'system', 'font_scale', '2.0');
   /** With a name it goes on there: src/debug/parade.ts reads the link that the app was opened with. */
@@ -258,7 +262,7 @@ async function play(apk, large) {
   const photo = (name) => {
     try {
       const picture = execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e9 });
-      writeFileSync(join(SHOTS, `${name}${large ? '.large' : ''}.png`), picture);
+      writeFileSync(join(SHOTS, `${name}${large ? '.large' : only2D ? '.2d' : ''}.png`), picture);
       return picture;
     } catch {
       return null;
@@ -401,7 +405,7 @@ async function play(apk, large) {
     if (next && next === stuck) missing.delete(next) && said.push(`✘ ${next}: the phone ends here every time`);
     stuck = next;
     if (missing && !missing.size) break;
-    install(apk);
+    install(apk, SMALL, only2D);
     pid = '';
     heardAt = Date.now();
     start(missing ? [...missing][0] : '');
@@ -436,8 +440,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [what, file, wanted = ''] = process.argv.slice(2);
   const apk = file && resolve(file);
   if (!apk || !existsSync(apk)) {
-    console.error('node tools/parade.mjs --pack <app.apk> ["names"]   or   --play <app.apk> [large]');
+    console.error(
+      'node tools/parade.mjs --pack <app.apk> ["names"]   or   --play <app.apk> ["large letters" or "without 3D"]',
+    );
     process.exitCode = 2;
   } else if (what === '--pack') pack(apk, { EXPO_PUBLIC_HARNESS: '1', EXPO_PUBLIC_PARADE: wanted || '.' });
-  else process.exitCode = await play(apk, wanted === 'large');
+  else process.exitCode = await play(apk, wanted);
 }

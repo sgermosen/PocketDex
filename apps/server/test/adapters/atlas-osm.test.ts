@@ -178,7 +178,8 @@ describe('the conversion', () => {
     const pack = await convert(v);
     const byKind = (k: string): Vec2[] => pack.spots.filter((s) => s.k === k).map(({ x, y }) => ({ x, y }));
     expect(byKind('library')).toEqual([{ x: 115, y: 100 }]);
-    expect(byKind('fountain')).toEqual([{ x: 304, y: 200 }]);
+    // on the path beside it, not in the basin
+    expect(byKind('fountain')).toEqual([{ x: 300, y: 204 }]);
     expect(byKind('playground')).toEqual([{ x: 600, y: 130 }]);
     expect(byKind('sport')).toEqual([]);
     const [park] = byKind('park');

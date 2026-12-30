@@ -22,7 +22,8 @@ import { allQuests, questDone } from './quests.ts';
 import { hash32, Rng } from './rng.ts';
 import { albumFull, stageProgress } from './saga.ts';
 import type { PersonalSpawn, PlayerState, SpawnKind } from './state.ts';
-import { DAY, MINUTE } from './time.ts';
+import type { Clock } from './time.ts';
+import { DAY, dayKey, MINUTE } from './time.ts';
 
 export const masteryLevel = (points: number): number => BALANCE.mastery.thresholds.filter((x) => points >= x).length;
 
@@ -45,6 +46,24 @@ export class Engine {
 
   get now(): number {
     return this.ctx.now;
+  }
+
+  /**
+   * The clock that the family had in front of them. It is later than now() when the clock of the phone was ahead. Who waits on the map
+   * and who comes along follows it, so that everybody whom they met is still there when the time has been put right. Everything that
+   * is counted or given once a day follows now().
+   */
+  get seen(): Clock {
+    const { now, tz, shownAt = now } = this.ctx;
+    return { now: Math.max(now, shownAt), tz };
+  }
+
+  /**
+   * May somebody stand here who only comes on certain days? A clock that was ahead is believed as far as the family had seeds:
+   * those guests would really have been met then. Nobody brings the guests of a festival out of another season.
+   */
+  get isNearDay(): boolean {
+    return this.seen.now === this.now || Object.hasOwn(this.s.seeds, dayKey(this.seen));
   }
 
   // -------------------------------------------------------------- randomness and lookups

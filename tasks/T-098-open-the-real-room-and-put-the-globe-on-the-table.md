@@ -87,10 +87,13 @@ on the kitchen table, with the real streets in it. That is the picture a child s
 
 **Looked at by 2026-12-30-a** (a second agent, who did not build it). Repaired, each with a test:
 - **A photo of the own room could stay on the phone for ever** when the app died before the file of the engine was picked up. `services/phone/leftovers.ts` now empties both places after every start (looked up in the engine 3.6.0). An engine that never answers no longer locks the shutter (`stage/picture.native.ts`, `test/stage/room-picture.test.ts`)
-- **No picture of the streets:** `snapshot()` is null for the globe on the screen too, not only on the table (`stage/hooks.ts`, `test/stage/snapshot.test.ts`). When the camera closes in the middle of a photo, the picture waits for the curtain
-- **Table:** the phone stays bright while everybody bends over it, *Close the camera* takes the place of the shelf, who has no table is led back to the globe (`ar.sign.noTable`), and the light at the own place can be seen by day
+- **No picture of the streets:** `snapshot()` is null for the globe on the screen too, not only on the table (`stage/hooks.ts`, `test/stage/snapshot.test.ts`). And it waits, four seconds at most, until everybody stands there and the curtain is open: when a call closed the camera in the middle of a photo, two of three friends were missing on it
+- **Table:** the phone stays bright while everybody bends over it, *Close the camera* takes the place of the shelf and stays there when Wick stops talking, who has no table is led back to the globe (`ar.sign.noTable`), and the light at the own place can be seen by day
 - **Meeting:** two Wicks talked at the same time after the floor was found. Now the beat waits, five seconds at most
 - **Photo on 320 x 568:** the two tiles cut the friends in half. There one round button in the upper corner does the same
+
+Played besides in `e2e/room.spec.ts`: a hand that drums on glass, buttons and curtain, a call in the middle of the table and of a photo, a dark room, the largest letters with left hand, big buttons and calm mode on 320 x 568 in Spanish, a grandfather without a table.
+All 21 tests of `room` have passed (45 minutes on GitHub, the three that were red there repaired and green here).
 
 **Only a real phone can prove (T-005):** the camera in the picture, whether 1 mm streets flicker on the table, how smooth the globe grows on a slow phone, how soon a table is told from the carpet, how the snow looks with all its flakes (the browser shows ten at once, by calculation a phone shows about a hundred: `SNOW` in `recipes.ts`).
 Looked up, so no question any more: `takeScreenshot(name, false)` asks for no permission, and the engine prints its mark only for scenes of its own cloud.

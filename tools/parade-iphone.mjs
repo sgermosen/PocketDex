@@ -110,7 +110,8 @@ function watch({ phone, id, name, photo }) {
   });
 }
 
-async function play(app, large) {
+async function play(app, way) {
+  const large = way === 'large letters';
   const about = (key) =>
     execFileSync('/usr/libexec/PlistBuddy', ['-c', `Print ${key}`, join(app, 'Info.plist')], {
       encoding: 'utf8',
@@ -154,9 +155,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const app = folder && resolve(folder);
   if (!app || !existsSync(app)) {
     console.error(
-      'node tools/parade-iphone.mjs --pack <Mirabrilla.app> ["names"]   or   --play <Mirabrilla.app> [large]',
+      'node tools/parade-iphone.mjs --pack <Mirabrilla.app> ["names"]   or   --play <Mirabrilla.app> ["large letters"]',
     );
     process.exitCode = 2;
   } else if (what === '--pack') pack(app, wanted);
-  else process.exitCode = await play(app, wanted === 'large');
+  else process.exitCode = await play(app, wanted);
 }

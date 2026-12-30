@@ -32,6 +32,7 @@ export const syncSchema = z.strictObject({
           .min(-12 * 60)
           .max(14 * 60),
         cmd: z.looseObject({ type: z.string().max(40) }),
+        shownAt: z.number().int().min(0).max(8_640_000_000_000_000).optional(),
       }),
     )
     .max(TRUST.batch),
@@ -128,7 +129,12 @@ export class Sync {
     const verdict = admit(row.guard, row.state, queued, cmd, this.base.clock.now());
     if (!verdict.ok) return refuse(verdict.error, verdict.rule, verdict.detail);
     try {
-      const result = this.players.apply(row, cmd, { now: verdict.now, tz: verdict.tz, ...who });
+      const result = this.players.apply(row, cmd, {
+        now: verdict.now,
+        tz: verdict.tz,
+        shownAt: queued.shownAt,
+        ...who,
+      });
       return result.ok ? { corrected: verdict.corrected } : refuse(result.error);
     } catch (error) {
       // the rules throw only for a mistake in our own code; one command must not block the player for ever
