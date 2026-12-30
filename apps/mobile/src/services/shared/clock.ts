@@ -113,7 +113,7 @@ export function createClock(
   }
   function notBefore(time: number, heard = 0): void {
     surely = heard;
-    const isFromTheFuture = aheadBy > 0 && time > phone.now() + wrongBy + A_MOMENT;
+    const isFromTheFuture = aheadBy > 0 && time > now() + A_MOMENT;
     if (isFromTheFuture) {
       latest = Math.max(latest, heard);
       return;
