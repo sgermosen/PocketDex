@@ -170,7 +170,7 @@ what is different now. **MUST** comes first; for all others the line names the e
 - [x] yawnder: **done.** a small rosy mouth with a glowing moon as a night lamp, no teeth, both arms stretch, its pillow behind it and the star blanket in front: the bed is outside now.
 - [x] cinnamonk: **done.** it stands in habit and sandals and leans on a cinnamon stick, eyes open, the bun is its hair, the middle of the one in its hand is eaten. No disc behind the head.
 - [x] hushabye: **done.** rosy plush, the stars only on the blanket, the moon is a cradle that hangs from a cloud on two cords.
-- [x] flaplet: **done.** a round golden pancake with a pale rim and blueberries instead of butter; a small burnt one has run away at its corner. The walkthrough in the README of the recipes follows.
+- [x] flaplet: **done.** a round golden pancake with a pale rim and blueberries instead of butter; a small burnt one has run away at its side. The walkthrough in the README of the recipes follows.
 - [x] ouchitect: **done.** a house of toy blocks: natural wood with a blue frame, red gable, green chimney, printed blocks below; the stars sit on wires on the roof, the plaster is one slanted strip in skin colour on the raised foot.
 
 **Dreamlight Library**

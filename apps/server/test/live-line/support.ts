@@ -6,7 +6,8 @@ import type { ClientMessage, MatchAction, ServerMessage } from '@game/core';
 import { autoAction, canonicalRequest } from '@game/core';
 import type { FastifyInstance } from 'fastify';
 import { WebSocket } from 'ws';
-import { LINE_PATH } from '../../src/services/lines.ts';
+import type { Services } from '../../src/services/index.ts';
+import { LINE_PATH, Lines } from '../../src/services/lines.ts';
 import { hand } from '../friends/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World, WorldOptions } from '../support/world.ts';
@@ -34,6 +35,8 @@ export interface LineWorld extends World {
 }
 export async function startLineWorld(options?: WorldOptions): Promise<LineWorld> {
   const world = await startWorld(options);
+  // the timer of the server would look at the clock in the middle of a test, on a slow machine even several times
+  world.services.lines.tick = () => {};
   return Object.assign(world, { url: await listen(world.app) });
 }
 
@@ -191,11 +194,14 @@ export async function gone(world: World, phone: Phone): Promise<void> {
   }
 }
 
+/** The server looks at the clock once. */
+export const tick = ({ lines }: Services): void => Lines.prototype.tick.call(lines);
+
 /** The clock moves on, and the server looks at it, second by second. */
 export async function pass(world: World, ms: number, step = ms): Promise<void> {
   for (let left = ms; left > 0; left -= step) {
     world.clock.advance(Math.min(step, left));
-    world.services.lines.tick();
+    tick(world.services);
     await world.settled();
   }
 }

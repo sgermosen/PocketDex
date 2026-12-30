@@ -2,4 +2,65 @@
 import type { match as source } from '../en/match.ts';
 import type { Translation } from '../types.ts';
 
-export const match = {} as const satisfies Translation<typeof source>;
+export const match = {
+  team: {
+    ask: '¿Quién nos acompaña?',
+    needs: '{name} necesita {first} y {second}',
+    seat: 'Aquí está {name}. Toca para que se levante.',
+    free: 'Una silla libre',
+    friend: '{name}, nivel {level}, {element}',
+    soft: 'Justo lo que alguien necesita aquí',
+    prickly: 'Aquí hace refunfuñar a alguien',
+    advice: 'Wick, ¿a quién llevo?',
+    right: '{friend} es justo lo que {guest} necesita.',
+    strong: 'Yo llevaría a estos.',
+    friends: 'Tus amigos',
+  },
+  play: {
+    needs: 'necesita',
+    courage: '{name}: {percent} de ánimo',
+    cheer: '¡Ánimo!',
+    special: 'Especial',
+    sparks: 'Especial, {have} de {need} chispas',
+    team: 'Amigos',
+    snack: 'Bocadito',
+    snackLeft: 'Un bocadito para {name}. Quedan: {count}',
+    soft: 'Justo lo que necesita',
+    prickly: 'Hace refunfuñar al invitado',
+    ring: 'Toca cuando el aro se cierre.',
+    now: '¡Ahora!',
+    puff: 'Abraza el viento',
+    whirl: 'Abraza el gran viento',
+    windSoft: 'Este viento llega directo al corazón.',
+    windPrickly: 'Este viento solo hace cosquillas.',
+    still: 'Nos detenemos un momento',
+  },
+  say: {
+    soft: 'Un ánimo suavecito. También cuenta.',
+    happy: '{name} ya está feliz.',
+    comes: 'Y aquí viene {name}.',
+    pause: '{name} necesita un descanso.',
+    swap: '¡Te toca, {name}!',
+    snack: '¡Mmm! Qué rico, {name}.',
+    hug: { nice: '¡Un abrazo!', great: '¡Qué abrazo!', perfect: '¡El mejor abrazo!' },
+  },
+  leave: { ask: '¿Dejamos de animar?', text: 'No se pierde nada.', yes: 'Dejarlo', no: 'Seguir animando' },
+  end: {
+    won: 'Todos están sentados y sonríen',
+    presents: 'Para ti',
+    guardian: '{name} te espera en el próximo paseo.',
+    goOn: 'Seguimos',
+    lost: 'Todavía no están cansados.',
+    helps: 'A {name} le encantaría ayudar.',
+    sooner: 'Les gustó. La próxima vez se sentarán un poco antes.',
+    later: 'Más tarde',
+  },
+  empty: {
+    friends: {
+      title: 'Para un Duelo de Ánimos hace falta un amigo',
+      text: 'En tu globo hay alguien que te espera.',
+      go: 'Al globo',
+    },
+    closed: { title: 'Primero las otras metas', text: 'Luego llegan los invitados.' },
+  },
+} as const satisfies Translation<typeof source>;

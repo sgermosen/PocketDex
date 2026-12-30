@@ -86,5 +86,6 @@
     "eye": { "kind": "stern", "size": 0.175, "ink": "k", "glow": "#ff9d3c", "shape": { "lid": 0.28 } },
     "mouth": "pout", "happy": "laugh", "mouthSize": 0.1, "blush": "#e8743c"
   },
-  "pose": { "body": [0, 0, -7], "head": [3, 0, -3] }
+  "pose": { "body": [0, 0, -7], "head": [3, 0, -3] },
+  "portrait": { "clip": "idle", "at": 0.3 }
 }

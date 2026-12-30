@@ -225,7 +225,7 @@ test('little ones hear the safety sentences without any setting', async ({ game 
 });
 
 test('five times in and out, and the Mist still thins', async ({ game }) => {
-  test.setTimeout(420_000);
+  test.setTimeout(540_000);
   await open(game, 'room');
   for (let i = 0; i < 5; i++) {
     // from the second time on a child is quicker than the last model

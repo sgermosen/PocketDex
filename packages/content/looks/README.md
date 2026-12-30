@@ -67,7 +67,7 @@ Open the finished ones before you start, picture and recipe side by side: `sockr
 
 The brief: *Flaplet was born from the first pancake, the one that never looks right. Silly. Trick: a backflip.*
 
-**Minute 1: the outline.** A pancake is a disc, and a disc is boring. The joke is that it went wrong: lopsided, a second small one has run away at the corner and got burnt, and a bit of
+**Minute 1: the outline.** A pancake is a disc, and a disc is boring. The joke is that it went wrong: lopsided, a second small one has run away at the side and got burnt, and a bit of
 batter has become an arm. That is the outline and the character at the same time.
 
 **Minute 2: the body.** A flat thing with an own outline is a `slab`. `out` is a list of corners `[x, y, rounding]` between -0.5 and 0.5. `side` is the pale edge.
@@ -121,7 +121,7 @@ This is the complete recipe:
       "deform": [["lump", 0.045, 1.5, 11]], "puff": 0.05
     },
     {
-      "id": "runaway", "shape": "slab", "at": [0.46, 1.1, -0.01], "rot": [0, 0, -20], "out": "circle",
+      "id": "runaway", "shape": "slab", "at": [0.53, 0.4, -0.03], "rot": [0, 0, -20], "out": "circle",
       "size": [0.44, 0.4], "depth": 0.19, "bevel": 0.08, "puff": 0.04, "c": "c", "side": "a",
       "paint": [{ "p": "spray", "c": "b", "at": [0.25, 0.2], "r": 0.2, "a": 0.9 }], "deform": [["lump", 0.03, 2.5, 4]]
     },
@@ -130,7 +130,7 @@ This is the complete recipe:
       "wave": ["dangle", 10, 0.6],
       "path": [[-0.52, 0.72, 0.02], [-0.72, 0.62, 0.04], [-0.8, 0.42, 0.06], [-0.81, 0.22, 0.08]]
     },
-    { "use": "arm", "mirror": false, "len": 0.32, "r": 0.07, "c": "a", "up": 20, "cheer": [0, 0, 20] },
+    { "use": "arm", "mirror": false, "len": 0.32, "r": 0.07, "c": "a", "up": -30 },
     { "use": "foot", "c": "a", "x": 0.24 },
     {
       "id": "jam", "shape": "tube",

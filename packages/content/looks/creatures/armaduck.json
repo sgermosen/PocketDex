@@ -19,7 +19,7 @@
     },
     { "use": "beak", "size": 0.27, "long": 0.17, "c": "b" },
     {
-      "id": "wing", "bone": "body", "joint": true, "at": [-0.16, 0.86, 0.36], "cheer": [0, 0, 24],
+      "id": "wing", "bone": "body", "joint": true, "at": [-0.16, 0.86, 0.36], "cheer": [0, 0, -22],
       "move": ["sway", 4, 0.5],
       "parts": [
         {

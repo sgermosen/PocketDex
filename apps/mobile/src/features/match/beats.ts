@@ -36,8 +36,7 @@ export type Say =
   | { say: 'effect'; effect: 'soft' | 'prickly' }
   | { say: 'grade'; grade: Grade }
   | { say: 'trick'; species: SpeciesId }
-  | { say: 'sits' | 'comes'; species: SpeciesId }
-  | { say: 'wind'; move: Wind }
+  | { say: 'happy' | 'comes'; species: SpeciesId }
   | { say: 'hug'; grade: Exclude<Grade, 'miss'> }
   /** key = the uid of a friend: it may have a name of its own. */
   | { say: 'break' | 'swap' | 'snack'; key: string; species: SpeciesId };
@@ -175,21 +174,20 @@ export function beatsOf(
         const { incoming } = after.lanes[laneIndex]!;
         if (!incoming) break;
         const { element, move } = incoming;
-        beat(600, { fan: { element, move, hug: null } }, {
-          sound: 'gust-incoming',
-          touch: move === 'whirl' ? 'medium' : 'soft',
-          words: { say: 'wind', move },
-        });
+        beat(
+          600,
+          { fan: { element, move, hug: null } },
+          {
+            sound: 'gust-incoming',
+            touch: move === 'whirl' ? 'medium' : 'soft',
+          },
+        );
         break;
       }
       case 'rest': {
         if (event.who === 'foe') {
-          const { speciesId } = after.foes[Number(event.key)]!;
-          beat(1200, rests(guestKey(event.key)), {
-            sound: 'foe-tired',
-            touch: 'soft',
-            words: { say: 'sits', species: speciesId },
-          });
+          // no words: what has moved it so much is still to be read
+          beat(1200, rests(guestKey(event.key)), { sound: 'foe-tired', touch: 'soft' });
         } else if (event.lane === laneIndex) {
           const { key, speciesId } = friend();
           beat(
@@ -202,7 +200,12 @@ export function beatsOf(
       }
       case 'foe.next': {
         const next = after.foes[event.index]!;
-        beat(1300, { fan: null }, { cue: { cue: 'leave', key: guestKey(before.foes[before.foe]!.key) } });
+        const { key, speciesId } = before.foes[before.foe]!;
+        beat(
+          1300,
+          { fan: null },
+          { cue: { cue: 'leave', key: guestKey(key) }, words: { say: 'happy', species: speciesId } },
+        );
         beat(1900, { foe: event.index }, { words: { say: 'comes', species: next.speciesId } });
         break;
       }
@@ -233,11 +236,15 @@ export function beatsOf(
         break;
       }
       case 'end':
-        beat(1600, { fan: null }, {
-          ...(event.won ? { cue: { cue: 'confetti' } } : {}),
-          sound: event.won ? 'match-won' : 'match-not-yet',
-          touch: event.won ? 'success' : 'soft',
-        });
+        beat(
+          1600,
+          { fan: null },
+          {
+            ...(event.won ? { cue: { cue: 'confetti' } } : {}),
+            sound: event.won ? 'match-won' : 'match-not-yet',
+            touch: event.won ? 'success' : 'soft',
+          },
+        );
         break;
     }
   }
@@ -245,3 +252,6 @@ export function beatsOf(
   if (JSON.stringify(view) !== JSON.stringify(end)) beats.push({ ms: 0, view: end });
   return beats;
 }
+
+/** Before anybody has begun: the first guest is there, and all ribbons are rolled out. */
+export const NOBODY_YET: View = { foe: 0, active: 0, resting: [], courage: {}, sparkle: 0, fan: null };

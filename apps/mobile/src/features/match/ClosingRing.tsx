@@ -1,0 +1,138 @@
+import { BALANCE, ringTiming } from '@game/core';
+import { useEffect, useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+import { alpha, colours, useTheme } from '../../ui/index.ts';
+
+const RING = BALANCE.match.ring;
+
+export interface ClosingRingProps {
+  /** Diameter of the toy that it closes around. */
+  size: number;
+  /** From the lower edge of the screen: the middle of that toy, and how high up a finger may come down. */
+  middle: number;
+  reach: number;
+  /** How much room this player gets, see BALANCE.purify.helper. */
+  tolerance: number;
+  /** false = something else is open: the ring waits, and begins anew afterwards. */
+  on: boolean;
+  label: string;
+  /** How good the touch was, 0-1. Nobody has touched it at all: 0. */
+  onTap(timing: number): void;
+}
+
+/** Between the toy and the seam that the ring has to meet. */
+const AIR = 13;
+const THICK = 9;
+/** At the beginning it is so many times as wide. */
+const WIDE = 1.25;
+/** The eye needs a blink to see that there is a ring. */
+const BLINK_MS = 160;
+
+/**
+ * A ring of light closes around a toy, and one touch anywhere below stops it. It is measured on the thread of the picture, when the
+ * finger comes down: a busy app must not make a good touch late.
+ */
+export function ClosingRing({ size, middle, reach, tolerance, on, label, onTap }: ClosingRingProps) {
+  const { calm } = useTheme();
+  const closeMs = calm ? RING.calmCloseMs : RING.closeMs;
+  /** Behind this point a touch is worth nothing any more. */
+  const end = 1 + (RING.lateMs + RING.zeroMs * tolerance) / closeMs;
+  /** 0 = just seen, 1 = lies exactly on the seam. */
+  const way = useSharedValue(0);
+  const open = useSharedValue(false);
+  // whoever listens may change while the ring runs: that must not wind it back
+  const latest = useRef(onTap);
+  latest.current = onTap;
+
+  useEffect(() => {
+    if (!on) return;
+    const nobody = (): void => latest.current(0);
+    way.value = 0;
+    open.value = true;
+    way.value = withDelay(
+      BLINK_MS,
+      withTiming(end, { duration: closeMs * end, easing: Easing.linear }, (finished) => {
+        'worklet';
+        if (!finished || !open.value) return;
+        open.value = false;
+        scheduleOnRN(nobody);
+      }),
+    );
+    return () => {
+      open.value = false;
+      cancelAnimation(way);
+      way.value = 0;
+    };
+  }, [on, end, closeMs, way, open]);
+
+  const measure = (offMs: number): void => latest.current(ringTiming(offMs, tolerance));
+  const finger = useTapGesture({
+    onBegin: () => {
+      'worklet';
+      if (!open.value) return;
+      open.value = false;
+      const offMs = (way.value - 1) * closeMs;
+      cancelAnimation(way);
+      scheduleOnRN(measure, offMs);
+    },
+  });
+
+  const box = size + AIR * 2;
+  const ring = useAnimatedStyle(() => {
+    const far = 1 - way.value;
+    return {
+      opacity: far >= 0 ? Math.min(1, way.value * 5) : Math.max(0, 1 + (far * closeMs) / 420),
+      transform: [{ scale: far >= 0 ? 1 + far * WIDE : 1 + far * 0.45 }],
+    };
+  });
+  // the seam lights up while the moment is good: seen as light, not only as a colour
+  const seam = useAnimatedStyle(() => {
+    const near = Math.max(0, 1 - Math.abs((way.value - 1) * closeMs) / 240);
+    return { opacity: near, transform: [{ scale: 1 + near * 0.04 }] };
+  });
+  return (
+    <GestureDetector gesture={finger}>
+      <View
+        collapsable={false}
+        style={[styles.reach, { height: reach }]}
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        testID="match-ring"
+      >
+        <View style={[styles.middle, { bottom: middle - box / 2, width: box, height: box }]} pointerEvents="none">
+          <Animated.View style={[styles.round, styles.glow, seam]} />
+          <View style={[styles.round, styles.seam]} />
+          <Animated.View style={[styles.round, styles.ring, ring]}>
+            <View style={styles.edge} />
+          </Animated.View>
+        </View>
+      </View>
+    </GestureDetector>
+  );
+}
+
+const styles = StyleSheet.create({
+  reach: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2 },
+  middle: { position: 'absolute', alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
+  round: { ...StyleSheet.absoluteFill, borderRadius: 999 },
+  seam: { borderWidth: 4, borderStyle: 'dashed', borderColor: colours.paperLight },
+  // only its light is seen: the toy itself lies below
+  glow: { boxShadow: `0px 0px 0px 5px ${colours.paperLight}, 0px 0px 30px 16px ${alpha(colours.honey, 0.95)}` },
+  ring: {
+    borderWidth: THICK,
+    borderColor: colours.honey,
+    boxShadow: `0px 0px 0px 2px ${colours.honeyDeep}, 0px 0px 14px 3px ${alpha(colours.honey, 0.7)}`,
+  },
+  edge: { ...StyleSheet.absoluteFill, borderRadius: 999, borderWidth: 2, borderColor: colours.honeyDeep },
+});

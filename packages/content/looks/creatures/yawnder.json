@@ -2,9 +2,7 @@
   "id": "yawnder",
   "name": "Yawnder",
   "memory": "One yawn, once around the whole table, and suddenly it is bedtime.",
-  "pal": {
-    "a": "#86d3c6", "b": "#7d86d8", "c": "#fff3ea", "d": "#c2506f", "e": "#ffd98a", "f": "#f58ea0"
-  },
+  "pal": { "a": "#86d3c6", "b": "#7d86d8", "c": "#fff3ea", "d": "#c2506f", "e": "#ffd98a", "f": "#f58ea0" },
   "mat": "vinyl",
   "yaw": -14,
   "spine": [0.1, 0.3],
@@ -41,8 +39,15 @@
       "pipe": "b"
     },
     {
-      "use": "arm", "on": { "az": 82, "y": 0.72, "sink": 0.05 }, "len": 0.5, "r": 0.085, "up": 62, "fwd": 4, "c": "a",
-      "cheer": [0, 0, 14], "droop": [0, 0, -70]
+      "id": "stretch", "mirror": true, "at": [0.52, 0.98, 0.02], "joint": true, "move": ["sway", 4, 0.36],
+      "cheer": [0, 0, 12], "droop": [0, 0, -60],
+      "parts": [
+        {
+          "shape": "tube", "path": [[-0.04, -0.06, 0], [0.12, 0.14, 0], [0.17, 0.34, 0.02], [0.14, 0.5, 0.04]],
+          "r": [0.09, 0.085, 0.09, 0.115], "c": ["a", "a+8"]
+        },
+        { "shape": "ball", "r": [0.04, 0.06, 0.045], "at": [0.05, 0.47, 0.09], "rot": [0, 0, 40], "c": "a+8" }
+      ]
     },
     { "use": "shoe", "kind": "slipper", "x": 0.27, "z": 0.16, "size": 0.82, "c": "b", "c2": "c" }
   ],

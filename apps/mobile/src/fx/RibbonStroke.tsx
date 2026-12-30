@@ -138,10 +138,10 @@ export function RibbonStroke({
         const y = p.y + Math.sin(angle) * far;
         const r = (4 + chance(i + 3) * 5.5) * Math.sin(beat * Math.PI);
         // signs need more room than a light to be recognised
-        if (spark === 'note') note(sparks, x, y, r * 1.25);
-        else if (spark === 'heart') heart(sparks, x, y, r * 1.05);
+        if (spark === 'note') note(sparks, x, y, r * 1.5);
+        else if (spark === 'heart') heart(sparks, x, y, r * 1.2);
         else if (spark === 'ember')
-          ember(sparks, p.x + Math.cos(angle) * width * 0.75, p.y - width * beat * 2.4, r * 0.85);
+          ember(sparks, p.x + Math.cos(angle) * width * 0.75, p.y - width * beat * 2.4, r * 1.05);
         else star(sparks, x, y, r);
       }
     }
@@ -164,11 +164,11 @@ export function RibbonStroke({
   const look = useMemo(
     () => ({
       glow: mix(colour, '#ffe9b0', 0.5),
-      back: shadow(colour, 0.2),
+      back: own?.back ?? shadow(colour, 0.2),
       shade: shadow(colour, 0.1),
       shine: own?.shine ?? highlight(colour, 0.62),
     }),
-    [colour, own?.shine],
+    [colour, own?.shine, own?.back],
   );
 
   return (
@@ -190,10 +190,14 @@ export function RibbonStroke({
           <Path path={back} color={look.back} />
           <Path path={front} color={colour} />
           {tints?.slice(0, MOST_STRIPS).map((tint, i) => (
-            <Strip key={tint} drawing={drawing} index={i} colour={tint} />
+            <Strip key={i} drawing={drawing} index={i} colour={tint} />
           ))}
           {tints ? null : <Path path={shade} color={look.shade} />}
           <Path path={shine} color={look.shine} opacity={tints ? 0.35 : 1} />
+          {/* a sign needs an edge like a sticker, or it is lost on a sky of its own colour */}
+          {spark === 'star' ? null : (
+            <Path path={sparks} style="stroke" strokeWidth={3.4} strokeJoin="round" color="#fffdf2" />
+          )}
           <Path path={sparks} color={own?.sparkColour ?? '#fffdf2'} />
         </Group>
       </Canvas>

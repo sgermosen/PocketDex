@@ -18,6 +18,7 @@ import {
   sitDown,
   startLineWorld,
   stateOf,
+  tick,
 } from './support.ts';
 
 let world: LineWorld;
@@ -284,7 +285,7 @@ describe('a Cheer-Off', () => {
   it('is written once by a slow database, and given up after a minute without any', async () => {
     const players = await family(2);
     const [host] = players as [Player, Player];
-    const { players: book, lines } = world.services;
+    const { players: book } = world.services;
     const save = book.save.bind(book);
     const together = async () => (await stateOf(world, host.phone)).stats.together;
     const before = await together();
@@ -297,7 +298,7 @@ describe('a Cheer-Off', () => {
       return save(...args);
     };
     await win();
-    for (let i = 0; i < 5; i++) lines.tick();
+    for (let i = 0; i < 5; i++) tick(world.services);
     await world.settled();
     expect(await together()).toBe(before + 1);
 

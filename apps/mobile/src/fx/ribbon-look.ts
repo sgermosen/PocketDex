@@ -7,6 +7,8 @@ export interface RibbonLook {
   /** Satin, and the light on its edge. */
   colour: string;
   shine: string;
+  /** The other side, when a darker one would not do. */
+  back?: string;
   /** Strips side by side instead of one colour. */
   tints?: readonly string[];
   spark: Spark;
@@ -15,10 +17,16 @@ export interface RibbonLook {
   many: number;
 }
 
-type Own = Partial<Omit<RibbonLook, 'colour' | 'shine'>>;
+type Own = Partial<Omit<RibbonLook, 'colour' | 'shine'>> & { gleam?: string };
 const OWN: Record<string, ((light: string, main: string, all: readonly string[]) => Own) | undefined> = {
   plain: () => ({}),
-  gold: () => ({ many: 2, sparkColour: '#fff0a8' }),
+  // darker gold is brown, warmer gold is still gold
+  gold: (_, main) => ({
+    many: 2,
+    sparkColour: '#fff0a8',
+    gleam: mix(main, '#ffd84a', 0.6),
+    back: mix(main, '#ff9f1a', 0.45),
+  }),
   notes: (_, main) => ({ spark: 'note', sparkColour: mix(main, '#3d2a7a', 0.25) }),
   embers: () => ({ spark: 'ember', sparkColour: '#ffb13d', many: 1.3 }),
   hearts: () => ({ spark: 'heart', sparkColour: '#ff5d86' }),
@@ -30,9 +38,9 @@ const SPARK = '#fffdf2';
 export function ribbonLook(style: CosmeticDef['style'] | undefined): RibbonLook | undefined {
   const [light, main = light] = style?.colors ?? [];
   if (!light || !main) return undefined;
-  const own = OWN[style?.fx ?? '']?.(light, main, style!.colors!) ?? {};
+  const { gleam = main, ...own } = OWN[style?.fx ?? '']?.(light, main, style!.colors!) ?? {};
   return {
-    colour: own.tints ? light : main,
+    colour: own.tints ? light : gleam,
     shine: own.tints ? '#ffffff' : light,
     spark: 'star',
     sparkColour: SPARK,

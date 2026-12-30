@@ -123,6 +123,29 @@ function zigzag(kit: Modeller, b: Build, color: string, t: number, fat: number):
   kit.tube(path, 0.0075, { color, joint: J.body, finish: 'cloth', shade: 0 }, 6);
 }
 
+/** A pocket with the good spoon in it. Who sits has the knees there. */
+function spoonPocket(kit: Modeller, b: Build): void {
+  const front = 0.128 * (DEPTH + 0.02) + 0.012;
+  const wood: Placed = { color: '#c98a55', joint: J.body, shade: 0 };
+  kit.box([0.11, 0.062, 0.02], 0.009, {
+    color: '#fff3df',
+    joint: J.body,
+    finish: 'cloth',
+    at: [0, b.hip - 0.05, front],
+    turn: [-7, 0, 0],
+  });
+  kit.tube(
+    [
+      [0.024, b.hip - 0.02, front],
+      [0.034, b.hip + 0.05, front],
+    ],
+    0.0065,
+    wood,
+    6,
+  );
+  kit.ball([0.019, 0.026, 0.009], { ...wood, at: [0.038, b.hip + 0.072, front], turn: [0, 0, -8] }, 9);
+}
+
 const CUTS: Record<string, (look: AvatarLook) => Cut> = {
   'outfit-raincoat': () => ({
     top: '#ffcb2e',
@@ -209,26 +232,7 @@ const CUTS: Record<string, (look: AvatarLook) => Cut> = {
         28,
       );
       kit.box([0.12, 0.13, 0.028], 0.012, { ...cloth, at: [0, mix(b.hip, b.neck, 0.32), 0.086] });
-      // a pocket with the good spoon in it
-      const front = 0.128 * (DEPTH + 0.02);
-      const wood: Placed = { color: '#c98a55', joint: J.body, shade: 0 };
-      kit.box([0.11, 0.062, 0.02], 0.009, {
-        color: '#fff3df',
-        joint: J.body,
-        finish: 'cloth',
-        at: [0, b.hip - 0.05, front + 0.012],
-        turn: [-7, 0, 0],
-      });
-      kit.tube(
-        [
-          [0.024, b.hip - 0.02, front + 0.012],
-          [0.034, b.hip + 0.05, front + 0.012],
-        ],
-        0.0065,
-        wood,
-        6,
-      );
-      kit.ball([0.019, 0.026, 0.009], { ...wood, at: [0.038, b.hip + 0.072, front + 0.012], turn: [0, 0, -8] }, 9);
+      if (!b.wheels) spoonPocket(kit, b);
       kit.tube(
         curve(
           [

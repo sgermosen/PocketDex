@@ -2,20 +2,20 @@
   "id": "crumplet",
   "name": "Crumplet",
   "memory": "The fourth try of a very short note. The first three were just as good.",
-  "pal": { "a": "#f5ecd9", "b": "#f0788c", "c": "#6fa3dc" },
+  "pal": { "a": "#f5ecd9", "b": "#f0788c", "c": "#4c8ddb" },
   "mat": "paper",
   "yaw": -14,
   "parts": [
     {
       "id": "body", "shape": "ball", "at": [0, 0.56, 0], "r": [0.6, 0.52, 0.52], "nu": 70, "nv": 44,
       "c": ["a-10", "a+8"], "valley": 0.8,
-      "paint": [{ "p": "lines", "c": "c", "kind": "rule", "n": 9, "u": [0, 1], "v": [0.08, 0.92], "w": 0.016 }],
+      "paint": [{ "p": "lines", "c": "c", "kind": "rule", "n": 9, "u": [0, 1], "v": [0.08, 0.92], "w": 0.022 }],
       "deform": [["crinkle", 0.13, 70, 5]]
     },
     {
       "id": "smooth", "shape": "ball", "sq": [2.6, 2.4], "at": [0, 0.53, 0.25], "r": [0.42, 0.32, 0.27], "c": "a+16",
       "paint": [
-        { "p": "lines", "c": "c", "kind": "rule", "n": 7, "u": [0, 1], "v": [0.1, 0.9], "w": 0.016, "a": 0.45 }
+        { "p": "lines", "c": "c", "kind": "rule", "n": 7, "u": [0, 1], "v": [0.1, 0.9], "w": 0.016, "a": 0.35 }
       ]
     },
     {
