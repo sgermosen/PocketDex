@@ -10,7 +10,7 @@ import { paint } from '../look/materials.ts';
 import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
 import type { V3 } from '../math.ts';
 import { useQuality } from '../use-quality.ts';
-import { MUSHROOMS } from './garden-places.ts';
+import type { Garden } from './garden-places.ts';
 import { Thing } from './Scenery.tsx';
 
 /** Bowed to the middle. They frame the picture where it is wide. */
@@ -27,7 +27,7 @@ const CORD = { cord: '#b98a5e', post: '#cf925a', bulb: 1.35 };
 const FLAT = { rotation: [-90, 0, 0] as V3, shadowCastingBitMask: 0, ignoreEventHandling: true };
 
 /** `evening` 0 = by day the lamps are only pretty, 1 = they are the light of the garden. */
-export function GardenLights({ evening }: { evening: number }) {
+export function GardenLights({ garden, evening }: { garden: Garden; evening: number }) {
   const { level } = useQuality();
   const sprites = useSprites(['glow']);
   const halo = sprites && spriteMaterial('glow', '#ffb45e', 'shine');
@@ -49,7 +49,7 @@ export function GardenLights({ evening }: { evening: number }) {
       {LAMPS.map(({ at, yaw }) => (
         <Thing key={at[0]} id="garden-lamp" at={at} yaw={yaw} height={1.6} />
       ))}
-      {MUSHROOMS.map(({ x, z, yaw, size }) => (
+      {garden.mushrooms.map(({ x, z, yaw, size }) => (
         <ViroNode key={`${x},${z}`} position={[x, 0, z]}>
           <ViroNode rotation={[0, yaw, 0]} scale={[size, size, size]}>
             <Made name="garden-mushrooms" build={() => writeGlb(mushrooms().document('mushrooms', SOLID))} />

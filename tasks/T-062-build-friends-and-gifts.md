@@ -82,19 +82,18 @@ strangers, and nobody ever has to answer. Every sentence here is written for som
     that is high and has nothing else on it.
 
 ## Where it stands
-**Found by `everybody` (T-104, 30 December):** `friends`, `gifts`: nothing is wrong, also with letters of 2.0 on 320 x 568 in both languages. T-104 changed `ui/surfaces/LongList.tsx`, which is in your list: it keeps its place when a phone is folded, and gives itself a new `key` when `numColumns` changes.
+2026-12-30, 07:20 UTC (page 2026-12-29-a, lane "friends"). Both screens are complete.
 
-2026-12-30, 05:55 UTC (page 2026-12-29-a, lane "friends"). Both screens are complete.
-
-**Works and was looked at** in both languages, on a small phone, a phone and a tablet: the page of the friends with nobody, few and many; letters and their trays; a friend, and the end of it; guest and unconfirmed address; the rules; the scanner and its refusals; the code by hand; a parcel that arrives, is
-shaken, opened and read; the big box; giving in three pages with every refusal. Unit tests are green (`features/friends`).
+**Works and was looked at** in both languages, on a small phone, a phone and a tablet, on the common Android phones of 360 points, and with letters of 1.3, 1.4 and 2.0: the page of the friends with nobody, few and many; letters and their trays; a friend, and the end of it; guest and unconfirmed
+address; the rules; the scanner and its refusals; the code by hand; a parcel that arrives, is shaken, opened and read; the big box; giving in three pages with every refusal; the longest invented names. Unit tests are green (`features/friends`).
 **Played with real families:** all six tests of `e2e/friends.spec.ts` and all five of `e2e/gifts.spec.ts` have passed, in parts, 04:42 to 05:46. Release checklist: 6.1 and 6.4 are played there with two and three phones, 6.3 is what the page offers (twelve pictures and a treat, nothing to type), 6.2 is
 proved by the server tests of T-080 (`test/friends/gifts.test.ts`, "Zebra123" and "Quagga456").
 **The documents** say that friends and gifts exist: `STORE_FORMS.md`, `SAFETY_CONCEPT.md` section 3, `docs/store/README.md`, `docs/UX_BLUEPRINT.md` section 10; the new shared parts stand in `docs/guides/ADD_A_SCREEN.md`.
+**Repaired after that and seen:** the paper of a parcel is one piece until it tears, the showing hand never lies on *Shake it!* any more, the letter for guests fits on a small phone. T-104 (`everybody`) has found nothing else, also with letters of 2.0 on 320 x 568; its place in `LongList.tsx` was kept.
+**Repaired at 06:50 to 07:15, in the middle of being played again:** the box on the first page of giving lay over the X (a phone: half of it, a tablet: all of it), a touch goes through it now, and `e2e/gifts.spec.ts` asks for it; the line of the word had no height in a browser, so everything jumped with the first
+touch; all twelve pictures are seen at once on a phone of 360 x 640; the own card was wider than such a phone.
 
-**Repaired after that and not seen yet:** the paper of a parcel is one piece until it tears (two halves that touch let a fine line shine through), the showing hand is smaller so that it never lies on *Shake it!*, and the letter for guests fits on a small phone in Spanish (shorter words, smaller picture).
-
-**Next step:** look at these three once more (`e2e/gifts.spec.ts`, "a parcel is packed" and "without an account"), delete `e2e/zz-friends-look.spec.ts`. Then somebody else plays it and says "done".
+**Next step:** play `e2e/gifts.spec.ts` and `e2e/friends.spec.ts` once more, delete `e2e/zz-friends-*.ts`. Then somebody else plays it and says "done".
 
 **Decisions** (each with its reason):
 - Who is asking stands **above** the own card, not below it: it is the only thing on the page that needs an answer, and on a small phone it would lie below the edge.
@@ -115,6 +114,11 @@ proved by the server tests of T-080 (`test/friends/gifts.test.ts`, "Zebra123" an
 - Sending takes at least 750 ms: a fast answer would take away the moment in which the bow is tied.
 - A refusal while scanning takes the place of the hint below the window: always visible, and nothing jumps.
 - Whoever was chosen may leave the table while the parcel is packed. Then nobody is chosen any more and the first page comes back: before, the big button at the end did nothing at all (`GiveGift.tsx`, played in `e2e/gifts.spec.ts`, "friends of other families").
+- **Whoever asks comes first:** while a question waits on the page, *Find somebody you know* is paper-coloured. A page has only one next step.
+- **Phones of 360 points** are the most common ones with Android, and no size of the tests has them. The own card is computed from the width (picture 53 % of it, the name keeps its room beside it), and below 700 points of height the picture is 148 points, so that the friends below it are seen.
+- While something is packed, all twelve pictures are seen at once: on a low phone their places get smaller (never below `TOUCH`, 56 points) and so does the box, because nobody chooses what lies below the edge. With big buttons they stay large and the page scrolls.
+- A note grows by a quarter at most on a phone lower than 640 points: with the largest letters one sentence would fill the page, and nothing would be left of what it speaks about (`ui/surfaces/Note.tsx`).
+- The last two or three words of every sentence hold together (`\u00a0`): a lonely last word looks like a mistake in a large title.
 - `dailyCap` is remembered on the phone for this player and this day, so that the first page says it before somebody packs for nothing. The server still decides.
 - **For everybody:** a `<LongList>` above a footer now runs out softly at its lower edge, as a page does (`ui/surfaces/room.ts`, `Page.tsx`, `LongList.tsx`). Before, faces and cards were cut hard there; this also concerns `garden/Everybody.tsx` and `match/TeamTable.tsx`. The window of the scanner takes half of
   the screen on a tablet, before it was a stamp of 320 points there.

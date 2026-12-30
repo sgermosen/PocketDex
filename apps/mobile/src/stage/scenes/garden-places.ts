@@ -19,8 +19,10 @@ export interface Garden {
   spots: readonly Pose2[];
   /** From here the buddy says hello. */
   greeting: Pose2;
+  mushrooms: readonly Mushrooms[];
   things: readonly Thing[];
 }
+export type Mushrooms = Pose2 & Thing & { size: number };
 
 /** 0 up to 1, always the same for the same words. */
 const luck = (...words: Array<string | number>): number => hash01('garden', ...words);
@@ -52,9 +54,8 @@ export type Door = keyof typeof DOORS;
 export const BLANKET: Pose2 = { x: -1.6, z: 0.92, yaw: 14 };
 export const BASKET: Pose2 & Thing & { tall: number } = { x: -1.22, z: 1.14, yaw: 24, wide: 0.2, tall: 0.42 };
 export const BALL: Pose2 & Thing & { tall: number } = { x: 1.42, z: 1.2, yaw: -20, wide: 0.17, tall: 0.34 };
-export const MUSHROOMS: ReadonlyArray<Pose2 & Thing & { size: number }> = [
-  { x: -2.16, z: 1.66, yaw: 20, wide: 0.2, size: 1 },
-  { x: 2.17, z: 1.6, yaw: 160, wide: 0.18, size: 0.9 },
+/** At the edge of the lawn, and between the doors. */
+const MUSHROOMS: readonly Mushrooms[] = [
   { x: -2.36, z: -1.02, yaw: 80, wide: 0.18, size: 0.9 },
   { x: 2.38, z: -1.08, yaw: 210, wide: 0.2, size: 1 },
   { x: -0.6, z: -2.72, yaw: 10, wide: 0.17, size: 0.85 },
@@ -82,6 +83,14 @@ const ROWS: Record<'odd' | 'even', readonly Row[]> = {
 /** A meadow is no parade: everybody stands a little beside the line. */
 const SLOPPY = 0.07;
 const GREETING_Z = 1;
+/** Two groups frame the pots, as far outside as the picture reaches: whoever is cut in half by its edge looks lost. With four pots it is wider. */
+const framing = (pots: number): Mushrooms[] => {
+  const x = pots === MOST_POTS ? 2.12 : 1.92;
+  return [
+    { x: -x, z: 1.68, yaw: 20, wide: 0.2, size: 1 },
+    { x, z: 1.64, yaw: 160, wide: 0.18, size: 0.9 },
+  ];
+};
 
 function layOut(count: number): Garden {
   const rows = [...(count % 2 ? ROWS.odd : ROWS.even), lounge(count)];
@@ -91,6 +100,7 @@ function layOut(count: number): Garden {
   const distance = (spot: Point): number =>
     spot.x === front.x && spot.z === front.z ? -1 : away(spot, { x: 0, z: front.z });
   const pots = Array.from({ length: count }, (_, i): Pose2 => ({ x: (i - (count - 1) / 2) * apart, z: POT.z, yaw: 0 }));
+  const mushrooms = [...framing(count), ...MUSHROOMS];
   return {
     pots,
     spots: rows
@@ -102,7 +112,8 @@ function layOut(count: number): Garden {
         yaw: -x * 9 + (luck('look', i) - 0.5) * 30,
       })),
     greeting: { x: front.x, z: GREETING_Z, yaw: 0 },
-    things: [...pots.map(({ x, z }) => ({ x, z, wide: POT.half })), BASKET, BALL, ...MUSHROOMS],
+    mushrooms,
+    things: [...pots.map(({ x, z }) => ({ x, z, wide: POT.half })), BASKET, BALL, ...mushrooms],
   };
 }
 const GARDENS = Array.from({ length: MOST_POTS + 1 }, (_, count) => layOut(count));

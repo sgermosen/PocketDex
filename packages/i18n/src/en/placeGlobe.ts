@@ -13,7 +13,7 @@ export const placeGlobe = {
   /** Exactly what docs/legal/en/privacy-notice.md says, in fewer words. */
   leaves: {
     open: 'What is sent?',
-    title: 'Never the place of your globe',
+    title: 'Never the place of\u00a0your\u00a0globe',
     text: 'To draw the streets, this phone asks our server for large squares of the map, each about 5 to 10 kilometres wide, and gives no name and no account. That says which town, not which street. An account only gets a number from 0 to 63: it says which creatures are common there.',
     more: 'Read all about it',
   },
@@ -21,7 +21,7 @@ export const placeGlobe = {
   here: {
     title: 'Here, where we are',
     once: 'This phone looks once where it is, and then not again.',
-    stays: 'What it finds out stays in it. The map opens there, and you choose the exact spot.',
+    stays: 'What it finds out stays in it. The map opens there, and you choose the exact\u00a0spot.',
     look: 'Look once',
     looking: 'Looking …',
     window: 'It is quicker by a window or outside.',

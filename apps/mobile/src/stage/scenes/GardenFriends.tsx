@@ -78,7 +78,13 @@ const dwellersOf = (guests: readonly Guest[], { day, part }: Daytime) =>
 export function GardenFriends({ friends, buddy, pots, garden, time, watched }: Props) {
   const calm = useCalm();
   const ground = useRef(garden);
-  const [life] = useState<Life>(() => createLife(seeded(`life:${time.day}`), () => ground.current));
+  const [life] = useState<Life>(() =>
+    createLife(
+      seeded(`life:${time.day}`),
+      () => ground.current,
+      () => rig.stand,
+    ),
+  );
   const [guests, setGuests] = useState<Placed[]>(() => {
     const spots = placesFor(
       garden,

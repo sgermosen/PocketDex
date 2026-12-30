@@ -107,7 +107,8 @@ Run 52661397443 (commit `a2a0556`, 02:16 UTC) was red at the same place, but it 
 **Works:** all eight games can be played for real (`src/games/SoothingGame.tsx`, table `GAMES`), each of them with gestures and with big buttons. Rules in `models/` with their numbers in `numbers.ts`; layouts that a test can
 measure in `breathing.ts`, `strings.ts`, `dance-floor.ts`, `nursery.ts`, `sky.ts`; what all games share in `Play.tsx`, `round.ts`, `clock.ts`, `room.ts`, `parts/`; the gallery page `games/<id>/<helper>/<rarity>`; texts in both
 languages. `test/games/` plays every rule with a perfect hand, with nobody and with small mistakes, and measures the layouts on six screens (`rooms.ts`), each alone and inside of a meeting. Toys grow with the room on a tablet.
-All eight were looked at on 320, 390 and 820 points, normal, big and calm, in both languages, in a real meeting and over the 3D stage.
+All eight were looked at on 320, 390 and 820 points, normal, big and calm, in both languages and in a real meeting, and on 30 December each of them once over the real 3D stage, in the middle of the game: the friend can be seen through the Mist
+behind every toy, and only a bubble on its way up passes in front of its face.
 
 `e2e/games.spec.ts` plays every game in the browser with a gesture, with big buttons and in calm motion, on three sizes, with the hands and the held time of `e2e/support/games.ts`. All of it was played once more on 30 December,
 after the games had learned to follow the finger that plays (`parts/finger.ts`).

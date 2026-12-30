@@ -3,14 +3,17 @@ import type { RealmDef } from '@game/core';
 import { writeGlb } from '@game/glb';
 import { ViroNode } from '@reactvision/react-viro';
 import type { ReactNode } from 'react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { StageScene } from '../../contracts/stage.ts';
+import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
+import { feel } from '../../ui/feel.ts';
 import { castMember } from '../actors/cast.ts';
 import { Made } from '../actors/Model.tsx';
 import { blanket, dressingScreen, photoSpot, stall } from '../clay/garden.ts';
 import { hills } from '../clay/hills.ts';
 import { meadow } from '../clay/meadow.ts';
+import { director } from '../director.ts';
 import { useModel } from '../files/models.ts';
 import { Air } from '../look/Air.tsx';
 import { Weather } from '../look/Weather.tsx';
@@ -59,6 +62,20 @@ function Around({ realm, few }: { realm: RealmDef; few: boolean }) {
   return things.map(({ key, ...thing }) => <Thing key={key} {...thing} />);
 }
 
+/** A finger is not only seen but heard: friends answer with their voice, things sound like every button. */
+function useAnswers(): void {
+  useEffect(
+    () =>
+      director.onTap(({ on }) => {
+        if (on === 'pot' || on === 'door') return feel.tap();
+        if (on !== 'creature') return;
+        services.audio.play('voice-happy');
+        services.haptics.play('soft');
+      }),
+    [],
+  );
+}
+
 export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, { kind: 'garden' }> }) {
   const quality = useQuality();
   const time = useDaytime();
@@ -96,6 +113,7 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
   const distance = useGardenView(watched || !uid ? focus : undefined, size, pots, garden, others);
   const mood = useMemo(() => gardenMood(theme, time.part, distance + 5), [theme, time.part, distance]);
   useGround((at) => ({ on: 'ground', pos: { x: at[0], y: -at[2] } }));
+  useAnswers();
 
   // whoever is here when the night comes sees another light, but nobody carries the lawn away under their feet
   const [atNight] = useState(time.part === 'night');
@@ -142,7 +160,7 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
         lamps={false}
       />
       {realm ? <Around realm={realm} few={quality.level === 'low'} /> : null}
-      <GardenLights evening={EVENING[time.part]} />
+      <GardenLights garden={garden} evening={EVENING[time.part]} />
       {time.part === 'night' ? null : <Butterflies garden={garden} count={quality.level === 'low' ? 1 : 3} />}
       <Air
         kind={time.part === 'night' ? 'fireflies' : mood.air}

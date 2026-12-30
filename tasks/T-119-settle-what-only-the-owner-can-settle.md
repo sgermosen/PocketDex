@@ -25,7 +25,7 @@ No agent can sign a contract, choose an insurance or answer for a child that stu
 - An agent can write every draft. It cannot know your address, your money or your country
 
 ## Steps
-**A. Six decisions, one evening.** Write each into the document in the last column, with the day.
+**A. Seven decisions, one evening.** Write each into the document in the last column, with the day.
 
 | Question | Suggestion | Why | Goes into |
 |---|---|---|---|
@@ -34,6 +34,7 @@ No agent can sign a contract, choose an insurance or answer for a child that stu
 | **Live map** at the launch? | Wave 1 with it, grown-ups only. Decide again after wave 1 | Two safety gaps are closed before (T-108, T-109). When Google says no to the form of 27 January: build with `LOCATION=off`, the game is complete without | STORE_FORMS 4 |
 | **Rainy-Day Pack** (Cloud Rides) at the launch? | No. Off until L11 is answered in writing | The only thing for money that replaces walking. The switch exists and is off | DEPLOYMENT 5 says so already |
 | **Two answers for the age rating**: are twelve fixed pictures "messaging", is a breathing game "health"? | Yes. And no | Honest, and the age stays 4+ (decisions 1 and 3 there; the lawyer looks at both) | `docs/store/AGE_RATING.md` 3 |
+| **One more permission on Android,** `HIGH_SAMPLING_RATE_SENSORS`? | Yes | From Android 12 on, an app without it hears the sensors of movement only 5 times a second. Phones and tablets without a step counter then lose up to a quarter of the steps, and the live map turns in small jerks. The system gives it without asking anybody, and what the sensors say stays on the phone as today. Against it: one more line in the list of permissions that a parent can open in the store | COMPLIANCE 5.3. The lines are ready in T-099 |
 | **EU money for video games**, until 2 February 2027 | Only if you already have a company that has published something since 2024. Otherwise cross it off today | `docs/MARKETING.md` 13, source M26 | ROADMAP |
 
 1. An agent writes the licence down in one go: `LICENSE-ART.md` (what it is for: `packages/content`, `packages/i18n/src`, `packages/sound-factory/src/music`, `docs/STORY_BIBLE.md`, the store pictures, and every model and sound that is built from them), README "Licence", COMPLIANCE 7, the row "Somebody sells our creatures" in MARKETING 14, the label `org.opencontainers.image.licenses` in `infra/docker/server.Dockerfile` (the image carries the models, T-101). **CONTRIBUTING 4** changes with it: whoever gives us a figure or a story also allows us to use it in the game that we sell. Without this sentence our own licence would forbid us to sell the gift.
@@ -71,7 +72,7 @@ No agent can sign a contract, choose an insurance or answer for a child that stu
 - No operator, no insurance, no deputy: no family from outside. Our own children are not "outside"
 
 ## Done when
-- [ ] Six decisions stand in their documents with a date, and the README names both licences
+- [ ] Seven decisions stand in their documents with a date, and the README names both licences
 - [ ] The repository has its new name, all links in the texts lead there, and a private report from a second account arrives
 - [ ] The seven papers of D are signed or sent, and the first six questions are answered in writing
 - [ ] A letter to each of the three mailboxes got an answer from a person

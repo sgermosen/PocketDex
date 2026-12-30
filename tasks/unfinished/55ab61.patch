@@ -1,0 +1,83 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/apps/mobile/test/features/festival-print.test.ts b/apps/mobile/test/features/festival-print.test.ts
+index 8cf070502f104c0c1cd7ea567696cfa5ea0895ef..e7ae8bac396a7e7d6ef307b9c6ac992cc2a567fa 100644
+--- a/apps/mobile/test/features/festival-print.test.ts
++++ b/apps/mobile/test/features/festival-print.test.ts
+@@ -2,6 +2,7 @@
+ import { content, rawContentIn } from '@game/content';
+ import { describe, expect, it } from 'vitest';
+ import { LOOP_MS, stateOf } from '../../src/features/festival/life.ts';
++import { colourOf } from '../../src/features/festival/on-paper.ts';
+ import { pathOf } from '../../src/features/festival/path.ts';
+ import { stripOf } from '../../src/features/festival/prints/edge.ts';
+ import { PRINTED, printFor, printOf } from '../../src/features/festival/prints/index.ts';
+@@ -49,6 +50,15 @@ describe('the prints', () => {
+     },
+   );
+ 
++  it('what lies on the paper has a colour that can be told from it, also for the moon', () => {
++    for (const { id, theme } of content.events) {
++      const { inks } = printOf(id)!;
++      expect(contrast(colourOf(theme.accent!, inks), PAPER), id).toBeGreaterThan(1.2);
++    }
++    const { accent } = content.eventById.get('home-lights')!.theme;
++    expect(colourOf(accent!, printOf('home-lights')!.inks), 'and it is that of the festival').toBe(accent);
++  });
++
+   it('rain falls without a jump: after its whole way it looks as in the beginning', () => {
+     for (const id of PRINTED)
+       for (const { life, by, marks } of printOf(id)!.layers) {
+@@ -123,12 +133,13 @@ describe('the name in wooden letters', () => {
+ });
+ 
+ describe('the path', () => {
++  const SHEETS = [
++    [246, 76],
++    [298, 88],
++    [600, 112],
++  ] as const;
+   it.each([1, 2, 3, 4, 5, 6, 7, 8])('has room for %i tasks, side by side and one below the other', (count) => {
+-    for (const [width, size] of [
+-      [246, 76],
+-      [298, 88],
+-      [600, 112],
+-    ] as const) {
++    for (const [width, size] of SHEETS) {
+       const { stops, line, height } = pathOf(count, { width, size });
+       expect(stops).toHaveLength(count);
+       for (const [x, y] of stops) {
+@@ -146,6 +157,32 @@ describe('the path', () => {
+       expect(y).toBeGreaterThan(height);
+     }
+   });
++  it.each([1, 2, 3, 4, 5, 6, 7, 8])('goes on from the last of %i tasks without running into another one', (count) => {
++    const HALF_OF_THE_ROAD = 12.5;
++    for (const [width, size] of SHEETS) {
++      const { stops, line } = pathOf(count, { width, size });
++      const [last] = stops.slice(-1);
++      const places = placesOf(line);
++      const from = places.findIndex(([x, y]) => Math.hypot(x - last![0], y - last![1]) < 0.1);
++      for (let i = from; i + 3 < places.length; i += 3) {
++        const [a, b, c, d] = places.slice(i, i + 4) as [
++          [number, number],
++          [number, number],
++          [number, number],
++          [number, number],
++        ];
++        for (let share = 0; share <= 1; share += 0.05) {
++          const at = (axis: 0 | 1): number =>
++            (1 - share) ** 3 * a[axis] +
++            3 * (1 - share) ** 2 * share * b[axis] +
++            3 * (1 - share) * share ** 2 * c[axis] +
++            share ** 3 * d[axis];
++          for (const [x, y] of stops.slice(0, -1))
++            expect(Math.hypot(at(0) - x, at(1) - y), `${width}`).toBeGreaterThan(size / 2 + HALF_OF_THE_ROAD);
++        }
++      }
++    }
++  });
+   it('is not there when a festival has no tasks', () => {
+     expect(pathOf(0, { width: 298, size: 88 })).toEqual({ stops: [], line: '', height: 0 });
+   });

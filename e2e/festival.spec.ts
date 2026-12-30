@@ -221,7 +221,11 @@ test('between two festivals the poster of the next one hangs there, and nothing 
   await game.do((g) => {
     g.stores.game.setState(({ player }) => ({ player: { ...player, bag: { ...player.bag, 'memory-lantern': 1 } } }));
   });
-  await game.page.getByTestId('memory').scrollIntoViewIfNeeded();
+  // a list that has changed its size puts itself back for half a second
+  await game.settled();
+  await game.page.getByTestId('poster').hover();
+  await game.page.mouse.wheel(0, 5_000);
+  await expect(game.page.getByTestId('memory')).toBeInViewport({ ratio: 1 });
   await game.picture('next-memory', { also: ['small'] });
   await game.page.getByTestId('memory').click();
   await game.at('bag');
@@ -240,7 +244,7 @@ test('two festivals at once: the present comes first, and a touch turns to the o
         tagline: 'Everybody brings a chair',
         description: 'The street belongs to everybody today.',
         window: { from: '2026-06-13', to: '2026-06-15' },
-        theme: { icon: 'cake', particles: 'confetti' },
+        theme: { icon: 'sofa', particles: 'confetti' },
         species: [],
         quests: [],
       } as unknown as NonNullable<typeof some>;
