@@ -10,7 +10,6 @@ import { agreement, emailLooksRight, passwordNote, yearOk } from './account.ts';
 import { Host } from './Doors.tsx';
 import { tellRefused } from './leaving.ts';
 import { AddressField, Leaf, Lines, Note, Paper, PasswordField, useLow } from './parts.tsx';
-import { readLegal } from './ReadLegal.tsx';
 
 const PAGES = 4;
 const DOUBLE_TAP = 500;
@@ -253,7 +252,7 @@ export function Register({ back, code }: { back: (() => void) | null; code: stri
         blocks={box}
         ticked={[agreed]}
         onTick={(_, on) => setAgreed(on)}
-        onDocument={readLegal}
+        onDocument={(text) => nav.push('legal', { text })}
         onLink={(url) => void openOutside(url)}
       />
     </Leaf>

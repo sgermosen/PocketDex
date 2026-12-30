@@ -37,6 +37,7 @@ All commands run on the machine, in the folder of the project (`/srv/mirabrilla`
 | Use a changed `CLOSED_PATHS` or `ADMIN_NETWORKS` | `sh infra/stack.sh production up -d --no-deps caddy` (one second of pause)                                                               |
 | Let a new owner into the console                 | `sh infra/stack.sh production exec server-1 game create-admin NAME@EXAMPLE.COM`                                                          |
 | Check that every player's money adds up          | `sh infra/stack.sh production exec server-1 game reconcile`                                                                              |
+| Take a dangerous place out of the game           | `sh infra/stack.sh production exec server-1 game quiet add LATITUDE LONGITUDE METRES WHY` ([how](#a-wrong-or-dangerous-place-on-the-map))|
 | Ask the database                                 | `sh infra/stack.sh production exec db psql -U postgres -d mirabrilla`                                                                    |
 
 ## New version, and the way back
@@ -301,26 +302,41 @@ Upload `cdn`, then build the app with `EXPO_PUBLIC_ASSETS_URL=https://cdn.exampl
 
 ## A wrong or dangerous place on the map
 
-For a path that leads into water, a playground that is now a building site, and so on. The map service must run (`--profile maps`), because it makes the new square.
+A bank that has broken away, a playground that is now a building site, a wasp nest. **First take it out of the game, then repair the map.** Out there people can still walk to it: only nobody calls them there any more.
+
+**1. Take it out of the game: one line, on all phones within a day.**
+
+```bash
+sh infra/stack.sh production exec server-1 game quiet add LATITUDE LONGITUDE METRES WHY [UNTIL]
+# for example the pond in a park of Greenwich, 60 metres around, until the end of June:
+sh infra/stack.sh production exec server-1 game quiet add 51.47781 -0.00148 60 water 2027-06-30
+```
+
+- Latitude and longitude stand in the address of the page at [openstreetmap.org](https://www.openstreetmap.org). After `add` open the link that it prints: is the pin right? If not, `quiet remove ID` and again.
+- `METRES`, 10 to 300: how far the danger reaches. A creature can be greeted from 45 m away, so nobody has to come closer than the edge.
+- `WHY`: `building`, `water`, `traffic`, `animals`, `crowd`, `private` or `other`. There is no room for a name or a story, on purpose: who told us stands nowhere.
+- `UNTIL` is the last day. Without it: one year.
+- `game quiet list` shows all of them and marks what ends within 30 days. `game quiet remove ID` takes one back, also within a day.
+
+What happens then: a server keeps a square for an hour, and a phone asks for a newer one once a day, when the app is opened and no walk is running. A phone that stays closed or without network has the old map until then.
+
+**Does it have to be faster, for many people?** `CLOSED_PATHS=/v1/atlas/*` ([how](../docs/DEPLOYMENT.md#8-emergency-switches)) only stops phones that have no map yet. For everybody at once there is only a new version of the
+app or everything off, so also write to the families nearby that you know. On their own phone they can take the place out at once: _How shall we walk?_ → _Is a place here not safe?_
+
+**2. Repair the map, if it is wrong.** The map service must run (`--profile maps`), because it makes the new square. Phones that already have the old one get the new one within a day as well.
 
 1. Correct the place at [openstreetmap.org](https://www.openstreetmap.org/fixthemap). The map service fetches changes once a day (`MAPS_UPDATES_URL`), Geofabrik offers them daily, too.
    So count on two days.
-2. Which square is it? Latitude and longitude stand in the address of the page at openstreetmap.org. This runs on your computer and sends nothing:
+2. Which square is it? `quiet add` has printed it, for example `12/2047/1362`.
+3. Take the old square away. The next phone that asks gets a new one:
 
    ```bash
-   node -e 'const [, lat, lng] = process.argv.map(Number), r = (lat * Math.PI) / 180;
-   console.log(`12/${Math.floor(((lng + 180) / 360) * 4096)}/${Math.floor((1 - Math.asinh(Math.tan(r)) / Math.PI) * 2048)}`)' -- LATITUDE LONGITUDE
-   ```
-
-3. Take the old square away. The next family that asks gets a new one:
-
-   ```bash
-   sh infra/stack.sh production exec server-1 sh -c 'rm -f /data/atlas/*/12/2200/1343.json.gz'
+   sh infra/stack.sh production exec server-1 sh -c 'rm -f /data/atlas/*/12/2047/1362.json.gz'
    sh infra/deploy.sh                                     # the servers also remember squares for up to two hours
    ```
 
-A danger for many people? Do not wait for step 1: `CLOSED_PATHS=/v1/atlas/*` ([how](../docs/DEPLOYMENT.md#8-emergency-switches)). Without a map the live map does not start.
-**Phones that already have the square keep it** ([gap G11](../docs/COMPLIANCE.md#8-what-is-missing)), so also write to the families nearby that you know.
+4. Is the new map right? Then `game quiet remove ID`.
+
 **Never** switch to `ATLAS_PROVIDER=synthetic`: the live map would lead people through an invented town, across real streets.
 
 ## Moving to another machine

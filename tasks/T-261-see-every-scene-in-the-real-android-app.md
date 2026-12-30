@@ -46,9 +46,12 @@ it in the browser (T-176). Until now the machines of GitHub show us only the fir
 What is different:
 - `title-dark`, the first scene after the start: no beam of the moon, wall and window darker. In `title-lit`, minutes later, both beams, the glow and the warm walls are there. Either the emulator was late, or the first mount is at fault: the step `title-late` shows the
   dark attic again after a minute
-- Dust and sparks are larger and harder white dots than in the browser
+- Dust and sparks are larger and harder white dots than in the browser, halos and beams are thin: explained and repaired in T-176, to be seen in the next parade
 - 71 times *Unable to generate missing tangents for this model* in the log, without anything to be seen
 - Eggs instead of friends and no scenery: `npm ci` writes an empty list of the built-in models, and the lists of the assets did not get past it. Repaired in `look.yml`
-**Runs at the moment:** the rest of the scenes in three parts, because one emulator needs two to four minutes for a scene.
+**Runs 2a and 2b** (`encounter…`, `showcase…`) ended red without one picture: Android had put its home screen in front and closed the app after 35 and 67 seconds, and the tool waited 25 minutes for it. Why it was closed could not be read any more, the log of the phone
+is short. Since then `tools/parade.mjs` keeps the whole log, looks every ten seconds whether the app is in front, calls it back, says who closed it (`fate`), starts it again at the scene where it stopped (link `mirabrilla://parade/<name>`) and leaves a scene out
+that kills it twice.
+**The rest of the scenes goes in parts,** because one emulator needs two to four minutes for a scene.
 **A small flaw:** two looks that are started in the same moment need something new each, otherwise the second one says that nothing is new since the last save and ends with 3.
 **Missing:** step 5 for the rest.

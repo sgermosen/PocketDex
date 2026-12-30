@@ -35,7 +35,7 @@ export const garden = {
     ready: '¡Algo se mueve adentro!',
   },
   hatched: {
-    newPage: 'Una página nueva en tu álbum',
+    newPage: 'Página nueva',
     hello: '¡Hola, {name}!',
   },
   everybody: {

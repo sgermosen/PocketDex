@@ -11,6 +11,7 @@ import {
   EmptyState,
   feel,
   Icon,
+  IconButton,
   LongList,
   Page,
   Portrait,
@@ -27,10 +28,10 @@ import type { Friend, Line, Order, Tie } from './friends.ts';
 import { friendOf, isFestival, keeps, linesOf, sorted, threadFor } from './friends.ts';
 
 const SIGNS: Record<Tie, IconName> = { favourite: 'heart', buddy: 'buddy', team: 'team' };
-const STICKER = 72;
 /** The widest sheet. */
 const SHEET = 640;
-const columnsOf = (width: number): number => (width < 380 ? 3 : width < 600 ? 4 : 6);
+/** Three on a phone: a fourth one would cut the longest names. */
+const columnsOf = (width: number): number => (width < 600 ? 3 : 5);
 /** Long enough to read why somebody stays. */
 const SAID_MS = 5_000;
 
@@ -138,24 +139,24 @@ export function Everybody({ params: { visit } }: { params: { visit(uid: string):
       footer={
         choosing ? (
           <View style={styles.foot}>
-            <Button
+            <IconButton
               label={t('common.button.notNow')}
               icon="sign-close"
-              kind="secondary"
               onPress={() => {
                 setMarked(null);
                 setSaid(null);
               }}
-              style={styles.half}
               testID="keep-all"
             />
             <Button
-              label={t('garden.everybody.send', { count: chosen.length })}
+              label={
+                chosen.length ? t('garden.everybody.send', { count: chosen.length }) : t('garden.everybody.sendHome')
+              }
               icon="home"
               kind="danger"
               disabled={!chosen.length}
               onPress={() => void send()}
-              style={styles.half}
+              style={styles.wide}
               testID="send"
             />
           </View>
@@ -239,6 +240,7 @@ interface CellProps {
 }
 const Cell = memo(function Cell({ friend: { creature, species, name }, tie, mark, onTouch }: CellProps) {
   const t = useText();
+  const size = useWindowDimensions().width < 380 ? 72 : 88;
   const level = t('common.word.level', { level: creature.level });
   const stays = mark !== null && tie !== null;
   return (
@@ -251,7 +253,7 @@ const Cell = memo(function Cell({ friend: { creature, species, name }, tie, mark
       testID={`friend-${creature.uid}`}
     >
       <View style={stays && styles.stays}>
-        <Portrait species={species} size={STICKER} prismatic={creature.prismatic} />
+        <Portrait species={species} size={size} prismatic={creature.prismatic} />
       </View>
       {tie ? (
         <View style={styles.tie}>
@@ -282,12 +284,12 @@ const Leaving = ({ friends }: { friends: readonly Friend[] }) => (
 );
 
 const styles = StyleSheet.create({
-  foot: { flexDirection: 'row', gap: SPACE.small },
-  half: { flex: 1 },
+  foot: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  wide: { flex: 1 },
   says: { minHeight: 56, justifyContent: 'center' },
   row: { flexDirection: 'row', gap: SPACE.small },
   globe: { marginTop: SPACE.small },
-  cell: { flex: 1 },
+  cell: { flex: 1, minWidth: 0 },
   friend: {
     alignItems: 'center',
     gap: SPACE.hair,
@@ -304,7 +306,8 @@ const styles = StyleSheet.create({
   tie: {
     position: 'absolute',
     top: 4,
-    right: 4,
+    left: '50%',
+    marginLeft: 14,
     width: 32,
     height: 32,
     borderRadius: 16,
@@ -317,7 +320,8 @@ const styles = StyleSheet.create({
   tick: {
     position: 'absolute',
     top: 4,
-    right: 4,
+    left: '50%',
+    marginLeft: 14,
     width: 30,
     height: 30,
     borderRadius: 15,

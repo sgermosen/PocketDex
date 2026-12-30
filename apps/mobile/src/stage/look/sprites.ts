@@ -1,4 +1,4 @@
-/** The little pictures that particles and glows are made of, drawn with formulas: white, so that they can take any colour. */
+/** The little pictures that particles, glows and signs are made of, drawn with formulas: white, so that they can take any colour. */
 import { clamp, smooth } from '../math.ts';
 import { encodePng } from './png.ts';
 
@@ -133,16 +133,28 @@ const DRAWINGS = {
 export type SpriteName = keyof typeof DRAWINGS;
 export const SPRITES = Object.keys(DRAWINGS) as SpriteName[];
 
-export function drawSprite(name: SpriteName, size = 64): Uint8Array {
+/** shine = adds its light to what is behind it, cover = lies on top like paint. */
+export type Blend = 'shine' | 'cover';
+
+const linear = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const onScreen = (v: number): number => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+
+/**
+ * Paint, and everything that flies as a particle, is clear around its shape. A flat sign that shines is black there and clear nowhere:
+ * Android multiplies the colours of a picture with its transparency when it loads it, and the engine does it once more, so halos and
+ * beams came out thin and dark.
+ */
+export function drawSprite(name: SpriteName, blend: Blend, size = 64): Uint8Array {
   const pixels = new Uint8Array(size * size * 4);
   const draw: Drawing = DRAWINGS[name];
   for (let row = 0; row < size; row++) {
     for (let column = 0; column < size; column++) {
       const seen = draw(((column + 0.5) / size) * 2 - 1, 1 - ((row + 0.5) / size) * 2, 2 / size);
       const [amount, light] = typeof seen === 'number' ? [seen, 1] : seen;
+      const [much, bright] = [clamp(amount, 0, 1), clamp(light, 0, 1)];
       const at = (row * size + column) * 4;
-      pixels.fill(Math.round(clamp(light, 0, 1) * 255), at, at + 3);
-      pixels[at + 3] = Math.round(clamp(amount, 0, 1) * 255);
+      pixels.fill(Math.round((blend === 'shine' ? onScreen(linear(bright) * much) : bright) * 255), at, at + 3);
+      pixels[at + 3] = blend === 'shine' ? 255 : Math.round(much * 255);
     }
   }
   return encodePng(size, size, pixels);

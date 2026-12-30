@@ -67,6 +67,11 @@ export class PretendServer {
 
   readonly net: NetService = {
     call: ((route: RouteId, options: Options = {}) => this.answer(route, options)) as NetService['call'],
+    renew: (async (route: RouteId, options: Options, known: string | null) => {
+      const reply = await this.answer(route, options);
+      const tag = `"${JSON.stringify(reply)}"`;
+      return tag === known ? null : { reply, tag };
+    }) as NetService['renew'],
     online: () => this.isOnline,
     onOnline: (listener) => this.changes.add(listener),
   };

@@ -1,5 +1,7 @@
 /** The globe: the screen that is open while people really walk. Everything here is done without the 3D picture. */
 
+import type { AtlasPack } from '@game/core';
+import { project } from '@game/core';
 import { largeLetters, winterEvening } from './support/evening.ts';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
@@ -190,6 +192,123 @@ test('the live map speaks of the place and not of steps, and asks again after on
   await game.tap('Ask once more');
   await expect(game.text('The map cannot see where we are.')).toBeHidden();
   expect((await game.state()).world).toMatchObject({ mode: 'gps', sensors: 'ok' });
+});
+
+/** Everybody who waits less than so many metres from the middle of the globe. */
+const inTheMiddle = (game: Game, metres: number): Promise<string[]> =>
+  game.do((g, reach) => {
+    const { near, wells, map } = g.stores.world.getState();
+    const all = [...near, ...wells, ...(map?.places ?? []).map(({ slot, pos }) => ({ key: `place ${slot}`, pos }))];
+    return all.filter(({ pos }) => Math.hypot(pos.x, pos.y) < reach).map(({ key }) => key);
+  }, metres);
+
+test('a grown-up says that a place is not safe: nobody waits there any more, at once and only on this phone', async ({
+  game,
+}) => {
+  await game.open({ age: 'kid' });
+  await game.do(async (g) => {
+    g.run({ type: 'flag', key: 'tip:map', value: 1 });
+    await g.place();
+    g.parent(false);
+    g.run({ type: 'outing.start', together: true });
+    await g.move('gps');
+    g.run({ type: 'flag', key: 'ui:mode', value: 0 });
+    g.call('snoozle');
+  });
+  const sent: string[] = [];
+  game.page.on('request', (request) => {
+    if (request.url().includes('/v1/')) sent.push(`${request.url()} ${request.postData() ?? ''}`);
+  });
+  await game.tap('How shall we walk?');
+  await expect(game.control(/Is a place here not safe/)).toBeVisible();
+  await expect(game.control(/Forget my quiet places/)).toBeHidden();
+  await game.picture('ways-live', { also: ['small'] });
+
+  // a child who touches it does not get further
+  await game.do((g) => g.grownUp('no'));
+  await game.tap(/Is a place here not safe/);
+  await expect(game.text('Who waits there?')).toBeHidden();
+  await game.do((g) => g.grownUp('yes'));
+  await game.tap(/Is a place here not safe/);
+  await expect(game.text('Who waits there?')).toBeVisible();
+  await game.picture('not-here', { also: ['small', 'tablet'] });
+  const before = await game.do((g) => {
+    const { near, wells, pos } = g.stores.world.getState();
+    const all = [...near, ...wells].map((one) => ({
+      pos: one.pos,
+      away: Math.hypot(one.pos.x - pos.x, one.pos.y - pos.y),
+    }));
+    return all.sort((a, b) => a.away - b.away)[0]!.pos;
+  });
+  await game.tap('Nobody waits here');
+  await expect(game.text('Done, on this phone')).toBeVisible();
+  await game.picture('not-here-done', { also: ['small'] });
+  const left = await game.do((g, bad) => {
+    const { near, wells, map, sensors } = g.stores.world.getState();
+    const close = [...near, ...wells, ...(map?.places ?? [])].filter(
+      ({ pos }) => Math.hypot(pos.x - bad.x, pos.y - bad.y) < 38,
+    );
+    return { close: close.length, sensors, circles: map?.quiet.length };
+  }, before);
+  // the walk goes on
+  expect(left).toEqual({ close: 0, sensors: 'ok', circles: 1 });
+  expect((await game.state()).player.outing).not.toBeNull();
+  expect((await game.state()).device.parentOpen).toBe(false);
+
+  await game.tap('Tell us');
+  await game.at('legal');
+  await expect(game.text('Before the first walk')).toBeVisible();
+  await game.do((g) => g.nav.back());
+  await game.tap('Back to our walk');
+  await game.at('globe');
+
+  await game.reopen();
+  await expect.poll(() => game.do((g) => g.stores.world.getState().map?.quiet.length)).toBe(1);
+  await game.do((g) => g.grownUp('yes'));
+  await game.at('globe');
+  await game.tap('How shall we walk?');
+  await game.tap(/Forget my quiet places/);
+  await expect(game.control(/Forget my quiet places/)).toBeHidden();
+  expect(await game.do((g) => g.stores.world.getState().map?.quiet)).toEqual([]);
+  expect(sent.join()).not.toMatch(/quiet/);
+});
+
+test('what our server has taken out of the map is empty on the next day, on a phone that had the map before', async ({
+  game,
+}) => {
+  await game.open({ age: 'adult' });
+  await game.do((g) => g.place());
+  const center = await game.do((g) => g.stores.device.getState().globe!.center);
+  const RADIUS = 200;
+  expect((await inTheMiddle(game, RADIUS)).length).toBeGreaterThan(3);
+
+  // "game quiet add" on Monday
+  let asked = 0;
+  await game.page.route('**/v1/atlas/12/**', async (route) => {
+    asked++;
+    expect(route.request().headers()['if-none-match']).toBeTruthy();
+    const headers = { ...route.request().headers() };
+    delete headers['if-none-match'];
+    const reply = await route.fetch({ headers });
+    const pack = (await reply.json()) as AtlasPack;
+    const { x, y } = project(pack.origin, center);
+    const quiet = [{ x: Math.round(x), y: Math.round(y), r: RADIUS }];
+    await route.fulfill({ response: reply, headers: { ...reply.headers(), etag: '"new"' }, json: { ...pack, quiet } });
+  });
+  await away(game);
+  await game.settled(1_000);
+  expect(asked).toBe(0);
+
+  // on Tuesday somebody opens the app
+  await game.do((g) => g.setTime('2026-05-31T15:00'));
+  await away(game);
+  await expect.poll(() => inTheMiddle(game, RADIUS - 2)).toEqual([]);
+  const once = asked;
+  expect(once).toBeGreaterThan(0);
+  await away(game);
+  await game.settled(1_000);
+  expect(asked).toBe(once);
+  expect((await game.state()).world.map?.places).toBeGreaterThan(50);
 });
 
 test('without real streets there is no live map, and steps count', async ({ game }) => {

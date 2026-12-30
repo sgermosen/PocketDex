@@ -82,6 +82,11 @@ apps/mobile/
 - **The engine never gets a file that lies inside of the Android package**, only an address that begins with `file://`
   (`stage/files/unpack.ts`). It copies a packed file to one fixed place each time while other threads read it, and two equal tulips in one
   moment end the app. Models go through `<Model>`, which takes care of that; no other place may use `Viro3DObject`.
+- **What shines is never transparent.** Halos, beams and rings are pictures that are black around their shape and are added to what is behind them
+  (`spriteMaterial(…, 'shine')`). Android multiplies the colours of a transparent picture before the engine does it, and soft light gets thin and
+  dark. What covers (`'cover'`) may be transparent and needs a hard edge.
+- **One class of the engine is repaired when the Android app is built** (`apps/mobile/plugins/repair-engine.gradle`): it handed the colours of
+  particles over 255 times too bright. A new version of react-viro stops the build until somebody has looked whether the repair is still needed.
 - **Services** are the only code that touches sensors, storage, network, store or audio. Every service has a fake, chosen by
   `EXPO_PUBLIC_HARNESS=1`, so that tests can walk, pay and pass attestation without hardware.
 - **Offline first.** The engine runs locally; commands wait in a queue (SQLite) and are sent in batches. The server answers with

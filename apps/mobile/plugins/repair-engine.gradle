@@ -1,0 +1,118 @@
+/*
+ * react-viro 3.6.0 for Android reads the colours of particles with android.graphics.Color, which answers 0 to 255, and hands them to an
+ * engine that wants 0 to 1. Everything that is brighter than nothing became glaring white: petals, sparks, hearts, dust. On iPhones the
+ * same library divides. It comes as a built archive, so the app takes a copy in which the division is put in where it is missing.
+ *
+ * After an update of the library: if this script says that it did not find its six places, look at `getValueArrayFromDict` and
+ * `getVecValueFromDict` of VRTParticleEmitter. If they divide by 255 now, this file and plugins/repair-engine.ts can go.
+ */
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.ClassWriter
+import org.objectweb.asm.MethodVisitor
+import org.objectweb.asm.Opcodes
+
+buildscript {
+  repositories { mavenCentral() }
+  dependencies { classpath 'org.ow2.asm:asm:9.11.1' }
+}
+
+abstract class RepairEngine extends DefaultTask {
+  @InputFile
+  @PathSensitive(PathSensitivity.NONE)
+  abstract RegularFileProperty getLibrary()
+
+  @OutputFile
+  abstract RegularFileProperty getRepaired()
+
+  @TaskAction
+  void repair() {
+    repaired.get().asFile.bytes = Archive.changed(library.get().asFile.bytes, 'classes.jar') { classes ->
+      Archive.changed(classes, 'com/viromedia/bridge/component/node/control/VRTParticleEmitter.class', Division.&into)
+    }
+  }
+}
+
+class Archive {
+  /** The same archive, in which one entry is another one. Always the same bytes for the same content. */
+  static byte[] changed(byte[] archive, String name, Closure<byte[]> change) {
+    def out = new ByteArrayOutputStream()
+    new ZipOutputStream(out).withCloseable { target ->
+      new ZipInputStream(new ByteArrayInputStream(archive)).withCloseable { source ->
+        for (ZipEntry entry = source.nextEntry; entry != null; entry = source.nextEntry) {
+          def next = new ZipEntry(entry.name)
+          next.time = entry.time
+          target.putNextEntry(next)
+          def content = source.readAllBytes()
+          target.write(entry.name == name ? change(content) : content)
+          target.closeEntry()
+        }
+      }
+    }
+    out.toByteArray()
+  }
+}
+
+/** Color.red(int) and its sisters answer whole numbers, which are turned into a float at once: that is where the division belongs. */
+class Division extends ClassVisitor {
+  static final int PLACES = 6
+  int places = 0
+
+  Division(ClassVisitor next) { super(Opcodes.ASM9, next) }
+
+  static byte[] into(byte[] code) {
+    def reader = new ClassReader(code)
+    def writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS)
+    def division = new Division(writer)
+    reader.accept(division, 0)
+    if (division.places != PLACES) {
+      throw new GradleException("react-viro has changed (${division.places} colours, not ${PLACES}): look at plugins/repair-engine.gradle")
+    }
+    writer.toByteArray()
+  }
+
+  @Override
+  MethodVisitor visitMethod(int access, String name, String type, String generic, String[] thrown) {
+    new DivisionInMethod(this, super.visitMethod(access, name, type, generic, thrown))
+  }
+}
+
+class DivisionInMethod extends MethodVisitor {
+  private final Division all
+  private boolean colour = false
+
+  DivisionInMethod(Division all, MethodVisitor next) {
+    super(Opcodes.ASM9, next)
+    this.all = all
+  }
+
+  @Override
+  void visitMethodInsn(int kind, String owner, String name, String type, boolean onInterface) {
+    super.visitMethodInsn(kind, owner, name, type, onInterface)
+    colour = owner == 'android/graphics/Color' && name in ['red', 'green', 'blue']
+  }
+
+  @Override
+  void visitInsn(int instruction) {
+    super.visitInsn(instruction)
+    if (colour && instruction == Opcodes.I2F) {
+      super.visitLdcInsn(255f)
+      super.visitInsn(Opcodes.FDIV)
+      all.places++
+    }
+    colour = false
+  }
+}
+
+def engine = project(':react_viro')
+def repair = tasks.register('repairEngine', RepairEngine) {
+  library = engine.file('react_viro-release.aar')
+  repaired = layout.buildDirectory.file('engine/react_viro-release.aar')
+}
+engine.afterEvaluate {
+  engine.configurations['default'].outgoing.artifacts.clear()
+  engine.artifacts.add('default', repair.flatMap { it.repaired })
+}

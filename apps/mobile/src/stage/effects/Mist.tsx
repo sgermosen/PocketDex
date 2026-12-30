@@ -4,7 +4,7 @@ import type { RefObject } from 'react';
 import { useEffect, useRef } from 'react';
 import type { MaterialName } from '../look/materials.ts';
 import { engineName, materialInUse, paint } from '../look/materials.ts';
-import { useSprites } from '../look/sprite-materials.ts';
+import { FOR_PARTICLES, useSprites } from '../look/sprite-materials.ts';
 import { loop } from '../loop.ts';
 import { ease, mix } from '../math.ts';
 import { place, size } from '../place.ts';
@@ -59,7 +59,7 @@ const GLINTS: Layer = {
 export function Mist({ state, height, shell, hero, covered, floor = 0 }: MistProps) {
   const shells = useRef<ViroNode>(null);
   const clouds = useRef(PUFFS.map(() => ({ current: null as ViroNode | null })));
-  const sprites = useSprites(['spark']);
+  const sprites = useSprites(['spark'], FOR_PARTICLES);
   const glints = covered && sprites?.spark;
 
   useEffect(() => {

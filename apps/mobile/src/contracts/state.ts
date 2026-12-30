@@ -90,6 +90,15 @@ export interface DeviceStore {
    */
   lookAround(square: string): Promise<AtlasPack>;
   removeGlobe(): Promise<void>;
+  /** So many places has the grown-up of this phone taken out with "not here". */
+  quietPlaces: number;
+  /**
+   * Nobody waits around this place any more, on this phone and at once, also in the middle of a walk. `pos` in metres on the map. Ask for
+   * a grown-up first (askOnce). No request ever carries it.
+   */
+  keepQuiet(pos: Vec2): Promise<void>;
+  /** Everybody may wait everywhere again, except where our server says no. */
+  forgetQuiet(): Promise<void>;
   /** Until this time the parent area stays open. */
   parentUntil: number;
   /** Asks for a grown-up (services.device.confirmGrownUp) unless the parent area is still open. */

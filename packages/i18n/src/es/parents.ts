@@ -13,6 +13,7 @@ export const parents = {
     letterText: 'Con su enlace pueden empezar los niños, las amistades y las compras.',
     ending: 'Esta cuenta termina el {date}',
     endingText: 'Hasta entonces todo funciona, y puedes cambiar de idea.',
+    expiredText: 'Toca aquí para conectarlo otra vez.',
   },
 
   today: {

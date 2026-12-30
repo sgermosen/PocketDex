@@ -11,10 +11,19 @@ import { createAdmin } from './create-admin.ts';
 import { keys } from './keys.ts';
 import { maps } from './maps.ts';
 import { migrateDatabase } from './migrate.ts';
+import { quietPlaces } from './quiet.ts';
 import { reconcile } from './reconcile.ts';
 import { seedDemoFamily } from './seed-demo.ts';
 
-export const COMMANDS: readonly CliCommand[] = [keys, migrateDatabase, reconcile, createAdmin, maps, seedDemoFamily];
+export const COMMANDS: readonly CliCommand[] = [
+  keys,
+  migrateDatabase,
+  reconcile,
+  createAdmin,
+  maps,
+  seedDemoFamily,
+  quietPlaces,
+];
 
 const usage = ({ name, takes }: CliCommand): string => (takes ? `${name} ${takes}` : name);
 

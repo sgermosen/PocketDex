@@ -40,7 +40,7 @@ export const garden = {
     ready: 'Something is moving inside!',
   },
   hatched: {
-    newPage: 'A new page in your album',
+    newPage: 'A new page',
     hello: 'Hello, {name}!',
   },
   everybody: {

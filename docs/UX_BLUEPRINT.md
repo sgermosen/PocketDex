@@ -136,7 +136,7 @@ without a lock, for the answer to a multiplication.
   Buttons: *Copy to another family phone* (code on the screen, scanned by the other phone).
 - `safety`: per player: minutes, quiet hours, radius, handshake, trading, ways to move, gentle mode; for the whole family: purchases and their limit. Every rule says in one sentence what it does, exactly as it is set now, and counts at once.
   The page of a child has no live map, not even a grey one. On its own phone a child reads its rules without a question at the door, and can change nothing.
-- `report`: one player, 7 or 30 days: way, minutes on outings, Brumigos helped, talks, and a bar for every day that says its numbers when it is touched. One suggestion, never a grade, no goal and no average.
+- `report`: one player, 7 or 30 days: metres, minutes on outings, Brumigos helped, talks, and a bar for every day that says its numbers when it is touched. One suggestion, never a grade, no goal and no average.
 - `approvals`: who, what, with whom, yes or no.
 - `familyStore`: only here real prices. Cap of the month on top. Every offer says what it is **not** ("does not make anybody stronger").
 - `account`: create, sign in, phones that are signed in, export, delete.
