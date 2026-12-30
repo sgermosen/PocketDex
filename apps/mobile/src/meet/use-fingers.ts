@@ -113,6 +113,20 @@ export function useFingers({ lines, reach, onBegin, onTick, onLift }: FingersPro
     scheduleOnRN(tell.lift, line, ribbon.value);
   };
 
+  // when the pane goes away under a finger, because somebody walks on, nobody else tells that it was lifted
+  const letGo = useRef(up);
+  letGo.current = up;
+  useEffect(
+    () => () => {
+      const lift = letGo.current;
+      scheduleOnUI(() => {
+        'worklet';
+        for (const { finger } of hands.value) if (finger !== NOBODY) lift(finger);
+      });
+    },
+    [hands],
+  );
+
   return useManualGesture({
     onTouchesDown: (event) => {
       'worklet';

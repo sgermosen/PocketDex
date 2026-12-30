@@ -131,4 +131,10 @@ colours and one clear shape.
   With this all 25 recipes exist.
 - **Movement:** sixteen things have one part with `move`, where it tells something: the top mitten waves, the nightcap of the telescope breathes, the moon rocks on its books, the cat moves its tail. The ice duck has none on
   purpose, it is frozen. Looked at with `--clips`: nothing tears off. All 25 were drawn again afterwards and stand as before.
+- **Second pair of eyes, Echo Attic (30 December):** all seven looked at again, large and from five sides, and repaired; they stay without a warning. Five of them were built below full quality without saying so (`hatbox-tower` with 0.79,
+  `birdcage-lamp` 0.80, `suitcase-cliff` 0.83): as soon as the sum is above 3,600, the factory makes every part coarser. That was where the cut corners came from; now all seven are built at 1.0. What costs too much: a profile
+  corner with rounding in a `lathe` adds three to five rows (write the rounding as two or three own points with `0`), and a `tube` thicker than `r` 0.04 gets six to eight rows for its two ends (write `r` divided by 3 and `asp` times 3:
+  the same tube with four). Decided: the sheet of the chair falls to the floor in four pieces (back, seat, two arms), because one skirt around everything had a seam. The feathers of the duster are plumes with a bare quill and a broad
+  round tip, held by a cream ferrule, because with leaf shapes it was a palm with banana leaves. From the open suitcase flows a stream of soft bands with a sleeve and a sock. The walls of the hatboxes end below their lids, because
+  they looked through them as a thin line.
 - **Next step:** run the `verify` command above (it was not run here, because twelve agents shared this computer and the pictures came from `npm run preview`), then look at one of the three globes in the app.

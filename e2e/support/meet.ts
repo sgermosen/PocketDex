@@ -24,8 +24,11 @@ async function places(game: Game): Promise<(p: Vec2) => Vec2> {
 /** Every second point is enough: a finger is not faster either. */
 const steps = (line: readonly Vec2[]): Vec2[] => line.filter((_, i) => i % 2 === 0 || i === line.length - 1);
 
-/** One finger draws a line of its own, for example only a part of the shape or a completely different one. */
-export async function drawLine(game: Game, line: readonly Vec2[]): Promise<void> {
+/**
+ * One finger draws a line of its own, for example only a part of the shape or a completely different one. lifts: false = it stays on
+ * the glass, until `game.page.mouse.up()`.
+ */
+export async function drawLine(game: Game, line: readonly Vec2[], { lifts = true } = {}): Promise<void> {
   const place = await places(game);
   const [first, ...rest] = steps(line).map(place);
   if (!first) return;
@@ -33,7 +36,7 @@ export async function drawLine(game: Game, line: readonly Vec2[]): Promise<void>
   await mouse.move(first.x, first.y);
   await mouse.down();
   for (const { x, y } of rest) await mouse.move(x, y);
-  await mouse.up();
+  if (lifts) await mouse.up();
 }
 
 /** One finger draws the whole ribbon. */

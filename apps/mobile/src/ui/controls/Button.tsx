@@ -32,6 +32,8 @@ export interface ButtonProps {
   busy?: boolean;
   /** Fills the width of its place. */
   wide?: boolean;
+  /** 1 = the words shrink a little instead of taking a second line: beside a button that has to stay the largest. */
+  lines?: 1 | 2;
   feeling?: Feeling | null;
   hint?: string;
   style?: StyleProp<ViewStyle>;
@@ -60,6 +62,7 @@ export function Button({
   disabled = false,
   busy = false,
   wide = false,
+  lines = 2,
   feeling = 'tap',
   hint,
   style,
@@ -107,7 +110,7 @@ export function Button({
       )}
       <Words
         kind={big ? 'buttonBig' : 'button'}
-        lines={2}
+        lines={lines}
         align="center"
         style={[styles.label, flat && styles.underlined]}
       >

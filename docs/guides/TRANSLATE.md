@@ -35,7 +35,8 @@ Good size for one task: one globe (40 creatures, five short texts each).
 
 ## Words that are fixed in Spanish
 
-Neutral Latin American Spanish with "tú", understood on both sides of the ocean. No word that is rude somewhere.
+Neutral Latin American Spanish with "tú", understood on both sides of the ocean. No word that is rude somewhere: the ones that look innocent are on the list
+(`rude` in `packages/content/src/words.ts`), and whoever knows another one adds it with a sentence.
 Finished things in the simple past, as in Latin America: "Me tropecé", not "He tropezado". "Ustedes", never "vosotros".
 
 | English | Spanish | English | Spanish |

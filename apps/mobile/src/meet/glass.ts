@@ -15,14 +15,17 @@ export function useGlass(): Glass {
   const [room, setRoom] = useState({ width: 0, height: 0 });
   const [words, setWords] = useState(0);
   const [buttons, setButtons] = useState(0);
+  // a pane that is hidden for a while has no size. It comes back where it was
   const onRoom = useCallback(({ nativeEvent: { layout } }: LayoutChangeEvent) => {
-    setRoom({ width: layout.width, height: layout.height });
+    if (layout.height > 0) setRoom({ width: layout.width, height: layout.height });
   }, []);
   // a shorter sentence is no reason to move the pane under a finger
   const onWords = useCallback(({ nativeEvent: { layout } }: LayoutChangeEvent) => {
     setWords((old) => Math.max(old, layout.height));
   }, []);
-  const onButtons = useCallback(({ nativeEvent: { layout } }: LayoutChangeEvent) => setButtons(layout.height), []);
+  const onButtons = useCallback(({ nativeEvent: { layout } }: LayoutChangeEvent) => {
+    if (layout.height > 0) setButtons(layout.height);
+  }, []);
   const known = room.height > 0 && words > 0 && buttons > 0;
   return { place: known ? placeOf(room, words, buttons) : null, onRoom, onWords, onButtons };
 }

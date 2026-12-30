@@ -1,5 +1,5 @@
 /** A whole walk from the handshake to the good night, with everything that can happen on the way. */
-import { homeIsTheBiggest } from './support/campfire.ts';
+import { homeIsTheBiggest, turnCard, walkToTheFire } from './support/campfire.ts';
 import { largeLetters, winterEvening } from './support/evening.ts';
 import { expect, SIZES, test } from './support/game.ts';
 
@@ -96,6 +96,19 @@ test('the campfire tells the day, and its biggest button is Home', async ({ game
   await expect(game.control(/Good night, phone/)).toBeVisible();
   await game.page.waitForTimeout(1_300);
   await game.picture('good-night');
+});
+
+test('Home stays the biggest button for eyes that need large letters', async ({ game }) => {
+  await game.open({ age: 'kid', size: 'small' });
+  await walkToTheFire(game, 'snoozle');
+  await turnCard(game);
+  await turnCard(game);
+  await expect(game.control('We talked about it')).toBeVisible();
+  await largeLetters(game);
+  for (const locale of ['en', 'es'] as const) {
+    await game.do((g, language) => g.stores.device.getState().change({ locale: language }), locale);
+    await homeIsTheBiggest(game);
+  }
 });
 
 test('whose day is over hears it before the thumbs are down', async ({ game }) => {

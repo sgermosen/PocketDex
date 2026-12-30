@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -30,6 +31,10 @@ export function HoldButton({ label, icon, colour, onHold, onActivate, testID }: 
     down.value = glide(on ? 1 : 0, calm, on ? 'press' : 'pop');
     onHold(on);
   };
+  // when the button goes away under a finger, because somebody walks on, nobody else tells that it was lifted
+  const latest = useRef(hold);
+  latest.current = hold;
+  useEffect(() => () => latest.current(false), []);
   const finger = usePanGesture({
     runOnJS: true,
     minDistance: 0,

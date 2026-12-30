@@ -1,6 +1,6 @@
 /** The stories of the globes: on a screen of their own, and at the campfire when one was earned on the way. */
 import type { Screens } from '../apps/mobile/src/contracts/nav.ts';
-import { homeIsTheBiggest, turnCard, walkToTheFire } from './support/campfire.ts';
+import { afterTheNotes, homeIsTheBiggest, turnCard, walkToTheFire } from './support/campfire.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { goToStage } from './support/journey.ts';
@@ -93,9 +93,6 @@ test('very large letters on the smallest phone: the longest bubble scrolls, and 
 });
 
 const cards = (game: Game) => game.page.getByLabel(/^\d of \d$/);
-/** Notes from the walk would lie in the picture: here nobody needs a minute for 320 metres. */
-const afterTheNotes = (game: Game) =>
-  expect(game.page.getByText(/^(A new star for|Keeper level)/)).toHaveCount(0, { timeout: 15_000 });
 
 test('a small story is told at the fire, once', async ({ game }) => {
   await game.open({ age: 'kid' });

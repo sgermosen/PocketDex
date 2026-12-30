@@ -5,7 +5,7 @@
 import type { MiniGameId, MoodId } from '@game/core';
 import { MINI_GAMES, miniGameFor } from '@game/core';
 import type { Game, Size } from './support/game.ts';
-import { expect, SIZES, test } from './support/game.ts';
+import { expect, PATIENCE, SIZES, test } from './support/game.ts';
 import type { Played } from './support/games.ts';
 import { holdTime, pass, play } from './support/games.ts';
 
@@ -48,7 +48,7 @@ for (const mood of moods)
   for (const [way, { title, sizes, whole }] of Object.entries(WAYS) as Array<[Way, (typeof WAYS)[Way]]>) {
     const id = MINI_GAMES[mood];
     test(`${id} ${title}`, async ({ game }) => {
-      test.setTimeout(120_000);
+      test.setTimeout(120_000 * PATIENCE);
       await game.open({ age: 'kid' });
       await holdTime(game);
       for (const size of sizes) {

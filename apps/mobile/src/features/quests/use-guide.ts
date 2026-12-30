@@ -5,6 +5,9 @@ import { SPACE, useTheme } from '../../ui/index.ts';
 
 type Place = ComponentRef<typeof View>;
 
+/** So far from the edges of the window everything is clear. */
+const SOFT = SPACE.large;
+
 /**
  * Leads the eye to one card of a list: guide.show(id). Only after a touch, or when the list has just been opened: people read
  * it while they walk, and nothing may run away under their eyes.
@@ -32,8 +35,8 @@ export function useGuide() {
       const places = [window.current, content.current, cards.current.get(id)].map(placeOf);
       const [room, all, wanted] = await Promise.all(places);
       if (!room || !all || !wanted) return;
-      const above = room.top + SPACE.normal - wanted.top;
-      const below = wanted.bottom + SPACE.large - room.bottom;
+      const above = room.top + SOFT - wanted.top;
+      const below = wanted.bottom + SOFT - room.bottom;
       if (above <= 0 && below <= 0) return;
       const now = room.top - all.top;
       // a card that is higher than its window shows the beginning, not the end

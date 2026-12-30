@@ -8,13 +8,14 @@
  * A check that is too strict gets switched off. When a good sentence turns red, make the entry more exact and put the
  * sentence into test/support/sentences.ts. Never make an exception for one file.
  */
-export type Why = 'otherGames' | 'pressure' | 'guilt' | 'secrets';
+export type Why = 'otherGames' | 'pressure' | 'guilt' | 'rude' | 'secrets';
 
 /** How a message goes on after the word: "hurry up" puts pressure on people. */
 export const WHY_NOT: Record<Why, string> = {
   otherGames: 'is a word of other games',
   pressure: 'puts pressure on people',
   guilt: 'makes people feel guilty',
+  rude: 'is a rude word in some countries',
   secrets: 'speaks about secrets',
 };
 
@@ -116,6 +117,8 @@ export const FORBIDDEN_WORDS: Record<string, Record<Why, readonly string[]>> = {
       `please (don't|do not) (go|leave)( us| me)?${END}`, `${START}(don't|do not) go${END}`, "don't go (yet|so soon)", "(don't|do not) (forget|abandon) (us|me)", `(don't|do not) leave (us|me)( alone| behind)?${END}`, `please,? stay( a (bit|little) longer)?${END}`, "don't you (like|love|remember|care about) (us|me)",
       `please,? come back${notBefore('in|inside|later|to|tomorrow|when|with')}`, 'come back,? please', `${START}come back (soon|to us)${END}`,
     ],
+    // Innocent on one side of the ocean. Nobody writes the other rude words by mistake
+    rude: ['fann(y|ies)', 'spunk(y|ier|iest)?', 'bugger(s|ed|ing)?', 'randy', 'shag(s|ged|ging)?', 'spa(z|zz|zzes|stic)'],
     secrets: ['secrets?', 'secretly'],
   },
   es: {
@@ -173,6 +176,11 @@ export const FORBIDDEN_WORDS: Record<string, Record<Why, readonly string[]>> = {
       `por favor,? no te vayas${END}`, `${START}no te vayas${END}`, 'no te vayas (todavía|aún|tan pronto)', 'no (me|nos) (dejes|dejen) (sol[ao]s?|solit[ao]s?|atrás)', `${START}no (me|nos) (dejes|dejen)${END}`, 'no (me|nos) (olvides|olviden|abandones|abandonen)', `(por favor,? quédate|quédate,? por favor)${END}`, 'ya no (me|nos) (quieres|recuerdas)',
       `por favor,? (vuelve|regresa)${notBefore('a|adentro|luego|mañana|más|con|cuando')}`, '(vuelve|regresa),? por favor', `${START}(vuelve|regresa) (pronto|con nosotr[ao]s)${END}`,
     ],
+    rude: [
+      'long[ao]s?', 'sing(a[nrs]?|ado|ando)', `bolitas?${notBefore('de arroz')}`, 'palitos?', 'chorritos?', 'chich[oó]n(es)?', 'pij[ao]s?', 'conch(a|ita)s?', 'patos?', 'pajitas?',
+      'nabos?', 'polillas?', 'c[oó]g(er|e[ns]?|ido|iendo|í|imos|ieron|iste|ió)(l[aeo]s?|me|te|se|nos)?', 'coj(o|a[ns]?|amos)', 'cach(ar|a[ns]?|é|ó|ando|aron)', 'bich(o|ito)s?', 'pollas?', 'cajetas?', 'chuch[ao]s?',
+      'boll(o|ito)s?', 'cucas?', 'panochas?', 'choch[ao]s?', 'pit(o|ito)s?', 'cul(o|ito)s?', 'pinches?', 'zorras?', 'perras?',
+    ],
     secrets: ['secret[ao]s?', 'secretamente', 'a escondidas'],
   },
 };
@@ -196,7 +204,7 @@ function patternFor(language: string, why: Why): RegExp {
 }
 
 /** Secrets only count where somebody speaks with a child: a secret sauce is fine, "tell me your secret" is not. */
-const EVERYWHERE: readonly Why[] = ['otherGames', 'pressure', 'guilt'];
+const EVERYWHERE: readonly Why[] = ['otherGames', 'pressure', 'guilt', 'rude'];
 
 /** The first word that we do not write, or null. `whys` = only these reasons. */
 export function forbiddenWord(text: string, language: string, whys: readonly Why[] = EVERYWHERE): { word: string; why: Why } | null {
