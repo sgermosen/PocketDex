@@ -237,6 +237,20 @@ test('a note on the walk leads to the board, and the card that rings can be touc
   await expect(game.page.getByLabel('The Long Way Home. Done.')).toBeVisible();
 });
 
+test('on the smallest phone a second quest looks in from below', async ({ game }) => {
+  await game.open({ age: 'kid', size: 'small' });
+  await putUp(game, [
+    ['walk-long-way-home', 430],
+    ['clear-three', 1],
+    ['care-feed-five', 3],
+    ['together-once', 0],
+  ]);
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await game.do((g) => g.nav.push('quests'));
+  await expect(game.text('A casa por el camino largo')).toBeInViewport({ ratio: 1 });
+  await expect(game.text('¡Hola, hola, hola!')).toBeInViewport({ ratio: 0.5 });
+});
+
 test('leads the eye to what rings, also on the smallest phone', async ({ game }) => {
   await game.open({ age: 'kid', size: 'small' });
   await putUp(game, [

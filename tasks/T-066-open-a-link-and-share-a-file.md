@@ -7,8 +7,8 @@ size: S
 area: app
 status: done
 needs: [T-021]
-files: [apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/device.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/diary.ts, apps/mobile/src/nav/once.ts (new), apps/mobile/src/nav/outside.ts (new), apps/mobile/src/nav/nav.ts, apps/mobile/src/nav/index.ts, apps/mobile/src/features/globe/Edges.tsx, packages/i18n/src/en/shell.ts, packages/i18n/src/es/shell.ts, apps/mobile/test/ui/outside.test.ts (new), docs/guides/ADD_A_SCREEN.md]
-verify: npx vitest run --project mobile ui/outside && npm run typecheck && npm run privacy:check
+files: [apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/device.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/diary.ts, apps/mobile/src/nav/once.ts (new), apps/mobile/src/nav/outside.ts (new), apps/mobile/src/nav/nav.ts, apps/mobile/src/nav/index.ts, apps/mobile/src/features/globe/Edges.tsx, packages/i18n/src/en/shell.ts, packages/i18n/src/es/shell.ts, apps/mobile/test/ui/outside.test.ts (new), e2e/outside.spec.ts (new), docs/guides/ADD_A_SCREEN.md]
+verify: npx vitest run --project mobile ui/outside && npm run typecheck && npm run privacy:check && npm run e2e -- outside
 parts: []
 ---
 
@@ -68,6 +68,11 @@ The same question stands in front of single buttons on pages for children: 15 mo
 ## Where it stands
 **Works, all steps.** `openLink` and `shareFile` on the real phone and on the pretend one (diary: `opened`, `shared`), `askOnce()` and `openOutside(url)` from `nav/index.ts`, the fifteen minutes of the sunset with `askOnce()`, words, guide.
 Checked: `ui/outside` with the real door and the real pile of screens, `e2e/globe.spec.ts` "fifteen minutes" (the rooms are closed right behind the yes), types, `privacy:check`.
+
+**Tried by a second pair of eyes on 30 December** in the real app, with the real question. It found two things, both repaired and both in `e2e/outside.spec.ts` (new):
+- The address of a page that does not open was cut on both sides, and the sentence above it with it: a word without a gap made the text wider than the card. One line in `ui/surfaces/Dialog.tsx`, for every question of the app.
+- **The question for the grown-up does not hear its first 0.4 seconds** (`services/grown-up/GrownUpQuestion.tsx`). The second tap of a quick finger lands on a key that has just appeared: a digit stood there before anybody had
+  counted, the right answer was wrong, and after three wrong ones the keys rest. The question that comes by itself after five minutes has the same trouble with somebody who is just typing.
 
 **Missing:** nothing of this task. On real phones somebody has to try it once: a page, a letter on a phone without a mail app, and the share sheet of an iPad (T-005, T-099).
 `parents` did not exist yet, so "asks again right after it" is proved with the door itself, not with that page.

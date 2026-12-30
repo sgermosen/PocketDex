@@ -33,4 +33,6 @@ fi
 xcrun simctl spawn "$device" launchctl list | grep "$bundle" || { echo "--- the app is no longer running"; exit 1; }
 # the page "I tripped" is a kind one, so the app still runs (apps/mobile/src/nav/stumbles.ts)
 if grep "Stumble " smoke/game.txt smoke/console.txt; then echo "--- the app shows the page \"I tripped\", or no 3D picture"; exit 1; fi
+# such a glow or shadow is a grey sheet for ever (apps/mobile/src/stage/look/heard.ts)
+if grep -q "Unknown Material Name" smoke/game.txt smoke/console.txt; then echo "--- a view asked for a material that the engine did not know yet"; exit 1; fi
 is_a_page 3-later || { echo "--- the app never got further than its opening"; exit 1; }

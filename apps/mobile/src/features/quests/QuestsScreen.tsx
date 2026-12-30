@@ -135,7 +135,7 @@ export function QuestsScreen() {
               <Animated.View
                 ref={guide.card(FINISHED)}
                 layout={GLIDE}
-                // his place is free as soon as the last card has become small
+                // Wick comes when the last card has become small, and his place is free
                 {...(hung ? { entering: FadeIn.delay(DURATION.normal).duration(DURATION.normal) } : {})}
                 style={styles.finished}
               >
