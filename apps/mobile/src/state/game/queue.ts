@@ -43,6 +43,8 @@ export class CommandQueue {
   private entries: Entry[];
   /** The player before the last entry, needed to run it again together with the next one. */
   private beforeLast: PlayerState | null = null;
+  /** Whoever was met on the map is forgotten when their half hour is over, or when a clock that jumps only says so. */
+  private forgotten: PlayerState['claims'] = {};
 
   /** after: the last thing that the server has heard of, or may have, happened then. */
   constructor(
@@ -69,9 +71,9 @@ export class CommandQueue {
     return this.entries.reduce((time, entry) => (entry.at <= this.after ? time : time + timeOf(entry)), this.after);
   }
 
-  /** Whom the family has met on the map since the server has heard of them. */
+  /** Whom the family has met on the map, as far as a clock that jumps may have made the phone forget it. */
   get claims(): PlayerState['claims'] {
-    return Object.fromEntries(this.entries.flatMap(({ cmd }) => claimsIn(cmd)));
+    return { ...this.forgotten, ...Object.fromEntries(this.entries.flatMap(({ cmd }) => claimsIn(cmd))) };
   }
 
   /** Exactly what the server gets, in the order in which it happened. */
@@ -86,6 +88,9 @@ export class CommandQueue {
   add(entry: QueuedCommand, before: PlayerState, after: PlayerState, content: GameContent): PlayerState {
     const { last, beforeLast } = this;
     if (!last) this.after = before.updatedAt;
+    if (before.claims !== after.claims)
+      for (const [key, until] of Object.entries(before.claims))
+        if (after.claims[key] === undefined) this.forgotten[key] = until;
     const cmd =
       last && !last.sent && beforeLast && last.tz === entry.tz && last.shownAt === undefined
         ? joined(last.cmd, entry.cmd)
@@ -130,7 +135,9 @@ export class CommandQueue {
     const done = new Set(ids);
     this.after = this.entries.reduce((time, e) => (done.has(e.id) ? Math.max(time, e.at) : time), this.after);
     this.entries = this.entries.filter((e) => !done.has(e.id));
-    if (!this.entries.length) this.beforeLast = null;
+    if (this.entries.length) return;
+    this.beforeLast = null;
+    this.forgotten = {};
   }
 
   /**
@@ -154,5 +161,6 @@ export class CommandQueue {
   clear(): void {
     this.entries = [];
     this.beforeLast = null;
+    this.forgotten = {};
   }
 }
