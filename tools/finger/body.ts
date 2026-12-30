@@ -39,4 +39,6 @@ export interface Phone {
   photo(): Promise<Buffer> | Buffer;
   /** Who keeps it busy at this moment, in a few words. */
   busy(): string;
+  /** The phone itself has ended, and that is no news about the app. */
+  gone(): boolean;
 }

@@ -72,8 +72,9 @@ export function putBack(g: Engine, e: Encounter, meters: number, leastMist = 0):
 /**
  * A finished family quest shows the way to a legend once the guardian of its globe is free: first to one that is still
  * missing in the album, if possible the one of this globe.
+ * @param bound The quest was begun on a phone that nobody has checked.
  */
-export function legendTrail(g: Engine): void {
+export function legendTrail(g: Engine, bound?: true): void {
   const { s, c } = g;
   const free = c.realms.filter((r) => s.realms[r.id]?.cleared).flatMap((r) => legendOf(c, r.id) ?? []);
   const onTheWay = new Set([...s.trails, ...s.personal].map((x) => x.speciesId));
@@ -82,6 +83,7 @@ export function legendTrail(g: Engine): void {
   const wanted = missing.length ? missing : away;
   const legend = wanted.find((x) => x.realm === s.realm) ?? wanted[0];
   if (!legend) return;
-  addTrail(g, { speciesId: legend.id, prismatic: false, size: 'normal', ring: 2, mistShare: 1 }, S.legendTrailM);
+  const who = { speciesId: legend.id, prismatic: false, size: 'normal', ring: 2, mistShare: 1, bound } as const;
+  addTrail(g, who, S.legendTrailM);
   g.events.push({ type: 'trail.found', speciesId: legend.id, trailMeters: S.legendTrailM });
 }

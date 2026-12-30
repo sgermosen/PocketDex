@@ -11,6 +11,8 @@ import { canBeMet, find, listed, middle, nameless, spoken, whereabouts } from '.
 const AGAIN = 2 / 15;
 /** The machine of GitHub is taken away after 95 minutes (look.yml), and with it everything that was not written down yet. */
 const DAY_MS = 75 * 60_000;
+/** For everybody who plays in this program: a phone that is switched on again does not get a longer day. */
+const BEDTIME = Date.now() + DAY_MS;
 /** A quick finger. */
 const TOUCH_MS = 70;
 const LOOK_MS = 400;
@@ -26,7 +28,6 @@ export class Player {
   /** Everything that was there at the last look. A busy phone needs half a minute for one. */
   seen: Thing[] = [];
   private pictures = 0;
-  private readonly bedtime = Date.now() + DAY_MS;
 
   constructor(
     readonly phone: Phone,
@@ -62,7 +63,7 @@ export class Player {
 
   /** The first of the wanted things that is there now. */
   async there(...wanted: Wanted[]): Promise<Thing | undefined> {
-    if (Date.now() > this.bedtime) this.stuck(`${DAY_MS / 60_000} minutes were not enough for the whole day`);
+    if (Date.now() > BEDTIME) this.stuck(`${DAY_MS / 60_000} minutes were not enough for the whole day`);
     const things = await this.things();
     for (const one of wanted) {
       const found = things.findLast((thing) => matches(thing.id, one) && canBeMet(thing));
@@ -167,7 +168,7 @@ export class Player {
     }
   }
 
-  /** One part of the day. false = it got stuck, and everything that hangs on it cannot be played. */
+  /** One part of the day. false = it got stuck, and everything that hangs on it cannot be played. Nobody can go on without a phone: that is an error. */
   async chapter(name: string, play: () => Promise<void>): Promise<boolean> {
     const start = Date.now();
     const { count, ms } = this.hand.looks;
@@ -182,6 +183,7 @@ export class Player {
       this.say(`✓ ${name} (${time()})`);
       return true;
     } catch (problem) {
+      if (this.phone.gone()) throw problem;
       await this.legs.stand();
       this.say(`✘ ${name}: ${(problem as Error).message} (${time()})`);
       await this.picture(`stuck-${name.replace(/[^a-z]+/gi, '-').toLowerCase()}`);

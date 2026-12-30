@@ -19,14 +19,21 @@ export interface Edge {
   in?: Colour;
 }
 
+export interface Cloth {
+  plain: Colour;
+  /** Only for a cushion: its border and its middle, where all of its triangles meet like folds. */
+  rim?: Colour;
+  heart?: Colour;
+}
+
 export interface ReliefOptions {
   tolerance: number;
   /** Changes the height of a point, for example where a street crosses water. */
   height?: (x: number, y: number, z: number, edge: number) => number;
   /** Colours that change slowly over the area. */
   tint?: (x: number, y: number, c: Colour) => Colour;
-  /** Colour of the middle of the inner area, if it has one: its triangles meet there like the folds of a cushion. */
-  middle?: (x: number, y: number, c: Colour) => Colour;
+  /** What an inner area is made of. Asked once for each of them, with a point inside. */
+  cloth?: (x: number, y: number) => Cloth;
   /** The height of the field at any point, if it is known better than its grid: curves become as round as they are. */
   exact?: (x: number, y: number) => number;
   /** Leaves out the inner area. */
@@ -37,7 +44,7 @@ export function relief(mesh: Mesh, grid: Grid, field: Field, edges: readonly Edg
   let lower: Contour | null = null;
   edges.forEach((edge, i) => {
     const rough = contour(grid, field, edge.at, o.tolerance);
-    const here = o.exact ? refined(rough, o.exact, o.tolerance) : rough;
+    const here = o.exact ? refined(rough, o.exact, o.tolerance * 1.7) : rough;
     if (lower) band(mesh, grid, field, edges, i, lower, here, o);
     lower = here;
   });
@@ -91,23 +98,34 @@ function band(
 }
 
 function flat(mesh: Mesh, grid: Grid, field: Field, edge: Edge, line: Contour, i: number, o: ReliefOptions): void {
-  const c = edge.in ?? edge.out;
   for (const { points, side, holes } of between(grid, field, line, null)) {
-    const first = mesh.vertices;
-    for (let k = 0; k < side.length; k++) {
-      const [x, y] = [points[k * 2]!, points[k * 2 + 1]!];
-      mesh.vertex(x, y, o.height ? o.height(x, y, edge.z, i) : edge.z, 0, 0, 1, o.tint ? o.tint(x, y, c) : c);
-    }
-    const heart = o.middle && !holes.length ? heartOf(points) : null;
-    if (o.middle && heart) {
-      const [x, y] = heart;
-      const top = mesh.vertex(x, y, o.height ? o.height(x, y, edge.z, i) : edge.z, 0, 0, 1, o.middle(x, y, c));
-      for (let k = 0; k < side.length; k++) mesh.triangle(first + k, first + ((k + 1) % side.length), top);
-      continue;
-    }
     const t = triangulate(points, holes);
-    for (let k = 0; k < t.length; k += 3) mesh.triangle(first + t[k]!, first + t[k + 1]!, first + t[k + 2]!);
+    if (!t.length) continue;
+    const cloth = o.cloth?.(...insideOf(points, t));
+    const heart = cloth?.heart && !holes.length ? heartOf(points) : null;
+    const c = (heart ? cloth?.rim : cloth?.plain) ?? edge.in ?? edge.out;
+    const first = mesh.vertices;
+    const put = (x: number, y: number, own: Colour): number =>
+      mesh.vertex(x, y, o.height ? o.height(x, y, edge.z, i) : edge.z, 0, 0, 1, o.tint ? o.tint(x, y, own) : own);
+    for (let k = 0; k < side.length; k++) put(points[k * 2]!, points[k * 2 + 1]!, c);
+    if (cloth?.heart && heart) {
+      const middle = put(...heart, cloth.heart);
+      for (let k = 0; k < side.length; k++) mesh.triangle(first + k, first + ((k + 1) % side.length), middle);
+    } else for (let k = 0; k < t.length; k += 3) mesh.triangle(first + t[k]!, first + t[k + 1]!, first + t[k + 2]!);
   }
+}
+
+/** A point well inside of an area: the middle of its largest triangle. */
+function insideOf(p: readonly number[], t: readonly number[]): [x: number, y: number] {
+  let [most, x, y] = [-1, 0, 0];
+  for (let k = 0; k < t.length; k += 3) {
+    const [a, b, c] = [t[k]! * 2, t[k + 1]! * 2, t[k + 2]! * 2];
+    const area = (p[b]! - p[a]!) * (p[c + 1]! - p[a + 1]!) - (p[b + 1]! - p[a + 1]!) * (p[c]! - p[a]!);
+    if (area <= most) continue;
+    most = area;
+    [x, y] = [(p[a]! + p[b]! + p[c]!) / 3, (p[a + 1]! + p[b + 1]! + p[c + 1]!) / 3];
+  }
+  return [x, y];
 }
 
 /** A point from which the whole outline can be seen: the middle of its box, or null if that does not see everything. */

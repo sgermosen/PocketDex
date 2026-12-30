@@ -11,10 +11,10 @@ import { greenShade, soilAt } from './layers.ts';
 import type { Mesh } from './mesh.ts';
 import { Noise } from './noise.ts';
 import type { Palette } from './palette.ts';
-import { offPattern, stitchesIn } from './pattern.ts';
+import { offPattern, patchesIn, stitchesIn } from './pattern.ts';
 import type { ChunkPlan } from './plan.ts';
 import { CHUNK_M } from './plan.ts';
-import { bush, dash, farTree, flowers, spot, stone, tree, tuft, wave } from './plants.ts';
+import { applique, bush, dash, farTree, flowers, spot, stone, tree, tuft, wave } from './plants.ts';
 import type { Site, Spot } from './scatter.ts';
 import { spotsIn } from './scatter.ts';
 
@@ -37,11 +37,15 @@ const FLOWER_CELL_M = 6.5;
 const WAVE_CELL_M = 13;
 const TUFT_CELL_M = 11;
 const [STITCH_M, STITCH_EVERY_M, THREAD_M, THREAD_Z] = [1.3, 2.5, 0.26, 0.05];
+/** From the middle of a way to its thread. */
+const HEM_M = 1.45;
+/** Half of the width of a picture on a patch. */
+const PICTURE_M = 3.6;
 /** Thread is too thin to be seen from farther away. */
 const SEWN_WITHIN_M = 75;
 const ONE_STITCH = new Rng(1);
-/** Six flowers. */
-const MOST_PER_TRIFLE = 24;
+/** A picture on a patch. */
+const MOST_PER_TRIFLE = 34;
 /** Farther away than this nobody misses a flower, also after a few more steps. */
 const UNSEEN_M = 110;
 const PER_STEP = 24;
@@ -229,6 +233,25 @@ export function* drawTrifles(
   for (const s of l.pattern.sewnM ? stitchesIn(plan, l.pattern.sewnM, STITCH_EVERY_M) : []) {
     if (hypot(s.x - focus.x, s.y - focus.y) > SEWN_WITHIN_M) unsewn = true;
     else if (wild(s.x, s.y)) all.push({ ...s, rng: ONE_STITCH, draw: s.alongU ? threadU : threadV });
+  }
+  if (l.pattern.sewnM) {
+    // the way is a ribbon, sewn on at both sides
+    for (const [x, y, dx, dy] of alongRoads(ground, plan, 'path', STITCH_EVERY_M * 0.8)) {
+      if (hypot(x - focus.x, y - focus.y) > SEWN_WITHIN_M) continue;
+      const hem = (px: number, py: number): void =>
+        dash(mesh, px, py, THREAD_Z + 0.07, dx, dy, STITCH_M * 0.8, THREAD_M * 0.8, p.trailRim);
+      for (const side of [-1, 1]) {
+        const [px, py] = [x - dy * HEM_M * side, y + dx * HEM_M * side];
+        if (grid.sample(l.trail, px, py) < 0.9) all.push({ x: px, y: py, rng: ONE_STITCH, draw: hem });
+      }
+    }
+    // and some patches have a picture: this one is the day it snowed
+    for (const [x, y, seed] of patchesIn(plan, l.pattern.sewnM)) {
+      if (seed % 4 !== 0 || grid.sample(l.land, x, y) < PICTURE_M + 0.6) continue;
+      const c = mix(soilAt(p, l, x, y), p.thread, 0.42);
+      const picture = (px: number, py: number): void => applique(mesh, px, py, THREAD_Z, PICTURE_M, seed >>> 2, c);
+      all.push({ x, y, rng: ONE_STITCH, draw: picture });
+    }
   }
   yield;
 

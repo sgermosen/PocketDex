@@ -151,7 +151,7 @@ describe('POST /v1/player/import', () => {
     expect(body.state.safety.modes.gps).toBe(false);
   });
 
-  it('brings who was on the way to the child, and a legend that somebody has written into the jar is nobody to trade', async () => {
+  it('brings whoever was on the way, and marks the legend of a jar that a phone has filled', async () => {
     const parent = await world.parent();
     await parent.play({ type: 'tick', activeMs: 0 });
     const kid = await world.kid(parent);

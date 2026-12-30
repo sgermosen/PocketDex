@@ -200,6 +200,8 @@ export interface QuestState {
   /** Progress of the other family members, sent by the server. Only for the family quest, whose goal is the same for all. */
   others?: number;
   claimed: boolean;
+  /** Was begun in the save of a guest, which nobody has checked: whoever comes for it can never be traded. */
+  bound?: true;
 }
 
 /** Nothing here is tied to a day. Whoever stays away for a month finds everything as it was. */

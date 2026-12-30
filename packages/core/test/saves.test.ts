@@ -58,13 +58,15 @@ describe('moving a guest into a family account', () => {
       'trail',
       'stats',
       'album',
-      'quests',
       'day',
       'wardrobe',
       'flags',
       'createdAt',
     ] as const)
       expect(next[key], key).toEqual(old[key]);
+    // the legend that comes for a jar of the phone cannot be traded either
+    const [jar] = old.quests.family;
+    expect(next.quests).toEqual({ ...old.quests, family: [{ ...jar, bound: true }] });
     const look = (s: PlayerState) => Object.values(s.creatures).map(({ uid: _, bound: __, ...c }) => c);
     expect(look(next)).toEqual(look(old));
     expect(next.creatures[next.buddy!]!.nickname).toBe('Bob');
@@ -320,21 +322,83 @@ describe('moving a guest into a family account', () => {
     expect(brought(track('fake'), track('meadow-guardian'), track('meadow-legend'), null, 5)).toEqual([]);
   });
 
-  it('a legend walks ahead only of somebody whose globe is free and whose family jar was full', () => {
-    const legends = (cleared: boolean, familyNumber: number, claimed = false) => {
+  it('a legend walks ahead only of somebody whose globe is free', () => {
+    const legends = (cleared: boolean) => {
       const p = played();
       p.set((s) => {
         s.trails = [track('meadow-legend', { metersLeft: 640 }), track('harbor-legend')];
         if (cleared) Object.assign(s.realms['meadow']!, { stage: 4, cleared: true });
-        s.quests.familyNumber = familyNumber;
-        s.quests.family[0]!.claimed = claimed;
       });
       return adopt(p.state, p.now).trails;
     };
-    expect(legends(true, 1)).toMatchObject([{ speciesId: 'meadow-legend', metersLeft: 640, bound: true }]);
-    expect(legends(true, 0, true)).toHaveLength(1);
-    expect(legends(true, 0)).toEqual([]);
-    expect(legends(false, 1)).toEqual([]);
+    expect(legends(true)).toMatchObject([{ speciesId: 'meadow-legend', metersLeft: 640, bound: true }]);
+    expect(legends(false)).toEqual([]);
+  });
+
+  it('somebody in the middle of a meeting is not forgotten when the phone was closed just then', () => {
+    const p = played();
+    p.outside(true);
+    p.meet('comet', { size: 'big' });
+    p.set((s) => void Object.assign(s.encounter!, { mist: 30, mistMax: 120 }));
+    const next = adopt(p.state, p.now);
+    expect(next.encounter).toBeNull();
+    expect(next.trails).toMatchObject([
+      { speciesId: 'comet', size: 'big', metersLeft: 0, mistShare: 0.25, bound: true },
+    ]);
+    const family = new Play({ guest: false, now: p.now }).set((s) => void Object.assign(s, next));
+    family.outside(true).walk(1);
+    expect(family.state.personal).toMatchObject([{ speciesId: 'comet', kind: 'trail', bound: true }]);
+
+    // a guardian goes back to its place, and can be met without another Cheer-Off
+    p.set((s) => {
+      Object.assign(s.encounter!, { speciesId: 'meadow-guardian', kind: 'stage', stageId: 'm-guardian' });
+    });
+    expect(adopt(p.state, p.now)).toMatchObject({
+      trails: [],
+      personal: [{ speciesId: 'meadow-guardian', stageId: 'm-guardian', mistShare: 0.25, bound: true }],
+    });
+    // nobody becomes a legend by standing there
+    p.set((s) => void Object.assign(s.encounter!, { speciesId: 'meadow-legend', kind: 'wild' }));
+    expect(adopt(p.state, p.now)).toMatchObject({ trails: [], personal: [] });
+  });
+
+  it('the legend of a jar that was filled on the phone can never be traded, one of the family can', () => {
+    const p = played();
+    p.set((s) => {
+      Object.assign(s.realms['meadow']!, { stage: 4, cleared: true });
+      s.quests.family[0]!.progress = 2000;
+    });
+    const family = new Play({ guest: false, now: p.now }).set((s) => void Object.assign(s, adopt(p.state, p.now)));
+    const claimed = new Play({ guest: false, now: p.now }).set((s) => void Object.assign(s, family.state));
+    claimed.run({ type: 'quest.claim', id: 'family-walk' });
+    expect(claimed.state.trails).toMatchObject([{ speciesId: 'meadow-legend', bound: true }]);
+    claimed.outside(true).walk(BALANCE.spawn.legendTrailM + 1);
+    const { id } = claimed.state.personal.find((x) => x.speciesId === 'meadow-legend')!;
+    claimed.run({ type: 'purify.start', from: { kind: 'personal', id }, mode: 'steps' });
+    claimed.soothe();
+    const legend = Object.values(claimed.state.creatures).find((c) => c.speciesId === 'meadow-legend')!;
+    expect(canTrade({ ...claimed.state, team: [] }, legend)).toBe(false);
+
+    // also when the family is already further, and the jar is opened on the way
+    family.run({ type: 'sys.family', number: 7, week: '2026-W43', others: 0 });
+    expect(family.state.trails).toMatchObject([{ speciesId: 'meadow-legend', bound: true }]);
+    expect(family.state.quests.family[0]).not.toHaveProperty('bound');
+    family.set((s) => {
+      s.trails = [];
+      s.quests.family[0]!.progress = 2000;
+    });
+    family.run({ type: 'quest.claim', id: 'family-walk' });
+    expect(family.state.trails).toMatchObject([{ speciesId: 'meadow-legend' }]);
+    expect(family.state.trails[0]).not.toHaveProperty('bound');
+  });
+
+  it('the legend of a festival whose quests were done on the phone can never be traded', () => {
+    const p = new Play({ now: '2026-12-24T12:00:00Z' }).outside();
+    p.walk(300);
+    p.set((s) => void (s.quests.events['winter:2026']!.find((q) => q.id === 'winter-last')!.progress = 2));
+    const family = new Play({ guest: false, now: p.now }).set((s) => void Object.assign(s, adopt(p.state, p.now)));
+    family.run({ type: 'quest.claim', id: 'winter-last' });
+    expect(family.state.personal).toMatchObject([{ speciesId: 'winter-legend', kind: 'stage', bound: true }]);
   });
 
   it('keeps a walking goal that was fitted to the own legs, but a family has one goal for everybody', () => {
@@ -392,6 +456,7 @@ describe('moving a guest into a family account', () => {
   });
 
   it('survives any kind of rubbish', () => {
+    const noText = { toString: 1, valueOf: 1 };
     const rubbish: unknown[] = [
       null,
       undefined,
@@ -401,6 +466,15 @@ describe('moving a guest into a family account', () => {
       {},
       { creatures: 7, realms: [], bag: 'x', quests: null },
       { creatures: { a: null }, album: { cozy: 5 }, personal: [null, 3] },
+      { trails: 'x', encounter: [] },
+      { trails: [null, 3, {}], encounter: { kind: 'stage', mist: 'x', mistMax: 0 } },
+      // an id that cannot be turned into letters
+      ...['trails', 'personal', 'creatures', 'pots', 'seedBox'].map((key) => ({
+        [key]: [{ speciesId: noText, seed: { speciesId: noText } }],
+      })),
+      { creatures: { a: { speciesId: noText }, b: { speciesId: 'cozy', metRealm: noText, nickname: noText } } },
+      { buddy: noText, team: [noText], realm: noText, encounter: { speciesId: noText } },
+      { quests: { walk: [{ id: noText }] }, wardrobe: { equipped: { hat: noText } } },
     ];
     for (const save of rubbish) {
       const next = adopt(save, WEDNESDAY);

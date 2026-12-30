@@ -51,11 +51,15 @@ const PATIENCE_MS = 150_000;
 const PAUSE_MS = 2_000;
 const pause = (): unknown => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, PAUSE_MS);
 /** A phone that has just been switched on hangs up now and then, and always when somebody asks for more rights. */
-function answers(): void {
-  for (let tries = 0; ask('echo here') !== 'here'; tries++) {
-    if (tries === 45) throw new Error('The phone does not answer');
+function isThere(tries: number): boolean {
+  for (; ask('echo here') !== 'here'; tries--) {
+    if (tries <= 0) return false;
     pause();
   }
+  return true;
+}
+function answers(): void {
+  if (!isThere(45)) throw new Error('The phone does not answer');
 }
 /** root = it lets us do everything. The emulator agrees to that, a phone of somebody would not. */
 function become(who: 'root' | 'unroot'): void {
@@ -102,6 +106,8 @@ export function phone(apk: string): RealPhone {
   answers();
   if (!turnTheClock(wakingPlace(new Date()))) console.log('  this phone keeps its own time');
   const app = install(apk, TINY);
+  // a phone that has ended in the middle of the day still knows how far it was, and the first day belongs to an app that knows nobody
+  adb('shell', 'pm', 'clear', app);
   // A touch that waits for five seconds means "not responding", and then Android takes the app away. An emulator needs longer than that for one
   // picture of a new scene. The app of a developer may take its time
   adb('shell', 'am', 'set-debug-app', '--persistent', app);
@@ -118,6 +124,7 @@ export function phone(apk: string): RealPhone {
     back: () => void adb('shell', 'input', 'keyevent', '4'),
     photo: () => execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e9 }),
     busy,
+    gone: () => !isThere(5),
     // whoever listens to this phone at the moment is cut off
     copies() {
       become('root');

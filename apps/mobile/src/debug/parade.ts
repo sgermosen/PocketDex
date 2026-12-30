@@ -4,7 +4,7 @@
  * npm run look -- phone -g "garden|encounter" (tools/parade.mjs reads the log and takes the pictures)
  */
 import { targetOf } from '@game/core';
-import { Linking } from 'react-native';
+import { AppState, Linking } from 'react-native';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import type { ScreenId, Screens } from '../contracts/nav.ts';
 import type { KeeperLook, StageCreature, StageScene } from '../contracts/stage.ts';
@@ -83,12 +83,27 @@ async function codeOfTheGlobe(g: GameControls): Promise<void> {
     };
     device.hidden = listening;
   }
-  if (!g.stores.device.getState().globe) await g.place();
+  const { device: own } = g.stores;
+  // without a server nobody knows the streets, which takes its time and is no matter here: the globe stands before they are asked for
+  if (!own.getState().globe) await g.place().catch(() => undefined);
   // longer than the slowest emulator needs: the code covers itself when the rooms of the grown-ups close
-  g.stores.device.setState({ parentUntil: g.now() + 3_600_000 });
+  own.setState({ parentUntil: g.now() + 3_600_000 });
   await screen('gallery', { page: 'code' })(g);
 }
 let listening: GameControls['services']['device']['hidden'] | null = null;
+
+/** Somebody outside opens the list of open apps and comes back. The next scene must not begin before that: a busy phone goes away half a minute late. */
+const awayAndBack = (): Promise<void> =>
+  new Promise((done) => {
+    let gone = false;
+    const watching = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') gone = true;
+      else if (gone) {
+        watching.remove();
+        done();
+      }
+    });
+  });
 
 const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 /** An emulator draws on the processor: the first picture of a scene takes a minute, and nobody is in a hurry here. */
@@ -305,7 +320,9 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
     await Promise.race([drawn(), pause(PATIENCE)]);
     const lost = await cameraIn(g);
     if (lost) say(`stumbles ${name} ${lost}`);
+    const back = name === 'code-list' ? Promise.race([awayAndBack(), pause(PATIENCE)]) : null;
     say(`photo ${name} ${Math.round((Date.now() - start) / 1000)}${g.state().stageRests ? ' s, on paper' : ' s'}`);
+    await back;
     await pause(STILL);
   }
   say('ends');

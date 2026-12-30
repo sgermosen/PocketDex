@@ -59,12 +59,13 @@ export function contour(grid: Grid, field: Field, level: number, tolerance: numb
 
 /** Longer than this no piece of a curve can be wrong by more than a crumb. */
 const SHORT_M = 0.8;
-/** Never moves a point farther than this: next to a corner the slope does not know where the line is. */
-const MOST_M = 1.4;
+/** Farther away from the curve than this a point belongs to another border, such as that of the way. It stays. */
+const OWN_M = 0.9;
 
 /** Lets every line bend where the real curve between two of its points is farther away than `tolerance`. Its ends stay. */
 export function refined(c: Contour, height: (x: number, y: number) => number, tolerance: number): Contour {
   const moved = (x: number, y: number): [x: number, y: number, by: number] => {
+    if (Math.abs(height(x, y) - c.level) > OWN_M) return [x, y, 0];
     let [px, py] = [x, y];
     for (let k = 0; k < 2; k++) {
       const h = height(px, py) - c.level;
@@ -75,7 +76,7 @@ export function refined(c: Contour, height: (x: number, y: number) => number, to
       py -= (h * gy * 0.2) / l2;
     }
     const by = hypot(px - x, py - y);
-    return by > MOST_M ? [x, y, 0] : [px, py, by];
+    return by > OWN_M * 1.5 ? [x, y, 0] : [px, py, by];
   };
   const bend = (out: number[], bx: number, by: number, depth: number): void => {
     const [ax, ay] = [out[out.length - 2]!, out[out.length - 1]!];

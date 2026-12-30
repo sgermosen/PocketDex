@@ -25,9 +25,11 @@ const SILENCE = 8;
 const TRIES = 5;
 /** And so often the whole phone is switched on again. */
 const LIVES = 3;
-/** The one scene that is not photographed in the app but in the list of open apps, and how long that takes to come. */
+/** The one scene that is not photographed in the app but in the list of open apps, and how long that list needs to stand still once the app has gone. */
 const LIST = 'code-list';
 const LIST_MS = Number(process.env.PARADE_LIST_MS ?? 10_000);
+/** An app that is busy drawing hears only after half a minute that it shall go. */
+const LEAVES_S = 90;
 /** An emulator of GitHub needs half a minute until it is awake. */
 const BOOT_S = 300;
 
@@ -165,6 +167,21 @@ export function revive(how) {
   return false;
 }
 
+/** What the machine has noted about the end of its emulator: no memory was left, or it was a fault of its own. '' = nothing. */
+export function obituary() {
+  try {
+    const notes = execFileSync('sudo', ['-n', 'dmesg'], {
+      encoding: 'utf8',
+      maxBuffer: 1e9,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    const about = notes.split('\n').filter((line) => /qemu|emulator|out of memory|segfault/i.test(line));
+    return about.slice(-3).join(' | ');
+  } catch {
+    return '';
+  }
+}
+
 /** What the phone itself says about the end of an app, and about whoever came to the front instead. */
 const FATE =
   /\b(Killing|Force (stopping|finishing|removing)|has died|ANR in|FATAL EXCEPTION|Fatal signal|Process: |START u\d|lowmemorykiller|Displayed)\b/;
@@ -196,6 +213,10 @@ export function install(apk, { size, density } = SMALL) {
   return app;
 }
 
+/** Is the app the one that has the whole screen? */
+const frontOf = (app) =>
+  ask('dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"').includes(app);
+
 async function play(apk, large) {
   const how = switchedOn();
   const app = install(apk);
@@ -226,8 +247,8 @@ async function play(apk, large) {
   let tries = 0;
   let stuck = '';
   let heardAt = Date.now();
-  /** When the list of open apps was called. */
-  let listAt = 0;
+  /** The list of open apps is wanted now, and nobody calls the app back. */
+  let listing = false;
   const [said, whole, ends, dump] = [[], [], [], []];
   let over = false;
   let log = null;
@@ -245,7 +266,7 @@ async function play(apk, large) {
     if (alive) {
       pid = alive;
       const front = ask('dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"');
-      if (!front || front.includes(app) || Date.now() - listAt < 2 * LIST_MS) return;
+      if (!front || front.includes(app) || listing) return;
       said.push(`· Something else was in front, the app was called back: ${front.trim()}`);
       start();
       return;
@@ -285,13 +306,22 @@ async function play(apk, large) {
       if (news.kind === 'stumbles') said.push(`✘ ${news.name}: ${news.words}`);
       if (news.kind === 'photo') {
         if (news.name === LIST) {
-          // the phone takes the picture for this list while the app goes away, which needs its time on an emulator
+          listing = true;
           ask('input keyevent KEYCODE_APP_SWITCH');
-          listAt = Date.now();
+          for (let second = 0; second < LEAVES_S && frontOf(app); second++)
+            await new Promise((done) => setTimeout(done, 1_000));
           await new Promise((done) => setTimeout(done, LIST_MS));
+          if (frontOf(app)) said.push(`✘ ${LIST}: the app did not go away, so this is no picture of the list`);
         }
         const taken = photo(news.name);
-        if (news.name === LIST) start();
+        if (news.name === LIST) {
+          start();
+          listing = false;
+          // a second picture because of the clock would show the app again and no list
+          if (taken) missing?.delete(LIST);
+          if (taken && !said.some((one) => one.startsWith(`✘ ${LIST}:`))) said.push(`✓ ${LIST} (${news.words})`);
+          continue;
+        }
         if (!taken) continue;
         // white letters on white paper: nobody can read the clock and the battery of the phone
         const clock = () => /on paper/.test(news.words) && whiteClock(ask('dumpsys window displays'));
@@ -323,7 +353,8 @@ async function play(apk, large) {
     log.kill();
     if (over) break;
     const next = missing ? [...missing][0] : '';
-    said.push(`· The phone itself has ended${next ? ` at ${next}` : ''}`);
+    const why = obituary();
+    said.push(`· The phone itself has ended${next ? ` at ${next}` : ''}${why && `: ${why}`}`);
     if (life === LIVES || !revive(how)) {
       stop('The phone did not come back');
       break;

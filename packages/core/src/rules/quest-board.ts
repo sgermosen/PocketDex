@@ -30,10 +30,10 @@ function collect(g: Engine, q: QuestState): void {
   const def = g.c.questById.get(q.id);
   need(def, 'notFound', 'Unknown quest');
   q.claimed = true;
-  g.grant(def.rewards, `quest:${q.id}`);
+  g.grant(def.rewards, `quest:${q.id}`, q.bound);
   const bonus = OWN_TIERS.some((tier) => tier === def.tier) ? stitch(g) : [];
   g.emit({ type: 'quest.claimed', id: q.id, grants: def.rewards, ...(bonus.length ? { bonus } : {}) });
-  if (def.tier === 'family') legendTrail(g);
+  if (def.tier === 'family') legendTrail(g, q.bound);
 }
 
 export function questClaim(g: Engine, cmd: CommandOf<'quest.claim'>): void {

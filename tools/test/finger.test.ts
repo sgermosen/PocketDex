@@ -182,6 +182,21 @@ it('goes on when the ribbon is finished and a slow phone still shows its pane', 
   await expect(player.still('meeting-go-on')).rejects.toThrow('there is no meeting-go-on');
 }, 15_000);
 
+it('goes on after a chapter that got stuck, but nobody can go on without a phone', async () => {
+  let gone = false;
+  const phone = { app: 'the game', density: 1, photo: () => Buffer.from(''), busy: () => '', gone: () => gone };
+  const player = new Player(
+    phone as Phone,
+    mkdtempSync(join(tmpdir(), 'finger-')),
+    { looks: { count: 0, ms: 0 }, look: async () => [], draw: async () => {}, end: () => {} },
+    { steps: () => 0, walk: () => {}, stand: async () => {}, end: () => {} },
+  );
+  const walk = (): Promise<boolean> => player.chapter('a walk', async () => player.stuck('there is no path'));
+  expect(await walk()).toBe(false);
+  gone = true;
+  await expect(walk()).rejects.toThrow('there is no path');
+});
+
 describe('the legs', () => {
   it('are counted by the app as they are walked', () => {
     const counter = new AccelerationSteps();

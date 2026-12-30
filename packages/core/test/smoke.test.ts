@@ -3,7 +3,7 @@
 import { content } from '@game/content';
 import { describe, expect, it } from 'vitest';
 import type { Command, GameEvent, PlayerState } from '../src/index.ts';
-import { charmEffect, ELEMENTS, execute, newPlayer, SEALS, spawnWindow, wildAt } from '../src/index.ts';
+import { ELEMENTS, effectOn, execute, newPlayer, SEALS, spawnWindow, wildAt } from '../src/index.ts';
 
 const START = Date.parse('2026-12-24T14:00:00Z');
 
@@ -39,7 +39,7 @@ function clearTheMist(g: ReturnType<typeof play>): void {
   g.run({ type: 'purify.feeling', guess: species.mood });
   for (let i = 0; i < 6 && g.state.encounter?.phase === 'soothe'; i++) {
     g.wait(15_000);
-    const charm = g.state.encounter.charms.find((c) => charmEffect(c, species.element) === 'soft')!;
+    const charm = g.state.encounter.charms.find((c) => effectOn(c, species) === 'soft')!;
     g.run({ type: 'purify.round', charm, score: 0.8 });
   }
   g.run({ type: 'purify.seal', quality: 0.9, duet: true });

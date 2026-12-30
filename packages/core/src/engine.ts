@@ -283,7 +283,7 @@ export class Engine {
 
   // -------------------------------------------------------------- rewards
 
-  /** Applies any list of rewards. `bound` marks creatures that came from the store. */
+  /** Applies any list of rewards. `bound` marks creatures that came from the store or out of the save of a guest. */
   grant(grants: readonly Grant[], reason: string, bound = false): void {
     for (const g of grants) {
       switch (g.type) {
@@ -320,7 +320,13 @@ export class Engine {
           break;
         }
         case 'meet':
-          this.personal({ speciesId: this.species(g.speciesId).id, kind: 'stage', ring: 2, stay: 'waiting' });
+          this.personal({
+            speciesId: this.species(g.speciesId).id,
+            kind: 'stage',
+            ring: 2,
+            stay: 'waiting',
+            bound: bound || undefined,
+          });
           break;
         case 'seed':
           this.s.seedBox.push({
