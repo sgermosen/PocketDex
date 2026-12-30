@@ -1,0 +1,260 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/apps/server/src/routes/auth.ts b/apps/server/src/routes/auth.ts
+index 9b7f0da3a7f428146f104ef8b832496ca8642fc8..4bc4647ec414f35143d306ce633f612af54f7760 100644
+--- a/apps/server/src/routes/auth.ts
++++ b/apps/server/src/routes/auth.ts
+@@ -5,6 +5,7 @@ import type { FastifyRequest } from 'fastify';
+ import { z } from 'zod';
+ import type { Visitor } from '../services/accounts.ts';
+ import { avatarSchema } from '../services/command-schema.ts';
++import { CONSENT_VERSIONS } from '../services/consent-versions.ts';
+ import type { Area } from './index.ts';
+ import { deviceId, email, givenPassword, locale, newPassword, token, typedCode, work } from './schemas.ts';
+ 
+@@ -98,6 +99,15 @@ export const authRoutes: Area = ({ router, services: { accounts, consents, farew
+     handler: ({ body }) => consents.look(body.token),
+   });
+ 
++  router.route('POST /v1/auth/consent/renew', {
++    access: 'public',
++    body: z.strictObject({ token, version: z.enum(CONSENT_VERSIONS) }),
++    limits: [{ by: 'network', max: 30, windowS: 3_600 }],
++    async handler({ body }) {
++      await consents.renew(body.token, body.version);
++      return { ok: true };
++    },
++  });
+   router.route('POST /v1/auth/consent/take-back', {
+     access: 'public',
+     body: z.strictObject({ token }),
+diff --git a/apps/server/src/services/consents.ts b/apps/server/src/services/consents.ts
+index 30a21d1815213950738d1ca02825815e9e6f250f..64c475c16db082571859d800abfd901e6eded6ab 100644
+--- a/apps/server/src/services/consents.ts
++++ b/apps/server/src/services/consents.ts
+@@ -3,6 +3,7 @@
+  * the yes back with one button, without the app and without a password: whoever can read the mails to an address owns the
+  * account, as for a new password. How long the proof of a yes is kept: docs/legal/DATA_MAP.md.
+  */
++import type { RouteReply } from '@game/core';
+ import { DAY } from '@game/core';
+ import type { Queryable, Tx } from '../db/index.ts';
+ import { refuse } from '../http/errors.ts';
+@@ -11,9 +12,10 @@ import type { Accounts } from './accounts.ts';
+ import { normalEmail } from './accounts.ts';
+ import type { Base } from './base.ts';
+ import { keepProof, PROOF_DAYS } from './consent-proofs.ts';
++import { CONSENT_VERSIONS } from './consent-versions.ts';
+ import { each } from './farewell.ts';
+ import type { Reader } from './letters.ts';
+-import { readerOf } from './letters.ts';
++import { mayHear, readerOf } from './letters.ts';
+ import type { Outbox } from './outbox.ts';
+ 
+ /** The page behind the link says it, too. */
+@@ -24,25 +26,30 @@ export const CONSENT_LINK_DAYS = 30;
+  */
+ const LETTERS_AT_ONCE = 200;
+ 
++/**
++ * Every yes `c` for a child `k`, with every grown-up `g` of the family and the account `a`. Never with an address that
++ * nobody has confirmed: there we have promised not to write again. $1 is whether an unconfirmed address is fine here.
++ */
++const YES_AND_GROWN_UPS = `consents c JOIN players k ON k.id = c.player_id JOIN players g ON g.family_id = k.family_id
++  JOIN accounts a ON a.player_id = g.id AND (a.verified_at IS NOT NULL OR $1)`;
+ /** A child has one yes for each text that somebody agreed to, and the last one counts. */
+ const IS_LAST = `NOT EXISTS (
+   SELECT 1 FROM consents n WHERE n.player_id = c.player_id AND (n.at, n.version) > (c.at, c.version))`;
++/** Whose yes it was: of whoever said it or, when that one has left and no other yes came after it, of those who stay. */
++const IS_THEIRS = `(c.given_by = g.id OR (c.given_by IS NULL AND ${IS_LAST}))`;
+ 
+-/**
+- * Every yes `c` for a child `k` with the grown-ups `g` who hear about it: who said it or, when that one has left and no
+- * other yes came after it, those who are still there. Never with an address that nobody has confirmed: there we have
+- * promised not to write again. $1 is whether an unconfirmed address is fine here.
+- */
+-const YES_AND_READERS = `consents c JOIN players k ON k.id = c.player_id
+-  JOIN players g ON g.family_id = k.family_id AND (c.given_by = g.id OR (c.given_by IS NULL AND ${IS_LAST}))
+-  JOIN accounts a ON a.player_id = g.id AND (a.verified_at IS NOT NULL OR $1)`;
+-/** Whoever has asked to leave hears only about a yes of their own: about all others they have decided already. */
+-const IS_ASKED = '(c.given_by IS NOT NULL OR a.delete_after IS NULL)';
++/** Whoever said this yes has left, or must not get a letter now because it could put somebody in danger. */
++const HAS_NOBODY = `NOT EXISTS (SELECT 1 FROM players y WHERE y.id = c.given_by AND ${mayHear('y')})`;
++/** Who reads about a yes: whoever said it and, when that is nobody, the others instead. */
++const HEARS = `${mayHear('g')} AND (c.given_by = g.id OR (${HAS_NOBODY} AND ${IS_LAST}))`;
++/** Whoever has asked to leave is only asked about a yes of their own: about all others they have decided already. */
++const IS_ASKED = `${HEARS} AND (c.given_by = g.id OR a.delete_after IS NULL)`;
+ 
+ export interface Member {
+   playerId: string;
+   familyId: string;
+ }
++type Look = RouteReply<'POST /v1/auth/consent'>;
+ 
+ export class Consents {
+   private readonly base: Base;
+@@ -64,7 +71,7 @@ export class Consents {
+   async remind(): Promise<string> {
+     const { db, clock } = this.base;
+     const due = await db.query<{ kid: string; version: string; family: string }>(
+-      `SELECT c.player_id AS kid, c.version, k.family_id AS family FROM ${YES_AND_READERS}
++      `SELECT c.player_id AS kid, c.version, k.family_id AS family FROM ${YES_AND_GROWN_UPS}
+        WHERE c.told_at IS NULL AND c.at <= $2 AND ${IS_ASKED}
+        GROUP BY c.player_id, c.version, k.id ORDER BY c.at LIMIT ${LETTERS_AT_ONCE}`,
+       [this.anyAddress, clock.now() - DAY],
+@@ -91,11 +98,11 @@ export class Consents {
+     );
+     if (!yes) return 0;
+     const { operator } = this.base.config;
+-    for (const { id, yours, reader } of readers) {
++    for (const { id, yours, stillThere, reader } of readers) {
+       const link = await this.accounts.link(t, 'consent', id, CONSENT_LINK_DAYS * DAY, kid.playerId);
+       await this.outbox.add(
+         t,
+-        consentMail(reader, { link, ...yes, version, yours, ...(operator ? { operator } : {}) }),
++        consentMail(reader, { link, ...yes, version, yours, stillThere, ...(operator ? { operator } : {}) }),
+       );
+     }
+     return readers.length;
+@@ -110,7 +117,7 @@ export class Consents {
+     const { db, lookup } = this.base;
+     const { count } = await db.query(
+       `UPDATE consents SET told_at = NULL WHERE (player_id, version) IN (
+-         SELECT DISTINCT ON (c.player_id) c.player_id, c.version FROM ${YES_AND_READERS}
++         SELECT DISTINCT ON (c.player_id) c.player_id, c.version FROM ${YES_AND_GROWN_UPS}
+          WHERE a.email_hash = $2 AND ${IS_ASKED} ORDER BY c.player_id, c.at DESC, c.version DESC)`,
+       [this.anyAddress, lookup.hash('email', normalEmail(address))],
+     );
+@@ -132,11 +139,12 @@ export class Consents {
+     t: Queryable,
+     kidId: string,
+     version?: string,
+-  ): Promise<Array<{ id: string; yours: boolean; reader: Reader }>> {
+-    const [which, params] = version === undefined ? [IS_LAST, []] : [`c.version = $3 AND ${IS_ASKED}`, [version]];
+-    const rows = await t.query<{ id: string; yours: boolean }>(
+-      `SELECT g.id, c.given_by IS NOT NULL AS yours FROM ${YES_AND_READERS}
+-       WHERE c.player_id = $2 AND ${which} ORDER BY g.id`,
++  ): Promise<Array<{ id: string; yours: boolean; stillThere: boolean; reader: Reader }>> {
++    const [which, params] =
++      version === undefined ? [`${HEARS} AND ${IS_LAST}`, []] : [`${IS_ASKED} AND c.version = $3`, [version]];
++    const rows = await t.query<{ id: string; yours: boolean; stillThere: boolean }>(
++      `SELECT g.id, c.given_by IS NOT DISTINCT FROM g.id AS yours, c.given_by IS NOT NULL AS "stillThere"
++       FROM ${YES_AND_GROWN_UPS} WHERE c.player_id = $2 AND ${which} ORDER BY g.id`,
+       [this.anyAddress, kidId, ...params],
+     );
+     const readers = [];
+@@ -156,18 +164,7 @@ export class Consents {
+    * somebody else who stands behind it, so the second letter goes out once more, to the others. The caller holds the family.
+    */
+   async end(t: Tx, leaving: readonly string[]): Promise<void> {
+-    if (PROOF_DAYS > 0) {
+-      const { clock, lookup } = this.base;
+-      const yeses = await t.query<{ id: string; version: string; at: number; own: boolean }>(
+-        `SELECT g.id, c.version, c.at, c.given_by IS NOT NULL AS own FROM ${YES_AND_READERS}
+-         WHERE c.player_id = ANY($2::UUID[]) OR c.given_by = ANY($2::UUID[])`,
+-        [this.anyAddress, leaving],
+-      );
+-      for (const { id, ...yes } of yeses) {
+-        const { email } = await this.accounts.account(t, id);
+-        await keepProof(t, lookup, email, { ...yes, endedAt: clock.now() });
+-      }
+-    }
++    await this.prove(t, 'c.player_id = ANY($2::UUID[]) OR c.given_by = ANY($2::UUID[])', [leaving]);
+     await t.query(
+       `UPDATE consents c SET told_at = NULL
+        WHERE c.given_by = ANY($1::UUID[]) AND NOT c.player_id = ANY($1::UUID[]) AND ${IS_LAST}`,
+@@ -175,12 +172,50 @@ export class Consents {
+     );
+   }
+ 
++  /** Each yes `c` that is ending leaves a line, whoever may hear of it now. The first one of `values` is $2. */
++  private async prove(t: Tx, which: string, values: readonly unknown[]): Promise<void> {
++    if (PROOF_DAYS === 0) return;
++    const { clock, lookup } = this.base;
++    const yeses = await t.query<{ id: string; version: string; at: number; own: boolean }>(
++      `SELECT g.id, c.version, c.at, c.given_by IS NOT NULL AS own FROM ${YES_AND_GROWN_UPS}
++       WHERE ${IS_THEIRS} AND (${which})`,
++      [this.anyAddress, ...values],
++    );
++    for (const { id, ...yes } of yeses) {
++      const { email } = await this.accounts.account(t, id);
++      await keepProof(t, lookup, email, { ...yes, endedAt: clock.now() });
++    }
++  }
++
+   // ---------------------------------------------------------------- the page behind the link
+ 
+   /** What the page shows first. The name is the one of the letter, also when the browser speaks another language. */
+-  async look(token: string): Promise<{ nickname: string; at: number; yours: boolean }> {
+-    const { nickname, locale, at, yours } = await this.behind(this.base.db, token);
+-    return { nickname: nameFor({ locale }, nickname), at, yours };
++  async look(token: string): Promise<Look> {
++    const { nickname, locale, at, from } = await this.behind(this.base.db, token);
++    return { nickname: nameFor({ locale }, nickname), at, from, version: CONSENT_VERSIONS[0] };
++  }
++
++  /**
++   * A grown-up says yes for a child whose first yes has left with somebody else. `version` is the text that the page has
++   * shown: during an update two servers with different ones stand side by side. This yes comes out of the mailbox itself,
++   * so no letter asks once more whether it was really this one.
++   */
++  async renew(token: string, version: string): Promise<void> {
++    const { db, clock } = this.base;
++    const { familyId } = await this.behind(db, token);
++    await db.tx(async (t) => {
++      await t.query('SELECT 1 FROM families WHERE id = $1 FOR UPDATE', [familyId]);
++      const { holderId, kidId, from } = await this.behind(t, token);
++      // a second tap, or the other grown-up was quicker
++      if (from !== 'nobody') return;
++      // for the same text it takes the place of the first yes. Whoever has left has a line of that one already
++      await this.prove(t, 'c.player_id = $2 AND c.version = $3 AND c.given_by IS NOT NULL', [kidId, version]);
++      await t.query(
++        `INSERT INTO consents (player_id, version, given_by, at, told_at) VALUES ($1, $2, $3, $4, $4)
++         ON CONFLICT (player_id, version) DO UPDATE SET given_by = $3, at = $4, told_at = $4`,
++        [kidId, version, holderId, clock.now()],
++      );
++    });
+   }
+ 
+   /** The profile of the child goes at once, and every link that speaks of it. */
+@@ -208,12 +243,12 @@ export class Consents {
+     nickname: string;
+     locale: string;
+     at: number;
+-    yours: boolean;
++    from: Look['from'];
+   }> {
+     const { playerId, familyId, about } = await this.accounts.holderOf(db, 'consent', token);
+-    const [yes] = await db.query<{ kidId: string; nickname: string; locale: string; at: number; yours: boolean }>(
++    const [yes] = await db.query<{ kidId: string; nickname: string; locale: string; at: number; from: Look['from'] }>(
+       `SELECT k.id AS "kidId", k.nickname, g.state -> 'profile' ->> 'locale' AS locale, c.at,
+-              c.given_by IS NOT DISTINCT FROM g.id AS yours
++              CASE WHEN c.given_by = g.id THEN 'you' WHEN ${HAS_NOBODY} THEN 'nobody' ELSE 'somebody' END AS "from"
+        FROM players g JOIN players k ON k.family_id = g.family_id AND k.role = 'kid' JOIN consents c ON c.player_id = k.id
+        WHERE g.id = $1 AND k.id = $2 ORDER BY c.at DESC, c.version DESC LIMIT 1`,
+       [playerId, about],
+diff --git a/packages/core/src/routes.ts b/packages/core/src/routes.ts
+index 0ddf5dc342b8d12df1b5e76a50071b99980912cd..8e3b97801f48b38c7011bb4a85d157081ecffe17 100644
+--- a/packages/core/src/routes.ts
++++ b/packages/core/src/routes.ts
+@@ -113,10 +113,16 @@ export interface ApiRoutes {
+   'POST /v1/auth/reset': { body: { token: string; password: string }; reply: Ok };
+   'POST /v1/auth/verify-email': { body: { token: string }; reply: Ok };
+   /**
+-   * The next four are for the pages behind the links in our letters, without the app. This one only looks: which child the
+-   * second letter speaks of, and since when we have a yes. yours: this grown-up said it, and nobody who has left since.
++   * The next five are for the pages behind the links in our letters, without the app. This one only looks: which child the
++   * second letter speaks of, since when we have a yes, and who stands behind it. Nobody does when that grown-up has left:
++   * then the page asks for a new one, to the text of this `version`.
+    */
+-  'POST /v1/auth/consent': { body: { token: string }; reply: { nickname: string; at: number; yours: boolean } };
++  'POST /v1/auth/consent': {
++    body: { token: string };
++    reply: { nickname: string; at: number; from: 'you' | 'somebody' | 'nobody'; version: string };
++  };
++  /** The new yes. Changes nothing when somebody stands behind the last one. */
++  'POST /v1/auth/consent/renew': { body: { token: string; version: string }; reply: Ok };
+   /** Deletes the profile of this child at once. */
+   'POST /v1/auth/consent/take-back': { body: { token: string }; reply: Ok };
+   /** Always answers ok, whether the address is known or not. */

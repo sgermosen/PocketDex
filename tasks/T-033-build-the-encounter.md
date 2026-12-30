@@ -131,6 +131,10 @@ and opened again at the worst moments, without a network, without steps, over th
 - [x] Whoever listens to the reader of the phone: an iPhone never said the name, a pause did not wait for a sentence, and nobody was told that the card has come
 - [x] The treats between five charms were 141 points too high on a real phone and pushed the charms down, a browser does not do that: a list that moves sideways grows by itself (`flexGrow` of `ScrollView`). Found by `unlikeOnAPhone` (T-271), the test with large letters asks it now
 
+**The last pictures of the real apps are older than two repairs** (Android 08:13 UTC, iPhone 05:27): there the face in the Mist is white, and of the eyes only a thin line is left. The browser shows the same as soon as one takes both out again: the thin line was
+black behind the picture (`stage/look/Seal.tsx`, 12:43), the white was the veil (`stage/effects/veil.ts`, 14:22). With both of them the sleepy eyes are there in every picture, also with `quality('low')`. To be seen once more in the real apps:
+`npm run look -- phone -g "screen-encounter"` and `npm run look -- iphone -g "encounter-mist|screen-encounter"`.
+
 **Nobody has held it in the hand on a real phone yet:** how the ribbon follows a finger, how the silence before the colours feels, whether it runs smoothly, and what VoiceOver and TalkBack say. That is work for a person: lines H6, H8 and V1 of [the sheet](../apps/mobile/README.md#the-sheet).
 
 **What comes after this task:** the own ribbon of the keeper around a friend (T-175), its voice and the name of its trick (T-282), a larger moment for legends and guardians (T-283). The faces in 3D depend on the factory (T-233): the engine shows only the first and the last

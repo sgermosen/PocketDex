@@ -107,7 +107,7 @@ export class Assembly {
   readonly byId = new Map<string, Piece[]>();
   /** Heights between which the body bends from `body` to `head`. */
   spine: [number, number] = [0, 1];
-  /** Highest and lowest point of the resting creature. */
+  /** Highest and lowest point of the resting creature. What lies below somebody who hovers does not count. */
   top = 1;
   base = 0;
   #fit?: Fit;
@@ -120,6 +120,7 @@ export class Assembly {
     this.#bone({ name: 'head', parent: 'body', pivot: [0, 0.8, 0], kind: 'head' });
     for (const spec of look.parts) this.#node(spec, IDENTITY);
     this.#bend();
+    if (look.life?.float) this.#hover();
   }
 
   /** Measures of the figure as far as it is built. */
@@ -133,10 +134,12 @@ export class Assembly {
     return new Fit({ ...this.look, face }, this.byId, this.pieces);
   }
 
-  /** Height of the ground under it. Whoever hovers is `life.float` above it, and what reaches deeper than 0 stands on its lowest point. */
+  /**
+   * Height of the ground under it: 0, as it was drawn, or lower for whatever reaches deeper. Whoever hovers is at least `life.float` above
+   * the ground.
+   */
   get ground(): number {
-    const { float } = this.look.life ?? {};
-    return float ? this.base - float : Math.min(0, this.base);
+    return Math.min(0, this.base - (this.look.life?.float ?? 0));
   }
 
   get triangles(): number {
@@ -192,6 +195,14 @@ export class Assembly {
     for (const bone of this.bones) {
       if (!bone.parent && bone.follow !== undefined) bone.parent = bone.follow > (y0 + y1) / 2 ? 'head' : 'body';
     }
+  }
+
+  /** Slippers, a puddle or a spot of light stay on the ground below. */
+  #hover(): void {
+    const onGround = (piece: Piece) => piece.bone === 'ground';
+    this.base = Math.min(...this.pieces.filter((p) => !onGround(p)).map((p) => p.patch.bounds()[1]));
+    const down = makeFrame([0, this.ground, 0]);
+    for (const { patch } of this.pieces.filter(onGround)) patch.transform(down);
   }
 
   #place(spec: PartSpec, parent: Frame): Frame {
@@ -341,7 +352,7 @@ export class Assembly {
   /** Copies everything built since the given marks to the other side of the mirror. */
   #reflect(firstPiece: number, firstBone: number, mirror: Frame): void {
     const other = (name: string) => (name.endsWith('R') ? `${name.slice(0, -1)}L` : `${name}L`);
-    const made = this.bones.slice(firstBone);
+    const made = this.bones.slice(firstBone).filter((b) => b.name !== 'ground');
     const names = new Map(made.map((b) => [b.name, this.#freeName(b.name.replace(/R(_\d+)?$|$/, 'L$1'))]));
     for (const b of made) {
       this.#bone({

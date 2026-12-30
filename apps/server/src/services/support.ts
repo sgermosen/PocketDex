@@ -23,7 +23,7 @@ import { utcDay } from '../lib/clock.ts';
 import { newId } from '../lib/ids.ts';
 import type { AuditLog } from './audit.ts';
 import type { Base } from './base.ts';
-import { dangerIn, iso } from './export.ts';
+import { iso, wasPaused } from './export.ts';
 import type { LiveStore } from './live.ts';
 import type { Pauses, Told } from './pauses.ts';
 import type { PlayerRow, Players } from './players.ts';
@@ -45,6 +45,8 @@ interface GrantRow {
 /** Why the page of a player gets opened, in the words of the export. The log knows no other reason. */
 const LOOKED = 'Our support team looked at this account, to help or to check something unusual';
 const isLook = ({ action }: { action: string }): boolean => action === 'player.view';
+/** For SQL: a line about the beginning, the change or the end of a pause. */
+const IS_PAUSE = `action LIKE '%.suspend' OR action LIKE '%.resume'`;
 
 export interface SupportParts {
   base: Base;
@@ -263,9 +265,9 @@ export class Support {
    * to look at says so: it has not arrived. A family may also know on which days somebody has only looked, and what
    * for (European Court of Justice, C-579/21).
    *
-   * After a pause because somebody could be in danger there are neither the words of the colleague nor these days: either
-   * could show to one person of the family that another one has asked us for help (Art. 15(4) GDPR). The first lines of
-   * every export say that we leave out such things, so that they betray nothing about this one.
+   * After a pause there are neither the words of the colleague nor these days, whatever the reason was: they could show to
+   * one person of the family that another one has asked us for help (Art. 15(4) GDPR), and if they were missing only then,
+   * that alone would say it. The first lines of every export say what we leave out and that a person tells more.
    */
   async stored(db: Queryable, playerId: string): Promise<object> {
     const waiting = await db.query<Pick<GrantRow, 'created_at' | 'grants' | 'reason'>>(
@@ -274,12 +276,12 @@ export class Support {
     );
     const lines = await db.query<{ at: number; action: string; reason: string | null; status: string | null }>(
       `SELECT at, action, detail ->> 'status' AS status,
-         CASE WHEN detail ->> 'why' = 'danger' THEN NULL ELSE COALESCE(detail ->> 'reason', detail ->> 'note') END AS reason
+         CASE WHEN ${IS_PAUSE} THEN NULL ELSE COALESCE(detail ->> 'reason', detail ->> 'note') END AS reason
        FROM audit
        WHERE target = ANY ($1::TEXT || ARRAY(SELECT id::TEXT FROM orders WHERE player_id = $1::UUID)) ORDER BY id`,
       [playerId],
     );
-    const quiet = await dangerIn(db, playerId);
+    const quiet = await wasPaused(db, playerId);
     const days = new Set(quiet ? [] : lines.filter(isLook).map(({ at }) => utcDay(at)));
     return {
       waiting: waiting.map(({ created_at, ...request }) => ({ at: iso(created_at), ...request })),

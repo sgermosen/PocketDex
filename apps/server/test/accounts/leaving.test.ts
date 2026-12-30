@@ -6,7 +6,7 @@ import type { Mail } from '../../src/adapters.ts';
 import type { Db } from '../../src/db/index.ts';
 import { deletionMail } from '../../src/mail/index.ts';
 import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
-import { dangerIn } from '../../src/services/export.ts';
+import { wasPaused } from '../../src/services/export.ts';
 import { inactivityMail, knownAddressMail, leavingMail, pausedMail } from '../../src/services/letters.ts';
 import {
   ask,
@@ -732,7 +732,7 @@ describe('a restored backup', () => {
     expect(await restored.query(lines, [ids])).toEqual(
       live.map((line) => (line.staff_id === tom.id ? { ...line, staff_id: null } : line)),
     );
-    expect(await dangerIn(restored, parent.id)).toBe(true);
+    expect(await wasPaused(restored, parent.id)).toBe(true);
     await restored.close();
   });
 

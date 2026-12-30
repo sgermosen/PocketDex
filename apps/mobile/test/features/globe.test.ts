@@ -1,4 +1,4 @@
-import type { Outing, QuestState, Vec2 } from '@game/core';
+import type { Outing, PersonalSpawn, QuestState, Vec2 } from '@game/core';
 import { MINUTE } from '@game/core';
 import type { Neighbour, WellPlace } from '@game/globe';
 import { describe, expect, it } from 'vitest';
@@ -19,8 +19,11 @@ import type { Dusk } from '../../src/state/dusk.ts';
 
 const HERE: Vec2 = { x: 0, y: 0 };
 const wild = (key: string, x: number, more: Partial<Neighbour> = {}): Neighbour =>
-  ({ key, pos: { x, y: 0 }, from: { kind: 'wild' }, hidden: false, ...more }) as Neighbour;
-const own = (key: string, x: number): Neighbour => wild(key, x, { from: { kind: 'personal', id: key } });
+  ({ key, pos: { x, y: 0 }, from: { kind: 'wild' }, spawn: {}, hidden: false, ...more }) as Neighbour;
+const own = (key: string, x: number, more: Partial<PersonalSpawn> = {}): Neighbour =>
+  wild(key, x, { from: { kind: 'personal', id: key }, spawn: more as PersonalSpawn });
+/** Came by Cloud Ride or Memory Lantern. */
+const visitor = (key: string, x: number): Neighbour => own(key, x, { kind: 'called', atHome: true });
 const well = (key: string, x: number, more: Partial<WellPlace> = {}): WellPlace =>
   ({ key, pos: { x, y: 0 }, at: { kind: 'map', slot: 1 }, ...more }) as WellPlace;
 const around = (near: Neighbour[], wells: WellPlace[] = [], chosen: string | null = null) =>
@@ -45,6 +48,19 @@ describe('who is close', () => {
     const near = [wild('a', 10), wild('b', 100)];
     expect(around(near, [], 'b').creature).toMatchObject({ item: { key: 'b' }, reach: false });
     expect(around([near[0]!], [], 'b').creature?.item.key).toBe('a');
+  });
+
+  it('talks first about the visitor whom the child has just picked, also when somebody else stands closer', () => {
+    const near = [wild('a', 5), own('from the trail', 8), visitor('mine', 28)];
+    expect(around(near).creature).toMatchObject({ item: { key: 'mine' }, metres: 28, reach: true });
+    expect(focusOf(around(near, [well('w', 5)]), null)).toBe('creature');
+    // the finger decides, and what was touched long ago is gone
+    expect(around(near, [], 'a').creature?.item.key).toBe('a');
+    expect(around(near, [well('w', 5)], 'w').creature?.item.key).toBe('mine');
+    expect(around(near, [], 'greeted before').creature?.item.key).toBe('mine');
+    // nobody has to say hello: a few steps further on the others have their turn
+    expect(around([wild('a', 5), visitor('mine', 46)]).creature?.item.key).toBe('a');
+    expect(around([visitor('mine', 46)]).creature).toMatchObject({ item: { key: 'mine' }, reach: true });
   });
 
   it('talks about what can be done now, then about friends, then about water', () => {

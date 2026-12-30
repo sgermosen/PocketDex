@@ -308,7 +308,8 @@ function Sent({ person, onDone, onAnother }: { person: Person; onDone(): void; o
   return (
     <>
       <Page
-        title={t('gifts.title')}
+        // a screen reader begins here: "Gifts" would sound as if nothing had happened
+        title={t('gifts.send')}
         icon="gift"
         onBack={nav.back}
         backSign="close"

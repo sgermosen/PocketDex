@@ -1,4 +1,7 @@
-/** Notes things that an honest app never does. They feed the risk score; by themselves they block nobody. */
+/**
+ * Notes things that an honest app never does, and what a person should look at in time. They feed the risk score; by
+ * themselves they block nobody.
+ */
 import type { Queryable } from '../db/index.ts';
 
 /** Rule and points (0-100 is the whole scale of the risk score). */
@@ -23,6 +26,8 @@ export const SIGNAL_POINTS = {
   awake: 15,
   /** A phone on which grown-ups of many families are logged in. */
   phones: 10,
+  /** No suspicion: somebody leaves, and a person should look before the day has come. See farewell.ts, askSupport. */
+  leaving: 40,
 } as const;
 export type SignalRule = keyof typeof SIGNAL_POINTS;
 

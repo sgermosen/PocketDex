@@ -1,5 +1,5 @@
 /** Everything that we know about a family, as one JSON text that people and programs can read. */
-import type { DevicePlatform, DeviceTrust, MemberRole, PauseReason, PlayerState } from '@game/core';
+import type { DevicePlatform, DeviceTrust, MemberRole, PlayerState } from '@game/core';
 import type { Queryable } from '../db/index.ts';
 import { refuse } from '../http/errors.ts';
 import type { Accounts } from './accounts.ts';
@@ -8,9 +8,14 @@ import type { Families } from './families.ts';
 import type { Guard } from './guard.ts';
 import type { PlayerSession, Sessions } from './sessions.ts';
 
-/** For a grown-up who is paused and not the only one. */
+/**
+ * For whoever has not confirmed the address yet, and for a grown-up who is paused while somebody else decides. Both read
+ * the same, because the second one must not find out here that it is our team that decides.
+ */
 const ONLY_YOU =
-  'This account is paused, so this file has only your own part. Another grown-up of the family can export what belongs to the children. Write to us if you need more.';
+  'This file has only your own part. Confirm your email address if you have not done it yet, or write to us if you need more.';
+/** The same for every reason: a letter has told most of them already, and a person answers whoever asks. */
+const WHY_PAUSED = 'Write to us if you would like to know more about this pause. A person answers.';
 
 /** Another area adds what it stores about a player: `farewell` deletes it, `export` has to show it. */
 export type Exporter = (db: Queryable, playerId: string) => Promise<unknown>;
@@ -19,13 +24,12 @@ export type Exporter = (db: Queryable, playerId: string) => Promise<unknown>;
 export const iso = (at: number | null): string | null => (at === null ? null : new Date(at).toISOString());
 
 /**
- * Has somebody of this family been paused because a letter could put somebody in danger? The line in the log says so, for as
- * long as it is kept (pauses.ts): also when that player has left the family since.
+ * Has somebody of this family ever been paused? The line in the log says so, for as long as it is kept (pauses.ts): also
+ * when that player has left the family since. The export does not say more after one reason than after another.
  */
-export async function dangerIn(db: Queryable, playerId: string): Promise<boolean> {
+export async function wasPaused(db: Queryable, playerId: string): Promise<boolean> {
   const rows = await db.query(
-    `SELECT 1 FROM players p JOIN audit a ON a.detail ->> 'family' = p.family_id::TEXT
-     WHERE p.id = $1 AND a.detail ->> 'why' = 'danger' LIMIT 1`,
+    "SELECT 1 FROM players p JOIN audit a ON a.detail ->> 'family' = p.family_id::TEXT WHERE p.id = $1 LIMIT 1",
     [playerId],
   );
   return rows.length > 0;
@@ -47,15 +51,18 @@ export class Export {
   }
 
   /**
-   * The own data and that of the children. Another grown-up appears only with what the family sees anyway. A grown-up who
-   * is paused gets only the own part as long as another one can export the children: the file tells the exact time of
-   * the last move of each child, and whoever is paused may have got in by force. A single parent keeps the whole file.
+   * The own data and that of the children. Another grown-up appears only with what the family sees anyway. The file tells
+   * the exact time of the last move of each child. So whoever has not confirmed the address gets only the own part: that
+   * may be a stranger with an invitation. And so does a grown-up who is paused as long as somebody else decides, because
+   * whoever is paused may have got in by force. A single parent keeps the whole file.
    */
   async run(session: PlayerSession): Promise<Record<string, unknown>> {
     const { db, clock } = this.base;
     const account = await this.accounts.account(db, session.playerId);
     const info = await this.families.info(db, session.familyId);
-    const hasAll = !session.suspended || !(await this.families.hasOtherGrownUp(db, session));
+    const hasAll =
+      (await this.families.isVerified(db, session.playerId)) &&
+      (!session.suspended || !(await this.families.hasOtherGrownUp(db, session)));
     const [dates] = await db.query<{ verified_at: number | null; verify_sent_at: number | null; terms_at: number }>(
       'SELECT verified_at, verify_sent_at, terms_at FROM accounts WHERE player_id = $1',
       [session.playerId],
@@ -91,7 +98,7 @@ export class Export {
     );
     return {
       about:
-        'Everything that is stored about this family, except passwords and keys, which nobody can read, and technical numbers that disappear after some days. There are no names of children, no birthdays, no addresses and no places, because the game never collects them. We leave out what would tell something about another family or could put somebody in danger.',
+        'Everything that is stored about this family, except passwords and keys, which nobody can read, and technical numbers that disappear after some days. There are no names of children, no birthdays, no addresses and no places, because the game never collects them. We leave out what would tell something about another family or could put somebody in danger. So after a pause of an account nothing stands here about its reason, about the days on which our team has looked at it and about friendships that have ended: write to us, and a person answers.',
       ...(hasAll ? {} : { onlyYou: ONLY_YOU }),
       exportedAt: iso(clock.now()),
       account: {
@@ -137,11 +144,10 @@ export class Export {
       imported_at: number | null;
       suspended: boolean;
       paused_at: number | null;
-      paused_why: PauseReason | null;
       state: PlayerState;
       guard: Guard;
     }>(
-      'SELECT role, friend_code, created_at, last_day, imported_at, suspended, paused_at, paused_why, state, guard FROM players WHERE id = $1',
+      'SELECT role, friend_code, created_at, last_day, imported_at, suspended, paused_at, state, guard FROM players WHERE id = $1',
       [id],
     );
     if (!row) throw refuse('notFound');
@@ -176,8 +182,7 @@ export class Export {
     );
     const more: Record<string, unknown> = {};
     for (const [name, read] of this.exporters) more[name] = await read(db, id);
-    const { role, friend_code, created_at, last_day, imported_at, suspended, paused_at, paused_why, state, guard } =
-      row;
+    const { role, friend_code, created_at, last_day, imported_at, suspended, paused_at, state, guard } = row;
     return {
       playerId: id,
       role,
@@ -186,7 +191,7 @@ export class Export {
       lastDay: last_day,
       importedAt: iso(imported_at),
       suspended,
-      ...(suspended ? { pausedAt: iso(paused_at), pausedWhy: paused_why === 'danger' ? null : paused_why } : {}),
+      ...(suspended ? { pausedAt: iso(paused_at), pausedWhy: WHY_PAUSED } : {}),
       clock: { minutesFromUtc: guard.tz, lastMoveAt: iso(guard.at) },
       consents: consents.map((c) => ({
         version: c.version,
