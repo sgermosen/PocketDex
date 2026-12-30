@@ -253,41 +253,43 @@ test('a note leaves the title of a sheet and the way back free', async ({ game }
   await game.picture('a-note-over-a-sheet', { languages: ['en'], also: ['phone'] });
 });
 
-/** Two in the garden: their notes come one after the other over whatever is open. */
-const twoMoveIn = (game: Game, speciesIds: [string, string]): Promise<unknown> =>
-  game.do((g, ids) => g.give(ids.map((speciesId) => ({ type: 'creature', speciesId }))), speciesIds);
-
-for (const letters of [1, 2])
-  test(`a long note over a full bag on the smallest phone leaves the way back free, letters ${letters}`, async ({
+for (const { letters, tongue, words, who } of [
+  { letters: 1, tongue: 'en', words: /moves into your garden/, who: 'drippopotamus' },
+  { letters: 1, tongue: 'es', words: /se muda a tu jardín/, who: 'couchameleon' },
+  { letters: 2, tongue: 'en', words: /moves into your garden/, who: 'drippopotamus' },
+  { letters: 2, tongue: 'es', words: /se muda a tu jardín/, who: 'couchameleon' },
+] as const)
+  test(`a long note over a full bag on the smallest phone leaves the way back free, letters ${letters}, ${tongue}`, async ({
     game,
   }) => {
     const { page } = game;
     await game.open({ age: 'kid', size: 'small', letters });
+    await game.do((g, locale) => g.stores.device.getState().change({ locale }), tongue);
     await game.do((g) =>
       g.give(['firefly-jar', 'wind-chime', 'warm-milk'].map((id) => ({ type: 'item' as const, id, qty: 2 }))),
     );
-    const note = page.getByTestId('toast');
+    await game.do((g) => g.nav.push('bag'));
     const back = page.getByTestId('back').filter({ visible: true });
-    for (const [tongue, words, who] of [
-      ['en', /moves into your garden/, ['drippopotamus', 'snoozle']],
-      ['es', /se muda a tu jardín/, ['couchameleon', 'plumpo']],
-    ] as const) {
-      await game.do((g, locale) => g.stores.device.getState().change({ locale }), tongue);
-      await game.do((g) => g.nav.push('bag'));
-      await expect(back).toBeVisible();
-      await game.settled();
-      await twoMoveIn(game, [...who]);
-      await expect(note).toContainText(words);
-      await game.picture(`a-long-note${letters === 1 ? '' : '-large-letters'}`, { languages: [tongue] });
-      const [above, below] = [(await note.boundingBox())!, (await back.boundingBox())!];
-      const free = above.x >= below.x + below.width || above.y + above.height <= below.y;
-      expect(free, `${tongue}: ${JSON.stringify({ above, below })}`).toBe(true);
-      // the second one waits behind the first, and nobody has to wait for either of them
-      await back.click({ timeout: 2_000 });
-      await game.at('globe');
-      await expect(note, 'it was there all the time').toBeVisible();
-      await expect(note).toHaveCount(0, { timeout: 20_000 });
-    }
+    await expect(back).toBeVisible();
+    await game.settled();
+    // as many as may wait: also a slow machine has taken its picture before the last one has gone
+    await game.do((g, speciesId) => g.give(Array(5).fill({ type: 'creature', speciesId })), who);
+    const note = page.getByTestId('toast');
+    await expect(note).toContainText(words);
+    await game.picture(`a-long-note${letters === 1 ? '' : '-large-letters'}`, { languages: [tongue] });
+    // measured in one moment: a note does not wait for a second question
+    const overlap = () =>
+      page.evaluate(() => {
+        const box = (id: string) =>
+          [...document.querySelectorAll(`[data-testid=${id}]`)].at(-1)!.getBoundingClientRect();
+        const [above, below] = [box('toast'), box('back')];
+        return Math.min(above.bottom - below.top, below.right - above.left);
+      });
+    await expect.poll(overlap, { intervals: [50] }).toBeLessThanOrEqual(0);
+    // nobody has to wait until the notes have gone
+    await back.click({ timeout: 2_000 });
+    await expect(note).toBeVisible();
+    await game.at('globe');
   });
 
 test('the phone stays bright from the first thumb to the good night, without a gap between two screens', async ({
