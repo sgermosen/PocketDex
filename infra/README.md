@@ -21,7 +21,8 @@ All commands run on the machine, in the folder of the project (`/srv/mirabrilla`
 | `check.sh [STAGE]`                                | Is everything well? For cron                                                                           |
 | `smoke.mjs ADDRESS`                               | Plays the first steps from outside, like a phone. With `--packs KEY` it also wants all models          |
 | `backup/`                                         | Encrypted backups, restore, drill                                                                      |
-| `test.sh`                                         | The whole life of a server with invented data. Needs only Docker and Node                              |
+| `test.sh`, `test-maps.sh`                         | The whole life of a server with invented data, and the way of the maps to it. Need only Docker and Node |
+| `compose.maps.yml`                                | Makes the maps of whole countries, on another machine: [DEPLOYMENT.md, 2.5](../docs/DEPLOYMENT.md#2-staging-in-one-evening) |
 | `pages.mjs`, `store-products.ts`                  | Web pages for the stores, product table of DEPLOYMENT.md. `/first-walk` is made for paper: one sheet for the door of the fridge |
 | `compose.*.yml`, `docker/`, `caddy/`, `postgres/` | What runs, and how                                                                                     |
 
@@ -116,7 +117,7 @@ For people who write migrations:
 | What                  | The whole database, except values that live for minutes                                                                                                       |
 | Encrypted             | With [age](https://age-encryption.org) and a public key. The private key is **only in the vault**: who steals the server cannot read old backups              |
 | Kept                  | Two days everything, then one a day, 14 days in all. A deleted family waits 14 days and is then at most 14 days in backups: 28 of the 30 days that we promise |
-| **Not** in the backup | Settings, `operator.env` and secrets → vault. Certificates and maps → come again by themselves                                                                                |
+| **Not** in the backup | Settings, `operator.env` and secrets → vault. **Maps** → one `.tar` for each country, on the machine with the backups ([2.5](../docs/DEPLOYMENT.md#2-staging-in-one-evening), step 4). Certificates → come again by themselves                                                                                |
 | You can lose          | The last 6 hours. `BACKUP_EVERY_HOURS=1` costs nothing. Even less: [a provider's database](#more-players)                                                     |
 
 **A copy on another machine.** A backup on the same disk dies with the disk. The second machine **fetches** the files, so nobody on the server can delete them there:
@@ -219,6 +220,7 @@ the service behind that address writes to you. So you also hear about a machine 
 | `the certificate ends …`     | Caddy could not renew it for days                                                                  | `logs caddy`. Ports 80 and 443 must be open          |
 | `the disk is … % full`       | At 100 % the database stops                                                                        | `docker system df`, then `docker image prune -a`     |
 | `the server has no models …` | The image was built by hand, without them, or its list is damaged. Later globes stand full of eggs | `deploy.sh` with a version that GitHub has published |
+| `the folder with the maps is empty …` | Every new family plays in a meadow without streets. Who has a map keeps it                | Copy the maps into the server again: [Moving](#moving-to-another-machine), step 5 |
 
 Look at these **once a week** in the console, page Overview:
 
@@ -293,7 +295,8 @@ Upload `cdn`, then build the app with `EXPO_PUBLIC_ASSETS_URL=https://cdn.exampl
 | `No data key with id …`                   | A key was removed too early                       | Put it back from the vault, at the **end** of `data_keys`                                                      |
 | Everybody hears "the clock is wrong"      | The clock of the machine                          | `timedatectl`: is the time synchronised?                                                                       |
 | No mails                                  | The mail provider refuses                         | Console → Overview → job `mail`, then `logs server-1 \| grep mail`. Nothing is lost: it tries for almost a day |
-| No maps in a new town                     | The map service is off or still reading           | `sh infra/stack.sh production --profile maps up -d`, `logs maps`. Known towns go on                            |
+| A meadow instead of streets, in one town  | Nobody has made this square: its country is not open, or the town lies at the border | [Make it](../docs/DEPLOYMENT.md#2-staging-in-one-evening) (2.5, _Whole countries_). `logs server-1 server-2 \| grep 'without a map'` shows that it happens, on purpose never where. Known towns go on |
+| The same with `ATLAS_PROVIDER=overpass`   | The map service is off or still reading           | `sh infra/stack.sh staging --profile maps up -d`, `logs maps`. Known towns go on                               |
 | Eggs instead of creatures, for everybody  | No models, or none that the apps take             | From your laptop: `node infra/smoke.mjs https://play.example.com --packs KEY` says which. "All well"? Then the list is older than the one that phones know ([why, and what to do](#new-version-and-the-way-back)), or the app is newer than the server, or it was built with another key |
 | Eggs instead of creatures, on one phone   | The phone is full, or was offline                 | It tries again every minute while the app is open. A globe needs 70 MB of free space                           |
 | Purchases hang                            | A store is down, or a key has expired             | Console → Orders. The server asks the stores again by itself                                                   |
@@ -325,19 +328,28 @@ What happens then: a server keeps a square for an hour, and a phone asks for a n
 **Does it have to be faster, for many people?** `CLOSED_PATHS=/v1/atlas/*` ([how](../docs/DEPLOYMENT.md#8-emergency-switches)) only stops phones that have no map yet. For everybody at once there is only a new version of the
 app or everything off, so also write to the families nearby that you know. On their own phone they can take the place out at once: _How shall we walk?_ → _Is a place here not safe?_
 
-**2. Repair the map, if it is wrong.** The map service must run (`--profile maps`), because it makes the new square. Phones that already have the old one get the new one within a day as well.
+**2. Repair the map, if it is wrong.** Correct the place at [openstreetmap.org](https://www.openstreetmap.org/fixthemap). Most of the time that is all: the maps are made again
+[every half year](../docs/DEPLOYMENT.md#2-staging-in-one-evening), the place stays quiet until then, and phones that have the old map get the new one within a day after it is on the server.
 
-1. Correct the place at [openstreetmap.org](https://www.openstreetmap.org/fixthemap). The map service fetches changes once a day (`MAPS_UPDATES_URL`), Geofabrik offers them daily, too.
-   So count on two days.
-2. Which square is it? `quiet add` has printed it, for example `12/2047/1362`.
-3. Take the old square away. The next phone that asks gets a new one:
+Does it have to be sooner? Then make this one square again, on the machine that makes the maps, with an extract that is newer than the correction. Geofabrik has a new one every day.
+
+1. Which square is it? `quiet add` has printed it, for example `12/2047/1362`.
+2. Take it away **there, never on the server**: the server does not get a new one by itself, and until then the families of this town would have no streets.
 
    ```bash
-   sh infra/stack.sh production exec server-1 sh -c 'rm -f /data/atlas/*/12/2047/1362.json.gz'
-   sh infra/deploy.sh                                     # the servers also remember squares for up to two hours
+   rm infra/maps/great-britain/12/2047/1362.json.gz
    ```
 
+3. Then the steps 2 to 4 of _Whole countries_ in [DEPLOYMENT.md, 2.5](../docs/DEPLOYMENT.md#2-staging-in-one-evening). The command makes only what is missing. `sh infra/deploy.sh` at the end, because the servers
+   remember what they had.
 4. Is the new map right? Then `game quiet remove ID`.
+
+On staging, with `ATLAS_PROVIDER=overpass`, the server makes the square itself as soon as the old one is gone, if the map service runs:
+
+```bash
+sh infra/stack.sh staging exec server sh -c 'rm -f /data/atlas/*/12/2047/1362.json.gz'
+sh infra/stack.sh staging restart server
+```
 
 **Never** switch to `ATLAS_PROVIDER=synthetic`: the live map would lead people through an invented town, across real streets.
 
@@ -351,7 +363,13 @@ Also the plan for the day on which the machine is gone.
 4. [Restore](#backups-and-restore), without `forget`: the empty database does not know who has left. It does not know either who has confirmed the address after the backup. So
    `restore` gives everybody who has not 14 new days before the address is forgotten; these parents need a new link before they can add a child or buy something.
    And it does not know who has changed their mind: a family that chose "Keep my account" after the backup is still deleted on the day in its letter, unless somebody chooses it again.
-5. Change the address at the domain seller. Caddy fetches the certificate when the name points to the new machine.
-6. `sh infra/check.sh`, cron lines, second machine for the backups.
+5. The maps, from the machine with the backups. They are in no backup, and without them every new family plays in a meadow. For each country:
+
+   ```bash
+   sh infra/stack.sh production exec -T server-1 sh -c "mkdir -p /data/maps && tar -xf - -C /data/maps" <ireland.tar
+   ```
+
+6. Change the address at the domain seller. Caddy fetches the certificate when the name points to the new machine.
+7. `sh infra/check.sh`, cron lines, second machine for the backups.
 
 Planned move? Stop the old servers before the last backup, so that nothing is played twice.

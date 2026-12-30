@@ -155,14 +155,16 @@ test('friends of other families: whom, what, and what happens when a friendship 
   // a parcel lies there, and one more behind it. Then a friendship ends: what was on its way is gone, without a word
   await give(aunt, me, 'wow');
   await give(dad, me, 'cheer');
-  await at(mum, 'lovely').click();
+  await mum.do((g) => g.nav.reset('globe'));
+  await openGifts(mum);
   await expect(at(mum, 'parcel')).toHaveAccessibleName(/^A parcel from /);
   await mum.picture('two-parcels', all);
   await aunt.do((g, id) => g.services.net.call('DELETE /v1/friends/:id', { params: { id } }), me);
-  await at(mum, 'parcel').click();
-  await at(mum, 'parcel').click();
-  await at(mum, 'parcel').click();
-  await expect(at(mum, 'lovely')).toBeVisible();
+  // it may still stand there for a moment. Whoever touches it then finds the next one
+  await expect(async () => {
+    if (!(await at(mum, 'lovely').isVisible())) await at(mum, 'parcel').click({ timeout: 1000 });
+    await expect(at(mum, 'lovely')).toBeVisible({ timeout: 1200 });
+  }).toPass();
   await expect(mum.text('Hooray!'), 'only the parcel of the other one opens').toBeVisible();
   await expect(at(mum, 'trouble')).toHaveCount(0);
   await at(mum, 'lovely').click();
@@ -181,10 +183,8 @@ test('big buttons need no shaking, and a voice says what the picture means', asy
   await mum.open();
   const kid = await mumAndKid(mum, anotherPhone);
   await give(mum, await playerOf(kid), 'snack');
-  await kid.page.reload();
   const said = await listen(kid);
-  await kid.page.reload();
-  await kid.page.waitForFunction(() => globalThis.__game?.ready());
+  await kid.reopen();
   await kid.do((g) => g.stores.device.getState().change({ bigButtons: true, readAloud: true, calmMotion: true }));
   await openGifts(kid);
   await kid.picture('big-buttons', all);
@@ -192,7 +192,7 @@ test('big buttons need no shaking, and a voice says what the picture means', asy
   await expect(kid.text('Once more!')).toBeVisible();
   await at(kid, 'shake').click();
   await expect(at(kid, 'lovely')).toBeVisible();
-  expect((await said()).at(-1)).toBeTruthy();
+  await expect.poll(async () => (await said()).at(-1)).toBe('Snack time!');
 });
 
 test('without an account there is one letter for the grown-up', async ({ game }) => {

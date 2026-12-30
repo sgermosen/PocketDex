@@ -24,7 +24,7 @@ export type { GoalPatchProps, GoalRowProps, RewardsProps } from './game/Goal.tsx
 export { GoalPatch, GoalRow, Rewards } from './game/Goal.tsx';
 export { GrownUpLine } from './game/GrownUpLine.tsx';
 export type { GoalPicture, GoalProgress, Met, RewardPicture } from './game/goal.ts';
-export { inSentences, pictureOf, progressOf, rewardOf, sentenceOf } from './game/goal.ts';
+export { pictureOf, progressOf, rewardOf, sentenceOf } from './game/goal.ts';
 export { Heard } from './game/Heard.tsx';
 export { Hearts } from './game/Hearts.tsx';
 export { KeeperMedallion } from './game/KeeperMedallion.tsx';
@@ -78,6 +78,7 @@ export type { LegalTextProps } from './text/LegalText.tsx';
 export { LegalText } from './text/LegalText.tsx';
 export { boxesIn } from './text/legal.ts';
 export { problemText } from './text/problem.ts';
+export { inSentences, toSay } from './text/sentences.ts';
 export { useText } from './text/useText.ts';
 export { Words } from './text/Words.tsx';
 export { alpha, mix } from './theme/colour-math.ts';
@@ -86,4 +87,4 @@ export { colours, ELEMENT_COLOURS, MOOD_COLOURS, RARITY_COLOURS, realmColours, v
 export { glide } from './theme/motion.ts';
 export { Ink, ThemeProvider, useInk, useTheme } from './theme/theme.tsx';
 export { DURATION, READING_WIDTH, ROUND, SHADOW, SPACE, SPRING, seam, TOUCH, TOUCH_BIG } from './theme/tokens.ts';
-export { hush, say, toSay } from './voice.ts';
+export { hush, say } from './voice.ts';

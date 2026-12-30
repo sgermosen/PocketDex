@@ -102,7 +102,10 @@ describe('a child who is asked, while the grown-ups on the other side have not a
     const secretAt = rng.int(0, 4);
     const did: string[] = [];
     for (let i = 0; i < 16; i++) {
-      if (i === secretAt) await ask(places[0].other.kid, places[0].me.kid);
+      if (i === secretAt) {
+        const heard = await gets(places[0], ({ me, other }) => ask(other.kid, me.kid).then(() => undefined));
+        expect(heard).toBe(await gets(places[1], async () => undefined));
+      }
       const name = rng.pick(Object.keys(steps));
       did.push(name);
       const asked = await gets(places[0], steps[name]!);

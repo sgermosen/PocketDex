@@ -4,7 +4,7 @@ import { DEFAULT_AVATAR, FAMILY_CHAIRS, nickname, ONBOARDED_FLAG } from '@game/c
 import type { Locator } from '@playwright/test';
 import type { GameControls } from '../apps/mobile/src/debug/controls.ts';
 import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
-import { addKid, inRealTime, signUp } from './support/family.ts';
+import { addKid, inRealTime, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { makeFriends } from './support/journey.ts';
@@ -419,13 +419,42 @@ test('without a network, with a full table, and on the wrong phone everybody hea
   await touch(game, 'done');
 });
 
-test('a child whose phone was disconnected comes back to its own chair', async ({ game }) => {
-  await game.open({ age: 'kid' });
-  await game.do((g) =>
-    g.stores.session.setState({ status: 'signedIn', role: 'kid', problem: 'expired', playerId: 'ada' }),
-  );
-  await openJoining(game);
+test('a child whose phone was disconnected comes back to its own chair, with everything from the time in between', async ({
+  game: mum,
+  anotherPhone,
+}) => {
+  test.setTimeout(150_000);
+  await mum.open();
+  await signUp(mum);
+  const child = await addKid(mum);
+  const kid = await anotherPhone({ age: 'kid' });
+  await pair(kid, child);
+  // somebody at the table has removed the wrong phone
+  await mum.do(async (g, id) => {
+    const { net } = g.services;
+    const phone = (await net.call('GET /v1/sessions')).find((one) => one.playerId === id)!;
+    await net.call('DELETE /v1/sessions/:id', { params: { id: phone.id } });
+  }, child.id);
+  // the child goes on playing, and nothing of it reaches the server
+  const name = nickname(4711);
+  await kid.do((g, to) => {
+    g.run({ type: 'profile.update', patch: { nickname: to } });
+    return g.stores.game.getState().syncNow();
+  }, name);
+  await expect.poll(async () => (await kid.state()).session.problem).toBe('expired');
+
   // nobody asks who it is
-  await isSeen(game, 'Everything on this phone is still there.');
-  await game.picture('read-again', { also: ['small'] });
+  await openJoining(kid);
+  await isSeen(kid, 'Everything on this phone is still there.');
+  await kid.picture('read-again', { also: ['small'] });
+  await openPairing(mum, { kid: child.id });
+  await at(kid, 'pairing-typed').fill(await readAloud(mum));
+  await isSeen(kid, 'Is this the code on the other phone?');
+  await isSeen(kid, 'Everything on this phone is still there.');
+  await touch(kid, 'pairing-yes');
+  await isSeen(kid, `Hello, ${name}!`);
+  expect((await kid.state()).session).toMatchObject({ problem: null, playerId: child.id });
+  await expect(at(mum, 'pairing-here')).toBeVisible();
+  await mum.do((g) => g.stores.session.getState().refresh());
+  expect((await children(mum))[0]).toMatchObject({ playerId: child.id, nickname: name });
 });

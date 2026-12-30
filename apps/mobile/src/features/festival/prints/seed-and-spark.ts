@@ -1,7 +1,7 @@
 /** A cup that was broken, was mended with gold, and has a new job. */
 import type { Drawing } from '../../../ui/icons/draw.ts';
 import { arc, box, curve, inside, line as straight, oval, star } from '../../../ui/icons/draw.ts';
-import { field, hatch, press, rays, ridges, screen, worn } from './press.ts';
+import { field, grain, hatch, press, rays, ridges, screen, worn } from './press.ts';
 import type { Print } from './print.ts';
 
 const INK = '#123d36';
@@ -47,7 +47,7 @@ export function seedAndSpark(): Print {
             // the table on which things are mended
             ...piece('M-10 238H330V280H-10Z', WOOD),
             {
-              d: hatch(160, 256, 330, 22, { gap: 6, belly: 0.9, seed: 12 }),
+              d: grain(4, 243, 312, 22, 44, 12),
               fill: INK,
               opacity: 0.8,
               clip: 'M-10 238H330V280H-10Z',

@@ -13,6 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Icon } from '../icons/Icon.tsx';
+import { inSentences } from '../text/sentences.ts';
 import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
 import { mix } from '../theme/colour-math.ts';
@@ -22,7 +23,7 @@ import { glide } from '../theme/motion.ts';
 import { useTheme } from '../theme/theme.tsx';
 import { SHADOW, SPACE } from '../theme/tokens.ts';
 import type { Met } from './goal.ts';
-import { inSentences, pictureOf, progressOf, rewardOf, sentenceOf } from './goal.ts';
+import { pictureOf, progressOf, rewardOf, sentenceOf } from './goal.ts';
 import { Portrait } from './Portrait.tsx';
 import { ProgressRibbon } from './ProgressRibbon.tsx';
 

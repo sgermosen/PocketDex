@@ -10,6 +10,7 @@ import { feel } from '../feel.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
 import { TypingProvider, useRoomToType } from '../keyboard.ts';
+import { toSay } from '../text/sentences.ts';
 import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
 import { mix } from '../theme/colour-math.ts';
@@ -17,7 +18,7 @@ import { colours } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
 import { Ink, ThemeProvider, useTheme } from '../theme/theme.tsx';
 import { ROUND, SHADOW, SPACE, seam } from '../theme/tokens.ts';
-import { say, toSay } from '../voice.ts';
+import { say } from '../voice.ts';
 import { FirstMoments } from './FirstMoments.tsx';
 import { ScrollWindow } from './ScrollWindow.tsx';
 

@@ -92,4 +92,14 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started (04:20 UTC, 30 December): everything was read, no code yet. **Next step:** look at what `expo prebuild` and the release bundle really contain on this machine, then step 1 (`tools/native-privacy.mjs`, Android).
+**30 December, 04:25 UTC.** Everything was read and the generated projects of both systems were looked at. `tools/native-privacy/{bytes,android,rules}.mjs` are drafts that nobody calls yet; `bytes.mjs` was
+compared with `readelf` and `unzip` on the 33 libraries of the AR engine: no difference. **Next step:** `tools/native-privacy/iphone.mjs`, the new rules in `privacy-rules.json`, then the tests.
+
+Decisions, with their reason:
+- The tool is split like `tools/licences.mjs`: the command stays where it is, its parts lie in `tools/native-privacy/`. One file would have 400 lines.
+- A number in the rules has its reason next to it (`"targetSdk": { "value": 36, "reason": "…" }`), so that the sentence in the log can say why.
+- `features` names what every upright game needs by itself (`faketouch`, `screen.portrait`: the system adds both). Everything else that is needed is a fault, so a new feature of a library is red, not only the eleven of `NOT_NEEDED`.
+- Finding nothing is always a fault: no script, no library of 64 bit, no merged manifest, no privacy manifest. A check that reads the wrong place would be green for ever otherwise.
+- 16 KB: beside the alignment of the parts, a library that lies in the package as it is has to begin at a multiple of 16384. That is how the store build keeps them, and Google Play looks at both.
+- iPhone texts without a second list: the English text in `Info.plist` says which line of `en.json` it is, and the same line is demanded in both languages. So `LOCATION=off` (`locationNever`) is covered, too.
+- Without the position: a function with a test (`--manifest=`) instead of a `grep` in the workflow, over every merged manifest that is found.
