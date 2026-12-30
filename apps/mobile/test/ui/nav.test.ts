@@ -144,6 +144,32 @@ describe('the way back of the phone', () => {
     nav.back();
     expect(open()).toEqual(['welcome']);
   });
+
+  it('turns back a page inside of a screen before it closes everything', () => {
+    nav.push('bag');
+    const { key } = state().stack.at(-1)!;
+    const [whom, picture] = [vi.fn(), vi.fn()];
+    // the second page comes, and takes the place of the first one before that one lets go
+    const leaveWhom = nav.inside(key, whom);
+    const leavePicture = nav.inside(key, picture);
+    leaveWhom();
+    expect(nav.systemBack()).toBe(true);
+    expect(picture).toHaveBeenCalledOnce();
+    expect(whom).not.toHaveBeenCalled();
+    expect(open()).toEqual(['globe', 'bag']);
+    leavePicture();
+    expect(nav.systemBack()).toBe(true);
+    expect(open()).toEqual(['globe']);
+  });
+
+  it('closes a sheet with inner pages all the same when somebody pulls it down', () => {
+    nav.push('bag');
+    const turn = vi.fn();
+    nav.inside(state().stack.at(-1)!.key, turn);
+    nav.back();
+    expect(turn).not.toHaveBeenCalled();
+    expect(open()).toEqual(['globe']);
+  });
 });
 
 describe('leave guards', () => {

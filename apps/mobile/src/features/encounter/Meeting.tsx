@@ -21,7 +21,17 @@ import { useAwake, useInFront, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage, RoomSigns, useRealRoom, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { useGame, useWorld } from '../../state/index.ts';
-import { Button, FirstMoments, GrownUpLine, IconButton, Speaker, TOUCH, useText, useTheme } from '../../ui/index.ts';
+import {
+  Button,
+  FirstMoments,
+  GrownUpLine,
+  IconButton,
+  Speaker,
+  TOUCH,
+  useListens,
+  useText,
+  useTheme,
+} from '../../ui/index.ts';
 import { Answer } from './Answer.tsx';
 import { canWait, helpFor, mistShown } from './beats.ts';
 import { Colours } from './Colours.tsx';
@@ -44,6 +54,7 @@ import { wickSays } from './wick.ts';
 export function Meeting({ first, species }: { first: Encounter; species: Species }) {
   const t = useText();
   const { readAloud } = useTheme();
+  const listens = useListens();
   const inFront = useInFront();
   const { cue } = useStageApi();
   const noPicture = useStageMissing();
@@ -103,7 +114,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
   const { help, more } = useHelp(helper, e.round, runs && beat === 'soothe' && !scene.charm);
   const says = wickSays(scene, species, { helper, helped: help > 0, aloud: readAloud }, t);
   const soft = helpFor(species, e.charms);
-  usePause(runs ? pauseOf(scene, says?.text ?? null, readAloud) : null, go);
+  usePause(runs ? pauseOf(scene, says?.text ?? null, listens) : null, go);
 
   useAwake();
   useMusic(music, 1);

@@ -132,7 +132,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 
 ## 3. Moving between screens
 
-`import { askGrownUp, askOnce, nav, openOutside, useArrived, useAwake, useHidden, useInFront, useLeaveGuard, useMusic, useUndisturbed } from '../../nav/index.ts';`
+`import { askGrownUp, askOnce, nav, openOutside, useArrived, useAwake, useHidden, useInFront, useLeaveGuard, useMusic, useUndisturbed, useWayBack } from '../../nav/index.ts';`
 
 | You want to | Write |
 |---|---|
@@ -141,6 +141,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 | go back or close a sheet | `nav.back()`. On the last screen it leads to `globe` |
 | open a small sheet that only your screen needs | `nav.tray(PotTray, { pot })`, for a list `nav.tray(Everybody, undefined, { tall: true })`. See below |
 | ask before somebody leaves | `useLeaveGuard(playing ? () => ask({ title, no: true }) : null)`. Counts for "back", not for `nav.reset` |
+| show several pages in one screen | `<Page onBack={back}>` for each of them, and `useWayBack(back)` beside it: otherwise the way back of an Android phone closes the whole screen from the last page. One component says it at a time, null = another one does. A sheet that is pulled down closes with all its pages |
 | ask for the grown-up | `grownUp: true` in `index.ts` asks by itself, and whoever leaves the last of these pages in any way locks the door. For one button on a page that everybody can open: `if (!(await askOnce())) return;` It asks every time, and the door is closed behind the answer. `askGrownUp()` opens the rooms of the grown-ups for five minutes: only in front of their own pages and trays |
 | leave the app | `openOutside('https://...')`, `openOutside('mailto:...')`, from every page: the question for the grown-up is part of it. Only fixed addresses, never one that somebody typed or that the server sent |
 | hand over a file | After the question `services.device.shareFile(uri, 'application/json')`, with `uri` from `services.assets.temporary(name, bytes)`. false = this phone cannot share |

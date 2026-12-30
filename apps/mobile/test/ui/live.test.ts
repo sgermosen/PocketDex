@@ -142,7 +142,7 @@ it('are all words of a text, also the bold ones, the numbers and those that lead
 
 const SOURCE = resolve(import.meta.dirname, '../../src');
 /** Somebody is at work there, and the line that is missing stands in that task. Whoever writes it deletes the one here. */
-const WAITS: Record<string, string> = { 'features/encounter/Colours.tsx': 'T-033' };
+const WAITS: Record<string, string> = {};
 
 it('is said in one way only: <Words accessibilityLiveRegion> for one text, <Live> for everything else', () => {
   const others = globSync('**/*.{ts,tsx}', { cwd: SOURCE })

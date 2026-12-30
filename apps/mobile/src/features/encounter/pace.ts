@@ -13,10 +13,10 @@ const CHOSEN_MS = 650;
 export function pauseOf(
   { beat, found, charm }: Pick<Scene, 'beat' | 'found' | 'charm'>,
   words: string | null,
-  aloud: boolean,
+  listens: boolean,
 ): number | null {
   // a sentence that is read to somebody is never cut off
-  const heard = aloud && words ? pauseFor(words) : 0;
+  const heard = listens && words ? pauseFor(words) : 0;
   if (beat === 'meet') return Math.max(MEET_MS, heard);
   if (beat === 'feel' && found) return Math.max(FOUND_MS, heard);
   if (beat === 'soothe' && charm) return CHOSEN_MS;

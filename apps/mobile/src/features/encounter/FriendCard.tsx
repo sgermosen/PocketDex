@@ -22,6 +22,7 @@ import {
   Tag,
   toSay,
   useEdges,
+  useHeading,
   useText,
   useTheme,
   Words,
@@ -56,6 +57,8 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
   const oneSign = height < LOWEST;
   const { above, below, scrolls } = useEdges();
   const page = useRef<ScrollViewInstance>(null);
+  /** The card is a new page on the same screen: the reader of a phone begins at its name. */
+  const heading = useHeading(species.name);
   const { isNew, duet } = friend;
   // the album remembers it at once, but the question stays until this card is closed
   const [knew] = useState(() => useGame.getState().player.album[species.id]?.talked === true);
@@ -92,7 +95,7 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
     >
       <Card style={styles.card} testID="encounter-card">
         <View style={styles.name}>
-          <RibbonTitle title={species.name} colour={species.tint[0]} />
+          <RibbonTitle title={species.name} colour={species.tint[0]} ref={heading} />
         </View>
         <View>
           <Scroller

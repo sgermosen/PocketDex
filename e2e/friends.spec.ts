@@ -231,6 +231,10 @@ test('a grown-up types the code, and the letter can be taken back', async ({ gam
   await at(kid, 'type').click();
   await expect(at(kid, 'typing')).toBeVisible();
   await kid.picture('typing', all);
+  // the way back of the phone leads to the camera, and not out of the whole sheet
+  await kid.do((g) => g.phoneBack());
+  await expect(at(kid, 'looking')).toBeVisible();
+  await at(kid, 'type').click();
   await at(kid, 'code').fill('BCD');
   await at(kid, 'send').click();
   await expect(at(kid, 'typing')).toContainText('A code has eight signs');
