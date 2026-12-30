@@ -34,7 +34,7 @@ function otherThan(name: string): string {
 /** Points: what stands beside a name, and the longest word of all names, "Champiñón". */
 const BESIDE = 208;
 const LONGEST_WORD = 108;
-/** With large letters no word of a name fits beside the medallion of a small phone any more, so it moves below. */
+/** With large letters the longest words do not fit beside the medallion of a small phone, so every name stands below it. */
 function useNameBelow(): boolean {
   const { width, fontScale } = useWindowDimensions();
   return width - BESIDE < LONGEST_WORD * Math.min(fontScale, TYPE.heading.grow);

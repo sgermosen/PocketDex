@@ -97,6 +97,7 @@ function DreamPot({ pot, at }: { pot: Pot; at: Pose2 }) {
   const [before, setBefore] = useState({ state, changed: false });
   if (before.state !== state) setBefore({ state, changed: true });
   const { changed } = before;
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: every new state is one puff
   useEffect(() => {
     if (!changed) return;

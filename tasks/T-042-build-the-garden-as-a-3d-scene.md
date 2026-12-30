@@ -87,8 +87,10 @@ ready. In calm mode nobody moved a single point in 8 seconds (measured with `__g
 and small, lawn green in every globe by day and at night.
 **Works in the browser with a real finger:** two friends, three pots, three doors and the grass (`-g answers`, passed at 02:33 in 1.2 minutes).
 **Written, but not yet seen:** the globes `crumb-kingdom`, `hullabaloo-fair` and `dreamlight-library`.
-**The final pictures** (30 December, 04:37 to 05:06 UTC, all code finished): "garden by day", "from close by", "at night" and "of somebody who has just begun" passed and were looked at on phone, small and tablet.
-**Next step:** play "answers a finger" once more (each test needs up to 170 s without a graphics card), then `npm run check`. `e2e/zz-garden-scene-look.spec.ts` is a scratch file for other looks: delete it at the end.
+**The final pictures** (30 December, 04:37 to 05:13 UTC): all five browser tests passed, their pictures were looked at on phone, small and tablet (each test needs up to 170 s without a graphics card).
+**On real phones** (pictures of `npm run look`, taken for T-224 and T-261): in the iPhone app the garden is the same picture as in the browser, with light, shadows, butterflies and everybody in their place (30 December, 04:54). On Android it appears, too,
+but a system window of the emulator lies over it (04:32). How many pictures per second a real phone paints with 14 friends, nobody has measured yet.
+**Next step:** `npm run check` as a whole, and a look at the garden on a real phone (`npm run look -- phone -g garden`). `e2e/zz-garden-scene-look.spec.ts` is a scratch file for other looks: delete it at the end.
 
 **Seen on GitHub** (01:13 UTC, commit `d0b84dd`): "garden by day" did everything right until its very last line, the touch on the bare ground. Nobody ever stands in front of the pots, so it was not a friend: on a slow computer the answer of a
 touch comes later than the next question. The touches have a test of their own now: it touches everything, waits until the stage has told about all of it, and compares the whole list.
@@ -111,8 +113,8 @@ Decisions, each with its reason:
   its very first frame, so on a computer that paints one picture in two seconds short ones are never seen
 - *Without a buddy the oldest friend stands in front*: somebody always looks at us
 - *A hatched friend stays standing in its pot* as long as we look at it (at least 5 s), and goes home later: this is the moment that everybody waited for, nothing hides it there, and everybody sees where it came from
-- *The model of whoever grows in a pot is fetched while it grows* (`fetchModel`): it may come from a globe that is not on this phone yet, and then an egg would climb out in the moment that everybody waited for. Nothing on the screen tells
-  that it is on its way
+- *The scene never asks who grows in a pot.* The model may belong to a globe that is not on this phone yet, and then an egg would climb out: the pack keeper of the app (`state/packs.ts`) loads the home of every planted seed, one pack after
+  the other, and shows nobody which. The scene did the same a second time for a while, which would have disturbed that order
 - *The empty pot waits unseen under the flower*: when the friend climbed out there was no pot for a moment, until its file was loaded, and the friend stood in the air
 - *A focus looks for the free side* (`freeView`): up to 48 degrees around the friend, or a little more from above. It tries 36 views with the real projection of the camera and takes the cheapest (`COST`): hidden parts of the friend cost most, then
   others who fill the picture in front of it (a flower pot filled the corner of one picture, a slice of toast the lower half of another: around the buttons one sees it, so all of the visible picture counts), then every degree. Rather aside than from
