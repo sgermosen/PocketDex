@@ -52,11 +52,13 @@ On Windows everything runs inside of [WSL](https://learn.microsoft.com/windows/w
 
 ```bash
 git clone --branch claude/hopeful-lamport-b1xenn https://github.com/OWNER/REPO.git mirabrilla && cd mirabrilla
-npm ci
-npm run assets                    # 3D models and sounds; long the first time, quick afterwards
-node tools/bundle-assets.mjs      # puts those of the first globe into the app, and the key that all others are signed with
-npm run dev                       # server, console and app in the browser; no account needed
+npm ci                            # its advice "npm audit fix --force" would break the app
+npx playwright install chromium   # the browser that draws the models
+npm run assets                    # 3D models and sounds: five minutes the first time, quick afterwards
+npm run dev                       # stays open. No account needed; Ctrl+C stops it
 ```
+
+The game is at http://localhost:8081, the console at http://localhost:5173 ([how to get in](../README.md#run-it-on-your-computer)).
 
 **1.2 The real server with a real database, as in the tests**
 
@@ -83,9 +85,8 @@ _An Android phone without a computer, five minutes._ GitHub builds the real app 
 _An iPhone, or an app with a server._ You need a cable and a Mac with Xcode (iPhone) or Android Studio (Android), and phone and laptop in the same Wi-Fi.
 
 ```bash
-node tools/bundle-assets.mjs                            # puts the first models and all sounds into the app
 npm run dev -- server                                   # stays open. The rest in a second window
-cd apps/mobile
+cd apps/mobile                                          # there, after 1.1 has made the models
 export APP_VARIANT=development                          # own name and icon place, next to the app from the store
 export EXPO_PUBLIC_API_URL=http://192.168.0.10:8787     # the address of your laptop
 npx expo run:ios --device        # or: npx expo run:android --device
@@ -125,7 +126,8 @@ Ports 80 or 8025 already taken? Change `HTTP_PORT` and `MAIL_PORT` in `infra/sta
 3. Open only the ports 22, 80 and 443 in the firewall **of the hosting company**. A firewall on the machine is not enough: Docker opens its ports
    [in front of `ufw`](https://docs.docker.com/engine/network/packet-filtering-firewalls/). Our files publish only 80 and 443 to the outside.
 4. At the seller of your domain, add an `A` record `staging.example.com` with the address of the machine (and `AAAA` for IPv6).
-5. On the machine:
+5. On the machine. From here on **always as the same person**: `root`, or your own name when it is in the group `docker`. Whoever is not `root` first makes the folder:
+   `sudo install -d -o "$USER" /srv/mirabrilla`
 
    ```bash
    git clone --branch claude/hopeful-lamport-b1xenn https://github.com/OWNER/REPO.git /srv/mirabrilla && cd /srv/mirabrilla && mkdir -p build
@@ -151,6 +153,9 @@ Ports 80 or 8025 already taken? Change `HTTP_PORT` and `MAIL_PORT` in `infra/sta
    | `SITE_ADDRESS`              | empty. Then Caddy fetches the certificate by itself                                                        |
    | `ADMIN_NETWORKS`            | the address of your home or VPN, for example `203.0.113.7/32`. Everybody else sees "not found" at `/admin` |
 
+   The machine knows the address of your home: `echo $SSH_CLIENT` begins with it. At most homes it changes now and then, and then you see "not found" as well. Write the new one into the same line, then
+   `sh infra/stack.sh staging up -d --no-deps caddy`. An address with colons gets `/64` behind it instead of `/32`.
+
 6. Start and test it:
 
    ```bash
@@ -163,8 +168,7 @@ Ports 80 or 8025 already taken? Change `HTTP_PORT` and `MAIL_PORT` in `infra/sta
 **2.3 A test app that talks to staging**
 
 ```bash
-node tools/bundle-assets.mjs       # on the laptop that made the models of the server: an app only trusts the key of its own models
-cd apps/mobile
+cd apps/mobile                     # on the laptop that made the models of the server (2.2, step 5): an app only trusts the key of its own models
 export APP_VARIANT=development EXPO_PUBLIC_API_URL=https://staging.example.com EXPO_PUBLIC_STORE=sandbox
 npx expo run:ios --device --configuration Release      # or: npx expo run:android --device --variant release
 ```
@@ -311,6 +315,8 @@ streets, too. For the first country begin with 4 processors, 16 GB of memory and
 | GitHub environment `stores`          | What the release workflow needs. GitHub never shows it again                                                         | The workflow, after your "yes"                                                                        |
 | `brand.json`, `infra/production.env`, `infra/operator.env` | Names, addresses and numbers that are not secret. Only `brand.json` is in Git                  | Public, or whoever can log in                                                                         |
 
+**`infra/production.env` and `infra/secrets/production/` do not exist yet:** they come to be on the machine, in [6.3](#63-the-first-start). Until then everything that belongs there waits in the vault, under the name of its line or file.
+
 The contact and the demo family for the testers stand only in the two consoles ([list](store/README.md#1-placeholders)). Never in Git, mail or chat. One key for one purpose. When a person leaves: remove the account and [change the keys](../infra/README.md#keys) that the person could read.
 
 ### 3.2 Apple
@@ -400,7 +406,7 @@ docker run --rm --entrypoint age-keygen mirabrilla-backup > backup-private-key.t
 docker run --rm -i --entrypoint age-keygen mirabrilla-backup -y < backup-private-key.txt > backup_public_key
 ```
 
-Put the whole folder into the vault, then delete it from the computer. `ASSET_SIGNING_KEY` is only for the machine that builds the models, never for the server. Without it GitHub publishes
+Put the whole folder into the vault, then delete it from the computer. In `asset-key.txt` the key is what stands **behind** the first `=`: `ASSET_SIGNING_KEY=abc…=` means that `abc…=` goes to GitHub. `ASSET_SIGNING_KEY` is only for the machine that builds the models, never for the server. Without it GitHub publishes
 no version of the server at all (6.2).
 
 `sh infra/setup.sh production` makes the others on the server: database passwords, `data_keys`, `lookup_key`, `password_peppers`.
@@ -460,7 +466,7 @@ The step from the test track to everybody is always made by a person in the cons
 
 ```bash
 read -rs ASSET_SIGNING_KEY && export ASSET_SIGNING_KEY     # paste it from the vault (3.5): with another key the app refuses the models of your server
-npm ci && npm run assets && node tools/bundle-assets.mjs
+npm ci && npm run assets
 npm run legal -- --release                                 # privacy notice, terms ... for the app. Refuses drafts (6.4)
 cd apps/mobile
 export BUILD_NUMBER=1234                                   # the number (#) of the newest run of "Release to test tracks" at GitHub: higher than all before, lower than its next one
@@ -510,7 +516,7 @@ A line with `::error::` says what a store would refuse, or which promise to the 
 
    ```bash
    read -rs ASSET_SIGNING_KEY && export ASSET_SIGNING_KEY  # as in way B
-   npm run assets && node tools/bundle-assets.mjs && npm run legal -- --release
+   npm run assets && npm run legal -- --release
    grep -v '^apps/mobile/assets/generated/' .gitignore > .easignore
    printf '%s\n' '/infra/secrets/' '/infra/backups/' '/infra/*.env' '!/infra/operator.env' >> .easignore
    cd apps/mobile
