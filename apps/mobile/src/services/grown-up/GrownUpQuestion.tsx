@@ -89,10 +89,15 @@ function Sheet({ question }: { question: OpenQuestion }) {
     if (!calm) nudge.value = withSequence(move(-9), move(8), move(-6), move(4), move(0));
   }, [question.round, calm, nudge]);
 
-  const again = question.round > 0 && !typed && !resting;
+  /** What stands in the place of the answer after a wrong one. While the keys rest, it says why they are pale. */
+  const note = resting
+    ? t('common.network.loading')
+    : question.round > 0 && !typed
+      ? t('common.button.tryAgain')
+      : null;
   const sum = question.factors.map((n) => numberWord(n, languageOf(language))).join(' × ');
   /** An ear hears the numbers and its own answer in one go: a phone reads nothing else that lies in there. */
-  const heard = [sum, typed || (again && t('common.button.tryAgain'))].filter(Boolean).join('. ');
+  const heard = [sum, note ?? typed].filter(Boolean).join('. ');
   const press = (key: string): void => setTyped((old) => (old.length < DIGITS ? old + key : old).replace(/^0+/, ''));
   function check(): void {
     if (grownUpGate.answer(Number(typed))) feel.success();
@@ -146,12 +151,12 @@ function Sheet({ question }: { question: OpenQuestion }) {
               </Words>
               <Live
                 style={[styles.answer, cramped && styles.answerCramped]}
-                says={typed || (again ? t('common.button.tryAgain') : null)}
+                says={note ?? (typed || null)}
                 how="assertive"
               >
-                {again ? (
+                {note ? (
                   <Words align="center" color="soft" testID="grown-up-again">
-                    {t('common.button.tryAgain')}
+                    {note}
                   </Words>
                 ) : (
                   <Words kind={cramped ? 'heading' : 'title'} align="center" testID="grown-up-answer">

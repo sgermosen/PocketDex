@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: S
 area: app
-status: taken
-since: 2026-12-30 12:24
-by: 2026-12-30-a
+status: done
 needs: [T-104]
 files: [apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/voice.ts, apps/mobile/src/features/settings/settings.ts, apps/mobile/src/services/grown-up/GrownUpQuestion.tsx, apps/mobile/src/ui/surfaces/ScreenHeader.tsx, e2e/everybody.spec.ts]
 verify: npx vitest run --project mobile ui && npm run e2e -- everybody -g "large letters"
@@ -27,7 +25,7 @@ Three small things in the kit, seen from outside while T-104 was built. Nothing 
 ## Done when
 - [x] *grown-up* and *grown-ups* stand on one line on 320 points in both languages, and no text is cut
 - [x] The gate shows at least two lines of its reason on the smallest phone with letters of 1.3
-- [ ] `npm run check` is green, and the pictures were looked at
+- [x] `npm run check` is green, and the pictures were looked at
 
 ## Where it stands
 - **Hyphens: built.** `<Words>` keeps every word with a hyphen in one line: `ui/text/hyphens.ts` finds them, `together.native.ts` writes U+2060 behind the hyphen, `together.tsx` (browser) uses a style, so tests find the text as it is written. A word that is too long gives back what large letters have added, then it may break at its hyphen (`whole.native.ts`, `shrink.ts`).
@@ -56,3 +54,7 @@ Three small things in the kit, seen from outside while T-104 was built. Nothing 
 - **Tests (14:05 UTC), all green on GitHub:** everybody (*large letters*, *letters a step larger*, *it says no*, *one hand, the left*), and eleven tests with large letters or with this question in dialog, pairing, place-globe, settings, shell, story and welcome. Here: typecheck, biome on the files, all tests of the app but `gestures.test.ts:96`, which waits for the
   line of T-037 (`stage/flat/FlatGlobe.tsx`).
 - **Missing for `done`:** one whole `npm run check`, which nobody was allowed to run in the shared folder. When it is green, tick the last box and run `node tools/tasks.mjs done T-294`.
+
+**Finished by the lead (14:15 UTC, 30 December).** All 57 flat screens of the real Android app were looked at after the change of `FLAT` (look `phone-mya6brcs`): nothing hangs at the top of its box, nothing is cut, and *grown-ups* stays whole. The check of GitHub on commit `1f8aab4` (run 52765957591) is red in nothing of this task: `gestures.test.ts` waits for T-037,
+`threads.test.ts` was a line in the photo spot that somebody was just writing (green since), and the lint named two files of T-278 and T-233. Still unseen: U+2060 on an iPhone (`screen-hyphens` is in the look `iphone-mya771ja`, see T-300), and VoiceOver and TalkBack in the gate (line H8 of `apps/mobile/README.md`).
+Small and open, for whoever comes by: *Lo que sabemos de ti* leaves *ti* alone in its line at 320 points with the largest letters, and after three wrong answers the keys turn pale without a word why.

@@ -1,0 +1,396 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/packages/globe/src/geometry/union.ts b/packages/globe/src/geometry/union.ts
+index d486943b0f31f7eef8d749719db02f08c0066897..f3828e3aaf1bc63655c3cddc0b7e00352b009b65 100644
+--- a/packages/globe/src/geometry/union.ts
++++ b/packages/globe/src/geometry/union.ts
+@@ -4,8 +4,10 @@
+  * so there is no special case that can break it.
+  */
+ 
++import type { Steps } from '../steps.ts';
++import { finish } from '../steps.ts';
+ import { hypot, simplifyRing } from './lines.ts';
+-import { followLinks, LINKS } from './march.ts';
++import { followSteps, LINKS } from './march.ts';
+ import { signedArea, tidyRing } from './rings.ts';
+ 
+ export interface UniteOptions {
+@@ -19,8 +21,17 @@ export interface UniteOptions {
+   minAreaM2: number;
+ }
+ 
++/** So many lines of the grid between two pauses. */
++const PAUSE = 24;
++
+ /** Sorted [start, end, start, end, ...] of the inside along every grid line. axis 0 = lines along x. */
+-function scan(rings: readonly number[][], axis: 0 | 1, first: number, lines: number, o: UniteOptions): number[][] {
++function* scan(
++  rings: readonly number[][],
++  axis: 0 | 1,
++  first: number,
++  lines: number,
++  o: UniteOptions,
++): Steps<number[][]> {
+   const found: number[][] = Array.from({ length: lines }, () => []);
+   const hits: Array<Array<[at: number, turn: number]>> = Array.from({ length: lines }, () => []);
+   for (const ring of rings) {
+@@ -49,29 +60,37 @@ function scan(rings: readonly number[][], axis: 0 | 1, first: number, lines: num
+       }
+       hits[k] = [];
+     }
++    yield;
+   }
+-  return found.map((spans, k) => {
+-    const line = first + k * o.stepM;
+-    const reach = o.radiusM * o.radiusM - line * line;
+-    if (!spans.length || reach <= 0) return [];
+-    const chord = Math.sqrt(reach);
+-    const pairs: Array<[number, number]> = [];
+-    for (let i = 0; i < spans.length; i += 2) pairs.push([spans[i]!, spans[i + 1]!]);
+-    pairs.sort((p, q) => p[0] - q[0]);
+-    const merged: number[] = [];
+-    for (const [a, b] of pairs) {
+-      const last = merged.length - 1;
+-      if (last > 0 && a - merged[last]! <= o.closeM) merged[last] = Math.max(merged[last]!, b);
+-      else merged.push(a, b);
+-    }
+-    const out: number[] = [];
+-    for (let i = 0; i < merged.length; i += 2) {
+-      const a = Math.max(-chord, merged[i]!);
+-      const b = Math.min(chord, merged[i + 1]!);
+-      if (b > a) out.push(a, b);
+-    }
+-    return out;
+-  });
++  const out: number[][] = [];
++  for (const [k, spans] of found.entries()) {
++    if (k % PAUSE === 0) yield;
++    out.push(insideOf(spans, first + k * o.stepM, o));
++  }
++  return out;
++}
++
++/** One line of the grid: what overlaps becomes one, and whatever lies outside of the disc goes. */
++function insideOf(spans: readonly number[], line: number, o: UniteOptions): number[] {
++  const reach = o.radiusM * o.radiusM - line * line;
++  if (!spans.length || reach <= 0) return [];
++  const chord = Math.sqrt(reach);
++  const pairs: Array<[number, number]> = [];
++  for (let i = 0; i < spans.length; i += 2) pairs.push([spans[i]!, spans[i + 1]!]);
++  pairs.sort((p, q) => p[0] - q[0]);
++  const merged: number[] = [];
++  for (const [a, b] of pairs) {
++    const last = merged.length - 1;
++    if (last > 0 && a - merged[last]! <= o.closeM) merged[last] = Math.max(merged[last]!, b);
++    else merged.push(a, b);
++  }
++  const out: number[] = [];
++  for (let i = 0; i < merged.length; i += 2) {
++    const a = Math.max(-chord, merged[i]!);
++    const b = Math.min(chord, merged[i + 1]!);
++    if (b > a) out.push(a, b);
++  }
++  return out;
+ }
+ 
+ /** Where the area around the inside point ends on its way to the outside point. */
+@@ -82,6 +101,15 @@ function borderBetween(spans: readonly number[], inside: number, outside: number
+   return (inside + outside) / 2;
+ }
+ 
++const ALL_INSIDE = 0x01010101;
++/** The four cells from this node on have the same on all sides, inside or outside: no border runs through them. */
++function isEven(fours: Uint32Array, mask: Uint8Array, node: number, n: number): boolean {
++  const word = fours[node >> 2]!;
++  if (word !== fours[(node + n) >> 2]! || (word !== 0 && word !== ALL_INSIDE)) return false;
++  const side = word & 1;
++  return mask[node + 4] === side && mask[node + n + 4] === side;
++}
++
+ /** Gives back the corners that the grid has cut off. */
+ function squareCorners(ring: number[], reach: number): number[] {
+   const out = [...ring];
+@@ -115,35 +143,45 @@ function squareCorners(ring: number[], reach: number): number[] {
+ }
+ 
+ /** Clean outlines that do not overlap: areas counter-clockwise, holes clockwise. */
+-export function uniteRings(rings: readonly number[][], o: UniteOptions): number[][] {
++export const uniteRings = (rings: readonly number[][], o: UniteOptions): number[][] => finish(uniteSteps(rings, o));
++
++/** The same with pauses. Same outlines, exactly the same result. */
++export function* uniteSteps(rings: readonly number[][], o: UniteOptions): Steps<number[][]> {
+   const usable = rings.map((r) => tidyRing(r)).filter((r) => r.length >= 6);
+   if (!usable.length) return [];
+   const step = o.stepM;
+   // a crooked start keeps grid lines away from round input numbers
+   const first = -o.radiusM - step * 1.3137;
+-  const n = Math.ceil((2 * o.radiusM) / step) + 4;
+-  const rows = scan(usable, 0, first, n, o);
+-  const columns = scan(usable, 1, first, n, o);
++  // four nodes are looked at together below
++  const n = Math.ceil((2 * o.radiusM) / step / 4 + 1) * 4;
++  const rows = yield* scan(usable, 0, first, n, o);
++  const columns = yield* scan(usable, 1, first, n, o);
+   const mask = new Uint8Array(n * n);
+-  rows.forEach((spans, j) => {
++  for (const [j, spans] of rows.entries()) {
++    if (j % PAUSE === 0) yield;
+     for (let k = 0; k < spans.length; k += 2) {
+       const from = Math.ceil((spans[k]! - first) / step);
+       const to = Math.floor((spans[k + 1]! - first) / step);
+       if (to >= from) mask.fill(1, j * n + from, j * n + to + 1);
+     }
+-  });
+-  columns.forEach((spans, i) => {
++  }
++  for (const [i, spans] of columns.entries()) {
++    if (i % PAUSE === 0) yield;
+     for (let k = 0; k < spans.length; k += 2) {
+       const to = Math.floor((spans[k + 1]! - first) / step);
+       for (let j = Math.ceil((spans[k]! - first) / step); j <= to; j++) mask[j * n + i] = 1;
+     }
+-  });
++  }
+ 
+   // edge numbers: even = along x from node (i, j), odd = along y from node (i, j)
+   const next = new Map<number, number>();
++  const fours = new Uint32Array(mask.buffer);
+   for (let j = 0; j + 1 < n; j++) {
++    if (j % PAUSE === 0) yield;
+     const row = j * n;
+     for (let i = 0; i + 1 < n; i++) {
++      // the largest globe has seven million cells, and nearly all of them lie far away from any border
++      while (i % 4 === 0 && i + 4 < n && isEven(fours, mask, row + i, n)) i += 4;
+       const a = mask[row + i]!;
+       const d = mask[row + n + i]!;
+       const code = a + mask[row + i + 1]! * 2 + mask[row + n + i + 1]! * 4 + d * 8;
+@@ -153,7 +191,9 @@ export function uniteRings(rings: readonly number[][], o: UniteOptions): number[
+     }
+   }
+   const out: number[][] = [];
+-  for (const loop of followLinks(next).closed) {
++  const { closed } = yield* followSteps(next);
++  for (const loop of closed) {
++    yield;
+     const ring: number[] = [];
+     for (const edge of loop) {
+       const node = edge >> 1;
+diff --git a/packages/globe/src/map/join.ts b/packages/globe/src/map/join.ts
+index f58f3f832894f44f00fd03eb3d81225b0367adf5..620dfe0f7e181a5dc40eccc7d5f0e5157de4f9ec 100644
+--- a/packages/globe/src/map/join.ts
++++ b/packages/globe/src/map/join.ts
+@@ -4,7 +4,8 @@ import { project } from '@game/core';
+ import type { Box } from '../geometry/lines.ts';
+ import { cutLineToBox, cutLineToDisc, exact, hypot, lengthOf } from '../geometry/lines.ts';
+ import { centreOf, convexHull, isSimple, reversed, signedArea, tidyRing } from '../geometry/rings.ts';
+-import { uniteRings } from '../geometry/union.ts';
++import { uniteSteps } from '../geometry/union.ts';
++import type { Steps } from '../steps.ts';
+ import type { PlacedGlobe } from '../types.ts';
+ 
+ export interface Joined {
+@@ -25,6 +26,8 @@ const WATER_STEP_M = 1.5;
+ const MIN_ROAD_M = 3;
+ const MIN_HOUSE_M2 = 14;
+ const RAD = Math.PI / 180;
++/** So many roads or houses between two pauses. */
++const PAUSE = 32;
+ 
+ /** Moves a list of coordinates from the plane of a pack to the plane of the globe. */
+ const mover = (globe: PlacedGlobe, origin: AtlasPack['origin']): ((p: readonly number[]) => number[]) => {
+@@ -72,7 +75,7 @@ interface CutRoad {
+ }
+ 
+ /** Connects roads that two packs have cut at their common border. */
+-function stitch(roads: CutRoad[], boxes: ReadonlyArray<Box | null>): CutRoad[] {
++function* stitch(roads: CutRoad[], boxes: ReadonlyArray<Box | null>): Steps<CutRoad[]> {
+   const onBorder = (x: number, y: number): boolean =>
+     boxes.some(
+       (b) =>
+@@ -88,7 +91,9 @@ function stitch(roads: CutRoad[], boxes: ReadonlyArray<Box | null>): CutRoad[] {
+       loose.push({ road, last: true, x: p[p.length - 2]!, y: p[p.length - 1]! });
+   }
+   const pairs: Array<{ a: (typeof loose)[number]; b: (typeof loose)[number]; d: number }> = [];
++  yield;
+   for (let i = 0; i < loose.length; i++) {
++    if (i % PAUSE === 0) yield;
+     for (let k = i + 1; k < loose.length; k++) {
+       const a = loose[i]!;
+       const b = loose[k]!;
+@@ -100,7 +105,9 @@ function stitch(roads: CutRoad[], boxes: ReadonlyArray<Box | null>): CutRoad[] {
+   pairs.sort((p, q) => p.d - q.d);
+   const used = new Set<object>();
+   const gone = new Set<CutRoad>();
+-  for (const { a, b } of pairs) {
++  yield;
++  for (const [i, { a, b }] of pairs.entries()) {
++    if (i % PAUSE === 0) yield;
+     if (used.has(a) || used.has(b) || a.road === b.road) continue;
+     used.add(a);
+     used.add(b);
+@@ -121,17 +128,18 @@ function stitch(roads: CutRoad[], boxes: ReadonlyArray<Box | null>): CutRoad[] {
+   return roads.filter((r) => !gone.has(r));
+ }
+ 
+-function joinBuildings(
++function* joinBuildings(
+   globe: PlacedGlobe,
+   packs: readonly AtlasPack[],
+   boxes: ReadonlyArray<Box | null>,
+-): Joined['buildings'] {
++): Steps<Joined['buildings']> {
+   const out: Joined['buildings'] = [];
+   const seen = new Map<string, Array<{ x: number; y: number; area: number }>>();
+-  packs.forEach((pack, k) => {
++  for (const [k, pack] of packs.entries()) {
+     const move = mover(globe, pack.origin);
+     const box = packs.length > 1 ? boxes[k] : null;
+-    for (const b of pack.buildings ?? []) {
++    for (const [n, b] of (pack.buildings ?? []).entries()) {
++      if (n % PAUSE === 0) yield;
+       if (!usable(b.p, 3)) continue;
+       let ring = tidyRing(move(b.p), 0.2);
+       if (ring.length >= 6 && !isSimple(ring)) ring = tidyRing(convexHull(ring), 0.2);
+@@ -161,7 +169,7 @@ function joinBuildings(
+         p: area > 0 ? ring : reversed(ring),
+       });
+     }
+-  });
++  }
+   return out;
+ }
+ 
+@@ -169,7 +177,7 @@ function joinBuildings(
+ const isAtSeam = ({ x0, y0, x1, y1 }: Box, x: number, y: number, r: number): boolean =>
+   Math.min(x - x0, y - y0, x1 - x, y1 - y) < r + SEAM_M;
+ 
+-export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Joined {
++export function* joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Steps<Joined> {
+   const { radiusM } = globe;
+   const boxes = packs.map((p) => tileBox(globe, p));
+   const several = packs.length > 1;
+@@ -178,16 +186,23 @@ export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Join
+   const water: number[][] = [];
+   const spots: Joined['spots'] = [];
+   const quiet: QuietCircle[] = [];
+-  packs.forEach((pack, k) => {
++  for (const [k, pack] of packs.entries()) {
+     const move = mover(globe, pack.origin);
+     const box = several ? boxes[k] : null;
+-    for (const r of pack.roads ?? []) {
++    for (const [n, r] of (pack.roads ?? []).entries()) {
++      if (n % PAUSE === 0) yield;
+       if (!ROAD_CLASSES.includes(r.c) || !usable(r.p, 2)) continue;
+       const p = move(r.p);
+       for (const part of box ? cutLineToBox(p, box) : [p]) roads.push({ c: r.c, p: part, pack: k });
+     }
+-    for (const ring of pack.parks ?? []) if (usable(ring, 3)) parks.push(move(ring));
+-    for (const ring of pack.water ?? []) if (usable(ring, 3)) water.push(move(ring));
++    for (const [n, ring] of (pack.parks ?? []).entries()) {
++      if (n % PAUSE === 0) yield;
++      if (usable(ring, 3)) parks.push(move(ring));
++    }
++    for (const [n, ring] of (pack.water ?? []).entries()) {
++      if (n % PAUSE === 0) yield;
++      if (usable(ring, 3)) water.push(move(ring));
++    }
+     for (const s of pack.spots ?? []) {
+       if (!Number.isFinite(s.x) || !Number.isFinite(s.y)) continue;
+       const [x, y] = move([s.x, s.y]) as [number, number];
+@@ -202,18 +217,20 @@ export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Join
+       const known = box && isAtSeam(box, x, y, r) && quiet.some((o) => o.r >= r && hypot(o.x - x, o.y - y) < SEAM_M);
+       if (!known && hypot(x, y) < radiusM + r) quiet.push({ x, y, r });
+     }
+-  });
+-  if (several) roads = stitch(roads, boxes);
++    yield;
++  }
++  if (several) roads = yield* stitch(roads, boxes);
++  const inside: Joined['roads'] = [];
++  for (const [n, { c, p }] of roads.entries()) {
++    if (n % PAUSE === 0) yield;
++    for (const part of cutLineToDisc(p, radiusM)) if (lengthOf(part) >= MIN_ROAD_M) inside.push({ c, p: part });
++  }
+   const unite = { radiusM, closeM: SEAM_M, minAreaM2: 40 };
+   return {
+-    roads: roads.flatMap((r) =>
+-      cutLineToDisc(r.p, radiusM)
+-        .filter((p) => lengthOf(p) >= MIN_ROAD_M)
+-        .map((p) => ({ c: r.c, p })),
+-    ),
+-    parks: uniteRings(parks, { ...unite, stepM: radiusM > 1400 ? 3 : 2 }),
+-    water: uniteRings(water, { ...unite, stepM: WATER_STEP_M }),
+-    buildings: joinBuildings(globe, packs, boxes),
++    roads: inside,
++    parks: yield* uniteSteps(parks, { ...unite, stepM: radiusM > 1400 ? 3 : 2 }),
++    water: yield* uniteSteps(water, { ...unite, stepM: WATER_STEP_M }),
++    buildings: yield* joinBuildings(globe, packs, boxes),
+     spots,
+     quiet,
+     attribution: [...new Set(packs.map((p) => p.attribution).filter(Boolean))].join(' · '),
+diff --git a/packages/globe/src/map/places.ts b/packages/globe/src/map/places.ts
+index 2f204eb35479faba45e93a9bd50caee1027a15a2..c1277bb64ae11fdc33175f4f00609016d59cb1e5 100644
+--- a/packages/globe/src/map/places.ts
++++ b/packages/globe/src/map/places.ts
+@@ -5,6 +5,7 @@ import { Buckets } from '../geometry/buckets.ts';
+ import type { Box } from '../geometry/lines.ts';
+ import { cutLineToBox, hypot } from '../geometry/lines.ts';
+ import { cellGrid, SlotCode } from '../slots.ts';
++import type { Steps } from '../steps.ts';
+ import type { GlobeMap, Place } from '../types.ts';
+ import type { Ground } from './ground.ts';
+ import { MAJOR_CLEAR_M, ROAD_HALF_M, SIDEWALK_M } from './ground.ts';
+@@ -43,7 +44,7 @@ interface Candidate {
+ }
+ 
+ /** `openLand`: nobody owns the ground, so a place may be anywhere on it (invented meadow). */
+-export function findPlaces(ground: Ground, spots: Joined['spots'], openLand = false): Place[] {
++export function* findPlaces(ground: Ground, spots: Joined['spots'], openLand = false): Steps<Place[]> {
+   const { map, radiusM } = ground;
+   const { salt } = map.globe;
+   const grid = cellGrid(radiusM);
+@@ -62,27 +63,30 @@ export function findPlaces(ground: Ground, spots: Joined['spots'], openLand = fa
+     if (hypot(x0 + middle, y0 + middle) > radiusM + grid.sizeM * 0.71) continue;
+     const box = { x0, y0, x1: x0 + grid.sizeM, y1: y0 + grid.sizeM };
+     const rng = new Rng(hash32(salt, 'place', cell));
++    yield;
+     cells.push({ cell, box, pos: bestIn(ground, box, rng, spotCells.get(cell) ?? [], openLand) });
+   }
+   const taken = cells.flatMap(({ pos }) => pos ?? []);
+   for (const one of cells) {
+     if (one.pos) continue;
++    yield;
+     one.pos = atBorderOf(ground, one.box, taken);
+     if (one.pos) taken.push(one.pos);
+   }
+-  const places = cells.flatMap(({ cell, pos }): Place[] => {
+-    if (!pos) return [];
++  const places: Place[] = [];
++  for (const [n, { cell, pos }] of cells.entries()) {
++    if (n % 32 === 0) yield;
++    if (!pos) continue;
+     const spot = spotAt(ground, pos, spots);
+-    return [
+-      {
+-        slot: code.slotOf(cell),
+-        pos,
+-        ring: ringOf(hypot(pos.x, pos.y), radiusM),
+-        well: false,
+-        ...(spot ? { spot } : {}),
+-      },
+-    ];
+-  });
++    places.push({
++      slot: code.slotOf(cell),
++      pos,
++      ring: ringOf(hypot(pos.x, pos.y), radiusM),
++      well: false,
++      ...(spot ? { spot } : {}),
++    });
++  }
++  yield;
+   chooseWells(places, radiusM);
+   return places;
+ }
