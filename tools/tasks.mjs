@@ -186,42 +186,53 @@ export function taken(text, by, now = new Date()) {
 
 /**
  * Two accounts may have looked at the same list a minute ago. So the task is taken on GitHub first, in the newest version of its file, and then
- * this folder gets the same. Without a network it is only taken here.
+ * this folder gets the same. Without a network it is only taken here. Returns why not, or whether everybody can see it.
  */
 async function take(task, by, { now, trailers }) {
-  const file = `tasks/${task.file}`;
-  const page = `docs/journal/${by}.md`;
-  const local = (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : null);
-  const newPage = local(page) ?? local('docs/journal/TEMPLATE.md');
-  if (local(page) === null) console.log(`${page} is your page now: write its first line.`);
   const { branch } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).config;
   const git = gitIn(root);
+  const here = git('rev-parse', '--abbrev-ref', 'HEAD');
+  if (here !== branch) return { refused: `You are on "${here}". Everybody works on "${branch}": git switch ${branch}` };
+
+  const local = (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : null);
+  const file = `tasks/${task.file}`;
+  const page = `docs/journal/${by}.md`;
+  const isNew = local(page) === null;
+  const firstPage = local(page) ?? local('docs/journal/TEMPLATE.md');
   let refused = '';
-  let told = false;
+  const decide = (read) => {
+    const text = read(file) ?? local(file);
+    const there = parse(task.file, text);
+    if (isNew && read(page) !== null)
+      refused = `${page} is on GitHub already: take the next letter, or git pull --no-rebase when it is your own.`;
+    else if (there.status === 'done' && task.status !== 'done')
+      refused = `Somebody has just finished ${task.id}: git pull --no-rebase.`;
+    else refused = now ? '' : refusal(there, by);
+    if (refused) throw new Error(refused);
+    return { [file]: taken(text, by), ...(read(page) === null ? { [page]: firstPage } : {}) };
+  };
+
+  let isTold = false;
   await alone(root, () => {
     try {
-      const there = claim(root, branch, [`${task.id}: ${by} begins`, ...trailers], (read) => {
-        const text = read(file) ?? local(file);
-        refused = now ? '' : refusal(parse(task.file, text), by);
-        if (read(page) !== null && local(page) === null)
-          refused = `${page} is on GitHub already: take the next letter, or git pull --no-rebase when it is your own.`;
-        if (refused) throw new Error(refused);
-        return { [file]: taken(text, by), ...(read(page) === null ? { [page]: newPage } : {}) };
-      });
-      told = true;
+      const message = [`${task.id}: ${by} begins`, trailers.join('\n')].filter(Boolean);
+      const newest = claim(root, branch, message, decide);
+      isTold = true;
       // with commits that nobody else has yet, the next save puts both together
-      if (!catchUp(root, git('rev-parse', 'HEAD'), there).length) return;
+      const isBehind = git('rev-list', '--count', `${newest}..HEAD`) === '0';
+      if (isBehind && !catchUp(root, git('rev-parse', 'HEAD'), newest).length) return;
     } catch (problem) {
       if (refused) return;
-      if (!told)
+      if (!isTold)
         console.log(
           `GitHub did not answer: perhaps somebody else has this task already. ${problem.stderr ?? problem.message}`,
         );
     }
     writeFileSync(join(root, file), taken(local(file), by));
-    if (local(page) === null) writeFileSync(join(root, page), newPage);
+    if (local(page) === null) writeFileSync(join(root, page), firstPage);
   });
-  return { refused, told };
+  if (isNew && !refused) console.log(`${page} is your page now: write its first line.`);
+  return { refused, isTold };
 }
 
 export function problems(tasks, exists = (path) => existsSync(join(root, path))) {
@@ -350,12 +361,16 @@ async function main(args) {
       const waits = waitsFor(task, tasks, by);
       if (waits.length) fail(`${id} waits for ${waits.join(', ')}.`);
       const trailers = args.filter((_, i) => args[i - 1] === '--trailer');
-      const { refused, told } = await take(task, by, { now: args.includes('--now'), trailers });
+      const { refused, isTold } = await take(task, by, { now: args.includes('--now'), trailers });
       if (refused) fail(refused);
-      const others = clashes(task, tasks);
+      const newest = readTasks();
+      const others = clashes(
+        newest.find((t) => t.id === id),
+        newest,
+      );
       if (others.length) console.log(`Careful: ${others.join(', ')} is in work and changes some of the same files.`);
       return console.log(
-        told ? `${id} is yours, and everybody can see it.` : `${id}: take. Before you begin: npm run save`,
+        isTold ? `${id} is yours, and everybody can see it.` : `${id}: take. Before you begin: npm run save`,
       );
     }
     if (command === 'done') {

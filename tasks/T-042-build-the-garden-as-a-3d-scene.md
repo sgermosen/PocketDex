@@ -87,7 +87,8 @@ ready. In calm mode nobody moved a single point in 8 seconds (measured with `__g
 and small, lawn green in every globe by day and at night.
 **Works in the browser with a real finger:** two friends, three pots, three doors and the grass (`-g answers`, passed at 02:33 in 1.2 minutes).
 **Written, but not yet seen:** the globes `crumb-kingdom`, `hullabaloo-fair` and `dreamlight-library`.
-**Next step:** play the five browser tests one after the other (each needs up to 170 s without a graphics card) and look at their pictures. `e2e/zz-garden-scene-look.spec.ts` is a scratch file for the other looks: delete it at the end.
+**The final pictures** (30 December, 04:37 to 04:58 UTC, all code finished): "garden by day", "from close by" and "at night" passed and were looked at on phone, small and tablet.
+**Next step:** play "of somebody who has just begun" and "answers a finger" once more (each needs up to 170 s without a graphics card), then `npm run check`. `e2e/zz-garden-scene-look.spec.ts` is a scratch file for other looks: delete it at the end.
 
 **Seen on GitHub** (01:13 UTC, commit `d0b84dd`): "garden by day" did everything right until its very last line, the touch on the bare ground. Nobody ever stands in front of the pots, so it was not a friend: on a slow computer the answer of a
 touch comes later than the next question. The touches have a test of their own now: it touches everything, waits until the stage has told about all of it, and compares the whole list.
