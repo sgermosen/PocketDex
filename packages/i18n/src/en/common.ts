@@ -309,6 +309,10 @@ export const common = {
   },
   /** For labels such as "3 / 5". */
   progress: '{have} of {need}',
+  /** For screen readers: the wooden toggle at the upper edge of a sheet. The big button beside the title is only called "Close". */
+  handle: 'Handle. Pull it down to close',
+  /** For screen readers: the cards of a stack, so that they are not mistaken for the way back to the last screen. */
+  card: { before: 'Card before', next: 'Next card' },
   timesItem: '{count} x {item}',
 
   day: {

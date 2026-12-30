@@ -85,6 +85,7 @@ export type { LegalTextProps } from './text/LegalText.tsx';
 export { LegalText } from './text/LegalText.tsx';
 export { boxesIn } from './text/legal.ts';
 export { problemText } from './text/problem.ts';
+export { SpokenTitle } from './text/SpokenTitle.tsx';
 export { inSentences, toSay } from './text/sentences.ts';
 export { useSaid } from './text/useSaid.ts';
 export { useText } from './text/useText.ts';

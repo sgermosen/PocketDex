@@ -236,11 +236,14 @@ describe('a release', () => {
       ]),
     );
   const needsOf = (job: string): string[] => /^ {4}needs: \[(.+)\]$/m.exec(job)?.[1]?.split(', ') ?? [];
-  /** What a job runs when something is really sent. */
-  const commandsOf = (job: string): string[] =>
-    [...job.matchAll(/^ {6}- run: (.+)\n(?: {8}if: (.+)\n)?/gm)]
+  /** What a job runs when something is really sent. Several machines can share the work, each with a "part" of its own. */
+  const commandsOf = (job: string): string[] => {
+    if (job.includes('continue-on-error')) return [];
+    const parts = /matrix: \{ part: \[(.+?)\]/.exec(job)?.[1]?.split(', ') ?? [''];
+    return [...job.matchAll(/^ {6}- run: (.+)\n(?: {8}if: (.+)\n)?/gm)]
       .filter(([, , when]) => !when || when === SENDING)
-      .map(([, command]) => command!);
+      .flatMap(([, command]) => parts.map((part) => command!.replace(/\$\{\{ matrix\.part \}\}/, part)));
+  };
 
   function faultsOfRelease(workflow: string, charter: string): string[] {
     const jobs = jobsIn(workflow);
@@ -260,7 +263,7 @@ describe('a release', () => {
   const charter = read('docs/ENGAGEMENT.md')!;
 
   it('waits for every test that the charter names', () => {
-    expect(Object.keys(jobsIn(release))).toEqual(expect.arrayContaining(['texts', 'android', 'ios']));
+    expect(Object.keys(jobsIn(release))).toEqual(expect.arrayContaining(['texts', 'charter', 'android', 'ios']));
     expect(faultsOfRelease(release, charter)).toEqual([]);
   });
 
@@ -272,8 +275,20 @@ describe('a release', () => {
     expect(faultsOfRelease(release.replace(whole, never), charter)).toEqual([android, ios]);
     // the build for iPhones stands behind the one for Android
     const [first, second] = release.split('\n  ios:\n') as [string, string];
-    const hasty = `${first}\n  ios:\n${second.replace('needs: [assets, texts]', 'needs: [assets]')}`;
+    const hasty = `${first}\n  ios:\n${second.replace('needs: [assets, texts, charter]', 'needs: [assets]')}`;
     expect(faultsOfRelease(hasty, 'Nothing for a browser')).toEqual([ios]);
+    // a machine less, and one that may be red
+    const without = (one: string): string[] =>
+      ['android', 'ios'].map((name) => `${name} is sent without "npm run e2e -- ${one}"`);
+    expect(faultsOfRelease(release.replace('part: [encounter, globe', 'part: [globe'), charter)).toEqual(
+      expect.arrayContaining(without('encounter')),
+    );
+    expect(
+      faultsOfRelease(
+        release.replace('    strategy: { fail', '    continue-on-error: true\n    strategy: { fail'),
+        charter,
+      ),
+    ).toEqual(expect.arrayContaining(without('globe')));
     expect(faultsOfRelease(release, `${charter}\n| E15 | Be kind | \`e2e/nap.spec.ts\`: "sleeps" |`)).toEqual([
       'android is sent without "npm run e2e -- nap"',
       'ios is sent without "npm run e2e -- nap"',

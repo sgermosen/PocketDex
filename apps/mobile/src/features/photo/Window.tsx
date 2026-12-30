@@ -217,7 +217,7 @@ function Standee({ layer, width }: { layer: Extract<Layer, { kind: 'image' }>; w
   }));
   return (
     <Animated.View style={[styles.sheet, place]}>
-      <Image source={layer.source} contentFit="contain" style={StyleSheet.absoluteFill} />
+      <Image source={layer.source} contentFit="contain" aria-hidden style={StyleSheet.absoluteFill} />
     </Animated.View>
   );
 }

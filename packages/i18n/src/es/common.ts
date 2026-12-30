@@ -318,6 +318,8 @@ export const common = {
     players: { one: '{count} persona', other: '{count} personas' },
   },
   progress: '{have} de {need}',
+  handle: 'Asa. Jala hacia abajo para cerrar',
+  card: { before: 'Tarjeta anterior', next: 'Tarjeta siguiente' },
   timesItem: '{count} x {item}',
 
   day: {

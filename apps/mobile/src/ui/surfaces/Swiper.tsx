@@ -74,7 +74,7 @@ export function Swiper({ children, onCard, edge = SPACE.normal }: SwiperProps) {
       <View style={styles.foot}>
         <IconButton
           icon="sign-back"
-          label={t('common.button.back')}
+          label={t('common.card.before')}
           disabled={index === 0}
           feeling={null}
           onPress={() => go(index - 1)}
@@ -98,7 +98,7 @@ export function Swiper({ children, onCard, edge = SPACE.normal }: SwiperProps) {
         </View>
         <IconButton
           icon="sign-next"
-          label={t('common.button.next')}
+          label={t('common.card.next')}
           disabled={index === last}
           feeling={null}
           onPress={() => go(index + 1)}
