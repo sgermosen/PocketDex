@@ -5,9 +5,7 @@ phase: 2
 tier: haiku
 size: S
 area: content
-status: taken
-since: 2026-12-30 10:59
-by: 2026-12-30-a
+status: done
 needs: [T-279]
 files: [packages/content/src/realms/echo-attic.ts, packages/content/src/es/echo-attic.ts]
 verify: npm run content:check -- --only=echo-attic && npm run content:check -- --language=es && npm test -- --project content
@@ -50,7 +48,7 @@ The last column is what is allowed: the two that the element needs anyway, its g
 - [x] Each sentence was read aloud and fits only this one
 - [x] No charm is the own soft spot of more than five
 - [x] No later form has the feeling and the ribbon of the form before it
-- [ ] The page of three of them in the album was looked at (`npm run dev`, or the picture `friend-middle` of `npm run e2e -- album` as the example)
+- [x] The page of three of them in the album was looked at (`npm run dev`, or the picture `friend-middle` of `npm run e2e -- album` as the example)
 
 ## Where it stands
 Written (2026-12-30-a): forty soft spots in English and forty in Spanish, none longer than 60 letters (the limit that `content:check` holds since T-279). The charms: play 5, shine 5, cozy 5, dream 4, breeze 4, splash 3, zap 3, sweet 3, frost 3, bloom 2, tune 2, pebble 1.
@@ -69,3 +67,5 @@ unpluggle now has the ribbon `spiral` (its cable, still curled up) instead of `z
 All the ribbons of the later forms fit their stories; none was changed. The box about the page in the album is the only thing between this task and `done`: it is for the lead.
 
 **The last reader, who had all 368 before them** (2026-12-30-a, 11:28 UTC): new are Tincanto, Housewarble (three creatures played musical chairs) and Anecdodo (four creatures dreamed that something never happens). No charm was changed. Why: *Decided, and why* in the journal. A missing soft spot is an error of `content:check` now, so nothing about `validate.ts` is left.
+
+**The pages of the album** (2026-12-30-a, 11:32 UTC, `web-try-wishes-mya1uhf9`): Claybe, Inkvisible, Locketale and Outgrowl, among them the longest sentence of each language, were looked at in English and in Spanish, on the usual phone and on one of 320 points. Everything fits, and nothing is cut.

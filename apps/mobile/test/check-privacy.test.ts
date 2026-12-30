@@ -268,12 +268,20 @@ describe('the real app', () => {
     expect(out).toContain('nothing to complain about');
   });
 
+  const textsIn = (id: string): typeof english =>
+    JSON.parse(readFileSync(at(`../plugins/texts/${id}.json`), 'utf8')) as typeof english;
+
   it('explains every permission in every language', () => {
     for (const { id } of LANGUAGES) {
       expect(existsSync(at(`../plugins/texts/${id}.json`)), id).toBe(true);
-      const texts = JSON.parse(readFileSync(at(`../plugins/texts/${id}.json`), 'utf8')) as Record<string, string>;
+      const texts = textsIn(id);
       expect(Object.keys(texts).sort(), id).toEqual(Object.keys(english).sort());
       for (const text of Object.values(texts)) expect(text.length, `${id}: ${text}`).toBeGreaterThan(20);
     }
+  });
+
+  it('asks for the position with both reasons: the place of the globe and the live map', () => {
+    expect(textsIn('en').location).toMatch(/globe.*live map/);
+    expect(textsIn('es').location).toMatch(/globo.*mapa en vivo/);
   });
 });

@@ -2,6 +2,7 @@
 import type { GameEvent } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { useEffect } from 'react';
+import type { GameStore } from '../contracts/state.ts';
 import { nav, navStore } from '../nav/nav.ts';
 import { services } from '../services/index.ts';
 import { useDevice, useGame } from '../state/index.ts';
@@ -9,7 +10,7 @@ import { flyRewards } from '../ui/shell/flights.ts';
 import { takeBack, toast } from '../ui/shell/toasts.ts';
 import { playFx } from './FxHost.tsx';
 import type { Scene } from './reactions.ts';
-import { answerTo, UNDISTURBED } from './reactions.ts';
+import { answerTo, UNDISTURBED, wentBackNote } from './reactions.ts';
 import { eveningIsOver, stillNews } from './still-news.ts';
 
 /** Another picture first, then the news. */
@@ -47,7 +48,21 @@ function tell(events: readonly GameEvent[]): void {
   if (fx) playFx(fx);
 }
 
+/** Said once, however often the screens are made anew. */
+let said: GameStore['wentBack'] = null;
+function sayWhoWentBack({ wentBack, content }: Pick<GameStore, 'wentBack' | 'content'>): void {
+  if (!wentBack || wentBack === said) return;
+  said = wentBack;
+  const note = wentBackNote(wentBack, content, createTranslator(useDevice.getState().locale));
+  toast({ ...note, news: true });
+}
+
 export function useReactions(): void {
+  useEffect(() => {
+    // the server may have answered before the first screen was there
+    sayWhoWentBack(useGame.getState());
+    return useGame.subscribe(sayWhoWentBack);
+  }, []);
   useEffect(() => {
     let kept: GameEvent[] = [];
     let timer: ReturnType<typeof setTimeout> | undefined;

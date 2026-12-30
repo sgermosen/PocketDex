@@ -18,7 +18,7 @@ Eight pictures, eight sentences. Wick reads them aloud. Look at them together.
 | A magic lens with a smiling Brumigo in it. Behind it an eye with a sleep mask | "The magic lens shows you Brumigos, and nobody else can look through it." |
 | An album and a row of small footprints | "We remember your Brumigos and how far you walked, so that nothing gets lost." |
 | A grown-up and a child who look at the same page | "Your grown-up can see how far and how long you walked, how many Brumigos you helped and how often you talked together." |
-| Two children who wave with a heart and a sun. A grown-up nods behind each of them | "Friends can only send you pictures and treats or trade Brumigos, and only after your grown-ups said yes." |
+| Two children who wave with a heart and a sun. A grown-up nods behind each of them | "Friends can send you pictures and treats, trade Brumigos and cheer together with you, nothing else. And only after your grown-ups said yes." |
 | A purse in the hand of a grown-up. No advertising boards on the street | "There is no advertising here, and only your grown-up can buy something." |
 | A child who whispers to a grown-up, next to an open letter box | "If something feels strange, or you want us to forget everything, tell your grown-up." |
 

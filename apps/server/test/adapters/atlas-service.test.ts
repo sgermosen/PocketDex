@@ -169,7 +169,7 @@ describe('the Overpass client', () => {
 });
 
 describe('real maps', () => {
-  const stored = () => packFolder(join(folder, 'v2')).read(`12/${X}/${Y}`);
+  const stored = () => packFolder(join(folder, 'v3')).read(`12/${X}/${Y}`);
 
   it('are fetched once, however many families ask', async () => {
     const atlas = createAtlasService(options(), server.tools);
@@ -183,7 +183,7 @@ describe('real maps', () => {
     expect(await again.pack(X, Y)).toEqual(packs[0]);
     expect(server.asked).toHaveLength(1);
     // and another server can use the folder as prepared packs
-    const files = createAtlasService(options({ provider: 'files', filesDir: join(folder, 'v2') }), server.tools);
+    const files = createAtlasService(options({ provider: 'files', filesDir: join(folder, 'v3') }), server.tools);
     expect(await files.pack(X, Y)).toEqual(packs[0]);
   });
 

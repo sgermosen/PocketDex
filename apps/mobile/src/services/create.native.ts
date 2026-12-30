@@ -30,7 +30,15 @@ function simulated(): Partial<Parts> {
   if (process.env.EXPO_PUBLIC_HARNESS === '1') {
     const { simulation } = require('./harness/simulation.ts') as typeof import('./harness/simulation.ts');
     const { clock, steps: s, compass: c, location: l } = simulation;
-    return { clock, steps: s, compass: c, location: l, correctClock: undefined, notBefore: undefined };
+    return {
+      clock,
+      steps: s,
+      compass: c,
+      location: l,
+      correctClock: undefined,
+      notBefore: undefined,
+      aheadBy: undefined,
+    };
   }
   return {};
 }

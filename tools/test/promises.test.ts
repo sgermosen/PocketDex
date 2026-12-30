@@ -20,9 +20,19 @@ function part(file: string, pattern: RegExp): string {
 }
 
 /** The words that a text needs for each language. A new language brings its own. */
-const WORDS: Record<string, { friends: RegExp[]; room: RegExp; street: RegExp }> = {
-  en: { friends: [/picture/, /treat/, /trade/], room: /room for/, street: /a run across the street/ },
-  es: { friends: [/dibujo/, /golosina/, /intercambi/], room: /caben/, street: /se cruza corriendo/ },
+const WORDS: Record<string, { friends: RegExp[]; together: RegExp; room: RegExp; street: RegExp }> = {
+  en: {
+    friends: [/picture/, /treat/, /trade/],
+    together: /cheer.*together/,
+    room: /room for/,
+    street: /a run across the street/,
+  },
+  es: {
+    friends: [/dibujo/, /golosina/, /intercambi/],
+    together: /animar junto/,
+    room: /caben/,
+    street: /se cruza corriendo/,
+  },
 };
 
 const languages = LANGUAGES.map(({ id }) => id);
@@ -68,6 +78,15 @@ it.each([
 ])('friends exchange pictures, treats and creatures: %s, %s', (language, file, pattern) => {
   const text = part(file, pattern);
   for (const word of WORDS[language]!.friends) expect(text).toMatch(word);
+});
+
+it.each([
+  ['en', 'store/REVIEW_NOTES.md', /\bFriends can [^.]*\./],
+  ['en', 'store/AGE_RATING.md', /^\| Can players interact .*$/],
+  ['en', 'legal/en/privacy-for-children.md', /"Friends can [^"]*"/],
+  ['es', 'legal/es/privacy-for-children.md', /«Tus amistades [^»]*»/],
+])('friends also play a Cheer-Off together, live: %s, %s', (language, file, pattern) => {
+  expect(part(file, pattern)).toMatch(WORDS[language]!.together);
 });
 
 it.each(languages)('the rule at the street says what nobody does, not only a proverb: %s', (language) => {

@@ -5,9 +5,7 @@ phase: 2
 tier: haiku
 size: S
 area: content
-status: taken
-since: 2026-12-30 11:13
-by: 2026-12-30-a
+status: done
 needs: [T-279]
 files: [packages/content/src/festivals/*, packages/content/src/es/*]
 verify: npm run content:check && npm run content:check -- --language=es && npm test -- --project content
@@ -58,7 +56,7 @@ The last column is what is allowed: the two that the element needs anyway, its g
 - [x] `npm run content:check` no longer names the festivals, and has no errors in both languages
 - [x] Each sentence was read aloud and fits only this one
 - [x] No later form has the feeling and the ribbon of the form before it
-- [ ] The page of three of them in the album was looked at (`npm run dev`, or the picture `friend-middle` of `npm run e2e -- album` as the example)
+- [x] The page of three of them in the album was looked at (`npm run dev`, or the picture `friend-middle` of `npm run e2e -- album` as the example)
 
 **Seen from outside** (2026-12-30-a, T-279, 11:10 UTC): a sentence has **at most 60 letters, in English and in Spanish**, and `npm run content:check` refuses a longer one. On the smallest phone it stands between the friend and five charms, and each line more takes away a piece of the face.
 
@@ -85,3 +83,5 @@ All the ribbons of the later forms fit their stories; none was changed. The box 
 **Decided by the lead** (11:22 UTC): Wobbolt no longer makes a screw a piece of a board game. Nothing in the game invites a family to put small metal parts among the toys, because the little sister puts them into her mouth. It plays musical chairs now, and knows which chair is going to wobble.
 
 **The last reader, who had all 368 before them** (2026-12-30-a, 11:28 UTC): new are Latecomet, Allofuss, Puffollow, Smellover, Sipphony and Ascensorry (so its line in the table above is older), and Rememberet in English. No charm was changed. Why: *Decided, and why* in the journal. A missing soft spot is an error of `content:check` now, so nothing about `validate.ts` is left.
+
+**The pages of the album** (2026-12-30-a, 11:32 UTC, `web-try-wishes-mya1uhf9`): Allofuss, Cartonaut, Rainblep and Solstilts, among them the longest sentence of each language, were looked at in English and in Spanish, on the usual phone and on one of 320 points. Everything fits, and nothing is cut.

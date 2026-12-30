@@ -9,7 +9,6 @@
  */
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import type { TestInfo } from '@playwright/test';
 import type { ScreenId } from '../apps/mobile/src/contracts/nav.ts';
 import { ALL_SCREENS, everywhere, openAs } from './support/everybody.ts';
 import type { Game, OpenOptions } from './support/game.ts';
@@ -23,9 +22,10 @@ test.describe.configure({ mode: 'parallel' });
 const SHOTS = join(root, '.shots/sizes');
 
 /** -g with the mark of a screen goes only there. */
-function wanted(mine: readonly ScreenId[], { title, config }: TestInfo): ScreenId[] {
-  const asked = [config.grep].flat();
-  return mine.filter((id) => asked.some((one) => new RegExp(one.source, one.flags).test(`${title} @${id}`)));
+function wanted(mine: readonly ScreenId[], title: string): ScreenId[] {
+  // playwright.config.ts writes it down, because a test does not learn what -g has asked for
+  const asked = new RegExp(process.env.E2E_ASKED ?? '');
+  return mine.filter((id) => asked.test(`${title} @${id}`));
 }
 
 /** What lies on every screen, once everything has come to rest. */
@@ -69,7 +69,7 @@ for (const [who, phone, kind] of [
     }, async ({ game }) => {
       test.setTimeout(420_000);
       mkdirSync(SHOTS, { recursive: true });
-      const screens = wanted(mine, test.info());
+      const screens = wanted(mine, test.info().title);
       await sameDice(game);
       const told = await visit(game, screens, phone, `${kind}.told`);
       await loseSizes(game);

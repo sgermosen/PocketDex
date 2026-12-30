@@ -10,6 +10,7 @@ import type { Translator } from '@game/i18n';
 import type { SoundId } from '@game/sound-factory/ids';
 import type { Nav, ScreenId } from '../contracts/nav.ts';
 import type { HapticsService } from '../contracts/services.ts';
+import type { GameStore } from '../contracts/state.ts';
 import type { IconName } from '../ui/icons/names.ts';
 import { iconOr } from '../ui/icons/names.ts';
 import type { Reward } from '../ui/shell/flights.ts';
@@ -68,6 +69,20 @@ const itemIcon = ({ content }: Scene, id: string): IconName => iconOr(content.it
 
 const unless = (scene: Scene, screen: ScreenId, note: Toast): Pick<Reaction, 'note'> =>
   scene.screen === screen ? {} : { note };
+
+/** They were met without a network, and the server could not let them come home. One is named, several are counted. */
+export function wentBackNote(
+  { species, clock }: NonNullable<GameStore['wentBack']>,
+  content: GameContent,
+  t: Translator,
+): Toast {
+  const one = content.speciesById.get(species[0] ?? '');
+  const text = t(clock ? 'shell.note.wentBackClock' : 'shell.note.wentBack', {
+    count: species.length,
+    name: one?.name ?? '',
+  });
+  return { text, key: 'went-back', ...(one ? { species: one } : {}) };
+}
 
 export const REACTIONS: Table = {
   // ---------------------------------------------------------------- walking

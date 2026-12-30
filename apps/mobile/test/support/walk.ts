@@ -33,6 +33,10 @@ function onTheMap({ store, clock, tz }: Walker): From {
 
 function makeFriends(phone: Walker, from: From): void {
   play(phone, { type: 'purify.start', from, mode: 'steps' });
+  finishMeeting(phone);
+}
+/** From the first look to the ribbon. */
+export function finishMeeting(phone: Walker): void {
   play(phone, { type: 'purify.feeling', guess: phone.store.player.encounter!.feelings[0]! });
   while (phone.store.player.encounter?.phase === 'soothe')
     play(phone, { type: 'purify.round', charm: phone.store.player.encounter.charms[0]!, score: 1 });
@@ -46,11 +50,12 @@ export const friendsOf = ({ creatures }: Pick<PlayerState, 'creatures'>): string
     .sort();
 
 /** Walks until so many live here. Every second one waits on the map, the others come along. */
-export function meetUntil(phone: Walker, count: number): void {
+export function meetUntil(phone: Walker, count: number, { map = true }: { map?: boolean } = {}): void {
   while (friendsOf(phone.store.player).length < count) {
     play(phone, { type: 'walk', meters: 70, ms: 56_000, mode: 'steps', ring: 0 }, 60_000);
-    for (const { id } of phone.store.player.personal) makeFriends(phone, { kind: 'personal', id });
-    if (friendsOf(phone.store.player).length < count) makeFriends(phone, onTheMap(phone));
+    for (const { id } of phone.store.player.personal)
+      if (friendsOf(phone.store.player).length < count) makeFriends(phone, { kind: 'personal', id });
+    if (map && friendsOf(phone.store.player).length < count) makeFriends(phone, onTheMap(phone));
   }
   expect(friendsOf(phone.store.player)).toHaveLength(count);
 }
