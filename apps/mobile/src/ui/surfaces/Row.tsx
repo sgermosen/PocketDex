@@ -73,7 +73,8 @@ export function Row({
       accessibilityRole="button"
       accessibilityLabel={text ? `${title}. ${text}` : title}
       {...(hint ? { accessibilityHint: hint } : {})}
-      accessibilityState={{ selected, disabled }}
+      // unlike accessibilityState, browsers hear this as well
+      aria-selected={selected}
       disabled={disabled}
       onPress={() => {
         feel.tap();
