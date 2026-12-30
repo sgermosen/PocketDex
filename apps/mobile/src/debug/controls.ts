@@ -32,6 +32,8 @@ import { measured } from '../stage/use-quality.ts';
 import { engine, payments, useDevice, useGame, useParty, useSession, useWorld } from '../state/index.ts';
 import { testing } from '../state/testing.ts';
 import { pretendKeyboard } from '../ui/keyboard.ts';
+// a phone has another file for this, so the import has no ending
+import { setLetters } from '../ui/text/letters';
 import type { Air } from './registry.ts';
 import { debugTargets, useDebugWeather } from './registry.ts';
 
@@ -175,6 +177,8 @@ export const controls = {
   },
   /** Opens a keyboard of this height, as a phone does when somebody types. 0 closes it. */
   keyboard: (points: number): void => pretendKeyboard(points),
+  /** The text size of the pretend phone: 1 = as drawn, 2 = the largest letters of most phones. Until the page is loaded again. Only in a browser. */
+  letters: (times: number): void => setLetters(times),
   /** What the phone answers when it asks for a grown-up: 'ask' shows the real question. */
   grownUp(answer: 'ask' | 'yes' | 'no'): void {
     grownUpAnswer.current = answer;

@@ -106,7 +106,9 @@ export function MoodFace({ mood, label, size = 84, onPress, state = 'open', turn
       testID={testID}
       accessibilityRole={onPress ? 'button' : 'image'}
       accessibilityLabel={label}
-      accessibilityState={{ selected: state === 'right', disabled: state === 'resting' }}
+      // unlike accessibilityState, browsers hear this as well
+      aria-selected={state === 'right'}
+      aria-disabled={state === 'resting'}
       disabled={!onPress || state !== 'open'}
       onPressIn={() => {
         down.value = glide(1, calm, 'press');

@@ -59,9 +59,13 @@ Lantern, table, tent, fire, friends, letters, signs and buttons are the same as 
 the newest one now (`max_by(.created_at)`, held by a test).
 Of the screens each one lay above the one before, so `screen-settings` and `screen-legal` were photographed while they were still rising. Since then every screen stands alone above the globe and gets four seconds. A meeting does not open by itself (`GlobeScreen` does that when a
 grown-up finger touches it), so the scene opens it.
-**Next:** the same scenes again in the newest app (run 52677084281). Eight more screens are in the list: garden, family, wardrobe, bag, a meeting, and the three
-that are mostly letters (settings, a legal text, credits), as T-073 has asked for.
-**Missing:** step 5 for the rest.
+**`phone-my9nsnys`** (04:54 to 05:10 UTC, green, the newest app with the repair of T-176): attic three times, meeting with and without Mist, campfire, Glow-Up in the light and after it, photo. Compared with the browser side by side, and at full size where something is small:
+- Colours, letters, signs, beams, glow, Mist, fire, coloured lamps, stars, the pink circle, and now also dust and sparks are the same
+- The camera stands farther away and a little to the side in `encounter-*`, `campfire` and `photo`, and there is more haze between: the emulator draws less than one picture in a second, a picture moves the camera on by at most a tenth of a second (`loop.ts`), so it is still flying in.
+  No fault, but nobody should judge the frame of a picture by these
+- 62 times *Unable to generate missing tangents for this model* in the log. We have no bumps that would need them, nothing is to be seen
+**Next:** `phone-my9ntwxc` (eight screens alone above the globe, walk, match, podium), then the eight soothing games (`game-…`) and the page that places the globe (`screen-place-globe`), as T-034 and T-071 have asked for: they are in the list since 05:15 UTC.
+**Missing:** step 5 for these.
 
 **Seen from outside** (2026-12-29-a, lane "settings", 04:36 UTC): the parade has no page yet that is mostly letters. Three lines would show one of each kind on the real Android app: `'screen-settings': screen('settings')`, `'screen-legal': screen('legal', { text: 'privacy-for-children' })` and
 `'screen-credits': screen('credits')`. What could look different there: the shadow and the tail of the bubble, dashed circles, the hyphen that does not break in the ribbon (U+2011 is not in our two fonts), and the string of the volume.

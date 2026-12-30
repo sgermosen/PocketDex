@@ -106,6 +106,20 @@ export const PARADE: Record<string, Step> = {
   'screen-legal': screen('legal', { text: 'privacy-for-children' }),
   'screen-credits': screen('credits'),
   'screen-gallery': screen('gallery'),
+  /** Without a server the map stays empty and says so. */
+  'screen-place-globe': (g) => {
+    g.parent(true);
+    return screen('placeGlobe')(g);
+  },
+  // the eight games as a meeting plays them, with a gesture
+  'game-big-breaths': screen('gallery', { page: 'games/big-breaths' }),
+  'game-warm-heart': screen('gallery', { page: 'games/warm-heart' }),
+  'game-statue': screen('gallery', { page: 'games/statue' }),
+  'game-night-lights': screen('gallery', { page: 'games/night-lights' }),
+  'game-tickle-bubbles': screen('gallery', { page: 'games/tickle-bubbles' }),
+  'game-tippy-tap': screen('gallery', { page: 'games/tippy-tap' }),
+  'game-copycat': screen('gallery', { page: 'games/copycat' }),
+  'game-lullaby': screen('gallery', { page: 'games/lullaby' }),
   /** The last one, because whoever is in the middle of a meeting is taken back to it from everywhere. */
   'screen-encounter': (g) => {
     if (!g.state().player.outing) g.run({ type: 'outing.start', together: true });
