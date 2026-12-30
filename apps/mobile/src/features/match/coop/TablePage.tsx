@@ -117,27 +117,25 @@ export function TablePage(props: TablePageProps) {
   ) : line ? (
     <Note {...line} testID="coop-line" />
   ) : !here ? null : iAmReady ? (
-    <>
-      {hosting && everybody ? (
-        <Button
-          label={t('together.table.start')}
-          icon="stage-together"
-          size="big"
-          wide
-          onPress={() => useParty.getState().begin()}
-          testID="coop-start"
+    hosting && everybody ? (
+      <Button
+        label={t('together.table.start')}
+        icon="stage-together"
+        size="big"
+        wide
+        onPress={() => useParty.getState().begin()}
+        testID="coop-start"
+      />
+    ) : (
+      <Note icon="sign-check" text={words ?? ''} testID="coop-ready-words">
+        <IconButton
+          icon="sign-undo"
+          label={t('together.table.readyOff')}
+          onPress={() => useParty.getState().ready([])}
+          testID="coop-unready"
         />
-      ) : (
-        <Note icon="sign-check" text={words ?? ''} testID="coop-ready-words">
-          <IconButton
-            icon="sign-undo"
-            label={t('together.table.readyOff')}
-            onPress={() => useParty.getState().ready([])}
-            testID="coop-unready"
-          />
-        </Note>
-      )}
-    </>
+      </Note>
+    )
   ) : (
     <Button
       label={t('together.table.readyGo')}

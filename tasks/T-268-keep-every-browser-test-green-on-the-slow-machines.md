@@ -65,9 +65,11 @@ at the very end one commit with `[whole game]` in its message.
   and `creature:262` (picture `left-handed`: something is cut or covered at the end, T-041 is being played by somebody else at the moment)
 
 ## Where it stands
-**From the lead: the complete run on GitHub with the code of 05:36** (run 52688011950, eight machines). Read so far: part 6 and part 8, 118 green and 6 red. The rest follows in this place.
+**From the lead: the complete run on GitHub with the code of 05:36** (run 52688011950, eight machines). Read so far: parts 4, 5, 6 and 8, 235 green and 14 red. The rest follows in this place.
 - `reminder:226` (*fingers that drum on everything*): `dblclick()` on `remind-switch` came while the shield of the first moments still lay on the new sheet. It took the first touch, the second one counted, and the switch stayed on. Tests cannot all think of that: let `settled()` in `e2e/support/game.ts` wait until `first-moments` is gone, because *still* means that a touch counts
 - `settings:258`: the same reason, repaired by its owner since then
+- `outing:160`: a hand that stays for 2.6 seconds was too short for a slow machine. Repaired at 05:46, it stays until the lantern is awake
+- Seven of `place-globe` (T-071, being written at that hour), and part 5 was cut off after 45 minutes for the same reason
 - `story:103` and `story:127`: written into T-036, both are the test. `wardrobe:161` and `wardrobe:193`: written into T-045, the second one is repaired
 
 What each of them was, and what was done. The lines at which the garden stopped on GitHub (193, 254, 467) say the same. The new tests were played here in a copy with the old code as well: red there, green with the repair (album, garden, door of the store).
