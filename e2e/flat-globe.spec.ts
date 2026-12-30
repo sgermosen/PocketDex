@@ -204,6 +204,8 @@ test('a broken picture is no picture: the painted sky and every button stay', as
   });
   await expect(flat(game)).toHaveCount(0);
   await expect(game.control('To the campfire')).toBeVisible();
+  // by then the test has given the streets back
+  await game.settled(1_000);
   await game.at('globe');
   // the phone notes what kind of mistake it was, and not one word of what stood in it
   const notes = game.trouble.splice(0).filter((line) => line.includes('Stumble'));

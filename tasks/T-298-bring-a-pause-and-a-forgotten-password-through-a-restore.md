@@ -36,7 +36,14 @@ A restored backup is up to six hours old. Whoever was paused since then plays ag
 ## Done when
 - [x] A test pauses, ends a pause, locks somebody out and ends a friendship after the "backup", runs `forget.sql`, and finds all four in the restored database
 - [x] Without the live database nothing breaks, and DEPLOYMENT 8 says what to do by hand
-- [ ] `infra/test.sh` is green in the rehearsal on GitHub
+- [x] `infra/test.sh` is green in the rehearsal on GitHub
 
 ## Where it stands
-Just started.
+Everything is built, and the rehearsal on GitHub is green on Intel and ARM (30 December, run 52761651057 of the workflow Containers): there a stranger is locked out after the backup and stays out. Open is only the second pair of eyes.
+
+- `forget` in `backup.sh` brings five tables along with `take TABLE COLUMNS SELECT`; `forget.sql` uses them. Besides the six steps it carries over the lines of the log about pauses (without the one about a danger the export would tell who has cut a contact) and requests that got a no,
+  and it clears presents and trades as the app does after an end or a pause. Without a live database `forget` stops, changes nothing and says which page helps
+- `apps/server/test/support/backup.ts` is new: a restored copy, and `forget` with the SQL of `infra/backup`, in the embedded database and on PostgreSQL. It reads the questions out of `backup.sh`, so a line `take …` has to keep its form. T-142 can use it
+- Played with the real script and two databases of PostgreSQL 16: `backup run`, `restore`, `forget` without and with yes, a second time, with a live database that breaks in the middle, and with none at all. The numbers without and with yes are the same, afterwards both sides have the same rows, and after a failure nothing had changed
+- Not here, but in T-142: the team of the console, new mail addresses, single phones of grown-ups. Both documents say so. Step 5 of T-222 is done by this; its file says it
+- Look first at the order of the statements in `forget.sql`: sessions go before the password changes, because they compare the old one. The texts of DEPLOYMENT 8, *After a restored backup*, were never played with a console

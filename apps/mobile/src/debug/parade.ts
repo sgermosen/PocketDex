@@ -144,6 +144,11 @@ export const PARADE: Record<string, Step> = {
       keeper: keeper(g),
     }),
   'globe-walk': goForAWalk,
+  /** The flat ground is a sketch first. So much later the slowest phone has painted all of it. */
+  'globe-felt': async (g) => {
+    await goForAWalk(g);
+    await pause(30_000);
+  },
   'globe-overview': async (g) => {
     await goForAWalk(g);
     g.scene({ kind: 'globe', view: 'overview' });
