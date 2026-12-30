@@ -768,6 +768,12 @@ test('a line that loses words and takes its time', async ({ game: mum }) => {
     timeout: 15_000,
   });
 
+  tunnel.loses = 'coop.ready';
+  await mark(mum, 'coop-ready').click();
+  await expect(mark(mum, 'coop-ready'), 'the answer never comes, and the button is there again').toBeEnabled();
+  await mark(mum, 'coop-ready').click();
+  await expect(mark(mum, 'coop-ready-words')).toBeVisible();
+
   // a match, a blink without a line, and a server that needs a second to find the table again
   const uids = await mum.do((g) => Object.keys(g.state().player.creatures));
   const me = await mum.do((g) => g.state().session.playerId!);
@@ -775,13 +781,19 @@ test('a line that loses words and takes its time', async ({ game: mum }) => {
   const match = createMatch({ seed: 7, foes, lanes: lanes(me, uids) }, content);
   await fourChairs(mum, { match, emotes: false });
   await expect(mark(mum, 'coop-play')).toBeVisible();
+  await mum.do((g) => {
+    const world = globalThis as { __order?: string[] };
+    const order: string[] = [];
+    world.__order = order;
+    g.services.realtime.listen(({ t }) => void order.push(t));
+    new MutationObserver(() => {
+      if (!order.includes('card') && document.querySelector('[data-testid=coop-over]')) order.push('card');
+    }).observe(document.body, { childList: true, subtree: true });
+  });
   tunnel.slowMs = 1_200;
   tunnel.cut();
-  await expect.poll(() => mum.do((g) => g.services.realtime.state())).not.toBe('open');
-  await expect.poll(() => mum.do((g) => g.services.realtime.state()), { timeout: 20_000 }).toBe('open');
-  await mum.page.waitForTimeout(900);
-  await expect(mark(mum, 'coop-over'), 'the server has not said a word about the match yet').toHaveCount(0);
-  await expect(mark(mum, 'coop-play')).toBeVisible();
-  // now it has: only the table is there, so this match is over
-  await expect(mark(mum, 'coop-over')).toBeVisible({ timeout: 15_000 });
+  // the server knows only the table: this match is over. But nobody says so before the server has said a word about it
+  await expect(mark(mum, 'coop-over')).toBeVisible({ timeout: 30_000 });
+  const order = await mum.do(() => (globalThis as { __order?: string[] }).__order!);
+  expect(order.filter((one) => ['ready', 'party', 'card'].includes(one))).toEqual(['ready', 'party', 'card']);
 });

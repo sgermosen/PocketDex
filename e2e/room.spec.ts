@@ -503,7 +503,7 @@ const backButton = (game: Game) => game.do((g) => g.nav.back());
 test('the own globe stands on the kitchen table, with the real streets in it', async ({ game }) => {
   test.setTimeout(300_000);
   await game.open({ age: 'kid', stage: true });
-  await game.do((g) => g.room({ support: 'full', floor: false, table: false }));
+  await game.do((g) => g.room({ support: 'full' }));
   // with the shadows that most phones can do
   await game.do((g) => g.quality('high'));
   await game.do((g) => g.place());
@@ -514,9 +514,6 @@ test('the own globe stands on the kitchen table, with the real streets in it', a
 
   await onTable(game).click();
   await allClear(game);
-  await says(game, 'Show me a table');
-  await game.picture('table-searching', { also: ['small'] });
-  await game.do((g) => g.room({ floor: true, table: true }));
   await says(game, 'Tap the glass');
   expect(await game.do((g, ms) => g.stage(ms, 3), 60_000 * PATIENCE)).toBe(true);
   await game.picture('table-globe', { also: ['small', 'tablet'] });
@@ -546,9 +543,12 @@ test('the own globe stands on the kitchen table, with the real streets in it', a
   expect(await game.do((g, ms) => g.stage(ms), 40_000 * PATIENCE)).toBe(true);
 
   // nobody has a table: the carpet is fine
-  await game.do((g) => g.room({ light: 1_000, table: false }));
+  await game.do((g) => g.room({ light: 1_000, floor: false, table: false }));
   await onTable(game).click();
   await allClear(game);
+  await says(game, 'Show me a table');
+  await game.picture('table-searching', { also: ['small'] });
+  await game.do((g) => g.room({ floor: true }));
   await says(game, 'Tap the glass');
   expect(await game.do((g, ms) => g.stage(ms, 3), 60_000 * PATIENCE)).toBe(true);
   await game.picture('table-carpet', { also: ['small'] });

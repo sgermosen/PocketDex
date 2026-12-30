@@ -117,13 +117,13 @@ test('a grown-up deletes a child, and its phone plays on with everybody until it
   expect(state.device.parentOpen).toBe(false);
   expect(await friendsOf(kid)).toEqual(friends);
 
-  // three days later, in a forest without a network, and after the app was closed: somebody is out there
+  // eleven days later, longer than any account could have planned for this phone, in a forest without a network: somebody is out there
   await kid.do((g) => g.offline(true));
-  await daysLater(kid, 3);
+  await daysLater(kid, 11);
   await setOut(kid);
   await expect.poll(() => livesThere(kid)).toBeGreaterThan(0);
   await expect(at(kid, 'trouble-thread')).toHaveCount(0);
-  await kid.picture('third-day', { languages: ['en'] });
+  await kid.picture('eleventh-day', { languages: ['en'] });
   await kid.reopen();
   await expect.poll(() => livesThere(kid)).toBeGreaterThan(0);
   expect(await friendsOf(kid)).toEqual(friends);

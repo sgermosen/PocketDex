@@ -1,7 +1,7 @@
 /** Takes the picture of a state in both languages, writes its line above it and puts it where the person with the console finds it. */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import type { Page } from '@playwright/test';
+import type { CDPSession, Page } from '@playwright/test';
 import { boxes } from '../../docs/store/boxes.ts';
 import type { Game } from '../support/game.ts';
 import { expect, PATIENCE, test } from '../support/game.ts';
@@ -126,6 +126,36 @@ export async function withoutNotes(game: Game): Promise<void> {
   }).toPass({ timeout: 90_000 * PATIENCE });
 }
 
+/**
+ * Pixels per point of the phone. Everything is played with one, and only the photo is taken with all of them: a machine without a graphics card
+ * draws nine times as long at three. The camera of the browser stays open, because closing it would undo this.
+ */
+export async function pixelsPerPoint(game: Game, scale: number): Promise<void> {
+  const { width, height } = game.page.viewportSize()!;
+  let eyes = cameras.get(game.page);
+  if (!eyes) cameras.set(game.page, (eyes = await game.page.context().newCDPSession(game.page)));
+  // the stage measures itself only when its size changes
+  for (const more of [1, 0]) {
+    const size = { width, height: height + more, deviceScaleFactor: scale, mobile: false };
+    await eyes.send('Emulation.setDeviceMetricsOverride', size);
+    await game.page.waitForTimeout(300);
+  }
+  await expect
+    .poll(() =>
+      game.page.evaluate(() =>
+        [...document.querySelectorAll('canvas')].every(
+          (one) => one.width < 300 || Math.abs(one.width / one.getBoundingClientRect().width - devicePixelRatio) < 0.1,
+        ),
+      ),
+    )
+    .toBe(true);
+  // a canvas with a new size is empty until the next picture is drawn
+  await game.page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))),
+  );
+}
+const cameras = new WeakMap<Page, CDPSession>();
+
 /** The state that is on the screen, as picture `number` of the listing, in both languages. */
 export async function shoot(
   game: Game,
@@ -135,6 +165,7 @@ export async function shoot(
   const { store, shape } = shapeNow();
   await withoutTools(game);
   await withoutNotes(game);
+  await pixelsPerPoint(game, test.info().project.use.deviceScaleFactor!);
   for (const language of LANGUAGES) {
     await game.do((g, locale) => g.stores.device.getState().change({ locale }), language);
     await game.settled(still);

@@ -88,6 +88,7 @@ export function Sunset({ extended, tight }: { extended: boolean; tight: boolean 
         icon="campfire"
         size="big"
         wide
+        lines={tight ? 1 : 2}
         onPress={() => nav.push('campfire')}
         testID="sunset-campfire"
       />

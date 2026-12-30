@@ -49,6 +49,12 @@ two thumbs by the clock (repaired), and one is a grown-up who confirms the addre
 app is read by `tools/native-privacy.mjs` before anything is kept or sent) and the job of T-113 (pictures for the store pages, `[store pictures]`).
 
 **Third rehearsal, begun 07:43 UTC** with all three words in one message: `encounter`, `globe`, `outing` and `store` were green on GitHub (20 of 20 in the store, 44 of 45 around the globe, the one left compared a space and is repaired), and all 5,981 unit tests here. Everything has to be green, and both stores have to be built (nothing is sent). Then `done`, and tell T-099 and T-113.
+**What came of it (run 52705246393, looked at 08:36 UTC):**
+- Green: *Store texts and charter*, all four parts of *Charter in a browser*, *Models and sounds*, and **Google Play**: bundle and `.apk` were built, and `tools/native-privacy.mjs` has read the finished app
+- *App Store* never began: *The job was not acquired by Runner of type hosted even after multiple attempts*. GitHub had no Mac for twenty minutes. That is no fault of ours and needs another try
+- *Pictures for the store pages* red for the folding phones and the iPhone: the machine draws three pixels per point by hand and the tests did not wait long enough. T-113 has the answer in its hands (play with one pixel per point, and only the photo has all of them)
+
+**Next:** as soon as T-113 has saved that, the fourth rehearsal: a save that really changes something, with `--trailer "[rehearse-release] [whole charter] [store pictures]"`. One line is new since the third: `content:check -- --frozen`, only when something is really sent.
 
 **Seen from outside** (2026-12-29-a, 04:48 UTC): T-099 names `release.yml`, too (taken 04:11). It wants two small things in the jobs `android` and `ios`: the `.apk` is built beside the bundle, and one step in each job reads the finished app
 (`tools/native-privacy.mjs`) before anything is kept or sent. Your job `texts` stays exactly as you leave it. We wait with that until this task is `done`, so that your rehearsals are not disturbed, and put it in anyway if it falls silent.

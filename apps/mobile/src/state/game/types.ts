@@ -16,6 +16,8 @@ export interface GameDeps {
   confirmed(): boolean;
   /** The server takes nothing any more, because the support team has paused this account. */
   paused?(): void;
+  /** The account has a game of its own. The one of this phone waits here, also when that turns out long after signing in. */
+  stayedOutside?(): void;
   timers?: Timers;
   /** Automated tests may use system commands and forget about quiet hours, as long as nobody is signed in. */
   testing?(): { sandbox: boolean } | null;
@@ -31,7 +33,8 @@ export interface Game {
   /**
    * Somebody signs in on this phone. import = the guest's progress moves into the account, as far as the server
    * accepts it. load = the account has its own. keep() stores the session in between, so that a crash loses nothing.
-   * refused = the server does not believe the guest's progress. Rejects without network; the player arrives later.
+   * The game of an account that is gone counts like that of a guest, unless its player sits at the same table still.
+   * refused = the game of this phone stayed outside, and waits here until somebody signs out. Rejects without network; the player arrives later.
    */
   join(playerId: string, how: 'import' | 'load', keep: () => Promise<void>): Promise<{ refused: boolean }>;
   /**

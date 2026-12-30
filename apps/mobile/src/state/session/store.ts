@@ -27,6 +27,8 @@ export interface Session {
   /** What was known last time. Works without network. */
   open(): Promise<void>;
   refreshApprovals(): Promise<void>;
+  /** The game of this phone did not move into the account. */
+  importRefused(): void;
   /** The server does not accept the session any more. */
   expired(): void;
 }
@@ -170,6 +172,9 @@ export function createSession({ net, local, deviceId, vault, attestation, game, 
       show(info);
       const known = await local().get<Known>(ME);
       if (known) store.setState(known);
+    },
+    importRefused() {
+      if (vault.current()) store.setState({ problem: 'importRefused' });
     },
     expired() {
       if (vault.current()) store.setState({ problem: 'expired' });
