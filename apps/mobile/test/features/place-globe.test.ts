@@ -1,17 +1,22 @@
 import type { AtlasPack, LatLng } from '@game/core';
 import { atlasPacks, BALANCE, project } from '@game/core';
+import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import type { Bunch } from '../../src/features/place-globe/cells.ts';
 import { cut, lying } from '../../src/features/place-globe/cells.ts';
-import type { Direction } from '../../src/features/place-globe/placing.ts';
+import type { Direction, Frame } from '../../src/features/place-globe/placing.ts';
 import {
+  covers,
   GLASS_SHARE,
+  isFresh,
   MOST_SQUARES,
   minutesToEdge,
   moved,
   ownEdge,
   placeAt,
+  radiusAt,
   scaleFor,
+  sizeNear,
   squaresFor,
   step,
 } from '../../src/features/place-globe/placing.ts';
@@ -25,6 +30,16 @@ describe('the glass on the map', () => {
   it('always has the same size on the screen, however large the globe is', () => {
     for (const radiusM of [minGlobeM, defaultGlobeM, maxGlobeM])
       expect(2 * radiusM * scaleFor(radiusM, 358)).toBeCloseTo(358 * GLASS_SHARE);
+    expect(radiusAt(scaleFor(defaultGlobeM, 358), 358)).toBeCloseTo(defaultGlobeM);
+  });
+
+  it('only has sizes that can be told apart when somebody reads them', () => {
+    const sizes = new Set(Array.from({ length: 4_000 }, (_, metres) => sizeNear(metres)));
+    expect(Math.min(...sizes)).toBe(minGlobeM);
+    expect(Math.max(...sizes)).toBe(maxGlobeM);
+    const { distance } = createTranslator('en');
+    expect(new Set([...sizes].map(distance)).size).toBe(sizes.size);
+    for (const size of sizes) expect(sizeNear(size)).toBe(size);
   });
 
   it('says how long a family walks to the edge', () => {
@@ -66,6 +81,42 @@ describe('moving the map', () => {
     const back = step(further, 'west', maxGlobeM);
     expect(back.lng).toBeCloseTo(taveuni.lng);
     expect(placeAt({ lat: 84.99, lng: 0 }, { x: 0, y: 5_000 }).lat).toBe(85);
+  });
+});
+
+describe('the picture under the window', () => {
+  const window = (x: number, y: number, scale = 0.2): Frame => ({ middle: { x, y }, scale, width: 350, height: 400 });
+  const picture: Frame = { ...window(1_000, -500), width: 600, height: 700 };
+
+  it('is enough until the window looks over its edge', () => {
+    // 125 points of room on the left and right, 150 above and below: at 0.2 points a metre that is 625 and 750 metres
+    for (const [x, y] of [
+      [0, 0],
+      [620, 0],
+      [-620, 740],
+      [0, -740],
+    ] as const)
+      expect(covers(picture, window(1_000 + x, -500 + y))).toBe(true);
+    for (const [x, y] of [
+      [630, 0],
+      [-630, 0],
+      [0, 760],
+      [0, -760],
+    ] as const)
+      expect(covers(picture, window(1_000 + x, -500 + y))).toBe(false);
+  });
+
+  it('is not enough when the streets have become much larger or smaller', () => {
+    expect(covers(picture, window(1_000, -500, 0.25))).toBe(true);
+    expect(covers(picture, window(1_000, -500, 0.4))).toBe(false);
+    expect(covers(picture, window(1_000, -500, 0.1))).toBe(false);
+  });
+
+  it('is painted again for a map that rests, unless next to nothing has changed', () => {
+    expect(isFresh(picture, window(1_000, -500))).toBe(true);
+    expect(isFresh(picture, window(1_100, -400))).toBe(true);
+    expect(isFresh(picture, window(1_300, -500))).toBe(false);
+    expect(isFresh(picture, window(1_000, -500, 0.21))).toBe(false);
   });
 });
 

@@ -84,9 +84,9 @@ question of the phone. Everything for grown-ups comes after the first smile.
 
 ## Done when
 - [x] Unit tests: `firstScreen` for nothing open, the welcome alone, globe and handshake open, signed in from inside, a screen of the grown-ups on top; `beatOf` for every flag; the rehearsal gives one soft and two plain charms for all three friends
-- [ ] e2e with `game.open({ as: 'new' })`: a `little` one at 15:00, a `kid` at 21:00 and an adult in Spanish play all seven beats without a word typed (ribbon with `drawRibbon` of `e2e/support/meet.ts` from T-033, the game with *That is enough* after 8 s); closed in beat 4, 5 and 7 and opened again; back to another age; *Not today*; *Let's go* ends at the handshake
-- [ ] With big buttons, calm motion, left hand and without the 3D picture every beat can be finished
-- [ ] Pictures of all beats with `also: ['small', 'tablet']`, beats 1, 3, 6 and 7 once with `stage: true`, looked at in both languages
+- [x] e2e with `game.open({ as: 'new' })`: a `little` one at 15:00, a `kid` at 21:00 and an adult in Spanish play all seven beats without a word typed (ribbon with `drawRibbon` of `e2e/support/meet.ts` from T-033, the game with *That is enough* after 8 s); closed in beat 4, 5 and 7 and opened again; back to another age; *Not today*; *Let's go* ends at the handshake
+- [x] With big buttons, calm motion, left hand and without the 3D picture every beat can be finished
+- [x] Pictures of all beats with `also: ['small', 'tablet']`, beats 1, 3, 6 and 7 once with `stage: true`, looked at in both languages
 - [ ] `npm run check` is green
 
 ## Seen on GitHub
@@ -106,12 +106,13 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 Beat 1 `Lantern.tsx`, 2 `WhoPlays.tsx`, 3 `TheKeeper.tsx`, 4 `ShelfStory.tsx`, 5 `FriendsToChoose.tsx`, 6 `FirstMeeting.tsx`, 7 `Door.tsx`. What is decided without a picture has tests (`nav/first.ts`, `beats.ts`,
 `keeper.ts`, `meeting.ts`, `rehearsal.ts`, `ui/game/look.ts`).
 
-`e2e/welcome.spec.ts`: a small child by day, a child in the evening, a grown-up in Spanish, closed in every beat, another age, every hand, big buttons with calm motion on the smallest phone, and the pictures of all beats without the
-3D picture. All of them have passed, the pictures were looked at in both languages and three sizes.
+`e2e/welcome.spec.ts` (15 tests): a small child by day, a child in the evening, a grown-up in Spanish, closed in every beat, another age, every hand, big buttons with calm motion and the left hand on the smallest phone, the pictures of
+all beats without the 3D picture, and lantern, keeper, friend in the Mist and door with it. Every one of them has passed, the pictures were looked at in both languages and three sizes. The celebration and the page above it were looked at
+in 3D with a scratch test: a whole meeting with the 3D picture takes three minutes on a computer without a graphics card, that is no test for every day.
 
-**Missing:** the two tests *with the 3D picture* have not run yet, `npm run check`.
+**Missing:** `npm run check` as a whole.
 
-**Next step:** `npm run e2e -- welcome -g "with the 3D picture"`, look at `.shots/welcome/stage-*.png`.
+**Next step:** `npm run check`, then the second pair of eyes.
 
 Decisions:
 - Taken by hand although T-033 is not `done`: its pieces in `src/meet/` were built at the same moment, only beat 6 needs them.
@@ -132,4 +133,10 @@ Decisions:
 - `LookPicker` has no card of its own and uses `Shelf` and `Plate` of the UI kit, so that the wardrobe (T-045) can lay it on its panel.
 - **Nobody is asked about somebody who has not come yet:** the first question of beat 6 waits until the curtain of the 3D picture is open, at most 9 seconds: the stage itself opens after 8, whatever is missing (`use-curtain.ts`).
 - The Mist in front of the first friend is thinner (0.5) than in a real encounter (0.62): it is the first face that a small child has to read in this game.
-- Beat 7: the three pictures come before the question, also in the evening. Both answers are pictures of the same size (sofa, shoe), because a child decides here.
+- **The first page takes the room that it needs.** It had to leave 150 points to the friend, so on a small phone its question was cut. The camera never gives a friend less than a quarter of the screen: now it stands above the page, or looks
+  out from behind it, and the sticker shows it anyway. What is still too long runs out softly.
+- Beat 1: **the whole dark reacts to a touch**, not only the lantern: a child of four does not have to aim. The sentence below the lantern is placed with the numbers of the camera (`FOOT` in `Lantern.tsx`), because the stage tells nobody
+  where something stands. `CoachMark` got `below` for it.
+- **The keeper in 3D has the hair that was chosen** (`stage/keeper/hair.ts`, which nobody was working on): light strands were mixed with white, so black hair was grey; the ponytail hung behind the head, where nobody sees it who looks at
+  their own face; the headscarf had the colour of the hair instead of the favourite colour. `test/stage/hair.test.ts` looks after it. It waves when the curtain opens and hops when it gets something new.
+- Beat 7: the three pictures come before the question, also in the evening. The question waits until they were seen and the voice has finished, at most 9 seconds. Both answers are pictures of the same size (sofa, shoe), because a child decides here.

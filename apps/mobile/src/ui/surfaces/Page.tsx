@@ -49,7 +49,7 @@ export function Page({ title, icon, ground = 'clear', scroll = true, footer, tes
   const paper = sheet || ground === 'paper';
   const air = footer ? SPACE.small : bottom;
   const around = useMemo(
-    () => ({ below: sheet && !footer ? air + insets.bottom : air, paper }),
+    () => ({ below: sheet && !footer ? air + insets.bottom : air, paper, footer: !!footer }),
     [sheet, footer, air, insets.bottom, paper],
   );
   const height = grows ? styles.fill : styles.shrink;

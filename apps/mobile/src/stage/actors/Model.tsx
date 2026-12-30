@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AssetSource } from '../../contracts/services.ts';
 import { director } from '../director.ts';
 import { useMade } from '../files/made.ts';
+import { useFile } from '../files/use-file.ts';
 import { LIT, SUN } from '../look/groups.ts';
 import type { MaterialName } from '../look/materials.ts';
 import { engineName, materialInUse, seeThrough } from '../look/materials.ts';
@@ -72,16 +73,24 @@ export function Model({
     if (!finished.current) done.current = director.loading(waits, name, unseen);
     return () => done.current?.();
   }, [waits, name, unseen]);
+  const over = (tell: (() => void) | undefined): void => {
+    finished.current = true;
+    done.current?.();
+    tell?.();
+  };
+  const file = useFile(source, () => over(onFail));
   useEffect(() => (loaded ? materialInUse(material) : undefined), [loaded, material]);
   const waiting = usePauseAtTheBeginning(loaded ? late : 0);
   // the engine starts a clip again when it gets a new object, even with the same content. Only `run` may change: it pauses and goes on
   const [playing] = useState(() => (clip ? { name: clip, loop: true } : undefined));
   const run = !still && !waiting;
   const animation = useMemo(() => playing && { ...playing, run }, [playing, run]);
+  if (!file.source) return null;
   return (
     <Viro3DObject
+      key={file.round}
       {...(node ? { ref: node } : {})}
-      source={source as { uri: string }}
+      source={file.source as { uri: string }}
       type="GLB"
       shaderOverrides={[engineName(material)]}
       {...(animation ? { animation } : {})}
@@ -91,15 +100,11 @@ export function Model({
       opacity={seeThrough(material) ? 0.98 : 1}
       ignoreEventHandling
       onLoadEnd={() => {
-        finished.current = true;
-        done.current?.();
         setLoaded(true);
-        onReady?.();
+        over(onReady);
       }}
       onError={() => {
-        finished.current = true;
-        done.current?.();
-        onFail?.();
+        if (!file.again()) over(onFail);
       }}
     />
   );

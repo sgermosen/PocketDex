@@ -23,7 +23,7 @@ export interface ScreenHeaderProps {
 /** Way back, name of the place, one action. */
 export function ScreenHeader({ title, icon, onBack, backSign = 'back', action }: ScreenHeaderProps) {
   const { grownUp } = useTheme();
-  const { heading } = useRoom();
+  const { heading, inFront } = useRoom();
   const t = useText();
   const look = titleLook(title);
   // empty corners keep a short title in the middle. They give way when it needs their room
@@ -36,7 +36,9 @@ export function ScreenHeader({ title, icon, onBack, backSign = 'back', action }:
             <IconButton
               icon={backSign === 'back' ? 'sign-back' : 'sign-close'}
               label={t(backSign === 'back' ? 'common.button.back' : 'common.button.close')}
-              onPress={onBack}
+              onPress={() => {
+                if (inFront?.() ?? true) onBack();
+              }}
               feeling="back"
               testID="back"
             />

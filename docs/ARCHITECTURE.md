@@ -79,6 +79,9 @@ apps/mobile/
   goes throws all built materials away, also those of the one after it. The wish of the screen stays all the time, and the director goes on
   without frames, so that no curtain stays shut. What may open it and what is asked before: only `stage/ar/entrance.ts`. Screens use
   `useRealRoom`.
+- **The engine never gets a file that lies inside of the Android package**, only an address that begins with `file://`
+  (`stage/files/unpack.ts`). It copies a packed file to one fixed place each time while other threads read it, and two equal tulips in one
+  moment end the app. Models go through `<Model>`, which takes care of that; no other place may use `Viro3DObject`.
 - **Services** are the only code that touches sensors, storage, network, store or audio. Every service has a fake, chosen by
   `EXPO_PUBLIC_HARNESS=1`, so that tests can walk, pay and pass attestation without hardware.
 - **Offline first.** The engine runs locally; commands wait in a queue (SQLite) and are sent in batches. The server answers with

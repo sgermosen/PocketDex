@@ -54,8 +54,11 @@ let nextId = 1;
 /** Asks something and waits for the answer. Touching the background means no. */
 export const ask = (question: Question): Promise<boolean> =>
   new Promise((settle) => {
+    const { waiting } = useQuestions.getState();
+    // the second touch of a quick finger came before anybody could see the question. The one answer belongs to the first
+    if (waiting.some(({ title, text }) => title === question.title && text === question.text)) return settle(false);
     // whoever was typing on the page behind it has stopped for now
-    if (useQuestions.getState().waiting.length === 0) Keyboard.dismiss();
+    if (waiting.length === 0) Keyboard.dismiss();
     useQuestions.setState((state) => ({ waiting: [...state.waiting, { ...question, id: nextId++, settle }] }));
   });
 /** Says something that needs one touch. */

@@ -4,9 +4,8 @@ import type { Translation } from '../types.ts';
 
 export const friends = {
   title: 'Amistades',
-  yours: 'Tus amistades',
   card: {
-    show: 'Muéstrale esto a alguien que conoces.',
+    show: 'Muéstralo a alguien que\u00a0conoces.',
     picture: 'Tu imagen. Sus signos son {code}.',
   },
   nobody: 'Las amistades son gente conocida. Un adulto dice que sí a cada una.',
@@ -17,7 +16,7 @@ export const friends = {
     no: 'No, gracias',
     gone: 'Esta pregunta ya no está aquí.',
   },
-  waiting: 'Falta que tu adulto diga sí o no.',
+  waiting: 'Falta que tu adulto diga sí\u00a0o\u00a0no.',
   asked: 'Tu carta va en camino.',
   takeBack: 'Retirarla',
 

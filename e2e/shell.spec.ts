@@ -62,10 +62,51 @@ test('the second touch of a quick finger never reaches what has just come', asyn
   await game.do((g) => g.nav.push('gallery', { page: 'type' }));
   await expect(game.page.getByTestId('screen-gallery')).toHaveCount(2);
   await game.settled();
-  await touchTwice(game, 'back', '[data-testid=screen-gallery]:not([aria-hidden=true])');
+  await touchTwice(game, 'back', '[data-testid=screen-gallery]:not([aria-hidden=true]) [data-testid=ask]');
   await game.settled();
   expect((await game.state()).screen, 'one page back, not two').toBe('gallery');
   await expect(game.page.getByTestId('ask')).toBeVisible();
+});
+
+test('two touches in one moment are one: they come before the glass has changed', async ({ game }) => {
+  const twice = (id: string): Promise<void> =>
+    game.page
+      .getByTestId(id)
+      .filter({ visible: true })
+      .last()
+      .evaluate((one: HTMLElement) => {
+        one.click();
+        one.click();
+      });
+  await game.open({ age: 'kid' });
+  await game.do((g) => {
+    g.nav.push('gallery', { page: 'surfaces' });
+    g.nav.push('gallery', { page: 'type' });
+  });
+  await game.settled();
+  await twice('back');
+  await game.settled();
+  expect((await game.state()).screen).toBe('gallery');
+
+  await twice('ask');
+  await game.tap('A little longer');
+  await game.settled();
+  await expect(game.page.getByTestId('dialog'), 'one question, one answer').toHaveCount(0);
+
+  await game.do((g) => g.nav.push('bag'));
+  await expect(game.page.getByTestId('bag')).toBeVisible();
+  await game.settled();
+  // the ground of the sheet
+  await game.page
+    .getByTestId('screen-bag')
+    .getByRole('button', { name: 'Close' })
+    .first()
+    .evaluate((one: HTMLElement) => {
+      one.click();
+      one.click();
+    });
+  await game.settled();
+  expect((await game.state()).screen).toBe('gallery');
 });
 
 test('the phone stays bright from the first thumb to the good night, without a gap between two screens', async ({

@@ -67,6 +67,7 @@ function Table() {
   useSaid(first ? inSentences([t.nickname(first.nickname), t('friends.asks.question')]) : null);
 
   const letters = [...waiting, ...asked];
+  const somebody = asking.length + letters.length + close.length > 0;
   return (
     <Page
       title={t('friends.title')}
@@ -118,15 +119,7 @@ function Table() {
                 </Rows>
               </Animated.View>
             ) : null}
-            {close.length ? (
-              <Words kind="heading" align="center">
-                {t('friends.yours')}
-              </Words>
-            ) : state === 'loading' ? (
-              <Loading size={56} />
-            ) : asking.length || letters.length || state === 'problem' ? null : (
-              <NobodyYet />
-            )}
+            {somebody || state === 'problem' ? null : state === 'loading' ? <Loading size={56} /> : <NobodyYet />}
           </View>
         }
         {...(kids.length ? { ListFooterComponent: <Children kids={kids} /> } : {})}

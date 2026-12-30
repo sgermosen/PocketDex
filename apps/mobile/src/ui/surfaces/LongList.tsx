@@ -16,18 +16,18 @@ export interface LongListProps<Item> extends Omit<FlatListProps<Item>, keyof Scr
  * runs out at its edges, also under the tab bar, so that nothing looks cut off.
  */
 export function LongList<Item>({ style, contentContainerStyle, ...list }: LongListProps<Item>) {
-  const { below, paper } = useAroundList();
-  const { above, scrolls } = useEdges();
+  const { below, paper, footer } = useAroundList();
+  const edges = useEdges();
   return (
     <View style={[styles.window, { marginBottom: -below }, style]}>
       <FlatList
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         {...list}
-        {...scrolls}
+        {...edges.scrolls}
         contentContainerStyle={[styles.content, { paddingBottom: below + SPACE.small }, contentContainerStyle]}
       />
-      {paper ? <SoftEdges above={above} /> : null}
+      {paper ? <SoftEdges above={edges.above} below={footer && edges.below} /> : null}
     </View>
   );
 }

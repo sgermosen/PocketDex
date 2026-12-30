@@ -20,8 +20,7 @@ class FakeServer {
   readonly waits: number[] = [];
   readonly reports: string[] = [];
   answers: Array<() => Response | Promise<Response>> = [];
-  usual = (): Response | Promise<Response> =>
-    reply(new Village(tileAt(X, Y)).way({ highway: 'residential' }, [10, 10], [90, 10]).elements);
+  usual: () => Response | Promise<Response> = street(X);
   /** The most questions that were open at the same time. */
   together = 0;
   private open = 0;
@@ -47,6 +46,8 @@ class FakeServer {
   };
 }
 const reply = (elements: unknown[], more = {}): Response => Response.json({ version: 0.6, elements, ...more });
+const street = (x: number) => (): Response =>
+  reply(new Village(tileAt(x, Y)).way({ highway: 'residential' }, [10, 10], [90, 10]).elements);
 const status =
   (code: number, headers = {}) =>
   (): Response =>
@@ -167,6 +168,8 @@ describe('the Overpass client', () => {
 });
 
 describe('real maps', () => {
+  const stored = () => packFolder(join(folder, 'v1')).read(`12/${X}/${Y}`);
+
   it('are fetched once, however many families ask', async () => {
     const atlas = createAtlasService(options(), server.tools);
     const packs = await Promise.all([atlas.pack(X, Y), atlas.pack(X, Y), atlas.pack(X, Y)]);
@@ -199,9 +202,7 @@ describe('real maps', () => {
     server.now += 2 * DAY;
     const atlas = createAtlasService(options(), server.tools);
     expect((await atlas.pack(X, Y)).fetchedAt).toBe(first.fetchedAt);
-    await until(
-      async () => ((await packFolder(join(folder, 'v1')).read(`12/${X}/${Y}`))?.fetchedAt ?? 0) > first.fetchedAt,
-    );
+    await until(async () => ((await stored())?.fetchedAt ?? 0) > first.fetchedAt);
     expect(server.asked).toHaveLength(2);
     expect((await createAtlasService(options(), server.tools).pack(X, Y)).fetchedAt).toBeGreaterThan(first.fetchedAt);
   });
@@ -222,23 +223,22 @@ describe('real maps', () => {
     expect(server.asked).toHaveLength(3);
   });
 
-  it('are asked for again after a day when nothing was in them: it is the sea, or a region that the map service has not read', async () => {
+  it('are asked for again after a day when nothing was in them: the sea, or a region that the map service has not read', async () => {
+    const service = () => createAtlasService(options(), server.tools);
     server.usual = () => reply([]);
-    const pack = () => createAtlasService(options(), server.tools).pack(X, Y);
-    const sea = await pack();
+    const sea = await service().pack(X, Y);
     expect(sea).toMatchObject({ roads: [], parks: [], water: [], buildings: [], spots: [] });
     server.now += DAY - 1_000;
-    expect(await pack()).toEqual(sea);
+    expect(await service().pack(X, Y)).toEqual(sea);
     expect(server.asked).toHaveLength(1);
 
-    const { usual } = new FakeServer();
-    server.usual = usual;
+    server.usual = street(X);
     server.now += 2_000;
     // nobody waits for it, the next one has the streets
-    expect(await pack()).toEqual(sea);
-    await until(async () => (await pack()).roads.length === 1);
+    expect(await service().pack(X, Y)).toEqual(sea);
+    await until(async () => (await stored())?.roads.length === 1);
     server.now += 179 * DAY;
-    expect((await pack()).roads).toHaveLength(1);
+    expect((await service().pack(X, Y)).roads).toHaveLength(1);
     expect(server.asked).toHaveLength(2);
   });
 
@@ -258,7 +258,7 @@ describe('real maps', () => {
     server.now += 60 * 60_000;
     expect(await atlas.pack(X, Y)).toEqual(first);
     await until(async () => server.reports.length === 2);
-    expect(await packFolder(join(folder, 'v1')).read(`12/${X}/${Y}`)).toEqual(first);
+    expect(await stored()).toEqual(first);
   });
 
   it('say honestly when there is no map, and never show an invented one', async () => {
@@ -294,8 +294,7 @@ describe('real maps', () => {
     await createAtlasService(options(), server.tools)
       .pack(X + 1, Y)
       .catch(() => {});
-    const { usual } = new FakeServer();
-    server.usual = usual;
+    server.usual = street(X + 2);
     await createAtlasService(options(), server.tools).pack(X + 2, Y);
     server.usual = () => reply([]);
     server.now += 200 * DAY;
