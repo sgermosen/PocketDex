@@ -22,6 +22,8 @@ interface Surroundings {
   water: AreaIndex;
   buildings: AreaIndex;
   closed: AreaIndex;
+  /** Too close to an edge, see edges.ts. */
+  isSteep(p: Vec2): boolean;
 }
 
 /** The first ones win when two places are close to each other. */
@@ -43,7 +45,17 @@ export function spotsIn(
   tile: Tile,
   { places, greens, houses, schools }: Found,
   openPark: ReadonlyMap<Area, Area>,
-  { roads, parks, ...around }: { roads: readonly Road[]; parks: AreaIndex; water: AreaIndex; closed: AreaIndex },
+  {
+    roads,
+    parks,
+    ...around
+  }: {
+    roads: readonly Road[];
+    parks: AreaIndex;
+    water: AreaIndex;
+    closed: AreaIndex;
+    isSteep: Surroundings['isSteep'];
+  },
 ): AtlasPack['spots'] {
   const isPark = new Set(greens);
   const schoolsNear = new PointIndex(schools, SCHOOL_DISTANCE);
@@ -89,10 +101,10 @@ function placeSpots(candidates: readonly Candidate[], around: Surroundings): Arr
 }
 
 function standingPlace(p: Vec2, area: Area | undefined, enough: number, around: Surroundings): Vec2 | undefined {
-  const { walkways, bigRoads, water, buildings, closed } = around;
+  const { walkways, bigRoads, water, buildings, closed, isSteep } = around;
   if (closed.at(p)) return undefined;
   const isGood = (q: Vec2): boolean => {
-    if (closed.at(q) || water.at(q) || buildings.at(q)) return false;
+    if (closed.at(q) || water.at(q) || buildings.at(q) || isSteep(q)) return false;
     for (const [a, b] of bigRoads.near(q, BIG_ROAD_DISTANCE)) {
       if (distanceToSegment(q.x, q.y, a, b) < BIG_ROAD_DISTANCE) return false;
     }

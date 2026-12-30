@@ -47,6 +47,10 @@ describe.each(trees)('%s', (language, tree) => {
     expect(bad).toEqual([]);
   });
 
+  it('writes a hyphen that our letters have, and nothing that nobody can see: <Words> keeps "grown-up" together by itself', () => {
+    expect(lines(tree).filter(([, text]) => /[\u2010\u2011\u200b\u2060\ufeff]/.test(text))).toEqual([]);
+  });
+
   it('never uses a word that we do not write', () => {
     const bad = lines(tree).flatMap(([key, text]) => {
       const found = key.startsWith('harness.') ? null : forbiddenWord(text, language);

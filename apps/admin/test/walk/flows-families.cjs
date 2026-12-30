@@ -106,20 +106,52 @@ async function pauses(browser, options) {
   const visitor = await Visitor.start(browser, { ...options, role: 'support' });
   const { page } = visitor;
   const name = await openPlayer(visitor);
+  const dialog = inDialog(page);
   await page.getByRole('button', { name: 'Pause the account' }).click();
-  await inDialog(page).getByLabel('Why is the account paused?').fill('Plays around the clock');
+  await dialog.getByLabel('Why is the account paused?').fill('Plays around the clock');
+  // without a word for the family nothing is sent
+  await dialog.getByRole('button', { name: 'Pause the account' }).click();
+  await visitor.sees('Please choose what we write.');
+  await visitor.picture('player-pause-incomplete');
+  await dialog.getByLabel('What do we write to the family?').selectOption('danger');
+  await visitor.sees('Nobody gets a letter. Only when a letter could harm somebody.');
+  await visitor.picture('player-pause-danger');
+  await visitor.inspect();
+  await dialog.getByLabel('What do we write to the family?').selectOption('takenOver');
+  await visitor.sees('Also logs out all phones of this player');
   await visitor.picture('player-pause');
   await visitor.inspect();
-  await inDialog(page).getByRole('button', { name: 'Pause the account' }).click();
+  await dialog.getByRole('button', { name: 'Pause the account' }).click();
+  await visitor.sees(/is paused\. (1 letter is|2 letters are) on (its|their) way\./);
   await visitor.sees('This account is paused');
+  await visitor.sees('Reason: Somebody else got into the account.');
   await visitor.settle();
   await visitor.picture('player-paused');
   await visitor.inspect();
   await page.getByRole('button', { name: 'Take the pause back' }).click();
-  await inDialog(page).getByLabel('Why is the pause taken back?').fill('It was a shared phone');
-  await inDialog(page).getByRole('button', { name: 'Let them play again' }).click();
+  await dialog.getByLabel('Why is the pause taken back?').fill('It was a shared phone');
+  await dialog.getByRole('button', { name: 'Let them play again' }).click();
   await visitor.sees(`${name} can play again.`);
   await page.getByText('This account is paused').waitFor({ state: 'detached' });
+
+  // everybody in the family at once, and back
+  await page.getByRole('button', { name: 'Pause this whole family' }).click();
+  await dialog.getByLabel('What do we write to the family?').selectOption('contact');
+  await dialog.getByLabel('Why is the account paused?').fill('Asked to meet again and again');
+  await visitor.picture('player-pause-family');
+  await visitor.inspect();
+  await dialog.getByRole('button', { name: 'Pause the whole family' }).click();
+  await visitor.sees(`The whole family of ${name} is paused.`);
+  await visitor.sees('The whole family was paused.');
+  await visitor.settle();
+  await visitor.picture('player-paused-family');
+  await visitor.inspect();
+  assert.equal(await page.locator('.members li').filter({ hasNotText: 'Paused' }).count(), 0);
+  await page.getByRole('button', { name: 'Let the whole family play again' }).click();
+  await visitor.picture('player-resume-family');
+  await dialog.getByLabel('Why is the pause taken back?').fill('They have answered');
+  await dialog.getByRole('button', { name: 'Let them all play again' }).click();
+  await visitor.sees(`The family of ${name} can play again.`);
   await visitor.stop();
 }
 
@@ -128,7 +160,11 @@ async function riskQueue(browser, options) {
   const { page } = visitor;
   await visitor.open('risk');
   const cards = page.locator('.risk-card');
-  const before = await cards.count();
+  const paused = page.locator('tbody tr');
+  const before = [await cards.count(), await paused.count()];
+  assert.ok(before[1] > 0, 'Whoever is paused stands below the queue');
+  // the number in the navigation counts only those who wait for a decision
+  await page.getByRole('link', { name: new RegExp(`^Risk queue.*${before[0]}`) }).waitFor();
   await cards.first().getByRole('button', { name: 'Harmless' }).click();
   await inDialog(page).getByRole('button', { name: 'Mark as harmless' }).click();
   await visitor.sees('Please write a few words, at least 5 characters.');
@@ -138,13 +174,18 @@ async function riskQueue(browser, options) {
   await inDialog(page).getByRole('button', { name: 'Mark as harmless' }).click();
   await visitor.sees('is marked as harmless.');
   await visitor.settle();
-  assert.equal(await cards.count(), before - 1);
+  assert.equal(await cards.count(), before[0] - 1);
   await cards.first().getByRole('button', { name: 'Pause the account' }).click();
   await inDialog(page).getByLabel('Why is the account paused?').fill('Never makes a mistake, day and night');
+  await inDialog(page).getByLabel('What do we write to the family?').selectOption('robot');
+  await visitor.picture('risk-pause');
+  await visitor.inspect();
   await inDialog(page).getByRole('button', { name: 'Pause the account' }).click();
   await visitor.sees('is paused.');
   await visitor.settle();
-  assert.equal(await cards.count(), before - 2);
+  assert.equal(await cards.count(), before[0] - 2);
+  assert.equal(await paused.count(), before[1] + 1);
+  await paused.last().getByText('Play that no person can do').waitFor();
   await visitor.stop();
 }
 

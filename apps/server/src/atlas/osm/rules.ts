@@ -34,7 +34,7 @@ export const STREETS = 'tertiary tertiary_link unclassified residential living_s
 export const PATHS = 'footway pedestrian path steps track';
 /** Made for somebody else: a child may only use them when the map says so. */
 export const PATHS_FOR_OTHERS = 'cycleway bridleway';
-export const TRACKS = 'rail light_rail narrow_gauge subway tram funicular';
+export const TRACKS = 'rail light_rail narrow_gauge subway tram funicular preserved';
 const SIDEWALK = 'both left right yes separate';
 const NONE = 'no none';
 
@@ -133,17 +133,22 @@ export const isRoundabout = (tags: Tags): boolean =>
 
 /** Ground where nobody should look for creatures: closed, dangerous, or a place for quiet. true = any value. */
 export const CLOSED_GROUND: Readonly<Record<string, string | true>> = {
-  aeroway: 'aerodrome heliport helipad runway taxiway apron',
+  aeroway: 'aerodrome airstrip heliport helipad runway taxiway apron',
   amenity:
     'school kindergarten childcare prison police fire_station embassy grave_yard hospital clinic nursing_home social_facility parking bus_station fuel animal_shelter animal_boarding',
   attraction: 'animal',
+  hazard: 'minefield shooting_range',
   landuse:
-    'military industrial railway port harbour garages depot construction brownfield quarry landfill cemetery farmyard',
-  leisure: 'sports_centre stadium water_park marina golf_course shooting_ground horse_riding dog_park',
+    'military industrial railway port harbour garages depot construction brownfield quarry landfill cemetery farmyard animal_keeping',
+  leisure:
+    'sports_centre stadium water_park marina golf_course disc_golf_course shooting_ground firing_range horse_riding dog_park',
   man_made: 'works wastewater_plant',
   military: true,
+  natural: 'scree glacier',
   office: 'diplomatic',
+  'piste:type': 'downhill sled snow_park ski_jump',
   power: 'plant substation',
+  sport: 'shooting archery golf disc_golf motor motocross karting horse_racing equestrian model_aerodrome free_flying',
   tourism: 'zoo theme_park camp_site caravan_site',
   zoo: true,
 };
@@ -163,7 +168,53 @@ export const SCHOOLS = 'school kindergarten childcare';
 export const isSchool = (tags: Tags): boolean => oneOf(tags.amenity, SCHOOLS);
 
 /** Only the paths through it are good to walk on. */
-export const isMarsh = (tags: Tags): boolean => oneOf(tags.natural, 'wetland mud');
+export const MARSH = 'wetland mud sinkhole';
+export const isMarsh = (tags: Tags): boolean => oneOf(tags.natural, MARSH);
+
+/**
+ * Whoever looks at a phone sees the next step last. Nobody waits so close to a place where one step to the side is one too many, or where
+ * something comes down or drives out. Neither side of an edge is safe: from below things fall. Every word and its reason: tasks/T-296.
+ */
+const AWAY_M = { far: 10, near: 6, onIt: 3 } as const;
+export const DANGERS: Readonly<Record<string, Readonly<{ far?: string; near?: string }>>> = {
+  aerialway: { near: 'zip_line drag_lift t-bar j-bar platter rope_tow magic_carpet' },
+  amenity: { near: 'parking_entrance hunting_stand' },
+  barrier: { near: 'retaining_wall city_wall ditch cattle_grid' },
+  hazard: { far: 'cliff falling_rocks landslide rock_slide avalanche' },
+  highway: { far: 'construction' },
+  leisure: { near: 'slipway' },
+  man_made: { far: 'mineshaft adit beehive', near: 'embankment cutting quay pier breakwater groyne water_well' },
+  natural: { far: 'cliff arete sinkhole cave_entrance geyser hot_spring fumarole', near: 'earth_bank gully' },
+  'piste:type': { far: 'downhill sled snow_park ski_jump' },
+  railway: { far: 'construction', near: 'miniature' },
+  tourism: { far: 'viewpoint' },
+  waterway: { far: 'dam weir waterfall lock_gate sluice_gate' },
+};
+const dangers = Object.entries(DANGERS);
+/** Their height says how bad it is, when the map knows it. */
+const isDrop = ({ natural, barrier, man_made }: Tags): boolean =>
+  oneOf(natural, 'cliff earth_bank') || barrier === 'retaining_wall' || oneOf(man_made, 'embankment cutting');
+/** Below this it is a step or a bench, from here on it is as bad as a cliff. */
+const DROP_HEIGHT_M = { least: 1, high: 2 } as const;
+
+/** So many metres nobody waits near it. 0: it is no danger that the map knows. */
+export function dangerReach(tags: Tags): number {
+  if (isUnderground(tags)) return 0;
+  // closed ground, but the path along its edge is not
+  const isFar = tags.landuse === 'quarry' || dangers.some(([key, { far }]) => far && oneOf(tags[key], far));
+  if (!isFar && !dangers.some(([key, { near }]) => near && oneOf(tags[key], near))) return 0;
+  const height = isDrop(tags) ? metresIn(tags.height) : Number.NaN;
+  if (height < DROP_HEIGHT_M.least) return 0;
+  return isFar || height >= DROP_HEIGHT_M.high ? AWAY_M.far : AWAY_M.near;
+}
+
+const isYes = (value: string | undefined): boolean => Boolean(value) && value !== 'no';
+
+/** The same for a way on which people walk: over a bridge or a bank they go on, and on steps they look at their feet. */
+export function wayReach(tags: Tags): number {
+  if (isYes(tags.bridge) || isYes(tags.embankment)) return AWAY_M.near;
+  return tags.highway === 'steps' ? AWAY_M.onIt : 0;
+}
 
 /** Green that everybody may enter. Gardens need a name or an invitation, because most of them are private. */
 export function isPublicGreen(tags: Tags): boolean {
@@ -206,6 +257,12 @@ export function streamWidth(tags: Tags): number | undefined {
 export const isBuilding = (tags: Tags): boolean =>
   Boolean(tags.building) && !oneOf(tags.building, 'no roof ruins') && !isUnderground(tags);
 
+/** "3", "3,5 m" or "12'". NaN when it says nothing. */
+function metresIn(text = ''): number {
+  const feet = /^(\d+)'/.exec(text);
+  return feet ? Number(feet[1]) * 0.3048 : Number.parseFloat(text.replace(',', '.'));
+}
+
 const USUAL_HEIGHT: Readonly<Record<string, number>> = {
   garage: 3,
   garages: 3,
@@ -231,8 +288,7 @@ const USUAL_HEIGHT: Readonly<Record<string, number>> = {
 /** Height in whole metres from the map, from the number of floors, or as usual for this kind and size of house. */
 export function buildingHeight(tags: Tags, areaM2: number): number {
   const limit = (h: number): number => Math.round(Math.max(2, Math.min(250, h)));
-  const feet = /^(\d+)'/.exec(tags.height ?? '');
-  const height = feet ? Number(feet[1]) * 0.3048 : Number.parseFloat((tags.height ?? '').replace(',', '.'));
+  const height = metresIn(tags.height);
   if (height > 0) return limit(height);
   const floors = Number.parseFloat(tags['building:levels'] ?? '');
   if (floors > 0) return limit(floors * 3.1 + 1.5 + (Number.parseFloat(tags['roof:levels'] ?? '') || 0) * 2.4);
@@ -250,6 +306,8 @@ export function spotKind(tags: Tags, inPark: boolean): SpotKind | undefined {
   if (tags.highway === 'pedestrian' && tags.area === 'yes' && tags.name) return 'plaza';
   if (tags.leisure === 'garden') return isPublicGreen(tags) ? 'garden' : undefined;
   if (tags.leisure === 'fitness_station') return 'sport';
+  // everybody stands in the middle of a place, and here somebody rides through it
+  if (oneOf(tags.sport, 'skateboard bmx scooter roller_skating cycling')) return undefined;
   if (oneOf(tags.leisure, 'pitch track')) return inPark || isInvited(tags) ? 'sport' : undefined;
   return isPublicGreen(tags) ? 'park' : undefined;
 }

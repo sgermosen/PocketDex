@@ -159,7 +159,6 @@ export function createServices(
   const pauses = new Pauses({
     base,
     players,
-    families,
     accounts,
     sessions,
     approvals,

@@ -4,7 +4,9 @@ import { boundsOf } from '../tile.ts';
 import {
   BIG_ROADS,
   CLOSED_GROUND,
+  DANGERS,
   GATES,
+  MARSH,
   PATHS,
   PATHS_FOR_OTHERS,
   POOLS,
@@ -20,6 +22,8 @@ export const QUERY_TIMEOUT_S = 60;
 
 /** The same words as in the rules, so that nothing they need is forgotten here. */
 const any = (words: string): string => words.replaceAll(' ', '|');
+/** Also as one of several words: "downhill;sled". */
+const oneOf = (key: string, words: string): string => `["${key}"~"(^|;)(${any(words)})(;|$)"]`;
 
 const WAYS = [
   `["highway"~"^(${any([BIG_ROADS, STREETS, PATHS, PATHS_FOR_OTHERS].join(' '))})$"]`,
@@ -30,20 +34,19 @@ const WAYS = [
 /** Closed ways and multipolygons. */
 const AREAS = [
   '["building"]',
-  '["natural"~"^(water|wetland|mud)$"]',
+  `["natural"~"^(water|${any(MARSH)})$"]`,
   '["waterway"~"^(riverbank|dock)$"]',
   '["landuse"~"^(reservoir|basin|recreation_ground|village_green)$"]',
   `["leisure"~"^(park|common|recreation_ground|garden|${any(POOLS)})$"]`,
-  ...Object.entries(CLOSED_GROUND).map(([key, words]) =>
-    words === true ? `["${key}"]` : `["${key}"~"(^|;)(${any(words)})(;|$)"]`,
-  ),
+  ...Object.entries(CLOSED_GROUND).map(([key, words]) => (words === true ? `["${key}"]` : oneOf(key, words))),
 ];
-/** Also single points. */
+/** Also single points, and the dangers lines as well. */
 const PLACES = [
   '["leisure"~"^(playground|fitness_station|pitch|track)$"]',
   '["amenity"~"^(library|fountain)$"]',
   '["tourism"="museum"]',
   '["place"="square"]',
+  ...Object.entries(DANGERS).map(([key, { far, near }]) => oneOf(key, [far, near].filter(Boolean).join(' '))),
 ];
 
 const POINTS = [

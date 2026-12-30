@@ -7,6 +7,7 @@ import { frameOf, toMetres } from '../tile.ts';
 import { letOthersWork } from '../turns.ts';
 import type { Projector } from './areas.ts';
 import { AreaIndex, areaOf } from './areas.ts';
+import { circlesAround, insideOf } from './edges.ts';
 import { openParks, openPools, seaIn, townAround } from './land.ts';
 import type { RoughPack } from './limits.ts';
 import { fitIntoLimit } from './limits.ts';
@@ -47,7 +48,8 @@ export async function convertOsm(
   const lakes = [...found.water.flatMap(visible), ...seaIn(tile, found)];
   const pools = found.pools.flatMap(visible);
   const water = new AreaIndex([...lakes, ...pools]);
-  const spots = spotsIn(tile, found, openPark, { roads, parks, water, closed });
+  const quiet = circlesAround(found.edges, tile);
+  const spots = spotsIn(tile, found, openPark, { roads, parks, water, closed, isSteep: insideOf(quiet) });
   lakes.push(...openPools(pools, { roads, parks: [...openPark.values()], spots }));
 
   await letOthersWork();
@@ -71,6 +73,7 @@ export async function convertOsm(
     buildings: found.houses.flatMap(({ area, h }) => house(area, h, tile)),
     spots,
     ...(names.length ? { names } : {}),
+    ...(quiet.length ? { quiet } : {}),
     attribution: OSM_ATTRIBUTION,
     fetchedAt: now,
   };

@@ -13,7 +13,17 @@ import type {
   Result,
   SyncResponse,
 } from '@game/core';
-import { BALANCE, DEFAULT_LIVE, execute, HOUR, isSystemCommand, leaveAccount, migrate, newPlayer } from '@game/core';
+import {
+  BALANCE,
+  DEFAULT_LIVE,
+  execute,
+  HOUR,
+  isSystemCommand,
+  leaveAccount,
+  migrate,
+  newPlayer,
+  withClockPutBack,
+} from '@game/core';
 import { createStore } from 'zustand/vanilla';
 import { NetError } from '../../contracts/services.ts';
 import type { GameStore } from '../../contracts/state.ts';
@@ -183,14 +193,13 @@ export function createGame(deps: GameDeps): Game {
    * What a phone with a wrong clock has calculated differs a little: revision 0 never fits, so the server answers with its own version.
    */
   function putRight(now: number): void {
+    const believed = queue.last?.at ?? now;
     if (!queue.noLaterThan(now, deps.aheadBy?.())) return;
     rev = 0;
     movedBack = true;
-    // the walk that is still going on has moved as well. Otherwise the phone does not notice that hours have passed since, and the server does
-    const { player } = store.getState();
-    const { at, shownAt = at } = queue.last!;
-    if (player.outing)
-      store.setState({ player: { ...player, outing: { ...player.outing, seenAt: at, aheadBy: shownAt - at } } });
+    const { at } = queue.last!;
+    const player = withClockPutBack(store.getState().player, believed - at, at, queue.claims);
+    store.setState({ player });
     keepTime(player);
     saver.within(0);
   }

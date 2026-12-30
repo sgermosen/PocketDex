@@ -1,6 +1,6 @@
 /**
  * Keeps packs small enough for a phone on a bad network. Dense square kilometres give first, and in them the smallest
- * houses and the paths beside streets. The names of the streets go after all houses.
+ * houses and the paths beside streets. The names of the streets go after all houses. Where nobody may wait is never given up.
  */
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
@@ -19,9 +19,11 @@ const costOf = (list: ReadonlyArray<{ p: number[] }>): number => list.reduce((su
 const SHARE_FOR_ROADS = 0.45;
 /** The name of a street takes about as much as so many corners. */
 const NAME = 5;
+/** A circle in which nobody waits. */
+const CIRCLE = 2;
 /** Metres. A name lies on its street, and the corners of the street have been moved a little to save some of them. */
 const ON_THE_WAY_M = 5;
-/** Below this only parks and water are left, which are never given up. */
+/** Below this only parks, water and circles are left, which are never given up. */
 const NOTHING_LEFT = 500;
 
 export interface RoughPack extends Omit<AtlasPack, 'roads'> {
@@ -42,7 +44,9 @@ export async function fitIntoLimit(rough: RoughPack, tile: Tile, maxBytes = MAX_
   }
 }
 
-const costOfAreas = ({ parks, water }: RoughPack): number => [...parks, ...water].reduce((sum, p) => sum + cost(p), 0);
+/** Of everything that is never given up. */
+const costOfAreas = ({ parks, water, quiet = [] }: RoughPack): number =>
+  [...parks, ...water].reduce((sum, p) => sum + cost(p), CIRCLE * quiet.length);
 
 const plain = (
   { names: _, ...rough }: RoughPack,

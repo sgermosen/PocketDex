@@ -3,7 +3,7 @@
  * say nothing about the real one.
  */
 import { content } from '@game/content';
-import type { AdminRole, Grant, Page, RouteBody } from '@game/core';
+import type { AdminRole, Grant, Page, PauseRequest, RouteBody } from '@game/core';
 import { ADMIN_ACCESS, ADMIN_ROLES, adminMay, DAY, HEADERS, MINUTE } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import type { GuardedRoute } from '../src/api/context.tsx';
@@ -376,6 +376,30 @@ describe('data', () => {
       yesHere: friend.yesThere,
       yesThere: friend.yesHere,
     });
+  });
+
+  it('pauses a whole family like the real server, and leaves whoever was paused alone', async () => {
+    const { client, server, signIn } = openConsole();
+    await signIn('support');
+    const familyOf = (id: string) => server.store.players.filter((p) => p.familyId === id);
+    const kid = server.store.players.find(
+      (p) => p.role === 'kid' && familyOf(p.familyId).length > 2 && familyOf(p.familyId).every((q) => !q.suspended),
+    )!;
+    const everybody = familyOf(kid.familyId);
+    const alone = everybody.find((p) => p !== kid)!;
+    const send = (id: string, body: PauseRequest, whole = true) =>
+      whole
+        ? client.call('POST /admin/api/players/:id/suspend-family', { params: { id }, body })
+        : client.call('POST /admin/api/players/:id/suspend', { params: { id }, body });
+    const reason = 'Bothers a child';
+    await send(alone.state.id, { suspended: true, reason, why: 'robot' }, false);
+    expect((await send(kid.state.id, { suspended: true, reason, why: 'contact' })).letters).toBeGreaterThan(0);
+    const seen = await client.call('GET /admin/api/players/:id', { params: { id: kid.state.id } });
+    expect(seen.household).toEqual({ players: everybody.length, playing: 0, paused: true });
+    expect(seen.pause).toMatchObject({ why: 'contact', family: true });
+    await send(kid.state.id, { suspended: false, reason });
+    expect(everybody.filter((p) => p.suspended)).toEqual([alone]);
+    expect((await send(alone.state.id, { suspended: true, reason, why: 'danger' })).letters).toBe(0);
   });
 
   it('is the same every time, so that pictures can be compared', () => {

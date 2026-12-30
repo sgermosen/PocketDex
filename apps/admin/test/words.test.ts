@@ -59,6 +59,8 @@ describe('signals', () => {
       '47 minutes of walking too many',
     );
     expect(signalText({ rule: 'integrity', detail: 'no proof' })).toBe('No proof');
+    expect(signalText({ rule: 'awake', detail: '2027-03-09' })).toMatch(/Mar.9/);
+    expect(signalText({ rule: 'phones', detail: '4 families' })).toBe('4 families');
   });
 });
 
@@ -75,12 +77,14 @@ describe('the audit log', () => {
       'player.view',
       'grant.approve',
       'risk.clear',
+      'family.suspend',
       'order.refund',
       'staff.change',
       'live.publish',
       'job.run',
     ];
     expect(kinds.map((action) => targetKind({ action, target: 'x' }))).toEqual([
+      'player',
       'player',
       'player',
       'player',
@@ -104,6 +108,17 @@ describe('the audit log', () => {
     ).toEqual(['Role: Editor', 'Account switched off', 'Authenticator app unlinked']);
     expect(describeDetail({ action: 'login.failed', detail: { reason: 'code' } })).toEqual(['Wrong one-time code']);
     expect(describeDetail({ action: 'live.publish', detail: { version: 15 } })).toEqual(['Version 15']);
+    const pause = { reason: 'Three in turns', why: 'robot', letters: 1 };
+    expect(describeDetail({ action: 'family.suspend', detail: pause })).toEqual([
+      '"Three in turns"',
+      'Reason: Play that no person can do',
+      '1 letter',
+    ]);
+    // a reason that came later than this console
+    expect(describeDetail({ action: 'player.suspend', detail: { why: 'moon', letters: 0 } })).toEqual([
+      'Reason: moon',
+      '0 letters',
+    ]);
   });
 
   it('never hides a detail that it does not know', () => {

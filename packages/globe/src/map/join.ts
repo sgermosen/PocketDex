@@ -165,6 +165,10 @@ function joinBuildings(
   return out;
 }
 
+/** Does a circle touch the border of a square, or lie outside? In a town with many steps nobody compares it with all the others. */
+const isAtSeam = ({ x0, y0, x1, y1 }: Box, x: number, y: number, r: number): boolean =>
+  Math.min(x - x0, y - y0, x1 - x, y1 - y) < r + SEAM_M;
+
 export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Joined {
   const { radiusM } = globe;
   const boxes = packs.map((p) => tileBox(globe, p));
@@ -195,7 +199,7 @@ export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Join
       if (![east, north, r].every(Number.isFinite)) continue;
       const [x, y] = move([east, north]) as [number, number];
       // a circle at a seam is in both squares
-      const known = quiet.some((o) => o.r >= r && hypot(o.x - x, o.y - y) < SEAM_M);
+      const known = box && isAtSeam(box, x, y, r) && quiet.some((o) => o.r >= r && hypot(o.x - x, o.y - y) < SEAM_M);
       if (!known && hypot(x, y) < radiusM + r) quiet.push({ x, y, r });
     }
   });

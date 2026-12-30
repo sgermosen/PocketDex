@@ -11,7 +11,7 @@ import { fail, need } from '../errors.ts';
 import type { ElementId, MoodId, Ring, SpeciesId, StageId } from '../ids.ts';
 import { ELEMENTS, MOODS, WALK_MODES } from '../ids.ts';
 import { gradeOf } from '../ribbon.ts';
-import { isFree, MAX_SLOTS, spawnWindow, wildAt, windowStart } from '../spawn.ts';
+import { isFree, MAX_SLOTS, spawnWindow, wildAt, windowEnd, windowStart } from '../spawn.ts';
 import type { Encounter, EncounterPhase, SizeClass, SpawnKind } from '../state.ts';
 import { MINUTE } from '../time.ts';
 import { metEnoughAtHome, needOuting, ringOf, SOFA, share } from './guards.ts';
@@ -24,6 +24,12 @@ const GRACE = 2 * MINUTE;
 const MEMORY = 5 * MINUTE;
 /** The numbers of those who wait on the map lie far above all that are counted. */
 const WILD_NUMBERS = 1e10;
+
+/** What the player remembers of somebody who was met on the map, so that nobody is met twice. */
+export const claimOf = ({ slot, window }: { slot: number; window: number }): [key: string, until: number] => [
+  `s:${slot}:${window}`,
+  windowEnd(window) + MEMORY,
+];
 
 interface Met {
   /** See Engine.numberOf(). */
@@ -48,11 +54,11 @@ function meetWild(g: Engine, from: Extract<CommandOf<'purify.start'>['from'], { 
   const w = spawnWindow(now);
   const justEnded = window === w - 1 && now - windowStart(w) < GRACE;
   if (window !== w && !justEnded) fail('notFound', 'It has moved on');
-  const claim = `s:${slot}:${window}`;
+  const [claim, until] = claimOf(from);
   if (g.s.claims[claim]) fail('alreadyClaimed', 'You already met this one');
   const spawn = wildAt(g.c, g.s, g.ctx.tz, slot, window, ring);
   need(spawn, 'notFound', 'Nobody is here');
-  g.s.claims[claim] = spawn.expiresAt + MEMORY;
+  g.s.claims[claim] = until;
   const { speciesId, prismatic, size } = spawn;
   const number = WILD_NUMBERS + window * MAX_SLOTS + slot;
   return { number, speciesId, prismatic, size, ring, kind: 'wild', mistShare: 1, free: false };

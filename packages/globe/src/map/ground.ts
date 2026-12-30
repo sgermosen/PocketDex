@@ -172,6 +172,8 @@ export class Ground {
   readonly houses: Buckets;
   /** x0, y0, x1, y1 of every building. */
   readonly houseBoxes: Float64Array;
+  /** Hundreds of circles in a town with walls and steps, and every place of the map asks them. */
+  private readonly quiet: Buckets;
   private wellsOfMap?: Vec2[];
 
   constructor(map: GlobeMap) {
@@ -205,6 +207,13 @@ export class Ground {
       box.y0 = boxes[i * 4 + 1]!;
       box.x1 = boxes[i * 4 + 2]!;
       box.y1 = boxes[i * 4 + 3]!;
+    });
+    this.quiet = new Buckets(half, BUCKET_M, map.quiet.length, (i, box) => {
+      const { x, y, r } = map.quiet[i]!;
+      box.x0 = x - r;
+      box.y0 = y - r;
+      box.x1 = x + r;
+      box.y1 = y + r;
     });
   }
 
@@ -299,9 +308,16 @@ export class Ground {
     return this.onRoad(x, y, SIDEWALK_M + 0.1, (c) => c !== 'major');
   }
 
-  /** Somebody has said that this place is not safe. Nobody waits here, but people may walk through. */
+  /** The map or somebody has said that this place is not safe. Nobody waits here, but people may walk through. */
   isQuiet(x: number, y: number): boolean {
-    return this.map.quiet.some((c) => hypot(x - c.x, y - c.y) < c.r);
+    const { quiet } = this.map;
+    let hit = false;
+    this.quiet.near(x, y, x, y, (i) => {
+      const c = quiet[i]!;
+      hit = hypot(x - c.x, y - c.y) < c.r;
+      return hit;
+    });
+    return hit;
   }
 
   /** A creature or a well may stand here: walkable, not on a street, and a few big steps away from water and big roads. */
