@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-30 14:22
+by: 2026-12-30-a
 needs: []
 files: [apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/shell/Toasts.tsx, apps/mobile/src/stage/hands.ts, e2e/tray.spec.ts]
 verify: npx vitest run --project mobile ui/ stage/ && npm run e2e -- tray
@@ -36,3 +38,6 @@ Nothing goes the other way than the finger. Today a sheet may close although it 
 - [ ] A sheet that is pushed up stays, a note that is pulled down stays, and the globe never spins against the finger, each with a test that was red before
 - [ ] A quick finger still closes a sheet, sends a note away and spins the globe
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.
