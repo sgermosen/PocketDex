@@ -77,7 +77,11 @@ function build(element, above, rules, yoga, pieces) {
   pieces.push(piece);
   if (native) dress(box, native.style);
   if (native?.kind === 'Text') {
-    box.setMeasureFunc(ruler(element));
+    box.setMeasureFunc(
+      ruler(element, (height) => {
+        piece.room = Math.min(piece.room ?? height, height);
+      }),
+    );
     return [box];
   }
   if (native?.kind === 'TextInput') {
@@ -130,10 +134,11 @@ function differences({ element, box, above, kind }) {
  * Phones make the letters of a line smaller until it fits, also into its height. But a line stays as high as it is however small its letters get, so in a
  * box that is too low they end as dots of 4 points (TextLayoutManager.kt and NSTextStorage+FontScaling.m of React Native). How much is missing, in points.
  */
-function missingFor({ element, box, shrinks }) {
-  if (!shrinks || !element.checkVisibility({ opacityProperty: true })) return 0;
-  const missing = Number.parseFloat(getComputedStyle(element).lineHeight) - box.getComputedLayout().height;
-  return missing > 0.5 ? missing : 0;
+function missingFor({ element, room, shrinks }) {
+  if (!shrinks || room === undefined || !element.checkVisibility({ opacityProperty: true })) return 0;
+  // Android has only whole points of the screen for a line, and takes one more
+  const line = Math.ceil(Number.parseFloat(getComputedStyle(element).lineHeight) * SHARPNESS - 0.01) / SHARPNESS;
+  return Math.max(0, line - room - 0.01);
 }
 const NAMES = { width: 'wider', height: 'higher', left: 'further right', top: 'further down' };
 const LESS = { width: 'narrower', height: 'lower', left: 'further left', top: 'further up' };

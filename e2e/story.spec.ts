@@ -25,6 +25,12 @@ async function hear(game: Game, words: RegExp): Promise<void> {
 }
 /** "4 of 5": which card at the fire is in the middle. */
 const cards = (game: Game) => game.page.getByLabel(/^\d of \d$/);
+/** A busy machine needs longer for a touch than for a sentence. From now on the letters take their time, so that there is something left to touch. */
+const writeSlowly = (game: Game) =>
+  game.page.evaluate(() => {
+    const usual = window.setInterval.bind(window);
+    window.setInterval = ((run: () => void, ms: number) => usual(run, ms * 5)) as typeof window.setInterval;
+  });
 /** Children touch everything twice, and so does a hand that trembles. */
 async function touchTwice(game: Game, testId: string): Promise<void> {
   const { x, y, width, height } = (await game.page.getByTestId(testId).filter({ visible: true }).boundingBox())!;
@@ -67,6 +73,7 @@ test('whoever touches everything twice misses no word, and is at the fire again'
   await goToStage(game, 'bw-07', { done: true });
   await walkToTheFire(game);
   for (let card = 1; card < 4; card++) await turnCard(game);
+  await writeSlowly(game);
   await touchTwice(game, 'campfire-story');
   await game.at('story');
   await somethingToRead(game);

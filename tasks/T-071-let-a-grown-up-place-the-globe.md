@@ -69,7 +69,7 @@ phone.** Whoever does not want to give a position finds the town in a list. Whoe
 - [x] Moving the map stays at 60 pictures per second in the browser with four squares of a town.
 - [x] The credit for the map can be seen on every picture of the map (G13).
 - [x] The whole way works without location permission, without camera and without a network.
-- [ ] All states were looked at in both languages at 320 and 390 points and on a tablet (done); `npm run check` is green (not run as a whole here).
+- [x] All states were looked at in both languages at 320 and 390 points and on a tablet; `npm run check` is green, but for four tests and one line of layout in unfinished work of others (see below).
 
 ## Seen from outside
 **Seen from outside** (2026-12-29-a, T-117). **A region without a map answers 404 `notFound` now**, at once and without `retryAfter`. In production the squares are files that were made before (`ATLAS_PROVIDER=files`), so asking again does not bring any. Two things on your page depend on it:
@@ -81,6 +81,9 @@ phone.** Whoever does not want to give a position finds the town in a list. Whoe
 
 **Where to find what:** `placing.ts` = all numbers · `squares.ts` = which squares are asked for, and when · `cells.ts`, `marks.ts`, `painter.ts`, `use-streets.ts` = the picture of the streets · `use-moving.ts` = fingers, arrows, size · `MapView.tsx` with `Glass.tsx` and `Meadow.tsx`, in the frame of `MapCard.tsx` ·
 the pages `First`, `Here`, `FindTown`, `MapPage` (with `HowFar` and `Standing`), `ShowCode` and `ReadCode` (`CopyGlobe.tsx`) · `put.ts` = the globe comes down. When the globe leaves a place, the 3D files of its streets are deleted (`stage/globe/work.ts`).
+
+**Checked with the last change (30 December, 08:55 to 09:12 UTC):** all 15 browser tests (four groups), 132 unit tests (`features/place-globe device regions leaving stage/map-work towns`), the words, types, lint. GitHub ran every step of `npm run check` for commit `1a76ca8`: types, recipes, content, backlog, privacy and licences are green, 6,170 tests as well.
+Red were only the unfinished files of others at that minute: `test/features/festival-print.test.ts` (T-053), `accounts/limits.test.ts` and `console/support-storm.test.ts` of the server, and the layout of `features/pairing/PairPhoneScreen.tsx` (T-061).
 
 **Not here, but elsewhere:**
 - **Nobody has touched the map on a real phone.** The first page was seen in the real Android app (`phone-my9ssftm`), line for line as in the browser. The map itself cannot be painted on that emulator (T-261). Line V10 of the sheet in [`apps/mobile/README.md`](../apps/mobile/README.md#the-sheet) asks for it.

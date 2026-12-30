@@ -13,9 +13,14 @@ import { withAppDelegate, withProjectBuildGradle } from 'expo/config-plugins';
 
 /** The repairs were written for this one. The next one may have learnt to divide, and dividing twice would paint everything black. */
 const SICK = '3.6.0';
+function look(): void {
+  if (engine.version !== SICK)
+    throw new Error(`react-viro ${engine.version} is new here: does it still need plugins/repair-engine.ts?`);
+}
 
 const withRepairedColours: ConfigPlugin = (config) =>
   withProjectBuildGradle(config, (mod) => {
+    look();
     const { projectRoot, platformProjectRoot } = mod.modRequest;
     const script = relative(platformProjectRoot, join(projectRoot, 'plugins/repair-engine.gradle'))
       .split(sep)
@@ -28,7 +33,7 @@ const withRepairedColours: ConfigPlugin = (config) =>
 
 /** The first line that the iPhone app runs. Nothing has been drawn yet. */
 const FIRST = '    let delegate = ReactNativeDelegate()\n';
-/** Only this one of the three cures of the library: the other two take every touch away from a view that moves to another place. */
+/** Only this one of its three cures: another one takes the touches away from every view of the app that leaves its place, also when it comes back. */
 const CURE = `    // everything in a 3D scene appears at once, also between two others: plugins/repair-engine.ts
     let addAtOnce = NSSelectorFromString("swizzleInteropChildMount")
     if let library = NSClassFromString("VRTFabricCrashFix") as? NSObject.Type, library.responds(to: addAtOnce) {
@@ -43,14 +48,11 @@ export function withCure(start: string): string {
 }
 const withEverythingAtOnce: ConfigPlugin = (config) =>
   withAppDelegate(config, (mod) => {
+    look();
     mod.modResults.contents = withCure(mod.modResults.contents);
     return mod;
   });
 
-const withRepairedEngine: ConfigPlugin = (config) => {
-  if (engine.version !== SICK)
-    throw new Error(`react-viro ${engine.version} is new here: does it still need plugins/repair-engine.ts?`);
-  return withEverythingAtOnce(withRepairedColours(config));
-};
+const withRepairedEngine: ConfigPlugin = (config) => withEverythingAtOnce(withRepairedColours(config));
 
 export default withRepairedEngine;

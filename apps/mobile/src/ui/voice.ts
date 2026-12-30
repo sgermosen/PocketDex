@@ -57,7 +57,8 @@ export function say({ text, who = 'narrator', language, onDone, onStopped }: Spo
   };
   void Speech.stop();
   const manner = MANNERS[who] ?? PLAIN;
-  Speech.speak(text, {
+  // the hyphen that keeps "grown-up" in one line is a sign for the eyes, and not every voice knows it
+  Speech.speak(text.replaceAll('\u2011', '-'), {
     language: languageFor(language),
     pitch: manner.pitch,
     rate: manner.rate,
