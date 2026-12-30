@@ -51,3 +51,5 @@ This is about thieves. An owner of bad will can always invite a second account o
 
 ## Where it stands
 Not begun. It was only reserved, and given back on 30 December when the owner paused the work.
+
+**Seen from outside** (2026-12-29-a, 30 December): the limits of a route of the console count each **session** and each network (`by` in `apps/server/src/http/route.ts`), never the person. Whoever signs in twice may try twice as often. When this task asks for the password, let its limit count by the member of the staff.

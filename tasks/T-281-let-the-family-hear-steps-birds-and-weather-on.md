@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: S
 area: app
-status: taken
-since: 2026-12-30 10:26
-by: 2026-12-29-a
+status: done
 needs: []
 files: [apps/mobile/src/stage/globe/Walkers.tsx, apps/mobile/src/stage/globe/Trail.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/globe/use-walk-sound.ts (new), apps/mobile/src/services/shared/walk-sound.ts (new), apps/mobile/test/walk-sound.test.ts (new), apps/mobile/src/services/shared/mixer.ts, packages/sound-factory/README.md, apps/mobile/test/mixer.test.ts, apps/mobile/src/stage/globe/sound.ts (new), apps/mobile/test/support/voice.ts (new), packages/sound-factory/src/effects/weather.ts, packages/sound-factory/test/effects.test.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/diary.ts, e2e/globe-sound.spec.ts (new), e2e/bag.spec.ts, docs/guides/ADD_A_GLOBE.md, apps/mobile/README.md, apps/mobile/src/services/phone/audio.ts]
 verify: npx vitest run --project mobile walk-sound mixer
