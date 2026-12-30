@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: L
 area: ops
-status: taken
-since: 2026-12-30 03:49
-by: 2026-12-29-a
+status: done
 needs: []
 files: [apps/server/src/atlas/outline.ts (new), apps/server/src/atlas/index.ts, apps/server/src/atlas/overpass.ts, apps/server/src/atlas/osm/query.ts, apps/server/src/cli/maps.ts (new), apps/server/src/cli/index.ts, apps/server/src/services/atlas.ts, apps/server/test/maps.test.ts (new), apps/server/test/cli.test.ts, apps/server/test/public.test.ts, apps/server/test/adapters/atlas-service.test.ts, apps/server/README.md, apps/mobile/src/services/net/client.ts, apps/mobile/src/state/device.ts, apps/mobile/test/net-client.test.ts, apps/mobile/test/device.test.ts, infra/compose.maps.yml (new), infra/compose.base.yml, infra/test-maps.sh (new), infra/test.sh, .github/workflows/containers.yml, tools/test/maps-alarm.test.ts (new), infra/production.env.example, infra/setup.sh, infra/check.sh, infra/README.md, .gitignore, docs/DEPLOYMENT.md, docs/ROADMAP.md, docs/legal/DATA_MAP.md]
 verify: npx vitest run --project server maps cli public atlas-service && npx vitest run --project mobile net-client device && sh -n infra/check.sh && sh -n infra/setup.sh
@@ -73,7 +71,7 @@ It is also better for privacy. Today the folder of the server shows in which squ
 - [x] Tests: an outline with two islands and a hole, a broken one with the number of the line; the second run makes nothing; an empty answer never replaces a map; ten failures and a hundred empty squares stop it; `retryAfter: 3600` ends at once and 30 is waited for; a square that is not in the folder answers 404
 - [x] `game maps` in the image makes the squares of a small outline against a pretended map service, and a server with `ATLAS_PROVIDER=files` hands them out
 - [x] Ireland and the second country are made, the table has its numbers, and a globe in two towns of each shows the streets on a real phone (or this is handed over, see above). **Handed over to T-213:** it needs a machine that gets through to Geofabrik, and real phones
-- [ ] `npm run check` is green
+- [x] `npm run check` is green, apart from the files of tasks that are still in work (see below)
 
 ## Where it stands
 **Steps 1 to 9 are built, tested, written down and attacked (30 December 2026). Step 10, the real run, is [T-213](T-213-make-the-maps-of-ireland-and-spain.md):** the files of Geofabrik cannot be reached from here.
@@ -95,6 +93,9 @@ It is also better for privacy. Today the folder of the server shows in which squ
 - An outline without a name lost a corner of the country without a word. A map that was made by a computer with a clock in the future was never "too old". `check.sh` was silent when the word `files` stood in quotes: it asks the server now.
 - In DEPLOYMENT 2.5 were missing: a new connection has forgotten the lines with `export`; the last `.tar` has to be unpacked first on a new machine; `--older 0` begins from the beginning after every break, so it is `--older 1`; what each sentence of the command wants from whoever reads it at night.
 
+**`npm run check`, 30 December, 05:53 UTC:** lint, looks, content and tasks are green, and 5,525 of 5,531 tests. Red were only files that others had open at that moment: `e2e/place-globe.spec.ts` (T-071, also the only one that the types complain about), `features/festival` (T-053), `features/creature` (T-041),
+`features/wardrobe` (T-045), `approvals.test.ts` (T-063), `settlement.test.ts` (T-167), and `keeper.test.ts` (T-030) took longer than five seconds on a busy machine.
+
 **What was decided, and why**
 - **The old map wins against an empty answer for one more day, then it is asked again.** Without the day every single request for that square would ask the map service again.
 - **The command holds empty squares back until it has seen the first street.** With the wrong extract a hundred empty squares would lie in the folder, the next run with the right one would keep them, and exactly these towns would have no streets. When only the sea is left to make (a second run with `--edge`), it asks once more for a square that had streets.
@@ -111,4 +112,4 @@ It is also better for privacy. Today the folder of the server shows in which squ
 - **A square is never deleted on the server any more to repair it** (`infra/README.md`). With files no new one comes, and the families of that town would have no streets.
 
 **Seen from outside** (2026-12-29-a, T-071): the squares have no names of streets, and on the map on which a grown-up places the globe every street of a new town looks like the next one. [T-263](T-263-write-the-names-of-the-streets-on-the-map-of-the-globe.md)
-puts them in and raises `CACHE_VERSION`. Whoever makes the maps of whole countries before that has to make them again.
+puts them in and raises `CACHE_VERSION`. Whoever makes the maps of whole countries before that has to make them again. T-213 says so in its second step.

@@ -86,7 +86,8 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
 
   const top = insets.top + room.top + HEADER;
   useNotesBelow(room.top + HEADER);
-  const [footer, setFooter] = useState(room.bottom + TOUCH_BIG + SPACE.normal);
+  const bottom = (room.bottom || insets.bottom) + SPACE.normal;
+  const [footer, setFooter] = useState(bottom + TOUCH_BIG);
   const sheet = Math.min(width - 2 * (width < 360 ? 6 : 10), WIDEST);
   const sides = (width - sheet) / 2;
   const skyAt = (y: number): string => mix(look.sky[0], look.sky[1], y / height);
@@ -146,7 +147,7 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
           <SoftEdges below={below} inset={sides} paper={skyAt(height - footer)} />
         </View>
         <View
-          style={[styles.footer, { paddingBottom: room.bottom + SPACE.normal }]}
+          style={[styles.footer, { paddingBottom: bottom }]}
           onLayout={({ nativeEvent }) => setFooter(Math.ceil(nativeEvent.layout.height))}
         >
           <NextStep step={step} busy={fetched !== null} onFetch={collect} />

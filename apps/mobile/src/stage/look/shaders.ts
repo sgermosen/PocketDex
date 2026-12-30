@@ -229,9 +229,9 @@ export const lampSurface: ShaderPiece = {
   ),
 };
 
-/** Thin glass: nearly invisible in the middle, a bright line at the edge, one soft window reflected in it. */
+/** Thin glass: nearly invisible in the middle, a bright line at the edge, one soft window reflected in it. stage_lamp: x = light of this window. */
 export const glassFragment: ShaderPiece = {
-  uniforms: vec4('stage_glass'),
+  uniforms: vec4('stage_glass', 'stage_lamp'),
   body: lines(
     'highp vec3 stage_out = normalize(_surface.normal);',
     'highp float stage_edge = pow(1.0 - clamp(abs(dot(stage_out, _surface.view)), 0.0, 1.0), 2.6);',
@@ -246,7 +246,7 @@ export const glassFragment: ShaderPiece = {
     'stage_window *= smoothstep(0.012, 0.045, abs(stage_pane.x)) * smoothstep(0.012, 0.045, abs(stage_pane.y - 0.04)) * (0.65 + 0.35 * smoothstep(-0.4, 0.4, stage_pane.y));',
     '_output_color.rgb = stage_glass.rgb * (0.7 + 0.8 * stage_edge) + vec3(0.9) * stage_window;',
     // coloured glass is denser, but the window in it stays a reflection: it must not cover the streets
-    '_output_color.a = clamp((0.05 + 0.66 * stage_edge) * stage_glass.a + 0.42 * stage_window * min(stage_glass.a, 1.4), 0.0, 1.0);',
+    '_output_color.a = clamp((0.05 + 0.66 * stage_edge) * stage_glass.a + stage_lamp.x * stage_window * min(stage_glass.a, 1.4), 0.0, 1.0);',
   ),
 };
 

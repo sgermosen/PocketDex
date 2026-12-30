@@ -29,7 +29,7 @@ export function RoomLights({ theme, dark }: { theme: RealmTheme; dark: boolean }
       ? ['#ffb45e', theme.accent, '#7fa2ff']
       : ['#fff0d0', mixHex(theme.accent, '#ffffff', 0.5), '#ffffff'];
     // they are added to what lies behind them, so darker means weaker
-    return LIGHTS.map(({ tone, bright }) => mixHex('#000000', tones[tone]!, bright * (dark ? 0.34 : 0.3)));
+    return LIGHTS.map(({ tone, bright }) => mixHex('#000000', tones[tone]!, bright * (dark ? 0.34 : 0.42)));
   }, [theme, dark]);
   return (
     <ViroNode rotation={[0, TABLE_YAW, 0]}>

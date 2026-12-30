@@ -1,7 +1,8 @@
 /**
  * Leaving. A family can go at any time and nothing personal stays behind, except the bills that the tax office wants
- * to see, which lose every link to the family. Deleting an account has 14 days to change one's mind; families who
- * have not played for a year are asked first and then deleted; an address that nobody confirms is forgotten.
+ * to see, which lose every link to the family. Deleting an account has 14 days to change one's mind, whether it was
+ * asked for in the app or with a link out of a letter; families who have not played for a year are asked first and then
+ * deleted; an address that nobody confirms is forgotten.
  */
 import { DAY } from '@game/core';
 import type { Queryable, Tx } from '../db/index.ts';
@@ -10,6 +11,7 @@ import { addDays, utcDay } from '../lib/clock.ts';
 import { deletionMail } from '../mail/index.ts';
 import type { Accounts } from './accounts.ts';
 import type { Base } from './base.ts';
+import type { Consents, Member } from './consents.ts';
 import type { Families } from './families.ts';
 import type { FamilyNews } from './family-news.ts';
 import { goneMail, inactivityMail, leavingMail, readerOf } from './letters.ts';
@@ -17,7 +19,8 @@ import type { Notices } from './notices.ts';
 import type { Outbox } from './outbox.ts';
 import type { PlayerSession, Sessions } from './sessions.ts';
 
-const GRACE_MS = 14 * DAY;
+/** To change one's mind. */
+export const GRACE_DAYS = 14;
 /** The letter to a new address names this number: nobody opens the link for so long, and the address is forgotten. */
 export const UNCONFIRMED_DAYS = 14;
 const INACTIVE_DAYS = 365;
@@ -29,8 +32,8 @@ const WARNING_DAYS = 30;
  */
 const MOST_AT_ONCE = 10_000;
 
-/** One that fails must not keep the others here. The job says so at the end and tries again next time. */
-async function each<T>(list: readonly T[], work: (item: T) => Promise<void>): Promise<void> {
+/** For jobs: one that fails must not keep the others waiting. The job says so at the end and tries again next time. */
+export async function each<T>(list: readonly T[], work: (item: T) => Promise<void>): Promise<void> {
   const errors: unknown[] = [];
   for (const item of list) await work(item).catch((error: unknown) => errors.push(error));
   if (errors.length) throw errors[0];
@@ -39,6 +42,7 @@ async function each<T>(list: readonly T[], work: (item: T) => Promise<void>): Pr
 export class Farewell {
   private readonly base: Base;
   private readonly accounts: Accounts;
+  private readonly consents: Consents;
   private readonly familyNews: FamilyNews;
   private readonly families: Families;
   private readonly sessions: Sessions;
@@ -48,6 +52,7 @@ export class Farewell {
   constructor(
     base: Base,
     accounts: Accounts,
+    consents: Consents,
     familyNews: FamilyNews,
     families: Families,
     sessions: Sessions,
@@ -56,6 +61,7 @@ export class Farewell {
   ) {
     this.base = base;
     this.accounts = accounts;
+    this.consents = consents;
     this.familyNews = familyNews;
     this.families = families;
     this.sessions = sessions;
@@ -71,15 +77,38 @@ export class Farewell {
     await this.accounts.mayWrite('deletion', session.playerId);
     return this.base.db.tx(async (t) => {
       await this.families.lock(t, session.familyId);
-      const account = await this.accounts.account(t, session.playerId);
-      if (account.deleteAfter !== null) return { deleteAfter: account.deleteAfter };
-      const deleteAfter = this.base.clock.now() + GRACE_MS;
-      const reader = readerOf(account);
-      const { staying } = await this.others(t, session.familyId, session.playerId);
-      await this.outbox.add(t, staying ? leavingMail(reader, { deleteAfter }) : deletionMail(reader, { deleteAfter }));
-      await t.query('UPDATE accounts SET delete_after = $2 WHERE player_id = $1', [session.playerId, deleteAfter]);
-      return { deleteAfter };
+      return this.beginDeletion(t, session);
     });
+  }
+
+  /**
+   * The same without the app, with a link that somebody has asked for with their address. It works until it is too old,
+   * so a second tap on the button finds the same day. It does not confirm the address: it ends an account, it begins none.
+   */
+  async leave(token: string): Promise<{ deleteAfter: number }> {
+    const { db } = this.base;
+    const holder = await this.accounts.holderOf(db, 'leave', token);
+    const { deleteAfter } = await this.accounts.account(db, holder.playerId);
+    if (deleteAfter !== null) return { deleteAfter };
+    await this.accounts.mayWrite('deletion', holder.playerId);
+    return db.tx(async (t) => {
+      await t.query('SELECT 1 FROM families WHERE id = $1 FOR UPDATE', [holder.familyId]);
+      // keep() ends these links without waiting for the family, so the row of the account is held as well
+      await t.query('SELECT 1 FROM accounts WHERE player_id = $1 FOR UPDATE', [holder.playerId]);
+      return this.beginDeletion(t, await this.accounts.holderOf(t, 'leave', token));
+    });
+  }
+
+  /** The caller holds the family and knows that this is really the wish of the grown-up. Asking twice changes nothing. */
+  private async beginDeletion(t: Tx, { playerId, familyId }: Member): Promise<{ deleteAfter: number }> {
+    const account = await this.accounts.account(t, playerId);
+    if (account.deleteAfter !== null) return { deleteAfter: account.deleteAfter };
+    const deleteAfter = this.base.clock.now() + GRACE_DAYS * DAY;
+    const reader = readerOf(account);
+    const { staying } = await this.others(t, familyId, playerId);
+    await this.outbox.add(t, staying ? leavingMail(reader, { deleteAfter }) : deletionMail(reader, { deleteAfter }));
+    await t.query('UPDATE accounts SET delete_after = $2 WHERE player_id = $1', [playerId, deleteAfter]);
+    return { deleteAfter };
   }
 
   async keep(session: PlayerSession): Promise<void> {
@@ -89,6 +118,8 @@ export class Farewell {
         [session.playerId],
       );
       if (!account) throw refuse('session');
+      // whoever keeps the account does not want an old letter to begin it all again
+      await this.accounts.endLinks(t, 'leave', session.playerId);
       if (account.delete_after === null) return;
       await t.query('UPDATE accounts SET delete_after = NULL WHERE player_id = $1', [session.playerId]);
       // the days of an address that nobody has confirmed may be over by now: they begin again, with a link that works
@@ -114,24 +145,35 @@ export class Farewell {
     return this.base.config.emailVerification === 'required';
   }
 
-  /** A child's place, at once. Grown-ups decide about themselves. */
+  /**
+   * A child's place, at once. Nobody can undo it, so it does not hang on an invitation that no one has answered yet: like
+   * for a new child, the address has to be confirmed. The parent who said yes for this child hears of it in any case.
+   */
   async removeKid(session: PlayerSession, kidId: string, password: string): Promise<void> {
     await this.accounts.needPassword(session.playerId, password);
     await this.base.db.tx(async (t) => {
       await this.families.lock(t, session.familyId);
-      const [kid] = await t.query<{ role: string }>('SELECT role FROM players WHERE id = $1 AND family_id = $2', [
-        kidId,
-        session.familyId,
-      ]);
+      await this.families.needVerified(t, session.playerId);
+      const [kid] = await t.query<{ role: string; nickname: string }>(
+        'SELECT role, nickname FROM players WHERE id = $1 AND family_id = $2',
+        [kidId, session.familyId],
+      );
       if (!kid) throw refuse('notFound');
       if (kid.role !== 'kid') throw refuse('invalid', 'Grown-ups delete their own account themselves');
-      await this.erasePlayer(t, kidId);
-      await this.notices.send(t, { topic: 'family', family: session.familyId });
-      t.afterCommit(() => this.familyNews.look(session.familyId));
+      const { familyId } = session;
+      await this.consents.tellDeleted(t, { playerId: kidId, nickname: kid.nickname });
+      await this.eraseMember(t, { playerId: kidId, familyId });
     });
   }
 
   // ---------------------------------------------------------------- the end
+
+  /** One leaves, the family stays. The caller holds the family and has made sure that this is allowed. */
+  async eraseMember(t: Tx, { playerId, familyId }: Member): Promise<void> {
+    await this.erasePlayer(t, playerId);
+    await this.notices.send(t, { topic: 'family', family: familyId });
+    t.afterCommit(() => this.familyNews.look(familyId));
+  }
 
   /** The foreign keys take everything else along. */
   private async erasePlayer(t: Tx, playerId: string): Promise<void> {
@@ -190,7 +232,7 @@ export class Farewell {
   /** The last grown-up takes the whole family along. null: there is nothing to erase any more. */
   private async eraseOne(
     t: Tx,
-    { playerId, familyId }: { playerId: string; familyId: string },
+    { playerId, familyId }: Member,
     over: string,
     time: number,
   ): Promise<'families' | 'members' | null> {
@@ -207,11 +249,7 @@ export class Farewell {
     const { all, staying } = await this.others(t, familyId, playerId);
     const last = all === 0;
     if (last) await this.eraseFamily(t, familyId);
-    else {
-      await this.erasePlayer(t, playerId);
-      await this.notices.send(t, { topic: 'family', family: familyId });
-      t.afterCommit(() => this.familyNews.look(familyId));
-    }
+    else await this.eraseMember(t, { playerId, familyId });
     if (reader) await this.outbox.add(t, goneMail(reader, { family: last, othersStay: staying > 0 }));
     return last ? 'families' : 'members';
   }

@@ -33,22 +33,24 @@ import {
 const ROUNDS = process.env['TEST_DATABASE_URL'] ? 20 : 4;
 
 let world: World;
-/** Two children who are friends, with their grown-ups. */
-let one: { parent: Phone; kid: Phone };
-let two: { parent: Phone; kid: Phone };
-let [ada, ben]: [Phone, Phone] = [] as never;
-/** Grown-ups of other families, all of them friends of each other. */
-let [mia, tom, eva]: [Phone, Phone, Phone] = [] as never;
 beforeAll(async () => {
   world = await startWorld();
-  ({ one, two } = await neighbours(world));
-  [ada, ben] = [one.kid, two.kid];
-  [mia, tom, eva] = [await world.parent(), await world.parent(), await world.parent()];
+});
+afterAll(() => world?.close());
+
+/** Three grown-ups of three families, all of them friends. */
+async function grownUps() {
+  const [mia, tom, eva] = [await world.parent(), await world.parent(), await world.parent()];
   await befriend(world, mia, tom);
   await befriend(world, tom, eva);
   await befriend(world, eva, mia);
-});
-afterAll(() => world?.close());
+  return { mia, tom, eva };
+}
+/** Two children of two families, who are friends, with a grown-up each. */
+async function children() {
+  const { one, two } = await neighbours(world);
+  return { ada: one.kid, adasMum: one.parent, ben: two.kid, bensDad: two.parent };
+}
 
 let circles: () => number;
 beforeEach(() => {
@@ -77,11 +79,12 @@ async function atOnce<T extends unknown[]>(
   return results;
 }
 
-/** Every round on a new day, with the same Brumigos before and after as long as nobody adds any. */
-function rounds(what: string, play: (round: number) => Promise<void>): void {
+/** Again and again with the same people, every round on a new day. */
+function rounds<P>(what: string, who: () => Promise<P>, play: (people: P, round: number) => Promise<void>): void {
   it(what, { timeout: 180_000 }, async () => {
+    const people = await who();
     for (let round = 0; round < ROUNDS; round++) {
-      await play(round);
+      await play(people, round);
       world.clock.advance(DAY);
     }
   });
@@ -97,7 +100,7 @@ async function reply({ id }: Shown, kid: Phone, grownUp: Phone, approve = true) 
 }
 
 describe('the second nod', () => {
-  rounds('both nod: both move once, and both hear it', async (round) => {
+  rounds('both nod: both move once, and both hear it', grownUps, async ({ mia, tom }, round) => {
     const table = await shown(world, mia, tom);
     const before = await census(world, mia, tom);
     const replies = await atOnce(
@@ -112,15 +115,15 @@ describe('the second nod', () => {
     expect(await census(world, mia, tom)).toEqual(before);
   });
 
-  rounds('both children nod: each family is asked once', async (round) => {
+  rounds('both children nod: each family is asked once', children, async ({ ada, adasMum, ben, bensDad }, round) => {
     const table = await shown(world, ada, ben);
     await atOnce(round, [ada, ben], [() => nod(ada, table.id, table.get), () => nod(ben, table.id, table.give)]);
     expect(await statusOf(table.id, ada, ben)).toBe('waitingParent');
-    for (const { parent } of [one, two]) expect(await parent.ok('GET /v1/approvals')).toHaveLength(1);
+    for (const parent of [adasMum, bensDad]) expect(await parent.ok('GET /v1/approvals')).toHaveLength(1);
     await good(leave(ada, table.id));
   });
 
-  rounds('one nods twice: it is one nod', async (round) => {
+  rounds('one nods twice: it is one nod', grownUps, async ({ mia, tom }, round) => {
     const table = await shown(world, mia, tom);
     await good(nod(mia, table.id, table.get));
     const twice = () => nod(tom, table.id, table.give);
@@ -129,7 +132,7 @@ describe('the second nod', () => {
     expect(await whereAre(table, mia, tom)).toBe('moved');
   });
 
-  rounds('somebody else is laid down: the nod counts for nobody', async (round) => {
+  rounds('somebody else is laid down: the nod counts for nobody', grownUps, async ({ mia, tom }, round) => {
     const table = await shown(world, mia, tom);
     const [other] = await guests(world, tom, 'soxolo');
     await good(nod(tom, table.id, table.give));
@@ -151,7 +154,7 @@ describe('the second nod', () => {
     }
   });
 
-  rounds('the other one leaves: one of the two happens, never both', async (round) => {
+  rounds('the other one leaves: one of the two happens, never both', grownUps, async ({ mia, tom }, round) => {
     const table = await shown(world, mia, tom);
     await good(nod(mia, table.id, table.get));
     const [nodding, leaving] = await atOnce(
@@ -167,7 +170,7 @@ describe('the second nod', () => {
     expect(await whereAre(table, mia, tom)).toBe(nodding.status === 200 ? 'moved' : 'at home');
   });
 
-  rounds('the friendship ends', async (round) => {
+  rounds('the friendship ends', grownUps, async ({ mia, tom }, round) => {
     const table = await shown(world, mia, tom);
     await good(nod(mia, table.id, table.get));
     const [nodding, ending] = await atOnce(
@@ -183,13 +186,13 @@ describe('the second nod', () => {
 });
 
 describe('the last yes', () => {
-  rounds('both families say yes: both move once', async (round) => {
+  rounds('both families say yes: both move once', children, async ({ ada, adasMum, ben, bensDad }, round) => {
     const table = await nodded(world, ada, ben);
     const before = await census(world, ada, ben);
     const replies = await atOnce(
       round,
       [ada, ben],
-      [await reply(table, ada, one.parent), await reply(table, ben, two.parent)],
+      [await reply(table, ada, adasMum), await reply(table, ben, bensDad)],
     );
     expect(replies.map(({ status }) => status)).toEqual([200, 200]);
     expect(await statusOf(table.id, ada, ben)).toBe('done');
@@ -197,27 +200,31 @@ describe('the last yes', () => {
     expect(await census(world, ada, ben)).toEqual(before);
   });
 
-  rounds('one says yes and one says no: everybody stays at home', async (round) => {
-    const table = await nodded(world, ada, ben);
-    const [yes, no] = await atOnce(
-      round,
-      [ada, ben],
-      [await reply(table, ada, one.parent), await reply(table, ben, two.parent, false)],
-    );
-    expect(no.status).toBe(200);
-    expect([undefined, 'notFound']).toContain(yes.error);
-    expect(await statusOf(table.id, ada, ben)).toBe('cancelled');
-    expect(await whereAre(table, ada, ben)).toBe('at home');
-    for (const { parent } of [one, two]) expect(await parent.ok('GET /v1/approvals')).toEqual([]);
-  });
+  rounds(
+    'one says yes and one says no: everybody stays at home',
+    children,
+    async ({ ada, adasMum, ben, bensDad }, round) => {
+      const table = await nodded(world, ada, ben);
+      const [yes, no] = await atOnce(
+        round,
+        [ada, ben],
+        [await reply(table, ada, adasMum), await reply(table, ben, bensDad, false)],
+      );
+      expect(no.status).toBe(200);
+      expect([undefined, 'notFound']).toContain(yes.error);
+      expect(await statusOf(table.id, ada, ben)).toBe('cancelled');
+      expect(await whereAre(table, ada, ben)).toBe('at home');
+      for (const parent of [adasMum, bensDad]) expect(await parent.ok('GET /v1/approvals')).toEqual([]);
+    },
+  );
 
-  rounds('the child leaves', async (round) => {
+  rounds('the child leaves', children, async ({ ada, adasMum, ben }, round) => {
     const table = await nodded(world, ada, ben);
     await sign(world, ben);
     const [yes, leaving] = await atOnce(
       round,
       [ada, ben],
-      [await reply(table, ada, one.parent), () => leave(ada, table.id)],
+      [await reply(table, ada, adasMum), () => leave(ada, table.id)],
     );
     const result = [yes.error ?? 'yes', leaving.error ?? 'left', await statusOf(table.id, ada, ben)];
     expect([
@@ -227,40 +234,44 @@ describe('the last yes', () => {
     expect(await whereAre(table, ada, ben)).toBe(yes.status === 200 ? 'moved' : 'at home');
   });
 
-  rounds('it goes into the team: it is either there or with the friend', async (round) => {
-    const table = await nodded(world, ada, ben);
-    await sign(world, ben);
-    const { rev } = await ada.ok('GET /v1/player');
-    const team = ada.queue([{ type: 'creature.team', uids: [table.give] }]);
-    const [yes, synced] = await atOnce(
-      round,
-      [ada, ben],
-      [await reply(table, ada, one.parent), () => ada.sync(rev, team)],
-    );
-    expect([yes.status, synced.status]).toEqual([200, 200]);
-    const { state } = await ada.ok('GET /v1/player');
-    const moved = (await statusOf(table.id, ada, ben)) === 'done';
-    expect(await whereAre(table, ada, ben)).toBe(moved ? 'moved' : 'at home');
-    expect(state.team.includes(table.give)).toBe(!moved);
-    await ada.play({ type: 'creature.team', uids: [] });
-  });
+  rounds(
+    'it goes into the team: it is either there or with the friend',
+    children,
+    async ({ ada, adasMum, ben }, round) => {
+      const table = await nodded(world, ada, ben);
+      await sign(world, ben);
+      const { rev } = await ada.ok('GET /v1/player');
+      const team = ada.queue([{ type: 'creature.team', uids: [table.give] }]);
+      const [yes, synced] = await atOnce(
+        round,
+        [ada, ben],
+        [await reply(table, ada, adasMum), () => ada.sync(rev, team)],
+      );
+      expect([yes.status, synced.status]).toEqual([200, 200]);
+      const { state } = await ada.ok('GET /v1/player');
+      const moved = (await statusOf(table.id, ada, ben)) === 'done';
+      expect(await whereAre(table, ada, ben)).toBe(moved ? 'moved' : 'at home');
+      expect(state.team.includes(table.give)).toBe(!moved);
+      await ada.play({ type: 'creature.team', uids: [] });
+    },
+  );
 
-  rounds('two tables of the same two people', async (round) => {
+  rounds('two tables of the same two people', children, async ({ ada, adasMum, ben, bensDad }, round) => {
     const [first, second] = [await nodded(world, ada, ben), await nodded(world, ben, ada)];
     // one family has agreed to the first one and the other family to the second one: the other half arrives together
-    await good((await reply(first, ada, one.parent))());
-    await good((await reply(second, ben, two.parent))());
+    await good((await reply(first, ada, adasMum))());
+    await good((await reply(second, ben, bensDad))());
     const replies = await atOnce(
       round,
       [ada, ben],
-      [await reply(first, ben, two.parent), await reply(second, ada, one.parent)],
+      [await reply(first, ben, bensDad), await reply(second, ada, adasMum)],
     );
     expect(replies.map(({ status }) => status)).toEqual([200, 200]);
     expect(await whereAre(first, ada, ben)).toBe('moved');
     expect(await whereAre(second, ben, ada)).toBe('moved');
   });
 
-  rounds('one of the two children is deleted', async (round) => {
+  rounds('one of the two children is deleted', grownUps, async ({ mia }, round) => {
     // a new friend every time, because this one goes
     const { parent, kid } = await family(world);
     await befriend(world, mia, kid);
@@ -288,14 +299,14 @@ describe('the last yes', () => {
 });
 
 describe('one Brumigo', () => {
-  rounds('is shown to two friends: it lies on one table', async (round) => {
+  rounds('is shown to two friends: it lies on one table', grownUps, async ({ mia, tom, eva }, round) => {
     const [uid] = await guests(world, mia, 'soxolo');
     const replies = await atOnce(round, [mia], [() => offer(mia, tom, uid!), () => offer(mia, eva, uid!)]);
     expect(replies.map(({ error }) => error ?? 'there').sort()).toEqual(['conflict', 'there']);
     await good(leave(mia, replies.find(({ status }) => status === 200)!.body.id));
   });
 
-  rounds('is an offer here and an answer there: it lies on one table', async (round) => {
+  rounds('is an offer here and an answer there: it lies on one table', grownUps, async ({ mia, tom, eva }, round) => {
     const [[uid], [theirs]] = [await guests(world, mia, 'soxolo'), await guests(world, tom, 'fortling')];
     const { id } = await good(offer(tom, mia, theirs!));
     const replies = await atOnce(round, [mia], [() => offer(mia, eva, uid!), () => answer(mia, id, uid!)]);
@@ -304,7 +315,7 @@ describe('one Brumigo', () => {
       if (['open', 'answered'].includes(trade.status)) await good(leave(mia, trade.id));
   });
 
-  rounds('is shown twice to the same friend: that is one table', async (round) => {
+  rounds('is shown twice to the same friend: that is one table', grownUps, async ({ mia, tom }, round) => {
     const [uid] = await guests(world, mia, 'soxolo');
     const twice = () => offer(mia, tom, uid!);
     const replies = await atOnce(round, [mia], [twice, twice, twice]);
@@ -313,31 +324,35 @@ describe('one Brumigo', () => {
   });
 });
 
-rounds('three people in a ring: nobody waits for ever, and everybody moves on by one', async (round) => {
-  const people = [mia, tom, eva] as const;
-  const tables = [];
-  for (const [i, from] of people.entries()) {
-    const to = people[(i + 1) % 3]!;
-    const table = await shown(world, from, to);
-    await good(nod(from, table.id, table.get));
-    tables.push({ table, from, to });
-  }
-  const before = await census(world, ...people);
-  await atOnce(
-    round,
-    [...people],
-    tables.map(
-      ({ table, to }) =>
-        () =>
-          nod(to, table.id, table.give),
-    ),
-  );
-  for (const { table, from, to } of tables) expect(await whereAre(table, from, to)).toBe('moved');
-  expect(await census(world, ...people)).toEqual(before);
-  for (const phone of people) {
-    const arrived = Object.values(await creaturesOf(phone)).filter(
-      ({ origin, metAt }) => origin === 'trade' && metAt === world.clock.now(),
+rounds(
+  'three people in a ring: nobody waits for ever, and everybody moves on by one',
+  grownUps,
+  async ({ mia, tom, eva }, round) => {
+    const people = [mia, tom, eva] as const;
+    const tables = [];
+    for (const [i, from] of people.entries()) {
+      const to = people[(i + 1) % 3]!;
+      const table = await shown(world, from, to);
+      await good(nod(from, table.id, table.get));
+      tables.push({ table, from, to });
+    }
+    const before = await census(world, ...people);
+    await atOnce(
+      round,
+      [...people],
+      tables.map(
+        ({ table, to }) =>
+          () =>
+            nod(to, table.id, table.give),
+      ),
     );
-    expect(arrived).toHaveLength(2);
-  }
-});
+    for (const { table, from, to } of tables) expect(await whereAre(table, from, to)).toBe('moved');
+    expect(await census(world, ...people)).toEqual(before);
+    for (const phone of people) {
+      const arrived = Object.values(await creaturesOf(phone)).filter(
+        ({ origin, metAt }) => origin === 'trade' && metAt === world.clock.now(),
+      );
+      expect(arrived).toHaveLength(2);
+    }
+  },
+);

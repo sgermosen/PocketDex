@@ -85,15 +85,18 @@ describe('what a grown-up reads', () => {
     expect((await parent.ok('GET /v1/me')).pendingApprovals).toBe(0);
     expect(await answer(parent, question!.id, true)).toMatchObject({ status: 404, error: 'notFound' });
 
-    // a kind that nobody has a desk for
+    // the same for every other kind, and there is none for a purchase: a child sees no store
     const home = (await parent.ok('GET /v1/me')).family.id;
-    const [purchase] = await world.db.query<{ id: string }>(
-      `INSERT INTO approvals (id, family_id, kid_id, kind, subject, created_at)
-       VALUES (gen_random_uuid(), $1, $2, 'purchase', gen_random_uuid(), 1) RETURNING id`,
-      [home, kid.id],
-    );
+    const about = (kind: string) =>
+      world.db.query<{ id: string }>(
+        `INSERT INTO approvals (id, family_id, kid_id, kind, subject, created_at)
+         VALUES (gen_random_uuid(), $1, $2, $3, gen_random_uuid(), 1) RETURNING id`,
+        [home, kid.id, kind],
+      );
+    const [trade] = await about('trade');
     expect(await parent.ok('GET /v1/approvals')).toEqual([]);
-    expect(await answer(parent, purchase!.id, true)).toMatchObject({ status: 404, error: 'notFound' });
+    expect(await answer(parent, trade!.id, true)).toMatchObject({ status: 404, error: 'notFound' });
+    await expect(about('purchase')).rejects.toThrow('approvals_kind_check');
   });
 });
 

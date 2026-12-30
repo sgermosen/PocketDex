@@ -117,8 +117,8 @@ export class Export {
       [id],
     );
     if (!row) throw refuse('notFound');
-    const consents = await db.query<{ version: string; given_by: string | null; at: number }>(
-      'SELECT version, given_by, at FROM consents WHERE player_id = $1 ORDER BY at',
+    const consents = await db.query<{ version: string; given_by: string | null; at: number; told_at: number | null }>(
+      'SELECT version, given_by, at, told_at FROM consents WHERE player_id = $1 ORDER BY at',
       [id],
     );
     const phones = await db.query<{
@@ -158,7 +158,12 @@ export class Export {
       importedAt: iso(imported_at),
       suspended,
       clock: { minutesFromUtc: guard.tz, lastMoveAt: iso(guard.at) },
-      consents: consents.map((c) => ({ version: c.version, givenBy: c.given_by, at: iso(c.at) })),
+      consents: consents.map((c) => ({
+        version: c.version,
+        givenBy: c.given_by,
+        at: iso(c.at),
+        secondLetterAt: iso(c.told_at),
+      })),
       phones: phones.map((d) => ({
         number: d.id,
         platform: d.platform,

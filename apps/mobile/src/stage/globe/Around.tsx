@@ -26,6 +26,9 @@ const FLOATING = 16;
 
 /** In the evening the glass is clearer: a pale veil in front of lit windows looks like dust. */
 const CLEARER = 0.78;
+/** Light of the window of the room that is mirrored in the glass. In the evening nothing shines brighter than the little house. */
+const WINDOW = 0.42;
+const WINDOW_IN_THE_EVENING = 0.2;
 
 /** The glass that the family has chosen in the wardrobe, on both of its materials. */
 export function useGlass(dark: boolean): GlassLook {
@@ -40,6 +43,7 @@ export function useGlass(dark: boolean): GlassLook {
       paint('dome', 'stage_glass', [...edgeLight(colour), 1]);
     };
     show(null);
+    paint('glass', 'stage_lamp', [dark ? WINDOW_IN_THE_EVENING : WINDOW, 0, 0, 0]);
     return look.second && !calm ? loop.onFrame(({ time }) => show(time)) : undefined;
   }, [look, calm, dark]);
   // other scenes have glass of their own
@@ -47,6 +51,7 @@ export function useGlass(dark: boolean): GlassLook {
     () => () => {
       for (const material of ['glass', 'dome'] as const)
         paint(material, 'stage_glass', [...CLEAR_GLASS.rgb, CLEAR_GLASS.dense]);
+      paint('glass', 'stage_lamp', [WINDOW, 0, 0, 0]);
     },
     [],
   );

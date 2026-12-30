@@ -10,7 +10,7 @@ const REPORT_DAYS = 90;
 const SIGNAL_DAYS = 180;
 /** Phones without a session: long enough to register again after a holiday. */
 const DEVICE_DAYS = 60;
-/** Between families: opened gifts, answered questions, and a yes to a friendship that waits for the others. */
+/** Between families: opened gifts, trades that are over, answered questions, and a yes to a friendship that waits. */
 const CONTACT_DAYS = 90;
 /** 24 months: what somebody of our own team did in the operations console. */
 const AUDIT_DAYS = 730;
@@ -24,7 +24,27 @@ export async function removeExpired({ db, clock }: Base): Promise<string> {
   rows += (await db.query('DELETE FROM attempts WHERE reset_at <= $1', [now])).count;
   rows += (await forgetExpiredSessions(db, now)).count;
   rows += (await forgetOldCommands(db, now)).count;
-  return `${rows} expired rows removed`;
+  return `${rows} expired rows removed, ${await endTrades(db, now)} trades out of time`;
+}
+
+/**
+ * Writes down what everybody sees already. In silence: nobody has to hear that something was never answered. Whoever is
+ * busy at a table is left out until the next time, because a job that waits while it holds others makes everybody wait.
+ */
+async function endTrades(db: Base['db'], now: number): Promise<number> {
+  const { count } = await db.query(
+    `UPDATE trades SET status = 'expired', ended_at = expires_at WHERE id IN (
+       SELECT id FROM trades WHERE ended_at IS NULL AND expires_at <= $1 FOR UPDATE SKIP LOCKED)`,
+    [now],
+  );
+  // and of trades that have gone with a player: no foreign key leads from a question to what it is about
+  await db.query(
+    `DELETE FROM approvals WHERE id IN (
+       SELECT q.id FROM approvals q WHERE q.kind = 'trade' AND q.answered_at IS NULL
+         AND NOT EXISTS (SELECT 1 FROM trades t WHERE t.id = q.subject AND t.ended_at IS NULL)
+       FOR UPDATE SKIP LOCKED)`,
+  );
+  return count;
 }
 
 /** Once a day: things that were useful for some months. */
@@ -47,6 +67,7 @@ export async function removeOld({ db, clock }: Base): Promise<string> {
 async function forgetOldContacts(db: Base['db'], now: number): Promise<string> {
   const before = now - CONTACT_DAYS * DAY;
   const { count: gifts } = await db.query('DELETE FROM gifts WHERE opened_at < $1', [before]);
+  const { count: trades } = await db.query('DELETE FROM trades WHERE ended_at < $1', [before]);
   const { requests, questions } = await db.tx(async (t) => {
     // Every side has 90 days of its own, from its last yes. Counted from the first yes of anybody, a question would be
     // gone the night after it was asked, and the day would tell that the other one had asked long before
@@ -69,7 +90,7 @@ async function forgetOldContacts(db: Base['db'], now: number): Promise<string> {
     );
     return { requests, questions };
   });
-  return `${gifts} gifts, ${requests} requests, ${questions} questions`;
+  return `${gifts} gifts, ${requests} requests, ${questions} questions, ${trades} trades`;
 }
 
 /** Whoever has left the team stays for as long as the log speaks of them, and goes with the last of these lines. */

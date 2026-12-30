@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 05:20
 by: 2026-12-29-a
 needs: [T-080]
-files: [apps/server/src/db/migrations/012_trades.sql (new), apps/server/src/services/trades.ts (new), apps/server/src/services/index.ts, apps/server/src/services/live.ts, apps/server/src/routes/trades.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, apps/server/src/mail/texts.ts, packages/core/src/creature.ts, packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, packages/core/test/friends.test.ts, apps/mobile/test/privacy-gate.test.ts, apps/server/test/trades/* (new), docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md, docs/SECURITY.md]
+files: [apps/server/src/db/migrations/012_trades.sql (new), apps/server/src/services/trades.ts (new), apps/server/src/services/trades-table.ts (new), apps/server/src/services/approval-texts.ts, apps/server/src/services/guard.ts, apps/server/src/services/gifts.ts, apps/server/src/services/index.ts, apps/server/src/services/live.ts, apps/server/src/routes/trades.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, apps/server/src/mail/texts.ts, packages/core/src/creature.ts, packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, packages/core/test/friends.test.ts, apps/mobile/test/privacy-gate.test.ts, apps/server/test/trades/* (new), apps/server/test/adapters/mail.test.ts, apps/server/test/friends/approvals.test.ts, docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md, docs/SECURITY.md]
 verify: npx vitest run --project server trades/ friends/ && npx vitest run --project core friends && npx vitest run --project mobile privacy-gate
 parts: [routes/GET /v1/trades, routes/POST /v1/trades, routes/POST /v1/trades/:id/answer, routes/POST /v1/trades/:id/confirm, routes/DELETE /v1/trades/:id]
 ---
@@ -91,10 +91,16 @@ or be shown one and given another. The screens are T-063.
 `privacy-gate.test.ts`, `BALANCE.limits.tradesOpen` and `tradeDays`, and `tradesWith` in `creature.ts` with a test in `core/test/friends.test.ts`. `stillAsShown` is not there yet. The screens treat a trade that comes back as `cancelled` from any call as normal.
 
 ## Where it stands
-**Works:** nothing yet. Everything under "Read first" has been read, and so have the services that this one stands on.
+**Works** (seen in tests, in memory): all five routes, the question to the grown-ups and the yes of each family; both move in one moment or nobody does (`trades/trades.test.ts`, `trades/changes.test.ts`). The kind `purchase` is gone.
+On a real PostgreSQL `trades` and `changes` were green once, and so were the races for the second nod and the last yes; the other races in `same-moment.test.ts` had a mistake in the test, not in the rules, and run again now.
 
-**The very next step:** step 1 (`stillAsShown`), then `012_trades.sql`, `services/trades-table.ts` (the row and its picture), `services/trades.ts` (the rules), `routes/trades.ts`, tests in `apps/server/test/trades/`.
-Create `routes/trades.ts` only when the routes work: `e2e/trades.spec.ts` begins to run by itself as soon as that file exists.
+**Missing, in this order:** the races green twice in a row on PostgreSQL; the jobs in `jobs/cleaning.ts` (what has run out becomes `expired`, 90 days after the end it is deleted); `storm.test.ts` (hundreds of random steps); the names test of checklist 6.2;
+tests for cleaning, export and deletion of a player; the documents of step 10; the second pair of eyes.
+
+**The very next step:** `jobs/cleaning.ts`: in `removeExpired` running trades whose time is over become `expired` and their open questions go; in `forgetOldContacts` trades that ended 90 days ago go. Tests next to `test/friends/cleaning.test.ts`.
+
+**Which file has what:** `services/trades-table.ts` the row and its picture for the players, `services/trades.ts` the rules (`check` before anybody lies on the table, `pair` whether both can still move, `finish` the moment itself),
+`services/approval-texts.ts` the sentence for a grown-up, `routes/trades.ts` the five routes, `test/trades/support.ts` everything that a test needs.
 
 **Decided** (2026-12-29-a):
 - **`dailyCap` is counted in `trades`, not in `player_days`.** `services/day-book.ts` books a trade on `state.day.dayKey`, the last day on which somebody *played*, because a command of the server never begins a day; and it books nothing for
@@ -104,3 +110,9 @@ Create `routes/trades.ts` only when the routes work: `e2e/trades.spec.ts` begins
 - **The second nod asks first whether it is still possible.** If not, the trade is `cancelled` at once, and no grown-up gets a question about something that cannot happen any more
 - **All have said yes** means: for every family with a child in the trade there is a yes in `approvals`. "No question is open" would also be true for a question that has gone
 - **Whole indexes on `from_id` and `to_id`** instead of partial ones: the list and the foreign keys look for ended trades, too
+- **At the second nod of two grown-ups the five a day of the other side count too** (`notReady`, never why). Otherwise somebody could nod on fifty tables and let the others finish them. When a grown-up of a child says yes later, nobody counts any more
+- **A question about somebody who is paused is shown,** and a yes leads to `cancelled`. The family is not told why, and nothing rests for weeks
+- **After the first of two families has said yes the players hear nothing:** what the other family has decided is nobody's business, and it would only make children press
+- **`create` with the same Brumigo for the same person is the same table; `answer` with one that is still as it was shown changes nothing,** so the nods stay. A phone may repeat both after a bad connection
+- **To leave a trade whose time is over is fine and changes nothing:** the job writes the end, and nobody gets an error for tidying up
+- **The mail to a grown-up says only "would like to trade a creature"**: the other one may be the mother herself or a brother, so "with a friend" would be wrong

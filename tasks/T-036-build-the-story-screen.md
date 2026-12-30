@@ -81,22 +81,20 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 
 ## Where it stands
 **Works:** all of it. `state/stories.ts`; the screen `features/story`; the fifth card at the campfire (`StoryCard` in `outing/Cards.tsx`), chosen once in `useRecap`; every line is spoken once and only when it is its turn. Tests: `test/features/story.test.ts`,
-`test/ui/voice.test.ts`, `test/stage/hills.test.ts`, `e2e/story.spec.ts` (two of its tests show the 3D picture and take more than a minute each). The helpers for tests at the fire are in `e2e/support/campfire.ts`.
+`test/ui/voice.test.ts`, `test/stage/hills.test.ts`, `e2e/story.spec.ts` (13 tests; two of them show the 3D picture and take more than a minute each). The helpers for tests at the fire are in `e2e/support/campfire.ts`.
 `docs/guides/ADD_A_SCREEN.md` section 4 says how to open a story: the screen sets the marker by itself, so the journey (T-050) does not have to.
 
-**Missing:** the review. All steps of `npm run check` were run one by one on 30 December at 04:19: looks, content and backlog were green; types, lint and 3 of 5088 unit tests were red in files that others were writing at that minute (T-025, T-042, T-053, T-061, T-071, T-073, `creature-factory`), nothing of this task.
-All ten tests of `e2e/story.spec.ts` were green here after the last change (03:52 to 04:45), in five runs. Nobody has seen the cards scroll on a real phone yet, only in the browser.
+**Missing:** the steps of `npm run check` with the last changes of the second pair of eyes. Nobody has tried a story with the screen reader of a real phone, or moved the cards at the fire with a real thumb yet (T-099).
 
-**Next step:** look at the pictures of `e2e/story.spec.ts`, `npm run check`, then `done`.
-
-**Played by a second pair of eyes** (30 December, from 04:47; begun, the list grows while it is found)
+**Played by a second pair of eyes** (30 December, from 04:47), who found and repaired this:
 - *A touch right after another one does nothing in a story* (`FirstMoments` in `StoryPlayer`, 0.4 s after a new bubble, after the rest of its text and after the next part of a long one). Whoever touches everything twice, or has a trembling hand, saw the end of a
   sentence for a tenth of a second, and a story with one bubble was closed before anybody had read it. There is no way back to a bubble.
 - *The buttons of the bubble have the size of the house* (56 instead of 52 and 48): a finger that misses the loudspeaker turned the page.
 - *Nobody talks on in a pocket* (`ui/voice.ts`): Android said the line to its end after the phone was put away. `say({ onStopped })` closes the mouth of whoever was stopped.
 - *A touch on the face of the speaker turns the page* (`StoryPlayer`), and at the fire it says the line (`Speaker`). It did nothing, and small children touch the face first.
 - *The way to skip never comes up where a face has just been.* It stood beside the bubble, opposite of the speaker. When somebody on the other side began to speak, as in 54 of the 72 stories with more than one bubble, it took the place of the last
-  face, and the next touch of a small child would have closed the story. Now it is high up at the right. Where very large letters need all of the room (320 x 568), it stands in the middle between the two places for faces, so the words lose no line.
+  face, and the next touch of a small child would have closed the story. Now it is high up at the right. Where the words need all of the room (a long text at 320 x 568, very large letters) it stands below the title, in
+  the middle between the two places for faces, so that no line is lost.
 - *Who is still in the Mist looks like it* (`misted` in `StoryPlayer`). In every globe the guardian speaks once before its last stage. "Now her own name is gone, too", says Count Hurry, and then a bright, smiling face came with her name on the tag. Now it is
   silver-blue, has its feeling, and the tag says "Somebody in the Mist".
 - *A story of one bubble has no dots any more* (82 of the 154): a single one says nothing.

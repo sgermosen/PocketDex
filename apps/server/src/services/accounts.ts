@@ -31,7 +31,8 @@ export interface Visitor {
 
 const VERIFY_HOURS = 72;
 const RESET_MINUTES = 60;
-const LEAVE_HOURS = 24;
+/** The page that asks for this link says it, too. */
+export const LEAVE_HOURS = 24;
 
 /** What a link in one of our letters is for. The page behind it has the same name. */
 export type LinkPurpose = 'verify' | 'reset' | 'consent' | 'leave';

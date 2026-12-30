@@ -108,8 +108,7 @@ const en: MailWords = {
   approval: ({ nickname, kind }) => {
     const wish = {
       friend: `${nickname} would like to add a new friend.`,
-      trade: `${nickname} would like to trade a creature with a friend.`,
-      purchase: `${nickname} would like something from the family store.`,
+      trade: `${nickname} would like to trade a creature.`,
     }[kind];
     return {
       subject: `${nickname} is asking for your yes or no`,
@@ -251,8 +250,7 @@ const es: MailWords = {
   approval: ({ nickname, kind }) => {
     const wish = {
       friend: `${nickname} quiere hacer una nueva amistad.`,
-      trade: `${nickname} quiere intercambiar una criatura con alguien de sus amistades.`,
-      purchase: `${nickname} quiere algo de la tienda familiar.`,
+      trade: `${nickname} quiere intercambiar una criatura.`,
     }[kind];
     return {
       subject: `${nickname} te pide un sí o un no`,
