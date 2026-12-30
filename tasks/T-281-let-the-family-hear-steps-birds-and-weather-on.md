@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 10:26
 by: 2026-12-29-a
 needs: []
-files: [apps/mobile/src/stage/globe/Walkers.tsx, apps/mobile/src/stage/globe/Trail.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/globe/use-walk-sound.ts (new), apps/mobile/src/services/shared/walk-sound.ts (new), apps/mobile/test/walk-sound.test.ts (new), apps/mobile/src/services/shared/mixer.ts, packages/sound-factory/README.md, apps/mobile/test/mixer.test.ts, apps/mobile/src/stage/globe/feet.ts (new), apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/diary.ts, e2e/globe-sound.spec.ts (new), docs/guides/ADD_A_GLOBE.md]
+files: [apps/mobile/src/stage/globe/Walkers.tsx, apps/mobile/src/stage/globe/Trail.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/globe/use-walk-sound.ts (new), apps/mobile/src/services/shared/walk-sound.ts (new), apps/mobile/test/walk-sound.test.ts (new), apps/mobile/src/services/shared/mixer.ts, packages/sound-factory/README.md, apps/mobile/test/mixer.test.ts, apps/mobile/src/stage/globe/sound.ts (new), apps/mobile/test/support/voice.ts (new), packages/sound-factory/src/effects/weather.ts, packages/sound-factory/test/effects.test.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/diary.ts, e2e/globe-sound.spec.ts (new), docs/guides/ADD_A_GLOBE.md]
 verify: npx vitest run --project mobile walk-sound mixer
 parts: []
 ---
@@ -50,13 +50,13 @@ After this task the way sounds like a way: quiet steps on what lies below, birds
 - [ ] `npm run e2e -- globe` is green
 
 ## Where it stands
-**14:55 UTC, 30 December: everything is read and measured, the code begins now.** The very next step is number 1.
-1. `services/shared/walk-sound.ts` (pure) with `test/walk-sound.test.ts`: the table ground -> step, `loopFor(...)`, a counter of feet and a small fader that holds one loop at most
-2. `mixer.ts`: two gaps that this task needs closed. `unlock()` starts only the music, so **a loop that was opened before the first touch never starts**. And a loop plays on at volume 0 when the sounds are switched off, which costs battery (T-275 has not touched the mixer, seen on 30 December)
-3. The hook `features/globe/use-walk-sound.ts` and its one line in `GlobeScreen.tsx`
-4. The feet in `stage/globe/Walkers.tsx`, and on the flat globe
-5. The diary of the pretend phone (`services/create.ts`, `services/harness/diary.ts`): loops and steps get pages of their own, other tests count what stands in `sounds`
-6. In the browser: `e2e/globe-sound.spec.ts`. The app opened again in the middle of an outing, one loop, none after leaving, silence at 0
+**15:05 UTC, 30 December: built and tested without a phone; nothing was heard or played in the browser yet.** The very next step is number 3.
+1. Done: `services/shared/walk-sound.ts` (pure: tables, edge, fader, feet, and a clock for the flat globe), `stage/globe/sound.ts` (the one instance), `features/globe/use-walk-sound.ts` and its line in `GlobeScreen.tsx`, the feet in `Walkers.tsx`, 19 tests in `test/walk-sound.test.ts`
+2. Done: `mixer.ts`: a loop that was opened before the first touch starts with it, and comes back softly after a call; with the sounds switched off no loop runs (before, it went on at volume 0 and cost battery). 5 new tests
+3. **The wind sounds like a car that passes by** (measured: it rises by 19 dB within six seconds and falls again, most of it below 800 Hz). Nobody had ever heard it. It needs another recipe in `packages/sound-factory/src/effects/weather.ts`, and a test that no weather swells like that
+4. Listen to the mix (music, loop, steps every 0.36 s), then set the volumes in `walk-sound.ts`
+5. In the browser: `e2e/globe-sound.spec.ts`. The app opened again in the middle of an outing, one loop, none after leaving, silence at 0. The diary of the pretend phone has the pages `loops` and `steps` for it (`services/create.ts`, `services/harness/diary.ts`); steps do not stand in `sounds`, because other tests count what is there
+6. `packages/sound-factory/README.md` and `docs/guides/ADD_A_GLOBE.md` say where the ten sounds are played
 
 Decided so far, with the reason:
 - **The sound of a step comes from `theme.floor.pattern`** (T-280), as a `Record<GroundPattern, ...>`: a new pattern does not compile before somebody has said how it sounds. No list of globes. Lawn = grass, sand = puddles, boards and book pages = wood, drifts = snow, tiles with crumbs and the floor of the tent = path, quilt (and a globe without a floor, which is felt) = grass, lower and quieter
@@ -66,3 +66,4 @@ Decided so far, with the reason:
 - **The loop follows what is seen:** rain and snow are heard as long as they fall; otherwise wind close to the edge; otherwise birds while it is light, crickets as soon as the picture lights its lanterns, and in the little world that sleeps under the glass. Under the stars of Moonpage Library it is always night. The air comes from the theme and not from the mood: that one has fireflies in every sleeping globe, and crickets would sing in the snow
 - **Two loops never overlap:** the old one goes in less than a second, then the new one comes in within two. The fader lives outside of React, because a screen that is covered is cleaned up at once and could not fade any more
 - **Nothing at all while the family is too fast** (a veil lies over the picture), with a meeting, or under any sheet
+- **The flat globe has steps, too:** its keeper glides from place to place, and a clock takes a step every 0.36 s while it is on its way (the times are those of `STEP_MS` in `stage/flat/place.ts`, a file of T-037). With the battery saver it jumps, and then nobody walks

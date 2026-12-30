@@ -211,7 +211,7 @@ function Alone({ person }: { person: Person }) {
   const name = t.nickname(person.nickname);
   return (
     <View style={styles.alone}>
-      <KeeperMedallion avatar={person.avatar} size={96} label={name} />
+      <KeeperMedallion avatar={person.avatar} size={96} label="" />
       <Words kind="heading" align="center">
         {name}
       </Words>

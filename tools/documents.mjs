@@ -5,8 +5,9 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path/posix';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { gitIn } from './git.mjs';
+import { isStarted } from './started.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
@@ -198,7 +199,7 @@ export function repository(root = ROOT) {
   return { files: documents, read, exists: (path) => there.has(path), ignored, scripts };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isStarted(import.meta.url)) {
   const all = repository();
   const problems = documentProblems(all);
   for (const problem of problems) console.log(problem);

@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { project } from '@game/core';
 import { LANGUAGES } from '@game/i18n';
 import { fold } from '../apps/mobile/src/services/towns/search.ts';
+import { isStarted } from './started.mjs';
 
 const PACKAGE = 'all-the-cities@3.1.0';
 const SHA512 = 'Jx+mZR7lUVSX+qk785T3MRkAJYMvUpOmeNQSCbUl1WcCNpBUKJsQJ6uZzOl3/bWXVIUx1UhDFs8ASDHSI3rvzg==';
@@ -367,7 +368,7 @@ function download() {
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isStarted(import.meta.url)) {
   const towns = chosen(places(download()));
   const text = `${lines(towns).join('\n')}\n`;
   writeFileSync(TARGET, text);

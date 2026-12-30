@@ -32,6 +32,7 @@ export interface EyeShape {
   bag?: boolean;
   crease?: boolean;
   worry?: boolean;
+  /** A bold brow. `false`: never a painted one, not even in a mood, for creatures with brows of their own. */
   brow?: boolean;
   /** Coloured iris with a round pupil. */
   iris?: boolean;
@@ -207,10 +208,15 @@ export interface EyeArt {
   kind: string;
   shape?: Partial<EyeShape>;
   ink: Rgb;
+  /** Light colour for the lines of closed eyes and brows, where the ink would be dark on dark. */
+  chalk?: Rgb;
   glow: Rgb;
   iris?: Rgb;
   skin: Rgb;
 }
+
+/** Where an eye sits: -1 the viewer's left, 1 right, 0 one eye alone in the middle, whose corners are both outer ones. */
+export type Side = -1 | 0 | 1;
 
 const WHITE: Rgb = [1, 1, 1];
 
@@ -225,33 +231,40 @@ function eyeball(c: Canvas2d, rx: number, ry: number, egg: number, grow = 0): vo
 
 type Shape = Required<Pick<EyeShape, 'rx' | 'ry' | 'egg' | 'lid' | 'tilt' | 'arch' | 'low' | 'look'>> & EyeShape;
 
+const outerCorners = (side: Side): number[] => (side ? [side] : [-1, 1]);
+
 /** Where the lid line meets the outline of the eye: [inner, outer] end points. */
-function lidEnds(s: Shape, side: number): number[][] {
+function lidEnds(s: Shape, side: Side): number[][] {
   const y = -s.ry + 2 * s.ry * s.lid;
   const find = (direction: number) => {
+    const tilt = s.tilt * (side ? direction * side : 1);
     let x = direction * s.rx * 0.9;
     for (let k = 0; k < 5; k++) {
-      const height = clamp((y + s.tilt * direction * side * Math.abs(x)) / s.ry, -0.98, 0.98);
+      const height = clamp((y + tilt * Math.abs(x)) / s.ry, -0.98, 0.98);
       x = direction * s.rx * Math.sqrt(1 - height * height) * (1 + s.egg * height);
     }
-    return [x, y + s.tilt * direction * side * Math.abs(x)];
+    return [x, y + tilt * Math.abs(x)];
   };
-  return [find(-side), find(side)];
+  return [find(side ? -side : -1), find(side || 1)];
 }
 
-function closedLine(c: Canvas2d, s: Shape, side: number, frame: 'happy' | 'closed', lashes: boolean): void {
+function closedLine(c: Canvas2d, s: Shape, side: Side, frame: 'happy' | 'closed', lashes: boolean): void {
   const r = s.rx * 1.06;
+  const corners = lashes ? outerCorners(side) : [];
   if (frame === 'happy') {
     // two brush strokes meeting in a soft arch
     brush(c, [-r, 0.2, -r * 0.72, -0.36, 0, -0.36], 0.13, 0.2, 0.2);
     brush(c, [r, 0.2, r * 0.72, -0.36, 0, -0.36], 0.13, 0.2, 0.2);
-    if (lashes) brush(c, [side * r * 0.86, -0.1, side * (r + 0.02), -0.16, side * (r + 0.16), -0.24], 0.1, 0.08, 0.05);
+    for (const k of corners)
+      brush(c, [k * r * 0.86, -0.1, k * (r + 0.02), -0.16, k * (r + 0.16), -0.24], 0.1, 0.08, 0.05);
     return;
   }
-  brush(c, [-side * r, 0.05, 0, 0.42, side * r, 0.05], 0.09, 0.17, 0.14);
-  if (!lashes) return;
-  brush(c, [side * r * 0.8, 0.14, side * r, 0.18, side * (r + 0.14), 0.26], 0.1, 0.08, 0.05);
-  brush(c, [side * r * 0.98, 0.05, side * (r + 0.08), 0.06, side * (r + 0.19), 0.06], 0.1, 0.08, 0.05);
+  const far = side || 1;
+  brush(c, [-far * r, 0.05, 0, 0.42, far * r, 0.05], side ? 0.09 : 0.14, 0.17, 0.14);
+  for (const k of corners) {
+    brush(c, [k * r * 0.8, 0.14, k * r, 0.18, k * (r + 0.14), 0.26], 0.1, 0.08, 0.05);
+    brush(c, [k * r * 0.98, 0.05, k * (r + 0.08), 0.06, k * (r + 0.19), 0.06], 0.1, 0.08, 0.05);
+  }
 }
 
 /** Shade around the eye, airbrushed in a deeper, more saturated tone of the skin itself, never in grey. */
@@ -437,13 +450,14 @@ function highlights(c: Canvas2d, s: Shape, frame: EyeFrame): void {
   c.globalAlpha = 1;
 }
 
-function lidAndLashes(c: Canvas2d, s: Shape, side: number, skin: Rgb, lash: Rgb, lashes: number): void {
-  const flick = (x: number, y: number, dx: number, dy: number, w: number) =>
-    brush(c, [x, y, x + side * dx * 0.55, y + dy * 0.25, x + side * dx, y + dy], w, w * 0.8, 0.03);
+function lidAndLashes(c: Canvas2d, s: Shape, side: Side, skin: Rgb, lash: Rgb, lashes: number): void {
+  const flick = (k: number, [x, y]: readonly number[], dx: number, dy: number, w: number) =>
+    brush(c, [x, y, x + k * dx * 0.55, y + dy * 0.25, x + k * dx, y + dy], w, w * 0.8, 0.03);
   if (s.lid > 0) {
     const [a, b] = lidEnds(s, side);
     const mx = (a[0] + b[0]) / 2;
-    const my = (a[1] + b[1]) / 2 - s.arch * 2 * s.rx;
+    const bend = side ? 0 : s.tilt * (b[0] - a[0]);
+    const my = (a[1] + b[1]) / 2 - bend - s.arch * 2 * s.rx;
     c.save();
     eyeball(c, s.rx, s.ry, s.egg, 0.035);
     c.clip();
@@ -462,9 +476,12 @@ function lidAndLashes(c: Canvas2d, s: Shape, side: number, skin: Rgb, lash: Rgb,
     c.fill();
     c.restore();
     c.fillStyle = css(lash);
-    brush(c, [a[0], a[1], mx, my, b[0], b[1]], 0.08, 0.16, 0.17);
-    if (lashes) flick(b[0], b[1], 0.17, s.tilt < 0 ? -0.12 : -0.05, 0.14);
-    if (lashes > 1) flick(b[0] - side * 0.12, b[1] - 0.06, 0.16, -0.16, 0.1);
+    brush(c, [a[0], a[1], mx, my, b[0], b[1]], side ? 0.08 : 0.17, 0.16, 0.17);
+    for (const k of outerCorners(side)) {
+      const corner = k === (side || 1) ? b : a;
+      if (lashes) flick(k, corner, 0.17, s.tilt < 0 ? -0.12 : -0.05, 0.14);
+      if (lashes > 1) flick(k, [corner[0] - k * 0.12, corner[1] - 0.06], 0.16, -0.16, 0.1);
+    }
     return;
   }
   // eyeliner: fine at the inner corner, full at the outer one, drawn as a single tapered shape
@@ -473,39 +490,60 @@ function lidAndLashes(c: Canvas2d, s: Shape, side: number, skin: Rgb, lash: Rgb,
   const inner: number[][] = [];
   for (let i = 0; i <= 40; i++) {
     const t = i / 40;
-    const angle = lerp(Math.PI * 1.08, Math.PI * 2.08, t);
-    const w = (0.03 + 0.12 * t ** 0.8) * 0.5 * Math.min(1, (1 - t) * 9 + 0.15);
-    const [x, y] = [Math.cos(angle), Math.sin(angle)];
+    const angle = side ? lerp(Math.PI * 1.08, Math.PI * 2.08, t) : lerp(Math.PI * 0.97, Math.PI * 2.03, t);
+    const w = side
+      ? (0.03 + 0.12 * t ** 0.8) * 0.5 * Math.min(1, (1 - t) * 9 + 0.15)
+      : 0.075 * Math.min(1, t * 6 + 0.15, (1 - t) * 6 + 0.15);
+    const [x, y] = [Math.cos(angle) * (side || 1), Math.sin(angle)];
     const k = 1 + s.egg * y;
-    outer.push([side * x * (s.rx * k + w), y * (s.ry + w)]);
-    inner.push([side * x * (s.rx * k - w), y * (s.ry - w)]);
+    outer.push([x * (s.rx * k + w), y * (s.ry + w)]);
+    inner.push([x * (s.rx * k - w), y * (s.ry - w)]);
   }
   trace(c, [...outer, ...inner.reverse()]);
   c.fill();
-  for (let i = 0; i < lashes; i++) {
-    const angle = 0.08 - i * 0.34;
-    const [x, y] = [Math.cos(angle) * s.rx, Math.sin(angle) * s.ry];
-    flick(side * x, y, 0.19 - i * 0.02, -0.1 - i * 0.05, 0.12 - i * 0.015);
+  for (const k of outerCorners(side)) {
+    for (let i = 0; i < lashes; i++) {
+      const angle = 0.08 - i * 0.34;
+      const [x, y] = [Math.cos(angle) * s.rx, Math.sin(angle) * s.ry];
+      flick(k, [k * x, y], 0.19 - i * 0.02, -0.1 - i * 0.05, 0.12 - i * 0.015);
+    }
   }
 }
 
-function wrinklesAndBrows(c: Canvas2d, s: Shape, side: number, skin: Rgb, frame: EyeFrame): void {
+/** Heights of the inner end, the middle and the outer end above the eye, in half eyes, then the width of the stroke at the three. */
+type Brow = readonly [inner: number, middle: number, outer: number, w0: number, w1: number, w2: number];
+const BROWS: Partial<Record<EyeFrame, Brow>> = {
+  grumpy: [0.6, 1.02, 1.36, 0.2, 0.2, 0.1],
+  sad: [1.5, 1.42, 1.02, 0.13, 0.15, 0.06],
+  wow: [1.36, 1.62, 1.3, 0.07, 0.12, 0.05],
+};
+/** Over one eye alone both ends are outer ones, and the middle is where two brows would meet. */
+const BROWS_ALONE: typeof BROWS = {
+  grumpy: [1.36, 0.62, 1.36, 0.1, 0.24, 0.1],
+  sad: [1.06, 1.86, 1.06, 0.07, 0.16, 0.07],
+  wow: [1.3, 1.78, 1.3, 0.05, 0.13, 0.05],
+};
+const BOLD: Brow = [1.18, 1.52, 1.5, 0.13, 0.15, 0.06];
+const WORRIED: Brow = [1.6, 1.56, 1.28, 0.1, 0.12, 0.05];
+
+function wrinklesAndBrows(c: Canvas2d, s: Shape, side: Side, { skin, chalk }: EyeArt, frame: EyeFrame): void {
   const calm = frame === 'open';
+  const far = side || 1;
   c.fillStyle = css(shade(skin, -0.45), 0.75);
   if (s.crease && calm) {
-    brush(c, [-side * s.rx * 0.8, -s.ry * 0.92, 0, -s.ry * 1.4, side * s.rx * 0.98, -s.ry * 0.62], 0.03, 0.07, 0.03);
+    brush(c, [-far * s.rx * 0.8, -s.ry * 0.92, 0, -s.ry * 1.4, far * s.rx * 0.98, -s.ry * 0.62], 0.03, 0.07, 0.03);
   }
   if (s.bag && calm) {
     brush(c, [-s.rx * 0.6, s.ry * 1.17, 0, s.ry * 1.42, s.rx * 0.6, s.ry * 1.17], 0.03, 0.07, 0.03);
   }
-  const inner = -side * s.rx * 0.86;
-  const outer = side * s.rx * 1.02;
-  c.fillStyle = css(shade(skin, frame === 'grumpy' ? -0.74 : -0.58), frame === 'grumpy' ? 1 : 0.9);
-  if (frame === 'grumpy') brush(c, [inner, -s.ry * 0.6, 0, -s.ry * 1.02, outer, -s.ry * 1.36], 0.2, 0.2, 0.1);
-  else if (frame === 'sad') brush(c, [inner, -s.ry * 1.5, 0, -s.ry * 1.42, outer, -s.ry * 1.02], 0.13, 0.15, 0.06);
-  else if (frame === 'wow') brush(c, [inner, -s.ry * 1.36, 0, -s.ry * 1.62, outer, -s.ry * 1.3], 0.07, 0.12, 0.05);
-  else if (s.brow) brush(c, [inner, -s.ry * 1.18, side * 0.12, -s.ry * 1.52, outer, -s.ry * 1.5], 0.13, 0.15, 0.06);
-  else if (s.worry) brush(c, [inner, -s.ry * 1.6, 0, -s.ry * 1.56, outer, -s.ry * 1.28], 0.1, 0.12, 0.05);
+  const chosen = s.brow ? BOLD : s.worry ? WORRIED : undefined;
+  const brow = s.brow === false ? undefined : ((side ? BROWS : BROWS_ALONE)[frame] ?? chosen);
+  if (!brow) return;
+  const [inner, middle, outer, ...widths] = brow;
+  c.fillStyle = frame === 'grumpy' ? css(chalk ?? shade(skin, -0.74)) : css(chalk ?? shade(skin, -0.58), 0.9);
+  const from = -far * s.rx * (side ? 0.86 : 1.02);
+  const bow = brow === BOLD ? far * 0.12 : 0;
+  brush(c, [from, -s.ry * inner, bow, -s.ry * middle, far * s.rx * 1.02, -s.ry * outer], ...widths);
 }
 
 /** How a mood bends the eye the artist has chosen. */
@@ -521,8 +559,7 @@ function moodShape(kind: string, own: Partial<EyeShape> | undefined, frame: EyeF
   return { ...s, arch: s.arch * (1 - s.lid * 0.8) };
 }
 
-/** side: -1 viewer's left, 1 viewer's right. */
-export function drawEye(c: Canvas2d, w: number, h: number, wanted: EyeFrame, side: number, art: EyeArt): void {
+export function drawEye(c: Canvas2d, w: number, h: number, wanted: EyeFrame, side: Side, art: EyeArt): void {
   const base = moodShape(art.kind, art.shape, 'open');
   const frame = wanted === 'open' && base.shut ? base.shut : wanted;
   const s = moodShape(art.kind, art.shape, frame);
@@ -534,7 +571,7 @@ export function drawEye(c: Canvas2d, w: number, h: number, wanted: EyeFrame, sid
   c.lineCap = 'round';
   c.lineJoin = 'round';
   if (frame === 'happy' || frame === 'closed') {
-    c.fillStyle = css(s.led ? art.glow : lash);
+    c.fillStyle = css(s.led ? art.glow : (art.chalk ?? lash));
     closedLine(c, s.led ? { ...s, rx: 0.42 } : s, side, frame, lashes > 0);
     return;
   }
@@ -544,7 +581,7 @@ export function drawEye(c: Canvas2d, w: number, h: number, wanted: EyeFrame, sid
   }
   if (s.button) {
     buttonEye(c, s, ink, art.iris ?? art.glow);
-    wrinklesAndBrows(c, s, side, skin, frame);
+    wrinklesAndBrows(c, s, side, art, frame);
     return;
   }
   c.save();
@@ -577,5 +614,5 @@ export function drawEye(c: Canvas2d, w: number, h: number, wanted: EyeFrame, sid
     const y = s.ry * (0.9 - s.low);
     brush(c, [-s.rx * 0.72, y + 0.09, 0, y - 0.03, s.rx * 0.72, y + 0.09], 0.03, 0.055, 0.03);
   }
-  wrinklesAndBrows(c, s, side, skin, frame);
+  wrinklesAndBrows(c, s, side, art, frame);
 }

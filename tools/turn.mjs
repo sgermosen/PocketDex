@@ -9,8 +9,9 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { gitIn } from './git.mjs';
+import { isStarted } from './started.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
@@ -64,7 +65,7 @@ const run = ([command, ...args]) =>
     child.on('exit', (code) => done(code ?? 1));
   });
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isStarted(import.meta.url)) {
   const command = process.argv.slice(2);
   if (!command.length) {
     console.error('node tools/turn.mjs <command that keeps the computer busy>');

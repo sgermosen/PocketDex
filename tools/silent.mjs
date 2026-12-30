@@ -6,7 +6,7 @@
 import { closeSync, existsSync, fstatSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isStarted } from './started.mjs';
 
 const inside = (folder) => (existsSync(folder) ? readdirSync(folder).map((name) => join(folder, name)) : []);
 const entries = (text) =>
@@ -67,7 +67,7 @@ export function silent({ home = homedir(), now = Date.now(), minutes = 20 } = {}
   );
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isStarted(import.meta.url)) {
   const minutes = Number(process.argv[2] ?? 20);
   const found = silent({ minutes });
   if (!found.length) console.log(`Everybody has said something in the last ${minutes} minutes.`);

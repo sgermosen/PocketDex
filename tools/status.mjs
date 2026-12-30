@@ -9,9 +9,10 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { journal } from './journal.mjs';
 import { between, measure } from './measure.mjs';
+import { isStarted } from './started.mjs';
 import { begun, clashes, free, inOrder, readTasks, SILENT_HOURS, silentFor } from './tasks.mjs';
 import { unfinished } from './unfinished.mjs';
 
@@ -105,7 +106,7 @@ function print({ rows, tasks, pages, tree, pieces }, details) {
   if (last) console.log(`\nWhat comes next, says ${last.file}:\n${last.next}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isStarted(import.meta.url)) {
   const has = (name) => process.argv.includes(name);
   const state = {
     rows: measure(),

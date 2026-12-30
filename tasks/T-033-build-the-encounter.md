@@ -129,6 +129,7 @@ and opened again at the worst moments, without a network, without steps, over th
 - [x] A camera that loses the floor pushes the glass down below the finger that draws
 - [x] **"How does it feel?", and the Mist hides the face.** With the 3D picture a streak of it stood in front of the eyes for seconds. The welcome had seen it for its first friend, here it was the same for all others
 - [x] Whoever listens to the reader of the phone: an iPhone never said the name, a pause did not wait for a sentence, and nobody was told that the card has come
+- [x] The treats between five charms were 141 points too high on a real phone and pushed the charms down, a browser does not do that: a list that moves sideways grows by itself (`flexGrow` of `ScrollView`). Found by `unlikeOnAPhone` (T-271), the test with large letters asks it now
 
 **Nobody has held it in the hand on a real phone yet:** how the ribbon follows a finger, how the silence before the colours feels, whether it runs smoothly, and what VoiceOver and TalkBack say. That is work for a person: lines H6, H8 and V1 of [the sheet](../apps/mobile/README.md#the-sheet).
 

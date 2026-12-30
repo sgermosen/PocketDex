@@ -22,8 +22,8 @@ export const trade = {
   nodded: 'Ya dijo que sí.',
 
   whom: '¿Con quién?',
-  choose: '¿Quién se muda?',
-  stay: 'Tu equipo, tu compañero, tus favoritos y tu primer Brumigo siempre se quedan.',
+  choose: '¿Quién se\u00a0muda?',
+  stay: 'Tu equipo, tu compañero, tus favoritos y tu primer Brumigo siempre se\u00a0quedan.',
   show: 'Mostrar a {name}',
   showIt: 'Mostrar',
   nobodyFree: 'Todos se quedan\u00a0contigo.',

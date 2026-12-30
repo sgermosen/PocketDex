@@ -110,6 +110,11 @@ export const account = {
     forgotTitle: 'Look into your mail',
     /** The same words for every address, known or not. */
     forgotSent: 'If this address has an account, a letter is on its way. Its link works for one hour.',
+    /** On the globe, for whoever comes back with a new password and finds this phone signed out. */
+    backTitle: 'Sign in with the new password?',
+    backText: 'This phone is not connected any more. Sign in, and you can go on.',
+    /** The page "Delete" waits behind the login, and the address is filled in already. */
+    newPassword: 'Now the new password, and you are back where you were.',
     doneTitle: 'Welcome back, {name}!',
     doneText: 'Everything from your account is on this phone now.',
   },
@@ -195,6 +200,13 @@ export const account = {
     staysBills: 'Receipts of purchases, because the tax law wants it. They no longer lead to you.',
     staysPhone: 'What is on the phone of {name} stays there until you delete the app.',
     type: 'To make sure that it is you, we ask for your password.',
+    /** It is forgotten. Said before the letter goes out: a new password ends every session of this grown-up, and nobody else's. */
+    forgotAsk: 'A new password?',
+    forgotText: 'We send a letter to {email}. A new password signs you out on all your phones, this one too.',
+    forgotYes: 'Send the letter',
+    /** On its way, never "there": nobody knows that. */
+    forgotSent:
+      'A letter is on its way. Its link works for one hour. Then sign in here with the new password, and this page opens again.',
     button: 'Delete',
     goneChild: 'Everything about {name} is deleted.',
   },

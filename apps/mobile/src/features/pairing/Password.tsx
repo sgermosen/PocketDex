@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import { NetError } from '../../contracts/services.ts';
-import { services } from '../../services/index.ts';
+import { nav } from '../../nav/index.ts';
+import { askForNewPassword, tellAboutLetter } from '../../state/forgotten.ts';
 import { useSession } from '../../state/index.ts';
 import type { TextFieldHandle } from '../../ui/index.ts';
-import { Button, Card, PasswordField, problemText, tell, useText } from '../../ui/index.ts';
+import { Button, Card, PasswordField, problemText, useText } from '../../ui/index.ts';
 import { Leaf, useRoomFor, wait } from './parts.tsx';
 
 export interface PasswordProps {
@@ -46,15 +47,10 @@ export function Password({ back, onTyped }: PasswordProps) {
     await send('code', () => onTyped(password));
   }
   async function forgot(address: string): Promise<void> {
-    if (!(await send('letter', () => services.net.call('POST /v1/auth/forgot', { body: { email: address } })))) return;
+    if (!(await send('letter', () => askForNewPassword(address, () => nav.push('pairPhone'))))) return;
     // the next one that is typed here is the new one, and not behind the dots of an old try
     setPassword('');
-    await tell({
-      title: t('account.login.forgotTitle'),
-      text: t('pairing.password.sent'),
-      icon: 'envelope',
-      grownUp: true,
-    });
+    await tellAboutLetter(t('pairing.password.sent'));
   }
 
   return (

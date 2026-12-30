@@ -2,6 +2,7 @@
 import { BALANCE, DAY } from '@game/core';
 import { addDays, utcDay } from '../lib/clock.ts';
 import type { Base } from '../services/base.ts';
+import { forgetOldProofs } from '../services/consent-proofs.ts';
 import { forgetExpiredSessions } from '../services/sessions.ts';
 import { forgetOldCommands } from '../services/sync.ts';
 
@@ -68,8 +69,9 @@ export async function removeOld({ db, clock }: Base): Promise<string> {
   ]);
   // after the requests: they name the colleague who has asked
   const team = await forgetOldTeam(db, now);
+  const proofs = await forgetOldProofs(db, now);
   const hours = await forgetHours(db, now);
-  return `${days} days, ${signals} signals, ${seeds} seeds, ${devices} devices, ${contacts}, ${grants} large gifts that waited, ${team.lines} lines of the audit log and ${team.people} former colleagues removed, ${hours} bookings without their hour`;
+  return `${days} days, ${signals} signals, ${seeds} seeds, ${devices} devices, ${contacts}, ${grants} large gifts that waited, ${team.lines} lines of the audit log, ${team.people} former colleagues and ${proofs} proofs of a yes removed, ${hours} bookings without their hour`;
 }
 
 /**

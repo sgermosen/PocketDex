@@ -102,7 +102,7 @@ family_outfit_bee | Traje de abejorro | En teoría no puede volar. No se lo diga
 family_lantern_toast | Farol tostadora | Brilla, brilla y... ¡tin!
 family_pack_cloud | Mochila de nube | Pesa menos que nada.
 keeper_pass_30 | Pase Guardafarol, 30 días | Caben 10 más de Luz. No se renueva.
-cloud_rides_5 | Paquete para días de lluvia | 5 viajes en nube y 2 llaves del farol
+cloud_rides_5 | Paquete para días de lluvia | 5 viajes en nube. Por si no se puede salir.
 supporter_pack | Apoyo al proyecto | Gorro, lazo y cristal de estrellas. Gracias.
 ```
 

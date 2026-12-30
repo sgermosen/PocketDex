@@ -1,6 +1,5 @@
 import type { DeviceSession, MemberInfo } from '@game/core';
 import { useState } from 'react';
-import { View } from 'react-native';
 import { services } from '../../services/index.ts';
 import { createLoaded } from '../../state/loaded.ts';
 import { useLoaded } from '../../state/use-loaded.ts';
@@ -48,14 +47,7 @@ export function PhoneRow({ phone, member, named = false, onGone }: PhoneRowProps
   return (
     <Row
       {...(named
-        ? {
-            // the name stands beside it: nobody has to hear it twice
-            picture: (
-              <View aria-hidden>
-                <KeeperMedallion avatar={member.avatar} size={52} label={name} />
-              </View>
-            ),
-          }
+        ? { picture: <KeeperMedallion avatar={member.avatar} size={52} label="" /> }
         : { icon: 'phone' })}
       title={named ? name : kind}
       text={named ? `${kind}, ${used}` : used}

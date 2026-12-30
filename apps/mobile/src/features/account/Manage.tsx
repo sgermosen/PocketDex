@@ -117,7 +117,7 @@ function Overview({ back, onLetter, onChild, onLeave }: OverviewProps) {
             {kids.map((kid) => (
               <Row
                 key={kid.playerId}
-                picture={<KeeperMedallion avatar={kid.avatar} size={52} label={t.nickname(kid.nickname)} />}
+                picture={<KeeperMedallion avatar={kid.avatar} size={52} label="" />}
                 title={t.nickname(kid.nickname)}
                 text={t(`common.ageBand.${kid.ageBand}`)}
                 onPress={() => onChild(kid)}

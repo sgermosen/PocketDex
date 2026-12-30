@@ -19,6 +19,7 @@ import {
   stopTimeAt,
   takeTime,
 } from './support/meet.ts';
+import { unlikeOnAPhone } from './support/phone-layout.ts';
 import { listen } from './support/voice.ts';
 
 const known = (id: SpeciesId) => content.speciesById.get(id)!;
@@ -463,6 +464,7 @@ for (const letters of [1.3, 2])
     expect((await boxOf(part(game, 'encounter-friend'))).height).toBeGreaterThan(48);
     const treats = await boxOf(part(game, 'encounter-treats'));
     expect(treats.y + treats.height).toBeLessThan(568);
+    expect(await unlikeOnAPhone(game.page), 'on a phone the treats take no more room between the charms').toEqual([]);
     await game.picture(`letters-${letters * 10}-help`, { languages: ['es'] });
 
     await game.tap('Más tarde');

@@ -368,7 +368,7 @@ export const BALANCE = {
     thread: 100_000,
     creatures: 10_000,
     itemEach: 200,
-    /** Cloud Rides and Lantern Keys are sold for money, so a guest can only bring the free ones. */
+    /** Cloud Rides are sold for money and a Lantern Key saves a walk, so a guest only brings as many as can be free. */
     shortcutsEach: 5,
     seeds: 40,
     outings: 2_000,

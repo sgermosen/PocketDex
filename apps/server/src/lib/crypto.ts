@@ -108,7 +108,7 @@ export class Lookup {
     this.key = key;
   }
 
-  hash(kind: 'email' | 'pair' | 'friend' | 'age' | 'staff' | 'recovery', value: string): string {
+  hash(kind: 'email' | 'pair' | 'friend' | 'age' | 'staff' | 'recovery' | 'consent', value: string): string {
     return hmac(this.key, `${kind}\n${value}`).toString('base64url');
   }
 }

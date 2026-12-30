@@ -4,8 +4,8 @@
  *   node tools/question-in-picture.mjs smoke/4-invitation.png     says "card", "squeezed", "page" or "nothing"
  */
 import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
 import { inflateSync } from 'node:zlib';
+import { isStarted } from './started.mjs';
 
 /** `colours.paper` in apps/mobile/src/ui/theme/colours.ts, and how far the screen of a phone may be off. */
 export const PAPER = [255, 247, 230];
@@ -82,7 +82,7 @@ export function whatLiesThere({ width, height, at }) {
   return share(columns, [...some(0, free), ...some(height - free, height)]) > EDGE ? 'squeezed' : 'card';
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isStarted(import.meta.url)) {
   // a word and no exit code: whoever hears nothing must not take that for a yes
   console.log(whatLiesThere(readPng(readFileSync(process.argv[2]))));
 }

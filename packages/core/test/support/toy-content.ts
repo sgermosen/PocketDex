@@ -138,10 +138,7 @@ const offers: OfferDef[] = [
   offer('pot', { currency: 'buttons', amount: 50 }, [{ type: 'pot' }]),
   offer('big-pot', { currency: 'buttons', amount: 50 }, [{ type: 'pot' }], { minLevel: 5 }),
   offer('snow-globe', { currency: 'buttons', amount: 10 }, [buttons(1)], { eventId: 'winter' }),
-  offer('rides', { currency: 'real', cents: 199 }, [
-    { type: 'item', id: 'ride', qty: 5 },
-    { type: 'item', id: 'key', qty: 2 },
-  ]),
+  offer('rides', { currency: 'real', cents: 199 }, [{ type: 'item', id: 'ride', qty: 5 }]),
   offer('gold', { currency: 'real', cents: 199 }, [{ type: 'cosmetic', id: 'lantern-gold' }], { lifetimeCap: 1 }),
   offer('pass', { currency: 'real', cents: 499 }, [{ type: 'pass', days: 30 }]),
   offer('comet-seed', { currency: 'real', cents: 299 }, [{ type: 'seed', speciesId: 'comet', meters: 1000 }]),

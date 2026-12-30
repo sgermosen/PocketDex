@@ -199,7 +199,7 @@ export const messageTexts = {
 export const shopTexts = {
   shortcuts: 'Sell rainy-day shortcuts',
   shortcutsText:
-    'Cloud Rides and Lantern Keys for real money in the family store. Switch it off where the law does not allow paying to get further.',
+    'Cloud Rides for real money in the family store. Switch it off where the law does not allow paying to get further.',
   sections: {
     family: { title: 'Family store', text: 'Real money, only behind the parent gate.' },
     supplies: { title: 'Supplies', text: 'For buttons that families have earned.' },
@@ -244,7 +244,7 @@ export const numberTexts = {
   switches: 'Switches',
   switchesText: 'Parts of the app that can be turned on and off from here.',
   known: {
-    sellShortcuts: 'Sells Cloud Rides and Lantern Keys in the family store. The same switch as in "Shop".',
+    sellShortcuts: 'Sells Cloud Rides in the family store. The same switch as in "Shop".',
   } as Record<string, string>,
   unknown: 'Added by hand. Ask the developers what it does.',
   noSwitches: 'No switches are set.',

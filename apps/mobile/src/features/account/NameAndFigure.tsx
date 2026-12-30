@@ -67,7 +67,7 @@ export function NameAndFigure({ kid, back }: { kid: MemberInfo; back(): void }) 
       }
     >
       <View style={styles.child}>
-        <KeeperMedallion avatar={look} size={low ? 92 : 128} label={shown} />
+        <KeeperMedallion avatar={look} size={low ? 92 : 128} label="" />
         <Words kind="title" align="center" accessibilityLiveRegion="polite" testID="account-look-name">
           {shown}
         </Words>

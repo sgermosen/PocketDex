@@ -23,6 +23,7 @@ import { J } from '../apps/mobile/src/stage/keeper/moves.ts';
 import { LANTERNS, PACKS } from '../apps/mobile/src/stage/keeper/things.ts';
 import { sha256 } from '../packages/creature-factory/src/node/hash.ts';
 import { bundleProduct, PagePool } from '../packages/creature-factory/src/node/pages.ts';
+import { isStarted } from './started.mjs';
 
 const OUT = fileURLToPath(new URL('../build/assets/cosmetics/', import.meta.url));
 
@@ -174,4 +175,4 @@ async function main(): Promise<void> {
   console.log(`Things to wear: ${Object.keys(now).length} pictures, ${open.length} of them new.`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();
+if (isStarted(import.meta.url)) await main();

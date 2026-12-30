@@ -57,7 +57,7 @@ describe('the bag', () => {
   });
 });
 
-describe('Rainy-Day Pack', () => {
+describe('for a rainy day', () => {
   it('a ride brings exactly the visitor that was chosen from a known list', () => {
     const p = new Play().has('ride', 2).outside();
     const guests = rideGuests(toy, p.state, p, 2);

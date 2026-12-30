@@ -10,6 +10,7 @@ import { childDeletedMail, consentMail, nameFor } from '../mail/index.ts';
 import type { Accounts } from './accounts.ts';
 import { normalEmail } from './accounts.ts';
 import type { Base } from './base.ts';
+import { keepProof, PROOF_DAYS } from './consent-proofs.ts';
 import { each } from './farewell.ts';
 import type { Reader } from './letters.ts';
 import { readerOf } from './letters.ts';
@@ -23,14 +24,20 @@ export const CONSENT_LINK_DAYS = 30;
  */
 const LETTERS_AT_ONCE = 200;
 
+/** A child has one yes for each text that somebody agreed to, and the last one counts. */
+const IS_LAST = `NOT EXISTS (
+  SELECT 1 FROM consents n WHERE n.player_id = c.player_id AND (n.at, n.version) > (c.at, c.version))`;
+
 /**
- * Every yes `c` for a child `k` with the grown-ups `g` who hear about it: who said it or, when that one has left, those
- * who are still there. Never with an address that nobody has confirmed: there we have promised not to write again. $1 is
- * whether an unconfirmed address is fine here.
+ * Every yes `c` for a child `k` with the grown-ups `g` who hear about it: who said it or, when that one has left and no
+ * other yes came after it, those who are still there. Never with an address that nobody has confirmed: there we have
+ * promised not to write again. $1 is whether an unconfirmed address is fine here.
  */
 const YES_AND_READERS = `consents c JOIN players k ON k.id = c.player_id
-  JOIN players g ON g.family_id = k.family_id AND g.id = COALESCE(c.given_by, g.id)
+  JOIN players g ON g.family_id = k.family_id AND (c.given_by = g.id OR (c.given_by IS NULL AND ${IS_LAST}))
   JOIN accounts a ON a.player_id = g.id AND (a.verified_at IS NOT NULL OR $1)`;
+/** Whoever has asked to leave hears only about a yes of their own: about all others they have decided already. */
+const IS_ASKED = '(c.given_by IS NOT NULL OR a.delete_after IS NULL)';
 
 export interface Member {
   playerId: string;
@@ -58,7 +65,8 @@ export class Consents {
     const { db, clock } = this.base;
     const due = await db.query<{ kid: string; version: string; family: string }>(
       `SELECT c.player_id AS kid, c.version, k.family_id AS family FROM ${YES_AND_READERS}
-       WHERE c.told_at IS NULL AND c.at <= $2 GROUP BY c.player_id, c.version, k.id ORDER BY c.at LIMIT ${LETTERS_AT_ONCE}`,
+       WHERE c.told_at IS NULL AND c.at <= $2 AND ${IS_ASKED}
+       GROUP BY c.player_id, c.version, k.id ORDER BY c.at LIMIT ${LETTERS_AT_ONCE}`,
       [this.anyAddress, clock.now() - DAY],
     );
     let letters = 0;
@@ -103,7 +111,7 @@ export class Consents {
     const { count } = await db.query(
       `UPDATE consents SET told_at = NULL WHERE (player_id, version) IN (
          SELECT DISTINCT ON (c.player_id) c.player_id, c.version FROM ${YES_AND_READERS}
-         WHERE a.email_hash = $2 ORDER BY c.player_id, c.at DESC, c.version DESC)`,
+         WHERE a.email_hash = $2 AND ${IS_ASKED} ORDER BY c.player_id, c.at DESC, c.version DESC)`,
       [this.anyAddress, lookup.hash('email', normalEmail(address))],
     );
     return count;
@@ -119,18 +127,17 @@ export class Consents {
         await this.outbox.add(t, childDeletedMail(reader, { nickname: kid.nickname, at: this.base.clock.now() }));
   }
 
-  /** Who hears about the yes to this version of the text, without a version: about the last one. */
+  /** Who is asked about the yes to this version of the text. Without a version: who hears that the last one has ended. */
   private async readers(
     t: Queryable,
     kidId: string,
     version?: string,
   ): Promise<Array<{ id: string; yours: boolean; reader: Reader }>> {
+    const [which, params] = version === undefined ? [IS_LAST, []] : [`c.version = $3 AND ${IS_ASKED}`, [version]];
     const rows = await t.query<{ id: string; yours: boolean }>(
       `SELECT g.id, c.given_by IS NOT NULL AS yours FROM ${YES_AND_READERS}
-       WHERE c.player_id = $2 AND c.version = COALESCE(
-         $3, (SELECT version FROM consents WHERE player_id = $2 ORDER BY at DESC, version DESC LIMIT 1))
-       ORDER BY g.id`,
-      [this.anyAddress, kidId, version ?? null],
+       WHERE c.player_id = $2 AND ${which} ORDER BY g.id`,
+      [this.anyAddress, kidId, ...params],
     );
     const readers = [];
     for (const row of rows) readers.push({ ...row, reader: readerOf(await this.accounts.account(t, row.id)) });
@@ -139,6 +146,33 @@ export class Consents {
 
   private get anyAddress(): boolean {
     return this.base.config.emailVerification === 'optional';
+  }
+
+  // ---------------------------------------------------------------- the end of a yes
+
+  /**
+   * Before somebody is erased, or everybody of a family. Whatever yes ends with them, its proof stays: a child takes the
+   * rows along, and a grown-up the name behind them. Children who stay without the one who had said yes for them need
+   * somebody else who stands behind it, so the second letter goes out once more, to the others. The caller holds the family.
+   */
+  async end(t: Tx, leaving: readonly string[]): Promise<void> {
+    if (PROOF_DAYS > 0) {
+      const { clock, lookup } = this.base;
+      const yeses = await t.query<{ id: string; version: string; at: number; own: boolean }>(
+        `SELECT g.id, c.version, c.at, c.given_by IS NOT NULL AS own FROM ${YES_AND_READERS}
+         WHERE c.player_id = ANY($2::UUID[]) OR c.given_by = ANY($2::UUID[])`,
+        [this.anyAddress, leaving],
+      );
+      for (const { id, ...yes } of yeses) {
+        const { email } = await this.accounts.account(t, id);
+        await keepProof(t, lookup, email, { ...yes, endedAt: clock.now() });
+      }
+    }
+    await t.query(
+      `UPDATE consents c SET told_at = NULL
+       WHERE c.given_by = ANY($1::UUID[]) AND NOT c.player_id = ANY($1::UUID[]) AND ${IS_LAST}`,
+      [leaving],
+    );
   }
 
   // ---------------------------------------------------------------- the page behind the link

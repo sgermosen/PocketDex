@@ -178,6 +178,7 @@ export class Farewell {
 
   /** One leaves, the family stays. The caller holds the family and has made sure that this is allowed. */
   async eraseMember(t: Tx, { playerId, familyId }: Member): Promise<void> {
+    await this.consents.end(t, [playerId]);
     await this.erasePlayer(t, playerId);
     await this.notices.send(t, { topic: 'family', family: familyId });
     t.afterCommit(() => this.familyNews.look(familyId));
@@ -195,7 +196,14 @@ export class Farewell {
   async eraseFamily(t: Tx, familyId: string): Promise<void> {
     await t.query("SELECT set_config('game.erase', 'on', TRUE)");
     // by id like everywhere (players.ts): a DELETE takes them as they lie on the disk, and two would wait in a circle
-    await t.query('SELECT 1 FROM players WHERE family_id = $1 ORDER BY id FOR UPDATE', [familyId]);
+    const members = await t.query<{ id: string }>(
+      'SELECT id FROM players WHERE family_id = $1 ORDER BY id FOR UPDATE',
+      [familyId],
+    );
+    await this.consents.end(
+      t,
+      members.map(({ id }) => id),
+    );
     await this.notices.send(t, { ended: { family: familyId } });
     await t.query('UPDATE orders SET receipt_enc = NULL WHERE family_id = $1', [familyId]);
     await t.query('DELETE FROM families WHERE id = $1', [familyId]);

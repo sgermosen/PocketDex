@@ -11,11 +11,12 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { alone } from './alone.mjs';
 import { catchUp } from './catch-up.mjs';
 import { cleanCopy } from './clean-copy.mjs';
 import { gitIn } from './git.mjs';
+import { isStarted } from './started.mjs';
 import { isNamed, readTasks, tasksOf } from './tasks.mjs';
 import { broken, toLeaveOut } from './type-errors.mjs';
 import { ownPatch, writePatch } from './unfinished.mjs';
@@ -199,7 +200,7 @@ async function saveNow({ root, notes = [], trailers = [], patience = PATIENCE })
   return { ...result, commit: git('rev-parse', '--short', published) };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isStarted(import.meta.url)) {
   const args = process.argv.slice(2);
   const all = (name) => args.flatMap((arg, i) => (arg === name && args[i + 1] ? [args[i + 1]] : []));
   const [minutes] = all('--every').map(Number);

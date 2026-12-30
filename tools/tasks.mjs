@@ -20,13 +20,14 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { alone } from './alone.mjs';
 import { catchUp } from './catch-up.mjs';
 import { claim, fileAt } from './claim.mjs';
 import { gitIn } from './git.mjs';
 import { lastWord, PAGE } from './journal.mjs';
 import { measure } from './measure.mjs';
+import { isStarted } from './started.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const folder = join(root, 'tasks');
@@ -517,7 +518,7 @@ async function main(args) {
   console.log(`\n${tasks.length - done} open, ${done} done. Details: npm run tasks -- show <id>`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+if (isStarted(import.meta.url))
   await main(process.argv.slice(2)).catch((problem) => {
     if (!(problem instanceof Refused)) throw problem;
     console.error(problem.message);

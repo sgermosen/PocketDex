@@ -94,6 +94,7 @@ export interface EyeSpec {
   size?: number;
   ink?: ColorRef;
   glow?: ColorRef;
+  chalk?: ColorRef;
   iris?: ColorRef;
   dy?: number;
   /** Size of the right eye compared to the left one. */

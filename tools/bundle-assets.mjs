@@ -19,6 +19,7 @@ import {
 } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isStarted } from './started.mjs';
 
 const REPOSITORY = fileURLToPath(new URL('../', import.meta.url));
 const ASSETS = join(REPOSITORY, 'build/assets');
@@ -146,7 +147,7 @@ export function writeEmptyList({ app = APP } = {}) {
   return true;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isStarted(import.meta.url)) {
   try {
     if (process.argv.includes('--if-missing')) {
       console.log(writeEmptyList() ? 'Wrote an empty list of assets.' : 'The list of assets is already there.');
