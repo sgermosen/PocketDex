@@ -77,7 +77,7 @@ export function Play<State extends Timed, Input>({
       model,
       spec,
       rng: new Rng(seed ?? hash32(creature, services.clock.now())),
-      big: playsBig(model, { bigButtons, little, calm, reader: readerIsOn() }),
+      big: playsBig(model, { big: bigButtons || little, calm, reader: readerIsOn() }),
     }),
   );
   const { room, view } = useRoomOfGame();

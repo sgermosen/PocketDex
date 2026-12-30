@@ -41,9 +41,16 @@ export function useCollecting(after: () => void) {
     setTimeout(() => {
       touched.current = false;
     }, TWICE_MS);
-    const result = useGame.getState().run({ type: 'quest.claim', id });
-    // the festival has ended while the poster was open. What was full has arrived by itself, and the poster shows the new day already
-    if (!result.ok) return feel.softNo();
+    const { run } = useGame.getState();
+    const result = run({ type: 'quest.claim', id });
+    if (!result.ok) {
+      // the festival has ended while its poster was open, and the game looks at the clock only now and then. It does so now:
+      // what was full arrives by itself, and the poster of the new day hangs there
+      const settled = run({ type: 'tick', activeMs: 0 });
+      if (settled.ok && settled.events.some(({ type }) => type === 'quest.claimed')) tell(settled.events);
+      else feel.softNo();
+      return;
+    }
     tell(result.events);
     setCollected(id);
     clearTimeout(timer.current);

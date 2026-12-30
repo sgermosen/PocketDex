@@ -1,6 +1,6 @@
 import type { MusicId } from '@game/sound-factory/ids';
-import { useMemo, useState } from 'react';
-import { useMusic } from '../../nav/index.ts';
+import { useEffect, useMemo, useState } from 'react';
+import { nav, useMusic } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import { useCoversStage } from '../../ui/index.ts';
 import { PosterOnWall } from './PosterOnWall.tsx';
@@ -20,13 +20,17 @@ export function FestivalScreen() {
   useMusic(poster ? 'festival' : music);
   useCoversStage();
   const event = poster?.event ?? next;
+  // the operators can take every festival down, also while somebody looks at one. An empty wall would have no way back
+  useEffect(() => {
+    if (!event) nav.back();
+  }, [event]);
   if (!event) return null;
   return (
     <PosterOnWall
       key={poster?.run ?? event.id}
       event={event}
       {...(poster ? { poster } : {})}
-      several={now.length > 1 ? now.map((one) => one.event) : []}
+      several={now.length > 1 ? now : []}
       onTurn={setFront}
     />
   );

@@ -10,6 +10,7 @@ import {
   datesOf,
   guestsOf,
   postersOf,
+  presentsOf,
   seenOf,
   stepOf,
   whereIsLegend,
@@ -81,6 +82,7 @@ describe('the poster of a festival', () => {
       ['full', 4, 4],
       ['open', 0, 5],
     ]);
+    expect(presentsOf(poster)).toBe(2);
     expect(stepOf(poster)).toEqual({ do: 'collect', id: 'cd-3' });
     expect(cardOf(poster)?.quest.id).toBe('cd-3');
     // the button takes what lies open, and nobody loses a present by looking at another task
@@ -181,6 +183,10 @@ describe.each(content.events.map((event) => [event.id, event] as const))('the po
   it('has a picture for every task, and no two of them in a row look the same', () => {
     const pictures = tasks.map(({ state }) => pictureOf(state.objective, content));
     for (const { icon } of pictures) expect(isIconName(icon), icon).toBe(true);
+    const looks = pictures.map(({ icon, about = 'alone' }) => `${icon} ${about}`);
+    looks.forEach((look, i) => {
+      expect(look, tasks[i]!.quest.id).not.toBe(looks[i - 1]);
+    });
     expect(isIconName(event.theme.icon)).toBe(true);
   });
 });

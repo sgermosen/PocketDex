@@ -105,6 +105,11 @@ The most children by far hang below `<ViroNode ref={streets} visible={standing}>
 With the app from before (run 52688954238, look of 08:29) the same second scene was `NSRangeException … index 74 beyond bounds [0 .. 71]`. A second look at the new app, ordered by T-053, says the same (`iphone-my9zu4yk`, 11:03 UTC): both festivals, no end. `still waits for the camera` has another reason, and the cure changes nothing about it: the globe said the same two sentences word for word before and after. The simulator reckons the light of a scene for minutes and draws a frame a minute meanwhile.
 
 ## Where it stands
+**Under attack since 11:55 UTC by somebody who did not build it. Found, and being repaired (12:10 UTC):**
+- Both smoke scripts open the invitation before they ask whether the app still runs, and a link starts a dead app again: an iPhone app that died in its first minutes made a green run (tried with a pretend simulator; before this task it was red). An Android app that ends without a report, too
+- `--apk` calls an app without the word `allowBackup` clean, and then Android copies everything into a cloud. It sees neither a camera that the system concludes from `uses-permission-sdk-23`, nor a library or a kind of screen that a phone has to have, nor an end of the versions
+- `--apk` without `--mapping` (that is how RELEASE_CHECKLIST 1.1 says to do it by hand) finds no tracker, because R8 has renamed them, and says "no known tracker"
+
 **30 December, 11:49 UTC. Built, all ten steps, and all four boxes are true.** `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 41 tests, both workflows, both smoke scripts, the page for real phones and the documents.
 **Proven:** the native runs **52707348363** (08:47 UTC) and **52723400509** (10:35 UTC) are green in all four jobs with everything in them. Logs and pictures of both systems were read.
 **`npm run check` (box 4) is green in one go,** 10:06 UTC: types, lint (2,356 files), 6,307 unit tests in 348 files (one skipped, it needs a real database), 456 recipes, content and backlog.

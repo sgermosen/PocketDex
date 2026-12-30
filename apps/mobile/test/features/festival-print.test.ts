@@ -121,10 +121,33 @@ describe('the prints', () => {
         for (const [a, b] of starts) if (seen([a + x, b + y])) expect(has([a + x, b + y])).toBe(true);
       }
   });
+
+  it('a drop is gone before the next one touches it', () => {
+    for (const id of PRINTED)
+      for (const { life, by, marks } of printOf(id)!.layers) {
+        if (life !== 'pass') continue;
+        const [x, y] = by!;
+        const way = Math.hypot(x, y);
+        for (const { d } of marks) {
+          const along = stopsOf(d).map(([a, b]) => (a * x + b * y) / way);
+          expect(Math.max(...along) - Math.min(...along), `${id}: ${d.slice(0, 40)}`).toBeLessThan(way / 2);
+        }
+      }
+  });
+
+  it('what is hot steams all the time: while one wisp begins again, another one is there', () => {
+    const steaming = PRINTED.filter((id) => printOf(id)!.layers.some(({ life }) => life === 'rise'));
+    expect(steaming).toEqual(expect.arrayContaining(['harvest-thanks', 'kind-masks']));
+    for (const id of steaming) {
+      const wisps = printOf(id)!.layers.filter(({ life }) => life === 'rise');
+      for (let time = 0; time < 1; time += 1 / 480)
+        expect(Math.max(...wisps.map(({ after = 0 }) => stateOf('rise', time, after, 0).alpha)), id).toBeGreaterThan(0.9);
+    }
+  });
 });
 
 describe('what lives in a print', () => {
-  const lives: Life[] = ['sway', 'flicker', 'bob', 'hop', 'twinkle', 'stream', 'pass'];
+  const lives: Life[] = ['sway', 'flicker', 'bob', 'hop', 'twinkle', 'stream', 'pass', 'rise'];
   it.each(lives)('%s ends where it begins, so that nobody sees the seam', (life) => {
     for (const after of [0, 0.33, 0.5]) {
       const [first, last] = [stateOf(life, 0, after, 0), stateOf(life, 1, after, 0)];

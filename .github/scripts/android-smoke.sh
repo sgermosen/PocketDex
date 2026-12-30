@@ -25,13 +25,17 @@ sleep 25 && adb exec-out screencap -p > smoke/1-start.png
 adb shell input tap 540 1400 && sleep 8 && adb exec-out screencap -p > smoke/2-after-tap.png
 # the emulator draws 3D on the processor and translates every ARM instruction: give the first 3D picture a minute more
 sleep 45 && adb exec-out screencap -p > smoke/3-later.png
+# A link starts a game again that has ended, and a card that lies there already looks like the question. So both are looked at before the first link.
+process() { adb shell pidof "$package" | tr -d '\r' || true; }
+before=$(node tools/question-in-picture.mjs smoke/3-later.png || true)
+first=$(process)
 # An invitation into a family, as the camera of the phone opens it. Anybody can send one, so a question for a grown-up has to lie over the picture then.
 # This machine needs its time for that, so it is waited for.
 asked=yes
 invitation() {
   local start=$SECONDS seen=
   adb shell am start -W -a android.intent.action.VIEW -d "'$scheme://join?code=BCDFGHJK'" "$package" | tee -a smoke/link.txt || true
-  while [ $((SECONDS - start)) -lt 180 ]; do
+  while [ $((SECONDS - start)) -lt "${PATIENCE:-180}" ]; do
     sleep 5
     adb exec-out screencap -p > "smoke/$1.png" || true
     seen=$(node tools/question-in-picture.mjs "smoke/$1.png" || true)
@@ -45,17 +49,17 @@ invitation() {
   asked=no
 }
 invitation 4-invitation
-pid=$(adb shell pidof "$package" | tr -d '\r' || true)
+same=$(process)
 # the same with a game that is closed: another way through the app (startedWith in apps/mobile/src/nav/invite.ts)
 adb shell am force-stop "$package"
 invitation 5-invitation-starts-the-game
-second=$(adb shell pidof "$package" | tr -d '\r' || true)
+second=$(process)
 adb logcat -d > smoke/logcat.txt
 adb logcat -d -b crash > smoke/crash.txt
 adb shell dumpsys activity top > smoke/views.txt || true
 echo "--- where the 3D view is"
 grep -iE "viro|vrt|texture|surface" smoke/views.txt | cut -c1-200 | head -40 || true
-for game in $pid $second; do
+for game in $(printf '%s\n' $first $same $second | uniq); do
   echo "--- what the app said ($game)"
   # hundreds of lines about each class and each material would push out everything else
   grep -E " +$game +" smoke/logcat.txt | grep -vE "TrustedTime|ziparchive|nativeloader|VRTMaterialManager|AnimationManager|ViewManagerPropertyUpdater|jni_lib_merge" |
@@ -68,10 +72,11 @@ if [ -s smoke/crash.txt ] || grep -qE "ReactNativeJS.*(Error|Invariant|Stumble )
   tail -150 smoke/crash.txt
   exit 1
 fi
-# neither in the first game, which was closed for the second invitation, nor now
-{ [ -n "$pid" ] && [ -n "$second" ]; } || { echo "--- the app is no longer running"; exit 1; }
 # a painted sky is not enough: the app hides a broken 3D engine kindly (apps/mobile/src/nav/Backdrop.tsx)
 grep -q "Acquired sRGB framebuffer" smoke/logcat.txt || { echo "--- the 3D view got no surface"; exit 1; }
 grep -q "Status: ok" smoke/link.txt || { echo "--- the app does not open its own links: scheme in apps/mobile/app.config.ts"; exit 1; }
+{ [ -n "$first" ] && [ "$same" = "$first" ]; } || { echo "--- the app has ended before the first invitation or with it, and the link has started it again"; exit 1; }
+[ -n "$second" ] || { echo "--- the app is no longer running"; exit 1; }
+[ "$before" = nothing ] || { echo "--- something that looks like the question was there before the first invitation (${before:-no picture}): smoke/3-later.png"; exit 1; }
 [ "$asked" != badly ] || { echo "--- a button takes all the room there is and squeezes the question: Layout in apps/mobile/src/ui/controls/Toy.tsx"; exit 1; }
 [ "$asked" = yes ] || { echo "--- an invitation came in and no grown-up was asked: useInvitations in apps/mobile/src/nav/Screens.tsx"; exit 1; }

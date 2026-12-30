@@ -2,7 +2,7 @@
 import type { Drawing } from '../../../ui/icons/draw.ts';
 import { arc, blob, curve, inside, leaf, oval, star, line as straight } from '../../../ui/icons/draw.ts';
 import { dot, field, grain, press, rays, ridges, screen, turned, worn } from './press.ts';
-import type { Print } from './print.ts';
+import type { Layer, Print } from './print.ts';
 
 const INK = '#10343a';
 const DEEP = '#1c5a60';
@@ -199,15 +199,15 @@ export function kindMasks(): Print {
         ],
       },
       { life: 'bob', marks: tiger },
-      {
-        life: 'pass',
-        by: [0, -12],
-        after: 0.3,
-        marks: [148, 164].flatMap((x, i) => [
-          ...line(`M${x} ${208 - i * 4}c-7 -7 7 -13 0 -20s7 -13 0 -20`, 7.6),
-          { d: `M${x} ${208 - i * 4}c-7 -7 7 -13 0 -20s7 -13 0 -20`, stroke: CREAM, width: 3.8 },
-        ]),
-      },
+      ...[148, 164].map((x, i): Layer => {
+        const steam = `M${x} ${208 - i * 4}c-7 -7 7 -13 0 -20s7 -13 0 -20`;
+        return {
+          life: 'rise',
+          by: [0, -12],
+          after: 0.3 + i / 2,
+          marks: [...line(steam, 7.6), { d: steam, stroke: CREAM, width: 3.8 }],
+        };
+      }),
       {
         marks: [
           // the soup, and the flowers that show the way home

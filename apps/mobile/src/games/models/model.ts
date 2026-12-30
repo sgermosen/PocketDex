@@ -26,9 +26,8 @@ export interface Model<State extends Timed, Input> {
 
 /** What is known about whoever plays. */
 export interface Player {
-  bigButtons: boolean;
-  /** The helper of the youngest. */
-  little: boolean;
+  /** Has big buttons, or is one of the youngest. */
+  big: boolean;
   calm: boolean;
   /** A screen reader is on. */
   reader: boolean;
@@ -36,5 +35,5 @@ export interface Player {
 /** With things to touch instead of gestures? */
 export const playsBig = (
   { calmIsBig = false, readerIsBig = false }: Pick<Model<never, never>, 'calmIsBig' | 'readerIsBig'>,
-  { bigButtons, little, calm, reader }: Player,
-): boolean => bigButtons || little || (calm && calmIsBig) || (reader && readerIsBig);
+  { big, calm, reader }: Player,
+): boolean => big || (calm && calmIsBig) || (reader && readerIsBig);
