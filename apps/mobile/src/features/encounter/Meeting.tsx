@@ -8,7 +8,7 @@ import { SoothingGame } from '../../games/index.ts';
 import type { Room } from '../../meet/index.ts';
 import { CharmTable, FeelingQuestion, Middle, Painted, RibbonBoard, usePainted } from '../../meet/index.ts';
 import { Covered } from '../../nav/Covered.tsx';
-import { nav, useAwake, useInFront, useMusic } from '../../nav/index.ts';
+import { useAwake, useInFront, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage, RoomSigns, useRealRoom, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { useGame, useWorld } from '../../state/index.ts';
@@ -146,23 +146,25 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
         scene={picture}
         under={
           // the card needs the whole height, and there is nothing left that could wait
-          <>
-            {beat === 'card' ? null : (
-              <TopRow
-                later={canWait(beat)}
-                onLater={away}
-                onRoom={camera.can && !camera.open && canWait(beat) ? () => void enter() : null}
-                rounds={
-                  beat === 'soothe' || beat === 'answer'
-                    ? { round: Math.min(e.round, e.rounds), rounds: e.rounds }
-                    : null
-                }
-                numbers={ageBand !== 'little'}
-              />
-            )}
-            {/* on the way the sign with the shoe says it already */}
-            <RoomSigns room={walksOn ? { ...camera, hint: null } : camera} />
-          </>
+          beat === 'card' && !camera.open ? null : (
+            <>
+              {beat === 'card' ? null : (
+                <TopRow
+                  later={canWait(beat)}
+                  onLater={away}
+                  onRoom={camera.can && !camera.open && canWait(beat) ? () => void enter() : null}
+                  rounds={
+                    beat === 'soothe' || beat === 'answer'
+                      ? { round: Math.min(e.round, e.rounds), rounds: e.rounds }
+                      : null
+                  }
+                  numbers={ageBand !== 'little'}
+                />
+              )}
+              {/* on the way the sign with the shoe says it already */}
+              <RoomSigns room={walksOn ? { ...camera, hint: null } : camera} />
+            </>
+          )
         }
         side={
           beat === 'soothe' && soft && !scene.charm && help < 2 && !walksOn && !looks ? (

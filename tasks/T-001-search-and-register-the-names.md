@@ -43,6 +43,7 @@ Our own web search found no conflict for *Mirabrilla* and *Brumigos*, but only a
    | Hushabye | [HUSHABYE BABY](https://trademarks.justia.com/category/toys-and-sporting-goods/2008/june/12/), toys, 2008. The word is an old lullaby | Keep |
    | *Reino de las Buenas Migas*, Spanish name of globe 4 | [Buenas Migas](https://trademarks.justia.com/790/21/buenas-79021832.html), restaurants in Barcelona | Keep |
    | Encora | [Software companies](https://trademark.justia.com/902/56/encora-90256795.html) | Keep |
+   | *Cortorrisa*, Spanish only (cortocircuito + risa) | [La Cotorrisa](https://www.unotv.com/entretenimiento/la-cotorrisa-de-ricardo-perez-y-slobotzky-llenan-el-auditorio-nacional-que-es-podcast-comedia/), a very well-known comedy podcast from Mexico with black humour. One letter less | Chisporrisa (chisporrotear + risa) |
 
    Weak, we would keep all of them: Nibblin ([NIBBLEKIN](https://trademark.justia.com/879/31/nibblekin-87931850.html)), Mallowink ([Mellowkins](https://www.karkkainen.com/en/wild-republic-mellowkins-eco-sloth-sloth)),
    Memorabelle ([MEMORABELL](https://markinton.com/trademark/memorabell-86065416)), Flipjack ([Flipjacks](https://thegamecrafter.com/games/flipjacks)), Rebanana ([Barnana](https://well.ca/brand/barnana.html)),
@@ -73,23 +74,11 @@ Our own web search found no conflict for *Mirabrilla* and *Brumigos*, but only a
 
    **Dozibel** (doze + decibel) has its name only since 30 December, 07:00 UTC: ask about [DOZIEES](https://trademark.justia.com/792/24/doziees-79224578.html). It is one of the three first friends and will be on many pictures. The lawyer should look at this one first.
 
-   **Not searched yet.** We counted our own searches. Every English name was searched on the web once, most of them by whoever wrote them, and so were the Spanish names of the globes and festivals. 173 Spanish names of creatures were not:
+   **Not searched yet:** no name. Every English name was searched on the web once, most of them by whoever wrote them, and so were the Spanish names of the globes and festivals. The other 173 Spanish names of creatures followed on 30 December 2026 (T-270): four quick readers looked up
+   each of them with a web search, and an editor judged their 19 finds, searched the doubtful ones again and went through all 173 for a second meaning in any country. No name had to go, and one is new in the table above (*Cortorrisa*). The search engine also shows what is only similar and does not promise to find an exact word,
+   so "nothing found" is a good sign and no proof. It finds a registered trademark only by chance.
 
-   Castillojín, Parejaíso, Chocoalce, Subcamarino, Escalocruje, Plumpeón, Latimpostor, Piezólogo, Medianoñam, Canelonje, Mantariposa, Piedrecuerdo, Pinzacuac,
-   Camisalto, Sabanoceronte, Manguerumba, Regamenco, Secardo, Geraniunfo, Pisciflop, Parchelántico, Piscidrilo, Atascometa, Ramarchivo, Barroñuelo, Cespeleón,
-   Acampánico, Berrincarpa, Cerezombra, Zanatango, Charcajestad, Maralavista, Castilejos, Tarareño, Modestoalla, Holostra, Silenciostra, Flotacuac, Papelitán,
-   Hoyudini, Baldecucú, Baldegrino, Cargabrita, Cargabra, Gaviopina, Quedestrella, Trompañuelo, Cebruf, Cucharlupa, Batitriz, Tazóliver, Rellenifer, Sandbeso,
-   Cambiwich, Upsorbete, Heladoberg, Servilleal, Sentadela, Gruñexpreso, Capuchispa, Bananono, Exlasaña, Ketchupum, Tortimanta, Rodihielo, Kimchillón, Limonayer,
-   Desevela, Sueltagorila, Pedalícano, Cartobip, Robostáculo, Quedatrón, Dramárbol, Tamborolla, Tamberrinche, Orquestruendo, Jirárrafo, Discolador, Ventenor,
-   Dondenariz, Sombrachís, Cantabotón, Cortorrisa, Bumperdón, Atascabrum, Ruisespera, Casillego, Tigrillante, Casetapir, Radiolalá, Hablargo, Soplucho, Desenchufín,
-   Recorpión, Flojodonte, Espaguediente, Puntisapo, Puertambulante, Luegoruga, Mariporfín, Telodijenchufe, Quizabarro, Obrísima, Prestavatio, Encogruñón, Herencio,
-   Modemisela, Liebrespera, Rebobinda, Almocuchara, Nievebús, Guantesolo, Bandineo, Gorretera, Samovecino, Abrigomevoy, Gansadiós, Adiosísimo, Nievokey, Tercoberg,
-   Garavaho, Ovejagua, Cremallorín, Pañunieve, Pantafrío, Botaqueso, Nievinocente, Nievenir, Nublentes, Angelups, Postelado, Nopata, Palmiguante, Coposolo,
-   Alcapítulo, Mantinterna, Travieluz, Nadiecito, Alguiencito, Todomundito, Alfacróbata, Silampiés, Avistrella, Damestrella, Regalestrella, Papaguiño, Vocamión,
-   Perrombra, Arruganauta, Jabúpiter, Minutiburón, Prometalvez, Lejosleo, Vientocente, Monotomo, Matriokoala, Enredaluz, Enredalucero, Arrugapel, Arrugarol,
-   Principalma, Germinuto, Germinorme, Parpafoto, Orejabuelo, Suetufo, Arcoblep, Porfanasta, Graciasta, Tomabrigo, Boinabuelo, Paraguicienta.
-
-   And only about fifteen names were looked up in the registers, which is how the registrations above were found: one name for each search, only in trademarks.justia.com, trademark.justia.com, markinton.com and trademarkelite.com. A machine can
+   Only about fifteen names were looked up in the registers, which is how the registrations above were found: one name for each search, only in trademarks.justia.com, trademark.justia.com, markinton.com and trademarkelite.com. A machine can
    do both. The dictionaries (*dle.rae.es*, *asale.org*, *wiktionary.org*) cannot be reached from our machines, only what a web search quotes from them.
 
    For each: keep, keep with another picture, or change. Have a second name ready for the first two rows. A new name changes the globe file, the Spanish file and the texts that say it (`git grep`), never the `id`.

@@ -1,8 +1,11 @@
 /** The real room: everything that is asked before it opens, everybody who stands in it, and the way back. The room is painted, the engine is real. */
+import { content } from '@game/content';
+import { charmEffect } from '@game/core';
 import type { PretendRoom } from '../apps/mobile/src/services/harness/room.ts';
 import { largeLetters } from './support/evening.ts';
 import type { Game } from './support/game.ts';
 import { expect, PATIENCE, test } from './support/game.ts';
+import { drawRibbon, goOn, stopTime } from './support/meet.ts';
 import { listen } from './support/voice.ts';
 
 const dialog = (game: Game) => game.page.getByTestId('dialog');
@@ -529,4 +532,247 @@ test('the own globe stands on the kitchen table, with the real streets in it', a
   await expect(onTable(game)).toBeVisible();
   // the walk does not begin behind a closed curtain
   expect(await game.do((g, ms) => g.stage(ms), 40_000 * PATIENCE)).toBe(true);
+});
+
+const WHO = 'snoozle';
+/** Out together, and somebody sits in the Mist right in front of the family. */
+async function meet(game: Game, { stage = true, around = {} as Partial<PretendRoom> } = {}): Promise<void> {
+  await game.open({ age: 'kid', stage });
+  await game.do((g, change) => g.room({ support: 'full', ...change }), around);
+  await game.do(async (g) => {
+    g.run({ type: 'flag', key: 'tip:map', value: 1 });
+    g.run({ type: 'outing.start', together: true });
+    await g.move('steps');
+  });
+  await stopTime(game);
+  await game.do((g, id) => {
+    g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call(id) }, mode: 'steps' });
+  }, WHO);
+  await game.at('encounter');
+}
+const encounterDoor = (game: Game) => game.page.getByTestId('encounter-room');
+const part = (game: Game, id: string | RegExp) => game.page.getByTestId(id).filter({ visible: true });
+const meeting = async (game: Game) => (await game.state()).player.encounter;
+
+test('a meeting in the own room, from the Mist to the true colours', async ({ game }) => {
+  test.setTimeout(480_000);
+  const { mood, seal, element } = content.speciesById.get(WHO)!;
+  await meet(game, { around: { floor: false, table: false } });
+  expect(await game.do((g, ms) => g.stage(ms), 60_000 * PATIENCE)).toBe(true);
+  await expect(encounterDoor(game)).toBeVisible();
+  await game.picture('door-encounter', { also: ['small'] });
+  await encounterDoor(game).click();
+  await allClear(game);
+  // no beat runs away while everybody still looks for the floor
+  await goOn(game);
+  await says(game, 'Look at the floor');
+  await game.page.waitForTimeout(2_500);
+  await expect(part(game, 'feeling-question')).toHaveCount(0);
+  await expect(encounterDoor(game)).toHaveCount(0);
+  await game.picture('encounter-searching', { also: ['small'] });
+
+  await stopTime(game);
+  await game.do((g) => g.room({ floor: true }));
+  await says(game, 'Tap the floor');
+  expect(await game.do((g, ms) => g.stage(ms, 2), 60_000 * PATIENCE)).toBe(true);
+  await game.picture('encounter-mist', { also: ['small'] });
+  await goOn(game);
+  await expect(part(game, 'feeling-question')).toBeVisible();
+  await game.page.waitForTimeout(1_500);
+  await game.picture('encounter-feel', { also: ['small'] });
+  await part(game, `feeling-${mood}`).click();
+
+  for (let round = 0; (await meeting(game))?.phase === 'soothe' && round < 6; round++) {
+    await expect(part(game, 'charm-table')).toBeVisible();
+    if (!round) await game.picture('encounter-soothe', { also: ['small'] });
+    const { charms } = (await meeting(game))!;
+    await part(game, `charm-${charms.find((one) => charmEffect(one, element) === 'soft') ?? charms[0]}`).click();
+    if (!round) {
+      await expect(part(game, 'game-enough')).toBeVisible();
+      await game.page.screenshot({ path: '.shots/room/encounter-game.en.png' });
+    }
+    await part(game, 'game-enough').click({ timeout: 30_000 * PATIENCE });
+    await expect(part(game, /^answer-/)).toBeVisible();
+  }
+  await expect(part(game, 'ribbon-glass')).toBeVisible();
+  await game.page.waitForTimeout(1_500);
+  await game.picture('encounter-ribbon', { also: ['small'] });
+  await drawRibbon(game, seal);
+  await expect(part(game, 'encounter-name')).toBeVisible();
+  await stopTime(game);
+  await game.page.waitForTimeout(2_500);
+  await game.picture('encounter-true-colours', { also: ['small'] });
+  await goOn(game);
+  await expect(part(game, 'encounter-go-on')).toBeVisible({ timeout: 30_000 * PATIENCE });
+  await game.page.waitForTimeout(1_500);
+  await expect(signs(game), 'it stays open until the end').toBeVisible();
+  await game.picture('encounter-card', { also: ['small'] });
+  // this button means the screen, not only the camera
+  await part(game, 'encounter-go-on').click();
+  await game.at('globe');
+  await expect(signs(game)).toBeHidden();
+  expect((await game.state()).player.album[WHO]).toMatchObject({ purified: 1 });
+});
+
+test('without the camera the meeting goes on, and the way back closes the camera first', async ({ game }) => {
+  test.setTimeout(300_000);
+  const { mood } = content.speciesById.get(WHO)!;
+  await meet(game);
+  await game.do((g) => g.quality('low'));
+  // refused: a kind sentence, and everybody is where they were
+  await game.do((g) => g.permit('camera', 'denied'));
+  await encounterDoor(game).click();
+  await expect(dialog(game).getByText('The camera is switched off')).toBeVisible();
+  await game.page.getByTestId('dialog-no').click();
+  await expect(dialog(game)).toBeHidden();
+  await expect(signs(game)).toBeHidden();
+  await goOn(game);
+  await part(game, `feeling-${mood}`).click();
+  await expect(part(game, 'charm-table')).toBeVisible();
+  const before = JSON.stringify(await meeting(game));
+
+  await game.do((g) => g.permit('camera', 'granted'));
+  await encounterDoor(game).click();
+  await allClear(game);
+  await expect(part(game, 'charm-table')).toBeVisible();
+  await backButton(game);
+  await expect(signs(game)).toBeHidden();
+  await game.at('encounter');
+  await expect(dialog(game), 'nobody asks anything').toBeHidden();
+  await expect(encounterDoor(game)).toBeVisible();
+  await expect(part(game, 'charm-table')).toBeVisible();
+  expect(JSON.stringify(await meeting(game))).toBe(before);
+  // the next one asks as always
+  await backButton(game);
+  await expect(game.text('Shall it wait here for you?')).toBeVisible();
+  await game.page.getByTestId('dialog-no').click();
+  await expect(dialog(game)).toBeHidden();
+
+  // the button that says it means the whole meeting, also in front of the camera
+  await encounterDoor(game).click();
+  await allClear(game);
+  await part(game, 'encounter-later').click();
+  await expect(game.text('Shall it wait here for you?')).toBeVisible();
+  await yes(game).click();
+  await game.at('globe');
+  await expect(signs(game)).toBeHidden();
+});
+
+const openCamera = (game: Game) => game.page.getByTestId('photo-open-camera');
+const where = (game: Game) => game.page.getByTestId('photo-where');
+/** The photo spot, with three friends who are written into the store. */
+async function photo(game: Game, chosen = true): Promise<void> {
+  await game.do((g, asked) => {
+    const { player } = g.state();
+    const ids = ['snoozle', 'fortling', 'plumpo'];
+    const creatures = Object.fromEntries(
+      ids.map((speciesId, i) => [
+        `f${i}`,
+        {
+          uid: `f${i}`,
+          speciesId,
+          level: 3,
+          love: 40,
+          prismatic: false,
+          size: 'normal' as const,
+          metAt: i,
+          metRealm: player.realm,
+          origin: 'walkby' as const,
+          buddyMeters: 0,
+          sinceGlowUp: 0,
+        },
+      ]),
+    );
+    g.stores.game.setState({ player: { ...player, creatures, team: [], buddy: null } });
+    g.nav.push('photo', asked ? { uids: Object.keys(creatures) } : undefined);
+  }, chosen);
+  await game.at('photo');
+}
+
+test('a photo of three friends in the own room, and nothing is kept without a grown-up', async ({ game }) => {
+  test.setTimeout(420_000);
+  await game.open({ age: 'kid', stage: true });
+  await game.do((g) => g.room({ support: 'full' }));
+  await photo(game);
+  // the room is chosen, and it waits for a finger
+  await expect(openCamera(game)).toBeVisible();
+  await expect(signs(game)).toBeHidden();
+  expect(await game.do((g, ms) => g.stage(ms), 60_000 * PATIENCE)).toBe(true);
+  await game.picture('door-photo', { also: ['small'] });
+  await openCamera(game).click();
+  await allClear(game);
+  await game.page.waitForTimeout(2_000);
+  await game.picture('photo-room', { also: ['small'] });
+
+  const shutter = game.control('Take the picture');
+  await expect(shutter).toBeEnabled();
+  await shutter.click();
+  await expect(game.control('Another one')).toBeVisible({ timeout: 40_000 * PATIENCE });
+  await game.picture('photo-print', { also: ['small'] });
+  await game.do((g) => g.grownUp('no'));
+  await game.tap('Keep it');
+  await game.settled();
+  expect(await game.do((g) => [...g.diary().saved, ...g.diary().shared])).toEqual([]);
+  await expect(game.control('Another one')).toBeVisible();
+  await game.do((g) => g.grownUp('yes'));
+  await game.tap('Keep it');
+  await expect.poll(() => game.do((g) => g.diary().saved.length)).toBe(1);
+
+  // thrown away: back to the friends, who still stand in the room
+  await expect(shutter).toBeVisible();
+  await expect(signs(game)).toBeVisible();
+  await shutter.click();
+  await expect(game.control('Another one')).toBeVisible({ timeout: 40_000 * PATIENCE });
+  await backButton(game);
+  await expect(shutter).toBeVisible();
+  await expect(signs(game), 'the first step back only throws the picture away').toBeVisible();
+  await backButton(game);
+  await expect(signs(game)).toBeHidden();
+  await game.at('photo');
+  // on the globe now, where one touch makes a picture
+  await expect(where(game)).toBeVisible();
+  await expect(openCamera(game)).toHaveCount(0);
+  await expect(shutter).toBeEnabled();
+  expect(await game.do((g) => g.diary().saved.length)).toBe(1);
+});
+
+test('no button promises a camera that this phone or this family does not have', async ({ game }) => {
+  test.setTimeout(240_000);
+  /** Every door is looked for on its own screen. */
+  const doors = async () => {
+    await game.do((g) => g.nav.reset('globe'));
+    await game.at('globe');
+    await game.page.waitForTimeout(600);
+    const table = (await onTable(game).count()) > 0;
+    await photo(game);
+    await game.page.waitForTimeout(600);
+    const here = (await where(game).count()) > 0;
+    await game.do((g) => g.nav.reset('globe'));
+    await game.at('globe');
+    return { table, photo: here };
+  };
+  await game.open({ age: 'kid', stage: true });
+  await game.do((g) => {
+    g.quality('low');
+    g.room({ support: 'none' });
+  });
+  await game.do((g) => g.place());
+  expect(await doors(), 'a phone that cannot do it').toEqual({ table: false, photo: false });
+  await game.do((g) => g.room({ support: 'full' }));
+  expect(await doors()).toEqual({ table: true, photo: true });
+  await game.do((g) => g.stores.device.getState().change({ arEncounters: false }));
+  expect(await doors(), 'the switch is about walks').toEqual({ table: true, photo: true });
+
+  await meet(game);
+  await expect(encounterDoor(game)).toBeVisible();
+  await game.do((g) => g.stores.device.getState().change({ arEncounters: false }));
+  await expect(encounterDoor(game)).toHaveCount(0);
+
+  // the painted sky has no engine
+  await meet(game, { stage: false });
+  await game.page.waitForTimeout(600);
+  await expect(encounterDoor(game)).toHaveCount(0);
+  await goOn(game);
+  await game.do((g) => g.run({ type: 'purify.leave' }));
+  expect(await doors(), 'without the 3D picture').toEqual({ table: false, photo: false });
 });

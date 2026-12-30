@@ -1,6 +1,6 @@
 /** Direction of the view, corrected for the way the phone is held, and smoothed. */
 import { Accelerometer, DeviceMotion, Magnetometer } from 'expo-sensors';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import type { CompassService } from '../../contracts/services.ts';
 import type { Frame, Vec3 } from '../shared/heading.ts';
 import { HeadingFilter, headingFromField, headingOf } from '../shared/heading.ts';
@@ -40,24 +40,34 @@ function watchField(tell: Tell): () => void {
 export const compass: CompassService = {
   watch(onHeading) {
     const filter = new HeadingFilter();
-    let stopped = false;
-    let stop: () => void = () => undefined;
     const tell: Tell = (heading) => {
-      if (heading === null || stopped) return;
-      const calm = filter.push(heading, Date.now());
+      const calm = heading === null ? null : filter.push(heading, Date.now());
       if (calm !== null) onHeading(calm);
     };
+    let sensor: ((tell: Tell) => () => void) | null = null;
+    let stop: (() => void) | null = null;
+    const listen = (wanted: boolean): void => {
+      if (wanted) stop ??= sensor?.(tell) ?? null;
+      else {
+        stop?.();
+        stop = null;
+      }
+    };
+    // away from the front Expo stops the sensors of Android, but goes on telling their last value for every picture of the screen
+    const watching = AppState.addEventListener('change', (state) => listen(state !== 'background'));
+    let stopped = false;
     const start = async (): Promise<void> => {
       const motion = await DeviceMotion.isAvailableAsync().catch(() => false);
       const field = motion || (await Magnetometer.isAvailableAsync().catch(() => false));
       if (stopped) return;
-      if (motion) stop = watchMotion(tell);
-      else if (field) stop = watchField(tell);
+      sensor = motion ? watchMotion : field ? watchField : null;
+      listen(AppState.currentState !== 'background');
     };
     start().catch(() => console.warn('The compass did not start'));
     return () => {
       stopped = true;
-      stop();
+      watching.remove();
+      listen(false);
     };
   },
 };

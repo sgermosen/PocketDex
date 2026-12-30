@@ -1,5 +1,5 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import type { ButtonProps, IconName } from '../../../ui/index.ts';
+import type { IconName } from '../../../ui/index.ts';
 import { Button, Card, colours, Icon, mix, Page, SPACE, useText, Words } from '../../../ui/index.ts';
 import { LOW } from '../measures.ts';
 import { useAloud } from '../use-ease.ts';
@@ -41,17 +41,16 @@ export function Guest({ text, go, onGo, onAlone, onBack }: GuestProps) {
   );
 }
 
-const Alone = ({ onPress, ...rest }: { onPress(): void } & Partial<ButtonProps>) => {
+/** big = it is the only way that is open. */
+const Alone = ({ onPress, big = false }: { onPress(): void; big?: boolean }) => {
   const t = useText();
   return (
     <Button
       label={t('together.alone')}
       icon="stage-match"
-      kind="secondary"
       onPress={onPress}
-      style={styles.small}
       testID="coop-alone"
-      {...rest}
+      {...(big ? { size: 'big', wide: true } : { kind: 'secondary', style: styles.small })}
     />
   );
 };
@@ -78,7 +77,7 @@ export function Door({ says, shut, busy, onCreate, onJoin, onAlone, onBack }: Do
       title={t('together.title')}
       onBack={onBack}
       testID="coop-door"
-      {...(shut && onAlone ? { footer: <Alone onPress={onAlone} size="big" wide kind="primary" /> } : {})}
+      {...(shut && onAlone ? { footer: <Alone onPress={onAlone} big /> } : {})}
     >
       <Card style={styles.words}>
         {shut ? <Icon name="postman" size={64} /> : null}

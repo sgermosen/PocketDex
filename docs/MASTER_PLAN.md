@@ -1,7 +1,7 @@
 # Master plan
 
 One page to understand the project, then one section per part with a link to the detail. How far we are is counted by `npm run status`;
-[section 9](#9-status) is a copy of it. We are in phase 1.
+[section 9](#9-status) is a copy of it. Phase 1 is nearly finished, and phase 2 has begun beside it.
 
 ## 1. What we are making and for whom
 
@@ -91,13 +91,13 @@ Counted by `npm run status -- --write` from the contracts and the code. Without 
 <!-- status:start -->
 | Part | There | Planned | |
 |---|---|---|---|
-| Screens of the app | 8 | 38 | 21 % |
-| Text files of the screens (English, then Spanish) | 10 | 26 | 38 % |
-| 3D scenes | 8 | 8 | complete |
-| Views in the real room (AR) | 0 | 3 | 0 % |
-| Routes of the server | 55 | 76 | 72 % |
-| Live line for family parties | 0 | 1 | 0 % |
-| 3D recipes of the creatures | 310 | 368 | 84 % |
-| 3D recipes of the scenery | 27 | 64 | 42 % |
-| Tasks | 6 | 115 | 27 in work |
+| Screens of the app | 38 | 38 | complete |
+| Text files of the screens (English, then Spanish) | 35 | 35 | complete |
+| 3D scenes | 9 | 9 | complete |
+| Views in the real room (AR) | 3 | 3 | complete |
+| Routes of the server | 67 | 82 | 81 % |
+| Live line for family parties | 1 | 1 | complete |
+| 3D recipes of the creatures | 368 | 368 | complete |
+| 3D recipes of the scenery and the wells | 72 | 72 | complete |
+| Tasks | 67 | 153 | 38 in work |
 <!-- status:end -->

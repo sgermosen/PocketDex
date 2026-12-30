@@ -28,7 +28,7 @@ A note at the top of the screen never lies on a button that somebody needs at th
 3. A test in `e2e/shell.spec.ts`: a full sheet on `small`, a note with a long text, both languages, `game.picture()` without a complaint and the close button answers a touch.
 
 ## Done when
-- [ ] No picture of `shell` and of `globe -g "evening comes"` has a complaint
+- [x] No picture of `shell` and of `globe -g "evening comes"` has a complaint
 - [ ] `npm run check` is green
 
 ## Where it stands
@@ -36,9 +36,11 @@ A note at the top of the screen never lies on a button that somebody needs at th
 - over a sheet: in the middle; too high for the room above the way back = smaller letters; still too high (three lines, large letters, a keyboard) = it begins right of the way back
 - over the 3D picture on a phone below 700 points: small letters, and the side of the thumb stays free (the note had covered the bag as well), mirrored for left-handed people
 - **why the campfire was covered**: the note already stood below the bar, but it flew over the button when it came and when it went. Now it takes a small step up from below, and on its way out it no longer catches touches
-- tests: `ui/notes`; `shell` "a long note over a full bag" (letters 1 and 2, both languages, the way back is touched while the note is there); `globe` "the evening comes" watches the note picture by picture from the first to the last
+- tests: `ui/notes`; `shell` "a long note over a full bag" (four tests: letters 1 and 2, both languages; the way back is touched while the note is there); `globe` "the evening comes" watches the note picture by picture from the first to the last
 
 **What is missing, outside of these files.** When the phone was away and dusk and sunset are told in the same moment, the note "The sun is getting low" lies for four seconds on the words of Wick that say the same. The answer to `outing.sunset` in
 `fx/reactions.ts` should send away the note with the key `sun`; T-053 has that file.
+
+Every test of `shell` and `globe` has been green in the browser. `npm run check` as a whole has not been run here, only `ui/notes`, `ui/words`, `threads`, types, biome and the backlog.
 
 **Look at first:** `.shots/shell/a-long-note*.png` and `.shots/globe/dusk-note.*.png`.
