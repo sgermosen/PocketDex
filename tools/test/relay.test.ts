@@ -266,6 +266,23 @@ describe('when two accounts work at the same time', () => {
   );
 
   it(
+    'whoever has nothing to save still gets what the others have pushed',
+    () => {
+      const [one, other] = [account('a'), account('b')];
+      one.put('src/one.ts', '1\n');
+      one.run('save');
+      expect(other.run('save').says).toMatch(/no news from here, and what the others have pushed came in/);
+      expect(other.read('src/one.ts')).toBe('1\n');
+      expect(git(other.folder, 'status', '--porcelain')).toBe('');
+      expect(other.run('save').says).toMatch(/no news\n/);
+      // without network there is no news either, and nobody is stopped by that
+      git(other.folder, 'remote', 'set-url', 'origin', join(world, 'nowhere.git'));
+      expect(other.run('save')).toMatchObject({ ok: true });
+    },
+    SLOW,
+  );
+
+  it(
     'every new task gets a number of its own, also when they ask in the same second',
     async () => {
       const all = ['a', 'b', 'c'].map(account);
