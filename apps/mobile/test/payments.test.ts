@@ -1,6 +1,7 @@
 import type { CreateOrderResponse, OrderInfo } from '@game/core';
+import { createTranslator } from '@game/i18n';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { PaidReceipt, StoreService } from '../src/contracts/services.ts';
+import type { PaidReceipt, StorePrice, StoreService } from '../src/contracts/services.ts';
 import { NetError } from '../src/contracts/services.ts';
 import type { Payments } from '../src/state/payments.ts';
 import { createPayments } from '../src/state/payments.ts';
@@ -15,7 +16,15 @@ class PretendStore implements StoreService {
   readonly provider = 'google' as const;
   readonly paid = new Map<string, PaidReceipt>();
   outcome: 'paid' | 'cancelled' | 'pending' | 'failed' = 'paid';
-  prices = async (): Promise<Record<string, string>> => ({ 'keeper-pass-30': '4,99 €' });
+  /** What the store charges, by offer id. */
+  charges: Record<string, StorePrice> = {};
+  asked = 0;
+  open = true;
+  prices = async (offers: string[]): Promise<Record<string, StorePrice>> => {
+    this.asked++;
+    if (!this.open) throw new Error('The store of this phone is not available');
+    return Object.fromEntries(Object.entries(this.charges).filter(([id]) => offers.includes(id)));
+  };
   pay(orderId: string): PaidReceipt {
     const receipt: PaidReceipt = {
       receipt: { provider: 'google', productId: ORDER.productId, purchaseToken: `token-${orderId}` },
@@ -41,6 +50,7 @@ describe('the family store', () => {
   /** What the phone has asked the grown-up, and the answer. */
   let asked: string[];
   let sure: boolean;
+  let language: string;
   const granted = (status: OrderInfo['status'] = 'granted'): void => {
     phone.server.routes[confirm] = () => {
       if (status === 'granted')
@@ -56,12 +66,14 @@ describe('the family store', () => {
     grownUp = true;
     asked = [];
     sure = true;
+    language = 'en-US';
     phone.server.routes['POST /v1/shop/orders'] = () => ORDER;
     granted();
     payments = createPayments({
       net: () => phone.server.net,
       store: () => store,
       game: () => phone.store,
+      write: (hundredths, currency) => createTranslator(language).price(hundredths, currency),
       mayBuy: () => grownUp,
       async confirm(reason) {
         asked.push(reason);
@@ -197,9 +209,82 @@ describe('the family store', () => {
     };
     expect(await payments.buy('keeper-pass-30', 'player-1', 'Buying')).toEqual({
       status: 'failed',
+      paid: true,
       message: 'This receipt is not valid',
     });
     expect(store.paid.size).toBe(1);
+  });
+
+  it('says that nothing was paid when the store itself could not do it', async () => {
+    store.outcome = 'failed';
+    expect(await payments.buy('keeper-pass-30', 'player-1', 'Buying')).toMatchObject({ status: 'failed', paid: false });
+    expect(phone.server.count(confirm)).toBe(0);
+  });
+
+  describe('about so much, in the money of this store', () => {
+    /** Seven offers of ours in dollars, and what they cost here. */
+    const charge = (currency: string, amounts: Record<string, number>): void => {
+      store.charges = Object.fromEntries(
+        Object.entries(amounts).map(([id, amount]) => [id, { text: `${amount} ${currency}`, amount, currency }]),
+      );
+    };
+    const PESOS = {
+      'family-outfit-dragon': 59,
+      'family-outfit-bee': 59,
+      'family-lantern-toast': 39,
+      'family-pack-cloud': 39,
+      'keeper-pass-30': 99,
+      'cloud-rides-5': 39,
+      'supporter-pack': 199,
+    };
+
+    it('is a friendly number in pesos, in both languages', async () => {
+      charge('MXN', PESOS);
+      expect(await payments.about(1000)).toBe('MX$200');
+      expect(await payments.about(3000)).toBe('MX$590');
+      expect(await payments.about(299)).toBe('MX$59');
+      language = 'es-MX';
+      expect(await payments.about(1000)).toBe('$200');
+    });
+
+    it('is the same number in euros when a euro costs a dollar here', async () => {
+      charge('EUR', { 'family-outfit-bee': 2.99, 'keeper-pass-30': 4.99, 'supporter-pack': 9.99 });
+      expect(await payments.about(1000)).toBe('€10');
+      expect(await payments.about(199)).toBe('€2');
+      expect(await payments.about(0)).toBe('€0');
+      language = 'es-ES';
+      expect(await payments.about(1000)).toBe('10\u00a0€');
+    });
+
+    it('is not led astray by one odd price', async () => {
+      charge('MXN', { ...PESOS, 'cloud-rides-5': 1999 });
+      expect(await payments.about(1000)).toBe('MX$200');
+    });
+
+    it('stays short where one coffee costs thousands', async () => {
+      charge('COP', { 'family-outfit-bee': 12_900, 'keeper-pass-30': 21_900, 'supporter-pack': 42_900 });
+      expect(await payments.about(1000)).toBe('COP\u00a042,900');
+      charge('JPY', { 'family-outfit-bee': 450, 'keeper-pass-30': 750, 'supporter-pack': 1500 });
+      await payments.prices(Object.keys(PESOS));
+      expect(await payments.about(1000)).toBe('¥1,500');
+    });
+
+    it('asks the store once, and learns from every list of prices', async () => {
+      charge('MXN', PESOS);
+      await payments.prices(Object.keys(PESOS));
+      await payments.about(1000);
+      await payments.about(1100);
+      expect(store.asked).toBe(1);
+    });
+
+    it('says nothing while the store says nothing, and tries again the next time', async () => {
+      store.open = false;
+      expect(await payments.about(1000)).toBeNull();
+      store.open = true;
+      expect(await payments.about(1000)).toBeNull();
+      charge('MXN', PESOS);
+      expect(await payments.about(1000)).toBe('MX$200');
+    });
   });
 
   it('does not open the payment sheet when the server says no', async () => {

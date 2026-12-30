@@ -3,7 +3,8 @@ import { BALANCE, DAY, dayKey, minuteOfDay } from '@game/core';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { services } from '../../services/index.ts';
-import { payments, useSession } from '../../state/index.ts';
+import { useSession } from '../../state/index.ts';
+import { useAbout } from '../../state/use-about.ts';
 import { feel, problemText, SPACE, Stepper, toast, useText, Words } from '../../ui/index.ts';
 import { askOnce } from './ask-once.ts';
 import { Group, Rule, Steps, SwitchRule } from './Rule.tsx';
@@ -15,24 +16,6 @@ const USUAL = BALANCE.limits.monthlyCapCents / DOLLAR;
 const dollars = (cents: number): number => Math.round(cents / DOLLAR);
 /** Never only a number, and never only a sign that means something else in Mexico. */
 const asMoney = (value: number): string => `US$${value}`;
-
-/** What so many of our cents are in the money of this app store. null = the store does not say, or cannot say it yet (T-074). */
-function useAbout(cents: number): string | null {
-  const [about, setAbout] = useState<{ cents: number; price: string | null } | null>(null);
-  useEffect(() => {
-    const { about: ofStore } = payments as { about?: (cents: number) => Promise<string | null> };
-    let asking = true;
-    void ofStore?.(cents)
-      .catch(() => null)
-      .then((price) => {
-        if (asking) setAbout({ cents, price });
-      });
-    return () => {
-      asking = false;
-    };
-  }, [cents]);
-  return about?.cents === cents ? about.price : null;
-}
 
 /** Says since when a higher limit counts, and what counts until then. */
 function useRaise(): (at: number, now: number) => string {
@@ -58,7 +41,7 @@ function Limit({
   middle?: boolean;
 }) {
   const t = useText();
-  const about = useAbout(cents);
+  const about = useAbout(cents)?.[0];
   const align = middle ? 'center' : 'left';
   const names = { lessLabel: t('rules.money.less'), moreLabel: t('rules.money.more'), testID: 'rules-limit' };
   const value = dollars(cents);

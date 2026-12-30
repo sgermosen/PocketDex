@@ -2,8 +2,8 @@
  * Family store from the tap to the delivery: order on our server, payment sheet of Apple or Google, receipt back to our
  * server. Payments that were interrupted anywhere on the way are finished later by themselves, never paid twice.
  */
-import type { OfferId, OrderInfo } from '@game/core';
-import type { NetService, PaidReceipt, StoreService } from '../contracts/services.ts';
+import type { OfferDef, OfferId, OrderInfo } from '@game/core';
+import type { NetService, PaidReceipt, StorePrice, StoreService } from '../contracts/services.ts';
 import { NetError } from '../contracts/services.ts';
 import type { GameStore } from '../contracts/state.ts';
 import type { Timers } from '../services/shared/timing.ts';
@@ -18,11 +18,17 @@ export type PurchaseResult =
   | { status: 'pending' }
   /** Paid, but our server could not check it yet. It arrives by itself. */
   | { status: 'checking' }
-  | { status: 'failed'; message: string };
+  /** paid = the store has taken the money, and our server does not take the receipt: a person has to look at it. */
+  | { status: 'failed'; paid: boolean; message: string };
 
 export interface Payments {
   /** Prices as the store shows them, by offer id. An offer that is missing cannot be bought here. */
-  prices(offers: OfferId[]): Promise<Record<OfferId, string>>;
+  prices(offers: OfferId[]): Promise<Record<OfferId, StorePrice>>;
+  /**
+   * About how much so many of our cents are in the money of this store, as a friendly number: "MX$200". For the limit of
+   * the month and its sum, and never without the word "about". null = the store does not say.
+   */
+  about(cents: number): Promise<string | null>;
   /**
    * Asks for the grown-up again every time, also when the parent area is still open: a child who gets the phone back
    * must not be able to buy. reason = what the phone shows while it asks. Rejects with a NetError when the server does
@@ -36,7 +42,9 @@ export interface Payments {
 export interface PaymentDeps {
   net(): NetService;
   store(): StoreService;
-  game(): Pick<GameStore, 'onServer'>;
+  game(): Pick<GameStore, 'onServer' | 'content'>;
+  /** Writes an amount in hundredths of this currency, in the language of the phone. */
+  write(hundredths: number, currency: string): string;
   /** Orders belong to grown-ups. */
   mayBuy(): boolean;
   /** Is a grown-up holding the phone at this moment? */
@@ -45,8 +53,38 @@ export interface PaymentDeps {
 }
 
 const AGAIN_MS = 60_000;
+const CENTS = 100;
 
-export function createPayments({ net, store, game, mayBuy, confirm, timers }: PaymentDeps): Payments {
+interface Rate {
+  perDollar: number;
+  currency: string;
+}
+const forMoney = (offers: readonly OfferDef[]): OfferDef[] => offers.filter(({ price }) => price.currency === 'real');
+
+/**
+ * The cents of an offer are US dollars, and every store has its own prices for them. The middle one of all offers is
+ * right even when one of them was rounded up a lot, and nobody has to look after a list of exchange rates.
+ */
+function rateOf(offers: readonly OfferDef[], prices: Record<OfferId, StorePrice>): Rate | null {
+  const all = forMoney(offers)
+    .flatMap(({ id, price }): Rate[] => {
+      const here = prices[id];
+      if (price.currency !== 'real' || price.cents <= 0 || !here || !(here.amount > 0)) return [];
+      return [{ perDollar: (here.amount * CENTS) / price.cents, currency: here.currency }];
+    })
+    .sort((a, b) => a.perDollar - b.perDollar);
+  return all[Math.floor(all.length / 2)] ?? null;
+}
+
+/** Nobody believes that a limit is "about 197.34": 200, and 41,200, and 19, but 1.8. */
+function friendly(amount: number): number {
+  const step = amount >= 100 ? 10 ** Math.max(1, Math.floor(Math.log10(amount)) - 2) : amount >= 10 ? 1 : 0.1;
+  return Math.round(amount / step) * step;
+}
+/** "MX$200.00" → "MX$200": two digits behind the point would promise that somebody has counted exactly. */
+const withoutZeros = (price: string): string => price.replace(/[.,]00(?!\d)/, '');
+
+export function createPayments({ net, store, game, write, mayBuy, confirm, timers }: PaymentDeps): Payments {
   let running: Promise<void> | null = null;
   /** An order that nobody wants any more is on its way back to the server. */
   let givingBack: Promise<unknown> = Promise.resolve();
@@ -64,7 +102,7 @@ export function createPayments({ net, store, game, mayBuy, confirm, timers }: Pa
     } catch (error) {
       if (!(error instanceof NetError)) throw error;
       if (error.code === 'receiptRefused' || error.code === 'receiptUsed' || error.code === 'notFound')
-        return { status: 'failed', message: error.message };
+        return { status: 'failed', paid: true, message: error.message };
       return { status: 'checking' };
     }
   }
@@ -82,8 +120,21 @@ export function createPayments({ net, store, game, mayBuy, confirm, timers }: Pa
     await running;
   }
 
+  /** What one of our dollars is here. Learned from every list of prices, so that nobody waits while the limit is chosen. */
+  let rate: Rate | null = null;
+  async function prices(offers: OfferId[]): Promise<Record<OfferId, StorePrice>> {
+    const found = await store().prices(offers);
+    rate = rateOf(game().content.offers, found) ?? rate;
+    return found;
+  }
+
   return {
-    prices: (offers) => store().prices(offers),
+    prices,
+    async about(cents) {
+      if (!rate) await prices(forMoney(game().content.offers).map(({ id }) => id)).catch(() => undefined);
+      if (!rate) return null;
+      return withoutZeros(write(Math.round(friendly((cents / CENTS) * rate.perDollar) * 100), rate.currency));
+    },
     async buy(offerId, forPlayerId, reason) {
       if (!(await confirm(reason))) return { status: 'cancelled' };
       // an open order counts for the limit of the month: the next one must not come first
@@ -99,6 +150,7 @@ export function createPayments({ net, store, game, mayBuy, confirm, timers }: Pa
           .call('DELETE /v1/shop/orders/:id', { params: { id: order.orderId } })
           .catch(() => undefined);
       }
+      if (outcome.status === 'failed') return { ...outcome, paid: false };
       if (outcome.status !== 'paid') return outcome;
       const result = await deliver(order.orderId, outcome.paid);
       if (result.status === 'checking') later.within(AGAIN_MS / 6);

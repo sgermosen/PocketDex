@@ -19,7 +19,7 @@ import {
   requestPurchase,
 } from 'expo-iap';
 import { Platform } from 'react-native';
-import type { PaidReceipt, StoreService } from '../../contracts/services.ts';
+import type { PaidReceipt, StorePrice, StoreService } from '../../contracts/services.ts';
 import { createListeners } from '../shared/listeners.ts';
 
 type Outcome = Awaited<ReturnType<StoreService['buy']>>;
@@ -116,10 +116,12 @@ export function createPhoneStore(): StoreService {
       await connect();
       const offerOf = new Map<string, OfferId>(offers.map((id) => [storeProductId(id), id]));
       const products = (await fetchProducts({ skus: [...offerOf.keys()], type: 'in-app' })) ?? [];
-      const prices: Record<OfferId, string> = {};
+      const prices: Record<OfferId, StorePrice> = {};
       for (const product of products) {
         const offer = offerOf.get(product.id);
-        if (offer && product.displayPrice) prices[offer] = product.displayPrice;
+        // without a number the offer can still be bought: only the limit has nothing to say about it
+        if (offer && product.displayPrice)
+          prices[offer] = { text: product.displayPrice, amount: product.price ?? 0, currency: product.currency };
       }
       return prices;
     },

@@ -9,7 +9,7 @@ import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
 import { HARNESS } from '../config.ts';
 import { backstage, services } from '../services/index.ts';
-import { speak } from '../services/language.ts';
+import { speak, texts } from '../services/language.ts';
 import { learnWords } from '../services/net/our-words.ts';
 import { toBase64Url } from '../services/shared/base64.ts';
 import { createDeviceStore } from './device.ts';
@@ -102,6 +102,7 @@ export const payments = createPayments({
   net,
   store: () => services.store,
   game: () => game.store.getState(),
+  write: (hundredths, currency) => texts().price(hundredths, currency),
   mayBuy: () => vault.current()?.role === 'adult',
   confirm: (reason) => device.confirm(reason),
 });
