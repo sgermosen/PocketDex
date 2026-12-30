@@ -1,19 +1,14 @@
 /** Somebody who plays: waits until a thing is there, touches it, looks at every screen, and says where the play got stuck. */
-import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Vec2 } from '@game/core';
-import type { Hand } from './hand.ts';
-import type { Legs } from './legs.ts';
-import { busy } from './phone.ts';
+import type { Hand, Legs, Phone } from './body.ts';
 import type { Thing } from './reading.ts';
 import { canBeMet, find, listed, middle, nameless, spoken } from './reading.ts';
 
-/** An emulator draws on the processor and translates every instruction, so a screen can take a minute. */
-const PATIENCE_MS = 150_000;
-/** Whoever has touched something and sees nothing happen touches it again. */
-const AGAIN_MS = 20_000;
+/** Whoever has touched something and sees nothing happen touches it again, after this part of the patience. */
+const AGAIN = 2 / 15;
 /** The machine of GitHub is taken away after 95 minutes (look.yml), and with it everything that was not written down yet. */
 const DAY_MS = 75 * 60_000;
 /** A quick finger. */
@@ -34,7 +29,7 @@ export class Player {
   private readonly bedtime = Date.now() + DAY_MS;
 
   constructor(
-    private readonly app: string,
+    readonly phone: Phone,
     private readonly folder: string,
     readonly hand: Hand,
     readonly legs: Legs,
@@ -51,12 +46,13 @@ export class Player {
   async things(): Promise<Thing[]> {
     const panes = (await this.hand.look()).filter((pane) => !pane.system && pane.things.length);
     const front = panes[0];
-    if (front && front.app !== this.app && !/inputmethod|launcher/.test(front.app))
+    const { app: ours } = this.phone;
+    if (front && front.app !== ours && !/inputmethod|launcher/.test(front.app))
       throw new Error(`${front.app} lies in front of the app: ${listed(front.things).join(' | ')}`);
     // places in the lists are counted anew when several windows are put one after the other
     const all: Thing[] = [];
     for (const { app, things } of panes.reverse()) {
-      if (app !== this.app) continue;
+      if (app !== ours) continue;
       const before = all.length;
       all.push(...things.map((one) => ({ ...one, in: one.in < 0 ? -1 : one.in + before })));
     }
@@ -77,7 +73,7 @@ export class Player {
 
   /** Waits until one of them is there. */
   async see(...wanted: Wanted[]): Promise<Thing> {
-    return (await this.within(PATIENCE_MS, ...wanted)) ?? this.stuck(`nobody has seen ${wanted.join(' or ')}`);
+    return (await this.within(this.phone.patience, ...wanted)) ?? this.stuck(`nobody has seen ${wanted.join(' or ')}`);
   }
   async within(ms: number, ...wanted: Wanted[]): Promise<Thing | undefined> {
     for (const end = Date.now() + ms; ; await sleep(LOOK_MS)) {
@@ -86,14 +82,14 @@ export class Player {
     }
   }
   async gone(id: string): Promise<void> {
-    for (const end = Date.now() + PATIENCE_MS; await this.there(id); await sleep(LOOK_MS))
+    for (const end = Date.now() + this.phone.patience; await this.there(id); await sleep(LOOK_MS))
       if (Date.now() > end) this.stuck(`${id} does not go away`);
   }
 
   /** Waits until it does not move any more and answers to touches. */
   async still(id: string): Promise<Thing> {
     let before = '';
-    for (const end = Date.now() + PATIENCE_MS; ; await sleep(LOOK_MS)) {
+    for (const end = Date.now() + this.phone.patience; ; await sleep(LOOK_MS)) {
       const thing = await this.there(id);
       if (thing && !thing.off && String(thing.at) === before) return thing;
       before = String(thing?.at);
@@ -113,7 +109,7 @@ export class Player {
       const thing = await this.still(id);
       await this.touch(thing);
       if (!then.length) return thing;
-      const next = await this.within(touch < 4 ? AGAIN_MS : PATIENCE_MS, ...then);
+      const next = await this.within(this.phone.patience * (touch < 4 ? AGAIN : 1), ...then);
       if (next) {
         if (touch > 1) this.say(`  · ${id} has answered to touch number ${touch} only`);
         return next;
@@ -157,8 +153,7 @@ export class Player {
   /** For our eyes a picture, for everybody else the names of what can be touched on it. */
   async picture(name: string, seen?: readonly Thing[]): Promise<void> {
     const file = `${String(++this.pictures).padStart(2, '0')}-${name}`;
-    const png = execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e9 });
-    writeFileSync(join(this.folder, `${file}.png`), png);
+    writeFileSync(join(this.folder, `${file}.png`), await this.phone.photo());
     for (const thing of nameless(seen ?? (await this.things().catch((): Thing[] => [])))) {
       const what = thing.id ?? `something at ${thing.at.slice(0, 2).join(',')}`;
       this.mute.set(what, [...(this.mute.get(what) ?? []), file]);
@@ -172,15 +167,16 @@ export class Player {
     const time = (): string => {
       const looks = this.hand.looks.count - count;
       const each = (this.hand.looks.ms - ms) / Math.max(1, looks) / 1000;
-      return `${Math.round((Date.now() - start) / 1000)} s, ${looks} looks of ${each.toFixed(1)} s`;
+      const busy = this.phone.busy();
+      return `${Math.round((Date.now() - start) / 1000)} s, ${looks} looks of ${each.toFixed(1)} s${busy && `; ${busy}`}`;
     };
     try {
       await play();
-      this.say(`✓ ${name} (${time()}; ${busy()})`);
+      this.say(`✓ ${name} (${time()})`);
       return true;
     } catch (problem) {
       await this.legs.stand();
-      this.say(`✘ ${name}: ${(problem as Error).message} (${time()}; ${busy()})`);
+      this.say(`✘ ${name}: ${(problem as Error).message} (${time()})`);
       await this.picture(`stuck-${name.replace(/[^a-z]+/gi, '-').toLowerCase()}`);
       for (const line of listed(await this.things().catch((): Thing[] => []))) this.say(`    ${line}`);
       return false;

@@ -1,5 +1,7 @@
 /** The phone around the app: it opens and closes apps, has a button "back", and it is morning on it. */
+import { execFileSync } from 'node:child_process';
 import { adb, ask, install } from '../parade.mjs';
+import type { Phone } from './body.ts';
 
 /** Places without summer time, one for every hour of the day in which it can be morning somewhere. */
 const PLACES: Record<number, string> = {
@@ -35,22 +37,16 @@ export function wakingPlace(now: Date): string {
   return PLACES[hours < -10 ? hours + 24 : hours]!;
 }
 
-export interface Phone {
-  app: string;
-  width: number;
-  height: number;
-  /** Pixels of one point. */
-  density: number;
-  open(): void;
-  /** As if somebody had wiped it away: nothing of it is left in the memory. */
-  close(): void;
-  back(): void;
+export interface RealPhone extends Phone {
   /** Copies of models that the 3D engine has made in the cache. The app throws them away after ten minutes (services/phone/leftovers.ts). */
   copies(): { all: number; old: number };
 }
 
 /** A third of the points of the phone in each direction. The pictures of the parade are the ones to judge by, here everything has to be quick. */
 const TINY = { size: '360x800', density: '140' };
+
+/** An emulator draws on the processor and translates every instruction, so a screen can take a minute. */
+const PATIENCE_MS = 150_000;
 
 const PAUSE_MS = 2_000;
 const pause = (): unknown => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, PAUSE_MS);
@@ -100,9 +96,9 @@ export const busiest = (top: string): string =>
     // the first list is about the whole time since each of them began
     .slice(-BUSIEST)
     .join(', ');
-export const busy = (): string => busiest(ask(`top -H -b -q -n 2 -d 3 -m ${BUSIEST} -s 1 -o %CPU,CMD,NAME`));
+const busy = (): string => busiest(ask(`top -H -b -q -n 2 -d 3 -m ${BUSIEST} -s 1 -o %CPU,CMD,NAME`));
 
-export function phone(apk: string): Phone {
+export function phone(apk: string): RealPhone {
   answers();
   if (!turnTheClock(wakingPlace(new Date()))) console.log('  this phone keeps its own time');
   const app = install(apk, TINY);
@@ -116,9 +112,12 @@ export function phone(apk: string): Phone {
     width,
     height,
     density: Number(TINY.density) / 160,
+    patience: PATIENCE_MS,
     open: () => void adb('shell', 'am', 'start', '-n', `${app}/.MainActivity`),
     close: () => void adb('shell', 'am', 'force-stop', app),
     back: () => void adb('shell', 'input', 'keyevent', '4'),
+    photo: () => execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e9 }),
+    busy,
     // whoever listens to this phone at the moment is cut off
     copies() {
       become('root');

@@ -2,7 +2,6 @@
 import { BALANCE } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { comfort } from './meeting.ts';
-import type { Phone } from './phone.ts';
 import type { Player } from './player.ts';
 
 const AGE = 'kid';
@@ -42,9 +41,9 @@ async function attic(p: Player): Promise<void> {
   await p.tap(friend, 'friends-come');
 }
 
-async function firstFriend(p: Player, { density }: Phone): Promise<void> {
+async function firstFriend(p: Player): Promise<void> {
   await p.tap('friends-come', /^meeting-/);
-  await comfort(p, 'first-page', density);
+  await comfort(p, 'first-page');
   await p.picture('first-page');
   await p.tap('meeting-talked');
   await p.tap('meeting-go-on', 'door');
@@ -79,10 +78,10 @@ async function walk(p: Player): Promise<void> {
   if (counted < walked * 0.85 || counted > walked * 1.1) p.stuck('it has not counted what was walked');
 }
 
-async function meeting(p: Player, { density }: Phone): Promise<void> {
+async function meeting(p: Player): Promise<void> {
   await p.tap('say-hello', /^beat-/);
   await p.picture('mist');
-  await comfort(p, 'encounter-card', density, false);
+  await comfort(p, 'encounter-card', false);
   await p.picture('new-friend');
   await p.tap('encounter-go-on', 'to-campfire');
 }
@@ -97,22 +96,22 @@ async function campfire(p: Player): Promise<void> {
 }
 
 /** Whoever closes the app and opens it on the next day finds everybody again. */
-async function again(p: Player, phone: Phone): Promise<void> {
-  phone.close();
-  phone.open();
+async function again(p: Player): Promise<void> {
+  await p.phone.close();
+  await p.phone.open();
   const first = await p.see('wake', 'tab-globe');
   if (first.id === 'wake') p.stuck('the phone has forgotten everything');
   await p.picture('opened-again');
 }
 
-async function garden(p: Player, phone: Phone): Promise<void> {
+async function garden(p: Player): Promise<void> {
   await p.tap('tab-garden', 'everybody');
   await p.picture('garden');
   await p.tap('everybody', 'everybody-list');
   const friends = (await p.things()).filter((one) => one.id?.startsWith('friend-'));
   await p.picture('everybody');
   if (friends.length < 2) p.stuck(`two friends were made, and ${friends.length} live in the garden`);
-  phone.back();
+  await p.phone.back();
   await p.see('everybody');
 }
 
@@ -124,17 +123,17 @@ async function tabs(p: Player): Promise<void> {
   }
 }
 
-async function spanish(p: Player, phone: Phone): Promise<void> {
+async function spanish(p: Player): Promise<void> {
   const t = createTranslator('es');
   await p.tap('hud-keeper', 'settings-list');
   await p.picture('settings');
-  await p.touch(await p.reach('language-es', phone.height));
+  await p.touch(await p.reach('language-es', p.phone.height));
   await p.within(4_000);
   await p.picture('ajustes');
-  phone.back();
+  await p.phone.back();
   await p.see('tab-garden');
-  phone.close();
-  phone.open();
+  await p.phone.close();
+  await p.phone.open();
   await p.see('tab-garden');
   const words = await p.words('tab-garden');
   if (!words.includes(t('shell.tabs.garden'))) p.stuck(`the tab of the garden says "${words}"`);
@@ -142,24 +141,23 @@ async function spanish(p: Player, phone: Phone): Promise<void> {
 }
 
 /** true = the whole day went well. */
-export async function play(p: Player, phone: Phone): Promise<boolean> {
-  phone.open();
+export async function play(p: Player): Promise<boolean> {
+  await p.phone.open();
   const met =
-    (await p.chapter('the attic', () => attic(p))) &&
-    (await p.chapter('the first friend', () => firstFriend(p, phone)));
+    (await p.chapter('the attic', () => attic(p))) && (await p.chapter('the first friend', () => firstFriend(p)));
   const out =
     met &&
     (await p.chapter('two thumbs', () => thumbs(p))) &&
     (await p.chapter('a walk', () => walk(p))) &&
-    (await p.chapter('somebody in the Mist', () => meeting(p, phone))) &&
+    (await p.chapter('somebody in the Mist', () => meeting(p))) &&
     (await p.chapter('the campfire', () => campfire(p)));
   if (!met) return false;
-  const back = await p.chapter('opened again', () => again(p, phone));
+  const back = await p.chapter('opened again', () => again(p));
   if (!back) return false;
   const all = [
-    await p.chapter('everybody in the garden', () => garden(p, phone)),
+    await p.chapter('everybody in the garden', () => garden(p)),
     await p.chapter('the five tabs', () => tabs(p)),
-    await p.chapter('in Spanish, and still after a new start', () => spanish(p, phone)),
+    await p.chapter('in Spanish, and still after a new start', () => spanish(p)),
   ];
   return out && all.every(Boolean);
 }

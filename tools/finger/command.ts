@@ -24,8 +24,8 @@ async function day(apk: string): Promise<boolean> {
   const log: string[] = [];
   const listens = spawn('adb', ['logcat', '-v', 'threadtime', '-T', '1'], { stdio: ['ignore', 'pipe', 'inherit'] });
   createInterface({ input: listens.stdout }).on('line', (line) => log.push(line));
-  const player = new Player(there.app, SHOTS, await hand(), await legs());
-  const well = await play(player, there);
+  const player = new Player(there, SHOTS, await hand(), await legs());
+  const well = await play(player);
   player.hand.end();
   player.legs.end();
   listens.kill();

@@ -78,11 +78,16 @@ export const thingsOn = (game: Game): Promise<Thing[]> =>
 /** Two whole numbers for the same half point may lie this far apart, and a letter is never exactly as wide as the last time. */
 const NEAR = 2;
 /** What is only on one of the two phones, or lies somewhere else there. Every line begins with the phone that has it. */
-export function unlike(told: readonly Thing[], untold: readonly Thing[]): string[] {
+export function unlike(
+  told: readonly Thing[],
+  untold: readonly Thing[],
+  moves?: { what: RegExp; by: number },
+): string[] {
   const left = [...untold];
+  const near = (name: string): number => (moves?.what.test(name) ? moves.by : NEAR);
   const missing = told.filter(({ name, at }) => {
     const found = left.findIndex(
-      (one) => one.name === name && one.at.every((value, i) => Math.abs(value - at[i]!) <= NEAR),
+      (one) => one.name === name && one.at.every((value, i) => Math.abs(value - at[i]!) <= near(name)),
     );
     if (found >= 0) left.splice(found, 1);
     return found < 0;
