@@ -61,12 +61,7 @@ export function OpenBox({ colour, to, emote, treat, closed, size }: OpenBoxProps
         ) : null}
       </Animated.View>
       <View style={layer}>
-        <View style={StyleSheet.absoluteFill}>
-          <Drawn drawing={art.left} size={size} />
-        </View>
-        <View style={StyleSheet.absoluteFill}>
-          <Drawn drawing={art.right} size={size} />
-        </View>
+        <Drawn drawing={art.body} size={size} />
       </View>
       <Animated.View style={[layer, lid]}>
         <Drawn drawing={art.lid} size={size} />

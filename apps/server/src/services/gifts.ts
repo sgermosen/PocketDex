@@ -4,7 +4,7 @@
  * request harmless that arrives twice.
  */
 import type { EmoteId, GiftInfo, Grant } from '@game/core';
-import { BALANCE, clockOfDay, dayKey } from '@game/core';
+import { BALANCE, clockOfDay } from '@game/core';
 import type { Queryable, Tx } from '../db/index.ts';
 import { json } from '../db/index.ts';
 import { refuse, refuseGame } from '../http/errors.ts';
@@ -12,9 +12,10 @@ import { newId } from '../lib/ids.ts';
 import type { Base } from './base.ts';
 import { iso } from './export.ts';
 import type { Friends } from './friends.ts';
+import { dayOf } from './guard.ts';
 import type { LiveStore } from './live.ts';
 import type { Notices } from './notices.ts';
-import type { PlayerRow, Players } from './players.ts';
+import type { Players } from './players.ts';
 import type { PlayerSession } from './sessions.ts';
 
 export interface SendGift {
@@ -25,12 +26,6 @@ export interface SendGift {
 
 /** Unopened gifts in one reply. Whoever opens some makes room for the next. */
 const LIST_MAX = 100;
-
-/** The day of the sender. Whoever flies west comes back to yesterday, but not to new gifts. */
-const dayOf = ({ guard }: PlayerRow, now: number): string => {
-  const day = dayKey({ now, tz: guard.tz });
-  return day > guard.day ? day : guard.day;
-};
 
 export class Gifts {
   private readonly base: Base;
@@ -66,7 +61,7 @@ export class Gifts {
       if (!sender || !receiver || !(await this.friends.related(t, me, to))) throw refuse('notFound');
       if (receiver.suspended) throw refuseGame('notReady', 'This is not possible right now');
       const now = this.base.clock.now();
-      const day = dayOf(sender, now);
+      const day = dayOf(sender.guard, now);
       await this.needRoom(t, me, to, day);
       const grants: Grant[] = item === undefined ? [] : [{ type: 'item', id: item, qty: 1 }];
       if (item !== undefined) {

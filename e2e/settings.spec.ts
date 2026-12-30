@@ -274,9 +274,9 @@ test('every text is there in both languages, and whoever comes back finds the li
   // from one text to the next and back again
   await openText(game, 'terms-of-use');
   const link = at(game, 'text-terms-of-use').getByRole('button', { name: 'Community rules' });
+  // as long as a new page takes no touch, a click looks for another place to scroll to
+  await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
   await link.scrollIntoViewIfNeeded();
-  // a page comes up a little while it opens
-  await game.settled(300);
   const line = (await link.boundingBox())!.y;
   await link.click();
   await expect(at(game, 'text-community-rules')).toBeVisible();

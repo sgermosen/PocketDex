@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: M
 area: server
-status: taken
-since: 2026-12-29 23:26
-by: 2026-12-29-a
+status: done
 needs: []
 files: [apps/server/src/services/consent-versions.ts (new), apps/server/src/routes/family.ts, apps/server/src/config.ts, apps/server/src/services/accounts.ts, apps/server/src/services/farewell.ts, apps/server/src/services/letters.ts, apps/server/src/mail/texts.ts, apps/server/src/mail/templates.ts, apps/server/src/services/export.ts, apps/server/src/jobs/index.ts, apps/server/src/db/migrations/005_unconfirmed.sql (new), apps/server/src/cli/seed-demo.ts, apps/server/test/accounts/consent.test.ts (new), apps/server/test/accounts/unconfirmed.test.ts (new), apps/server/test/accounts/register.test.ts, apps/server/test/support/during.ts (new), apps/server/test/support/phone.ts, apps/server/test/accounts/leaving.test.ts, apps/server/test/accounts/limits.test.ts, apps/server/test/support/world.ts, apps/server/test/config.test.ts, apps/server/test/jobs.test.ts, apps/server/test/lib.test.ts, e2e/support/family.ts, .env.example, infra/compose.production.yml, infra/stack.sh, infra/setup.sh, infra/pages.mjs, infra/backup/backup.sh, infra/backup/forget.sql, infra/README.md, apps/server/README.md, docs/SECURITY.md, tools/legal-texts.mjs, tools/test/legal-texts.test.ts, docs/COMPLIANCE.md, docs/DEPLOYMENT.md, docs/legal/DATA_MAP.md, docs/legal/README.md, docs/legal/RELEASE_CHECKLIST.md]
 verify: npx vitest run --project server accounts/ jobs config mail && npm run e2e -- family-phones
@@ -75,7 +73,7 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 ## Where it stands
 **Looked at by 2026-12-29-a** (30 December, 03:15 to 05:45, somebody else than the builder). Nothing of this task is missing.
 
-**What is there:** the first letter says who we are and what happens without an answer, and all of it is true: an address that nobody confirms is forgotten after 14 days without another letter, a consent belongs to a text that
+**What is there:** the first letter says who we are and what happens without an answer, and the server keeps it: an address that nobody confirms is forgotten after 14 days without another letter, a consent belongs to a text that
 exists, and whoever leaves hears when it is done. A production server without the name of its operator does not start.
 
 **What the attack has repaired,** each with a test:
@@ -87,7 +85,7 @@ exists, and whoever leaves hears when it is done. A production server without th
 - One test was red by chance (`register.test.ts`: the digits of a year inside of a time or an id), one waited for words that had changed (*Seen on GitHub*), one did not notice a job that comes half an hour too early
 
 **Tried for real:** four storms on a real PostgreSQL, in which families confirm, log in, leave, join and play in the very second in which the jobs erase them, and fifty times the case of GitHub: nobody with a confirmed address was
-lost. A server was killed eight times in the middle of both jobs: no half family, and each of 200 letters arrived. A real backup was restored with `backup.sh`, with and without `forget`. 30 lines were broken one after the other in a
+lost. A server was killed eight times in the middle of both jobs: no half family, and each of 200 letters arrived. A real backup was restored with `backup.sh`, with and without `forget`. 29 lines were broken one after the other in a
 copy: a test notices each of them, the locks only on PostgreSQL. An hour after the end nothing leads to the family any more, except for the number of the phone (60 days, DATA_MAP).
 
 **Checked** on 30 December at 05:30: the verify command (200 of 200 on both databases, `e2e/family-phones`), all tests of the server (980), looks, content, backlog. The rest of `npm run check` is red only in files that others were

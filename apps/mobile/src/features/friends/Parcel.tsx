@@ -177,6 +177,7 @@ function Paper({ colour, state, size }: { colour: string; state: Opening; size: 
     };
   });
   const distance = calm ? 0 : size;
+  const body = useAnimatedStyle(() => ({ opacity: fallen.value > 0 ? 0 : 1 }));
   const left = useAnimatedStyle(() => fallAside(-1, fallen.value, distance));
   const right = useAnimatedStyle(() => fallAside(1, fallen.value, distance));
   const inside = useAnimatedStyle(() => ({ opacity: 1 - Math.min(1, fallen.value * 2.4) }));
@@ -195,6 +196,7 @@ function Paper({ colour, state, size }: { colour: string; state: Opening; size: 
       {piece(art.inside, inside)}
       {piece(art.left, left)}
       {piece(art.right, right)}
+      {piece(art.body, body)}
       {piece(art.lid, lid)}
       {piece(art.bow, bow)}
     </Animated.View>

@@ -80,6 +80,10 @@ shown on a real PostgreSQL. `await this.lock(t, session.familyId);` as the first
 Still open, from the attack on T-078 (30 December, read in the code, not tried): `families.ts`, `applyDueRaises` asks for all families first and locks them one by one. When one of them is erased in between, `lock` ends with `notFound`, the job `limits` turns red and the families behind it wait for the next run in 5 minutes.
 Nothing is lost. Leave out a family that is gone.
 
+## Seen from outside
+**Decided** (2026-12-29-a, 05:50 UTC, for the fresh eyes): `byMember` leaves the contract (`FamilyQuestInfo` in `packages/core/src/api.ts`), the route and `DATA_MAP.md`. What no screen may ever show does not travel to the phones of brothers and sisters, where it needs only one curious look to become a ranking. `progress` says everything that a jar needs. Nothing asks for the route
+today, so nothing breaks; `familyQuestInfo` gets shorter, and its test says that the answer names nobody. The line about it in T-060 belongs to the other account and is only a hint, leave it.
+
 ## Where it stands
 Built on 2026-12-30, 02:22 to 05:45 UTC. **Works:** all seven steps: the rules (`family-quest.ts`, also what the route answers: `familyQuestInfo`), `services/family-news.ts` and all its callers, `LiveStore.contentIn`, the route, `test/family-jar.test.ts` in memory and on a real PostgreSQL, the documents.
 **Missing:** the second pair of eyes, that is the very next step. And `npm run check` was never green as a whole, because others were in the middle of their work. Its parts at 05:27 to 05:40: types, lint, content, recipes and backlog green, 5,378 of 5,381 tests. Red were only files of open tasks: `e2e/place-globe.spec.ts` (T-071, also in the
