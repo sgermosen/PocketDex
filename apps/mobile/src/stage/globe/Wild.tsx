@@ -24,11 +24,10 @@ import { stageHeight } from '../scenes/sizes.ts';
 import { useTarget } from '../targets.ts';
 import { createRamp } from '../timeline.ts';
 import type { Walk } from './follow.ts';
+import { HIDE_M, PEEK_M } from './view.ts';
 
 /** On the map everybody is a giant toy. */
 export const CREATURE_M = 2.6;
-const PEEK_M = 85;
-const HIDE_M = 100;
 const LOOK_M = 45;
 const WAVE_M = 32;
 const HIDDEN: V3 = [0.0001, 0.0001, 0.0001];

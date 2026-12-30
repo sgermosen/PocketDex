@@ -4,7 +4,6 @@
  */
 import type { PropSpec } from '@game/core';
 import type { GlobeMap } from '@game/globe';
-import { emptyGlobeMap } from '@game/globe';
 import { ViroNode } from '@reactvision/react-viro';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
@@ -18,6 +17,7 @@ import { director } from '../director.ts';
 import { loop } from '../loop.ts';
 import { realmOf, themeOf } from '../scenes/colours.ts';
 import { useRising } from './rising.ts';
+import { useMap } from './use-map.ts';
 import type { MapPiece } from './work.ts';
 import { createMapWork, ISLAND } from './work.ts';
 
@@ -40,15 +40,6 @@ const hurries = (seen: boolean): boolean => {
 const SEEN_M = 330;
 const LOAD_M = 380;
 const NO_PROPS: readonly PropSpec[] = [];
-
-let meadow: GlobeMap | null = null;
-/** Map of the player, or the invented meadow until a grown-up has placed the globe. One object: places are remembered for it. */
-export function useMap(): GlobeMap {
-  const map = useWorld((state) => state.map);
-  if (map) return map;
-  meadow ??= emptyGlobeMap();
-  return meadow;
-}
 
 interface PieceProps {
   piece: MapPiece;
