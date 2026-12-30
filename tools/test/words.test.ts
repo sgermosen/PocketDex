@@ -98,7 +98,7 @@ function faultsIn(file: string, texts: Text[], whys?: readonly Why[]): string[] 
 
 /** Letters that English does not have. Everything for people is there in all languages, what is only for us is English. */
 const FOREIGN = /[¿¡]|(?![a-z])\p{L}/iu;
-/** A whole sentence: not a single word, a list of towns, a pattern, or English about somebody whose name has an accent. */
+/** A whole sentence: not a single word, a list of towns, a pattern, or English with a name in it that has an accent. */
 function isForPeople({ text }: Text): boolean {
   const withoutNames = text.replace(/(?<=[^.!?…] )\p{Lu}\p{L}*/gu, '');
   return FOREIGN.test(withoutNames) && /(\S+\s+){3}/.test(text) && /[¿¡]|[.!?…]["”»)]*\s*$/.test(text);
@@ -215,7 +215,7 @@ describe('the check', () => {
       'contraseña',
       'München = Munich; Nürnberg = Nuremberg; Köln = Cologne',
       'uno dos tres cuatro cinco seis dieciséis',
-      'Copyright 2024 José Álvarez and many others.',
+      'Copyright 2024 The Göteborg Library and many others.',
       'niñ[oa]s?|hij[oa]s?',
     ])
       expect(speaks(text), text).toBe(false);

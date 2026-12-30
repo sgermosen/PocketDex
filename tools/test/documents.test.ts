@@ -1,6 +1,10 @@
 /** Whoever continues here knows the project only from its documents. What they promise has to be there. */
-import { describe, expect, it } from 'vitest';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
 import { documentProblems, repository } from '../documents.mjs';
+import { gitIn } from '../git.mjs';
 
 /** A small repository: some documents, some other files, one package, and settings that git does not know. */
 const problemsOf = (documents: Record<string, string>) => {
@@ -42,10 +46,11 @@ describe('a link', () => {
 
   it('is only an example in backticks and in a code fence, and {{WEBSITE}} is filled in later', () => {
     expect(inA('`[c](C.md)`, `` `[c](C.md) ``, `over\ntwo [c](C.md)`, [web]({{WEBSITE}}/privacy)')).toEqual([]);
-    expect(inA('1. A list\n\n   ```md\n   [c](C.md)\n   ```')).toEqual([]);
+    expect(inA('1. A list\n\n   ```md\n   [c](C.md)\n   ```\n~~~\n[c](C.md)\n~~~')).toEqual([]);
     expect(inA('````md\n```\n[c](C.md)\n```\n````\n[c](C.md)')).toEqual([
       'docs/A.md:6 the link to "C.md" leads nowhere',
     ]);
+    expect(inA('A lonely ` sign\n\n[c](C.md)\n\nand ` another')).toHaveLength(1);
   });
 });
 
@@ -134,18 +139,59 @@ describe('a path in backticks', () => {
   });
 });
 
-describe('this repository', () => {
-  it('promises nothing that is not there', () => expect(documentProblems(repository())).toEqual([]));
+it('names everything in the order in which it stands there', () => {
+  expect(inA('`docs/C.md`\n[c](C.md)\nnpm run chek\n[here](#none)')).toEqual([
+    'docs/A.md:1 there is no "docs/C.md"',
+    'docs/A.md:2 the link to "C.md" leads nowhere',
+    'docs/A.md:3 there is no script "chek"',
+    'docs/A.md:4 docs/A.md has no heading "#none"',
+  ]);
+});
 
-  it('looks the same on every machine, whatever is built there', () => {
-    const { files, exists, scripts, ignored } = repository();
-    expect(files).toContain('AGENTS.md');
-    const known = ['.', 'docs/adr', 'tools/documents.mjs', 'tasks/unfinished'];
-    expect([...known, 'node_modules', 'tools/none'].filter((path) => exists(path))).toEqual(known);
-    expect(scripts['']).toContain('check');
-    expect(scripts['@game/server']).toEqual(scripts['apps/server']);
-    // recognised although they are not there: otherwise only a fresh copy would find a problem
-    const missing = ['infra/secrets', 'infra/none.env', 'infra/none'];
-    expect([...new Set(ignored(missing))]).toEqual(missing.slice(0, 2));
+describe('a repository', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'documents-'));
+  afterAll(() => rmSync(folder, { recursive: true, force: true }));
+  const put = (file: string, text: string) => {
+    mkdirSync(dirname(join(folder, file)), { recursive: true });
+    writeFileSync(join(folder, file), text);
+  };
+
+  it('is what git has or would take, whatever is built or thrown away on this machine', () => {
+    put('.gitignore', 'site/\n*.env\n');
+    put('package.json', '{ "scripts": { "check": "true" } }');
+    put('apps/server/package.json', '{ "name": "@game/server", "scripts": { "cli": "true" } }');
+    put('packages/glb/package.json', '{ "name": "@game/glb" }');
+    put('gone/A.md', 'Old');
+    gitIn(folder)('init', '--quiet');
+    gitIn(folder)('add', '.');
+    rmSync(join(folder, 'gone/A.md'));
+    put('site/index.md', 'Built');
+    put('docs/new.md', 'New');
+
+    const { files, read, exists, ignored, scripts } = repository(folder);
+    expect(files).toEqual(['docs/new.md']);
+    expect(read('docs/new.md')).toBe('New');
+    const there = ['.', 'apps/server', 'docs', 'docs/new.md', 'tasks/unfinished'];
+    expect([...there, 'gone', 'gone/A.md', 'site', 'site/index.md'].filter((path) => exists(path))).toEqual(there);
+    // also when it is not there: otherwise only a fresh copy would find a problem
+    expect([...new Set(ignored(['site', 'infra/site', 'infra/none.env', 'docs/none']))]).toEqual([
+      'site',
+      'infra/site',
+      'infra/none.env',
+    ]);
+    expect([ignored([]), ignored(['docs/none'])]).toEqual([[], []]);
+    expect(scripts).toEqual({
+      '': ['check'],
+      '@game/server': ['cli'],
+      'apps/server': ['cli'],
+      '@game/glb': [],
+      'packages/glb': [],
+    });
+  });
+
+  it('like this one promises nothing that is not there', () => {
+    const here = repository();
+    expect(here.files).toContain('AGENTS.md');
+    expect(documentProblems(here)).toEqual([]);
   });
 });

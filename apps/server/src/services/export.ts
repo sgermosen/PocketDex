@@ -1,6 +1,7 @@
 /** Everything that we know about a family, as one JSON text that people and programs can read. */
 import type { DevicePlatform, DeviceTrust, MemberRole, PlayerState } from '@game/core';
 import type { Queryable } from '../db/index.ts';
+import { refuse } from '../http/errors.ts';
 import type { Accounts } from './accounts.ts';
 import type { Base } from './base.ts';
 import type { Families } from './families.ts';
@@ -47,6 +48,8 @@ export class Export {
     }>('SELECT created_at, last_day, purchases, cap_cents, next_cap_cents, next_cap_at FROM families WHERE id = $1', [
       session.familyId,
     ]);
+    // erased while we are reading
+    if (!dates || !family) throw refuse('notFound');
     const orders = await db.query<
       Record<string, unknown> & {
         created_at: number;
@@ -71,21 +74,21 @@ export class Export {
       account: {
         email: account.email,
         emailVerified: account.verified,
-        emailVerifiedAt: iso(dates!.verified_at),
-        confirmationSentAt: iso(dates!.verify_sent_at),
-        termsAcceptedAt: iso(dates!.terms_at),
+        emailVerifiedAt: iso(dates.verified_at),
+        confirmationSentAt: iso(dates.verify_sent_at),
+        termsAcceptedAt: iso(dates.terms_at),
         createdAt: iso(account.createdAt),
         locale: account.locale,
         deleteAfter: iso(account.deleteAfter),
       },
       family: {
         ...info,
-        createdAt: iso(family!.created_at),
-        lastDay: family!.last_day,
-        purchases: family!.purchases ? 'on' : 'off',
-        monthlyCapCents: family!.cap_cents,
-        nextMonthlyCapCents: family!.next_cap_cents,
-        nextMonthlyCapFrom: iso(family!.next_cap_at),
+        createdAt: iso(family.created_at),
+        lastDay: family.last_day,
+        purchases: family.purchases ? 'on' : 'off',
+        monthlyCapCents: family.cap_cents,
+        nextMonthlyCapCents: family.next_cap_cents,
+        nextMonthlyCapFrom: iso(family.next_cap_at),
       },
       devices: (await this.sessions.list(session)).map((d) => ({ ...d, createdAt: iso(d.createdAt) })),
       orders: orders.map(({ created_at, paid_at, granted_at, refunded_at, ...o }) => ({
@@ -113,6 +116,7 @@ export class Export {
       'SELECT role, friend_code, created_at, last_day, imported_at, suspended, state, guard FROM players WHERE id = $1',
       [id],
     );
+    if (!row) throw refuse('notFound');
     const consents = await db.query<{ version: string; given_by: string | null; at: number }>(
       'SELECT version, given_by, at FROM consents WHERE player_id = $1 ORDER BY at',
       [id],
@@ -144,7 +148,7 @@ export class Export {
     );
     const more: Record<string, unknown> = {};
     for (const [name, read] of this.exporters) more[name] = await read(db, id);
-    const { role, friend_code, created_at, last_day, imported_at, suspended, state, guard } = row!;
+    const { role, friend_code, created_at, last_day, imported_at, suspended, state, guard } = row;
     return {
       playerId: id,
       role,

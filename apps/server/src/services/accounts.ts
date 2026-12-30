@@ -228,6 +228,9 @@ export class Accounts {
         await passwords.hash(request.password),
       ]);
     return base.db.tx(async (t) => {
+      // the 14 days of farewell.ts may be over in this very second
+      const [still] = await t.query('SELECT 1 FROM accounts WHERE player_id = $1 FOR KEY SHARE', [account.id]);
+      if (!still) throw refuse('credentials');
       await devices.remember(t, visitor.deviceId, visitor.platform);
       return sessions.create(t, { id: account.id, role: 'adult' }, visitor.deviceId);
     });

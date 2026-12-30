@@ -98,3 +98,12 @@ export function arrange(realm: RealmDef, layout: Layout, room = 1): Scenery[] {
     };
   });
 }
+
+const LATEST_MS = 1800;
+/**
+ * How a thing moves by itself: a lamp sways, water ripples. Some have nothing that could move. Two lamps next to each other begin at
+ * different times, otherwise they would nod like soldiers.
+ */
+export function ownLife(clips: Record<string, number>, [x, , z]: V3): { clip?: string; late?: number } {
+  return 'idle' in clips ? { clip: 'idle', late: Math.round(seeded(`${x}:${z}`)() * LATEST_MS) } : {};
+}

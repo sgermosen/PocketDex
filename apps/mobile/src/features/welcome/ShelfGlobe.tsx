@@ -13,6 +13,9 @@ import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, Rect, St
 import { colours, Drawn, keeperDrawing, mix, useTheme } from '../../ui/index.ts';
 import { House, Tree } from './painted.tsx';
 
+/** In a drawing of 200 x 200. */
+const GLASS = { x: 100, y: 92, r: 82 } as const;
+
 /** The first globe on Nana's table, for phones that cannot show it in 3D. The keeper stands in it already. */
 export function ShelfGlobe({ size, look }: { size: number; look: AvatarLook }) {
   const { realm, calm } = useTheme();
@@ -28,6 +31,8 @@ export function ShelfGlobe({ size, look }: { size: number; look: AvatarLook }) {
   const near = useAnimatedStyle(() => ({ transform: [{ translateX: drift.value * size * 0.05 }] }));
   const far = useAnimatedStyle(() => ({ transform: [{ translateX: drift.value * size * -0.035 }] }));
   const keeper = Math.round(size * 0.2);
+  const inside = size * ((GLASS.r * 2) / 200);
+  const edge = { x: size * ((GLASS.x - GLASS.r) / 200), y: size * ((GLASS.y - GLASS.r) / 200) };
   const hill = (share: number): string => mix(realm.ground, '#5f8f5a', share);
   return (
     <View style={{ width: size, height: size }}>
@@ -42,7 +47,7 @@ export function ShelfGlobe({ size, look }: { size: number; look: AvatarLook }) {
             <Stop offset="1" stopColor="#7a4327" />
           </LinearGradient>
           <ClipPath id="shelf-glass">
-            <Circle cx="100" cy="92" r="82" />
+            <Circle cx={GLASS.x} cy={GLASS.y} r={GLASS.r} />
           </ClipPath>
         </Defs>
         <Ellipse cx="100" cy="190" rx="86" ry="9" fill="#1d1024" opacity={0.4} />
@@ -58,18 +63,25 @@ export function ShelfGlobe({ size, look }: { size: number; look: AvatarLook }) {
           <House x={138} y={132} size={0.56} wall="#f4cd92" roof={realm.accent} door="#8a4f35" lamp="#ffe28a" />
         </G>
       </Svg>
-      <Animated.View style={[StyleSheet.absoluteFill, far]}>
-        <Mist size={size} y={128} />
-      </Animated.View>
-      <View style={{ position: 'absolute', left: size * 0.36 - keeper / 2, top: size * 0.725 - keeper }}>
-        <Drawn drawing={keeperDrawing(look)} size={keeper} />
+      {/* whatever drifts stays behind the glass */}
+      <View
+        style={[styles.glass, { left: edge.x, top: edge.y, width: inside, height: inside, borderRadius: inside / 2 }]}
+      >
+        <View style={{ width: size, height: size, left: -edge.x, top: -edge.y }}>
+          <Animated.View style={[StyleSheet.absoluteFill, far]}>
+            <Mist size={size} y={128} />
+          </Animated.View>
+          <View style={{ position: 'absolute', left: size * 0.36 - keeper / 2, top: size * 0.725 - keeper }}>
+            <Drawn drawing={keeperDrawing(look)} size={keeper} />
+          </View>
+          <Animated.View style={[StyleSheet.absoluteFill, near]}>
+            <Mist size={size} y={149} />
+          </Animated.View>
+        </View>
       </View>
-      <Animated.View style={[StyleSheet.absoluteFill, near]}>
-        <Mist size={size} y={149} />
-      </Animated.View>
       <Svg width={size} height={size} viewBox="0 0 200 200" style={StyleSheet.absoluteFill}>
-        <Circle cx="100" cy="92" r="82" fill="#cfe0ff" opacity={0.12} />
-        <Circle cx="100" cy="92" r="82" fill="none" stroke="#e8f0ff" strokeWidth={3.5} opacity={0.85} />
+        <Circle cx={GLASS.x} cy={GLASS.y} r={GLASS.r} fill="#cfe0ff" opacity={0.12} />
+        <Circle cx={GLASS.x} cy={GLASS.y} r={GLASS.r} fill="none" stroke="#e8f0ff" strokeWidth={3.5} opacity={0.85} />
         <Path
           d="M40 62Q52 32 80 22"
           stroke="#ffffff"
@@ -88,7 +100,7 @@ export function ShelfGlobe({ size, look }: { size: number; look: AvatarLook }) {
   );
 }
 
-/** It lies low in the globe and never leaves the glass. */
+/** It lies low in the globe. */
 const Mist = ({ size, y }: { size: number; y: number }) => (
   <Svg width={size} height={size} viewBox="0 0 200 200">
     <G opacity={0.62}>
@@ -99,3 +111,5 @@ const Mist = ({ size, y }: { size: number; y: number }) => (
     </G>
   </Svg>
 );
+
+const styles = StyleSheet.create({ glass: { position: 'absolute', overflow: 'hidden' } });

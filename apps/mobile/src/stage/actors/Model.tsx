@@ -29,6 +29,7 @@ export interface ModelProps {
   onReady?: () => void;
   onFail?: () => void;
 }
+
 export function Model({
   source,
   name = JSON.stringify(source),

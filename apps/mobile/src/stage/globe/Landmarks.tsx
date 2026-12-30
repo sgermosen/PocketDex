@@ -17,9 +17,12 @@ import type { V3 } from '../math.ts';
 import { size } from '../place.ts';
 import { GroundRing } from '../scenes/GroundRing.tsx';
 import { Thing } from '../scenes/Scenery.tsx';
+import { ownLife } from '../scenes/scenery.ts';
 import { createSpring } from '../spring.ts';
 import { useTarget } from '../targets.ts';
+import { useStillThings } from '../use-quality.ts';
 import type { Walk } from './follow.ts';
+import { MOVES_M, nearby } from './nearby.ts';
 import { gatePlace, homePlace } from './places.ts';
 
 type Ground = (x: number, z: number) => number;
@@ -71,6 +74,22 @@ function useBounce(): { node: RefObject<ViroNode | null>; bounce(): void } {
   return { node, bounce: () => spring.push(3.4) };
 }
 
+/** Seconds until somebody looks again what stands around the player. */
+const LOOK_AGAIN_S = 0.7;
+/** Is the player so near that one can see something move here? */
+function useNear(walker: RefObject<Readonly<Walk>>, x: number, z: number): boolean {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    let next = 0;
+    return loop.onFrame(({ time }) => {
+      if (time < next) return;
+      next = time + LOOK_AGAIN_S;
+      setNear(Math.hypot(walker.current.x - x, walker.current.z - z) < MOVES_M);
+    });
+  }, [walker, x, z]);
+  return near;
+}
+
 /** Column of light that is seen from far away. */
 function Beam({ color, height, width, opacity }: { color: string; height: number; width: number; opacity: number }) {
   const ready = useSprites(['streak', 'glow']);
@@ -95,12 +114,14 @@ export function Well({
   realm,
   accent,
   ground,
+  walker,
   onTop,
 }: {
   well: WellPlace;
   realm: string;
   accent: string;
   ground: Ground;
+  walker: RefObject<Readonly<Walk>>;
   onTop?: boolean;
 }) {
   const { key, pos, restsUntil } = well;
@@ -110,6 +131,8 @@ export function Well({
   const plain = useModel('wishing-well');
   const found = own ?? plain;
   const awake = restsUntil === undefined;
+  const near = useNear(walker, x, z);
+  const allStill = useStillThings();
   const { node, bounce } = useBounce();
   const sprites = useSprites(['spark']);
   useTarget(() => ({ at: [x, y + WELL_M * 0.45, z], radius: WELL_M * 0.6, tap: { on: 'well', key }, onTap: bounce }));
@@ -118,7 +141,7 @@ export function Well({
       <ViroNode ref={node}>
         {found ? (
           <ViroNode scale={[WELL_M, WELL_M, WELL_M]}>
-            <Model source={found.source} waits={false} />
+            <Model source={found.source} waits={false} {...ownLife(found.clips, [x, 0, z])} still={!near || allStill} />
           </ViroNode>
         ) : (
           <>
@@ -241,7 +264,6 @@ function Halo({ color, at, width, opacity }: { color: string; at: V3; width: num
   ) : null;
 }
 
-const SEEN_M = 125;
 /** Trees, lamps and cushions of the globe, only those around the player. */
 export function Props({
   props,
@@ -252,28 +274,32 @@ export function Props({
   walker: RefObject<Readonly<Walk>>;
   most: number;
 }) {
-  const [near, setNear] = useState<string>('');
+  const [seen, setSeen] = useState('');
+  const [moving, setMoving] = useState('');
   useEffect(() => {
     let next = 0;
     return loop.onFrame(({ time }) => {
       if (time < next) return;
-      next = time + 0.7;
-      const { x, z } = walker.current;
-      const around = props
-        .map((prop, i) => ({ i, away: Math.hypot(prop.pos.x - x, -prop.pos.y - z) }))
-        .filter(({ away }) => away < SEEN_M && away > 0)
-        .sort((a, b) => a.away - b.away)
-        .slice(0, most)
-        .map(({ i }) => i)
-        .sort((a, b) => a - b);
-      setNear(around.join());
+      next = time + LOOK_AGAIN_S;
+      const around = nearby(props, walker.current, most);
+      // as text: the same things again change nothing
+      setSeen(around.seen.join());
+      setMoving(around.moving.join());
     });
   }, [props, walker, most]);
-  return near
-    ? near.split(',').map((i) => {
+  const lively = new Set(moving.split(','));
+  return seen
+    ? seen.split(',').map((i) => {
         const prop = props[Number(i)];
         return prop ? (
-          <Thing key={i} id={prop.id} at={[prop.pos.x, prop.y, -prop.pos.y]} yaw={prop.yaw} height={prop.size} />
+          <Thing
+            key={i}
+            id={prop.id}
+            at={[prop.pos.x, prop.y, -prop.pos.y]}
+            yaw={prop.yaw}
+            height={prop.size}
+            still={!lively.has(i)}
+          />
         ) : null;
       })
     : null;

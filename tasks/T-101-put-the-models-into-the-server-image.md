@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 00:08
 by: 2026-12-29-a
 needs: [T-019]
-files: [.github/workflows/containers.yml, .github/workflows/assets.yml, infra/packs.mjs (new), infra/smoke.mjs, infra/check.sh, tools/test/packs.test.ts (new), tools/test/packs-alarm.test.ts (new), apps/mobile/src/services/assets/service.ts, apps/mobile/test/asset-packs.test.ts, packages/creature-factory/README.md, docs/DEPLOYMENT.md, infra/README.md]
+files: [.github/workflows/containers.yml, .github/workflows/assets.yml, infra/packs.mjs (new), infra/smoke.mjs, infra/check.sh, tools/test/packs.test.ts (new), tools/test/packs-alarm.test.ts (new), apps/mobile/src/services/assets/service.ts, apps/mobile/test/asset-packs.test.ts, packages/creature-factory/README.md, apps/admin/src/pages/assets/texts.ts, docs/DEPLOYMENT.md, infra/README.md]
 verify: npx vitest run --project tools packs && node --check infra/smoke.mjs && sh -n infra/check.sh
 parts: []
 ---
@@ -123,3 +123,4 @@ on purpose (gate, smoke test, alarm, both workflows, app) are all noticed by the
 - *The registry is opened only after the trial*, and the page of the run ends with the two commands for production, with the key in them: nobody has to look for it at night.
 - *`check.sh` says nothing about models when the list does not arrive at all.* `/healthz` has complained already then, or somebody has closed the path on purpose (`CLOSED_PATHS`).
 - *`build/assets/audio` (at most 14 MB) travels along*, although the app brings its sounds itself. A filter would be one more thing that can lose files.
+- *The console no longer asks an operator to upload packs* (`apps/admin/src/pages/assets/texts.ts`, four sentences). There is no upload: whoever sees "No packs yet" there has to start a version that GitHub has published.

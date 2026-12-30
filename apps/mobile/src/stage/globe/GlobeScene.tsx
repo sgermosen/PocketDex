@@ -201,7 +201,7 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
             <Wild key={guest.key} neighbour={guest} walker={walker} ground={ground} />
           ))}
           {wells.map((well) => (
-            <Well key={well.key} well={well} realm={realm} accent={theme.accent} ground={ground} />
+            <Well key={well.key} well={well} realm={realm} accent={theme.accent} ground={ground} walker={walker} />
           ))}
           <Home map={map} ground={ground} accent={theme.accent} gateLit={gateLit} dark={dark} />
           <Props props={props} walker={walker} most={Math.round(quality.lively * 1.2)} />

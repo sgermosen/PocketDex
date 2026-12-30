@@ -218,6 +218,8 @@ const styles = StyleSheet.create({
     right: FRAME - UNDER,
     bottom: FRAME - UNDER,
     left: FRAME - UNDER,
+    // what is seen until the camera has opened
+    backgroundColor: '#20242e',
   },
   frame: {
     position: 'absolute',

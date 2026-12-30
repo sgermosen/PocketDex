@@ -5,8 +5,9 @@ import { useMemo } from 'react';
 import { Model } from '../actors/Model.tsx';
 import { useModel } from '../files/models.ts';
 import type { V3 } from '../math.ts';
+import { useStillThings } from '../use-quality.ts';
 import type { Layout } from './scenery.ts';
-import { arrange } from './scenery.ts';
+import { arrange, ownLife } from './scenery.ts';
 
 interface ThingProps {
   id: string;
@@ -14,14 +15,17 @@ interface ThingProps {
   yaw?: number;
   /** Metres tall. */
   height: number;
+  /** So far away that nobody would see it move. */
+  still?: boolean;
 }
 /** One thing from the box of a globe. */
-export function Thing({ id, at, yaw = 0, height }: ThingProps) {
+export function Thing({ id, at, yaw = 0, height, still = false }: ThingProps) {
   const found = useModel(id);
+  const allStill = useStillThings();
   if (!found) return null;
   return (
     <ViroNode position={at} rotation={[0, yaw, 0]} scale={[height, height, height]}>
-      <Model name={id} source={found.source} />
+      <Model name={id} source={found.source} {...ownLife(found.clips, at)} still={still || allStill} />
     </ViroNode>
   );
 }

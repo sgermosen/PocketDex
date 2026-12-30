@@ -1,18 +1,19 @@
 export const t = {
   title: 'Assets',
-  text: 'Models, pictures and sounds that phones download when they need them. They are built and signed by "npm run assets".',
+  text: 'Models, pictures and sounds that phones download when they need them. They are signed and travel inside the image of the server.',
   none: 'No packs yet',
-  noneText: 'The app plays with what is built into it. Packs appear here after the first upload.',
+  noneText:
+    'Families see eggs from the second globe on. Start a version of the server that GitHub has published. On your own computer: npm run assets.',
 
   states: {
     valid: { title: 'The signature is right', text: 'Phones accept these packs.' },
     invalid: {
       title: 'The signature is wrong',
-      text: 'Phones refuse these packs and keep the old ones. Build and upload them again.',
+      text: 'Phones refuse these packs and keep the old ones. Start a version of the server that GitHub has published.',
     },
     unsigned: {
       title: 'The packs are not signed',
-      text: 'Phones refuse them. Build them with the signing key and upload them again.',
+      text: 'Phones refuse them. Start a version of the server that GitHub has published.',
     },
     noKey: {
       title: 'Signed, but not checked here',
@@ -54,7 +55,7 @@ export const t = {
 
   back: 'All packs',
   gone: 'There is no such pack',
-  goneText: 'It may have disappeared with the last upload.',
+  goneText: 'It may have disappeared with the last version of the server.',
   find: 'Find a file',
   file: 'File',
   kind: 'Kind',

@@ -117,7 +117,7 @@ These decisions are younger than some documents and task texts. They count.
 | Family quest | There is no weekly quest any more. It waits until the jar is full: `familyQuest(content, number)` says which one, `familyNews(members)` returns one `sys.family` command (or null) per member. Use it after every sync that changed progress, and when somebody joins or leaves the family |
 | Who may meet | Families with a friendship between them: `services.familiesMayMeet(a, b)`. Two players: lock both, then ask `friends.related(t, a, b)` again. What has to stop with a friendship goes into `friends.ending` |
 | Names | Words that a child typed never reach another family. A trade shows `offeredCreature(creature)`, a Cheer-Off team carries only species. One test for each |
-| How long | Gifts and trades: 90 days after the end. Approvals: 90 days after the answer. Friends: until somebody ends it. Shared rooms: only in memory. Add the tables to `jobs/cleaning.ts`: [DATA_MAP](../../docs/legal/DATA_MAP.md), part E, is a promise |
+| How long | Gifts: 90 days after they were opened. Trades: 90 days after the end. Approvals: 90 days after the answer. Friends: until somebody ends it; a request that nobody finishes: 90 days. Shared rooms: only in memory. Add the tables to `jobs/cleaning.ts`: [DATA_MAP](../../docs/legal/DATA_MAP.md), part E, is a promise |
 | Pressure | No countdown in a lobby, no "last chance", no message that a friend is waiting for a child. A grown-up may get a mail about an approval, at most one a day |
 
 ## Tests
@@ -158,6 +158,7 @@ without a restart. Without a folder the list is empty and the app plays with wha
 ## What the app has to know
 
 - **Queue first**: send what waits on the phone before asking for `GET /v1/player`, in parts of at most 500 commands, oldest first.
+- A gift takes its treat from the bag that the server knows: queue first, and then `GET /v1/player`, because the reply brings no `state`.
 - A `state` in the reply of a sync replaces the one on the phone; commands that were made meanwhile are played again on top of it.
 - Commands older than seven days or from the future are refused. The time that counts is in the `Date` header of every reply.
 - `purchases` and `monthlyCapCents` belong to the family and change only through `PUT /v1/family/players/:id/safety`. A higher limit
