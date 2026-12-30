@@ -306,7 +306,7 @@ export const globe: GlobeText = {
       moment: 'Nació en lo más alto del árbol más alto, donde hay una cometa sentada desde el domingo.',
       mischief: 'Dice que no necesita ayuda, que está mirando el paisaje. Con los ojos cerrados.',
       gift: 'Vuela todo lo alto que puede... sin soltarte la mano.',
-      wish: '¡En el árbol desde el domingo! Le guardamos pastel.',
+      wish: '¡En el árbol desde el domingo! Le guardamos una galleta.',
       askTogether: '¿Cuál es el lugar más alto donde has estado?',
       trick: 'Vuelo bajito',
     },

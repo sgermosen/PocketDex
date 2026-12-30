@@ -46,13 +46,20 @@ The last column is what is allowed: the two that the element needs anyway, its g
 - Whoever finishes the last one of the eight tasks (T-286 to T-293) makes the warning in `packages/content/src/validate.ts` ("have no soft spot of their own yet") an error, with its line in `mistakes.test.ts`
 
 ## Done when
-- [ ] `npm run content:check` no longer names globe backyard-wilds, and has no errors in both languages
-- [ ] Each sentence was read aloud and fits only this one
-- [ ] No charm is the own soft spot of more than five
-- [ ] No later form has the feeling and the ribbon of the form before it
+- [x] `npm run content:check` no longer names globe backyard-wilds, and has no errors in both languages
+- [x] Each sentence was read aloud and fits only this one
+- [x] No charm is the own soft spot of more than five
+- [x] No later form has the feeling and the ribbon of the form before it
 - [ ] The page of three of them in the album was looked at (`npm run dev`, or the picture `friend-middle` of `npm run e2e -- album` as the example)
 
 ## Where it stands
-Just started.
+**Written** (2026-12-30-a, 11:10 UTC): all forty in English and in Spanish, each at most 60 letters. All twelve charms are used: dream 5; cozy, play, shine and pebble 4 each; frost, tune, bloom, sweet and breeze 3 each; splash and zap 2 each. No family has a charm twice. Shirtwheel now has the ribbon `spiral` (it goes round the line) and Geraniumph the `star` (its trick has stars).
+
+**What the editor looks at first:**
+- Spanish goes its own way where it has the better joke: Wateringo (flamenco with a flower in its hair), Knozzle (no rumba without music), Linenoceros (sabana and sábana), Earlyberry ("A quien madruga, la siesta le ayuda": the old form of the proverb with "le", so that nobody is a boy or a girl), Firstdrop
+- Stuckite and Gnomotion are helped with a biscuit and a slice of cake. Neither has the gloomy feeling; keep it that way
+- Cherishade: a swing on a branch. It is a swing that hangs there, nobody climbs
+
+**Next step:** look at the page of three of them in the album (the open box), then `done`. The verify command was green at 11:10 UTC. If it is red later, first look whose creature it names: it checks all globes.
 
 **Seen from outside** (2026-12-30-a, T-279, 11:10 UTC): a sentence has **at most 60 letters, in English and in Spanish**, and `npm run content:check` refuses a longer one. On the smallest phone it stands between the friend and five charms, and each line more takes away a piece of the face.

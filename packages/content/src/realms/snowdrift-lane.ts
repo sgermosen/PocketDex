@@ -50,7 +50,7 @@ export const species = inRealm('snowdrift-lane', 241, [
       moment: 'Born when two people shared one pair of mittens, and the two bare hands in the middle held each other.',
       mischief: 'Has two thumbs and puts both of them up for absolutely everything, even for bedtime.',
       gift: 'Keeps two hands warm at once, a big one and a small one.',
-      wish: ['play', 'Both thumbs are wrestling each other. Both are winning!'],
+      wish: ['play', 'Both thumbs ran a race, and both of them won. Thumbs up!'],
       askTogether: 'Whose hand do you like to hold when it is cold?',
       trick: ['hearts', 'Two Thumbs Up'], needs: { item: 'lone-mitten' },
     },

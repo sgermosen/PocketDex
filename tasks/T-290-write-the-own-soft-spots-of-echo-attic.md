@@ -46,13 +46,16 @@ The last column is what is allowed: the two that the element needs anyway, its g
 - Whoever finishes the last one of the eight tasks (T-286 to T-293) makes the warning in `packages/content/src/validate.ts` ("have no soft spot of their own yet") an error, with its line in `mistakes.test.ts`
 
 ## Done when
-- [ ] `npm run content:check` no longer names globe echo-attic, and has no errors in both languages
-- [ ] Each sentence was read aloud and fits only this one
-- [ ] No charm is the own soft spot of more than five
-- [ ] No later form has the feeling and the ribbon of the form before it
+- [x] `npm run content:check` no longer names globe echo-attic, and has no errors in both languages
+- [x] Each sentence was read aloud and fits only this one
+- [x] No charm is the own soft spot of more than five
+- [x] No later form has the feeling and the ribbon of the form before it
 - [ ] The page of three of them in the album was looked at (`npm run dev`, or the picture `friend-middle` of `npm run e2e -- album` as the example)
 
 ## Where it stands
-Just started.
+Written (2026-12-30-a): forty soft spots in English and forty in Spanish, none longer than 60 letters (the limit that `content:check` holds since T-279). The charms: play 5, shine 5, cozy 5, dream 4, breeze 4, splash 3, zap 3, sweet 3, frost 3, bloom 2, tune 2, pebble 1.
+unpluggle now has the ribbon `spiral` (its cable, still curled up) instead of `zigzag`.
 
-**Seen from outside** (2026-12-30-a, T-279, 11:10 UTC): a sentence has **at most 60 letters, in English and in Spanish**, and `npm run content:check` refuses a longer one. On the smallest phone it stands between the friend and five charms, and each line more takes away a piece of the face.
+**An editor looks here first:** inkvisible (will a child of five see why lemon and honey make a love letter?), overgran (snow on top is also the white hair of Grandma), and the three that are only talk: dialong, locketale, laterpillar.
+
+**Left for the editor:** the page of three of them in the album (the open box above), then `done`. The warning in `validate.ts` belongs to whoever finishes the last of the eight tasks.

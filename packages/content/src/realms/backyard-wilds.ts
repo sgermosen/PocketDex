@@ -196,7 +196,7 @@ export const species = inRealm('backyard-wilds', 41, [
       moment: 'Born in the top of the tallest tree, where a kite has been sitting since Sunday.',
       mischief: 'Says that it is not stuck. It is enjoying the view. With its eyes shut.',
       gift: 'Flies just high enough for you to still hold its hand.',
-      wish: ['sweet', 'Up there since Sunday! We have saved it some cake.'],
+      wish: ['sweet', 'Up there since Sunday! We have saved it a biscuit.'],
       askTogether: 'Where is the highest place you have ever been?',
       trick: ['float', 'Careful Flight'],
     },

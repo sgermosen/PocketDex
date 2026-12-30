@@ -46,13 +46,21 @@ The last column is what is allowed: the two that the element needs anyway, its g
 - Whoever finishes the last one of the eight tasks (T-286 to T-293) makes the warning in `packages/content/src/validate.ts` ("have no soft spot of their own yet") an error, with its line in `mistakes.test.ts`
 
 ## Done when
-- [ ] `npm run content:check` no longer names globe puddle-harbor, and has no errors in both languages
-- [ ] Each sentence was read aloud and fits only this one
-- [ ] No charm is the own soft spot of more than five
-- [ ] No later form has the feeling and the ribbon of the form before it
+- [x] `npm run content:check` no longer names globe puddle-harbor, and has no errors in both languages
+- [x] Each sentence was read aloud and fits only this one
+- [x] No charm is the own soft spot of more than five
+- [x] No later form has the feeling and the ribbon of the form before it
 - [ ] The page of three of them in the album was looked at (`npm run dev`, or the picture `friend-middle` of `npm run e2e -- album` as the example)
 
 ## Where it stands
-Just started.
+**Written** (2026-12-30-a, 11:10 UTC): all forty in English and in Spanish, each at most 60 letters. All twelve charms are used: sweet and bloom 5 each; cozy, dream, zap and shine 4 each; splash and play 3 each; pebble, tune, breeze and frost 2 each. No family has a charm twice. Chorustacean now has the ribbon `infinity`: its chorus never ends.
+
+**What the editor looks at first:**
+- Spanish goes its own way where it has the better joke: Muchlonger (Faltamucho: "ya no falta nada"), Wheezebra, Stayfish ("¿Hora de irnos?" repeats its moment)
+- Brrmuda only works read aloud: with chattering teeth in the water, without them in the towel
+- Zap is a full battery, a spark in a button, an electric pump. No socket and no cable anywhere, and it stays like that
+- Tidelia: toes in water, in Spanish a "balde". Never deeper
+
+**Next step:** look at the page of three of them in the album (the open box), then `done`. The verify command was green at 11:10 UTC. If it is red later, first look whose creature it names: it checks all globes.
 
 **Seen from outside** (2026-12-30-a, T-279, 11:10 UTC): a sentence has **at most 60 letters, in English and in Spanish**, and `npm run content:check` refuses a longer one. On the smallest phone it stands between the friend and five charms, and each line more takes away a piece of the face.

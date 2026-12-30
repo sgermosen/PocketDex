@@ -324,7 +324,7 @@ export const species = inRealm('puddle-harbor', 81, [
       moment: 'Born the day the big beach umbrella ran off with the wind, and five strangers ran after it.',
       mischief: 'Leaps over picnics, sandcastles and a grandma who goes on reading.',
       gift: 'Gives shade to everybody who ran after it.',
-      wish: ['frost', 'Phew! Five people out of breath, and one cool patch of shade.'],
+      wish: ['frost', 'Phew! Five people out of breath, one cool patch of shade.'],
       askTogether: 'What would you run after as fast as you can?',
       trick: ['rainbow', 'Shade for All'], needs: { hearts: 3, when: 'together' },
     },

@@ -426,7 +426,7 @@ export const globe: GlobeText = {
       moment: 'Nació de un "¡yo llevo la maleta!". Cincuenta pasos después, alguien llevaba la maleta... y a ti.',
       mischief: 'Empaca una ramita, tres piedras y media galleta "para el camino".',
       gift: 'Lleva la cosa más pequeña del mundo como si fuera de oro.',
-      wish: '¡Batería llena! Alcanza para otros cincuenta pasos.',
+      wish: '¡Batería llena! Ya puede dar otros cincuenta pasos.',
       askTogether: '¿Qué es lo más pesado que has cargado en tu vida?',
       trick: '¡Qué fuerza!',
     },

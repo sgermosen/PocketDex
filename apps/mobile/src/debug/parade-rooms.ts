@@ -5,6 +5,8 @@
 import type { AtlasPack, LatLng, SpeciesId, StageDef, StageId, StageProgress } from '@game/core';
 import { BALANCE, newStageProgress, targetOf, unproject } from '@game/core';
 import type { ScreenId, Screens } from '../contracts/nav.ts';
+import { readLetters } from '../features/place-globe/letters.ts';
+import { lengthOf } from '../features/place-globe/names.ts';
 import type { GameControls } from './controls.ts';
 import { together } from './parade-together.ts';
 
@@ -47,10 +49,10 @@ function readyFor(g: GameControls, id: StageId): void {
   g.stores.game.setState({ player: { ...player, realm: globe.id, realms: { ...player.realms, [globe.id]: realm } } });
 }
 
+const signs = ['Calle del Búho', 'Grüne Straße', 'Rue des Châtaignes', 'Ulice Ježků', 'Cicha Łąka', 'Улица Ёлочка'];
 /** Invented streets around a place, with the letters of half of Europe on their signs: a phone reads its fonts in another way than a browser. */
 function streetsAround(center: LatLng, id: string): AtlasPack {
   const size = 3_600;
-  const signs = ['Calle del Búho', 'Grüne Straße', 'Rue des Châtaignes', 'Ulice Ježků', 'Cicha Łąka', 'Улица Ёлочка'];
   const roads: AtlasPack['roads'] = [];
   const names: NonNullable<AtlasPack['names']> = [];
   for (let i = 1; i < 18; i++) {
@@ -133,7 +135,10 @@ export const rooms = (screen: Screen, friends: readonly SpeciesId[]): Record<str
     'screen-store': parents(screen('familyStore')),
     'screen-register': parents(screen('account', { step: 'register' })),
     'screen-login': parents(screen('account', { step: 'login' })),
-    /** The names of the streets, in the letters that the phone reads for them. The last one here, because a globe stands after it. */
+    /**
+     * The names of the streets. The last one here, because a globe stands after it. The emulator of GitHub translates an app for telephones, and
+     * then Skia cannot reach its graphics card: the map stays empty there, so the letters are asked for. A simulator of the iPhone shows all of it.
+     */
     'screen-place-map': async (g) => {
       const { device } = g.stores;
       // the globe stands, only its own streets do not come: there is no server here
@@ -148,6 +153,9 @@ export const rooms = (screen: Screen, friends: readonly SpeciesId[]): Record<str
         },
       });
       await screen('placeGlobe')(g);
+      const letters = await readLetters();
+      const mute = signs.filter((sign) => !letters || lengthOf(sign, letters.advance) === null);
+      if (mute.length) throw new Error(`This phone has no letters for ${mute.join(', ')}`);
     },
   };
 };
