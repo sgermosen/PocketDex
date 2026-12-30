@@ -78,7 +78,7 @@ jobs:
       - name: Fetch the last Android app
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=mirabrilla-android&per_page=20" --jq '[.artifacts[] | select(.expired | not)][0].workflow_run.id')
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=mirabrilla-android&per_page=20" --jq '[.artifacts[] | select(.expired | not)] | max_by(.created_at).workflow_run.id')
           echo "from run $run"
           gh run download "$run" --name mirabrilla-android --dir app
           # npm ci has written empty lists there, and gh never writes over a file
@@ -122,7 +122,7 @@ jobs:
       - name: Fetch the last iPhone app
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=mirabrilla-ios-simulator&per_page=20" --jq '[.artifacts[] | select(.expired | not)][0].workflow_run.id')
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=mirabrilla-ios-simulator&per_page=20" --jq '[.artifacts[] | select(.expired | not)] | max_by(.created_at).workflow_run.id')
           echo "from run $run"
           gh run download "$run" --name mirabrilla-ios-simulator --dir app && tar -xzf app/*.tar.gz -C app
           # npm ci has written empty lists there, and gh never writes over a file

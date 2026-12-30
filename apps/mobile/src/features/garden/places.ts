@@ -3,6 +3,8 @@
 export const CHIP = 58;
 /** From the middle of one small button to the next one. */
 const PITCH = 64;
+/** A free middle that is higher than this has points to spare. */
+const ROOMY = 360;
 /** Height of a round button with its moulded edge. */
 export const ROUND_BUTTON = 61;
 /** Distance to the edges of the screen, as everywhere. */
@@ -32,13 +34,15 @@ export interface Point {
  */
 export function chipsAt(count: number, room: Box, pots: readonly Point[] | null): Point[] {
   const lowest = Math.max(0, room.height - CHIP);
+  // on the painted lawn they keep a little distance from the round buttons below them
+  const painted = Math.max(0, lowest - (room.height > ROOMY ? 10 : 0));
   const half = CHIP / 2 + 4;
   return Array.from({ length: count }, (_, i) => {
     const pot = pots?.[i];
     const x = pot?.x ?? room.width / 2 + (i - (count - 1) / 2) * PITCH;
     return {
       x: Math.min(room.width - half, Math.max(half, x)),
-      y: pot ? Math.min(lowest, Math.max(0, pot.y + 2)) : lowest,
+      y: pot ? Math.min(lowest, Math.max(0, pot.y + 2)) : painted,
     };
   });
 }

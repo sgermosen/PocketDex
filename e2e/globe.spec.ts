@@ -22,6 +22,15 @@ async function nobodyInReach(game: Game): Promise<void> {
   });
 }
 
+/** Two touches of one quick finger, wherever the second one lands. */
+async function twice(game: Game, name: string | RegExp): Promise<void> {
+  const one = game.control(name).first();
+  // the first one only for show: it waits until the page listens and the line stands still
+  await one.click({ trial: true });
+  const { x, y, width, height } = (await one.boundingBox())!;
+  for (let i = 0; i < 2; i++) await game.page.mouse.click(x + width / 2, y + height / 2);
+}
+
 /** Another app lies in front for a moment, or a question of the phone. */
 const away = (game: Game): Promise<void> =>
   game.page.evaluate(() => {
@@ -238,7 +247,7 @@ test('a grown-up says that a place is not safe: nobody waits there any more, at 
   await expect(game.text('Who waits there?')).toBeHidden();
   await game.do((g) => g.grownUp('yes'));
   // the button lies where this line was: the second tap of a quick finger must not choose anybody
-  await game.control(/Is a place here not safe/).dblclick();
+  await twice(game, /Is a place here not safe/);
   await expect(game.text('Who waits there?')).toBeVisible();
   await game.settled();
   await expect(game.text('Done, on this phone')).toBeHidden();
@@ -253,7 +262,7 @@ test('a grown-up says that a place is not safe: nobody waits there any more, at 
     }));
     return all.sort((a, b) => a.away - b.away)[0]!.pos;
   });
-  await game.control('Nobody waits here').dblclick();
+  await twice(game, 'Nobody waits here');
   await expect(game.text('Done, on this phone')).toBeVisible();
   await game.at('ways');
   await game.picture('not-here-done', { also: ['small'] });

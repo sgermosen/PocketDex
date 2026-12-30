@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { services } from '../../services/index.ts';
 import { mix } from '../../ui/index.ts';
+import { onGrass } from './places.ts';
 
 const NIGHT = '#26346f';
 const BULBS = ['#e8604c', '#ffc64a', '#4fb3a5', '#7f8fe0', '#f08fb0'] as const;
@@ -49,6 +50,8 @@ export function Meadow() {
 
   const [rope, sag] = [insets.top + 100, 34];
   const hangs = (x: number): number => rope + sag * (1 - ((2 * x) / width - 1) ** 2);
+  /** On low phones the round buttons hang there. */
+  const hangsLamps = onGrass(height);
   const many = Math.round(width / LAMP);
   const lamps = Array.from({ length: many }, (_, i) => ((i + 0.5) * width) / many);
 
@@ -110,20 +113,25 @@ export function Meadow() {
           </G>
         ))}
 
-        <Path
-          d={`M0 ${rope}Q${width / 2} ${rope + 2 * sag} ${width} ${rope}`}
-          fill="none"
-          stroke={dim('#8a5a3c')}
-          strokeWidth={2.5}
-        />
-        {lamps.map((x, i) => (
-          <G key={x}>
-            {lit ? <Circle cx={x} cy={hangs(x) + 11} r={26} fill="url(#garden-lamp)" /> : null}
-            <Rect x={x - 3} y={hangs(x) - 1} width={6} height={6} rx={2} fill={dim('#8a5a3c')} />
-            <Ellipse cx={x} cy={hangs(x) + 12} rx={6.5} ry={8.5} fill={BULBS[i % BULBS.length]} />
-            <Ellipse cx={x - 2} cy={hangs(x) + 9} rx={1.6} ry={2.6} fill="#ffffff" opacity={0.75} />
-          </G>
-        ))}
+        {hangsLamps ? (
+          <>
+            {' '}
+            <Path
+              d={`M0 ${rope}Q${width / 2} ${rope + 2 * sag} ${width} ${rope}`}
+              fill="none"
+              stroke={dim('#8a5a3c')}
+              strokeWidth={2.5}
+            />
+            {lamps.map((x, i) => (
+              <G key={x}>
+                {lit ? <Circle cx={x} cy={hangs(x) + 11} r={26} fill="url(#garden-lamp)" /> : null}
+                <Rect x={x - 3} y={hangs(x) - 1} width={6} height={6} rx={2} fill={dim('#8a5a3c')} />
+                <Ellipse cx={x} cy={hangs(x) + 12} rx={6.5} ry={8.5} fill={BULBS[i % BULBS.length]} />
+                <Ellipse cx={x - 2} cy={hangs(x) + 9} rx={1.6} ry={2.6} fill="#ffffff" opacity={0.75} />
+              </G>
+            ))}
+          </>
+        ) : null}
       </Svg>
     </View>
   );
