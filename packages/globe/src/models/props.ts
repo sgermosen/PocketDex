@@ -47,7 +47,7 @@ const TURN: Record<Where, number> = { edge: 0, water: 0, roof: 0, pavement: 0.4,
 const APART_M = 6;
 /** So close to one of its kind a thing is chosen this much more rarely. Never at all would make whatever is meant to be common as rare as the rest. */
 const TWINS_APART_M = 24;
-const TWIN_SHARE = +(globalThis as any).process.env.TW;
+const TWIN_SHARE = 0.25;
 const TREE_FREE_M = 1.2;
 const WATER_CELL_M = 34;
 /** Boats stay so far away from the shore. */

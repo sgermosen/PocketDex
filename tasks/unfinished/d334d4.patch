@@ -25,3 +25,61 @@ index 264af5b081204f06657cbcd6e5a74dce04f177d4..b5465adb6c3b5d8b4a04e574294cbbf4
    for (const [name, step] of chosen) {
      const start = Date.now();
      try {
+diff --git a/packages/globe/test/look.test.ts b/packages/globe/test/look.test.ts
+index 09699cd0d0f5ed7e1864cdbe2f4894d49c108861..4129af50035ab1358e577214c895e77e3de24504 100644
+--- a/packages/globe/test/look.test.ts
++++ b/packages/globe/test/look.test.ts
+@@ -147,12 +147,52 @@ describe('decoration', () => {
+       expect(ground.inHouse(p.pos.x, p.pos.y, 0)).toBe(true);
+       expect(p.y).toBeGreaterThan(3);
+     }
+-    
+     for (const p of all)
+       if (p.id !== 'nest' && p.id !== 'gate' && p.id !== 'boat') expect(p.y).toBeCloseTo(heightAt(town, p.pos), 6);
+     for (const id of ['lantern', 'bench', 'mushroom', 'boat', 'gate']) expect(of(id).length).toBeGreaterThan(3);
+   });
+ 
++  it('stays outside of the line of the globe with every part of it', () => {
++    // the deepest one of the 64 things reaches 0.57 of its height from its middle to the front
++    for (const radiusM of [150, 300, 800]) {
++      const map = emptyGlobeMap({ ...GLOBE, radiusM });
++      for (const { id, props } of rawContent.realms) {
++        const kinds = new Set(props.filter((p) => p.on === 'edge').map((p) => p.id));
++        const outside = propPlacements(map, props).filter((p) => kinds.has(p.id));
++        expect(outside.length, id).toBeGreaterThan(2);
++        for (const p of outside)
++          expect(distance(p.pos, { x: 0, y: 0 }) - p.size * 0.57, `${p.id} at ${radiusM} m`).toBeGreaterThan(radiusM);
++      }
++    }
++  });
++
++  it('a street of every globe tells something: two different things stand together', () => {
++    for (const { id, props } of rawContent.realms) {
++      const kinds = new Set(props.filter((p) => p.on === 'pavement').map((p) => p.id));
++      const there = propPlacements(town, props).filter((p) => kinds.has(p.id));
++      const besides = there.map((p) => there.filter((q) => q !== p && distance(p.pos, q.pos) < 6));
++      const pairs = besides.filter((others) => others.length > 0).length;
++      const mixed = there.filter((p, i) => besides[i]!.some((q) => q.id !== p.id)).length;
++      expect(pairs / there.length, id).toBeGreaterThan(0.6);
++      expect(mixed / pairs, id).toBeGreaterThan(0.95);
++    }
++  });
++
++  it('stands on a roof, neither in the air nor inside of the house', () => {
++    const nests = of('nest');
++    expect(nests.length).toBeGreaterThan(20);
++    const tops = nests.map((nest) => {
++      // the highest triangle right around it, from everything that is drawn there
++      let top = Number.NEGATIVE_INFINITY;
++      for (const { positions } of chunks)
++        for (let i = 0; i < positions.length; i += 3)
++          if (Math.hypot(positions[i]! - nest.pos.x, -positions[i + 2]! - nest.pos.y) < 9)
++            top = Math.max(top, positions[i + 1]!);
++      return nest.y - top;
++    });
++    console.log(tops);
++  });
++
+   it('never stands in the way: free space around every place, every tree and every group', () => {
+     const trees = cellsOf(town).flatMap((cell) => treesOf(ground, cell));
+     expect(trees.length).toBeGreaterThan(300);
