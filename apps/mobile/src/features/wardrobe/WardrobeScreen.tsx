@@ -32,6 +32,8 @@ import { useDressing } from './use-dressing.ts';
 const DRAWERS: readonly DrawerId[] = ['me', ...COSMETIC_SLOTS];
 /** Less than this: smaller words, and in "Me" none, so that the keeper keeps its place. */
 const LOW = 700;
+/** Six tabs of "Me" side by side need a little more than the usual column of the smallest phones. */
+const NARROW = 340;
 
 /** What the dice have changed, as it was before them. */
 interface Before {
@@ -43,8 +45,9 @@ interface Before {
 export function WardrobeScreen() {
   const t = useText();
   const { leftHanded, readAloud, language, bigButtons } = useTheme();
-  const { height, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const narrow = width < NARROW;
   // large letters make every phone lower
   const low = height - insets.top - insets.bottom < LOW * Math.min(1.5, Math.max(1, fontScale));
   const stage = useStageApi();
@@ -103,7 +106,7 @@ export function WardrobeScreen() {
       return tell(toSay(look.name, whereOf(origin, t)));
     }
     setLooked(null);
-    rolled.current.dress = false;
+    if (DRESSED.some((slot) => slot === look.slot)) rolled.current.dress = false;
     if (state === 'worn' && comesOff(look.slot)) {
       feel.off();
       return putOn({ [look.slot]: null });
@@ -177,9 +180,11 @@ export function WardrobeScreen() {
         </>
       }
       footer={
-        <Card style={[styles.paper, low && styles.low]} testID="drawers">
+        <Card stitched={!narrow} style={[styles.paper, low && styles.low, narrow && styles.wider]} testID="drawers">
           {open !== 'me' ? (
-            <About thing={shown} drawer={open} something={things.some(({ state }) => state !== 'asleep')} low={low} />
+            <View style={narrow && styles.inset}>
+              <About thing={shown} drawer={open} something={things.some(({ state }) => state !== 'asleep')} low={low} />
+            </View>
           ) : low ? null : (
             <Words kind="heading" lines={1}>
               {t.nickname(player.profile.nickname)}
@@ -243,6 +248,8 @@ export function WardrobeScreen() {
 const styles = StyleSheet.create({
   paper: { gap: SPACE.small },
   low: { paddingVertical: SPACE.medium, gap: SPACE.tiny },
+  wider: { marginHorizontal: -SPACE.small, paddingHorizontal: SPACE.small },
+  inset: { paddingHorizontal: SPACE.tiny },
   instead: { alignItems: 'center', gap: SPACE.medium },
   line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   beside: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },

@@ -17,7 +17,12 @@ const BUNDLE = 'assets/index.android.bundle';
 const SHOTS = join(ROOT, '.shots', 'phone');
 /** Half the points of the phone in each direction: the emulator draws on the processor, and this is four times less work. */
 const SMALL = { size: '540x1200', density: '210' };
-const MINUTES = 25;
+/** The whole parade. The job of GitHub ends after 50 minutes. */
+const MINUTES = 40;
+/** The app speaks at least every five minutes (PATIENCE in parade.ts). Longer than this means that it has stopped somewhere. */
+const SILENCE = 8;
+/** So often an app that is gone is started again. */
+const TRIES = 5;
 
 /** What the app says in its log. null = something else. */
 export function heard(line) {
@@ -115,6 +120,24 @@ function pack(apk, wanted) {
 }
 
 const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1e9 });
+/** Not an error when it finds nothing. */
+const ask = (command) => {
+  try {
+    return adb('shell', command).trim();
+  } catch {
+    return '';
+  }
+};
+
+/** What the phone itself says about the end of an app, and about whoever came to the front instead. */
+const FATE =
+  /\b(Killing|Force (stopping|finishing|removing)|has died|ANR in|FATAL EXCEPTION|Fatal signal|Process: |START u\d|lowmemorykiller|Displayed)\b/;
+/** Its own fault, and not the wish of the phone. */
+const CRASH = /FATAL EXCEPTION|Fatal signal|ANR in/;
+export const fate = (line, app, pid) =>
+  FATE.test(line) && (line.includes(app) || (!!pid && new RegExp(`\\b${pid}\\b`).test(line)) || /START u\d/.test(line))
+    ? line.trim().slice(0, 300)
+    : null;
 
 async function play(apk) {
   adb('install', '-r', apk);
@@ -127,19 +150,63 @@ async function play(apk) {
   adb('shell', 'svc', 'power', 'stayon', 'true');
   adb('logcat', '-G', '16M');
   adb('logcat', '-c');
-  adb('shell', 'monkey', '-p', app, '-c', 'android.intent.category.LAUNCHER', '1');
+  /** With a name it goes on there: src/debug/parade.ts reads the link that the app was opened with. */
+  const start = (from) =>
+    ask(
+      `am start -n ${app}/.MainActivity${from ? ` -a android.intent.action.VIEW -d ${app.split('.').at(-1)}://parade/${from}` : ''}`,
+    );
+  start();
 
   mkdirSync(SHOTS, { recursive: true });
   const photo = (name) =>
     writeFileSync(join(SHOTS, `${name}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e9 }));
   let missing = null;
-  const said = [];
-  const log = spawn('adb', ['logcat', '-v', 'raw', '-s', 'ReactNativeJS:V'], { stdio: ['ignore', 'pipe', 'inherit'] });
-  const late = setTimeout(() => log.kill(), MINUTES * 60_000);
+  let pid = '';
+  let tries = 0;
+  let stuck = '';
+  let heardAt = Date.now();
+  const [said, whole, ends] = [[], [], []];
+  // one stream for everything: the memory of the phone holds only some minutes
+  const log = spawn('adb', ['logcat', '-v', 'threadtime'], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const stop = (why) => {
+    if (why) said.push(`✘ ${why}`);
+    log.kill();
+  };
+  const late = setTimeout(() => stop(`Not finished after ${MINUTES} minutes`), MINUTES * 60_000);
+  const guard = setInterval(() => {
+    if (Date.now() - heardAt > SILENCE * 60_000) return stop(`The app has said nothing for ${SILENCE} minutes`);
+    const alive = ask(`pidof ${app}`);
+    if (alive) {
+      pid = alive;
+      const front = ask('dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"');
+      if (!front || front.includes(app)) return;
+      said.push(`· Something else was in front, the app was called back: ${front.trim()}`);
+      start();
+      return;
+    }
+    if (!pid) return; // still on its way for the first time
+    const next = missing ? [...missing][0] : '';
+    photo(`gone-${tries + 1}`);
+    said.push(
+      `${ends.some((one) => CRASH.test(one)) ? '✘ The app has crashed' : '· The phone has closed the app'}${next ? ` at ${next}` : ''}: ${ends.slice(-4).join(' | ') || 'nobody says why'}`,
+    );
+    pid = '';
+    if (++tries > TRIES) return stop('It is gone too often');
+    // twice at the same place: the others get their turn
+    if (next && next === stuck) missing.delete(next) && said.push(`✘ ${next}: the app ends here every time`);
+    stuck = next;
+    if (missing && !missing.size) return stop();
+    start(missing ? [...missing][0] : '');
+  }, 10_000);
+
   for await (const line of createInterface({ input: log.stdout })) {
+    whole.push(line);
+    const end = fate(line, app, pid);
+    if (end) ends.push(end);
     const news = heard(line);
     if (!news) continue;
-    if (news.kind === 'begins') missing = new Set(news.names);
+    heardAt = Date.now();
+    if (news.kind === 'begins') missing ??= new Set(news.names);
     if (news.kind === 'waits')
       said.push(`✘ ${news.name}: not ready after four minutes, still waits for ${news.words || 'the camera'}`);
     if (news.kind === 'stumbles') said.push(`✘ ${news.name}: ${news.words}`);
@@ -151,20 +218,23 @@ async function play(apk) {
     if (news.kind === 'ends') break;
   }
   clearTimeout(late);
+  clearInterval(guard);
   log.kill();
   // where the app is when it never got to its first scene
   if (!missing || missing.size) photo('at-the-end');
   if (!missing) said.push('✘ The app never began. See the picture "at-the-end".');
   else for (const name of missing) said.push(`✘ ${name}: no picture`);
   console.log(said.join('\n'));
-  const whole = adb('logcat', '-d', '-v', 'threadtime');
-  const complaints = troubles(whole);
-  // everything that the app itself said, to look something up: .shots/phone/log.txt
-  const own = whole.match(/ (\d+) +\d+ I ReactNativeJS: '?PARADE begins/)?.[1];
-  const lines = whole.split(/\r?\n/).filter((line) => own && new RegExp(`^\\S+ \\S+ +${own} `).test(line));
+  const complaints = troubles(whole.join('\n'));
+  // everything that the app itself said and what the phone did with it, to look something up: .shots/phone/log.txt
+  const own = new Set(
+    whole.map((line) => line.match(/ (\d+) +\d+ I ReactNativeJS: '?PARADE begins/)?.[1]).filter(Boolean),
+  );
+  const lines = whole.filter((line) => own.has(line.match(/^\S+ \S+ +(\d+) /)?.[1]) || fate(line, app));
   writeFileSync(
     join(SHOTS, 'log.txt'),
     `${lines
+      .filter((line) => !/ MESA +: /.test(line))
       .map((line) => line.slice(0, 300))
       .join('\n')
       .slice(-1_500_000)}\n`,

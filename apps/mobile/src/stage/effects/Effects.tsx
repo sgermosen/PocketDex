@@ -2,7 +2,7 @@
 import { ViroNode, ViroParticleEmitter } from '@reactvision/react-viro';
 import { useEffect, useState } from 'react';
 import type { AssetSource } from '../../contracts/services.ts';
-import { useSprites } from '../look/sprite-materials.ts';
+import { FOR_PARTICLES, useSprites } from '../look/sprite-materials.ts';
 import { SPRITES } from '../look/sprites.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
@@ -38,7 +38,7 @@ let nextId = 1;
 
 export function Effects() {
   const [running, setRunning] = useState<Running[]>([]);
-  const files = useSprites(SPRITES);
+  const files = useSprites(SPRITES, FOR_PARTICLES);
   useEffect(() => {
     let alive: Running[] = [];
     const listen: Listener = (effect) => {

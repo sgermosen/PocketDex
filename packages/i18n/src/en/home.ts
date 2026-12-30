@@ -38,6 +38,22 @@ export const home = {
     stroll: 'Touch the map, and your Keeper walks. For rainy days.',
     locked: 'A grown-up can switch this on',
   },
+  /** For the grown-up: a nest, a building site, a bank that has broken away. Calm, and nobody has done anything wrong. */
+  notHere: {
+    ask: { title: 'Is a place here not safe?', text: 'A grown-up can keep everybody away from it.' },
+    forget: { title: 'Forget my quiet places', text: 'Then somebody may wait there again.' },
+    forgotten: 'Somebody may wait there again.',
+    title: 'Who waits there?',
+    hint: 'Choose who stands at the place. Then nobody waits there any more.',
+    /** Distance, then where: "about 40 m, to the left". */
+    where: 'about {distance}, {side}',
+    side: { ahead: 'straight ahead', right: 'to the right', behind: 'behind you', left: 'to the left' },
+    button: 'Nobody waits here',
+    nobody: { title: 'Nobody waits close by', text: 'So nobody runs there. When you come closer, look again.' },
+    done: { title: 'Done, on this phone', text: 'Tell us, too, then it is true for everybody.' },
+    tell: 'Tell us',
+    back: 'Back to our walk',
+  },
   trouble: {
     tooFast: 'We wait until you walk again. Never play while riding or driving.',
     outside: 'Here our globe ends. Shall we turn round?',

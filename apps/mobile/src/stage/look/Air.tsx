@@ -4,7 +4,7 @@ import type { RefObject } from 'react';
 import type { V3 } from '../math.ts';
 import { useQuality } from '../use-quality.ts';
 import type { AirKind } from './moods.ts';
-import { useSprites } from './sprite-materials.ts';
+import { FOR_PARTICLES, useSprites } from './sprite-materials.ts';
 import type { SpriteName } from './sprites.ts';
 
 export interface Drift {
@@ -198,7 +198,7 @@ export function Air({ kind, room, at = [0, 0, 0], size, amount, colors, node }: 
   'use no memo'; // the engine changes the objects it is given: they must be new in every render
   const quality = useQuality();
   const drift = kind === 'none' ? null : DRIFTS[kind];
-  const files = useSprites(drift ? [drift.sprite] : []);
+  const files = useSprites(drift ? [drift.sprite] : [], FOR_PARTICLES);
   if (!drift || !files) return null;
   const count = Math.round(amount * drift.many * quality.particles);
   if (count < 1) return null;

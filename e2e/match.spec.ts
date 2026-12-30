@@ -35,8 +35,13 @@ async function hitRing(game: Game, offMs: number = BALANCE.match.ring.lateMs): P
   await pass(game, 0.1);
   await game.page.mouse.up();
 }
-const answers = async (game: Game, id: string): Promise<boolean> =>
-  (await toy(game, id).count()) > 0 && (await toy(game, id).isEnabled());
+/** In one look: a toy may go in the moment between two questions, and then nobody shall wait for it. */
+const answers = (game: Game, id: string): Promise<boolean> =>
+  toy(game, id).evaluateAll(
+    (toys) =>
+      toys.length > 0 &&
+      toys.every((one) => one.getAttribute('aria-disabled') !== 'true' && !one.hasAttribute('disabled')),
+  );
 /** Whatever this side did, a wind may follow: hugs it, until the big toy answers again. */
 async function myTurn(game: Game): Promise<void> {
   for (let step = 0; step < 150 && !(await answers(game, 'cheer')); step++)

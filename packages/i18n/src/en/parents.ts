@@ -15,6 +15,8 @@ export const parents = {
     letterText: 'With the link in it, children, friends and purchases can start.',
     ending: 'This account ends on {date}',
     endingText: 'Until then everything works, and you can change your mind.',
+    /** Below "This phone is not connected with the family any more". For a grown-up and for the phone of a child. */
+    expiredText: 'Touch here to bring it back.',
   },
 
   today: {
@@ -30,7 +32,7 @@ export const parents = {
   tonightIs: 'A question for tonight: {question}',
   later: 'The numbers come when there is a connection again.',
   /** There are numbers on the page, from before. */
-  older: 'These numbers are from before. New ones come when there is a connection again.',
+  older: 'These numbers are from before. New ones come with the connection.',
 
   /** On the phone of a child. */
   elsewhere: 'Everything else is on your own phone.',

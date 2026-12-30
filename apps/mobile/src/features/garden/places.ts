@@ -56,37 +56,43 @@ export interface Seat extends Point {
   /** Degrees. Nobody sticks stickers on a wall quite straight. */
   turn: number;
 }
-const BIGGEST = 116;
+/** Whoever lives here alone fills the meadow all the same. On a tablet everybody is larger. */
+const biggest = (count: number, width: number): number =>
+  (count === 1 ? 184 : count === 2 ? 140 : 116) * (width > 500 ? 1.4 : 1);
 const GAP = 10;
 /** How much of a row the next one covers: they stand behind each other, as for a family photo. */
 const OVERLAP = 0.1;
 const TURNS = [-5, 3, -2, 5, -4, 2, 4];
+
+/** How many stand in each row. The row in the middle is the longest one, so nobody hides the face behind. */
+function rowsOf(count: number, columns: number): number[] {
+  const rows = Array.from({ length: Math.ceil(count / columns) }, () => columns);
+  for (let free = rows.length * columns - count, i = 0; free > 0; free--, i++) rows[i % 2 ? rows.length - 1 : 0]! -= 1;
+  return rows;
+}
 
 /** A family photo for phones without the 3D picture: everybody as large as the room allows. x, y = middle of the sticker. */
 export function familyPhoto(count: number, { width, height }: Box): Seat[] {
   if (count < 1) return [];
   const sizeWith = (columns: number): number => {
     const rows = Math.ceil(count / columns);
-    const wide = (width - GAP * (columns - 1)) / (columns + (rows > 1 && count > 2 ? 0.1 : 0));
-    return Math.min(BIGGEST, wide, height / (rows - (rows - 1) * OVERLAP + 0.12));
+    const wide = (width - GAP * (columns - 1)) / columns;
+    return Math.min(biggest(count, width), wide, height / (rows - (rows - 1) * OVERLAP));
   };
-  const columns = [1, 2, 3, 4].reduce((best, one) => (sizeWith(one) > sizeWith(best) + 1 ? one : best));
+  // threes look like a family, twos like a tower: a little size is given for it
+  const ways = [3, 2, 4, 1].filter((columns) => columns <= count);
+  const best = Math.max(...ways.map(sizeWith));
+  const columns = ways.find((one) => sizeWith(one) > best * 0.75)!;
   const size = Math.max(0, sizeWith(columns));
-  const rows = Math.ceil(count / columns);
-  // the shorter row stands behind, where the hill is narrower
-  const behind = count - columns * (rows - 1);
+  const rows = rowsOf(count, columns);
   const step = size * (1 - OVERLAP);
-  const top = (height - (size + (rows - 1) * step)) / 2 + size / 2;
-  return Array.from({ length: count }, (_, i) => {
-    const row = i < behind ? 0 : 1 + Math.floor((i - behind) / columns);
-    const many = row === 0 ? behind : columns;
-    const place = row === 0 ? i : (i - behind) % columns;
-    const wave = many > 2 && place % 2 === 1 ? -size * 0.06 : size * 0.03;
-    return {
-      x: width / 2 + (place - (many - 1) / 2) * (size + GAP),
-      y: top + row * step + wave,
-      size,
-      turn: count === 1 ? 0 : TURNS[i % TURNS.length]!,
-    };
-  });
+  const top = (height - (size + (rows.length - 1) * step)) / 2 + size / 2;
+  return rows
+    .flatMap((many, row) =>
+      Array.from({ length: many }, (_, place) => ({
+        x: width / 2 + (place - (many - 1) / 2) * (size + GAP),
+        y: top + row * step,
+      })),
+    )
+    .map((seat, i) => ({ ...seat, size, turn: count === 1 ? 0 : TURNS[i % TURNS.length]! }));
 }

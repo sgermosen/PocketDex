@@ -233,7 +233,7 @@ test('numbers from before are called so, and never "today" on the next day', asy
   const lookAgain = async (): Promise<void> => {
     await game.do((g) => g.nav.reset('globe'));
     await goIn(game);
-    await isSeen(game, 'These numbers are from before. New ones come when there is a connection again.');
+    await isSeen(game, 'These numbers are from before. New ones come with the connection.');
   };
   await lookAgain();
   await expect(game.control(/Brave Lantern.*Today: 1\.2.km/)).toBeVisible();
@@ -255,11 +255,39 @@ test('whoever only listens hears every card in one sentence and every day with i
   await pretendDays(game, { 1: MONTH });
   await goIn(game);
   await expect(game.control(/Brave Lantern.*Today: 1\.2.km/)).toBeVisible();
-  console.log(await at(game, 'parents').ariaSnapshot());
+  // a card is one stop, and so is every door
+  await expect(at(game, 'parents')).toMatchAriaSnapshot(`
+    - button "Back"
+    - heading "Grown-ups"
+    - text: "Last walk: today"
+    - button /^Brave Lantern\\. Today. 1\\.2.km, 34.min\\. 2 talks together\\. A question for tonight. .+/
+    - button "Report. The last days in a few numbers."
+    - button "Rules. Minutes, quiet hours and more."
+    - button "Account. Children, phones, signing out."
+    - button "Done, give the phone back"
+  `);
   await game.control(/Brave Lantern/).click();
   await game.at('report');
   await expect(at(game, 'day-line')).toBeVisible();
-  console.log(await at(game, 'report').ariaSnapshot());
+  await expect(at(game, 'report')).toMatchAriaSnapshot(`
+    - button "Back"
+    - heading "Report"
+    - radiogroup "Whose days?":
+      - radio "Brave Lantern" [checked]
+    - tablist "How many days?":
+      - tab "7 days" [selected]
+      - tab "30 days"
+    - tablist "What do the bars show?":
+      - tab "Metres" [selected]
+      - tab "Minutes"
+      - tab "Talks"
+  `);
+  const said = await at(game, 'bars')
+    .getByLabel(/./)
+    .evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')!.replace(/\u00a0/g, ' ')));
+  expect(said).toHaveLength(7);
+  expect(said[0]).toMatch(/^\w+day, \w+ \d+: 1\.6 km$/);
+  expect(said.slice(-2)).toEqual(['Yesterday: 0 m', 'Today: 1.2 km']);
 });
 
 test('large letters, big buttons and calm pictures fit on the smallest phone as well', async ({ game }) => {
@@ -279,9 +307,14 @@ test('large letters, big buttons and calm pictures fit on the smallest phone as 
   await game.control(/Hoy: 1,2.km/).click();
   await game.at('report');
   await look('large-report');
-  await game.tap('30 días');
   await at(game, 'hint').scrollIntoViewIfNeeded();
-  await look('large-bars');
+  await game.picture('large-bars', grandmother);
+  // a browser does not tell the size of its letters. A screen as narrow as this is the same for the four numbers: each gets a line of its own
+  await game.page.setViewportSize({ width: 240, height: 568 });
+  await game.settled();
+  const [walked, talked] = [await game.text('a pie').boundingBox(), await game.text('de paseo').boundingBox()];
+  expect(talked!.y).toBeGreaterThan(walked!.y + 20);
+  await game.page.screenshot({ path: '.shots/parents/large-numbers.es.png' });
 });
 
 test('a child that drums on everything ends on the globe, with the door locked', async ({ game }) => {
@@ -330,7 +363,12 @@ test('a paused family and a phone that has to sign in again read why, and nothin
     await expect(at(game, `news-${problem}`)).toBeVisible();
     await expect(at(game, 'no-numbers')).toBeHidden();
     await game.picture(problem, { also: ['small'] });
+    if (problem !== 'suspended') continue;
+    // the address in the sentence is a letter that opens
+    await at(game, 'news-suspended').click();
+    await expect.poll(() => game.do((g) => g.diary().opened)).toEqual([expect.stringMatching(/^mailto:.+@/)]);
   }
+  await isSeen(game, 'Touch here to bring it back.');
   await at(game, 'news-expired').click();
   await game.at('account');
 });

@@ -1,6 +1,6 @@
 /** Who is close enough to talk about. Pure. Positions stay in here: what comes out are metres. */
 import type { Vec2 } from '@game/core';
-import { BALANCE, distance } from '@game/core';
+import { BALANCE, bearing, distance } from '@game/core';
 import type { Neighbour, WellPlace } from '@game/globe';
 
 export interface Close<T> {
@@ -71,4 +71,43 @@ export function focusOf({ creature, well }: Around, chosen: string | null): 'cre
   if (well?.reach && well.item.restsUntil === undefined) return 'well';
   if (creature) return 'creature';
   return well ? 'well' : null;
+}
+
+/** Further away nobody can say which house or bank is meant. */
+const POINT_AT_M = 150;
+export type Side = 'ahead' | 'right' | 'behind' | 'left';
+export interface Waiting {
+  key: string;
+  pos: Vec2;
+  metres: number;
+  /** Seen from the keeper, who always looks to the upper edge of the map. */
+  side: Side;
+  /** null = a wishing well. */
+  creature: Neighbour | null;
+}
+const SIDES: readonly Side[] = ['ahead', 'right', 'behind', 'left'];
+
+/** Everybody close by, the nearest first: for the grown-up who says that one of these places is not safe. */
+export function waitingAround({
+  near,
+  wells,
+  pos,
+  headingDeg,
+}: {
+  near: readonly Neighbour[];
+  wells: readonly WellPlace[];
+  pos: Vec2;
+  headingDeg: number;
+}): Waiting[] {
+  const all = [
+    ...near.map((one) => ({ key: one.key, pos: one.pos, creature: one })),
+    ...wells.map((one) => ({ key: one.key, pos: one.pos, creature: null })),
+  ];
+  return all
+    .map((one): Waiting => {
+      const turn = (bearing(pos, one.pos) - headingDeg + 720) % 360;
+      return { ...one, metres: distance(one.pos, pos), side: SIDES[Math.round(turn / 90) % 4]! };
+    })
+    .filter(({ metres }) => metres <= POINT_AT_M)
+    .sort((a, b) => a.metres - b.metres);
 }

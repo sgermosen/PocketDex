@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 02:59
 by: 2026-12-30-a
 needs: [T-021, T-028]
-files: [apps/mobile/src/features/bag/index.ts (new), apps/mobile/src/features/bag/BagScreen.tsx (new), apps/mobile/src/features/bag/Guests.tsx (new), apps/mobile/src/features/bag/pockets.ts (new), apps/mobile/src/features/bag/use.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/bag.ts, packages/i18n/src/es/bag.ts, apps/mobile/test/features/bag.test.ts (new), e2e/bag.spec.ts (new)]
+files: [apps/mobile/src/features/bag/index.ts (new), apps/mobile/src/features/bag/BagScreen.tsx (new), apps/mobile/src/features/bag/Guests.tsx (new), apps/mobile/src/features/bag/pockets.ts (new), apps/mobile/src/features/bag/use.ts (new), apps/mobile/src/features/bag/use-now.ts (new), apps/mobile/src/features/bag/Pockets.tsx (new), apps/mobile/src/features/bag/Chosen.tsx (new), apps/mobile/src/features/bag/PictureSentence.tsx (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/bag.ts, packages/i18n/src/es/bag.ts, apps/mobile/test/features/bag.test.ts (new), e2e/bag.spec.ts (new)]
 verify: npx vitest run --project mobile features/bag && npm run e2e -- bag
 parts: [screens/bag, texts/bag]
 ---
@@ -83,10 +83,19 @@ says so in one kind sentence and stays inside.
 - The sheet lies over any screen. `nav.reset` closes it together with everything above the big places, `nav.push` lies on top of it
 
 ## Done when
-- [ ] A child who cannot read finds out what a wind chime, a treat and a keepsake are for (picture sentences looked at in the pictures of the test)
-- [ ] No button is ever refused right after it was offered (unit test over all things and states)
-- [ ] Every reason was seen in both languages, all 49 things fit on `small` without a cut name
+- [x] A child who cannot read finds out what a wind chime, a treat and a keepsake are for (picture sentences looked at in the pictures of the test)
+- [x] No button is ever refused right after it was offered (unit test over all things and states)
+- [x] Every reason was seen in both languages, all 49 things fit on `small` without a cut name
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+Built, waiting for the second pair of eyes. Not marked as done on purpose.
+
+- **Works:** six pockets, the chosen thing with its picture sentence, *Use*, *Feed*, *Plant*, *Show it to*, the three visitors of a Cloud Ride, the question before a Lantern Key, the Memory Lantern from a poster, helpers at work and at rest,
+  ten reasons to wait, the empty bag. 17 unit tests, 15 tests in `e2e/bag.spec.ts`.
+- **Look at first:** how the bag feels in the hand of somebody who drums on *Use* (`BagScreen.tsx`, the two seconds after it), and the pictures `feed`, `guests`, `three-helpers` and `helpers-rest` on `small`.
+- **Other than in the task:** the free ride is called "a present", because the word list refuses "of the week". The count is in the corner only when there is more than one. On narrow phones the visitors lie below each other. All reasons are in the journal.
+- **Not perfect:** opened with a thing from a pocket far below, the bag shows it in the hand, but does not scroll to its plate.
+- **In a file of T-053:** the note "The wind chime is singing" lay on the close button, so `chime` in `fx/reactions.ts` says nothing while the bag is open. Done before T-053 was taken; whoever works there keeps the `unless(s, 'bag', ...)`.
+- **Missing:** `npm run check` as a whole was not run for this task, only its parts: types, biome on these files, unit tests of the app and of the texts.
+- **`e2e -- bag` needs about 14 minutes** for the whole file on a machine of GitHub: use `-g` while you build.

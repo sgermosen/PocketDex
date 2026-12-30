@@ -48,10 +48,12 @@ describe('what belongs to this phone', () => {
         } as Services['device'],
       },
       game: phone.game.store,
-      regions: createRegions(
-        () => phone.local,
-        () => phone.server.net,
-      ),
+      regions: createRegions({
+        local: () => phone.local,
+        net: () => phone.server.net,
+        secure: () => secure,
+        now: () => phone.time.now,
+      }),
       isKid: () => kid,
       random: (n) => new Uint8Array(n).fill(++salts),
       speak: (locale) => spoken.push(locale),
@@ -320,9 +322,12 @@ describe('what belongs to this phone', () => {
     it('leaves no trace of the old place', async () => {
       await now().askGrownUp('Place the globe');
       await now().placeGlobe(GLOBE);
-      const old = [...phone.local.items.keys()].filter((key) => key.startsWith('region/') && key !== 'region/list');
+      const shared = ['region/list', 'region/news'];
+      const old = [...phone.local.items.keys()].filter((key) => key.startsWith('region/') && !shared.includes(key));
+      expect(old).toHaveLength(packsFor(GLOBE).length);
       await now().placeGlobe(ELSEWHERE);
       expect(old.some((key) => phone.local.items.has(key))).toBe(false);
+      for (const id of packsFor(GLOBE)) expect([...phone.local.items.values()].join()).not.toContain(id);
       await now().removeGlobe();
       expect([...phone.local.items.keys()].filter((key) => key.startsWith('region/'))).toEqual([]);
       expect(secure.items.has(SECURE.globe)).toBe(false);

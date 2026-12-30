@@ -26,7 +26,6 @@ import { Leave } from './Leave.tsx';
 import { signOut } from './leaving.ts';
 import { PhoneRow, usePhones } from './Phones.tsx';
 import { Leaf, Note } from './parts.tsx';
-import { readLegal } from './ReadLegal.tsx';
 
 /** A page inside of this one. Ids, not people: whoever is deleted on another phone is gone here as well. */
 type Inside = { page: 'child' | 'leave'; kid?: string } | null;
@@ -126,7 +125,7 @@ function Overview({ back, onLetter, onChild, onLeave }: OverviewProps) {
                 icon="phone-pair"
                 title={t('account.manage.addChild')}
                 text={t('account.manage.addChildText')}
-                onPress={() => nav.push('pairPhone')}
+                onPress={() => nav.push('pairPhone', { add: true })}
                 testID="account-add-child"
               />
             ) : null}
@@ -157,8 +156,16 @@ function Overview({ back, onLetter, onChild, onLeave }: OverviewProps) {
             disabled={save.busy}
             testID="account-export"
           />
-          <Row icon="safety" title={t('account.manage.privacy')} onPress={() => readLegal('privacy-notice')} />
-          <Row icon="approvals" title={t('account.manage.terms')} onPress={() => readLegal('terms-of-use')} />
+          <Row
+            icon="safety"
+            title={t('account.manage.privacy')}
+            onPress={() => nav.push('legal', { text: 'privacy-notice' })}
+          />
+          <Row
+            icon="approvals"
+            title={t('account.manage.terms')}
+            onPress={() => nav.push('legal', { text: 'terms-of-use' })}
+          />
         </Rows>
       </Group>
 

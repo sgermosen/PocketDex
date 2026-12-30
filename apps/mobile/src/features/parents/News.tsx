@@ -1,8 +1,9 @@
 import { dayKey } from '@game/core';
 import type { Translator } from '@game/i18n';
 import { StyleSheet, View } from 'react-native';
+import brand from '../../../../../brand.json';
 import type { SessionStore } from '../../contracts/state.ts';
-import { nav } from '../../nav/index.ts';
+import { nav, openOutside } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useSession } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
@@ -15,6 +16,8 @@ interface Said {
   text?: string;
   /** Left out: there is nothing to do, or its page does not exist yet. */
   onPress?: (() => void) | false;
+  /** Leaves the app instead of leading to a page. Then no arrow, and the address keeps its line on a narrow phone. */
+  outside?: boolean;
 }
 function say(t: Translator, news: News, { approvals, deleteAfter }: SessionStore): Said {
   switch (news) {
@@ -42,16 +45,26 @@ function say(t: Translator, news: News, { approvals, deleteAfter }: SessionStore
         onPress: () => nav.push('account', { step: 'manage' }),
       };
     case 'suspended':
-      return { icon: 'account', title: problemText(t, 'suspended') };
+      return {
+        icon: 'envelope',
+        title: problemText(t, 'suspended'),
+        onPress: () => void openOutside(`mailto:${brand.supportEmail}`),
+        outside: true,
+      };
     case 'expired':
-      return { icon: 'phone', title: problemText(t, 'expired'), onPress: () => nav.push('account') };
+      return {
+        icon: 'phone',
+        title: problemText(t, 'expired'),
+        text: t('parents.news.expiredText'),
+        onPress: () => nav.push('account'),
+      };
   }
 }
 
 /** Something that waits for a grown-up. Warm paper instead of red ink: nothing here is an alarm. */
 export function NewsCard({ news }: { news: News }) {
   const t = useText();
-  const { icon, title, text, onPress } = say(t, news, useSession());
+  const { icon, title, text, onPress, outside } = say(t, news, useSession());
   const label = text ? `${title}. ${text}` : title;
   const inside = (
     <>
@@ -60,7 +73,7 @@ export function NewsCard({ news }: { news: News }) {
         <Words kind="strong">{title}</Words>
         {text ? <Words kind="label">{text}</Words> : null}
       </View>
-      {onPress ? <Icon name="sign-next" size={22} color={colours.ink} /> : null}
+      {onPress && !outside ? <Icon name="sign-next" size={22} color={colours.ink} /> : null}
     </>
   );
   const testID = `news-${news}`;

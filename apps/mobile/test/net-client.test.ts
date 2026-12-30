@@ -48,7 +48,12 @@ describe('the door to the network', () => {
           if (answer === 'silence') return;
           const { status = 200, body = {}, headers = {} } = answer;
           const text = typeof body === 'string' ? body : JSON.stringify(body);
-          done(new Response(text, { status, headers: { date: new Date(time.now).toUTCString(), ...headers } }));
+          done(
+            new Response(status === 304 ? null : text, {
+              status,
+              headers: { date: new Date(time.now).toUTCString(), ...headers },
+            }),
+          );
         }),
       ...more,
     });
@@ -107,6 +112,44 @@ describe('the door to the network', () => {
     await net.call('GET /v1/atlas/12/:x/:y', { params: { x: '1', y: '2' } });
     expect(seen[0]!.url).toBe('https://game.example/v1/atlas/12/1/2');
     expect(Object.keys(seen[0]!.headers).sort()).toEqual(['accept', HEADERS.client].sort());
+  });
+
+  describe('asks whether a map is still the same', () => {
+    const renew = (tag: string | null) => net.renew('GET /v1/atlas/12/:x/:y', { params: { x: '1', y: '2' } }, tag);
+
+    it('and gets it whole the first time, with a name for the next question', async () => {
+      answers = [{ body: { id: '12/1/2' }, headers: { etag: '"one"' } }];
+      expect(await renew(null)).toEqual({ reply: { id: '12/1/2' }, tag: '"one"' });
+      expect(Object.keys(seen[0]!.headers).sort()).toEqual(['accept', HEADERS.client].sort());
+    });
+
+    it('and hears nothing when it is', async () => {
+      answers = [{ status: 304 }];
+      expect(await renew('"one"')).toBeNull();
+      expect(seen[0]!.headers).toEqual({
+        accept: 'application/json',
+        [HEADERS.client]: 'ios/1.2.0',
+        'if-none-match': '"one"',
+      });
+      answers = [{ body: { id: '12/1/2', quiet: [] }, headers: { etag: '"two"' } }];
+      expect(await renew('"one"')).toMatchObject({ tag: '"two"' });
+      answers = [{ body: { id: '12/1/2' } }];
+      expect(await renew('"one"')).toMatchObject({ tag: null });
+    });
+
+    it('with the same patience as every other question', async () => {
+      answers = ['offline', { status: 503 }, { status: 304 }];
+      const reply = renew('"one"');
+      await time.pass(20_000);
+      expect(await reply).toBeNull();
+      expect(seen).toHaveLength(3);
+      expect(seen.every(({ headers }) => headers['if-none-match'] === '"one"')).toBe(true);
+      answers = [{ status: 429, headers: { 'retry-after': '60' } }];
+      expect(await failure(renew('"one"'))).toMatchObject({ status: 429, retryAfter: 60 });
+      // nobody has asked for "the same", so this is no answer
+      answers = [{ status: 304 }];
+      expect(await failure(renew(null))).toMatchObject({ status: 304 });
+    });
   });
 
   it('never sends a place, not even once', async () => {

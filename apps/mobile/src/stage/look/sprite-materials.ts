@@ -5,40 +5,46 @@ import type { AssetSource } from '../../contracts/services.ts';
 import { director } from '../director.ts';
 import { made } from '../files/made.ts';
 import { heard } from './materials.ts';
-import type { SpriteName } from './sprites.ts';
+import type { Blend, SpriteName } from './sprites.ts';
 import { drawSprite } from './sprites.ts';
 
-const found = new Map<SpriteName, AssetSource>();
-const SIZES: Partial<Record<SpriteName, number>> = { glow: 96, puff: 96, ring: 192, spark: 96, note: 96 };
+export type { Blend } from './sprites.ts';
 
-export const spriteFile = (name: SpriteName): Promise<AssetSource> =>
-  made(`sprite-${name}.png`, () => drawSprite(name, SIZES[name] ?? 64)).then((source) => {
-    found.set(name, source);
-    return source;
-  });
+const SIZES: Partial<Record<SpriteName, number>> = { glow: 96, puff: 96, ring: 192, spark: 96, note: 96 };
+const found: Record<Blend, Map<SpriteName, AssetSource>> = { cover: new Map(), shine: new Map() };
+const draw = (name: SpriteName, blend: Blend): Promise<unknown> =>
+  made(`sprite-${name}-${blend}.png`, () => drawSprite(name, blend, SIZES[name])).then((source) =>
+    found[blend].set(name, source),
+  );
+
+/** For `useSprites` where nothing but particles needs them. */
+export const FOR_PARTICLES: readonly Blend[] = ['cover'];
+const FOR_ALL: readonly Blend[] = ['cover', 'shine'];
 
 type Files = Partial<Record<SpriteName, AssetSource>>;
-const read = (names: readonly SpriteName[]): Files | null =>
-  names.every((name) => found.has(name)) ? Object.fromEntries(names.map((name) => [name, found.get(name)])) : null;
+const read = (names: readonly SpriteName[], blends: readonly Blend[]): Files | null =>
+  names.every((name) => blends.every((blend) => found[blend].has(name)))
+    ? Object.fromEntries(names.map((name) => [name, found.cover.get(name)]))
+    : null;
 
 /**
- * null until the pictures are there, which takes a few milliseconds once in the life of the app. The result is a new object whenever the
- * engine knows one more material, so that everybody who asks `spriteMaterial` with it asks again.
+ * Pictures for particles, or null until they are there, which takes a few milliseconds once in the life of the app. The result is a new
+ * object whenever the engine knows one more material, so that everybody who asks `spriteMaterial` with it asks again.
  */
-export function useSprites(names: readonly SpriteName[]): Files | null {
-  const key = names.join();
-  const [files, setFiles] = useState(() => ({ key, files: read(names) }));
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for the list of names
+export function useSprites(names: readonly SpriteName[], blends = FOR_ALL): Files | null {
+  const key = `${blends.length}:${names.join()}`;
+  const [files, setFiles] = useState(() => ({ key, files: read(names, blends) }));
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for the names and what they are for
   useEffect(() => {
-    const now = read(names);
+    const now = read(names, blends);
     if (now) {
       setFiles((old) => (old.key === key && old.files ? old : { key, files: now }));
       return;
     }
     let wanted = true;
     const done = director.loading(true, key);
-    Promise.all(names.map(spriteFile))
-      .then(() => wanted && setFiles({ key, files: read(names) }))
+    Promise.all(names.flatMap((name) => blends.map((blend) => draw(name, blend))))
+      .then(() => wanted && setFiles({ key, files: read(names, blends) }))
       .catch((error: unknown) => console.warn('The stage could not draw a sprite', error))
       .finally(done);
     return () => {
@@ -52,15 +58,13 @@ export function useSprites(names: readonly SpriteName[]): Files | null {
 }
 
 const created = new Set<string>();
-/** shine = adds its light to what is behind it, cover = lies on top like paint. */
-export type Blend = 'shine' | 'cover';
 
 /**
  * Name of a material with this sprite in this colour, or null as long as the engine has not heard of it. Always `ready && spriteMaterial(...)`,
  * with `ready` from `useSprites` in the same component.
  */
 export function spriteMaterial(sprite: SpriteName, color: string, blend: Blend): string | null {
-  const source = found.get(sprite);
+  const source = found[blend].get(sprite);
   if (!source) return null;
   const name = `stage-${blend}-${sprite}-${color.replace('#', '')}`;
   if (!created.has(name)) {
