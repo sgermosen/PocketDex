@@ -8,7 +8,7 @@ import { useMade } from '../files/made.ts';
 import { useFile } from '../files/use-file.ts';
 import { LIT, SUN } from '../look/groups.ts';
 import type { MaterialName } from '../look/materials.ts';
-import { engineName, materialInUse, seeThrough } from '../look/materials.ts';
+import { comesLast, engineName, materialInUse } from '../look/materials.ts';
 
 export interface ModelProps {
   source: AssetSource;
@@ -97,7 +97,7 @@ export function Model({
       lightReceivingBitMask={lamps ? LIT : SUN}
       shadowCastingBitMask={shadow ? SUN : 0}
       // the engine draws solid things first only when it knows that the others are not quite solid
-      opacity={seeThrough(material) ? 0.98 : 1}
+      opacity={comesLast(material) ? 0.98 : 1}
       ignoreEventHandling
       onLoadEnd={() => {
         setLoaded(true);

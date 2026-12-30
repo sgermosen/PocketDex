@@ -125,6 +125,7 @@ export class Orders {
       if (target.familyId !== session.familyId) throw refuse('notFound');
       // not 'suspended': the phone of whoever pays would think that its own player is the one
       if (target.suspended) throw refuse('offerUnavailable', 'This player is paused');
+      const twice = !request.again && (await this.isOnItsWay(t, session, request, now));
       // asking again for the same thing replaces the order that was not paid
       await t.query(
         "UPDATE orders SET status = 'expired' WHERE family_id = $1 AND player_id = $2 AND offer_id = $3 AND status = 'created'",
@@ -137,6 +138,7 @@ export class Orders {
         [session.familyId, monthStart(now), now - ORDER_OPEN_MS, now],
       );
       if (spent!.cents + cents > family.monthlyCapCents) throw refuse('monthlyCap');
+      if (twice) throw refuse('conflict', 'The same thing is on its way to this player already');
       const id = newId();
       await t.query(
         `INSERT INTO orders (id, family_id, player_id, ordered_by, offer_id, offer, price_cents, provider, status, created_at)
@@ -145,6 +147,25 @@ export class Orders {
       );
       return { orderId: id, productId: storeProductId(offer.id), provider: request.provider };
     });
+  }
+
+  /**
+   * Has somebody paid for the same already, or is about to? Two grown-ups can look at the same moment and both see nothing: only here, behind
+   * the lock of the family, one of them comes second. An own order that is still open is the last try of the same person.
+   */
+  private async isOnItsWay(
+    t: Tx,
+    { familyId, playerId }: PlayerSession,
+    { forPlayerId, offerId }: CreateOrderRequest,
+    now: number,
+  ): Promise<boolean> {
+    const found = await t.query(
+      `SELECT id FROM orders WHERE family_id = $1 AND player_id = $2 AND offer_id = $3 AND (status = 'paid'
+         OR (status IN ('created', 'expired') AND waits_until > $4)
+         OR (status = 'created' AND created_at > $5 AND ordered_by IS DISTINCT FROM $6)) LIMIT 1`,
+      [familyId, forPlayerId, offerId, now, now - ORDER_OPEN_MS, playerId],
+    );
+    return found.length > 0;
   }
 
   /**
@@ -242,7 +263,12 @@ export class Orders {
         throw refuse('receiptPending', undefined, { retryAfter: 30 });
       }
       if (settled) return orderInfo(order);
-      await db.query("UPDATE orders SET status = 'failed' WHERE id = $1 AND status = 'created'", [order.id]);
+      // the job may have called it expired long ago: the bank has said no in the end, so nobody waits for it any more
+      await db.query(
+        `UPDATE orders SET status = 'failed', waits_until = NULL
+         WHERE id = $1 AND (status = 'created' OR (status = 'expired' AND waits_until > $2))`,
+        [order.id, clock.now()],
+      );
       // a declined payment is nobody's fault; a bill of somebody else is
       if (receipt.provider !== 'sandbox') await signal(db, session.playerId, 'receipt', verdict.reason, clock.now());
       throw refuse('receiptRefused', `The store does not confirm this receipt: ${verdict.reason}`);

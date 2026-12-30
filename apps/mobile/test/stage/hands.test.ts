@@ -1,31 +1,43 @@
-import { beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { rig } from '../../src/stage/camera/rig.ts';
 import * as hands from '../../src/stage/hands.ts';
 
 const MIDDLE = 200;
+interface About {
+  /** Fingers on the glass at every point. */
+  pointers?: number[];
+  /** Milliseconds without a move before it leaves the glass. */
+  rest?: number;
+  canceled?: boolean;
+}
 /** A finger that goes sideways: the points where it was, counted from the touch, and the speed that the phone makes of them. */
-function finger(path: number[], velocityX: number): void {
-  const [first = 0, ...rest] = path;
+function finger(path: number[], velocityX: number, { pointers = [], rest = 0, canceled = false }: About = {}): void {
+  const [first = 0, ...others] = path;
   hands.begin({ absoluteX: MIDDLE });
   // the gesture begins with the second point, and counts from there
   hands.down({ absoluteX: MIDDLE + first });
   let last = first;
-  for (const away of rest) {
-    hands.drag({ changeX: away - last, changeY: 0, translationX: away - first });
+  for (const [i, away] of others.entries()) {
+    hands.drag({ changeX: away - last, changeY: 0, translationX: away - first, numberOfPointers: pointers[i] ?? 1 });
     last = away;
   }
-  hands.letGo({ velocityX });
+  vi.advanceTimersByTime(rest);
+  hands.letGo({ velocityX, canceled });
   hands.up();
 }
 /** Degrees that the globe turns in the second after the finger has gone. */
-function after(path: number[], velocityX: number): number {
-  finger(path, velocityX);
+function after(path: number[], velocityX: number, about?: About): number {
+  finger(path, velocityX, about);
   const gone = rig.yaw;
   for (let i = 0; i < 60; i++) rig.step(1 / 60);
   return rig.yaw - gone;
 }
 
-beforeEach(() => rig.allow({ yaw: null, pitch: [0, 60], zoom: [1, 1] }));
+beforeEach(() => {
+  vi.useFakeTimers();
+  rig.allow({ yaw: null, pitch: [0, 60], zoom: [1, 1] });
+});
+afterEach(() => vi.useRealTimers());
 
 it('gives the globe a swing on the way of a quick finger', () => {
   expect(after([-30, -60, -90, -120], -3_750)).toBeGreaterThan(50);
@@ -44,4 +56,24 @@ it('never spins the globe back against a finger that slows down before it lets g
 
 it('goes with a finger that has turned round', () => {
   expect(after([-60, -120, -90, -50], 3_000)).toBeLessThan(-50);
+});
+
+it('stays where a finger has left it that rested, was taken away, or was not alone', () => {
+  const quick = [-30, -60, -90, -120];
+  expect(after(quick, -3_750, { rest: 200 }), 'a slow phone tells the end a little late').toBeGreaterThan(50);
+  expect(after(quick, -3_750, { rest: 700 })).toBeCloseTo(0);
+  expect(after(quick, -3_750, { canceled: true })).toBeCloseTo(0);
+  // one of the two leaves a moment before the other
+  expect(after(quick, -3_750, { pointers: [2, 2, 1] })).toBeCloseTo(0);
+  expect(after(quick, -3_750), 'the next finger is alone again').toBeGreaterThan(50);
+});
+
+it('stops as soon as a finger touches it, before that finger has moved', () => {
+  finger([-30, -60, -90, -120], -3_750);
+  rig.step(1 / 60);
+  hands.begin({ absoluteX: MIDDLE });
+  const held = rig.yaw;
+  for (let i = 0; i < 60; i++) rig.step(1 / 60);
+  expect(rig.yaw).toBeCloseTo(held);
+  hands.up();
 });

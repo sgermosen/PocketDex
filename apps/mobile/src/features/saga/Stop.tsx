@@ -203,8 +203,9 @@ export const Title = memo(function Title({ stop, last, width, top }: Placed & { 
     ? { left: SPACE.medium, right: SPACE.medium, top: top + y + (state === 'near' ? 62 : 82) }
     : {
         [right ? 'left' : 'right']: (right ? width * x : width * (1 - x)) + gap,
-        top: top + y - ROW / 2,
-        height: ROW,
+        // twice as high as the row: in a box that is too low a phone cuts the third line of a name in large letters
+        top: top + y - ROW,
+        height: 2 * ROW,
         width: free,
       };
   return (

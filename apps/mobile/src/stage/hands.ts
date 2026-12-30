@@ -3,7 +3,7 @@
  * the build turns functions that are written inside a gesture hook into code for the UI thread.
  */
 import type { Course } from '../ui/course.ts';
-import { follow, setOut, swing } from '../ui/course.ts';
+import { follow, setOut, speedNow, swing } from '../ui/course.ts';
 import { rig } from './camera/rig.ts';
 import { tapAt } from './targets.ts';
 
@@ -14,20 +14,37 @@ const TILT = 0.22;
 /** Where the finger has touched the glass, and which way it goes: 1 = to the right. */
 let from = 0;
 let course: Course = setOut(0);
+let moved = 0;
+/** There were two of them. They come closer or turn the picture, and what they leave behind is no swing: each of them flew somewhere else. */
+let together = false;
 
 export const begin = (event: { absoluteX: number }): void => {
   from = event.absoluteX;
+  together = false;
+  // a finger on a globe that still turns holds it
+  rig.fling(0);
 };
 export const down = (event: { absoluteX: number }): void => {
   course = setOut(event.absoluteX - from);
+  moved = performance.now();
   rig.touch(true);
 };
 export const up = (): void => rig.touch(false);
-export const drag = (event: { changeX: number; changeY: number; translationX: number }): void => {
+export const drag = (event: {
+  changeX: number;
+  changeY: number;
+  translationX: number;
+  numberOfPointers: number;
+}): void => {
   course = follow(course, event.translationX);
+  moved = performance.now();
+  together ||= event.numberOfPointers > 1;
   rig.turn(-event.changeX * TURN, event.changeY * TILT);
 };
-export const letGo = (event: { velocityX: number }): void => rig.fling(-swing(course, event.velocityX) * TURN);
+export const letGo = ({ velocityX, canceled }: { velocityX: number; canceled: boolean }): void => {
+  // also a phone that shows something else takes the finger away. Nobody has given it a swing then
+  if (!canceled && !together) rig.fling(-swing(course, speedNow(velocityX, moved)) * TURN);
+};
 export const pinch = (event: { scaleChange: number }): void =>
   rig.zoom(1 / Math.max(0.5, Math.min(2, event.scaleChange || 1)));
 export const twist = (event: { rotationChange: number }): void => rig.turn((event.rotationChange * 180) / Math.PI, 0);

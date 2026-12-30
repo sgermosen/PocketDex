@@ -41,8 +41,9 @@ export interface Payments {
    * must not be able to buy. reason = what the phone shows while it asks. Rejects with a NetError when the server does
    * not take the order: purchasesOff, monthlyCap, offerUnavailable, emailUnverified. While one purchase is going on, a
    * second one is 'cancelled' at once, whatever page it comes from.
+   * again = whoever pays knows that the same thing is on its way already. Without it the server says 'conflict' then.
    */
-  buy(offer: OfferId, forPlayerId: string, reason: string): Promise<PurchaseResult>;
+  buy(offer: OfferId, forPlayerId: string, reason: string, again?: boolean): Promise<PurchaseResult>;
   /** Is the payment sheet of the store open? */
   paying(): boolean;
   /** Delivers what was paid earlier. Called at the start, when the network is back and when the store says so. */
@@ -147,12 +148,22 @@ export function createPayments({
   const as = (is: OnItsWay) => (): Note => ({ is, at: now() });
   const nothing = (): undefined => undefined;
 
-  /** Cash, or the yes of somebody else, takes days. The server hears it as soon as there is a network. */
+  /** Cash, or the yes of somebody else, takes days. The server hears it as soon as there is a network: the other grown-ups see it only there. */
   async function tellWhatWaits(): Promise<void> {
-    const notes = (await local().get<Notes>(ON_ITS_WAY)) ?? {};
+    const notes = (await local()
+      .get<Notes>(ON_ITS_WAY)
+      .catch(() => null)) ?? {};
     for (const [id, { is, told }] of Object.entries(notes)) {
       if (is !== 'pending' || told) continue;
-      await net().call('POST /v1/shop/orders/:id/waits', { params: { id } });
+      try {
+        await net().call('POST /v1/shop/orders/:id/waits', { params: { id } });
+      } catch (error) {
+        // an order from the family of before is nobody's news, and must not hide the ones behind it
+        if (!(error instanceof NetError && error.code === 'notFound')) {
+          later.within(AGAIN_MS);
+          continue;
+        }
+      }
       await note(id, (before) => before && { ...before, told: true });
     }
   }
@@ -189,7 +200,7 @@ export function createPayments({
   async function settle(): Promise<void> {
     if (!mayBuy()) return;
     running ??= (async () => {
-      await tellWhatWaits().catch(() => undefined);
+      await tellWhatWaits();
       let open = false;
       for (const { orderId, ...paid } of await store().unfinished())
         open = (await deliver(orderId, paid)).status === 'checking' || open;
@@ -215,10 +226,10 @@ export function createPayments({
       if (!rate) return null;
       return withoutZeros(write(Math.round(friendly((cents / CENTS) * rate.perDollar) * 100), rate.currency));
     },
-    async buy(offerId, forPlayerId, reason) {
+    async buy(offerId, forPlayerId, reason, again = false) {
       if (buying) return { status: 'cancelled' };
       buying = true;
-      const order = await begin(offerId, forPlayerId, reason).finally(() => {
+      const order = await begin(offerId, forPlayerId, reason, again).finally(() => {
         // the sheet of the store covers everything from here on. Should it never answer, the next purchase takes its place
         buying = false;
       });
@@ -240,11 +251,18 @@ export function createPayments({
   };
 
   /** null = no grown-up has agreed. */
-  async function begin(offerId: OfferId, forPlayerId: string, reason: string): Promise<CreateOrderResponse | null> {
+  async function begin(
+    offerId: OfferId,
+    forPlayerId: string,
+    reason: string,
+    again: boolean,
+  ): Promise<CreateOrderResponse | null> {
     if (!(await confirm(reason))) return null;
     // an open order counts for the limit of the month: the next one must not come first
     await givingBack;
-    return net().call('POST /v1/shop/orders', { body: { offerId, forPlayerId, provider: store().provider } });
+    return net().call('POST /v1/shop/orders', {
+      body: { offerId, forPlayerId, provider: store().provider, ...(again ? { again } : {}) },
+    });
   }
   async function pay(order: CreateOrderResponse): Promise<PurchaseResult> {
     sheet = order.orderId;
@@ -263,7 +281,7 @@ export function createPayments({
     if (outcome.status === 'failed') return { status: 'failed', paid: false, message: outcome.message };
     if (outcome.status === 'pending') {
       await note(order.orderId, as('pending'));
-      await tellWhatWaits().catch(() => undefined);
+      await tellWhatWaits();
     }
     if (outcome.status !== 'paid') return outcome;
     const result = await deliver(order.orderId, outcome.paid);

@@ -89,7 +89,7 @@ neighbourhood as a flat picture of cut felt behind the screens. Everything on it
   whoever changes these numbers changes both. If you export `STEP_MS`, the hook can hand it over and the copy can go
 
 ## Where it stands
-Built, green and looked at (14:10 UTC). Somebody who did not build it plays it next.
+Built, green and looked at in the browser (15:25 UTC). Somebody who did not build it plays it next.
 
 **What works.** On a phone without the 3D picture the walk is a map of cut felt in the ground of its realm, and everything on it answers a finger like the 3D globe. Asleep it lies in the hand as a glass globe on a wooden foot, dark but for the lantern of home.
 - `packages/globe/src/models/flat.ts`: the pattern of each realm (`theme.floor`) as flat pieces, and the trees
@@ -103,11 +103,13 @@ the night of the sleeping globe has a light around the lantern instead of one ev
 **What is missing.**
 - `npm run check` as a whole was not run here (types, biome and the unit tests of these folders are green)
 - Two that wait very close to each other **and** to the keeper can still overlap by half: `besideKeeper` moves each one alone
-- @PHONE@
+- **The real Android app has shown the sleeping globe (`.shots/phone/screen-globe.2d.png`, 14:13), but never yet the whole felt of a walk.** At 13:36 the ground was bare sand, since then a sketch comes first, and nobody has seen it there. To see it: `npm run look -- phone -g "without 3D: globe-felt|globe-evening"`
+- On that emulator the app stands still for 4 to 6 seconds at the first page after its start, and Android often ends it (*Waited 5000 ms*). It does the same with `encounter-mist` and `screen-handshake` as the first page, and did at 11:32, before the first line of the flat globe. Put up later, behind every other page, the globe costs at most 44 frames. Whether it makes the very first page slower was not measured. To be asked of a cheap real phone (T-105)
+- The empty pale disc below is the shared `ui/game/Portrait.tsx`: the panel shows it too. It takes the picture as soon as it has an address, and the drawn figure is gone before the picture is there
 
 **What to look at first:** `.shots/flat-globe/meadow.en.png`, `town.en.png`, `asleep.en.png`, `snow.tablet.en.png`. Then attack: walk fast from the sofa for a kilometre on a slow phone, move the globe while the ground is being painted, turn a tablet, and switch the profile.
 
 **Seen by the lead, 14:41 UTC,** in the pictures of 14:30: lovely, and at once the same globe as in 3D: felt, seams, houses, the way in dots, the glass on its foot. Two small things for whoever plays it next:
 - `ground-dreamlight-library.en.png`: the round picture of *Somebody is there* is an empty pale disc, on the card and on the map, while the other globes show the figure with the question mark. Is that only the moment before a picture has come? Then the figure should stand there from the first moment, and the picture takes its place when it is there
 - On 320 × 568 the three round buttons lie over the one who waits 30 m away. The card says who and where, so nobody is lost. If the keeper stood a little further up and to the left, both would be seen
-- **Red on the slow machines of GitHub** (complete run of 14:36 UTC, part 6), green here: *the meadow, the town and the evening* and *under the snow somebody hides*, both with *"Nobody counts the steps yet: open the screen 'globe', or call await g.move('steps')"* at the first `g.walk`. `walking(game)` in `e2e/flat-globe.spec.ts` comes back too early: on a slow machine the first effect of the screen, still with `walking = false`, stops what `g.move` has just started (`features/globe/use-sensors.ts:35`), and a moment later the screen starts it again. No family can meet that. Let `walking` end with waiting until `useWorld`'s `sensors` is `'ok'`; the other six tests of the file were green
+- Red on the slow machines of GitHub at 14:36 (*"Nobody counts the steps yet"*): the page wakes late and stops with its news from before the walk what `g.move` has just started. **Repaired 15:00:** `walking()` waits until the page itself has started the sensors, then all 8 are green again. Not played yet: the complete run

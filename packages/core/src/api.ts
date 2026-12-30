@@ -413,6 +413,11 @@ export interface CreateOrderRequest {
   offerId: OfferId;
   forPlayerId: string;
   provider: StoreProvider;
+  /**
+   * Whoever pays knows that the same thing for the same player is on its way already, and wants a second one. Without it the server answers
+   * 'conflict' then: another grown-up may have paid while this one was still being asked.
+   */
+  again?: true;
 }
 export interface CreateOrderResponse {
   /** UUID. Passed to the store as appAccountToken / obfuscatedAccountId and checked in the receipt. */

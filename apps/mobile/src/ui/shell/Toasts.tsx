@@ -6,7 +6,7 @@ import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } f
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import type { Course } from '../course.ts';
-import { follow, quickWay, setOut } from '../course.ts';
+import { follow, quickWay, setOut, speedNow } from '../course.ts';
 import { feel } from '../feel.ts';
 import { Portrait } from '../game/Portrait.tsx';
 import { Icon } from '../icons/Icon.tsx';
@@ -157,6 +157,7 @@ function Note({ note, others, rests, place, way }: NoteProps) {
   /** Where the finger has touched the note, and which way it goes: -1 = up. */
   const from = useSharedValue(0);
   const course = useSharedValue<Course>(setOut(0));
+  const moved = useSharedValue(0);
   const swipe = usePanGesture({
     activeOffsetY: [-6, 6],
     runOnJS: false,
@@ -167,15 +168,20 @@ function Note({ note, others, rests, place, way }: NoteProps) {
     onActivate: (event) => {
       'worklet';
       course.value = setOut(event.absoluteY - from.value);
+      moved.value = performance.now();
     },
     onUpdate: (event) => {
       'worklet';
       course.value = follow(course.value, event.translationY);
+      moved.value = performance.now();
       pulled.value = event.translationY < 0 ? event.translationY : event.translationY * 0.15;
     },
     onDeactivate: (event) => {
       'worklet';
-      if (event.translationY < -18 || quickWay(course.value, event.velocityY, 400) === -1) scheduleOnRN(leave);
+      const far = event.translationY < -18;
+      // the same as for a sheet: whoever comes back quickly wants to read it, and a finger that was taken away has not let go
+      const way = quickWay(course.value, speedNow(event.velocityY, moved.value), 400) || (far ? -1 : 1);
+      if (way === -1 && !event.canceled) scheduleOnRN(leave);
       else pulled.value = glide(0, calm, 'pop');
     },
   });
