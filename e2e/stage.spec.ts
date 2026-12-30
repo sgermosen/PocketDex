@@ -471,9 +471,9 @@ test.describe('the globe from outside', () => {
     expect(there, `${realm} should be there, but these files are not: ${awaited.join()}`).toBe(true);
   };
 
-  /** Between the lightest and the darkest place of the picture, 0 to 255. In thick mist there is next to nothing. */
-  const contrast = async (game: Game): Promise<number> => {
-    const points = await colours(game, [12, 18]);
+  /** Between the lightest and the darkest place of the picture, or of a part of it, 0 to 255. In thick mist there is next to nothing. */
+  const contrast = async (game: Game, clip?: Parameters<typeof colours>[2]): Promise<number> => {
+    const points = await colours(game, [12, 18], clip);
     const spread = [0, 1, 2].map((which) => {
       const those = points.filter((_, i) => i % 3 === which);
       return Math.max(...those) - Math.min(...those);
@@ -645,8 +645,8 @@ test.describe('the globe from outside', () => {
     };
     await alone(game);
     await game.do(async (g) => {
-      // no sparks fly by here, and nothing darkens the picture as much as this glass
       g.quality('low');
+      // no other glass darkens the picture as much
       g.give([{ type: 'cosmetic', id: 'globe-starry' }]);
       g.run({ type: 'wardrobe.equip', slot: 'globe', id: 'globe-starry' });
       await g.place();
@@ -658,25 +658,28 @@ test.describe('the globe from outside', () => {
     });
     const flying = () => game.do((g) => g.awaited().includes('the way through the glass'));
     const answers = async (): Promise<string[]> => (await game.do((g) => g.touchables())).map(({ tap }) => tap.on);
+    // the globe that sleeps here is ready before the walk has reached the stage
     await expect(async () => {
-      await pass(game, 0.2);
+      await pass(game, 0.1);
+      expect(await flying()).toBe(true);
       expect(await game.do((g) => g.state().stageReady)).toBe(true);
     }).toPass({ timeout: 60_000 * PATIENCE });
-    expect(await flying()).toBe(true);
     // for a moment everybody sees the whole globe
     expect(await answers()).not.toContain('keeper');
     await game.picture('globe-begins', { languages: ['en'] });
     // they would pull the camera out of the mist in which it turns, and nobody has asked for the way back afterwards
     await pinch();
     expect(await flying()).toBe(true);
+    /** What lies close to the camera goes last into the mist. The stars that fly by on the way are above it. */
+    const ground = { x: 0, y: 180, width: 240, height: 180 };
     const seen: number[] = [];
     for (let i = 0; i < 300 && (await flying()); i++) {
       await pass(game, 0.08);
-      seen.push(await contrast(game));
+      seen.push(await contrast(game, ground));
     }
     expect(await flying()).toBe(false);
     // in the middle of the way there is nothing but mist: no world that turns into the other one, and no dark glass
-    expect(Math.min(...seen), seen.map(Math.round).join()).toBeLessThan(8);
+    expect(Math.min(...seen), seen.map(Math.round).join()).toBeLessThan(5);
     expect(await answers()).toContain('keeper');
     await game.picture('globe-begun', { languages: ['en'] });
     const arrived = await toTheGate();

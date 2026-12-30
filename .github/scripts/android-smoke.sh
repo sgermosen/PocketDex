@@ -15,12 +15,12 @@ if [ -n "${APP_DRIVER:-}" ]; then
   adb shell settings put global angle_gl_driver_selection_pkgs "$package"
   adb shell settings put global angle_gl_driver_selection_values "$APP_DRIVER"
 fi
-# another app of the emulator that hangs would put its question over our picture
-adb shell settings put global hide_error_dialogs 1
 # the small memory of the log would have forgotten the start before the end
 adb logcat -G 16M || true
 adb logcat -c
 adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1
+# Another app of the emulator that hangs may lay its question over our pictures (in two of nine runs). Ours is found under it, too. `hide_error_dialogs` is
+# no way out: Android reads it only when its screen changes, and then ends whoever hangs without asking. On this slow machine that could be the game.
 sleep 25 && adb exec-out screencap -p > smoke/1-start.png
 adb shell input tap 540 1400 && sleep 8 && adb exec-out screencap -p > smoke/2-after-tap.png
 # the emulator draws 3D on the processor and translates every ARM instruction: give the first 3D picture a minute more
