@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 08:36
 by: 2026-12-30-a
 needs: []
-files: [apps/mobile/src/ui/surfaces/use-size.ts (new), apps/mobile/src/ui/surfaces/Swiper.tsx, apps/mobile/src/ui/surfaces/Shelf.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/surfaces/SoftEdges.tsx, apps/mobile/src/ui/surfaces/ScrollWindow.tsx, apps/mobile/src/ui/controls/Segmented.tsx, apps/mobile/src/ui/controls/Slider.tsx, apps/mobile/src/ui/game/ProgressRibbon.tsx, apps/mobile/src/ui/game/StoryPlayer.tsx, apps/mobile/src/ui/game/PeoplePicker.tsx, apps/mobile/src/ui/shell/Toasts.tsx, apps/mobile/src/stage/OnStage.tsx, e2e/sizes.spec.ts (new), docs/guides/ADD_A_SCREEN.md]
+files: [apps/mobile/src/ui/surfaces/use-size.ts (new), apps/mobile/src/ui/surfaces/Swiper.tsx, apps/mobile/src/ui/surfaces/Shelf.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/surfaces/SoftEdges.tsx, apps/mobile/src/ui/surfaces/ScrollWindow.tsx, apps/mobile/src/ui/controls/Segmented.tsx, apps/mobile/src/ui/controls/Slider.tsx, apps/mobile/src/ui/game/ProgressRibbon.tsx, apps/mobile/src/ui/game/StoryPlayer.tsx, apps/mobile/src/ui/game/PeoplePicker.tsx, apps/mobile/src/ui/shell/Toasts.tsx, apps/mobile/src/stage/OnStage.tsx, apps/mobile/src/ui/surfaces/Scroller.tsx (new), apps/mobile/src/ui/keyboard.ts, apps/mobile/test/ui/sizes.test.ts (new), e2e/sizes.spec.ts (new), e2e/support/sizes.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npm run e2e -- sizes on-stage
 parts: []
 ---
@@ -52,4 +52,32 @@ lost.
 - [ ] The real Android app was looked at once: `npm run look -- phone -g "screen-shop|screen-wardrobe|screen-album|screen-photo|screen-settings"`
 
 ## Where it stands
-Just started.
+**30 December, 09:05 UTC.** Built; the browser tests are being played.
+
+What there is:
+- `ui/surfaces/use-size.ts`: `useSize` (width and height), `useAskForSizes` and `sizeOf` for what needs more. It asks before every picture that its component draws. Whoever finds a new size makes all others ask once more, together, before the picture is shown. After a turn or a fold everybody asks again
+- `ui/surfaces/Scroller.tsx`: a ScrollView that asks how high its window and its content are and tells it in the usual way. It is in `LongList`, `Shelf`, `ScrollWindow`, `ReadOn`, `Swiper`, `OnStage` and everywhere `useEdges` was used
+- Bead, ribbon and tile are made when their width is known, so nothing jumps from 0
+- `apps/mobile/test/ui/sizes.test.ts` reads the source: whoever listens without asking makes it red. `e2e/sizes.spec.ts` lays every screen beside the one of a phone that never tells a size, twice: the usual phone, and large letters on a small one
+
+### The three heaps (all 45 files that had `onLayout`)
+**(a) Empty, wrong or not to be touched without the report. All have `useSize` now:** `Segmented`, `Slider`, `ProgressRibbon`, `StoryPlayer`, `OnStage`, `PosterOnWall`, `PosterPaper`, `Unrolled`, `saga/Picture`, `SagaScreen`, `TwoHands`, `EmptyTable`, `PotTray`, `GardenScreen`, `Leaf`, `Handshake`, `StoryScreen`,
+`OtherPhone`, `Way`, `Bars`, `photo/Window`, `photo/Print`, `coop/End`, `coop/Play`, `CheerOff`, `PlayTable`, `MapView`, `Stage` (it kept 390 x 844 for every phone), `gallery/Posters`; and the light of the camera in `Print`, which stayed white for ever: it has a timer now
+**(b) Only a nicety, or a good first guess. They have it as well, because it costs one line:** `PeoplePicker` (guesses the width of the page), `Sheet` (how far it glides out), `Toasts` (the shape of a note), `quests/ButtonCard` (the thread), `SettingsScreen` (keeps its place in another language)
+**(c) More than width and height:**
+
+| Where | What it needs | How it survives |
+|---|---|---|
+| `ScrollWindow`, `ReadOn`, `SoftEdges`, `use-same-place`, `Swiper`, `GlobeShelf`, `saga/Path`, own lists of six screens | the window of a list, and the height of what lies in it | `<Scroller>` asks for both and calls the same functions |
+| `LongList`, `Shelf` (`FlatList`) | without the height of its window a list never makes more than its first ten rows | the same, through `renderScrollComponent`. The height of single rows may be lost: the list guesses from the others, and without any it makes more rows than it needs |
+| `meet/Middle`, `games/Play` | a position on the screen | measured when the screen has arrived, and again when `useSize` has another size |
+| `bag/Pockets` | that a thing lies in its place, to scroll there | asks once in an effect: everything lies there by then |
+| `ui/keyboard`, `App` | the lower edge of the app | `useFloor` on an empty view as large as the app |
+
+### What it costs
+In the browser, 300 friends in the garden: opening the list asked 242 times (6 ms in all), 120 pictures of scrolling over 7,200 points asked 563 times (11.5 ms, a tenth of a millisecond in each picture). A test keeps that.
+
+### Photos of the real Android app (ordered by the lead)
+- `npm run look -- phone -g "screen-shop|screen-wardrobe|screen-album|screen-photo|screen-settings"`: full shelves, both beads in their place with colour to their left, the tile below the chosen tab, stickers on the page
+- `npm run look -- phone -g "screen-quests|screen-saga|screen-report|screen-story|screen-handshake|screen-match|screen-campfire|screen-legal"`: ribbons, the postcard way opened at its stop, the bars, the bubble below the guardian, the plates, the card that lies in the middle
+- `npm run look -- phone -g "screen-globe|screen-garden|screen-place-globe"`: the globe above Wick, the buttons right below the pots, the arrows at the edges of the map

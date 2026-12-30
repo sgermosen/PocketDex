@@ -11,7 +11,9 @@ function look(): Thing[] {
   const things: Thing[] = [];
   const PRESSED = 'button, a[href], [tabindex="0"]';
   const visit = (node: Element, around: number, hidden: boolean): void => {
-    if (!node.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return;
+    // whatever listens to gestures has a wrapper without a box of its own around it, and a browser calls such a wrapper invisible
+    const seen = node.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+    if (!seen && getComputedStyle(node).display !== 'contents') return;
     const quiet = hidden || node.getAttribute('aria-hidden') === 'true';
     const id = node.getAttribute('data-testid');
     const label = node.getAttribute('aria-label');

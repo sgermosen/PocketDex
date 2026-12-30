@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 05:16
 by: 2026-12-30-a
 needs: [T-261]
-files: [tools/finger/Finger.java (new), tools/finger/hand.ts (new), tools/finger/legs.ts (new), tools/finger/play.ts (new), tools/finger/command.ts (new), tools/test/finger.test.ts (new), tools/parade.mjs, tools/look.mjs, .github/workflows/look.yml, AGENTS.md]
+files: [tools/finger/Finger.java (new), tools/finger/hand.ts (new), tools/finger/legs.ts (new), tools/finger/body.ts (new), tools/finger/games.ts (new), tools/finger/play.ts (new), tools/finger/command.ts (new), e2e/support/finger.ts (new), e2e/first-day.spec.ts (new), tools/test/finger.test.ts (new), tools/parade.mjs, tools/look.mjs, .github/workflows/look.yml, AGENTS.md]
 verify: npx vitest run --project tools finger look
 parts: []
 ---
@@ -84,5 +84,8 @@ of its machine (`cores: 4` in `look.yml`, two are usual). `busy()` asks `top` fo
 **In the log of the seventh try: commands for nodes that are gone.** 31 lines `Unable to find viewState for tag … for commandId setScale|setRotationEuler|setPosition`, at three moments. Each time a scene had just been closed: the flame of Wick and its glow (scale and turn of one node, scale of another) and once a node that only moves. React Native tries
 such a command a second time and then drops it. Nobody sees it, the nodes are leaving. The other way round it would matter: `stage/place.ts` remembers what it has sent and never says it twice, so a command that is dropped for a node that is still *coming* would leave it in a wrong place for ever. That can only happen when the command is
 sent in the same moment in which React makes the node. All callers of `place`, `turn` and `size` run in the frame loop, one picture later at the earliest; whoever calls them from a layout effect breaks that
+
+**Since 09:00 UTC the same day is played in the browser too** (`e2e/first-day.spec.ts`): what a player needs from the world stands in `body.ts` (eyes, fingers, legs, a phone), `hand.ts`, `legs.ts` and `phone.ts` offer it for Android, `e2e/support/finger.ts` for the browser. There a try costs minutes, so whatever is wrong in the play itself (a button with
+another name, a game without an end, a page that waits for somebody) is found there first, and whoever moves a button hears of it before the next emulator does.
 
 **Next step:** read the eighth try, `npm run look -- --answer finger-my9wd9iz`. The first line of a game says which threads keep the phone busy: if it is the 3D engine, a smaller window for the picture helps; if it is JavaScript, look there.

@@ -40,7 +40,12 @@ export function Register({ back, code }: { back: (() => void) | null; code: stri
     setAt(page);
     cameAt.current = services.clock.now();
   };
-  const goBack = busy ? () => undefined : at > 0 ? () => turnTo(at - 1) : back;
+  /** One page for each touch, also when a slow phone has not drawn the last one yet. */
+  const pageBack = (): void => {
+    setTried(false);
+    setAt((now) => Math.max(0, now - 1));
+  };
+  const goBack = busy ? () => undefined : at > 0 ? pageBack : back;
   /** Goes on when this page is complete, otherwise it says what is missing. */
   const next = (complete: boolean): void => {
     if (complete) turnTo(at + 1);
