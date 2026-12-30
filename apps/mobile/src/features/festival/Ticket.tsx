@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import type { IconName } from '../../ui/index.ts';
 import { Icon, mix, SPACE, Words } from '../../ui/index.ts';
+import { EVEN } from './even.ts';
 import { PAPER } from './PosterPaper.tsx';
 import type { Inks } from './prints/print.ts';
 
@@ -10,7 +11,7 @@ export function Ticket({ icon, text, inks }: { icon: IconName; text: string; ink
     <View style={[styles.ticket, { backgroundColor: mix(inks.second, PAPER, 0.62), borderColor: inks.key }]}>
       <Icon name={icon} size={34} />
       <View style={[styles.tear, { borderColor: inks.key }]} />
-      <Words kind="strong" color={inks.key} style={styles.words}>
+      <Words {...EVEN} kind="strong" color={inks.key} style={[EVEN.style, styles.words]}>
         {text}
       </Words>
       <View style={[styles.notch, styles.left, { borderColor: inks.key }]} />
@@ -29,7 +30,7 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     minHeight: 56,
     gap: SPACE.medium,
-    paddingHorizontal: SPACE.large,
+    paddingHorizontal: NOTCH,
     paddingVertical: SPACE.small,
     borderWidth: LINE,
     borderRadius: 5,

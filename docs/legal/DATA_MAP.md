@@ -53,9 +53,9 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | When the terms were accepted, account opened, email confirmed | `terms_at`, `created_at`, `verified_at` | Proof | C | Profile | Own export |
 | When we last wrote to an address that is not confirmed | `accounts.verify_sent_at` | The letter says "after 14 days", and they begin with it | C | Until the address is confirmed or forgotten | Own export |
 | Wish to delete the account | `delete_after` | 14 days to change one's mind | C | 14 days | Own |
-| **Consent**: which text, for which child, by whom, when | `consents` | Proof: Art. 7(1) GDPR, COPPA | L | Until the child's profile is deleted (G17) | Own export |
+| **Consent**: which text, for which child, by whom, when, and when we wrote the second letter about it | `consents`, `consents.told_at` | Proof: Art. 7(1) GDPR, COPPA | L | Until the child's profile is deleted (G17) | Own export |
 | Family name, free text up to 30 characters | `families.name_enc` (encrypted) | Find each other | C | Profile | Family |
-| Codes and links | `pair_codes`, `email_tokens`, only as a hash | Connect a phone, confirm an address | C | 10 minutes, 72 hours, 60 minutes for a new password | Nobody |
+| Codes and links | `pair_codes`, `email_tokens`, only as a hash. The link that takes back a yes also knows for which child (`email_tokens.about`) | Connect a phone, confirm an address, choose a new password, take back a yes, leave without the app | C | 10 minutes for a code. Links: 72 hours to confirm, 60 minutes for a new password, 30 days to take back a yes, 24 hours to leave. Never longer than the account or the child | Nobody |
 | Letters that wait to be sent | `mails` (encrypted) | Send them | C | Until sent, at most one day | Nobody |
 
 ### B. Profile of a player
@@ -186,7 +186,7 @@ above the 3 km² which [Google calls "approximate"](https://developer.android.co
 | Address never confirmed: 14 days, without another letter | `farewell.forgetUnconfirmed` | Yes. After a restored backup these days begin again (`infra/backup/backup.sh`) |
 | Signs of automatic play: 180 days | `SIGNAL_DAYS` | Yes |
 | Phones without a login: 60 days | `DEVICE_DAYS` | Yes |
-| Moves: 8 days, seeds: 30 days, codes: minutes to 72 hours, counters: up to 7 days | `removeExpired`, `removeOld` | Yes |
+| Moves: 8 days, seeds: 30 days, codes: 10 minutes, links in letters: 60 minutes to 30 days, counters: up to 7 days | `removeExpired`, `removeOld` | Yes |
 | Orders: 10 years | `settlement.forgetOld` | Yes, if the tax adviser agrees |
 | Logins of colleagues: 8 hours. What they did: 24 months, and then who has left | `removeExpired`, `AUDIT_DAYS` in `jobs/cleaning.ts` | Yes |
 | Opened gifts, trades that are over, answered questions, requests that nobody has finished: 90 days | `CONTACT_DAYS` | Yes |
@@ -198,7 +198,7 @@ COPPA wants a written rule like this one [inside the notice for parents](https:/
 
 | Deleted | Goes at once or after 14 days | Stays |
 |---|---|---|
-| One child | Profile, saved game, days, list of things, consent, logins | Orders, without the child |
+| One child, in the app or with the link of the second letter | Profile, saved game, days, list of things, consent, logins | Orders, without the child. After a deletion in the app: a letter to the parent who had said yes |
 | One of two grown-ups | Only the own part, and the receipts of what this one has paid | The family and the children. **Who is now the parent who agreed?** L17. If the other one has never confirmed the address, they go when those 14 days are over |
 | The last grown-up | The whole family | Order, price, dates, payment number, without a link to a person |
 

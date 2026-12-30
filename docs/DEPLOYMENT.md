@@ -386,7 +386,7 @@ no version of the server at all (6.2).
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | **Domain**                         | Any registrar. One name for everything is enough: `play.example.com`                                                              | `DOMAIN`, `website` in `brand.json`                                                         |
 | **Machine**                        | See [6](#6-production). Agreement of Art. 28 GDPR, as for staging                                                                 | -                                                                                           |
-| **Mail sender** (SMTP)             | Any provider that signs the same agreement. Add the SPF, DKIM and DMARC records it shows you; without them our mails land in spam | File `secrets/production/smtp_url`: `smtps://user:password@mail.example.com`. `MAIL_FROM`   |
+| **Mail sender** (SMTP)             | Any provider that signs the same agreement. Add the SPF, DKIM and DMARC records it shows you; without them our mails land in spam. The sender is a mailbox that somebody reads: a parent may take back the yes for a child by answering | File `secrets/production/smtp_url`: `smtps://user:password@mail.example.com`. `MAIL_FROM`   |
 | **Maps**                           | A folder with every square of the countries that are open, made on another machine (2.5). No account                              | `ATLAS_PROVIDER=files`, `ATLAS_FILES_DIR=/data/maps`                                        |
 | **GitHub**                         | Settings → Environments → `stores`, with yourself as _required reviewer_                                                          | The secrets above, `ASSET_SIGNING_KEY` from 3.5, and `OPERATOR_ENV`: everything that stands in `infra/operator.env` (6.4) |
 |                                    | Settings → Secrets and variables → Actions → _Variables_                                                                          | `API_URL`: `https://play.example.com`. `GOOGLE_CLOUD_PROJECT`: the number of the Google Cloud project. `ASSET_PUBLIC_KEY`: from 3.5                         |
@@ -602,6 +602,7 @@ Privacy notice, terms, "delete your account" and the others come from [`docs/leg
 | ------------------------------------------ | -------------------------------------------------------------- | ------------------------ |
 | Privacy notice                             | `/privacy`                                                     | Both stores, and the app |
 | Delete your account                        | `/delete-account`                                              | Google                   |
+| The way without the app that it leads to   | `/link/leave`, from the server itself                          | Google                   |
 | Terms, refunds, rules, first walk, consent | `/terms`, `/refunds`, `/rules`, `/first-walk`, `/consent/DATE` | The app                  |
 | Everything on one page                     | `/`                                                            | "Support URL" at Apple   |
 

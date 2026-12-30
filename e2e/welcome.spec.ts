@@ -6,6 +6,7 @@ import { content } from '@game/content';
 import type { AgeBand, SpeciesId } from '@game/core';
 import { charmEffect, ELEMENTS, SOFT_SPOTS } from '@game/core';
 import type { Locator } from '@playwright/test';
+import { complaints, THUMB, torn, unreachable } from './support/friendly.ts';
 import type { Game, Size } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { drawRibbon, takeTime } from './support/meet.ts';
@@ -154,7 +155,7 @@ test('a child at the door before breakfast is not sent to bed, and at eight in t
   await expect(part(game, 'door-good-night')).toHaveCount(0);
   await expect(part(game, 'door-lets-go')).toHaveCount(0);
 
-  await game.do((g) => g.setTime('2026-05-30T19:59'));
+  // the clock of a new page begins in the afternoon
   await game.reopen();
   await expect(part(game, 'door-lets-go')).toBeVisible({ timeout: 15_000 });
   // it strikes eight while they look for their shoes
@@ -449,6 +450,54 @@ test('with big buttons, calm motion and the left hand, on the smallest phone', a
   await game.picture('hands-door');
   await part(game, 'door-not-today').click();
   await atHome(game);
+});
+
+test('with the largest letters on the smallest phone every answer can be reached, and the friend is still to be seen', async ({
+  game,
+}) => {
+  test.setTimeout(170_000);
+  await game.open({ as: 'new', size: 'small', letters: 2 });
+  await game.do((g) => g.stores.device.getState().change({ calmMotion: true }));
+  /** In both languages. fine = smaller than a thumb, because six of them stand side by side on 320 points. */
+  const nothingIsLost = async (where: string, fine = /^$/): Promise<void> => {
+    for (const locale of ['en', 'es'] as const) {
+      await game.do((g, tongue) => g.stores.device.getState().change({ locale: tongue }), locale);
+      await game.settled(300);
+      const screen = part(game, 'screen-welcome');
+      const lost = [...(await complaints(game.page, THUMB)), ...(await torn(screen)), ...(await unreachable(screen))];
+      expect(
+        lost.filter((what) => !fine.test(what)),
+        `${where}, ${locale}`,
+      ).toEqual([]);
+    }
+  };
+  await wake(game);
+  await nothingIsLost('who plays');
+  await part(game, 'age-kid').click();
+  await nothingIsLost('the keeper', /is only 44 x 56 points big$/);
+  await part(game, 'keeper-done').click();
+  await listen(game);
+  await part(game, 'friend-snoozle').click();
+  await nothingIsLost('three friends');
+  await part(game, 'friends-come').click();
+  await expect(part(game, 'feeling-question')).toBeVisible();
+  await nothingIsLost('how does it feel');
+  // nobody can say how somebody feels who is hidden behind the question
+  expect((await part(game, 'meeting-friend').boundingBox())!.height).toBeGreaterThan(110);
+  await comfort(game, 'snoozle');
+  await tie(game, 'snoozle');
+  await game.page.waitForTimeout(1_500);
+  await nothingIsLost('the first page');
+  const [paper, words] = [part(game, 'first-page'), game.page.getByText('Página nueva en tu álbum', { exact: true })];
+  const [page, line] = [(await paper.boundingBox())!, (await words.boundingBox())!];
+  expect(line.x + line.width, 'the words stay on the page').toBeLessThan(page.x + page.width - 8);
+  await part(game, 'meeting-go-on').click();
+  await expect(part(game, 'door-not-today')).toBeVisible({ timeout: 20_000 });
+  await nothingIsLost('the door');
+  await game.do((g) => g.setTime('2026-05-30T20:30'));
+  await part(game, 'door-lets-go').click();
+  await expect(part(game, 'door-good-night')).toBeVisible();
+  await nothingIsLost('the door in the evening');
 });
 
 test('pictures: the attic', async ({ game }) => {

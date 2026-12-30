@@ -47,7 +47,8 @@ _Checked by every build_ = a machine has read the finished app (`tools/native-pr
 - [ ] **3.5 Every child has a consent.** Text on the screen = [parental-consent.md](en/parental-consent.md), both boxes are empty at first and again after going back, *Not now* looks like *I agree*, the table `consents` holds the version.
       Before that touch nothing about the child leaves the phone: `e2e/pairing.spec.ts`, "nothing leaves the phone before a real yes".
 - [ ] **3.6 Only a real text counts.** An invented `consentVersion` is refused, and the newest one is the text of today: `apps/server/test/accounts/consent.test.ts`.
-- [ ] **3.7 The second email** comes about a day later and says how to take the consent back. (G3)
+- [ ] **3.7 The second email** comes a day later, and its link takes the consent back without app and password: `apps/server/test/accounts/letters.test.ts`, `e2e/letters.spec.ts`.
+      By hand: add a child in production with an address of your own, wait a day, open the letter on a computer, and answer it once: somebody of us has to get that answer.
 - [ ] **3.8 Never confirmed = gone after 14 days,** and confirmed = stays: `apps/server/test/accounts/unconfirmed.test.ts`. In the console the job `unconfirmed` is green.
 
 ## 4. Position
@@ -122,7 +123,7 @@ Leave out while friends, gifts and trades are switched off.
 
 - [ ] **10.1 The export is complete.** Compare the file with [DATA_MAP.md](DATA_MAP.md), line by line.
 - [ ] **10.2 Deleting works.** A child: at once. A family: letter, 14 days, then no line left in any table except bills (`apps/server/test/accounts/leaving.test.ts`).
-- [ ] **10.3 Deleting works without the app.** Follow the page "Delete your account" with only an email program. (G7)
+- [ ] **10.3 Deleting works without the app:** `e2e/letters.spec.ts`. By hand: follow the public page "Delete your account" with only an email program.
 - [ ] **10.4 Old days are gone.** No line in `player_days` is older than 90 days.
 - [ ] **10.5 Old backups are gone.** Nothing in the backup folder is older than 14 days.
 - [ ] **10.6 Old logs are gone.** The weekly line is in the `crontab`; the containers of the server are younger than eight days.

@@ -65,6 +65,7 @@ at the very end one commit with `[whole game]` in its message.
 - `ci.yml` has twelve parts since 05:40, and each ends by itself after 54 minutes, so it also says *why* something was red. Before, a part that was cut off told nothing
 - The other six, 06:09 UTC (`garden-my9ph3wr`, code of 05:42): **green** are `match:234`, `pairing:120`, `photo:526` and `store:537` (the father in Mexico, 30 s). **Red** are `garden:159` and `:225` (the newcomer and *"Hello, Grandoze!"* stay after the touch on it, for 45 s), `garden:443` with the 3D picture (*Open the pot* is still there after twelve minutes, `back-to-garden` never comes)
   and `creature:262` (picture `left-handed`: something is cut or covered at the end, T-041 is being played by somebody else at the moment)
+- `shell`, 06:33 UTC (from whoever looks over T-028): *second touch*, *slow phone* and *words that a browser writes* touched the HUD right after the start, while it was still on its way in from above, so there was nothing under the finger. The test waits for it now (`opened()` in `e2e/shell.spec.ts`)
 
 ## Where it stands
 **From the lead: the complete run on GitHub with the code of 05:36** (run 52688011950, eight machines). All eight parts are read: 419 green, 29 red, and five parts were cut off after 45 minutes, so nobody knows about the rest (since 05:49 there are twelve parts, and they say what they know before they are stopped).

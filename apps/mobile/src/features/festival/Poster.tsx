@@ -5,12 +5,25 @@ import { StyleSheet, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
-import { IconButton, iconOr, inSentences, Row, Rows, SPACE, Speaker, useText, Words } from '../../ui/index.ts';
+import {
+  IconButton,
+  iconOr,
+  inSentences,
+  Row,
+  Rows,
+  SPACE,
+  Speaker,
+  ThemeProvider,
+  useText,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
 import { Dates, Divider, Ribbon } from './Announcement.tsx';
+import { EVEN } from './even.ts';
 import { Gate } from './Gate.tsx';
 import { Guests } from './Guests.tsx';
 import { Headline } from './Headline.tsx';
-import { EDGE, PosterPaper } from './PosterPaper.tsx';
+import { colourOf, EDGE, PosterPaper } from './PosterPaper.tsx';
 import { PrintPicture } from './PrintPicture.tsx';
 import type { Poster as PosterOf, Task } from './poster.ts';
 import { datesOf, guestsOf } from './poster.ts';
@@ -68,7 +81,10 @@ export function Poster({
 }: PosterProps) {
   const t = useText();
   const tell = useTelling();
+  const { realm } = useTheme();
   const { inks } = print;
+  const colour = colourOf(accent, inks);
+  const lying = useMemo(() => ({ ...realm, accent: colour }), [realm, colour]);
   const air = width < 330 ? 6 : 10;
   const inner = width - 2 * (EDGE + air);
   const column = Math.min(inner, COLUMN);
@@ -81,7 +97,7 @@ export function Poster({
   const guests = useMemo(() => (poster ? guestsOf(poster) : []), [poster]);
 
   return (
-    <PosterPaper id={event.id} inks={inks} accent={accent} width={width} air={air}>
+    <PosterPaper id={event.id} inks={inks} accent={colour} width={width} air={air}>
       <View style={styles.top}>
         <Headline name={event.name} print={print} width={inner} />
         <PrintPicture print={print} width={inner} says={inSentences([event.name, event.tagline])} />
@@ -109,13 +125,13 @@ export function Poster({
               testID="listen"
             />
           </Divider>
-          <Words align="center" style={wide ? styles.large : undefined}>
+          <Words {...EVEN} align="center" style={[EVEN.style, wide && styles.large]}>
             {event.description}
           </Words>
         </View>
       </View>
       {poster ? (
-        <>
+        <ThemeProvider realm={lying}>
           {poster.tasks.length ? (
             <View style={[styles.column, styles.path, { width: column }]}>
               <TaskPath
@@ -124,7 +140,7 @@ export function Poster({
                 onChoose={(id) => onChoose?.(id)}
                 width={column}
                 inks={inks}
-                accent={accent}
+                accent={colour}
               />
               <View
                 ref={place?.(CARD)}
@@ -146,6 +162,7 @@ export function Poster({
                     width={column}
                     inks={inks}
                     accent={accent}
+                    colour={colour}
                     sky={sky}
                   />
                 </View>
@@ -157,7 +174,7 @@ export function Poster({
             <Guests ids={guests} width={column} inks={inks} />
             {bonus ? <Ticket icon={bonus.icon} text={t(bonus.words)} inks={inks} /> : null}
           </View>
-        </>
+        </ThemeProvider>
       ) : (
         <Memory width={column} />
       )}

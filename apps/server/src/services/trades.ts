@@ -244,13 +244,7 @@ export class Trades {
     const ready = (player: PlayerRow, offer: OfferedCreature | null): Creature | null => {
       const creature = offer && ownOne(player, offer.uid);
       const allowed = relation && !player.suspended && tradesWith(player.state.safety, relation);
-      return allowed &&
-        creature &&
-        canTrade(player.state, creature) &&
-        stillAsShown(offer, creature) &&
-        this.live.content.speciesById.has(creature.speciesId)
-        ? creature
-        : null;
+      return allowed && creature && canTrade(player.state, creature) && stillAsShown(offer, creature) ? creature : null;
     };
     const both = { from: ready(from, trade.from.offer), to: ready(to, trade.to.offer) };
     return both.from && both.to ? { from: both.from, to: both.to } : null;

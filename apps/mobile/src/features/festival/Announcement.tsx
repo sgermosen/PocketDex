@@ -5,6 +5,7 @@ import type { IconName } from '../../ui/index.ts';
 import { Icon, mix, SPACE, Words } from '../../ui/index.ts';
 import { useCrowded } from '../../ui/text/crowded.ts';
 import { readableUnder } from '../../ui/theme/colour-math.ts';
+import { EVEN } from './even.ts';
 import { PAPER } from './PosterPaper.tsx';
 import type { Inks } from './prints/print.ts';
 
@@ -18,11 +19,12 @@ export function Ribbon({ text, inks, large }: { text: string; inks: Inks; large:
       <View style={[styles.face, { backgroundColor: inks.key }]}>
         <View style={[styles.line, { borderColor: inks.second }]} />
         <Words
+          {...EVEN}
           kind={large ? 'heading' : 'strong'}
           align="center"
           color="cream"
           accessibilityRole="text"
-          style={large ? styles.spoken : undefined}
+          style={[EVEN.style, large && styles.spoken]}
         >
           {text}
         </Words>

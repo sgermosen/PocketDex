@@ -32,7 +32,7 @@ export const trade = {
   lit: { on: 'listo', now: 'ahora', off: 'después' },
   wish: 'A {name} le gustaría {species}.',
   until: 'En la mesa hasta el {day}.',
-  answer: 'Elegir a alguien',
+  answer: 'Elegir un Brumigo',
   nod: 'Digo que sí',
   sign: 'Decir sí o\u00a0no',
   notThisTime: 'Esta vez no',
