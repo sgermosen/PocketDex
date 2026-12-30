@@ -22,13 +22,13 @@ import { heartsNow, outcomeOf, spoken } from './outcome.ts';
 import { belowOf, PlayTable, plateOf } from './PlayTable.tsx';
 import type { Friend } from './people.ts';
 import { friendsOf, guestOnStage, onStage } from './people.ts';
-import { heardOf, wordsOf } from './SayLine.tsx';
 import type { Move, Solo } from './solo.ts';
 import { begin, move, report, sitDown } from './solo.ts';
 import { useAsking } from './use-asking.ts';
 import { useDuo } from './use-duo.ts';
 import { tellListener, useForeground, useHint, useSteady } from './use-ease.ts';
 import { useShow } from './use-show.ts';
+import { heardOf, wordsOf } from './words.ts';
 
 /** Remembers that this family has seen how a ring closes. */
 const RING_TIP = 'tip:match.ring';

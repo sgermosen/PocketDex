@@ -235,7 +235,7 @@ export function Air({ kind, room, at = [0, 0, 0], size, amount, colors, node }: 
           },
         }}
         particleAppearance={{
-          // the engine turns a fading picture dark: light fades, everything else grows and shrinks
+          // light fades, everything else grows and shrinks: the reason stands in effects/Effects.tsx
           ...(drift.shine
             ? {
                 opacity: {

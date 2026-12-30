@@ -92,7 +92,7 @@ says so in one kind sentence and stays inside.
 Built, waiting for the second pair of eyes. Not marked as done on purpose.
 
 - **Works:** six pockets, the chosen thing with its picture sentence, *Use*, *Feed*, *Plant*, *Show it to*, the three visitors of a Cloud Ride, the question before a Lantern Key, the Memory Lantern from a poster, helpers at work and at rest,
-  ten reasons to wait, the empty bag. 17 unit tests, 15 tests in `e2e/bag.spec.ts`.
+  ten reasons to wait, the empty bag. 17 unit tests, 14 tests in `e2e/bag.spec.ts`.
 - **Look at first:** how the bag feels in the hand of somebody who drums on *Use* (`BagScreen.tsx`, the two seconds after it), and the pictures `feed`, `guests`, `three-helpers` and `helpers-rest` on `small`.
 - **Other than in the task:** the free ride is called "a present", because the word list refuses "of the week". The count is in the corner only when there is more than one. On narrow phones the visitors lie below each other. All reasons are in the journal.
 - **Not perfect:** opened with a thing from a pocket far below, the bag shows it in the hand, but does not scroll to its plate.

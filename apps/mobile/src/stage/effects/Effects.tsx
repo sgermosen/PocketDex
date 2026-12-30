@@ -97,7 +97,8 @@ export function Particles({ layer, file, height, grow, tint = DEFAULT_TINT, endl
   const f = height * grow;
   const count = Math.max(1, Math.round(layer.count * Math.min(1, 0.25 + quality.particles)));
   const { duration, ...stream } = streamOf(count, layer.over ?? (endless ? 1 : 0), endless);
-  // the engine turns a fading picture dark instead of clear: only light fades, everything else grows, shrinks and is gone
+  // without bloom a fading particle lets black through (THROUGH in look/materials.ts), and an emitter cannot say what may be written.
+  // So only light fades. Everything else grows, shrinks and is gone
   const middle = (layer.life[0] + layer.life[1]) * 500;
   const life: [number, number] = layer.shine ? [layer.life[0] * 1000, layer.life[1] * 1000] : [middle, middle];
   const longest = life[1];
