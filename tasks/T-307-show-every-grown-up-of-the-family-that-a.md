@@ -6,7 +6,7 @@ tier: sonnet
 size: S
 area: app
 status: taken
-since: 2026-12-30 14:00
+since: 2026-12-30 14:01
 by: 2026-12-30-a
 needs: []
 files: [packages/core/src/api.ts, apps/server/src/services/orders.ts, apps/mobile/src/features/store/store.ts, apps/server/test/shop/waiting.test.ts, apps/mobile/test/features/store.test.ts, docs/SECURITY.md, apps/server/README.md]

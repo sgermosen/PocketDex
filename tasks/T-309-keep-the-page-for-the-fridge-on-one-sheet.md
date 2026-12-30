@@ -6,7 +6,7 @@ tier: sonnet
 size: S
 area: docs
 status: taken
-since: 2026-12-30 14:00
+since: 2026-12-30 14:01
 by: 2026-12-30-a
 needs: []
 files: [infra/pages.css, e2e/first-walk-paper.spec.ts (new), docs/legal/SAFETY_CONCEPT.md, docs/legal/RELEASE_CHECKLIST.md, tools/test/promises.test.ts, tasks/T-213-make-the-maps-of-ireland-and-spain.md]
