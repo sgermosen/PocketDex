@@ -44,6 +44,7 @@ jobs:
   assets:
     name: Models and sounds
     if: github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.message), '[rehearse-release]')
+    permissions: { contents: read, packages: read }
     uses: ./.github/workflows/assets.yml
     with: { environment: "${{ inputs.mode == 'send' && 'stores' || '' }}" }
     secrets: inherit

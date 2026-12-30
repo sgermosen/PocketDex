@@ -5,8 +5,7 @@ on:
     inputs:
       # "stores" for a real release: models are then signed with the key of your server (secret ASSET_SIGNING_KEY)
       environment: { type: string, default: "" }
-permissions:
-  contents: read
+# What the token may do comes from the workflow that calls: a real release has to read our own images as well, see its job "assets"
 jobs:
   assets:
     name: Create
@@ -27,6 +26,11 @@ jobs:
       # would get the old list with its old time from the cache, so the list of a real release is always a new one.
       - if: inputs.environment != ''
         run: rm -f build/assets/manifest.json
+      # They also know a file by the hash of its bytes, and another machine never draws the same bytes again. What has not changed since
+      # the last version is taken out of its image, so that no family loads it twice.
+      - if: inputs.environment != ''
+        run: node tools/last-release.mjs
+        env: { GH_TOKEN: "${{ github.token }}" }
       - run: npx playwright install chromium
       - run: sudo apt-get install -y ffmpeg
       # without the secret a key is made up for this run
