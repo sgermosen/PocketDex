@@ -24,6 +24,8 @@ const HOUSES_FROM = 0.3;
 const THREAD_FROM = 0.9;
 /** Seen from outside, a patch of the quilt is as large as a fingernail, or nobody would recognise the pattern. */
 const PATCH_POINTS = 0.95;
+/** How far the pattern steps back. */
+const QUIETER = 0.34;
 /** Points between two trees on the globe in the hand. */
 const GROVE_POINTS = 15;
 /** Squares of the pattern that are remembered. The screen of a tablet needs twenty of them. */
@@ -154,6 +156,8 @@ export function createGround() {
         if (threads.length)
           canvas.drawPath(own(pathOf(threads, false)), dashed(look.margin, (1.6 * point) / times, 3.4, 2.6));
         canvas.restore();
+        // the carpet lies below everything else: streets and houses are read first
+        canvas.drawPath(island, own(fill(alpha(look.middle, QUIETER))));
         yield;
       }
 
@@ -215,7 +219,7 @@ export function createGround() {
           canvas.drawPath(path, own(fill(roof)));
           canvas.save();
           canvas.clipPath(path, ClipOp.Intersect, true);
-          canvas.drawPath(path, own(line(mix(roof, '#ffffff', 0.35), Math.max(1.4, 1.6 * point))));
+          canvas.drawPath(path, own(line(mix(roof, '#ffffff', 0.5), Math.max(1.4, 1.6 * point))));
           canvas.restore();
           yield;
         }
