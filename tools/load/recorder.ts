@@ -109,7 +109,7 @@ const PACE: Habit = HABITS[0];
 export function planOuting(
   content: GameContent,
   saved: PlayerState,
-  when: { start: number; tz: number; minutes: number; /** Who walks together sees the same places. */ route: string },
+  when: { start: number; tz: number; minutes: number /** Who walks together sees the same places. */; route: string },
 ): Plan {
   const p = new Recorder(content, PACE, saved, when.start, when.tz, when.minutes);
   if (!Object.keys(saved.creatures).length) p.run({ type: 'starter.choose', speciesId: p.dice.pick(content.starters) });

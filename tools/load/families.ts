@@ -5,7 +5,7 @@ import { dirname } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { content } from '@game/content';
 import type { AvatarLook, ChallengeResponse, PlayerState, SessionInfo, WorkAnswer } from '@game/core';
-import { DAY, HOUR } from '@game/core';
+import { DAY, HOUR, MINUTE } from '@game/core';
 import { NetError } from '../../apps/mobile/src/contracts/services.ts';
 import { zeroBits } from '../../apps/mobile/src/services/net/work.ts';
 import { CONSENT_VERSIONS } from '../../apps/server/src/services/consent-versions.ts';
@@ -28,12 +28,12 @@ export interface Families {
   families: PretendFamily[];
 }
 
-/** The globe sleeps from eight in the evening. This leaves time for several outings. */
+/** The globe sleeps from eight in the evening. Noon leaves time for several outings. */
 const NOON = 12;
-export function afternoon(now: number): number {
-  const wanted = (NOON - new Date(now).getUTCHours()) * 60;
-  return wanted < -11 * 60 ? wanted + 24 * 60 : wanted;
-}
+const EVENING = 20;
+export const noonFor = (now: number): number => (NOON - new Date(now).getUTCHours()) * 60;
+export const minutesUntilEvening = (tz: number, now: number): number =>
+  (EVENING * HOUR - ((((now + tz * MINUTE) % DAY) + DAY) % DAY)) / MINUTE;
 
 export const networkOf = (number: number): string => `10.${(number >> 8) & 255}.${number & 255}.7`;
 
@@ -152,7 +152,7 @@ export async function morning({ server, book, families, pace, mail, say }: Morni
     if (number % 100 === 0) say(`${all.length} families have registered`);
   }
   await Promise.all(others);
-  return { server, tz: afternoon(Date.now()), families: all.sort((a, b) => a.number - b.number) };
+  return { server, tz: noonFor(Date.now()), families: all.sort((a, b) => a.number - b.number) };
 }
 
 /** Follows the link out of the letter (https://mailpit.axllent.org/docs/api-v1/). The catcher forgets old letters, so this happens at once. */
@@ -173,5 +173,3 @@ async function tokenFromLetter(mail: string, to: string): Promise<string> {
   }
   throw new Error('no letter within 50 seconds');
 }
-
-export const HOURS_LEFT = (tz: number, now: number): number => (20 * HOUR - ((now + tz * 60_000) % DAY)) / HOUR;
