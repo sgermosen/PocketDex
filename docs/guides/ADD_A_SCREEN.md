@@ -341,7 +341,7 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 | `Rows`, `Row` | A list on one card | `title text`, `icon` or `picture`, `end` (toggle, value, button), `onPress` (the whole line) |
 | `EmptyState`, `Loading` | Nothing here, not here yet. In the middle of a page that has nothing else on it | `title text icon`, `action` (props of a `Button`) · `text`, `share` 0-1 |
 | `Tag`, `RibbonTitle`, `ScreenHeader` | Small label, titles without a `Page` | `label icon colour strong` · `title icon` |
-| `Button` | Every action | `label icon`, `kind` 'primary' 'secondary' 'quiet' 'danger', `size="big"` (the one next step), `price` {text, icon}, `busy disabled wide colour hint` |
+| `Button` | Every action | `label icon`, `kind` 'primary' 'secondary' 'quiet' 'danger', `size="big"` (the one next step), `price` {text, icon, said} (*said* = for the ear: "70 buttons"), `picture` = the very thing instead of an icon, `busy disabled wide colour hint` |
 | `IconButton` | A round toy with a picture | `icon`, `label` (spoken), `caption` (shows it), `badge` number or true, `held size kind` |
 | `Toy` | An own shape that goes down under the finger | `label`, `colour` = `vinyl(hex)`, `round`, `thick`, `onPress` |
 | `Segmented`, `Toggle` | 2 to 4 choices, on and off | `choices` [{id, label, icon?}] · `value onChange label` |

@@ -1,4 +1,7 @@
 import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { HabitId } from '../../packages/content/test/family/index.ts';
@@ -201,4 +204,41 @@ describe('the simulator', () => {
       expect(stdout).toContain(word);
     expect(status).toBe(stdout.includes('Finishable in 3 walks') ? 0 : 1);
   }, 60_000);
+});
+
+describe('the workflow that plays it on GitHub', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/balance.yml', import.meta.url), 'utf8');
+  /** The last step as GitHub runs it: `bash -e`, with a program in the place of npm that ends with this number. */
+  function lastStep(ends: number): { status: number | null; summary: string } {
+    const dir = mkdtempSync(join(tmpdir(), 'balance-'));
+    try {
+      const script = workflow.slice(workflow.lastIndexOf('run: |') + 'run: |'.length).replaceAll(/^ {10}/gm, '');
+      const [npm, step, summary] = ['npm', 'step.sh', 'summary.md'].map((name) => join(dir, name)) as [
+        string,
+        string,
+        string,
+      ];
+      writeFileSync(npm, `#!/bin/sh\necho "$@: 12 targets"\nexit ${ends}\n`);
+      chmodSync(npm, 0o755);
+      writeFileSync(step, script);
+      const env = { ...process.env, PATH: `${dir}:${process.env['PATH']}`, GITHUB_STEP_SUMMARY: summary };
+      const { status } = spawnSync('bash', ['-e', step], { env });
+      return { status, summary: readFileSync(summary, 'utf8') };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  it.each([0, 1])('ends as the run ends (%i), and the summary shows the whole table either way', (ends) => {
+    expect(lastStep(ends)).toEqual({
+      status: ends,
+      summary: '```\nrun --silent simulate: 12 targets\n```\n',
+    });
+  });
+
+  it('starts when a rule, a number, the content, a model family or the simulator changes', () => {
+    const watched = ['packages/core/src/**', 'packages/content/src/**', 'packages/content/test/family/**'];
+    for (const path of [...watched, 'tools/simulate.ts', 'tools/simulate/**'])
+      expect(workflow).toContain(`- ${path}\n`);
+  });
 });

@@ -94,6 +94,7 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - `:128`: "Eso le gusta. Mira, uno de ellos brilla." is never there (45 seconds). `:333`: the ribbon is drawn, but "Plumpo comes with you!" never comes (30 seconds). The encounter had the same two and repaired them: its helpers in `e2e/support/meet.ts` wait
   for the faces and for the board instead of racing with the clock
 - `:381`, with the 3D picture: three touches on the lantern, and `welcome-next` does not come within 20 seconds. The machines there draw 3D on the processor
+- The emulator of Android (run 52657292233, a tall screen of 1080 x 2400): the attic with the lantern stands there in 3D, but the label *Wake the light* covers the foot of the lantern
 
 ## Where it stands
 **Works:** the whole welcome can be played, from the dark attic to the door, with and without the 3D picture: `features/welcome/` is registered in `features/index.ts`.

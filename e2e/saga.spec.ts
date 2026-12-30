@@ -275,3 +275,31 @@ test('a stage that this version does not know has a way back', async ({ game }) 
   await game.tap('Back');
   await game.at('globe');
 });
+
+test('zz where the way goes', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await goToStage(game, 'ch-06');
+  await game.tap('Journey');
+  await game.settled();
+  const way = game.page.getByTestId('way');
+  await way.evaluate((node) => {
+    const log: string[] = [];
+    (globalThis as unknown as { log: string[] }).log = log;
+    const real = node.scrollTo.bind(node);
+    node.scrollTo = ((...a: unknown[]) => {
+      log.push(`scrollTo ${JSON.stringify(a)}`);
+      (real as (...b: unknown[]) => void)(...a);
+    }) as typeof node.scrollTo;
+    const real2 = node.scroll.bind(node);
+    node.scroll = ((...a: unknown[]) => {
+      log.push(`scroll ${JSON.stringify(a)} ${new Error('x').stack?.slice(0, 600)}`);
+      (real2 as (...b: unknown[]) => void)(...a);
+    }) as typeof node.scroll;
+    node.addEventListener('scroll', () => log.push(`at ${node.scrollTop} of ${node.scrollHeight}/${node.clientHeight}`));
+  });
+  await way.evaluate((node) => node.scrollTo({ top: node.scrollHeight }));
+  await game.page.waitForTimeout(1500);
+  await way.evaluate((node) => node.scrollTo({ top: 200 }));
+  await game.page.waitForTimeout(1500);
+  console.log((await game.page.evaluate(() => (globalThis as unknown as { log: string[] }).log)).join('\n'));
+});

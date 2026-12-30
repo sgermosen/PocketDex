@@ -21,8 +21,8 @@ const looked = (game: Game) => game.do((g) => g.run({ type: 'flag', key: 'ui:alb
 /** Somebody was seen in the Mist, and goes on. */
 const meetInTheMist = (game: Game, speciesId: string) =>
   game.do((g, species) => {
-    // children start with two
-    g.run({ type: 'outing.start', together: true });
+    // alone: going out together may be the quest of the day, and its note would lie on the pictures
+    g.run({ type: 'outing.start', together: false });
     const id = g.call(species);
     const met = g.run({ type: 'purify.start', from: { kind: 'personal', id }, mode: 'steps' });
     if (!met.ok) throw new Error(met.message);
@@ -134,13 +134,10 @@ test('calm mode, left hand and big letters keep the book as it is', async ({ gam
 });
 
 test('somebody in the Mist shows its feeling and what it is up to', async ({ game }) => {
-  await game.open({ age: 'kid' });
+  await game.open({ age: 'adult' });
   await looked(game);
   await meetInTheMist(game, 'soxolo');
   await album(game);
-  // going out together was a quest
-  await expect(game.text(/^Done: /)).toBeVisible();
-  await expect(game.page.getByText(/^Done: /)).toHaveCount(0, { timeout: 30_000 });
   const place = game.control(/^Somebody in the Mist\. /);
   await expect(place).toBeVisible();
   await game.picture('misted');

@@ -1,46 +1,330 @@
 {
-  "id": "hushabye",
-  "name": "Hushabye",
-  "memory": "The very first lullaby. Nobody remembers the words, everybody remembers the voice.",
-  "pal": { "a": "#2f3580", "b": "#ffe9a8", "c": "#6a5fc0", "d": "#f4c45c", "e": "#9fb7f2" },
-  "mat": "vinyl",
-  "yaw": -12,
-  "life": { "float": 0.16, "speed": 0.75, "hop": 0.2, "breath": 1.4 },
-  "parts": [
-    {
-      "use": "moon", "id": "cradle", "bone": "root", "at": [0, 0.56, 0], "size": 1.34, "fat": 1.1, "turn": 90,
-      "c": ["d", "b"], "mat": "ember"
-    },
-    {
-      "use": "cloud", "id": "pillow", "bone": "root", "at": [0.02, -0.16, 0.02], "size": [0.56, 0.2, 0.4], "n": 8,
-      "c": ["e", "e+50", 0.1, 0.8]
-    },
-    {
-      "id": "torso", "shape": "ball", "r": [0.36, 0.38, 0.32], "at": [0, 0.56, 0.04], "c": ["a", "a+8"],
-      "paint": [{ "p": "stars", "c": "b", "haze": "c", "n": 70, "size": 1.25 }]
-    },
-    {
-      "id": "body", "shape": "ball", "r": [0.46, 0.4, 0.4], "sq": [2.2, 2.2], "at": [0, 1.08, 0.06],
-      "c": ["a", "a+10"], "paint": [{ "p": "stars", "c": "b", "haze": "c", "n": 80, "v": [0.42, 1], "size": 1.25 }]
-    },
-    { "use": "earRound", "r": 0.16, "c": "a+4", "inner": "c+20" },
-    { "use": "snout", "size": 0.29, "c": "e+30", "nose": "a-10" },
-    {
-      "use": "arm", "on": { "at": "shoulder", "p": "torso" }, "len": 0.26, "r": 0.085, "c": "a+4", "up": -24,
-      "fwd": 46
-    },
-    { "use": "paw", "x": 0.25, "y": 0.34, "z": 0.4, "r": [0.14, 0.15, 0.1], "c": "a+6", "pad": "e" },
-    {
-      "id": "mobile", "at": [0.7, 1, 0.06], "move": ["dangle", 8, 0.4],
-      "parts": [
-        { "shape": "tube", "path": [[0, 0, 0], [0.02, -0.16, 0.01], [0, -0.3, 0.02]], "r": 0.01, "c": "b" },
-        { "use": "star", "at": [0, -0.4, 0.02], "rot": [0, 0, 8], "size": 0.22, "c": "b" }
-      ]
-    }
-  ],
-  "face": {
-    "on": ["body", "snout"], "y": 1.1, "eye": { "kind": "sleepy", "size": 0.145, "ink": "#1a1a45", "glow": "#9f8bff" },
-    "skin": "a+6", "mouth": "tiny", "mouthY": -0.22, "happy": "yawn", "blush": "#c77fd0"
+ "id": "hushabye",
+ "name": "Hushabye",
+ "memory": "The very first lullaby. Nobody remembers the words, everybody remembers the voice.",
+ "pal": {
+  "a": "#e79c8c",
+  "b": "#ffe9a8",
+  "c": "#fff3e2",
+  "d": "#f4c45c",
+  "n": "#2f3580",
+  "v": "#6a5fc0"
+ },
+ "mat": "vinyl",
+ "yaw": -12,
+ "life": {
+  "float": 0.16,
+  "speed": 0.75,
+  "hop": 0.2,
+  "breath": 1.4
+ },
+ "parts": [
+  {
+   "use": "moon",
+   "id": "cradle",
+   "bone": "root",
+   "at": [
+    0,
+    0.6,
+    0
+   ],
+   "size": 1.62,
+   "fat": 1.1,
+   "turn": 90,
+   "c": [
+    "d",
+    "b"
+   ],
+   "mat": "ember"
   },
-  "pose": { "head": [2, 0, 7] }
+  {
+   "id": "torso",
+   "shape": "ball",
+   "r": [
+    0.36,
+    0.36,
+    0.32
+   ],
+   "at": [
+    0,
+    0.6,
+    0.04
+   ],
+   "c": [
+    "a-4",
+    "a"
+   ],
+   "mat": "flock"
+  },
+  {
+   "id": "body",
+   "shape": "ball",
+   "r": [
+    0.45,
+    0.39,
+    0.39
+   ],
+   "sq": [
+    2.2,
+    2.2
+   ],
+   "at": [
+    0,
+    1.12,
+    0.08
+   ],
+   "c": [
+    "a-4",
+    "a+8"
+   ],
+   "mat": "flock"
+  },
+  {
+   "use": "earRound",
+   "r": 0.15,
+   "c": "a",
+   "inner": "c"
+  },
+  {
+   "use": "snout",
+   "size": 0.29,
+   "c": "c",
+   "nose": "#7a3b45"
+  },
+  {
+   "id": "blanket",
+   "shape": "ball",
+   "sq": [
+    2.4,
+    2.6
+   ],
+   "r": [
+    0.47,
+    0.26,
+    0.4
+   ],
+   "at": [
+    0,
+    0.5,
+    0.12
+   ],
+   "rot": [
+    -12,
+    0,
+    0
+   ],
+   "c": [
+    "n-4",
+    "n+8"
+   ],
+   "mat": "cloth",
+   "bone": "body",
+   "paint": [
+    {
+     "p": "spray",
+     "c": "v",
+     "at": [
+      0.42,
+      0.5
+     ],
+     "r": 0.3,
+     "a": 0.6
+    },
+    {
+     "p": "dots",
+     "c": "b",
+     "nu": 13,
+     "nv": 5,
+     "r": 0.045,
+     "shape": "star"
+    }
+   ]
+  },
+  {
+   "id": "edge",
+   "shape": "tube",
+   "path": [
+    [
+     -0.45,
+     0.62,
+     0.2
+    ],
+    [
+     -0.27,
+     0.7,
+     0.42
+    ],
+    [
+     0,
+     0.73,
+     0.5
+    ],
+    [
+     0.27,
+     0.7,
+     0.42
+    ],
+    [
+     0.45,
+     0.62,
+     0.2
+    ]
+   ],
+   "r": 0.05,
+   "c": "c",
+   "mat": "cloth",
+   "bone": "body"
+  },
+  {
+   "use": "arm",
+   "on": {
+    "at": "shoulder",
+    "p": "torso"
+   },
+   "len": 0.27,
+   "r": 0.085,
+   "c": "a+4",
+   "up": -8,
+   "fwd": 52
+  },
+  {
+   "use": "paw",
+   "mirror": false,
+   "x": 0.33,
+   "y": 0.33,
+   "z": 0.5,
+   "r": [
+    0.13,
+    0.14,
+    0.09
+   ],
+   "c": "a+4",
+   "pad": "c"
+  },
+  {
+   "id": "cordR",
+   "mirror": true,
+   "bone": "root",
+   "shape": "tube",
+   "path": [
+    [
+     0.5,
+     1.02,
+     0
+    ],
+    [
+     0.46,
+     1.28,
+     -0.05
+    ],
+    [
+     0.12,
+     1.78,
+     -0.08
+    ]
+   ],
+   "r": 0.024,
+   "c": "b",
+   "mat": "satin",
+   "nu": 7
+  },
+  {
+   "use": "cloud",
+   "id": "sky",
+   "bone": "root",
+   "at": [
+    0,
+    1.72,
+    -0.08
+   ],
+   "size": [
+    0.42,
+    0.2,
+    0.24
+   ],
+   "n": 7,
+   "c": [
+    "#cfd8f7",
+    "#ffffff",
+    0.1,
+    0.8
+   ]
+  },
+  {
+   "id": "mobile",
+   "at": [
+    0.36,
+    1.78,
+    0.1
+   ],
+   "move": [
+    "dangle",
+    8,
+    0.4
+   ],
+   "parts": [
+    {
+     "shape": "tube",
+     "path": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0.005,
+       -0.12,
+       0
+      ]
+     ],
+     "r": 0.012,
+     "c": "b"
+    },
+    {
+     "use": "star",
+     "at": [
+      0,
+      -0.2,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      8
+     ],
+     "size": 0.19,
+     "c": "b"
+    }
+   ]
+  }
+ ],
+ "face": {
+  "on": [
+   "body",
+   "snout"
+  ],
+  "y": 1.14,
+  "eye": {
+   "kind": "bean",
+   "size": 0.15,
+   "ink": "#4a2030",
+   "glow": "#ff9f8a",
+   "shape": {
+    "lid": 0.22
+   }
+  },
+  "skin": "a+4",
+  "mouth": "smile",
+  "mouthY": -0.22,
+  "happy": "yawn",
+  "blush": "#f0707c",
+  "mouthSize": 0.07
+ },
+ "pose": {
+  "head": [
+   2,
+   0,
+   7
+  ]
+ }
 }

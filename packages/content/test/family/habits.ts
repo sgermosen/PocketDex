@@ -66,6 +66,25 @@ export const LONG_ROADS = [
   { ...HABITS[6], id: 'road-gentle', title: 'Gentle mode, joystick', weekdays: EVERY_DAY },
 ] as const satisfies readonly Habit[];
 
+/**
+ * Three ages on one walk, as slow and as short as the youngest wants it. The gates of a stage are the same for all of
+ * them, so that they reach the next one together.
+ */
+export const HAND_IN_HAND = [
+  { ...HABITS[5], id: 'hand-little', title: 'A four-year-old, the youngest of three' },
+  { ...child, id: 'hand-kid', title: 'A child of nine on the same walk', weekdays: TUE_THU_SAT, meters: 700 },
+  {
+    ...child,
+    id: 'hand-tween',
+    title: 'Somebody of fifteen on the same walk',
+    weekdays: TUE_THU_SAT,
+    ageBand: 'tween',
+    skill: 0.7,
+    insight: 0.8,
+    meters: 700,
+  },
+] as const satisfies readonly Habit[];
+
 /** Families that pay are compared with a free family that has the same luck, the same days and the same weather. */
 export const FREE_TWIN: Partial<Record<HabitId, HabitId>> = { pass: 'three', rides: 'three', 'rainy-rides': 'rainy' };
 /** Shortcuts replace the rain and nothing else: whoever pays must not get past a free family with the same days and dry weather. */

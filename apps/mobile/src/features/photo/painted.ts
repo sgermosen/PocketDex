@@ -108,8 +108,8 @@ const PLACES: ReadonlyArray<ReadonlyArray<{ x: number; down: number; size: numbe
   [],
   [{ x: 0.5, down: 0.9, size: 0.54 }],
   [
-    { x: 0.29, down: 0.9, size: 0.44 },
-    { x: 0.71, down: 0.9, size: 0.44 },
+    { x: 0.27, down: 0.93, size: 0.42 },
+    { x: 0.73, down: 0.93, size: 0.42 },
   ],
   [
     { x: 0.23, down: 0.92, size: 0.38 },
@@ -150,7 +150,7 @@ const shimmer = ({ x, y, size }: Spot): Drawing =>
 /** The keeper stands behind the hill: its shoulders always reach below the grass. Middle and size on the grid. */
 const peek = (friends: number, high: number): [x: number, y: number, size: number] => {
   // between two friends it needs a longer neck, otherwise they hide its face
-  const size = [60, 42, 54, 40][Math.min(3, friends)]!;
+  const size = [60, 42, 62, 40][Math.min(3, friends)]!;
   return [[50, 20, 50, 19][Math.min(3, friends)]!, high * 0.72 - size * 0.42, size];
 };
 

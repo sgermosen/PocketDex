@@ -129,7 +129,7 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
   const buy = (offer: OfferDef): void => {
     if (!run({ type: 'shop.buy', offer: offer.id })) return;
     stage.cue({ cue: 'clip', key: 'keeper', clip: 'happy' });
-    boughtAt.current = Date.now();
+    boughtAt.current = services.clock.now();
     if (lookOf(offer, content)) {
       // Nana Mira says the rest
       AccessibilityInfo.announceForAccessibility(t('shop.line.yours'));
@@ -139,7 +139,7 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
     tell(arrived);
   };
   const putOn = ({ slot, id }: CosmeticDef): void => {
-    if (Date.now() - boughtAt.current < DOUBLE_TAP_MS) return;
+    if (services.clock.now() - boughtAt.current < DOUBLE_TAP_MS) return;
     if (!run({ type: 'wardrobe.equip', slot, id })) return;
     stage.cue({ cue: 'clip', key: 'keeper', clip: 'happy' });
   };
