@@ -49,9 +49,27 @@ A of T-119 (`HIGH_SAMPLING_RATE_SENSORS`) disappears, because nobody needs it.
 - Nothing of this may ever leave the phone, and nothing is written down: only the count goes on, as today
 
 ## Done when
-- [ ] `motion.test.ts`, `steps.test.ts` and `compass.test.ts` are green, and each of the ways above has a test
+- [x] `motion.test.ts`, `steps.test.ts` and `compass.test.ts` are green, and each of the ways above has a test
 - [ ] The finished app asks for no permission more than before (`node apps/mobile/scripts/check-privacy.mjs`, and `tools/native-privacy.mjs` in the native build)
 - [ ] A native build is green, and the finger walks with it: the metres on the globe are what was walked
 
 ## Where it stands
-Written on 30 December 2026, 11:45 UTC. **Next step:** step 1.
+**Built on 30 December 2026, 12:05 UTC. What is missing is the native build and the finger.** Next step: a commit message with `[native]`, then `npm run look -- finger`.
+
+**What is there**
+- `apps/mobile/modules/motion`: `MotionModule.kt`, 170 lines, no permission. Its thread begins with the first wish and ends with the module. Every change of a sensor happens on that thread; only the thread itself and the end are behind a lock, so nothing is said to a JavaScript that is being taken apart. Events `pushes` and `turned` carry
+  `{ values: number[] }`, or `{ values: null }` when Android did not switch the sensor on
+- `turned` begins with the time of the sensor and then has the three angles of `DeviceMotionModule.kt`. Some phones tell more often than they were asked: whatever comes less than 38 ms after the last one is left out, by the clock of the sensor
+- `services/phone/motion.ts` is the only file that touches the accelerometer, the magnetic field and `DeviceMotion`. `steps.ts` keeps `Pedometer` for phones with a step counter
+- The interval of -1 on Android lives on there, only for the library (an app from before the module, or a sensor that was refused)
+
+**How it was tried without an Android SDK**
+- Types: Kotlin 2.2.0 (the version of React Native 0.88.2) with the classes of Android 15, the sources of the installed `expo-modules-core` and the `bridge` of React Native. No complaint about `MotionModule.kt`; a copy with seven planted mistakes was found out at all seven places. It found one real mistake: Kotlin has no `firstNotNullOfOrNull` for a list of `Int` from `vararg`
+- Behaviour: the same file compiled with small stand-ins for the sensors, the thread and Expo, and played in Java: bundles of 12 with their own numbers although the event object is used again, away and back, wished for while away, both kinds of refusal, no gyroscope, no sensor, and 200 ends in the middle of a word without a thread left behind. The stand-ins are ours: they say nothing about a real sensor
+- `motion.test.ts` (13 tests), `steps.test.ts`, `compass.test.ts`: 200 steps of 350, 400 and 1,000 ms give at least 194
+- `expo-modules-autolinking resolve` names the module for Android and not for Apple. `check-privacy.mjs` is green
+
+**What the next one should look at first**
+1. `tools/native-privacy.mjs` in the native build: no new permission (second box above, its other half)
+2. In the log of the finger, *who listens*: 40000us for the accelerometer instead of 200000us, and batches of 500000us. If it says 200000us, the library is listening, so the module is missing or was refused
+3. The metres of the walk on the globe, and the picture of the globe while the phone is turned

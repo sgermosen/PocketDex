@@ -1,4 +1,5 @@
 import type { RawContent } from '@game/core';
+import { ELEMENTS } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { rawContent, rawContentIn, translations, validateContent } from '../src/index.ts';
 import { first, problemsAfter } from './support/break.ts';
@@ -7,6 +8,28 @@ describe('the shipped content', () => {
   it.each(['en', ...Object.keys(translations)])('has no errors and no forbidden words in %s', (language) => {
     expect(validateContent(rawContentIn(language), language).filter((p) => p.level === 'error')).toEqual([]);
   });
+});
+
+describe('soft spots of their own', () => {
+  it('a later form is met in another way than the form before it', () => {
+    const same = rawContent.species.filter(({ glowUp, mood, seal }) => {
+      const later = rawContent.species.find(({ id }) => id === glowUp?.to);
+      return later?.mood === mood && later.seal === seal;
+    });
+    expect(same.map(({ id }) => id)).toEqual([]);
+  });
+
+  it.each(rawContent.realms.map(({ id }) => id))(
+    'in %s every charm is what somebody needs, and none is for everybody',
+    (id) => {
+      const needs = rawContent.species.filter(({ realm }) => realm === id).map(({ softSpot }) => softSpot?.needs);
+      for (const charm of ELEMENTS) {
+        const times = needs.filter((one) => one === charm).length;
+        expect(times, charm).toBeGreaterThan(0);
+        expect(times, charm).toBeLessThan(6);
+      }
+    },
+  );
 });
 
 describe('every text of the content', () => {

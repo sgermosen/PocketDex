@@ -13,7 +13,7 @@ for (const { name, who, clock, letters, size } of [
     await game.at('globe');
     await page.setViewportSize(SIZES[size]);
     await game.settled();
-    const note = page.getByTestId('toast').filter({ hasText: /back into the globe|al globo/ });
+    const note = page.getByTestId('toast').filter({ hasText: /back in the globe|al globo/ });
     for (const language of ['en', 'es'] as const) {
       await game.do((g, locale) => g.stores.device.getState().change({ locale }), language);
       await game.do((g, wentBack) => g.stores.game.setState({ wentBack }), { species: [...who], clock });

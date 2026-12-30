@@ -3,6 +3,8 @@ import { beforeEach, expect, it, vi } from 'vitest';
 type Push = { x: number; y: number; z: number; timestamp: number };
 /** An Android phone without a step counter, and whoever listens to its accelerometer. */
 const phone = vi.hoisted(() => ({ feels: (_push: Push): void => {}, listening: false, everyMs: 100 }));
+// without our own lines of Kotlin, as on an iPhone. With them: motion.test.ts
+vi.mock('expo', () => ({ requireOptionalNativeModule: () => null }));
 vi.mock('react-native', () => ({ Platform: { OS: 'android' } }));
 vi.mock('expo-sensors', () => ({
   Pedometer: { isAvailableAsync: async () => false },

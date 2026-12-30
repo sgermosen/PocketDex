@@ -92,9 +92,12 @@ apps/mobile/
   particles over 255 times too bright. A new version of react-viro stops the build until somebody has looked whether the repair is still needed.
 - **The iPhone app takes a cure of the engine when it starts** (`apps/mobile/plugins/repair-engine.ts`). Without it, whatever is put *between* others below one `ViroNode` is not drawn until that node changes by itself, and the app may stop:
   React Native keeps it waiting. The engine takes this cure only when the camera room opens.
-- **One switch of Android is our own Kotlin** (`apps/mobile/modules/hidden-window`, Expo links that folder by itself): it hides the window while the
+- **Two small things of Android are our own Kotlin** (`apps/mobile/modules`, Expo links that folder by itself). `hidden-window` hides the window while the
   code of a globe is in it. It goes on before the code is drawn, and off only when the app is in front again and has drawn the page without it
   (`nav/hidden.ts`): while an app goes away Android draws nothing new, but takes the picture for its list of open apps.
+  `motion` feels the pushes of the ground (25 a second, for phones without a step counter) and how the phone is held (20 a second), on a thread of its own, so that a
+  phone that is busy drawing loses no step. It needs no permission. `services/phone/motion.ts` is the only door to it and takes `expo-sensors` where it is missing: on
+  iPhones, and when Android does not switch a sensor on.
 - **Services** are the only code that touches sensors, storage, network, store or audio. Every service has a fake, chosen by
   `EXPO_PUBLIC_HARNESS=1`, so that tests can walk, pay and pass attestation without hardware.
 - **Offline first.** The engine runs locally; commands wait in a queue (SQLite) and are sent in batches. The server answers with

@@ -8,6 +8,8 @@ const phone = vi.hoisted(() => ({
   field: new Set<(event: object) => void>(),
   hasGyroscope: true,
 }));
+// without our own lines of Kotlin, as on an iPhone. With them: motion.test.ts
+vi.mock('expo', () => ({ requireOptionalNativeModule: () => null }));
 vi.mock('react-native', () => ({
   Platform: { OS: 'android' },
   AppState: {

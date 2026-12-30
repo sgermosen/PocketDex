@@ -1,0 +1,33 @@
+name: ffmpeg
+description: The program with which the sound factory writes its files and its tests listen to them
+runs:
+  using: composite
+  steps:
+    - id: image
+      shell: bash
+      run: echo "name=${ImageOS:-linux}-${ImageVersion:-0}" >> "$GITHUB_OUTPUT"
+    # The servers of Ubuntu can be so slow that its 66 packages need forty minutes (30 December 2026), and everybody else waits behind that machine.
+    # So they are kept. apt itself compares what is there with its list, and brings only what is missing
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ~/ffmpeg-packages
+        key: ffmpeg-${{ steps.image.outputs.name }}
+        restore-keys: ffmpeg-
+    - shell: bash
+      run: |
+        kept="$HOME/ffmpeg-packages"
+        mkdir -p "$kept/partial"
+        bring() {
+          sudo timeout "$1" apt-get install -y --no-install-recommends -o APT::Keep-Downloaded-Packages=true \
+            -o Dir::Cache::archives="$kept" -o Acquire::Retries=3 -o Acquire::http::Timeout=20 "${@:2}" ffmpeg
+        }
+        if ! bring 150 --download-only; then
+          echo "::notice::The server nearby is slow, so another one goes on where it has stopped"
+          sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt || true
+          bring 600 --download-only
+        fi
+        bring 300
+        # what only the system may read cannot be kept
+        sudo rm -rf "$kept/partial" "$kept/lock"
+        sudo chown -R "$USER" "$kept"
+        ffmpeg -version | head -1
