@@ -42,10 +42,11 @@ const EDGE = 12;
 const LEAST = 144;
 /** The room that all measures of the games are made for. */
 const USUAL = { width: 390, height: 690 };
-/** A phone has room for his words if it is so many points wide for letters of the usual size: two lines beside his face, or two lines below it. */
+/** So wide is a phone, in points for letters of the usual size, that has room for two lines of Wick: beside his face, and below it. */
 const ROOMY = { beside: 285, below: 240 };
-/** Two lines with the button below them, or his face with the button beside it and the paper around his words. */
-const HEAD = { beside: 156, below: 104 };
+/** The paper around his words, and what stands above or below them: the button, or his face. */
+const HEAD = 108;
+/** One line of his words, and how far they grow at most: `strong` in ui/theme/type.ts. */
 const LINE = 24;
 const LARGEST = 1.7;
 
@@ -53,9 +54,8 @@ export const clamp = (value: number, least: number, most: number): number => Mat
 
 function headOf(width: number, letters: number): Room['head'] {
   const roomy = width / letters;
-  if (roomy >= ROOMY.beside) return { bottom: HEAD.beside, below: false };
-  const lines = roomy >= ROOMY.below ? 2 : 3;
-  return { bottom: HEAD.below + lines * LINE * Math.min(letters, LARGEST), below: true };
+  const lines = roomy < ROOMY.below ? 3 : 2;
+  return { bottom: HEAD + lines * LINE * Math.min(letters, LARGEST), below: roomy < ROOMY.beside };
 }
 
 export function roomOf({ origin, width, height, window, letters = 1 }: Box): Room {
