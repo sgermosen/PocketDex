@@ -5,7 +5,7 @@ import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import { NetError } from '../../src/contracts/services.ts';
 import type { Answers } from '../../src/features/trades/questions.ts';
-import { cardsOf, isStranger, withNew } from '../../src/features/trades/questions.ts';
+import { cardsOf, isStranger, withNew, writingIn } from '../../src/features/trades/questions.ts';
 import { refusal } from '../../src/features/trades/refusal.ts';
 import { hopAt, LOWEST, tableIn } from '../../src/features/trades/table.ts';
 import {
@@ -427,6 +427,39 @@ describe('the questions for a grown-up', () => {
     expect(isStranger(question('a', 1), family)).toBe(false);
     // as long as nobody knows who belongs to the family, everybody is a stranger
     expect(isStranger(question('a', 1, 'mum'), null)).toBe(true);
+  });
+
+  it('write who moves where so that both answers are seen, on low phones and with large letters', () => {
+    // width and height without the bars of the phone, and how large its letters are
+    const written = {
+      'the smallest phone': [320, 568, 1],
+      'a cheap phone of 640 points, less its two bars': [360, 568, 1],
+      'the same with larger letters': [360, 568, 1.3],
+      'a longer one': [360, 692, 1],
+      'an iPhone SE': [375, 647, 1],
+      'an iPhone SE with larger letters': [375, 647, 1.3],
+      'most phones': [390, 763, 1],
+      'most phones with larger letters': [390, 763, 1.3],
+      'a phone that folds': [400, 568, 1],
+      'a tablet with the largest letters': [820, 1132, 2],
+    } as const;
+    expect(
+      Object.fromEntries(Object.entries(written).map(([phone, [w, h, letters]]) => [phone, writingIn(w, h, letters)])),
+    ).toEqual({
+      'the smallest phone': 'short',
+      'a cheap phone of 640 points, less its two bars': 'short',
+      'the same with larger letters': 'short',
+      'a longer one': 'below',
+      'an iPhone SE': 'below',
+      'an iPhone SE with larger letters': 'short',
+      'most phones': 'beside',
+      'most phones with larger letters': 'below',
+      'a phone that folds': 'beside',
+      'a tablet with the largest letters': 'beside',
+    });
+    // where the longest species has no room beside the pictures, it stands below them
+    expect(writingIn(320, 568, 1.3)).toBe('below');
+    expect(writingIn(360, 568, 2)).toBe('below');
   });
 });
 

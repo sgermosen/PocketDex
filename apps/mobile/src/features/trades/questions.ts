@@ -34,6 +34,26 @@ export function cardsOf(
     });
 }
 
+/** Points for each letter of the usual size. With less than this, the words get the whole width below the pictures. */
+const CROWDED = 380;
+/** What stands beside the words when a move has one line: the edges of page and card, the Brumigo, the arrow and the face. */
+const BESIDE = 218;
+/** The longest species in letters of the usual size. No name is torn apart. */
+const SPECIES = 95;
+/** The page needs so much height with the words below the pictures, and so much more with letters that are twice as large. */
+const HIGH = 630;
+const HIGHER = 170;
+
+/**
+ * How a card writes who moves where, in the free window of this phone. short = the name and the level in one line with the pictures, and the
+ * arrow and the face say the rest: on a low phone both answers would slip below the edge otherwise. letters = how much larger than usual they are.
+ */
+export function writingIn(width: number, height: number, letters: number): 'beside' | 'below' | 'short' {
+  if (width / letters >= CROWDED) return 'beside';
+  const low = width < 360 || height < HIGH + HIGHER * (letters - 1);
+  return low && (width - BESIDE) / letters >= SPECIES ? 'short' : 'below';
+}
+
 /** Somebody from the own table is known. Everybody else has to be known by the grown-up. */
 export const isStranger = ({ other }: ApprovalInfo, family: Pick<FamilyInfo, 'members'> | null): boolean =>
   !!other && !family?.members.some(({ playerId }) => playerId === other.playerId);

@@ -3,9 +3,10 @@
  * the current version in memory; saving tells all of them. Old versions stay in the table, nothing is overwritten.
  */
 import type { ContentProblem } from '@game/content';
-import { contentWith, content as shipped, translations, validateContent } from '@game/content';
+import { checkLive, contentWith, rawContent, content as shipped, translations } from '@game/content';
 import type { GameContent, LiveConfig } from '@game/core';
 import { DEFAULT_LIVE } from '@game/core';
+import type { Tx } from '../db/index.ts';
 import { isUniqueViolation, json } from '../db/index.ts';
 import { HttpError, refuse } from '../http/errors.ts';
 import type { Base } from './base.ts';
@@ -85,24 +86,28 @@ export class LiveStore {
     this.base.log.info({ version: config.version }, 'live configuration loaded');
   }
 
-  /** Mistakes that this configuration would add to the shipped content. Errors make save() refuse it. */
+  /** What the check of the console finds in this configuration, errors first. One error makes save() refuse it. */
   check(config: LiveConfig): ContentProblem[] {
-    let merged: GameContent;
     try {
-      merged = contentWith(config);
+      const { errors, warnings } = checkLive(config, rawContent, this.base.clock.now());
+      // what cannot be put together must never be saved: every process of this server would stumble over it
+      if (!errors.length) contentWith(config);
+      return [...errors, ...warnings];
     } catch (error) {
       return [{ level: 'error', where: 'live', message: (error as Error).message }];
     }
-    const text = (p: ContentProblem): string => `${p.level} ${p.where} ${p.message}`;
-    const known = new Set(validateContent(shipped).map(text));
-    return validateContent(merged).filter((p) => !known.has(text(p)));
   }
 
   /**
    * config.version is the version that the editor started from. The new one is one higher. Throws 'conflict' when
-   * somebody else was faster and 'invalid' with a list of problems when the content check fails.
+   * somebody else was faster and 'invalid' with a list of problems when the check finds errors. `also` happens in the
+   * same moment or not at all, for example a line in the log.
    */
-  async save(config: LiveConfig, savedBy: string): Promise<LiveConfig> {
+  async save(
+    config: LiveConfig,
+    savedBy: string,
+    also?: (t: Tx, version: number) => Promise<void>,
+  ): Promise<LiveConfig> {
     const problems = this.check(config);
     if (problems.some((p) => p.level === 'error'))
       throw new HttpError(400, 'invalid', 'The content check found problems', { problems });
@@ -120,6 +125,7 @@ export class LiveStore {
           this.base.clock.now(),
           savedBy,
         ]);
+        await also?.(t, next.version);
         await t.notify(CHANNEL, next.version);
         await this.notices.send(t, { topic: 'live' });
       });

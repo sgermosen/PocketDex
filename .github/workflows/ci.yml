@@ -96,8 +96,12 @@ jobs:
       - run: npx vitest run --project server --maxWorkers=2 --reporter=verbose --reporter=github-actions
         env:
           TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:54319/postgres
+      # the tests only count who waits in a circle. PostgreSQL knows who waited for whom
       - if: failure()
-        run: docker compose -f infra/compose.test.yml logs --tail 200 db
+        run: |
+          docker compose -f infra/compose.test.yml logs --no-log-prefix db | grep -v 'LOG:  checkpoint' > db.log
+          grep -A 12 'deadlock detected' db.log || true
+          tail -200 db.log
 
   e2e:
     needs: check
