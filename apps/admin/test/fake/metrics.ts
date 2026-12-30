@@ -30,19 +30,22 @@ function outingsOf(i: number, players: number, rng: Rng) {
 const sum = (days: readonly Day[], of: (day: Day) => number | null): number =>
   days.reduce((total, day) => total + (of(day) ?? 0), 0);
 
+/** Like the real server: with as many digits as the page shows. */
+const round = (value: number, digits: number): number => Number(value.toFixed(digits));
+
 function charterOf(history: readonly Day[]): AdminMetrics['charter'] {
   // the last day is not over yet
   const full = history.slice(0, -1);
   const [now, before] = [full.slice(-CHARTER_DAYS), full.slice(-2 * CHARTER_DAYS, -CHARTER_DAYS)];
   const pace = (days: readonly Day[]): number =>
-    (sum(days, (d) => d.kilometres) * 1000) / sum(days, (d) => d.screenMinutes);
+    round((sum(days, (d) => d.kilometres) * 1000) / sum(days, (d) => d.screenMinutes), 1);
   const ended = sum(now, (d) => d.ended);
   return {
-    together: sum(now, (d) => d.outingsTogether) / ended,
-    campfire: sum(now, (d) => d.campfires) / ended,
+    together: round(sum(now, (d) => d.outingsTogether) / ended, 2),
+    campfire: round(sum(now, (d) => d.campfires) / ended, 2),
     metersPerMinute: pace(now),
     metersPerMinuteBefore: pace(before),
-    weekSix: { share: 0.574, families: sum(full.slice(-84, -42), (d) => d.newFamilies) },
+    weekSix: { share: 0.57, families: sum(full.slice(-84, -42), (d) => d.newFamilies) },
   };
 }
 
@@ -107,8 +110,11 @@ export function makeMetrics(now: number, seed = 7): FakeMetrics {
         revenueCents: sum(history, (d) => d.revenueCents),
         daysLeftOut: 0,
       },
-      playedTogetherShare: 0.683,
-      kilometresPerFamily: (OUTINGS_A_WEEK * sum(week, (d) => d.kilometres)) / sum(week, (d) => d.activeFamilies),
+      playedTogetherShare: 0.68,
+      kilometresPerFamily: round(
+        (OUTINGS_A_WEEK * sum(week, (d) => d.kilometres)) / sum(week, (d) => d.activeFamilies),
+        1,
+      ),
       charter: charterOf(history),
       topSpecies,
       rarity,

@@ -24,6 +24,10 @@ export const home = {
     wander: 'Wander a little',
     standStill: 'First we stand still. Then we play.',
     trail: '{name} waits {distance} further on',
+    /** Nobody has seen it without its Mist yet, so nobody says its name. */
+    trailInMist: 'It waits for you {distance} further on',
+    /** Whoever has waited for this family: at the end of its trail, after "Later", after a Cheer-Off. */
+    there: 'There it is!',
   },
   well: {
     title: 'A wishing well',

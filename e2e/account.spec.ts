@@ -343,6 +343,11 @@ test('signing in: what happens to the game of a guest, a wrong password, and a n
   await answer(game, true);
   await isSeen(game, 'The postman is asleep.');
   await game.picture('arriving-offline', { also: ['small', 'tablet'] });
+  // nor does the overview speak of a letter, for whoever comes to it from another page meanwhile
+  await game.do((g) => g.nav.push('account', { step: 'manage' }));
+  await expect(at(game, 'account-export')).toBeVisible();
+  await expect(at(game, 'account-to-letter')).toBeHidden();
+  await game.do((g) => g.nav.back());
   network = 'slow';
   await game.tap('Try again');
   await isSeen(game, 'One moment...');

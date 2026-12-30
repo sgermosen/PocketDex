@@ -401,7 +401,7 @@ Pictures of all words: [kit 1](vocabulary/kit-1.webp) (limbs, ears, noses, tails
 | `spine` | numbers | [from, to] heights between which the body bends; found by itself |
 | `pose` | see text | resting position: {"head": [nod, turn, tilt], "armR": [x, y, z]} |
 | `life` | see text | character of the motion |
-| `detail` | number | 1 = normal; the factory finds the finest that fits the budget |
+| `detail` | number | the factory finds the finest that fits; 1 or less = no finer than this, more than 1 = so many times the usual triangles, only for the few things that people stand in front of, like wells |
 | `yaw` | number | turn in the portrait, -18 = normal |
 | `portrait` | see text | another moment for the sticker of the album: {"clip": "happy", "at": 0.3, "face": "happy"} |
 | `height` | number | height in metres, when rarity and stage give the wrong one |

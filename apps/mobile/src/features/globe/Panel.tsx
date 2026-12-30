@@ -1,6 +1,6 @@
 /** What the panel at the lower edge says: who is there, how far, what came out of the well. */
 import type { GameErrorCode, Grant, Species } from '@game/core';
-import { minuteOfDay } from '@game/core';
+import { isFree, minuteOfDay } from '@game/core';
 import type { Neighbour, WellPlace } from '@game/globe';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { services } from '../../services/index.ts';
@@ -60,6 +60,8 @@ export function Somebody({ species, close, calm, no, other }: SomebodyProps) {
   const friend = useGame((g) => (g.player.album[species.id]?.purified ?? 0) > 0);
   const { reach, metres, item } = close;
   const waiting = reach && !calm;
+  /** They have met before, in the Mist. */
+  const back = 'kind' in item.spawn && isFree(item.spawn.kind);
   const short = useShort();
   const away =
     item.from.kind === 'personal'
@@ -71,10 +73,10 @@ export function Somebody({ species, close, calm, no, other }: SomebodyProps) {
         waiting ? (
           <Icon name="stand-still" size={size} />
         ) : (
-          <Portrait species={species} size={size} look={friend ? 'friend' : 'shape'} />
+          <Portrait species={species} size={size} look={friend ? 'friend' : back ? 'misted' : 'shape'} />
         )
       }
-      title={friend ? species.name : t('home.near.somebody')}
+      title={friend ? species.name : t(back ? 'home.near.there' : 'home.near.somebody')}
       text={
         no
           ? t(`common.error.${no}`)

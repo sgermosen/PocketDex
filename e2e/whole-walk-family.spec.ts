@@ -57,6 +57,15 @@ async function comesAlong(game: Game, who: SpeciesId): Promise<void> {
   let number = 36 ** 4;
   while (!grumblesAtFirst(`p${number.toString(36)}`)) number++;
   await game.do((g, [species, id]) => g.call(species, { id }), [who, `p${number.toString(36)}`] as const);
+  // somebody who waits at a place around here may stand nearer. A few steps on they are left behind
+  const closest = () =>
+    game.do((g, reach) => {
+      const { near, pos } = g.stores.world.getState();
+      const isHere = ({ from, pos: { x, y } }: (typeof near)[number]) =>
+        from.kind === 'personal' || Math.hypot(x - pos.x, y - pos.y) <= reach;
+      return near.find(isHere)?.spawn.speciesId;
+    }, BALANCE.reach.interactM);
+  for (let steps = 0; steps < 30 && (await closest()) !== who; steps++) await game.do((g) => g.walk(10, 45));
 }
 
 test('a grown-up alone, in Spanish: somebody needs a little walk, and the second hello is free', async ({ game }) => {
@@ -91,6 +100,7 @@ test('a grown-up alone, in Spanish: somebody needs a little walk, and the second
   await comesAlong(game, who);
   const hello = part(game, 'say-hello');
   await expect(hello).toHaveAttribute('aria-label', new RegExp(`${price}`));
+  await expect(hello).toBeEnabled();
   await look('07-somebody', ALL);
   const light = async () => (await playerOf(game)).light.current;
   const before = await light();
@@ -106,10 +116,13 @@ test('a grown-up alone, in Spanish: somebody needs a little walk, and the second
   expect(first).toMatchObject({ who, slipped: true, effects: ['prickly', 'plain', 'plain'] });
   await everythingIsTold(memory, first.news);
   await afterAllNotes(game);
+  const waits = part(game, 'trail');
+  await expect(waits, 'nobody has seen it without its Mist yet').toHaveText(/^Te espera \d+ m más adelante$/);
   await look('09-it-waits', ALL);
 
   await game.do((g, metres) => g.walk(metres, 45), BALANCE.spawn.trailM + 5);
-  await expect(part(game, 'trail')).toHaveCount(0);
+  await expect(waits).toHaveCount(0);
+  await expect(game.text('¡Ahí está!')).toBeVisible();
   await expect(hello).toBeEnabled();
   await afterAllNotes(game);
   await look('10-there-it-is', ALL);

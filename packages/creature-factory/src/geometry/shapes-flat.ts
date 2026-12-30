@@ -79,10 +79,12 @@ function slabRows(
   half: boolean,
 ): Row[] {
   const rows: Row[] = [];
-  const domed = (puff: number, full: number) =>
-    Math.abs(puff) > 0.001 ? roundings(full, Math.sqrt(q), Math.min(full, 2)) : 1;
-  const rings = Math.max(wanted, domed(front, small ? 2 : 4));
-  const backRings = Math.max(wanted, domed(back, small ? 1 : 3));
+  const saved = (full: number, least: number) => roundings(full, Math.sqrt(q), Math.min(full, least));
+  // rings that a recipe asks for carry a bend, so four of them stay
+  const asked = saved(wanted, 4);
+  const domed = (puff: number, full: number) => (Math.abs(puff) > 0.001 ? saved(full, 2) : 1);
+  const rings = Math.max(asked, domed(front, small ? 2 : 4));
+  const backRings = Math.max(asked, domed(back, small ? 1 : 3));
   const swell = (f: number) => (1 - f * f) ** 0.62;
   // rings crowd towards the rim, where a cushion bends most
   const ease = (f: number) => 1 - (1 - f) ** 2;

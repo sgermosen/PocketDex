@@ -1,6 +1,6 @@
 /** Who is close enough to talk about. Pure. Positions stay in here: what comes out are metres. */
 import type { Vec2 } from '@game/core';
-import { BALANCE, bearing, distance } from '@game/core';
+import { BALANCE, bearing, distance, isFree } from '@game/core';
 import type { Neighbour, WellPlace } from '@game/globe';
 
 export interface Close<T> {
@@ -34,14 +34,15 @@ function best<T extends { key: string; pos: Vec2 }>(
 }
 
 /**
- * Called with a Cloud Ride or a Memory Lantern: a child who greets whoever stands closer has missed its own visitor. Of two of them
- * the one who came last is the one whom a child has just chosen, wherever the other one stands.
+ * Whoever is here for this family alone: called with a Cloud Ride or a Memory Lantern, found again at the end of its trail, or won in a Cheer-Off. A
+ * child who greets whoever stands closer has missed the one it has walked for, and gives Light to a stranger. Of two of them the one who came last is
+ * the newest wish, wherever the other one stands.
  * When the family walks on without a hello, the others have their turn until it has come along.
  */
 function visitorOf(near: readonly Neighbour[], keeper: Vec2): string | null {
   let last: { key: string; bornAt: number } | null = null;
   for (const { key, spawn, pos } of near) {
-    if (!('atHome' in spawn) || !spawn.atHome || distance(pos, keeper) > interactM) continue;
+    if (!('kind' in spawn) || !(spawn.atHome || isFree(spawn.kind)) || distance(pos, keeper) > interactM) continue;
     if (!last || spawn.bornAt > last.bornAt) last = { key, bornAt: spawn.bornAt };
   }
   return last?.key ?? null;

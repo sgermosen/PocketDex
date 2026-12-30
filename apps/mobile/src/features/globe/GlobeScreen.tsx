@@ -13,22 +13,11 @@ import { services } from '../../services/index.ts';
 import { OnStage, RoomSigns, useRealRoom, useStageApi } from '../../stage/index.ts';
 import { useSleepyBattery } from '../../state/battery.ts';
 import { useGame, useSession, useWorld } from '../../state/index.ts';
-import {
-  ask,
-  Button,
-  Card,
-  Portrait,
-  SPACE,
-  Speaker,
-  useCrowded,
-  useRoom,
-  useText,
-  useTheme,
-  Words,
-} from '../../ui/index.ts';
+import { ask, Button, SPACE, Speaker, useCrowded, useRoom, useText, useTheme, Words } from '../../ui/index.ts';
 import type { Close } from './around.ts';
 import { aroundOf, focusOf, wander } from './around.ts';
 import { Asleep, Sunset, useEclipse, useWhyNot } from './Edges.tsx';
+import { FurtherOn } from './FurtherOn.tsx';
 import { duskOf, isCutOff, momentOf, troubleOf } from './now.ts';
 import { OutingRibbon } from './OutingRibbon.tsx';
 import { Found, Nobody, Other, Somebody, WellLine } from './Panel.tsx';
@@ -210,7 +199,6 @@ export function GlobeScreen() {
   useEffect(() => stage.onTap((tap) => latest.current(tap)), [stage]);
 
   const trail = [...player.trails].sort((a, b) => a.metersLeft - b.metersLeft)[0];
-  const waiting = trail && content.speciesById.get(trail.speciesId);
   const no = said && 'no' in said ? said.no : null;
   const goTo = (label: string, to: () => void): React.ReactNode =>
     mode === 'stroll' ? <Button label={label} icon="walk" size="big" wide onPress={to} testID="go-there" /> : null;
@@ -335,13 +323,8 @@ export function GlobeScreen() {
                   mode={mode}
                   {...(trouble === 'thread' ? { onPress: () => nav.reset('family') } : {})}
                 />
-              ) : trail && waiting ? (
-                <Card look="felt" round={18} style={styles.trail}>
-                  <Portrait species={waiting} size={36} bare />
-                  <Words kind="label" style={styles.trailWords} testID="trail">
-                    {t('home.near.trail', { name: waiting.name, distance: t.distance(Math.ceil(trail.metersLeft)) })}
-                  </Words>
-                </Card>
+              ) : trail ? (
+                <FurtherOn trail={trail} />
               ) : null}
             </>
           ) : null
@@ -380,8 +363,6 @@ export function GlobeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   veil: { backgroundColor: 'rgba(24,18,48,0.62)' },
-  trail: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: SPACE.small, padding: 6 },
-  trailWords: { flexShrink: 1, paddingRight: SPACE.small },
   credit: {
     maxWidth: '94%',
     position: 'absolute',

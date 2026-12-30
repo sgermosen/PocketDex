@@ -2236,7 +2236,7 @@ index 5e4fbdb159ec39b98534189741e26e2486f38778..1be3a2d3b6d63cc60bf18e44a896b1c3
      return { session, requestHash };
    }
 diff --git a/apps/server/src/services/numbers.ts b/apps/server/src/services/numbers.ts
-index 735df94204d08f449b61740ef377afa03bacd871..17ad1729c3ec79ebdf1333f049e4ea6d7547f9c5 100644
+index 735df94204d08f449b61740ef377afa03bacd871..f073850c6102bbc34e70e1cde047c394b26edaf1 100644
 --- a/apps/server/src/services/numbers.ts
 +++ b/apps/server/src/services/numbers.ts
 @@ -1,6 +1,7 @@
@@ -2259,10 +2259,18 @@ index 735df94204d08f449b61740ef377afa03bacd871..17ad1729c3ec79ebdf1333f049e4ea6d
  /** For what the charter steers by: as many days again lie before them, to compare. */
  const CHARTER_DAYS = 28;
  /** Families are asked how they walk in their sixth week, and what of the second is left. */
-@@ -37,6 +38,41 @@ const kilometres = (meters: number): number => Math.round(meters / 100) / 10;
+@@ -35,8 +36,47 @@ const kilometres = (meters: number): number => Math.round(meters / 100) / 10;
+ 
+ /** Of fewer families nobody learns anything about the game, only something about people whom we know. */
  const isGroup = (families: number): boolean => families >= BALANCE.limits.smallGroup;
- const ratio = (part: number, whole: number, families: number): number | null =>
-   isGroup(families) && whole > 0 ? part / whole : null;
+-const ratio = (part: number, whole: number, families: number): number | null =>
+-  isGroup(families) && whole > 0 ? part / whole : null;
++/**
++ * With as many digits as the page shows, a share in whole percents. From all of them somebody could work out how many outings
++ * stand behind it (0.6842105 is 13 of 19), and so what happened on a day of which nothing is said.
++ */
++const ratio = (part: number, whole: number, families: number, digits = 2): number | null =>
++  isGroup(families) && whole > 0 ? Number((part / whole).toFixed(digits)) : null;
 +/** Hands on what so many families did, or nothing when they are too few. That nobody did anything is no secret. */
 +const teller = (families: number, done: readonly number[]) => {
 +  const isOpen = isGroup(families) || !done.some(Boolean);
@@ -2301,7 +2309,7 @@ index 735df94204d08f449b61740ef377afa03bacd871..17ad1729c3ec79ebdf1333f049e4ea6d
  
  export class AdminNumbers {
    private readonly base: Base;
-@@ -52,22 +88,33 @@ export class AdminNumbers {
+@@ -52,22 +92,33 @@ export class AdminNumbers {
    /** `days`: so many up to today, in UTC. */
    async of(days: number): Promise<AdminMetrics> {
      const today = utcDay(this.base.clock.now());
@@ -2341,7 +2349,7 @@ index 735df94204d08f449b61740ef377afa03bacd871..17ad1729c3ec79ebdf1333f049e4ea6d
      };
    }
  
-@@ -81,21 +128,7 @@ export class AdminNumbers {
+@@ -81,21 +132,7 @@ export class AdminNumbers {
        'SELECT min(day) AS first FROM metrics_days WHERE active_players > 0 OR new_families > 0',
      );
      const start = first === null || first > today ? today : first > from ? first : from;
@@ -2364,7 +2372,7 @@ index 735df94204d08f449b61740ef377afa03bacd871..17ad1729c3ec79ebdf1333f049e4ea6d
        `SELECT day, active_players, active_families, new_families, meters, active_ms, ended, campfires, together, purified,
           talks, trades, revenue_cents
         FROM metrics_days WHERE day BETWEEN $1 AND $2`,
-@@ -104,45 +137,51 @@ export class AdminNumbers {
+@@ -104,45 +141,51 @@ export class AdminNumbers {
      const known = new Map(rows.map((row) => [row.day, row]));
      const days: Day[] = [];
      for (let day = start; day <= today; day = addDays(day, 1)) {
@@ -2438,7 +2446,7 @@ index 735df94204d08f449b61740ef377afa03bacd871..17ad1729c3ec79ebdf1333f049e4ea6d
    }
  
    /** Of all families that played: the part in which a grown-up and a child did so on the same day. */
-@@ -160,6 +199,18 @@ export class AdminNumbers {
+@@ -160,6 +203,18 @@ export class AdminNumbers {
      return ratio(together, families, families);
    }
  
@@ -2451,13 +2459,22 @@ index 735df94204d08f449b61740ef377afa03bacd871..17ad1729c3ec79ebdf1333f049e4ea6d
 +      [from, to, this.roles],
 +    );
 +    const { families, meters } = row!;
-+    return ratio(meters / 1_000, families, families);
++    return ratio(meters / 1_000, families, families, 1);
 +  }
 +
    /** What our charter steers by. Today is not over yet, so it does not count. */
    private async charter(today: string): Promise<Charter> {
      const [now, before, weekSix] = await Promise.all([
-@@ -217,11 +268,12 @@ export class AdminNumbers {
+@@ -198,7 +253,7 @@ export class AdminNumbers {
+     return {
+       together: ratio(together, ended, out),
+       campfire: ratio(campfires, ended, out),
+-      metersPerMinute: ratio(meters, active_ms / MINUTE, playing),
++      metersPerMinute: ratio(meters, active_ms / MINUTE, playing, 1),
+     };
+   }
+ 
+@@ -217,11 +272,12 @@ export class AdminNumbers {
      return share === null ? null : { share, families };
    }
  
@@ -2524,7 +2541,7 @@ index a5bf4eeb522dcb117404228a268ee015ad0411a8..f4eee57c77a29f0cbfb67a6927df955e
    }
  }
 diff --git a/apps/server/test/console/charter.test.ts b/apps/server/test/console/charter.test.ts
-index cc04bb855d2eff3fbc1b87323552b2a60601fb67..9450c44422de441cce8fb5799af537cd6f331e7f 100644
+index cc04bb855d2eff3fbc1b87323552b2a60601fb67..4a49f12ee2de6f1995ac2b2696564937db346194 100644
 --- a/apps/server/test/console/charter.test.ts
 +++ b/apps/server/test/console/charter.test.ts
 @@ -3,7 +3,7 @@
@@ -2536,7 +2553,21 @@ index cc04bb855d2eff3fbc1b87323552b2a60601fb67..9450c44422de441cce8fb5799af537cd
  import { expect, it } from 'vitest';
  import { removeOld } from '../../src/jobs/cleaning.ts';
  import { rollUpMetrics, rollUpOldDays } from '../../src/jobs/metrics.ts';
-@@ -318,6 +318,11 @@ it('children can be left out of all sums with one line', () =>
+@@ -124,9 +124,10 @@ it('nothing is said about fewer than five families, neither for the month nor fo
+     const enough = await numbers(world);
+     expect(enough.charter).toEqual({
+       ...unknown,
+-      together: 10 / 11,
+-      campfire: 6 / 11,
+-      metersPerMinute: 7_000 / 125,
++      // ten and six of eleven. More digits would tell that there were eleven
++      together: 0.91,
++      campfire: 0.55,
++      metersPerMinute: 56,
+     });
+     expect(enough.days.find((d) => d.dayKey === yesterday)).toMatchObject({
+       activeFamilies: 5,
+@@ -318,6 +319,11 @@ it('children can be left out of all sums with one line', () =>
        helped: 15,
        weeks: { walked: 5, meters: 7_500 },
      });
@@ -2549,7 +2580,7 @@ index cc04bb855d2eff3fbc1b87323552b2a60601fb67..9450c44422de441cce8fb5799af537cd
  
  it('a trade is no day of play, for neither of the two', () =>
 diff --git a/apps/server/test/console/numbers.test.ts b/apps/server/test/console/numbers.test.ts
-index 30db826eeb53a0e659414a189584072b9620191f..295096f70746df8a3b5d80b04c91e89b020174dc 100644
+index 30db826eeb53a0e659414a189584072b9620191f..db844adda4b0a1b1366e1981f6b02dbd4fae59c0 100644
 --- a/apps/server/test/console/numbers.test.ts
 +++ b/apps/server/test/console/numbers.test.ts
 @@ -70,6 +70,7 @@ describe('the numbers of two families, and of four who only talk', () => {
@@ -2560,7 +2591,37 @@ index 30db826eeb53a0e659414a189584072b9620191f..295096f70746df8a3b5d80b04c91e89b
        charter: { together: null, campfire: null, metersPerMinute: null, metersPerMinuteBefore: null, weekSix: null },
        topSpecies: [],
        rarity: Object.fromEntries(RARITIES.map((rarity) => [rarity, 0])),
-@@ -235,6 +236,30 @@ it('say how many families go out together: big and small on the same day', () =>
+@@ -192,7 +193,7 @@ describe('the numbers of two families, and of four who only talk', () => {
+     expect(after.topSpecies).toEqual(before.topSpecies);
+     expect(after.rarity).toEqual(before.rarity);
+     // who is not here any more goes out with nobody
+-    expect([before.playedTogetherShare, after.playedTogetherShare]).toEqual([1 / 6, 0]);
++    expect([before.playedTogetherShare, after.playedTogetherShare]).toEqual([0.17, 0]);
+   });
+ });
+ 
+@@ -218,23 +219,47 @@ it('say how many families go out together: big and small on the same day', () =>
+     expect(await share(5)).toBe(1 / 5);
+     await play(world, last, day(4), { meters: 10 });
+     // Ana and Bo on the third day. Cleo and Dan both played, but not on the same day
+-    expect(await share(5)).toBe(1 / 6);
++    expect(await share(5)).toBe(0.17);
+     await play(world, cleo, day(5), { meters: 10 });
+-    expect(await share(5)).toBe(2 / 6);
++    expect(await share(5)).toBe(0.33);
+     // two children are not enough, and neither is a grown-up whose walk of yesterday ends
+     evening(world, 9);
+     await play(world, dan, day(9), { talks: 1 });
+     await play(world, await world.kid(cleo), day(9), { talks: 1 });
+     await play(world, cleo, day(9), { ended: 1 });
+     // the last seven days are 3 to 9: Bo alone, and Cleo with Dan
+-    expect(await share(9)).toBe(1 / 6);
++    expect(await share(9)).toBe(0.17);
+     for (const who of [last, ...others]) await play(world, who, day(11), { meters: 10 });
+-    expect(await share(11)).toBe(1 / 6);
++    expect(await share(11)).toBe(0.17);
+     // now they are 6 to 12: Bo alone on one, two children on another
+     expect(await share(12)).toBe(0);
      expect(await share(30)).toBeNull();
    }));
  
@@ -2583,7 +2644,7 @@ index 30db826eeb53a0e659414a189584072b9620191f..295096f70746df8a3b5d80b04c91e89b
 +    await play(world, ana, day(8), { meters: 90_000 });
 +    expect(await perFamily(8)).toBe(2);
 +    // the first of the seven days is gone, and the long one is over
-+    expect(await perFamily(9)).toBe(97 / 5);
++    expect(await perFamily(9)).toBe(19.4);
 +    // Ana and the three others: only four
 +    expect(await perFamily(13)).toBeNull();
 +  }));
@@ -2651,7 +2712,7 @@ index 34e9bd727b8f747a53c72fa9d3059424c3b925aa..08c0913040db163e04c47cf3e7835c3c
  
      // the code still works, and so does the password
 diff --git a/packages/core/src/api.ts b/packages/core/src/api.ts
-index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..159173715647097718ac1ddd339c28828feafca9 100644
+index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..734447dd01fe31b949943ccc84b9821899a1eba2 100644
 --- a/packages/core/src/api.ts
 +++ b/packages/core/src/api.ts
 @@ -16,8 +16,11 @@ export interface ApiError {
@@ -2679,7 +2740,7 @@ index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..159173715647097718ac1ddd339c2882
   */
  export interface AdminMetrics {
    days: Array<{
-@@ -608,21 +611,35 @@ export interface AdminMetrics {
+@@ -608,22 +611,36 @@ export interface AdminMetrics {
      activePlayers: number;
      activeFamilies: number;
      newFamilies: number;
@@ -2716,11 +2777,13 @@ index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..159173715647097718ac1ddd339c2882
 +  };
    /** Families where a grown-up and a kid were both active the same day, last 7 days. 0-1 of those that played. */
    playedTogetherShare: number | null;
+-  /** What docs/ENGAGEMENT.md steers by, over the last 28 full days. Shares are 0-1. */
 +  /** What a family that was out walked in the last 7 full days, on average. */
 +  kilometresPerFamily: number | null;
-   /** What docs/ENGAGEMENT.md steers by, over the last 28 full days. Shares are 0-1. */
++  /** What docs/ENGAGEMENT.md steers by, over the last 28 full days. Shares are 0-1, in whole percents. */
    charter: {
      /** Outings that began with two thumbs. */
+     together: number | null;
 @@ -635,8 +652,8 @@ export interface AdminMetrics {
      /** Metres in week 6 divided by metres in week 2, of all families that began 6 to 12 weeks ago. Who has left walks 0. */
      weekSix: { share: number; families: number } | null;

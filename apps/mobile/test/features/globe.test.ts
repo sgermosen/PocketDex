@@ -64,6 +64,19 @@ describe('who is close', () => {
     expect(around([visitor('mine', 46)]).creature).toMatchObject({ item: { key: 'mine' }, reach: true });
   });
 
+  it('talks first about somebody whom the family has walked for, and not about a stranger who costs Light', () => {
+    const back = own('from the trail', 28, { kind: 'trail', bornAt: 5 });
+    const near = [wild('a', 5), own('b', 12, { kind: 'walkby', bornAt: 9 }), back];
+    expect(around(near).creature).toMatchObject({ item: { key: 'from the trail' }, reach: true });
+    expect(around([wild('a', 5), own('won', 28, { kind: 'stage', bornAt: 1 })]).creature?.item.key).toBe('won');
+    // the finger decides, and whoever walks on without a hello meets the others
+    expect(around(near, [], 'a').creature?.item.key).toBe('a');
+    expect(around([wild('a', 5), { ...back, pos: { x: 46, y: 0 } }]).creature?.item.key).toBe('a');
+    // called a moment ago: that is the newest wish
+    expect(around([back, visitor('mine', 20, 6)]).creature?.item.key).toBe('mine');
+    expect(around([back, visitor('mine', 20, 4)]).creature?.item.key).toBe('from the trail');
+  });
+
   it('of two visitors the one who came last is the one whom a child has just chosen', () => {
     const [brothers, mine] = [visitor('of my brother', 12, 1), visitor('mine', 28, 2)];
     expect(around([brothers, mine]).creature?.item.key).toBe('mine');

@@ -30,6 +30,8 @@ export const home = {
     wander: 'Pasear un poco',
     standStill: 'Primero nos paramos. Luego jugamos.',
     trail: '{name} espera {distance} más adelante',
+    trailInMist: 'Te espera {distance} más adelante',
+    there: '¡Ahí está!',
   },
   well: {
     title: 'Un pozo de los deseos',

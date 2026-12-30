@@ -109,7 +109,8 @@ function Overview({ back, onLetter, onChild, onLeave }: OverviewProps) {
           {email ? (
             <Row icon="envelope" title={t('account.manage.address')} text={email} testID="account-address" />
           ) : null}
-          {emailVerified ? null : (
+          {/* before the server has said who that is, nobody knows it */}
+          {emailVerified || !family ? null : (
             <Row
               icon="postman"
               title={t('account.manage.letter')}

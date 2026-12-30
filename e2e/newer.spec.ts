@@ -15,7 +15,8 @@ const written = (game: Game, android: NonNullable<LiveConfig['apps']['android']>
   game.page.route('**/v1/live', async (route) => {
     const response = await route.fetch();
     const { live } = (await response.json()) as { live: LiveConfig };
-    await route.fulfill({ response, json: { live: { ...live, apps: { android } } } });
+    // a phone only looks at settings with another number
+    await route.fulfill({ response, json: { live: { ...live, version: live.version + 1, apps: { android } } } });
   });
 /** The app that is on this phone. */
 const install = (game: Game, version: string): Promise<void> =>
