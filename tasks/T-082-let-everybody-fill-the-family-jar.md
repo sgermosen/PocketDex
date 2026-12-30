@@ -77,14 +77,21 @@ jar of the daughter, on every phone, without anybody doing anything for it. The 
 **Seen from outside** (page 2026-12-29-a, 03:35 UTC, by the builder of T-078): `apps/server/src/services/families.ts:208`, `pairCode`, does not lock the family first, as `invite()` does. When the family is erased in the same second, the request ends with an error 500 (foreign key of `pair_codes`),
 shown on a real PostgreSQL. `await this.lock(t, session.familyId);` as the first line of the transaction cures it. Please repair it with a test.
 **Repaired** at 03:51 UTC: seen as an error 500 on the real PostgreSQL first, for a child that is removed as well as for a whole family; now both answer `notFound`. Test "get no code for somebody who is deleted in the same second" in `test/accounts/family.test.ts` (not in the list above, nobody had it).
+Still open, from the attack on T-078 (30 December, read in the code, not tried): `families.ts`, `applyDueRaises` asks for all families first and locks them one by one. When one of them is erased in between, `lock` ends with `notFound`, the job `limits` turns red and the families behind it wait for the next run in 5 minutes.
+Nothing is lost. Leave out a family that is gone.
 
 ## Where it stands
-In work since 2026-12-30 02:22. **Works:** all seven steps: the rules (`family-quest.ts`, also what the route answers: `familyQuestInfo`), `services/family-news.ts` and all its callers, `LiveStore.contentIn`, the route, `test/family-jar.test.ts` in memory and on a real PostgreSQL, the documents. `npm run simulate` prints the same lines as with the old
-rules (both from one copy of the checkout), `FAMILIES=200 npx vitest run --project server same-result` is green. All server tests on the real PostgreSQL at 04:15: 962 of 964, the two others are not of this task: `config.test.ts` was being changed in that minute, and `live-line/tables.test.ts` (T-083) is unsteady on a busy machine. Ten runs of that file alone: six green, in four of them one or two tests red, not always the same ones. Clear is line
-126: it reads how the line of the tablet ended without waiting for that (`await second.end()` would wait).
+Built on 2026-12-30, 02:22 to 05:45 UTC. **Works:** all seven steps: the rules (`family-quest.ts`, also what the route answers: `familyQuestInfo`), `services/family-news.ts` and all its callers, `LiveStore.contentIn`, the route, `test/family-jar.test.ts` in memory and on a real PostgreSQL, the documents.
+**Missing:** the second pair of eyes, that is the very next step. And `npm run check` was never green as a whole, because others were in the middle of their work. Its parts at 05:27 to 05:40: types, lint, content, recipes and backlog green, 5,378 of 5,381 tests. Red were only files of open tasks: `e2e/place-globe.spec.ts` (T-071, also in the
+types), `features/festival/` (T-053), `CreatureScreen.tsx` (T-041) and `WardrobeScreen.tsx` (T-045). Until this task is `done`, the status names the route under "begun, not finished".
+
+**Checked:** `npm run simulate` prints the same lines as with the old rules (both from a copy of the checkout), `FAMILIES=200 npx vitest run --project server same-result` is green. All server tests on the real PostgreSQL at 04:15: 962 of 964, and the two others are not of this task: `config.test.ts` was being changed in that minute, and
+`live-line/tables.test.ts` (T-083) is unsteady on a busy machine. Ten more runs of that file there: six green, in four of them one or two tests red, not always the same ones. Clear is line 126: it reads how the line of the tablet ended without waiting for that (`await second.end()` would wait).
 **The tests have teeth:** in a copy, one line of the new code was taken away or turned round at a time, 17 times in the server and 24 times in the rules. Each time a test fails now. It did not for one line in the server (the order of the members depended on the dice of the ids) and five in the rules: one of them was superfluous and is gone,
 the others got their test.
-**Missing:** `npm run check` once everybody else has type-checked again. The very next step: that run, then somebody else attacks it.
+
+**Known, and left like this:** two guests who bring their old games into one new family at the same moment both keep their own family quest until the news, so one of them may get the reward of a quest that only the other family jar knew. It is worth less than what an old game may bring anyway (`BALANCE.guestLimits`), and it works once in a family.
+`byMember` tells the phones of all members who did what, as the contract and step 5 want it, although T-060 says that no screen may show it. No screen asks for the route today. If that stays so, `byMember` can leave the contract.
 
 **Decisions, each with its reason**
 - **`Players.save` notices by itself when the part of somebody has changed**, instead of `Sync.run` as step 3 says (`services/players.ts`, not in the list above, nobody works on it). A Cheer-Off that is won at a table (`sys.match`, "do 8 things together") and a trade ("fill 6 new album pages") move the jar without any sync, and the others

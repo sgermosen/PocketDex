@@ -64,7 +64,8 @@ export function parcelArt(colour: string): ParcelArt {
       ...solid(box(7, 18, 34, 12, 3), dark(paper), { depth: 1.4 }),
       ...inside(box(7, 18, 34, 12, 3), fill(oval(24, 28, 15, 5), '#fff3d9', 0.28)),
     ],
-    left: inside(box(0, 0, 24, 48), body),
+    // a little farther than the middle, below the other half: two edges that only touch let a fine line shine through
+    left: inside(box(0, 0, 24.5, 48), body),
     right: inside(box(24, 0, 24, 48), body),
     lid: [
       ...solid(LID, paper, { depth: 2.2 }),

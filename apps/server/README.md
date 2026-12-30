@@ -212,5 +212,6 @@ without a restart. Without a folder the list is empty and the app plays with wha
   hears `session` (401), like after a logout from afar.
 - While a player is paused, everything answers `suspended` except the account itself: `GET /v1/me` says it in a field, and export, deletion
   and logout work.
-- `clock`, `replay` and `integrity` are worth one more try with a fresh signature. For `slowDown` and `busy` wait `retryAfter` seconds. The
-  challenge that a phone sent to `POST /v1/device/attest` is still good after a `busy`: Apple or Google did not answer us.
+- `clock`, `replay` and `integrity` are worth one more try with a fresh signature. For `slowDown` and `busy` wait `retryAfter` seconds. After a
+  `busy` of `POST /v1/device/attest` the same challenge may be sent again: Apple or Google did not answer us. Should the answer be `challenge`
+  then, ask for a new one.

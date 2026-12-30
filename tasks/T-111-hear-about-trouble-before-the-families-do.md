@@ -58,5 +58,6 @@ The machine has to tell them by itself, once, in a sentence that says what to do
 - [ ] Every sentence of `check.sh` and of `game health` has a row in "Alarms"
 - [ ] `npm run check` is green
 
-**Seen from outside** (2026-12-29-a, T-167): `repair()` takes every order for itself now and ends with `Paid but not delivered: 1, the log names them. …` when a delivery broke in the middle, `findRefunds()` with `Refunds not looked through: apple, the log says why. …` when a store was silent. Both sentences have a row under "When something is wrong" in `infra/README.md`.
+**Seen from outside** (2026-12-29-a, T-167): `repair()` takes every order for itself now and ends with `Paid but not delivered: 1, the log names them. …` when a delivery broke in the middle, `findRefunds()` with `Refunds not looked through: apple, the log says why. …` when a store was silent and `Refunds not booked: 1, the log names them. …` when one broke. All three have a row under "When something is wrong" in `infra/README.md`, and so has `was not told about a delivery`, which needs an alarm most: after three days Google gives all that money back.
+A silent store gets a minute in each run, and both lists are shuffled. So count the orders of step 3 in the database, not in the loops.
 An order that the rules refuse still leaves the job green ("0 of 1 delivered later"), and so does a delivery that Google does not hear about. That is step 3.

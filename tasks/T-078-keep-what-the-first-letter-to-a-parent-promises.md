@@ -91,7 +91,7 @@ lost. A server was killed eight times in the middle of both jobs: no half family
 copy: a test notices each of them, the locks only on PostgreSQL. An hour after the end nothing leads to the family any more, except for the number of the phone (60 days, DATA_MAP).
 
 **Checked** on 30 December at 05:30: the verify command (200 of 200 on both databases, `e2e/family-phones`), all tests of the server (980), looks, content, backlog. The rest of `npm run check` is red only in files that others were
-writing in that minute: `e2e/place-globe.spec.ts` (T-071), `saves.test.ts` (T-082), `features/festival` (T-053), `CreatureScreen.tsx` (T-041), `WardrobeScreen.tsx` (T-045), `flashes.test.ts` (T-104).
+writing in that minute: `e2e/place-globe.spec.ts` (T-071), `features/festival` (T-053), `CreatureScreen.tsx` (T-041), `WardrobeScreen.tsx` (T-045), `flashes.test.ts` (T-104), and `saves.test.ts` (T-082), which is green since.
 
 Decisions, each with its reason:
 
@@ -116,7 +116,7 @@ Decisions, each with its reason:
 - **The receipts of a grown-up who leaves alone are erased, too** (`orders.receipt_enc`): the letter says "without any link to you", and until now only the last one took them along.
 - **Letters that an account can cause again and again are limited** to four an hour and eight a day (first letter, deletion), because its address may be a stranger's who was promised that we do not write
   again. Not the letter for a new password of a confirmed address: a stranger could use up the eight, and the owner would wait until tomorrow.
-- **Until somebody confirms the address, a link for a new password comes out of the same eight a day as the link that confirms** *(attack)*. Measured before: 97 letters a day to a stranger, 72 of them for a new password.
+- **Until somebody confirms the address, a link for a new password comes out of the same eight a day as the link that confirms** *(attack)*. Measured: 97 letters a day to a stranger before, 72 of them for a new password, and 17 now.
   Nobody can lock the owner out with that, because every one of these letters lets the owner in. Whoever asks hears nothing of it: another answer would tell that there is an account. The letter about a deletion keeps its own
   eight, so that no other letter can stand in the way of leaving.
 - **"Keep my account" sends a new link only when the last one does not work any more** *(attack)*: changing one's mind eight times a day was eight letters more. As long as the link works, at least 11 of the 14 days are left.

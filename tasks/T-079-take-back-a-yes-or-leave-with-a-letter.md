@@ -77,6 +77,8 @@ app with accounts. Whoever can read the letters of an address owns the account: 
 - **`/link/verify` confirms as soon as a page is opened** (`routes/links.ts`, `kind === 'verify'`): the filter of a company that opens every link in a real browser says yes instead of the parent, and an address whose owner did nothing stays for ever. It needs a button like the new pages: *This is my address* / *Es mi
   dirección*. `confirm` in `e2e/support/family.ts` and `openLetter` in `e2e/account.spec.ts` (T-072) then have to press it, and `public.test.ts` says that the script sends nothing before
 - **Days in letters are days where the reader lives, no longer in UTC** (step 7 said "like in the letters"): `mailDay(at, reader)` in `mail/texts.ts`. `accounts.account()` returns `tz` for it, `readerOf()` in `letters.ts` makes the reader. A web page knows the day of its own browser: `toLocaleDateString` without a time zone
+- A second grown-up who was invited, but has never confirmed the address, can delete a child for ever, at once and with nothing but the own password (`removeKid` in `farewell.ts` asks for no confirmed address). The invitation came from a parent who had confirmed, so this may be right. Decide it when you build the letter
+  about it: the parent who said yes for this child should at least hear of it
 - `goneMail` now also asks whether others stay (`othersStay`), and "Keep my account" sends a new link only when the last one is dead (`accounts.renewLink`)
 
 ## Where it stands

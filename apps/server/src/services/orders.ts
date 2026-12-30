@@ -203,7 +203,10 @@ export class Orders {
     if (!verdict.ok) {
       await this.note(db, order.id, verdict.reason);
       if (settled) return orderInfo(order);
-      if (verdict.retry) throw refuse('receiptPending', undefined, { retryAfter: 30 });
+      if (verdict.retry) {
+        log.warn({ provider: order.provider, order: order.id, reason: verdict.reason }, 'a receipt has to wait');
+        throw refuse('receiptPending', undefined, { retryAfter: 30 });
+      }
       await db.query("UPDATE orders SET status = 'failed' WHERE id = $1 AND status = 'created'", [order.id]);
       // a declined payment is nobody's fault; a bill of somebody else is
       if (receipt.provider !== 'sandbox') await signal(db, session.playerId, 'receipt', verdict.reason, clock.now());
