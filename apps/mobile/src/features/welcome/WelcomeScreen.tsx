@@ -6,7 +6,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { nav, useAwake, useLeaveGuard, useMusic } from '../../nav/index.ts';
 import { useStageMissing } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
-import { FirstMoments, useTheme } from '../../ui/index.ts';
+import { FirstMoments, SpokenTitle, useText, useTheme } from '../../ui/index.ts';
 import { Attic } from './Attic.tsx';
 import type { Beat } from './beats.ts';
 import { BEAT_FLAG, beatBefore, beatOf } from './beats.ts';
@@ -39,11 +39,14 @@ function beginWith(who: string | null): Progress {
   return { who, beat, lit: beat > 1, draft: UNTOUCHED, friend: null, tied: false };
 }
 
+/** What a screen reader calls the beats 1 to 7. */
+const SCENES = ['lantern', 'who', 'keeper', 'story', 'friends', 'meeting', 'door'] as const;
 /** Afterwards the welcome is in the globe, and then at the door. */
 const LAST_IN_THE_ATTIC = 5;
 
 /** The first five minutes of the game in seven beats. One screen, so that "back" goes one beat back and nobody gets lost between them. */
 export function WelcomeScreen() {
+  const t = useText();
   const { calm } = useTheme();
   const missing = useStageMissing();
   const who = useGame((g) => (g.phase === 'playing' ? g.player.id : null));
@@ -97,6 +100,7 @@ export function WelcomeScreen() {
         pointerEvents="box-none"
         testID={`beat-${beat}`}
       >
+        <SpokenTitle>{t(`onboarding.scene.${SCENES[beat - 1]!}`)}</SpokenTitle>
         {beat === 1 ? (
           <Lantern lit={lit} onLight={() => change({ lit: true })} onNext={() => go(2)} onFoot={setFoot} />
         ) : beat === 2 ? (

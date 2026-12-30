@@ -158,7 +158,7 @@ export const handlers: Handlers = {
     staff.newSecret = newSecret();
     return { secret: staff.newSecret, uri: appLink(staff.newSecret, staff.email, 'Mirabrilla Console') };
   },
-  'POST /admin/api/otp/confirm': ({ store, staff, body }) => {
+  'POST /admin/api/otp/confirm': ({ store, staff, token, body }) => {
     if (staff.otp && body.password !== staff.password)
       throw new Refusal(401, 'credentials', 'The current password is not right.');
     if (!staff.newSecret || !(body.otp === DEMO_CODE || fitsNow(staff.newSecret, body.otp, store.now())))
@@ -172,6 +172,7 @@ export const handlers: Handlers = {
         .toUpperCase()
         .replace(/(.{5})/, '$1-'),
     );
+    endSessions(store, staff.id, token);
     log(store, staff.email, 'otp.linked');
     return { recoveryCodes: [...staff.recoveryCodes] };
   },

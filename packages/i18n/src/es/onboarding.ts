@@ -3,6 +3,15 @@ import type { onboarding as source } from '../en/onboarding.ts';
 import type { Translation } from '../types.ts';
 
 export const onboarding = {
+  scene: {
+    lantern: 'En el desván',
+    who: '¿Quién juega?',
+    keeper: 'Tu Guardafarol',
+    story: 'El globo en la mesa',
+    friends: 'Tres amigos en la Bruma',
+    meeting: 'El primer encuentro',
+    door: 'En la puerta',
+  },
   lantern: {
     wake: 'Despierta la luz',
     hello: '¡Oh! Hola. ¿Me despertaron ustedes dos?',

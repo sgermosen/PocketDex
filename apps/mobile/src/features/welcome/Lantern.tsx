@@ -18,7 +18,18 @@ import { useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage, useStageMissing } from '../../stage/index.ts';
 import { useDevice } from '../../state/index.ts';
-import { Button, CoachMark, IconButton, SPACE, SPRING, Speaker, TOUCH_BIG, useText, useTheme } from '../../ui/index.ts';
+import {
+  Button,
+  CoachMark,
+  IconButton,
+  SPACE,
+  SPRING,
+  Speaker,
+  TOUCH,
+  TOUCH_BIG,
+  useText,
+  useTheme,
+} from '../../ui/index.ts';
 import { DrawnLantern, lanternSize } from './DrawnLantern.tsx';
 import { GlowingName } from './GlowingName.tsx';
 import { Languages } from './Languages.tsx';
@@ -38,7 +49,6 @@ const AROUND = 220;
 const HELP_AFTER_MS = 4_000;
 /** Time to see the flame, before it talks. */
 const LOOK_MS = 2_600;
-const CORNER = 48;
 /** Points from the middle of the free place to the sentence, below the foot of the lantern. */
 const FOOT = {
   drawn: (width: number, height: number): number => lanternSize(width, height) / 2 + 14,
@@ -118,11 +128,10 @@ export function Lantern({ lit, onLight, onNext, onFoot }: LanternProps) {
       scene={{ kind: 'title', lit }}
       under={
         <View style={styles.head}>
-          {lit ? <GlowingName beside={CORNER + SPACE.normal + SPACE.small} /> : null}
+          {lit ? <GlowingName beside={TOUCH + SPACE.normal + SPACE.small} /> : null}
           <IconButton
             icon="sign-language"
             label={t('onboarding.lantern.language')}
-            size={CORNER}
             held={choosing}
             feeling={choosing ? 'close' : 'open'}
             onPress={() => setChoosing(!choosing)}
@@ -240,7 +249,7 @@ function Drawing({ lit, strikes }: { lit: boolean; strikes: number }) {
 }
 
 const styles = StyleSheet.create({
-  head: { minHeight: CORNER + 5, alignItems: 'center', justifyContent: 'center' },
+  head: { minHeight: TOUCH + 5, alignItems: 'center', justifyContent: 'center' },
   corner: { position: 'absolute', right: 0, top: 0 },
   middle: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   talk: { minHeight: TALK_HEIGHT, gap: SPACE.small },
