@@ -32,7 +32,7 @@ export interface StoryPlayerProps {
   beats: readonly StoryBeat[];
   /** Finds a Brumigo that speaks, for its name and picture: (id) => content.speciesById.get(id). */
   speciesOf?: (id: string) => PortraitSpecies | undefined;
-  /** The Brumigo that is still in the Mist at this moment of the story. Nobody knows yet who it is. */
+  /** The Brumigo that is still in the Mist while this story is told: it has no colours, and "Somebody in the Mist" instead of its name. */
   misted?: string | undefined;
   /** After the last bubble. */
   onDone: () => void;

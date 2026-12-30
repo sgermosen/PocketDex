@@ -26,7 +26,7 @@ export const isCast = (speaker: string): speaker is CastId => Object.hasOwn(CAST
 export const sideOf = (speaker: string): 'left' | 'right' =>
   speaker === 'hurry' || speaker === 'rushling' ? 'right' : 'left';
 
-/** Of somebody who is still in the Mist: its own colour would give away who it is. */
+/** Whoever is still in the Mist has no colours of its own. */
 export const MISTY = '#a3b8d8';
 
 /** Their shoulders run out of the picture, also while they bob. */

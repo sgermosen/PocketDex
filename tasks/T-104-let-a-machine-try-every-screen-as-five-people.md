@@ -67,6 +67,9 @@ no difference. `Toggle`, `Segmented`, `TabBar` and `LookPicker` show how it is d
    all our lines are lower, and React Native centres only lines that are higher than their letters (`RCTAttributedTextUtils.mm`, early `return` in `RCTApplyBaselineOffsetForRange`; its switch `enableIOSCompressedTextFrameAdjustment` is off). The accent of *Á* loses its top as well, because nothing is drawn outside of the box. Nunito (1.364) is right.
    A repair in `Words.tsx`, only for `Platform.OS === 'ios'`: `const lift = (1.602 * fontSize - lineHeight) / 2 * asked`, and when it is larger than 0 the style `{ paddingTop: 2 * lift, marginTop: -lift, marginBottom: -lift }`: the box stays as high as before for everybody around it, the letters move down by `lift`, and the accent gets its room. A margin that the caller gives has to be added, not replaced
 
+**Seen from outside** (2026-12-29-a, T-071): `npm run e2e -- everybody -g garden` still visits **every** screen. Playwright 1.63 gives a test `config.grep = /.*/`, whatever stands on the command line, so `wanted` in `everybody.spec.ts` never leaves one out (seen with `-g placeGlobe`: the first person needed two minutes, and the wardrobe was named).
+What works, tried in a small folder: `e2e/playwright.config.ts` still knows the command line and writes the words after `-g` into `process.env.E2E_ASKED ??= …`; the programs that play the tests inherit it, and `wanted` asks there.
+
 ## Easy to get wrong
 - Letters of the phone up to 200 % are normal in families with grandparents. A text that is cut is worse than a page that scrolls. Never lower `grow` to make a test green
 - "Big buttons" means **without a gesture**, not only bigger: hold, draw, swipe and rhythm have a way with single touches. In a duet both people may touch one after the other

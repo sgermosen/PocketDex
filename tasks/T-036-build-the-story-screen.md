@@ -101,7 +101,7 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
   face, and the next touch of a small child would have closed the story. Now it is high up at the right. Where the words need all of the room (a long text at 320 x 568, very large letters) it stands below the title, in
   the middle between the two places for faces, so that no line is lost.
 - *Who is still in the Mist looks like it* (`misted` in `StoryPlayer`). In every globe the guardian speaks once before its last stage. "Now her own name is gone, too", says Count Hurry, and then a bright, smiling face came with her name on the tag. Now it is
-  silver-blue, has its feeling, and the tag says "Somebody in the Mist".
+  silver-blue, has its feeling, and the tag says "Somebody in the Mist". Who it is stays no secret, the goal of the stage names it. But whoever sits in the Mist has lost it.
 - *A story of one bubble has no dots any more* (82 of the 154): a single one says nothing.
 - *Without the 3D picture a drawn fire burns behind the cards* (`outing/PaintedFire.tsx`). There was only an empty sky.
 - *A screen reader says the next bubble also on an iPhone and in calm mode* (`StoryPlayer`), where the live region is silent. Read in the sources of React Native, not heard on a phone.
