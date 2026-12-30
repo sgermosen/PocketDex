@@ -37,6 +37,7 @@ interface Met {
   mistShare: number;
   free: boolean;
   atHome?: boolean;
+  bound?: boolean;
   stageId?: StageId;
 }
 
@@ -60,7 +61,7 @@ function meetPersonal(g: Engine, id: string): Met {
   const p = g.s.personal.find((x) => x.id === id);
   need(p, 'notFound', 'It has moved on');
   g.s.personal = g.s.personal.filter((x) => x.id !== id);
-  const { speciesId, prismatic, size, ring, kind, stageId, atHome = false, mistShare = 1 } = p;
+  const { speciesId, prismatic, size, ring, kind, stageId, atHome = false, bound = false, mistShare = 1 } = p;
   return {
     number: g.numberOf(id),
     speciesId,
@@ -71,6 +72,7 @@ function meetPersonal(g: Engine, id: string): Met {
     mistShare,
     free: isFree(kind),
     atHome,
+    bound,
     ...(stageId ? { stageId } : {}),
   };
 }
@@ -134,6 +136,7 @@ export function purifyStart(g: Engine, cmd: CommandOf<'purify.start'>): void {
     mode: cmd.mode,
     ...(met.stageId ? { stageId: met.stageId } : {}),
     ...(met.atHome ? { atHome: true } : {}),
+    ...(met.bound ? { bound: true } : {}),
   };
   g.emit({ type: 'encounter.start', encounter: s.encounter });
 }
@@ -243,6 +246,7 @@ export function purifySeal(g: Engine, cmd: CommandOf<'purify.seal'>): void {
       prismatic: e.prismatic,
       size: e.size,
       love: (e.softHits + (e.feeling === 'right' ? 1 : 0)) * BALANCE.creature.joinLove,
+      bound: !!e.bound,
     }),
   );
   const isNew = markAlbum(s, species.id, g.now, e.prismatic);

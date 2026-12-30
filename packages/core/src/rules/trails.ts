@@ -48,7 +48,7 @@ export function putBack(g: Engine, e: Encounter, meters: number, leastMist = 0):
   const who = { ...e, mistShare: Math.max(leastMist, e.mist / e.mistMax) };
   const number = g.numberOf(e.id);
   if (e.kind === 'stage') {
-    const { speciesId, ring, prismatic, size, mistShare, stageId } = who;
+    const { speciesId, ring, prismatic, size, mistShare, stageId, bound } = who;
     g.personal({
       speciesId,
       kind: 'stage',
@@ -58,6 +58,7 @@ export function putBack(g: Engine, e: Encounter, meters: number, leastMist = 0):
       size,
       mistShare,
       number,
+      bound,
       ...(stageId ? { stageId } : {}),
     });
     return;

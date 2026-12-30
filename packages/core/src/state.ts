@@ -103,6 +103,8 @@ export interface Encounter {
   stageId?: StageId;
   /** Came to the door. It counts for its ring, but joins as small as somebody from around the corner. */
   atHome?: true;
+  /** Was waiting in the save of a guest, which nobody has checked: it can never be traded. */
+  bound?: true;
   mode: WalkMode;
 }
 
@@ -137,6 +139,8 @@ export interface PersonalSpawn {
   mistShare?: number;
   /** Came by Cloud Ride or Memory Lantern. Counts among the few of a day that can be met without walking. */
   atHome?: true;
+  /** Was waiting in the save of a guest, which nobody has checked: it can never be traded. */
+  bound?: true;
 }
 
 export interface Pot {
