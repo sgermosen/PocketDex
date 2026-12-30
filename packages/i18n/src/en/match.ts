@@ -46,11 +46,25 @@ export const match = {
   say: {
     soft: 'A soft cheer. That counts too.',
     happy: '{name} is happy now.',
+    /** Its ribbon is half rolled in. */
+    warms: '{name} begins to smile.',
     comes: 'And here is {name}.',
+    /** Instead of it for the last guest of a globe. */
+    guardian: '{name} looks after this globe.',
     pause: '{name} needs a break.',
     swap: 'Your turn, {name}!',
     snack: 'Mmm! That was good, {name}.',
-    hug: { nice: 'Hugged!', great: 'What a hug!', perfect: 'The very best hug!' },
+    /** For a good cheer, in turn, so that it does not sound like a machine. */
+    grade: {
+      nice: { a: 'Lovely!', b: 'That sounds good!', c: 'How kind!' },
+      great: { a: 'Beautiful!', b: 'What a cheer!', c: 'That was warm!' },
+      perfect: { a: 'It shines!', b: 'Everybody joins in!', c: 'Like a song!' },
+    },
+    hug: {
+      nice: { a: 'Hugged!', b: 'Got it!', c: 'A little hug!' },
+      great: { a: 'What a hug!', b: 'Held tight!', c: 'A big hug!' },
+      perfect: { a: 'The very best hug!', b: 'Now it is only a breeze!', c: 'As soft as a pillow!' },
+    },
   },
   leave: { ask: 'Stop cheering?', text: 'Nothing is lost.', yes: 'Stop', no: 'Go on cheering' },
   end: {

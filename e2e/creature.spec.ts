@@ -26,12 +26,11 @@ async function visit(game: Game, { speciesId, creature = {}, player = {}, others
       // written, not given: gifts are announced with notes, and those would lie over the pictures
       g.stores.game.setState((state) => {
         const [model] = Object.values(state.player.creatures);
-        const [seen] = Object.values(state.player.album);
         const creatures = { ...state.player.creatures };
         const album = { ...state.player.album };
         for (const [i, id] of [speciesId, ...others].entries()) {
           creatures[uids[i]!] = { ...model!, uid: uids[i]!, speciesId: id, prismatic: false, favourite: false };
-          album[id] ??= { ...seen!, prismatic: 0 };
+          album[id] ??= { seen: 1, purified: 1, prismatic: 0 };
         }
         creatures[uid] = { ...creatures[uid]!, love: 0, level: 1, nickname: undefined, ...creature };
         return { player: { ...state.player, team: [], buddy: null, ...player, album, creatures } };
@@ -382,6 +381,12 @@ test('sending somebody home: every reason to stay, then a kind goodbye', async (
   await game.picture('goodbye', ALL_SIZES);
   await game.tap('Not now');
   expect(await friend(game, uid)).toBeTruthy();
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await game.tap(/^Mandarlo a casa/);
+  await game.settled();
+  await game.page.screenshot({ path: '.shots/creature/goodbye-spanish.png' });
+  await game.tap('Ahora no');
+  await game.do((g) => g.stores.device.getState().change({ locale: 'en' }));
   await game.tap(/^Send home/);
   await game.page.getByTestId('dialog-yes').click();
   await game.at('globe');

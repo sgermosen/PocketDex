@@ -43,12 +43,14 @@ export const creature = {
   level: {
     up: 'To level {level}',
     keeper: 'It grows on when you are keeper level {level}.',
-    thread: '{thread} more thread. Every Brumigo you help brings some.',
+    thread: '{thread} more thread.',
     buttons: {
-      one: '{count} more button. Every Brumigo you help brings some.',
-      other: '{count} more buttons. Every Brumigo you help brings some.',
+      one: '{count} more button.',
+      other: '{count} more buttons.',
     },
-    both: '{thread} more thread and {buttons} more buttons. Every Brumigo you help brings some.',
+    both: '{thread} more thread and {buttons} more buttons.',
+    /** Follows one of the three lines above, where there is room. */
+    how: 'Every Brumigo you help brings some.',
     most: 'It cannot shine any brighter.',
   },
 

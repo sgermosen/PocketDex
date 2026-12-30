@@ -1,5 +1,6 @@
-import type { Creature, GameEvent, ItemDef, Species } from '@game/core';
+import type { Creature, GameErrorCode, GameEvent, ItemDef, Species } from '@game/core';
 import { FESTIVAL_REALM, heartsOf } from '@game/core';
+import type { Translator } from '@game/i18n';
 import type { ComponentRef } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -25,6 +26,7 @@ import {
   useTheme,
   Words,
 } from '../../ui/index.ts';
+import type { LevelStep } from './care.ts';
 import { bigStep, eatenToday, glowSteps, levelStep, TREATS_A_DAY, teamWith } from './care.ts';
 import { Carried, FLIGHT_MS, useCarry } from './carry.tsx';
 import { Gone } from './Gone.tsx';
@@ -70,6 +72,24 @@ const middleOf = (box: ComponentRef<typeof View> | null): Spot | null => {
   const { left, top, width, height } = box.getBoundingClientRect();
   return width ? { x: left + width / 2, y: top + height / 2 } : null;
 };
+
+interface Why {
+  icon: IconName;
+  text: string;
+  /** Where more of it comes from. Low phones keep these points for the friend: the card of the Glow-Up says it as well. */
+  how?: string;
+}
+/** One line instead of a button. Nothing is forbidden here, it only comes later. */
+function whyNot(t: Translator, refusal: GameErrorCode, missing: LevelStep['missing'], keeperLevel?: number): Why {
+  if (refusal === 'lifetimeCap') return { icon: 'star', text: t('creature.level.most') };
+  if (keeperLevel !== undefined) return { icon: 'keeper', text: t('creature.level.keeper', { level: keeperLevel }) };
+  if (!missing) return { icon: 'medal', text: t(`common.error.${refusal}`) };
+  const thread = t.number(missing.thread);
+  const how = t('creature.level.how');
+  if (!missing.buttons) return { icon: 'thread', text: t('creature.level.thread', { thread }), how };
+  if (!missing.thread) return { icon: 'buttons', text: t('creature.level.buttons', { count: missing.buttons }), how };
+  return { icon: 'thread', text: t('creature.level.both', { thread, buttons: t.number(missing.buttons) }), how };
+}
 
 function Friend({ creature, species }: { creature: Creature; species: Species }) {
   const t = useText();
@@ -185,27 +205,7 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
     [player, creature, content, clock],
   );
   const { missing, keeperLevel, refusal } = level;
-  const why: { icon: IconName; text: string } | null =
-    refusal === null
-      ? null
-      : refusal === 'lifetimeCap'
-        ? { icon: 'star', text: t('creature.level.most') }
-        : keeperLevel !== undefined
-          ? { icon: 'keeper', text: t('creature.level.keeper', { level: keeperLevel }) }
-          : missing
-            ? {
-                icon: missing.thread > 0 ? 'thread' : 'buttons',
-                text:
-                  missing.thread > 0 && missing.buttons > 0
-                    ? t('creature.level.both', {
-                        thread: t.number(missing.thread),
-                        buttons: t.number(missing.buttons),
-                      })
-                    : missing.thread > 0
-                      ? t('creature.level.thread', { thread: t.number(missing.thread) })
-                      : t('creature.level.buttons', { count: missing.buttons }),
-              }
-            : { icon: 'medal', text: t(`common.error.${refusal}`) };
+  const why: Why | null = refusal ? whyNot(t, refusal, missing, keeperLevel) : null;
 
   return (
     <View style={styles.screen} pointerEvents="box-none">
@@ -282,6 +282,7 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
                     label={t('creature.glow.go')}
                     icon={twoThumbs ? 'thumbs' : 'glow-up'}
                     size={low ? 'normal' : 'big'}
+                    lines={low ? 1 : 2}
                     colour={species.tint[1]}
                     onPress={() => nav.push('glowUp', { uid })}
                     style={styles.great}
@@ -299,8 +300,13 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
             // where the button was: whoever looks for it finds the reason
             <Card stitched={false} round={24} style={styles.why} testID="level-why">
               <Icon name={why.icon} size={low ? 30 : 40} />
-              <Words kind={low ? 'label' : 'body'} style={styles.words} accessibilityLiveRegion="polite">
-                {why.text}
+              <Words
+                kind={low ? 'label' : 'body'}
+                style={styles.words}
+                accessibilityLiveRegion="polite"
+                accessibilityLabel={why.how ? `${why.text} ${why.how}` : why.text}
+              >
+                {why.how && !low ? `${why.text} ${why.how}` : why.text}
               </Words>
             </Card>
           ) : null

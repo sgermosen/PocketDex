@@ -186,7 +186,7 @@ function Eaten({ count, upright }: { count: number; upright: boolean }) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   // the friend above needs these points more than the paper does
-  flat: { marginVertical: -SPACE.tiny },
+  flat: { marginVertical: -7 },
   words: { flex: 1 },
   shelf: { flexGrow: 1, flexShrink: 1 },
   resting: { opacity: 0.45 },

@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-30 04:16
+by: 2026-12-30-a
 needs: [T-176]
 files: [apps/mobile/src/stage/look/sprite-materials.ts, apps/mobile/src/stage/effects/Effects.tsx, apps/mobile/src/stage/look/Air.tsx, apps/mobile/src/stage/look/Weather.tsx, e2e/stage.spec.ts]
 verify: npm run typecheck -- mobile && npm run e2e -- stage
@@ -34,3 +36,6 @@ clouds this is repaired (T-097); for sprites and particles it is not.
 ## Done when
 - [ ] The scenes of `e2e/stage.spec.ts` that show an encounter, the garden and the globe were looked at with `low` beside `normal`: nothing has a dark edge
 - [ ] The pictures with `normal` have not become worse
+
+## Where it stands
+Just started.

@@ -5,9 +5,11 @@ import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
   Easing,
+  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
+  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -40,16 +42,19 @@ const BLINK_MS = 160;
 
 /**
  * A ring of light closes around a toy, and one touch anywhere below stops it. It is measured on the thread of the picture, when the
- * finger comes down: a busy app must not make a good touch late.
+ * finger comes down: a busy app must not make a good touch late. A touch long before the moment costs nothing.
  */
 export function ClosingRing({ size, middle, reach, tolerance, on, label, onTap }: ClosingRingProps) {
   const { calm } = useTheme();
   const closeMs = calm ? RING.calmCloseMs : RING.closeMs;
   /** Behind this point a touch is worth nothing any more. */
   const end = 1 + (RING.lateMs + RING.zeroMs * tolerance) / closeMs;
+  /** Before this point it is worth nothing yet. */
+  const begin = 1 - (RING.zeroMs * tolerance - RING.lateMs) / closeMs;
   /** 0 = just seen, 1 = lies exactly on the seam. */
   const way = useSharedValue(0);
   const open = useSharedValue(false);
+  const early = useSharedValue(0);
   // whoever listens may change while the ring runs: that must not wind it back
   const latest = useRef(onTap);
   latest.current = onTap;
@@ -59,14 +64,17 @@ export function ClosingRing({ size, middle, reach, tolerance, on, label, onTap }
     const nobody = (): void => latest.current(0);
     way.value = 0;
     open.value = true;
+    // Never: a phone that wants less motion would otherwise put the ring at its end at once, and every cheer would be a soft one
+    const reduceMotion = ReduceMotion.Never;
     way.value = withDelay(
       BLINK_MS,
-      withTiming(end, { duration: closeMs * end, easing: Easing.linear }, (finished) => {
+      withTiming(end, { duration: closeMs * end, easing: Easing.linear, reduceMotion }, (finished) => {
         'worklet';
         if (!finished || !open.value) return;
         open.value = false;
         scheduleOnRN(nobody);
       }),
+      reduceMotion,
     );
     return () => {
       open.value = false;
@@ -80,6 +88,11 @@ export function ClosingRing({ size, middle, reach, tolerance, on, label, onTap }
     onBegin: () => {
       'worklet';
       if (!open.value) return;
+      // the second touch of a quick finger, or a child that drums: the ring goes on, and only the seam says "here, in a moment"
+      if (way.value < begin) {
+        early.value = withSequence(withTiming(1, { duration: 70 }), withTiming(0, { duration: 260 }));
+        return;
+      }
       open.value = false;
       const offMs = (way.value - 1) * closeMs;
       cancelAnimation(way);
@@ -100,6 +113,7 @@ export function ClosingRing({ size, middle, reach, tolerance, on, label, onTap }
     const near = Math.max(0, 1 - Math.abs((way.value - 1) * closeMs) / 240);
     return { opacity: near, transform: [{ scale: 1 + near * 0.04 }] };
   });
+  const here = useAnimatedStyle(() => ({ transform: [{ scale: 1 + early.value * 0.07 }] }));
   return (
     <GestureDetector gesture={finger}>
       <View
@@ -112,7 +126,7 @@ export function ClosingRing({ size, middle, reach, tolerance, on, label, onTap }
       >
         <View style={[styles.middle, { bottom: middle - box / 2, width: box, height: box }]} pointerEvents="none">
           <Animated.View style={[styles.round, styles.glow, seam]} />
-          <View style={[styles.round, styles.seam]} />
+          <Animated.View style={[styles.round, styles.seam, here]} />
           <Animated.View style={[styles.round, styles.ring, ring]} testID="match-light">
             <View style={styles.edge} />
           </Animated.View>

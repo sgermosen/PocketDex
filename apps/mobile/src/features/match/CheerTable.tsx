@@ -1,5 +1,5 @@
 import type { ElementId, Match, MatchAction } from '@game/core';
-import { BALANCE, charmEffect } from '@game/core';
+import { BALANCE, charmEffect, timingGrade } from '@game/core';
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
@@ -16,12 +16,13 @@ import {
   useTheme,
   Words,
 } from '../../ui/index.ts';
-import type { View as Sight } from './beats.ts';
+import type { Grade, View as Sight } from './beats.ts';
+import { Bloom } from './Bloom.tsx';
 import { ClosingRing } from './ClosingRing.tsx';
 import type { Measures } from './measures.ts';
 import { PaperFan } from './PaperFan.tsx';
 import type { Friend } from './people.ts';
-import { SayLine } from './SayLine.tsx';
+import { feelsOf, SayLine } from './SayLine.tsx';
 import type { Move } from './solo.ts';
 import { CheerToy, FriendToy, SideToy, SnackToy, SpecialToy } from './Toys.tsx';
 
@@ -67,12 +68,18 @@ type Aim = 'cheer' | 'special';
 export function CheerTable(props: CheerTableProps) {
   const { view, lane, legal, guest, team, waits, on, walks, steady, tolerance, hint, teaches, measures, below, reach } =
     props;
-  const { wordsAt, onMove } = props;
+  const { wordsAt } = props;
   const t = useText();
   const { leftHanded } = useTheme();
   const { width, height } = useWindowDimensions();
   const [aim, setAim] = useState<Aim | null>(null);
   const [tray, setTray] = useState(false);
+  /** The last touch that was measured. Every one of them gets a light of its own. */
+  const [hit, setHit] = useState<{ id: number; grade: Grade } | null>(null);
+  const onMove = (move: Move): void => {
+    if ('timing' in move) setHit((last) => ({ id: (last?.id ?? 0) + 1, grade: timingGrade(move.timing) }));
+    props.onMove(move);
+  };
   const { big, side, row } = measures;
   const narrow = width < NARROW;
 
@@ -103,13 +110,13 @@ export function CheerTable(props: CheerTableProps) {
     </View>
   ) : null;
   const place = { bottom: below, height: row };
+  const bloom = hit && waits ? <Bloom key={hit.id} grade={hit.grade} size={big} middle={middle} /> : null;
 
   if (walks && !waits) return <Still place={place} />;
   if (wind && friend) {
     const effect = charmEffect(wind.element, friend.species.element);
     const words = t(wind.move === 'whirl' ? 'match.play.whirl' : 'match.play.puff');
-    const feels =
-      effect === 'soft' ? t('match.play.windSoft') : effect === 'prickly' ? t('match.play.windPrickly') : null;
+    const feels = feelsOf(effect, t);
     if (steady && wind.hug === null)
       return (
         <View style={[styles.place, styles.wide, place]}>
@@ -141,6 +148,7 @@ export function CheerTable(props: CheerTableProps) {
           />
         ) : null}
         {guards ? hand : null}
+        {bloom}
         {wind.hug === null && wordsAt !== null ? <Prompt text={words} icon="emote-hug" bottom={wordsAt} /> : null}
       </>
     );
@@ -165,6 +173,7 @@ export function CheerTable(props: CheerTableProps) {
           <ClosingRing {...ring} label={t('match.play.now')} onTap={(timing) => onMove({ do: aim, timing })} />
         )}
         {waits ? null : hand}
+        {bloom}
         {teaches && !waits && wordsAt !== null ? (
           <Prompt text={t('match.play.ring')} icon="spark" bottom={wordsAt} />
         ) : null}

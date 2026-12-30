@@ -104,7 +104,8 @@ export function GlowTray({ params: { uid } }: { params: { uid: string } }) {
     );
   const met = (player.album[next.id]?.purified ?? 0) > 0;
   const ready = steps.every(({ ok }) => ok);
-  const buddy = player.buddy === uid;
+  /** Walking side by side only counts for a buddy. */
+  const alone = player.buddy !== uid && steps.some(({ kind, ok }) => kind === 'walked1km' && !ok);
   return (
     <Coloured species={species}>
       <Page
@@ -126,6 +127,17 @@ export function GlowTray({ params: { uid } }: { params: { uid: string } }) {
                 nav.push('glowUp', { uid });
               }}
               testID="glow-card-go"
+            />
+          ) : alone ? (
+            <Button
+              label={t('creature.buddy.make')}
+              icon="buddy"
+              wide
+              onPress={() => {
+                const result = useGame.getState().run({ type: 'creature.buddy', uid });
+                if (result.ok) toast({ text: t('creature.buddy.on', { name }), icon: 'buddy', key: 'creature' });
+              }}
+              testID="glow-card-buddy"
             />
           ) : null
         }
@@ -149,18 +161,6 @@ export function GlowTray({ params: { uid } }: { params: { uid: string } }) {
             <Need key={step.kind} step={step} />
           ))}
         </Rows>
-        {steps.some(({ kind, ok }) => kind === 'walked1km' && !ok) && !buddy ? (
-          <Button
-            label={t('creature.buddy.make')}
-            icon="buddy"
-            wide
-            onPress={() => {
-              const result = useGame.getState().run({ type: 'creature.buddy', uid });
-              if (result.ok) toast({ text: t('creature.buddy.on', { name }), icon: 'buddy', key: 'creature' });
-            }}
-            testID="glow-card-buddy"
-          />
-        ) : null}
       </Page>
     </Coloured>
   );
