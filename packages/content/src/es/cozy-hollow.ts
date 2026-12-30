@@ -435,7 +435,7 @@ export const globe: GlobeText = {
       moment: 'Nació entre los cojines del sofá, al lado de una moneda, una miga y el control remoto.',
       mischief: 'Es igualito al sofá, hasta que te sientas encima.',
       gift: 'Devuelve lo que perdiste. Hoy no, pero algún día.',
-      wish: 'Siéntate despacito. Este sofá lo siente todo.',
+      wish: 'Toda la familia se tapa en el sofá. ¿Y quién tapa al sofá?',
       askTogether: '¿Qué crees que hay debajo de nuestro sofá?',
       trick: 'Ahora me ves',
     },

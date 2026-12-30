@@ -294,11 +294,12 @@ const Feeling = ({ mood, style = styles.mark }: Pick<Species, 'mood'> & { style?
 
 function SoftSpot({ needs, text }: { needs: ElementId; text: string }) {
   const t = useText();
+  const element = t(`common.element.${needs}`);
   return (
-    <View style={styles.spot}>
+    <View style={styles.spot} accessible accessibilityLabel={`${element}. ${text}`}>
       <Icon name={`element-${needs}`} size={60} />
       <Words kind="strong" align="center">
-        {t(`common.element.${needs}`)}
+        {element}
       </Words>
       <Words kind="label" color="soft" align="center">
         {text}

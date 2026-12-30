@@ -378,7 +378,7 @@ export const species = inRealm('cozy-hollow', 1, [
     moment: 'Born between the sofa cushions, next to a coin, a crumb and the remote control.',
     mischief: 'Looks exactly like the sofa until you sit on it.',
     gift: 'Gives back what you lost. Not today, but some day.',
-    wish: ['cozy', 'Sit down softly. This sofa can feel it.'],
+    wish: ['cozy', 'The whole family has a blanket. What about the sofa?'],
     askTogether: 'What do you think is under our sofa?',
     trick: ['rainbow', 'Now You See Me'],
   }),

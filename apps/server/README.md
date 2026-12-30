@@ -210,6 +210,8 @@ without a restart. Without a folder the list is empty and the app plays with wha
 - Commands from the future are refused, and commands older than seven days when they may have arrived before: the server remembers for eight days which
   ones it has. A family that comes back after weeks without network brings only new ones, however old they are. The time that counts is in the `Date`
   header of every reply.
+- A phone whose clock was ahead sends the true time in `at` and beside it, in `shownAt`, what its clock showed. `shownAt` says only who stood there; everything that is
+  counted or given once a day follows `at`, and so does the guard. An honest clock sends no `shownAt`.
 - `purchases` and `monthlyCapCents` belong to the family and change only through `PUT /v1/family/players/:id/safety`. A higher limit
   counts after 24 hours; the reply shows what counts now, and `nextCap` in `GET /v1/me` what waits.
 - A grown-up may correct the name, the figure and the age group of a child: `PATCH /v1/family/players/:id`, only with what has changed. The rules

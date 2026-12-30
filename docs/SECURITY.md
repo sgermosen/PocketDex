@@ -32,7 +32,8 @@ in its export on which days somebody of the team has opened one of its players.
 3. **Authoritative economy.** The client sends *intentions*, never results. The server runs the same rules with its own clock. A client
    cannot say "give me", only "I met slot 812"; who waits there follows from the server's seed.
 4. **Physics of play.** Per command type: minimum duration of an encounter, maximum speed, daily maximums, light cost, cool-downs, monotonic
-   clock with small tolerance.
+   clock with small tolerance. A phone may say that its clock was ahead (`shownAt`): that decides which creature stood there, out of seeds the
+   server has already given, and never what is counted or given once a day (`apps/server/test/play/cheating.test.ts`).
 5. **Rate limits** by session, device, account and network, plus a **work challenge** (proof of work) for registration and login from
    devices that are not verified.
 6. **Atomic transfers.** Trades lock both rows in a fixed order, re-check ownership and approvals inside the transaction and write both sides or
