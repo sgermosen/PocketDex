@@ -166,12 +166,12 @@ function Stickers({ stickers, places, width, height, news, open, labelOf, onOpen
   const name = Math.ceil(NAME.gap + NAME.line * Math.min(fontScale, NAME_GROWS));
   const { rows, sticker: size } = useMemo(() => gridFor(width, height, name, places), [width, height, name, places]);
   const room = Math.min(width / Math.max(...rows), STICKER.most + SPACE.large);
-  let at = 0;
+  const firstOf = (row: number): number => rows.slice(0, row).reduce((sum, count) => sum + count, 0);
   return (
     <View style={styles.rows}>
       {rows.map((count, i) => (
         <View key={i} style={styles.row}>
-          {stickers.slice(at, (at += count)).map((sticker) => {
+          {stickers.slice(firstOf(i), firstOf(i) + count).map((sticker) => {
             const turn = news.indexOf(sticker.species.id);
             return (
               <View key={sticker.species.id} style={[styles.place, { width: room }]}>
@@ -219,7 +219,10 @@ function FestivalHead({ group: { festival }, tight, height }: { group: Group; ti
         </Words>
         {from && to ? (
           <Words kind="label" color="soft" lines={1} style={tight ? styles.low : undefined}>
-            {t('album.dates', { from: t.date(from, tight ? 'short' : 'long'), to: t.date(to, tight ? 'short' : 'long') })}
+            {t('album.dates', {
+              from: t.date(from, tight ? 'short' : 'long'),
+              to: t.date(to, tight ? 'short' : 'long'),
+            })}
           </Words>
         ) : null}
       </View>

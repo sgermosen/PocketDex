@@ -72,4 +72,7 @@ buying anything.
 - [ ] Pictures of all states were looked at on `phone`, `small` and `tablet`; `npm run check` is green
 
 ## Where it stands
-Just started.
+- Works: `Shelf` and `Plate` in the UI kit (gallery page `surfaces`), `shelves.ts` with its unit test over the whole content, the screen `shop`, both languages, `e2e/shop.spec.ts`.
+- In work: looking at every picture on `phone`, `small` and `tablet`, and the pictures with the 3D view.
+- The shelves are the **footer** of `OnStage`, not its panel: a shelf never scrolls away and does not move when somebody touches a plate. The card with the chosen thing and the button lie above it.
+- Next: `E2E_PORT=30400 npm run e2e -- shop`, then the pictures in `.shots/shop/`.

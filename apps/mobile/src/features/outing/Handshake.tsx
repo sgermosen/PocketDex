@@ -1,6 +1,6 @@
 import type { GameErrorCode } from '@game/core';
-import { DAY } from '@game/core';
-import { useCallback, useEffect, useState } from 'react';
+import { BALANCE, DAY } from '@game/core';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,7 +8,9 @@ import { Sparkles } from '../../fx/index.ts';
 import { nav, useAwake, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useStage, useStageMissing } from '../../stage/index.ts';
+import { useDusk } from '../../state/dusk.ts';
 import { useGame } from '../../state/index.ts';
+import { wayOf } from '../../state/way.ts';
 import {
   Button,
   GrownUpLine,
@@ -30,6 +32,8 @@ const BEATS = 3;
 const AWAKE_MS = 2_100;
 const WEEK = 7 * DAY;
 const WEATHER = 'tip:weather';
+/** The week in which the evening had to be said instead. Only on this phone. */
+const WEATHER_LATER = 'outing.weather';
 /** The light of one thumb waits here for the other one. */
 const HALF_WAY = 0.42;
 
@@ -42,7 +46,15 @@ export function HandshakeScreen() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const mustBeTwo = useGame((g) => g.player.safety.requireHandshake);
-  const askWeather = useGame((g) => g.player.flags[WEATHER] !== weekOf(services.clock.now()));
+  const week = weekOf(services.clock.now());
+  const [askLater, setAskLater] = useState(false);
+  useEffect(() => {
+    void services.local.get<number>(WEATHER_LATER).then((later) => setAskLater(later === week));
+  }, [week]);
+  const askWeather = useGame((g) => g.player.flags[WEATHER] !== week) || askLater;
+  // the walk itself and the way home; whoever walks from the sofa sits in the light
+  const sun = useDusk(useGame((g) => g.player.safety.outingMinutes) + BALANCE.limits.wayHomeMinutes);
+  const evening = useGame((g) => wayOf(g.player)) === 'stroll' ? 'light' : sun;
 
   const [held, setHeld] = useState<Record<Thumb, boolean>>({ big: false, small: false });
   const [places, setPlaces] = useState<Partial<Record<Thumb, Spot>>>({});
@@ -62,6 +74,9 @@ export function HandshakeScreen() {
   useMusic(null);
   useAwake();
 
+  // not a dependency of the heartbeats: they must not begin again because a minute has passed
+  const unasked = useRef(false);
+  unasked.current = askWeather && evening !== 'light';
   const setOut = useCallback((together: boolean): void => {
     const { run, player } = useGame.getState();
     const start = run({ type: 'outing.start', together });
@@ -70,8 +85,10 @@ export function HandshakeScreen() {
       if (start.error === 'busy') return nav.reset('globe');
       return setRefused(start.error);
     }
-    const week = weekOf(services.clock.now());
-    if (player.flags[WEATHER] !== week) run({ type: 'flag', key: WEATHER, value: week });
+    const thisWeek = weekOf(services.clock.now());
+    // also when the evening had to be said instead: a missing flag would tell the server when the sun goes down here
+    if (player.flags[WEATHER] !== thisWeek) run({ type: 'flag', key: WEATHER, value: thisWeek });
+    void (unasked.current ? services.local.set(WEATHER_LATER, thisWeek) : services.local.remove(WEATHER_LATER));
     services.audio.play('wick-wakes');
     setAwake(together ? 'together' : 'alone');
   }, []);
@@ -212,7 +229,11 @@ export function HandshakeScreen() {
                 />
               ))}
             </View>
-            {askWeather ? <GrownUpLine text={t('outing.handshake.weather')} /> : null}
+            {evening !== 'light' ? (
+              <GrownUpLine text={t(`outing.handshake.evening.${evening}`)} />
+            ) : askWeather ? (
+              <GrownUpLine text={t('outing.handshake.weather')} />
+            ) : null}
             {mustBeTwo ? null : (
               <Button
                 label={t('outing.handshake.alone')}

@@ -54,7 +54,7 @@ Both stores want eight pictures per language and size, and they must show **the 
 6. **`apps/mobile/assets/draw/store.mjs`**: the graphic 1024 × 500 of PICTURES.md 4 (globe of the icon in the middle on a doormat, Soxolo's portrait from the left out of the Mist, a big and a small pair of rubber boots on the right, drawn as SVG) and the icon as 512 × 512.
 7. **Notes for the testers.** `check.ts --release` also compares every text in quotes of the boxes `apple.review` and `google.access` with the texts of `packages/i18n/src/en`, and the way *"Family tab > teacup > Family store"* with the names of these buttons. A tester who does not find a button sends the app back.
 8. `npm run store:pictures` (all) and `-- --project=iphone -g 3` (one). In `release.yml`, when it is started by hand, a job makes them and keeps them as artefact `store-pictures`.
-9. Bring PICTURES.md up to date: how it is done, the iPad, which two things a person still makes (picture 6, the video). In `docs/ROADMAP.md` 5 the row about folding phones keeps what is left: Android 17 as target in August, and one look at a real one.
+9. Bring PICTURES.md up to date: how it is done, the iPad, which two things a person still makes (picture 6, the video). In `docs/ROADMAP.md` 5 the row about folding phones keeps what is left: Android 17 as target in August, and one look at a real one. That is T-170.
 
 ## Easy to get wrong
 - Rules of the stores that a script cannot smell: no price in a picture (picture 8 has none, look at 7), no word that names children in the line, no debug panel, no letters of another language. The picture for the testers does show prices, it is never public

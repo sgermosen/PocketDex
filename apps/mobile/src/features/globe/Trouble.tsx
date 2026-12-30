@@ -13,6 +13,7 @@ const SIGN: Record<Trouble, IconName> = {
   denied: 'steps',
   noMap: 'map',
   weak: 'cloud',
+  dusk: 'moon',
 };
 
 export function TroubleLine({ trouble, size = 56 }: { trouble: Trouble; size?: number }) {

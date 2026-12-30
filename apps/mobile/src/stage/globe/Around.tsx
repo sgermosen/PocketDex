@@ -82,7 +82,7 @@ export function SnowGlobe({ radiusM, accent, look }: { radiusM: number; accent: 
           kind={inside.kind}
           room={[glass * 0.45, glass * 0.26, glass * 0.45]}
           at={[0, glass * 0.42, 0]}
-          size={glass * 0.02}
+          size={glass * 0.05}
           amount={46 * inside.amount}
         />
       ) : null}

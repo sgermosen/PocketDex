@@ -19,6 +19,7 @@ import { OutingRibbon } from './OutingRibbon.tsx';
 import { Found, Nobody, Other, Somebody, WellLine } from './Panel.tsx';
 import { Side } from './Side.tsx';
 import { TooFast, TroubleLine, TroubleNote, WaysOut } from './Trouble.tsx';
+import { useDuskNote } from './use-dusk-note.ts';
 import { useSensors, useWay } from './use-sensors.ts';
 import { WAY_ICONS } from './WaysSheet.tsx';
 
@@ -27,6 +28,8 @@ const FIRST_M = 30;
 const MAP_TIP = 'tip:map';
 /** Long enough to read one sentence. */
 const SAID_MS = 5_000;
+/** The word about the evening: long enough to show it to a grown-up. */
+const DUSK_MS = 12_000;
 
 /** The neighbourhood as a snow globe: the screen that is open while people really walk. It says one thing at a time. */
 export function GlobeScreen() {
@@ -67,7 +70,16 @@ export function GlobeScreen() {
   const around = useMemo(() => aroundOf({ near, wells, pos }, chosen), [near, wells, pos, chosen]);
   const { creature, well } = around;
   const focus = focusOf(around, chosen);
-  const trouble = moment === 'asleep' ? null : troubleOf({ tooFast, sensors, outside });
+  const evening = useDuskNote(outing, mode);
+  const trouble = moment === 'asleep' ? null : troubleOf({ tooFast, sensors, outside, dusk: evening.waits });
+  // the time runs only while people see it, not behind another screen or a more important word
+  const saysDusk = inFront && moment === 'walking' && trouble === 'dusk';
+  const { said: duskSaid } = evening;
+  useEffect(() => {
+    if (!saysDusk) return;
+    const timer = setTimeout(duskSaid, DUSK_MS);
+    return () => clearTimeout(timer);
+  }, [saysDusk, duskSaid]);
   /** Nobody can walk like this: the panel offers a way out. */
   const stuck = trouble === 'denied' || trouble === 'noMap' || trouble === 'asking';
   const species = creature ? content.speciesById.get(creature.item.spawn.speciesId) : undefined;

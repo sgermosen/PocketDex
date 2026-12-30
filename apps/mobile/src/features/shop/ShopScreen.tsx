@@ -33,7 +33,8 @@ const TABS: Record<ShelfId, IconName> = {
   garden: 'pot',
   clothes: 'outfit',
 };
-const PLATE = 88;
+/** Wide enough for "Canasta de la panadería" in two lines. Without names a thumb and a half is enough. */
+const PLATE = { roomy: 104, low: 88 };
 /** Less than this: names of the plates and the ribbon with the title give their place to the keeper. */
 const LOW = 700;
 /** Nobody buys twice because a small finger drums: for a moment there is an answer instead of the button. */
@@ -206,7 +207,7 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
                 items={things}
                 keyOf={({ offer }) => offer.id}
                 chosen={chosen}
-                plate={PLATE}
+                plate={low ? PLATE.low : PLATE.roomy}
                 label={t(`shop.shelf.${shelf.id}`)}
                 draw={({ offer, state }) => (
                   <OfferPlate

@@ -6,7 +6,19 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, ZoomIn } from 'react-native-reanimated';
 import { services } from '../../services/index.ts';
-import { alpha, colours, Drawn, feel, glide, IconButton, SHADOW, SPACE, TOUCH, useText, useTheme } from '../../ui/index.ts';
+import {
+  alpha,
+  colours,
+  Drawn,
+  feel,
+  glide,
+  IconButton,
+  SHADOW,
+  SPACE,
+  TOUCH,
+  useText,
+  useTheme,
+} from '../../ui/index.ts';
 import type { FrameId } from './frames.ts';
 import { frameMarks } from './frames.ts';
 import { Marks } from './Marks.tsx';
@@ -120,7 +132,7 @@ function Veil({ free, box }: { free: { width: number; height: number }; box: Box
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <View style={[styles.veil, { top: -FAR, height: FAR + box.y }]} />
       <View style={[styles.veil, { top: bottom, height: free.height - bottom + FAR }]} />
-      <View style={[styles.veil, { top: box.y, height: box.height, width: box.x, right: undefined }]} />
+      <View style={[styles.veil, { top: box.y, height: box.height, right: free.width - box.x }]} />
       <View style={[styles.veil, { top: box.y, height: box.height, left: box.x + box.width }]} />
     </View>
   );

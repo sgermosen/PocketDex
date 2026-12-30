@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import {
   ask,
@@ -8,10 +9,12 @@ import {
   Icon,
   IconButton,
   Loading,
+  Plate,
   RibbonTitle,
   Row,
   Rows,
   ScreenHeader,
+  Shelf,
   Tag,
   tell,
   toast,
@@ -66,6 +69,12 @@ export function Surfaces() {
         <Tag label="New" icon="spark" strong />
         <Tag label="Together" icon="tab-family" colour={colours.teal} strong />
         <Tag label="4 to 6 years" />
+      </Block>
+      <Block title="Shelves: long, short">
+        <Card>
+          <Things names={LONG} />
+          <Things names={LONG.slice(0, 3)} />
+        </Card>
       </Block>
       <Block title="Dialogs and notes" row>
         <Button
@@ -137,6 +146,25 @@ export function Surfaces() {
         </Card>
       </Block>
     </>
+  );
+}
+
+const LONG = ['treats', 'wind-chime', 'pot', 'outfit', 'gift', 'heart', 'steps', 'sofa'] as const;
+function Things({ names }: { names: readonly (typeof LONG)[number][] }) {
+  const [chosen, setChosen] = useState<string>(names[1]!);
+  return (
+    <Shelf
+      items={names}
+      keyOf={(name) => name}
+      chosen={chosen}
+      plate={76}
+      label="Things"
+      draw={(name) => (
+        <Plate label={name} selected={name === chosen} tick={name === names[0]} onPress={() => setChosen(name)}>
+          <Icon name={name} size={56} />
+        </Plate>
+      )}
+    />
   );
 }
 

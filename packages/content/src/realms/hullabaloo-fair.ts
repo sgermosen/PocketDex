@@ -230,7 +230,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
       trick: ['spin', 'Three-Leg Waltz'],
     },
     {
-      id: 'halfalion', name: 'Halfalion', tint: ['#ffc23a', '#d93a3a'], mood: 'sleepy', seal: 'wave', ring: 2, build: 'sturdy',
+      id: 'halfalion', name: 'Halfalion', tint: ['#ffc23a', '#c2377a'], mood: 'sleepy', seal: 'wave', ring: 2, build: 'sturdy',
       moment: 'Born inside a lion for two, when the front half wanted to dance and the back half wanted a snack.',
       mischief: 'Says hello at the front while its back is still in the other room.',
       gift: 'Always thanks the back half first. Without it there would be no lion.',

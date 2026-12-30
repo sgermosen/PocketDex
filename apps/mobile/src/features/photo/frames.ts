@@ -66,7 +66,12 @@ const border = (high: number, { colour, hole, rim }: Border): Drawing => [
 ];
 
 /** Small things on the border: in the corners big ones, along the edges little ones. */
-function sprinkled(high: number, inset: number, big: (x: number, y: number, turn: number) => Drawing, little: (x: number, y: number, i: number) => Drawing): Drawing {
+function sprinkled(
+  high: number,
+  inset: number,
+  big: (x: number, y: number, turn: number) => Drawing,
+  little: (x: number, y: number, i: number) => Drawing,
+): Drawing {
   const marks: Drawing = [];
   const along = (from: number, to: number, count: number): number[] =>
     Array.from({ length: count }, (_, i) => from + ((to - from) * (i + 1)) / (count + 1));
@@ -88,7 +93,16 @@ function sprout(x: number, ground: number, tall: number, lean: number, green: To
   const top = ground - tall;
   const [tx, reach] = [x + lean, tall * 0.62];
   return [
-    ...cord(curve([[x, ground + 3], [x + lean * 0.2, ground - tall * 0.5], [tx, top]]), green, 1.5, 0.7),
+    ...cord(
+      curve([
+        [x, ground + 3],
+        [x + lean * 0.2, ground - tall * 0.5],
+        [tx, top],
+      ]),
+      green,
+      1.5,
+      0.7,
+    ),
     ...solid(leaf(tx, top + 0.6, tx - reach, top - tall * 0.3, tall * 0.34), green, { rim: 0.9, depth: 1 }),
     ...solid(leaf(tx, top + 0.6, tx + reach * 0.9, top - tall * 0.42, tall * 0.34), T.lime, { rim: 0.9, depth: 1 }),
   ];
@@ -118,7 +132,18 @@ function sprouts(high: number): Drawing {
     const x = (value: number): number => (mirror ? WIDE - value : value);
     const lean = mirror ? -1 : 1;
     return [
-      ...cord(curve([[x(-2), 15], [x(5), 6.4], [x(15), 4.4], [x(27), 5.6], [x(35), 1.6]]), T.pine, 1.1, 0.6),
+      ...cord(
+        curve([
+          [x(-2), 15],
+          [x(5), 6.4],
+          [x(15), 4.4],
+          [x(27), 5.6],
+          [x(35), 1.6],
+        ]),
+        T.pine,
+        1.1,
+        0.6,
+      ),
       ...(
         [
           [3.6, 9.6, 4, 4],
@@ -163,7 +188,13 @@ export function frameMarks(id: FrameId, tall: number, accent: string): Drawing {
       const hole = waves(high, 8.4, 8.4);
       return [
         ...border(high, { colour: felt.base, hole, rim: felt.rim }),
-        { d: hole, stroke: alpha('#ffffff', 0.35), width: 0.9, move: [-0.7, -0.7], clip: around(high, box(0, 0, 0, 0)) },
+        {
+          d: hole,
+          stroke: alpha('#ffffff', 0.35),
+          width: 0.9,
+          move: [-0.7, -0.7],
+          clip: around(high, box(0, 0, 0, 0)),
+        },
         { d: sewn(high, 3.2), stroke: mix(accent, '#ffffff', 0.72), width: 0.95 },
       ];
     }

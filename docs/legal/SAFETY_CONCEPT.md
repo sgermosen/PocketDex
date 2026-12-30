@@ -26,15 +26,15 @@ What can go wrong when families walk with our game, what we do about it, and who
 | Danger | What the game does | What we tell families | Open |
 |---|---|---|---|
 | **Streets** | Built: nothing waits on a street, on a crossing, in a tunnel, or within 10 m of the middle of a big road (public places: 15 m). Roads above 50 km/h, and through roads without a pavement, count as big. A visitor never appears on the other side of a big road. "Say hello" works from 45 m, so nobody has to cross | Hand in hand, phone away. Cross at the lights, or turn round | - |
-| **The map leads us** | Built: with steps, the figure walks over the home map while the family walks anywhere. A child may still try to follow the picture | "The map is a picture, not a guide. Take any safe path" | **G26:** the live map also runs while the real map is missing. Then creatures stand on an invented meadow, and real feet follow |
+| **The map leads us** | Built: with steps, the figure walks over the home map while the family walks anywhere. A child may still try to follow the picture. The live map does not start without real streets: not while they are on their way, and not where our map has none | "The map is a picture, not a guide. Take any safe path" | - |
 | **Eyes on the screen** | Built: steps count with the phone in the pocket. "Say hello" works only while standing still | Eyes up, no headphones. One plays, one looks around | **G24:** the encounter itself has to wait as well when somebody walks on |
 | **Car, bus, bike, scooter** | Built: on the live map creatures hide above 13 km/h, and above 25 km/h for at least 45 seconds more. A ride does not count as walking | The phone stays away. The game waits | - |
-| **Darkness** | Built: no outing for children from 20:00 to 07:00, and a sign 5 minutes before the end. Designed: the sky turns orange | Back before it gets dark | **G16:** the clock does not know the sun. In winter it is dark at five |
-| **Heat, sun, cold** | Built: the whole game also works at home, short outings are complete | Above 32 °C or below -9 °C "feels like": play at home. Shade, water, hat | **G16:** the game knows no weather |
-| **Thunder** | - | Go inside, wait 30 minutes after the last thunder | G16 |
+| **Darkness** | Built: no outing for children from 20:00 to 07:00, a sign 5 minutes before the end, and the sky turns orange. The phone calculates when the sun goes down over its globe: the door says when that is before everybody is home, and on the way the globe says it once, 20 minutes before. It never says a time and never ends a walk: a grown-up knows whether the street has lamps, and our server must not learn when it gets dark here | Back before it gets dark | Without a placed globe nothing is said |
+| **Heat, sun, cold** | Built: the door asks about the weather once a week (sentence 5). The whole game also works at home, short outings are complete | Above 32 °C or below -9 °C "feels like": play at home. Shade, water, hat | The game knows no weather, it asks |
+| **Thunder** | Built: sentence 5 at the door | Go inside, wait 30 minutes after the last thunder | - |
 | **Strangers** | See section 3 | Come to the grown-up. Do not go along, do not show the phone | - |
 | **Dogs, wild animals** | - | Stand still, do not run. Ask the human before you touch | - |
-| **Water** | Built: nothing waits in water, at a ford or on stepping stones | Grown-up within reach of an arm. We do not play at the edge | **G28:** right at the edge is allowed today, and ponds under 60 m² are not in the map |
+| **Water** | Built: nothing waits in water, at a ford, on stepping stones, or within 5 m of a river, canal, ditch, pond or the sea. Better nobody in this place than somebody closer | Grown-up within reach of an arm. We do not play at the edge | The map can be wrong: [checklist 9.1](RELEASE_CHECKLIST.md#9-outside) |
 | **Private and closed ground** | Built: nothing waits in private gardens, schools, nurseries, hospitals, cemeteries, building sites, farms, industry, military land, or close to railways. What the map does not call public is left out | Stay outside. A fence is a fence | **G11:** the map can be old. A new building site needs a list of "quiet places" ([roadmap](../ROADMAP.md#5-under-the-hood)) |
 | **Falling, in AR** | Designed: AR is a choice, never needed | Look around first: steps, tables. Then stand still | **G10:** two sentences each time AR opens |
 | **Tired legs** | Built: goals fit the age and wait until next time, so nobody has to finish one today. For children 60 minutes a day are the end. The globe of a small child ends after 400 m | The youngest legs decide | - |
@@ -94,7 +94,9 @@ Only glasses with the mark ISO 12312-2 are safe ([American Astronomical Society]
 | Outing | 25 minutes (15 to 60), once 15 more | `limits.defaultOutingMinutes`, `outingExtendMinutes` |
 | A child's day | 60 minutes | `limits.defaultDailyMinutes` |
 | Quiet hours | 20:00 to 07:00 for children, none for grown-ups | `limits.quietFrom`, `quietTo` |
-| Distance to water | 0 m, **should be 5** (G28) | `standable` in `packages/globe/src/map/ground.ts` |
+| Distance to water | 5 m | `WATER_CLEAR_M` in `packages/globe/src/map/ground.ts` |
+| It gets dark soon | 20 minutes before sunset | `limits.duskMinutes` |
+| The way home after a walk | 15 minutes, added at the door | `limits.wayHomeMinutes` |
 | Distance to big roads | 10 m, public places 15 m | `packages/globe/src/map/places.ts`, `apps/server/src/atlas/osm/spots.ts` |
 | Which ground is closed | List | `isClosedGround` in `apps/server/src/atlas/osm/rules.ts` |
 
@@ -115,6 +117,9 @@ Ready for `packages/i18n`. Short, calm, never a threat.
 | 7 | Battery below 15 % | The battery is getting sleepy. Let us keep the rest for calling. | La batería tiene sueño. Guardamos lo que queda para llamar. |
 | 8 | Edge of the globe | Here our globe ends. Shall we turn round? | Aquí termina nuestro globo. ¿Damos la vuelta? |
 | 9 | Eclipse day | Today the moon covers the sun. Put me away, and look up only with eclipse glasses. | Hoy la Luna tapa el Sol. Guárdame, y mira arriba solo con gafas de eclipse. |
+| 10 | At the handshake, when the sun goes down before everybody is home | The sun goes down soon. A short round today? | El sol se pone pronto. ¿Hoy solo una vuelta corta? |
+| 11 | At the handshake, after sunset | It is dark outside. Only where the street is bright, and with something that shines. | Ya es de noche. Solo por calles con luz, y con algo que brille. |
+| 12 | On the way, once, 20 minutes before sunset | Soon it gets dark. Shall we walk home? | Pronto será de noche. ¿Volvemos a casa? |
 
 Sentences 4 and 6 are from the UX blueprint. The sentence for AR is in [STORE_FORMS.md](STORE_FORMS.md#6-words-that-a-store-wants-to-see-inside-the-app).
 

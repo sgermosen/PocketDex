@@ -88,4 +88,5 @@ something to talk about: it is the only place where the texts of all 368 are rea
 - [ ] Pictures in both languages, small phone and tablet included, were looked at; the look-over has no complaints; `npm run check` is green
 
 ## Where it stands
-Just started.
+Everything is written: `book.ts`, `clues.ts` (unit tests green), `use-turning.ts` (finger and arrows), `Leaf`, `StickerPlace`, `TurningLeaf`, `AlbumScreen`, `SpeciesScreen`, texts in both languages, `services/use-pack.ts`, `e2e/album.spec.ts`.
+Next: first run of the browser test, then look at every picture and polish.

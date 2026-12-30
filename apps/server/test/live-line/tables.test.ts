@@ -1,0 +1,297 @@
+/** Who may sit together, for how long, and what everybody hears about it. */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { befriend, end as endFriendship } from '../friends/support.ts';
+import type { Phone } from '../support/phone.ts';
+import type { LineWorld, Talk } from './support.ts';
+import { call, gone, MINUTE, pass, SECOND, sitDown, startLineWorld } from './support.ts';
+
+let world: LineWorld;
+beforeAll(async () => {
+  world = await startLineWorld();
+});
+afterAll(() => world?.close());
+
+/** A grown-up and some children, each with an open line. */
+async function home(kids: number): Promise<{ phones: Phone[]; talks: Talk[] }> {
+  const parent = await world.parent();
+  const phones = [parent];
+  for (let i = 0; i < kids; i++) phones.push(await world.kid(parent));
+  const talks: Talk[] = [];
+  for (const phone of phones) talks.push(await call(world, phone));
+  return { phones, talks };
+}
+const ids = (phones: Phone[]): string[] => phones.map((p) => p.id);
+/** The last table that this phone has heard of. */
+const seen = (talk: Talk): string[] | null => {
+  const last = talk.heard.findLast((m) => m.t === 'party' || m.t === 'party.closed');
+  return last?.t === 'party' ? last.members.map((m) => m.playerId) : null;
+};
+const tables = (): number => world.services.parties.size;
+const bye = (...talks: Talk[]) =>
+  Promise.all(talks.map((t) => (t.say({ t: 'party.leave' }), t.answered(world), t.hangUp())));
+
+describe('a table', () => {
+  it('has four chairs, a code of four signs and one host', async () => {
+    const { phones, talks } = await home(4);
+    const [a, b, c, d, e] = talks as [Talk, Talk, Talk, Talk, Talk];
+    const code = await sitDown(a, b, c, d);
+    expect(code).toMatch(/^[BCDFGHJKMNPQRSTVWXYZ2-9]{4}$/);
+    for (const talk of [a, b, c, d]) expect(seen(talk)).toEqual(ids(phones.slice(0, 4)));
+    const last = await a.next('party', () => true).catch(() => a.heard.findLast((m) => m.t === 'party')!);
+    expect(last.t === 'party' && last.members.map((m) => m.host)).toEqual([true, false, false, false]);
+    e.say({ t: 'party.join', code });
+    expect(await e.no()).toBe('full');
+    // as a child types it
+    b.say({ t: 'party.leave' });
+    await b.next('party.closed');
+    e.say({ t: 'party.join', code: ` ${code.slice(0, 2).toLowerCase()}-${code.slice(2).toLowerCase()}` });
+    await e.next('party');
+    expect(seen(e)).toEqual(ids([phones[0]!, phones[2]!, phones[3]!, phones[4]!]));
+    const before = tables();
+    await Promise.all([a, c, d, e].map((t) => (t.say({ t: 'party.leave' }), t.next('party.closed'))));
+    expect(tables()).toBe(before - 1);
+    await Promise.all(talks.map((t) => t.hangUp()));
+  }, 20_000);
+
+  it('gives the last chair to one of two who come at the same moment', async () => {
+    const { talks } = await home(4);
+    const code = await sitDown(talks[0]!, talks[1]!, talks[2]!);
+    const [d, e] = [talks[3]!, talks[4]!];
+    for (const talk of [d, e]) talk.say({ t: 'party.join', code });
+    await Promise.all([d.answered(world), e.answered(world)]);
+    expect([d, e].map((t) => seen(t)?.length ?? 0).sort()).toEqual([0, 4]);
+    expect([...d.heard, ...e.heard].filter((m) => m.t === 'error')).toMatchObject([{ code: 'full' }]);
+    await bye(...talks);
+  });
+
+  it('makes whoever sits there longest the host when the host goes', async () => {
+    const { phones, talks } = await home(2);
+    const [a, b, c] = talks as [Talk, Talk, Talk];
+    await sitDown(a, b, c);
+    a.say({ t: 'party.leave' });
+    await a.next('party.closed');
+    const { members } = await c.next('party', (p) => p.members.length === 2);
+    expect(members.map((m) => [m.playerId, m.host])).toEqual([
+      [phones[1]!.id, true],
+      [phones[2]!.id, false],
+    ]);
+    await bye(...talks);
+  });
+
+  it('is shared by all phones of one player', async () => {
+    const { phones, talks } = await home(1);
+    const [mum, kid] = talks as [Talk, Talk];
+    const tablet = world.phone();
+    tablet.session = await tablet.ok('POST /v1/auth/login', {
+      body: { email: phones[0]!.email, password: phones[0]!.password, deviceId: tablet.deviceId },
+    });
+    const second = await call(world, tablet);
+    // both at the same moment: one table
+    const before = tables();
+    for (const talk of [mum, second]) talk.say({ t: 'party.create' });
+    const codes = [(await mum.next('party')).code, (await second.next('party')).code];
+    expect(codes[0]).toBe(codes[1]);
+    expect(tables()).toBe(before + 1);
+    kid.say({ t: 'party.join', code: codes[0]! });
+    for (const talk of [mum, second, kid])
+      expect((await talk.next('party', (p) => p.members.length === 2)).members).toHaveLength(2);
+    kid.say({ t: 'emote', id: 'hug' });
+    for (const talk of [mum, second, kid])
+      expect(await talk.next('emote')).toEqual({ t: 'emote', from: phones[1]!.id, id: 'hug' });
+    // one of them may go to sleep
+    await mum.hangUp();
+    await pass(world, 4 * MINUTE, 50 * SECOND);
+    expect(world.services.parties.needs(phones[0]!.id)).toBe(true);
+    await world.settled();
+    const again = await call(world, phones[1]!);
+    expect((await again.next('party')).members).toHaveLength(2);
+    await Promise.all([second.hangUp(), kid.hangUp(), again.hangUp()]);
+  });
+
+  it('lets somebody move to another table, and only when that one says yes', async () => {
+    const { phones, talks } = await home(2);
+    const [a, b, c] = talks as [Talk, Talk, Talk];
+    await sitDown(a, b);
+    c.say({ t: 'party.create' });
+    const { code } = await c.next('party');
+    b.say({ t: 'party.join', code: 'BBBB' });
+    expect(await b.no()).toBe('code');
+    expect(seen(b)).toEqual(ids([phones[0]!, phones[1]!]));
+    const since = b.mark();
+    b.say({ t: 'party.join', code });
+    await c.next('party', (p) => p.members.length === 2);
+    await a.next('party', (p) => p.members.length === 1);
+    await b.answered(world);
+    expect(since().flatMap((m) => (m.t === 'party' || m.t === 'party.closed' ? [m.t] : []))).toEqual([
+      'party.closed',
+      'party',
+    ]);
+    expect(seen(b)).toEqual(ids([phones[2]!, phones[1]!]));
+    await bye(...talks);
+  });
+});
+
+describe('a tunnel', () => {
+  it('keeps the chair for three minutes', async () => {
+    const { phones, talks } = await home(1);
+    const [a, b] = talks as [Talk, Talk];
+    await sitDown(a, b);
+    const since = a.mark();
+    await b.hangUp();
+    await gone(world, phones[1]!);
+    for (let i = 0; i < 2; i++) {
+      await pass(world, MINUTE);
+      await a.answered(world);
+    }
+    const back = await call(world, phones[1]!);
+    expect((await back.next('party')).members).toHaveLength(2);
+    // nobody has heard that somebody was missing
+    expect(since().filter((m) => m.t !== 'pong')).toEqual([]);
+
+    await back.hangUp();
+    await gone(world, phones[1]!);
+    for (let i = 0; i < 3; i++) {
+      await a.answered(world);
+      expect(seen(a)).toHaveLength(2);
+      await pass(world, MINUTE);
+    }
+    await a.next('party', (p) => p.members.length === 1);
+    const late = await call(world, phones[1]!);
+    await late.answered(world);
+    expect(seen(late)).toBeNull();
+    await bye(a, late);
+  });
+
+  it('frees the chair at once when somebody logs out there', async () => {
+    const { phones, talks } = await home(1);
+    const [a, b] = talks as [Talk, Talk];
+    await sitDown(a, b);
+    await b.hangUp();
+    await gone(world, phones[1]!);
+    await phones[1]!.ok('POST /v1/auth/logout');
+    expect((await a.next('party', (p) => p.members.length === 1)).members[0]!.playerId).toBe(phones[0]!.id);
+    await bye(a);
+  });
+});
+
+describe('who may sit together', () => {
+  it('are families in which every two know each other', async () => {
+    const [a, b, c] = [await home(0), await home(0), await home(0)];
+    const [ta, tb, tc] = [a.talks[0]!, b.talks[0]!, c.talks[0]!];
+    const [pa, pb, pc] = [a.phones[0]!, b.phones[0]!, c.phones[0]!];
+    const code = await sitDown(ta);
+    // a stranger hears nothing about who sits there
+    tc.say({ t: 'party.join', code });
+    expect(await tc.no()).toBe('forbidden');
+    expect(seen(tc)).toBeNull();
+    await befriend(world, pa, pb);
+    await befriend(world, pa, pc);
+    tb.say({ t: 'party.join', code });
+    await tb.next('party');
+    // the host knows c, but b does not
+    tc.say({ t: 'party.join', code });
+    expect(await tc.no()).toBe('forbidden');
+    await befriend(world, pb, pc);
+    tc.say({ t: 'party.join', code });
+    await tc.next('party');
+    expect(seen(ta)).toHaveLength(3);
+
+    // a friendship ends at the table: whoever sat down later goes, and nobody is told why
+    await endFriendship(pb, pc);
+    await tc.next('party.closed');
+    await tc.answered(world);
+    await ta.next('party', (p) => p.members.length === 2);
+    expect(seen(ta)).toEqual([pa.id, pb.id]);
+    expect(seen(tc)).toBeNull();
+    expect(tc.heard.filter((m) => m.t === 'error')).toHaveLength(2);
+    await bye(ta, tb, tc);
+  }, 20_000);
+
+  it('are the families, also when the two friends themselves are not there', async () => {
+    const [a, b] = [await home(1), await home(1)];
+    await befriend(world, a.phones[0]!, b.phones[0]!);
+    await sitDown(a.talks[1]!, b.talks[1]!);
+    await endFriendship(a.phones[0]!, b.phones[0]!);
+    await b.talks[1]!.next('party.closed');
+    expect((await a.talks[1]!.next('party', (p) => p.members.length === 1)).members).toHaveLength(1);
+    await bye(...a.talks, ...b.talks);
+  });
+
+  it('notices a friendship that ends while somebody sits down', async () => {
+    const [a, b] = [await home(0), await home(0)];
+    await befriend(world, a.phones[0]!, b.phones[0]!);
+    const code = await sitDown(a.talks[0]!);
+    const { friends } = world.services;
+    const real = friends.familiesMayMeet.bind(friends);
+    friends.familiesMayMeet = async (one, two) => {
+      const yes = await real(one, two);
+      friends.familiesMayMeet = real;
+      await endFriendship(a.phones[0]!, b.phones[0]!);
+      return yes;
+    };
+    b.talks[0]!.say({ t: 'party.join', code });
+    await b.talks[0]!.next('party.closed');
+    await b.talks[0]!.answered(world);
+    expect(seen(b.talks[0]!)).toBeNull();
+    expect(seen(a.talks[0]!)).toHaveLength(1);
+    await bye(...a.talks, ...b.talks);
+  });
+
+  it('asks again when the database did not answer about the friendship', async () => {
+    const [a, b] = [await home(0), await home(0)];
+    await befriend(world, a.phones[0]!, b.phones[0]!);
+    await sitDown(a.talks[0]!, b.talks[0]!);
+    const { friends } = world.services;
+    const real = friends.familiesMayMeet.bind(friends);
+    let asked = 0;
+    friends.familiesMayMeet = async () => {
+      asked++;
+      throw new Error('the database is away');
+    };
+    await endFriendship(a.phones[0]!, b.phones[0]!);
+    await expect.poll(() => asked).toBe(1);
+    await world.settled();
+    expect(seen(b.talks[0]!)).toHaveLength(2);
+    friends.familiesMayMeet = real;
+    await pass(world, SECOND);
+    await b.talks[0]!.next('party.closed');
+    await bye(...a.talks, ...b.talks);
+  });
+});
+
+describe('limits', () => {
+  it('stop somebody who tries out codes, and swallow too many picture messages', async () => {
+    const strict = await startLineWorld({ env: { RATE_LIMIT_SCALE: '1' } });
+    try {
+      const phone = await strict.parent();
+      const guesser = await call(strict, phone);
+      const answers: string[] = [];
+      for (let i = 0; i < 100; i++) {
+        // slowly enough for the line itself
+        if (i % 30 === 29) strict.clock.advance(10 * SECOND);
+        guesser.say({ t: 'party.join', code: 'BBBB' });
+        answers.push(await guesser.no());
+      }
+      expect(answers.filter((code) => code === 'code')).toHaveLength(20);
+      expect(answers.slice(20).every((code) => code === 'slowDown')).toBe(true);
+
+      strict.clock.advance(MINUTE);
+      guesser.say({ t: 'party.create' });
+      await guesser.next('party');
+      for (let i = 0; i < 15; i++) guesser.say({ t: 'emote', id: 'laugh' });
+      await guesser.answered(strict);
+      expect(guesser.heard.filter((m) => m.t === 'emote')).toHaveLength(10);
+      expect(guesser.heard.filter((m) => m.t === 'error')).toHaveLength(100);
+      for (let i = 0; i < 31; i++) {
+        if (i % 10 === 0) strict.clock.advance(10 * SECOND);
+        guesser.say({ t: 'party.leave' });
+        guesser.say({ t: 'party.create' });
+        await guesser.next('party.closed');
+        if (i < 29) await guesser.next('party');
+      }
+      expect(await guesser.no()).toBe('slowDown');
+    } finally {
+      await strict.close();
+    }
+  });
+});

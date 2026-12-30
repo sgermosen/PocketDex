@@ -55,7 +55,8 @@ Every single step of a release has a script, a test or a page. What nobody knows
 8. In between, without a card: stop the servers for ten minutes at noon. The alarm reaches a phone in a pocket. The game goes on without a network.
 9. **Write it down.** DEPLOYMENT 7 gets a table *"Rehearsed"*: date, card, minutes, what was wrong. A wrong sentence is corrected on the same evening, everything bigger becomes a task. Times that nobody can keep are changed in SAFETY_CONCEPT **and** in the texts for families.
 10. Repeat what failed until it works. Once more in the week before 15 May: version two, the dead machine, the letter on a Saturday.
-11. **On the day of the release** (one new line in DEPLOYMENT 7, "On the day"): one of you buys the cheapest thing with real money and gives it back. TestFlight takes no real money, so nothing before that day can show it.
+11. **Texts that are too old or too early.** `docs/legal/en/before-the-first-walk.md:51` and the Spanish one (`:52`) name the eclipse of **6 February 2027**: take it out after that day, with a new version date, and leave 2 August. Then read `docs/store/LISTING_*.md` and `REVIEW_NOTES.md` once against the build that you send: whatever it does not have (friends, tables, a globe) leaves the text. Both stores refuse an app that promises more than it shows.
+12. **On the day of the release** (one new line in DEPLOYMENT 7, "On the day"): one of you buys the cheapest thing with real money and gives it back. TestFlight takes no real money, so nothing before that day can show it.
 
 ## Easy to get wrong
 - Invented families, own phones, and a machine that is thrown away or emptied afterwards. Never real families

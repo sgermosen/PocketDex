@@ -12,6 +12,7 @@ import { consoleTeamRoutes } from './console-team.ts';
 import { deviceRoutes } from './device.ts';
 import { familyRoutes } from './family.ts';
 import { friendRoutes } from './friends.ts';
+import { lineRoutes } from './line.ts';
 import { linkPages } from './links.ts';
 import { playerRoutes } from './player.ts';
 import { publicRoutes } from './public.ts';
@@ -36,6 +37,8 @@ const AREAS: readonly Area[] = [
   shopRoutes,
   friendRoutes,
   consoleTeamRoutes,
+  // last: the plugin for open lines writes the path of an upgrade into the log for every route that comes after it
+  lineRoutes,
 ];
 
 export async function registerAreas(parts: AreaParts): Promise<void> {

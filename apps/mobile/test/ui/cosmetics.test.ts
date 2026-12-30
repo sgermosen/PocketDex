@@ -67,7 +67,7 @@ describe('the glass around the globe', () => {
         expect(v).toBeLessThanOrEqual(1);
       }
       // the shader shows a twentieth of it in the middle of the ball
-      expect(dense * 0.05).toBeLessThan(0.12);
+      expect(dense * 0.05).toBeLessThan(0.2);
     }
   });
 

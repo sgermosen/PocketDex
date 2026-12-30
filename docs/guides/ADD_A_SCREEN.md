@@ -301,6 +301,7 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
 | `glowup` | `from`, `to`, `step` 'before' 'glow' 'after' | | creature |
 | `match` | `realm`, `own`, `ownActive`, `foe`, `resting` | `cheer leave` | creature |
 | `campfire` | `friends`, `keeper` | | creature, keeper |
+| `photo` | `creatures` (one to three, side by side; each has its own `clip`), `realm`, `keeper?`. Whoever joins later walks in. The only scene that is ever photographed | | creature, keeper |
 | `garden` | `focus?` = uid of a friend or `pot-<id>`: the camera goes there, the friend stays and looks at us. Reads friends, pots and the time of day by itself | | creature, pot, door (`to` 'shop' 'wardrobe' 'photo'), ground |
 
 All scenes answer `shake confetti trick clip hearts`. A creature is `{ key: uid, speciesId, prismatic, size }`, a keeper `{ avatar: player.profile.avatar, equipped: player.wardrobe.equipped }`. Values such as `mist`,
@@ -344,7 +345,7 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 | `ScanWindow` from `../../services/scanner/index.ts` | Reads a code. Asks for the camera after a touch, says what is wrong with it, and closes it while another screen lies above | `hint` below the window, `onCode(text)`, `paused` while the answer is on the screen. The text can be anything, also the address of a stranger: look whether it is ours (`codeFromLink`, `familyCode` from `nav/`), never show or open it. Beside it stands a second way that needs no camera |
 | `LegalText` | A text of `docs/legal`: consent, notice, rules | `blocks` = `LEGAL[languageOf(language)].refunds.blocks` from `../../generated/legal.ts` (the first one is the title, only the consent has none), `values={{ nickname }}` as people see it, `ticked onTick(index, on)` for the boxes (left out: only drawn), `onDocument(id)`, `onLink={openOutside}`. `boxesIn(blocks)` says how many boxes have to be ticked before somebody can agree |
 
-Effects from `../../fx/index.ts`: `MistVeil {amount, wipe, onWipe}`, `RibbonStroke {points, colour}` with `addPoint`, `RibbonPath {path, seconds, onDone}`, `Sparkles`, `TrailDust {at}`, `PageShine {run}`, `SunsetWash {amount}`.
+Effects from `../../fx/index.ts`: `MistVeil {amount, wipe, onWipe}`, `RibbonStroke {points, colour}` with `addPoint` (`look={ribbonLook(style)}` for a ribbon of the wardrobe), `RibbonPath {path, seconds, onDone}`, `Sparkles`, `TrailDust {at}`, `PageShine {run}`, `SunsetWash {amount}`.
 How a gesture feeds them: `apps/mobile/src/features/gallery/pages/Effects.tsx`.
 
 For every screen in which somebody sits in the Mist, from `../../meet/index.ts`: `FeelingQuestion`, `CharmTable`, `RibbonBoard {seal, tint, tolerance, onDone}` (fills its room and brings Wick's help, the duet and the big

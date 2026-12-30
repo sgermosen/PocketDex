@@ -26,6 +26,7 @@ In most families the child gets the old phone. Everything was built and looked a
 - **`buildGlobeMap`** runs in one go, on the thread that also answers the fingers, at every start and whenever the globe is placed (`mapOf` in `state/world/store.ts`). The test allows two seconds for the largest globe on a fast computer; the JavaScript of a cheap phone is many times slower
 - `mapModelSteps`: the pattern for work in slices of a few milliseconds
 - The gallery and `__game` are part of every build with `EXPO_PUBLIC_HARNESS=1`, also of a release build for a real phone: there it has pretended sensors and everything else real. A debug build is no use for measuring, it is several times slower
+- **Rounder models are waiting for your numbers** (T-166): 12,000 triangles for each creature in place of 7,000, and half as much again to download. Today a globe has 16.6 to 18.5 MB of the 20 below, `core` 22.7 MB. Write down how the weak phone does with eight creatures at the same time
 - React Native: `performance.rnStartupTiming`, `performance.memory`. `expo-battery` (T-039): `isLowPowerModeEnabledAsync()`, `addLowPowerModeListener`
 
 ## Steps

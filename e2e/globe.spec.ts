@@ -1,6 +1,8 @@
 /** The globe: the screen that is open while people really walk. Everything here is done without the 3D picture. */
+
+import { largeLetters, winterEvening } from './support/evening.ts';
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 
 const MINUTE = 60_000;
 
@@ -172,4 +174,96 @@ test('at night there is no walk, and nobody is left at a closed door', async ({ 
   await expect(game.text(/The globe is sleeping now/)).toBeVisible();
   await expect(game.control('Start our walk')).toHaveCount(0);
   await game.picture('night');
+});
+
+const SOON = /Soon it gets dark/;
+
+/** Everything that the phone does so that somebody else hears of it: commands of the screens, flags, and requests. */
+async function listen(game: Game): Promise<(ms: number) => Promise<string[]>> {
+  const requests: string[] = [];
+  game.page.on('request', (request) => requests.push(`${request.method()} ${new URL(request.url()).pathname}`));
+  await game.do((g) => {
+    const { run } = g.stores.game.getState();
+    const heard: string[] = [];
+    Object.assign(globalThis, { heard });
+    g.stores.game.setState({
+      run(command, options) {
+        heard.push(command.type);
+        return run(command, options);
+      },
+    });
+  });
+  return async (ms) => {
+    requests.length = 0;
+    const commands = await game.do(async (g, time) => {
+      const { heard } = globalThis as unknown as { heard: string[] };
+      heard.length = 0;
+      await g.passTime(time);
+      // effects of the screens come after the picture
+      await new Promise((done) => setTimeout(done, 1_500));
+      const { flags } = g.stores.game.getState().player;
+      return [...heard, ...Object.keys(flags).map((key) => `flag ${key}`)];
+    }, ms);
+    return [...commands, ...requests];
+  };
+}
+
+test('says once that it gets dark soon, and nobody outside of the phone hears of it', async ({ game }) => {
+  await winterEvening(game, '2027-01-18T16:35');
+  await game.do((g) => g.run({ type: 'outing.start', together: true }));
+  await nobodyInReach(game);
+  const minute = await listen(game);
+
+  const quiet = await minute(MINUTE);
+  await expect(game.text(SOON)).toBeHidden();
+  // the sun goes down a minute after five, so the light changes in this minute
+  await game.do((g) => g.setTime('2027-01-18T16:40:30'));
+  const evening = await minute(MINUTE);
+  await expect(game.text(SOON)).toBeVisible();
+  expect(evening).toEqual(quiet);
+  await game.picture('soon-dark', { also: ['small'] });
+  expect((await game.state()).player.outing).toMatchObject({ sunset: false });
+
+  await expect(game.text(SOON)).toBeHidden({ timeout: 20_000 });
+  expect(await minute(MINUTE)).toEqual(quiet);
+  await expect(game.text(SOON)).toBeHidden();
+});
+
+test('large letters on the smallest phone: the word about the evening is there from the first to the last letter', async ({
+  game,
+}) => {
+  await winterEvening(game, '2027-01-18T16:35');
+  await game.page.setViewportSize(SIZES.small);
+  await game.do((g) => g.run({ type: 'outing.start', together: true }));
+  await nobodyInReach(game);
+  await game.do((g, ms) => g.passTime(ms), 8 * MINUTE);
+  await expect(game.text(SOON)).toBeVisible();
+  await largeLetters(game);
+  await game.picture('soon-dark-large-letters', { languages: ['en'] });
+});
+
+test('says nothing about the evening in summer', async ({ game }) => {
+  await winterEvening(game, '2027-06-18T16:35');
+  await game.do((g) => g.run({ type: 'outing.start', together: true }));
+  await nobodyInReach(game);
+  await game.do((g, ms) => g.passTime(ms), 8 * MINUTE);
+  await expect(game.text(SOON)).toBeHidden();
+});
+
+test('says nothing about the evening to whoever walks from the sofa, until they go outside', async ({ game }) => {
+  await winterEvening(game, '2027-01-18T16:35');
+  await game.do((g) => {
+    g.grownUp('yes');
+    g.run({ type: 'outing.start', together: true });
+  });
+  await game.do((g) => g.move('stroll'));
+  await game.tap('How shall we walk?');
+  await game.tap(/^From the sofa/);
+  await game.at('globe');
+  await game.do((g, ms) => g.passTime(ms), 8 * MINUTE);
+  await expect(game.text(SOON)).toBeHidden();
+  await game.tap('How shall we walk?');
+  await game.tap(/^Count steps|^Steps/);
+  await game.at('globe');
+  await expect(game.text(SOON)).toBeVisible();
 });
