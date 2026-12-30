@@ -22,6 +22,9 @@ export interface Guard {
   day: string;
   commands: number;
   wells: number;
+  /** When the present talk with the phones began, and the time of the last command before it. See playedBefore(). */
+  since: number;
+  heard: number;
 }
 
 const TRUST = BALANCE.trust;
@@ -35,6 +38,8 @@ export const newGuard = (now: number, tz = 0): Guard => ({
   day: '',
   commands: 0,
   wells: 0,
+  since: now,
+  heard: now,
 });
 
 /** The local day of a player, for what other areas allow once a day. It never goes back: see admit(). */
@@ -56,6 +61,16 @@ const no = (error: GameErrorCode, detail: string, rule?: SignalRule): Verdict =>
 });
 const minutes = (ms: number): string => `${Math.round(ms / MINUTE)} minutes`;
 
+/**
+ * Could an old command be a repetition whose id is forgotten? See forgetOldCommands(). The ids of the present talk are all
+ * still known, so only what is not newer than everything before it. A family that comes back after weeks without network
+ * brings only new things, however old they are.
+ */
+function playedBefore(g: Guard, at: number, serverNow: number): boolean {
+  if (!(serverNow - g.since < TRUST.maxAgeMs)) Object.assign(g, { since: serverNow, heard: g.at });
+  return at < serverNow - TRUST.maxAgeMs && at <= g.heard;
+}
+
 /** Checks one command and keeps the books in `g`, which is changed. */
 export function admit(
   g: Guard,
@@ -65,7 +80,7 @@ export function admit(
   serverNow: number,
 ): Verdict {
   if (queued.at > serverNow + TRUST.futureMs) return no('invalid', 'from the future');
-  if (queued.at < serverNow - TRUST.maxAgeMs) return no('invalid', 'too old');
+  if (playedBefore(g, queued.at, serverNow)) return no('invalid', 'too old');
   const now = Math.max(queued.at, g.at);
 
   const passed = now - g.at;

@@ -25,7 +25,7 @@ You find it in Family → Grown-ups → Family store. Children do not see prices
 | **Special looks** | An outfit, a lantern or a backpack | They change nothing in the game |
 | **Keeper Pass, 30 days** | Ten more Light fit into the lantern, golden album pages, and a golden lantern to keep | It lasts for 30 days with a walk, and a day at home is not counted. It never renews. The Light still comes from walking |
 | **Rainy-Day Pack** | Five Cloud Rides and two Lantern Keys for days when you cannot go out | At most two rides a day. One ride a week is free for everybody |
-| **Friend of the Project** | A hat, a ribbon and a globe that say thank you | It changes nothing in the game |
+| **Friend of the Project** | A hat, a ribbon and starry glass for the globe, to say thank you | It changes nothing in the game |
 
 **What we never sell:** surprises whose content you do not know, creatures, buttons, thread, strength, more time to play, or anything with a countdown.
 

@@ -58,7 +58,7 @@ ACCOUNT DELETION
 Family tab > teacup > Account > Delete. Export is on the same page.
 
 WHY IT IS NOT IN THE KIDS CATEGORY
-Families are the audience. An adult owns the account and plays too. No ads, no third-party analytics, no chat, no user-generated content. Friends can only exchange twelve fixed pictures, after an adult of each family has agreed.
+Families are the audience. An adult owns the account and plays too. No ads, no third-party analytics, no chat, no user-generated content. Friends can send one of twelve fixed pictures with a treat of the game and, if a parent allows it, trade creatures, after an adult of each family has agreed.
 
 The source code is public: {{SOURCE_CODE_URL}}
 Questions: {{REVIEW_CONTACT}}, {{REVIEW_PHONE}}
@@ -93,7 +93,7 @@ Google asks for more forms: health apps (_Activity and fitness_), location, data
 | Why no Kids category?                                    | See the last part of box 2. We follow its spirit anyway: no ads, no tracking, purchases behind an adult gate                                                                                                               |
 | Looks should be non-consumable, with "Restore purchases" | "The same look can be bought for a second family member. Ownership is stored in the family account and returns after signing in." If that is not enough: add the button, change the type, submit again. Do not argue twice |
 | What is a Cloud Ride?                                    | A visit from a creature on a rainy day. At most two a day, one a week is free, the creature is shown before. Not random, no advantage in strength                                                                          |
-| Is anything random for sale?                             | No. Mystery seeds are only found, never sold                                                                                                                                                                               |
+| Is anything random for sale?                             | No. Dream seeds are never sold: they are found or given as a reward                                                                                                                                                        |
 | Do you collect location?                                 | No. The device loads one large map region without name or account. The server refuses every message that contains a position                                                                                               |
 | Is it safe near traffic?                                 | Encounters open only when the phone is held still. The map sleeps above walking speed. Creatures stand on paths and in parks, never on roads                                                                               |
 | Where is account deletion?                               | Family tab > teacup > Account, and on the web page `{{DELETION_URL}}`                                                                                                                                                      |

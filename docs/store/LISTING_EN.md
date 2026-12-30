@@ -121,9 +121,9 @@ family_outfit_dragon | Dragon Onesie | With a tail that knocks over cups.
 family_outfit_bee | Bumblebee Suit | Technically it should not be able to fly.
 family_lantern_toast | Toaster Lantern | Glows. Then: ding!
 family_pack_cloud | Cloud Backpack | Weighs less than nothing.
-keeper_pass_30 | Keeper Pass, 30 days | Ten more Light, golden pages. Never renews.
+keeper_pass_30 | Keeper Pass, 30 days | Room for ten more Light. Never renews.
 cloud_rides_5 | Rainy-Day Pack | 5 Cloud Rides and 2 Lantern Keys
-supporter_pack | Friend of the Project | A hat, a ribbon and a globe, with our thanks.
+supporter_pack | Friend of the Project | A hat, a ribbon and starry glass. Thank you!
 ```
 
 ## In-app event

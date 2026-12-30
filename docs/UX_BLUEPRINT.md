@@ -112,7 +112,7 @@ and half a ribbon are still there.
 - `stage`: a postcard with the goals as pictures and progress, bonus goals, reward, story lines, and **Let's go** (to the place of the first open goal: globe or garden) or **Cheer-Off**.
 - `match`: see [GAME_DESIGN section 10](GAME_DESIGN.md#10-cheer-offs). Own team in front left, guest at the back right. Three toys: Cheer, Special, more (swap, snack). A closing ring
   asks for the tap; a paper fan shows how much the wind was hugged. A tired guest sits down with a smile. Defeat: *"They are not tired yet. Snoozle would love to help."*
-- `coop`: a table with four chairs. Host shows a code of four pictures plus letters. Everybody picks three friends and says **Ready**. Only the host starts.
+- `coop`: a table with four chairs. Host shows a code of four pictures plus letters. The others touch the same four pictures, nobody types. Everybody picks three friends and says **Ready**. Only the host starts. In play the faces of the others stand small at the edge and hop when their friends cheer; while the own friends rest, twelve picture messages take the place of the toys. Nobody is counted, and nobody is told that others wait.
 - `story`: characters in front of the scenery, one bubble at a time, tap to go on, read aloud. Never more than six bubbles.
 
 ## 10. Together · `family`, `friends`, `trades`, `gifts`, `festival`, `quests`

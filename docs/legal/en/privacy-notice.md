@@ -83,8 +83,8 @@ Apple's system.
 2. **With an account** we store the data of section 2 only after you agreed for this child. You do not have to agree.
 3. We ask for nothing that the game does not need.
 4. **Friends.** A child has no friends outside the family until you said yes to each one. The grown-up of the other family has to say yes too. A friend sees the
-   invented name, the figure, the level, twelve fixed picture messages and the creature that is offered in a trade. Nothing more. Nobody can write a text to your child,
-   and a child cannot make anything public.
+   invented name, the figure, the level, twelve fixed picture messages, a treat that comes with them, and the creature that is offered in a trade. Nothing more. Nobody
+   can write a text to your child, and a child cannot make anything public.
 5. **You can see** how far and how long your child played. We tell the child that you can see this.
 6. **The live map with your position** exists only for adults. Children walk with the step counter.
 

@@ -1,13 +1,13 @@
 ---
 document: before-the-first-walk
-version: 2026-12-24
+version: 2026-12-30
 language: es
 status: BORRADOR. No lo ha aprobado ningún abogado. No publicar.
 ---
 
 # Antes del primer paseo
 
-Versión 2026-12-24 · [English](../en/before-the-first-walk.md) · [Cómo nos tratamos](community-rules.md)
+Versión 2026-12-30 · [English](../en/before-the-first-walk.md) · [Cómo nos tratamos](community-rules.md)
 
 Una página, tres minutos. Para leer en familia.
 
@@ -16,7 +16,7 @@ Una página, tres minutos. Para leer en familia.
 | | |
 |---|---|
 | **1. La vista arriba** | La calle va antes que la pantalla. Sin auriculares. Los pasos cuentan en el bolsillo. |
-| **2. En la calle, de la mano** | Teléfono guardado. Parar, mirar, escuchar y volver a mirar. Ningún Brumigo vale una calle. |
+| **2. En la calle, de la mano** | Teléfono guardado. Parar, mirar, escuchar y volver a mirar. Por ningún Brumigo se cruza corriendo. |
 | **3. Para jugar, nos paramos** | Primero buscamos un buen sitio. Después decimos hola. |
 
 **El mapa del juego es un dibujo, no una guía:** elegimos un camino seguro, hay amigos por todas partes. **Una persona juega y la otra vigila:** quien vigila es alguien grande.

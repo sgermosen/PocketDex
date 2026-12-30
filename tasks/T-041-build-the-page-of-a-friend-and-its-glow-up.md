@@ -85,7 +85,7 @@ The journey sends children here for four kinds of goals (treats, hearts, levels,
 
 ## Done when
 - [x] The doors "Lives with you" on the page of a species (`features/album/Living.tsx`, T-040) appear by themselves now that `creature` exists: a test in `e2e/creature.spec.ts` goes through one, and its picture was looked at
-- [ ] A child who cannot read feeds, levels and starts a Glow-Up by pictures alone; everything also works with `bigButtons`, with a screen reader and without the 3D picture
+- [x] A child who cannot read feeds, levels and starts a Glow-Up by pictures alone; everything also works with `bigButtons`, with the names and the order that a screen reader gets in the browser, and without the 3D picture. A real VoiceOver and a real TalkBack listen in T-005
 - [x] Every line of `glowSteps` and every refusal was seen in both languages on `small`, `phone` and `tablet`, and two pictures of each screen were taken with `stage: true` and looked at
 - [ ] `npm run check` is green
 

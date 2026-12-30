@@ -1,13 +1,13 @@
 ---
 document: terms-of-use
-version: 2026-12-24
+version: 2026-12-30
 language: es
 status: BORRADOR. No lo ha aprobado ningún abogado. No publicar.
 ---
 
 # Condiciones de uso
 
-Versión 2026-12-24 · válida desde {{EFFECTIVE_DATE}} · [English](../en/terms-of-use.md) · [Aviso de privacidad](privacy-notice.md)
+Versión 2026-12-30 · válida desde {{EFFECTIVE_DATE}} · [English](../en/terms-of-use.md) · [Aviso de privacidad](privacy-notice.md)
 
 ## En pocas palabras
 
@@ -78,7 +78,7 @@ grave. ¿Crees que nos equivocamos? Contéstanos. Alguien lo mira otra vez y res
 
 - Puedes dejarlo cualquier día: borra la cuenta en la aplicación o aquí: {{DELETION_URL}}.
 - Si terminamos el juego, te avisamos al menos 90 días antes y ese mismo día dejamos de vender. Hasta el final puedes exportar tus datos. Te devolvemos el dinero de los días
-  que queden de un Pase Guardafarol y de los viajes en nube que compraste y no usaste.
+  que queden de un Pase Guardafarol y de los viajes en nube y las llaves del farol que compraste y no usaste.
 
 ## 10. Si cambiamos estas condiciones
 
