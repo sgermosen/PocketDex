@@ -45,8 +45,10 @@ lines, also the matrix, and is red when a file is missing or may fail without st
 **Rehearsed twice on GitHub:** 52679228711 with a test broken on purpose (red, no store was built), 52680115809 with the whole charter: 5,185 tests green, 63 green and 3 red in the browser, no store was built. The three were no faults of the release: one is chance (`encounter:285`, T-033), one held
 two thumbs by the clock (repaired), and one is a grown-up who confirms the address on another machine and stands in front of a closed store (`store:536`, T-268).
 
-**Next:** a third rehearsal on a commit on which T-268 is done. In a rehearsal the steps of `texts` and `charter` are skipped, so take their `if: inputs.mode == 'send'` away in one commit with `[rehearse-release]` in its message, and put them back in the next one. Everything has to be green, and both stores have to be
-built (nothing is sent). Then `done`, and tell T-099 that `release.yml` is free.
+**Since 07:20 UTC a rehearsal can play the whole charter without anybody editing the file:** `[rehearse-release] [whole charter]` in the message of a commit. `charter.test.ts` accepts `inputs.mode == 'send' || …` and is red for `&&`. In the same go came what two others wanted in here: both steps of T-099 (the finished
+app is read by `tools/native-privacy.mjs` before anything is kept or sent) and the job of T-113 (pictures for the store pages, `[store pictures]`).
+
+**Next:** the third rehearsal, with all three words in one message, as soon as `encounter`, `globe`, `outing` and `store` are green on GitHub. Everything has to be green, and both stores have to be built (nothing is sent). Then `done`, and tell T-099 and T-113.
 
 **Seen from outside** (2026-12-29-a, 04:48 UTC): T-099 names `release.yml`, too (taken 04:11). It wants two small things in the jobs `android` and `ios`: the `.apk` is built beside the bundle, and one step in each job reads the finished app
 (`tools/native-privacy.mjs`) before anything is kept or sent. Your job `texts` stays exactly as you leave it. We wait with that until this task is `done`, so that your rehearsals are not disturbed, and put it in anyway if it falls silent.
