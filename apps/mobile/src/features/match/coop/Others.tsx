@@ -29,7 +29,13 @@ export function Others({
   return (
     <View style={styles.row} role="list" aria-label={t('together.play.others')} testID="coop-others">
       {people.map((one) => (
-        <Animated.View key={one.playerId} entering={FadeIn.duration(200)} exiting={FadeOut.duration(400)}>
+        <Animated.View
+          key={one.playerId}
+          entering={FadeIn.duration(200)}
+          exiting={FadeOut.duration(400)}
+          // three of them move together where a long word stands beside them
+          style={people.length > 2 && size < 40 && styles.close}
+        >
           <Face one={one} size={size} hops={hops[one.playerId] ?? 0} />
           <Bubble sent={emotes[one.playerId]} size={52} up={false} style={[styles.bubble, { top: size + 8 }]} />
         </Animated.View>
@@ -60,5 +66,6 @@ function Face({ one, size, hops }: { one: PartyMember; size: number; hops: numbe
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: SPACE.tiny },
+  close: { marginRight: -9 },
   bubble: { position: 'absolute', left: 0 },
 });

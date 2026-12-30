@@ -100,6 +100,21 @@ describe('playing together', () => {
     expect(now().coop).toMatchObject({ stage: 'ch-01', lane: 1 });
   });
 
+  it('forgets the guests of a host who has gone home, but never a match that is running', () => {
+    const sit = (...ids: string[]): void =>
+      hear({ t: 'party', code: 'FERN', members: ids.map((playerId, i) => ({ playerId, host: i === 0 })) as never });
+    sit('mum', 'you', 'me');
+    hear({ t: 'coop.room', stage: 'ch-01' as never, ready: ['mum', 'me'] });
+    sit('mum', 'me');
+    expect(now().coop, 'only a guest has gone').toMatchObject({ stage: 'ch-01' });
+    sit('me');
+    expect(now().coop).toBeNull();
+    sit('mum', 'me');
+    hear({ t: 'coop.start', stage: 'ch-01' as never, match: matchWith('mum', 'me'), lane: 1 });
+    sit('me');
+    expect(now().coop!.match).not.toBeNull();
+  });
+
   it('ignores a match that nobody has opened here', () => {
     hear({ t: 'coop.update', match: matchWith('you'), events: [] });
     expect(now().coop).toBeNull();

@@ -10,8 +10,12 @@ import type { KeeperLook, StageCreature, StageScene } from '../contracts/stage.t
 import { navStore } from '../nav/nav.ts';
 import { grownUpGate } from '../services/grown-up/gate.ts';
 import type { GameControls } from './controls.ts';
+import { rooms } from './parade-rooms.ts';
 
 type Step = (g: GameControls) => unknown;
+
+/** Is the question for grown-ups itself what the picture shows? */
+let asksForReal = false;
 
 const FRIENDS = ['snoozle', 'plumpo', 'fortling', 'flaplet', 'mallowink', 'blockle', 'pillowallop', 'lampkin'];
 const friend = (speciesId: string): StageCreature => ({ key: speciesId, speciesId });
@@ -141,6 +145,15 @@ export const PARADE: Record<string, Step> = {
   // how a second phone comes into the family: for a guest, so nobody needs a server
   'screen-join': screen('joinFamily'),
   'screen-pair': screen('pairPhone'),
+  ...rooms(screen, FRIENDS),
+  /** The product of two numbers, as a phone without a lock asks for it. Everywhere else the parade answers at once. */
+  'question-grown-up': async (g) => {
+    g.nav.reset('globe');
+    await nobodyLeaves();
+    asksForReal = true;
+    void g.ask('Open the door');
+    await pause(4_000);
+  },
   // the first five minutes, as far as they can be reached without a finger
   'welcome-keeper': welcome,
   'welcome-friends': (g) => {
@@ -224,7 +237,7 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
   // a phone without a lock asks for the product of two numbers. Nobody is here to say it, and the question would lie over every screen after it
   grownUpGate.onChange(() => {
     const asked = grownUpGate.current();
-    if (asked) grownUpGate.answer(asked.factors[0] * asked.factors[1]);
+    if (asked && !asksForReal) grownUpGate.answer(asked.factors[0] * asked.factors[1]);
   });
   g.quality('high');
   await g.setTime('2026-05-30T15:00');
@@ -232,12 +245,14 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
   for (const [name, step] of chosen) {
     const start = Date.now();
     try {
+      asksForReal = false;
+      grownUpGate.cancel();
       g.scene(null);
       await step(g);
       await nobodyLeaves();
       const ready = await g.stage(PATIENCE, 1);
       if (!ready) say(`waits ${name} ${g.awaited().slice(0, 8).join(' ')}`);
-      if (g.question()) say(`stumbles ${name} the question for grown-ups lies over it`);
+      if (g.question() && !asksForReal) say(`stumbles ${name} the question for grown-ups lies over it`);
     } catch (error) {
       say(`stumbles ${name} ${error instanceof Error ? error.message : String(error)}`);
     }

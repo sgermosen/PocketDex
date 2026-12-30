@@ -297,15 +297,16 @@ export class Parties implements Desk {
   /** Takes away the chairs of those who do not sit here any more. Whoever sits there longest is the host now. */
   private clear(table: Table): void {
     for (const seat of table.seats.filter((s) => this.tableOf.get(s.member.playerId) !== table)) {
-      table.seats.splice(table.seats.indexOf(seat), 1);
-      if (table.seats.length) this.tellLeft(table, seat);
+      const at = table.seats.indexOf(seat);
+      table.seats.splice(at, 1);
+      if (table.seats.length) this.tellLeft(table, seat, at === 0);
       else this.tables.delete(table.code);
     }
   }
 
-  private tellLeft(table: Table, seat: Seat): void {
+  private tellLeft(table: Table, seat: Seat, hosted: boolean): void {
     this.tellTable(table, this.party(table));
-    this.cheerOffs.left(table, seat);
+    this.cheerOffs.left(table, seat, hosted);
   }
 
   // ---------------------------------------------------------------- telling

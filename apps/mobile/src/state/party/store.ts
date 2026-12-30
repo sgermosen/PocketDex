@@ -83,9 +83,20 @@ export function createParty({ realtime, clock, playerId }: PartyDeps): Party {
           // the line is new: right after this the server tells the whole situation once more, and a match may have ended meanwhile
           store.setState({ coop: null });
           break;
-        case 'party':
-          store.setState({ code: message.code, members: message.members, problem: null });
+        case 'party': {
+          const { members, coop } = store.getState();
+          const hostOf = (all: PartyStore['members']) => all.find(({ host }) => host)?.playerId;
+          const [was, is] = [hostOf(members), hostOf(message.members)];
+          // the guests were those of somebody who has gone home: whoever is the host now chooses anew. A match goes on
+          const gone = was !== undefined && was !== is && !coop?.match;
+          store.setState({
+            code: message.code,
+            members: message.members,
+            problem: null,
+            ...(gone ? { coop: null } : {}),
+          });
           break;
+        }
         case 'party.closed':
           store.setState(empty);
           break;

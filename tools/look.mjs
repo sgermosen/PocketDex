@@ -4,6 +4,7 @@
  *   npm run look -- album shop -g "new|empty"     only tests with these words in their title, here in two files
  *   npm run look -- phone -g "garden|title"       scenes and screens of the real Android app on an emulator (tools/parade.mjs), twelve minutes
  *   npm run look -- iphone -g "garden|title"      the same in the real iPhone app, in a simulator (tools/parade-iphone.mjs). A Mac is waited for longer
+ *   npm run look -- phone -g "large letters: settings"    on a phone whose owner has chosen the largest letters of the system
  *   npm run look -- finger                        touches and steps play the first day in the Android app as it is installed (tools/finger)
  *   npm run look -- --answer web-album-mb1xenn    the answer to an earlier look, whose program was stopped before the machine was ready
  *   --trailer "A: b"                              a line at the end of the message, as in tools/save.mjs
@@ -37,6 +38,21 @@ export const PHONES = {
 };
 export const wishesIn = (message) =>
   [...message.matchAll(WISH)].map(([, name, files, titles = '']) => ({ name, files, titles }));
+
+const LARGE = /^large letters: */;
+/**
+ * What one phone shows when several people have asked for it in one push: everything that any of them wants to see. Its letters are large only
+ * when all of them want that, because a phone has one size for everybody.
+ */
+export function onePhone(wishes) {
+  const titles = wishes.map((one) => one.titles.replace(LARGE, ''));
+  const large = wishes.filter((one) => LARGE.test(one.titles));
+  return {
+    titles: titles.includes('') ? '' : titles.join('|'),
+    large: large.length > 0 && large.length === wishes.length,
+    waits: large.length < wishes.length ? large.map((one) => one.name) : [],
+  };
+}
 
 /** A picture as lines of text, because a log is all that can be read without an account at the storage of GitHub. */
 export const asText = (name, bytes) =>
@@ -222,14 +238,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   };
   const all = JSON.parse(process.env.MESSAGES ?? '[]').flatMap(wishesIn);
   const asked = (kind) => all.filter(({ name }) => name.startsWith(`${kind}-`));
-  if (args[0] === '--titles') {
-    // several people may have asked for the same phone in one push: it shows what any of them wants to see
-    const titles = asked(args[1]).map((one) => one.titles);
-    console.log(titles.includes('') ? '' : titles.join('|'));
-  } else if (args[0] === '--here') process.exitCode = Math.max(...asked('web').map(play));
-  else if (PHONES[args[0]?.slice(2)])
-    process.exitCode = here('npx', ['tsx', PHONES[args[0].slice(2)], '--play', args[1]]);
-  else if (args[0] === '--answer' || wishesIn(wish(wanted)).length)
+  const kind = args[0]?.slice(2);
+  if (args[0] === '--titles') console.log(onePhone(asked(args[1])).titles);
+  else if (args[0] === '--here') process.exitCode = Math.max(...asked('web').map(play));
+  else if (PHONES[kind]) {
+    const { large, waits } = onePhone(asked(kind));
+    process.exitCode = here('npx', ['tsx', PHONES[kind], '--play', args[1], ...(large ? ['large'] : [])]);
+    if (waits.length) console.log(`Somebody wanted the usual letters in the same push, so ask once more: ${waits}`);
+  } else if (args[0] === '--answer' || wishesIn(wish(wanted)).length)
     process.exitCode = await (args[0] === '--answer' ? answer(args[1]) : look(wanted, after('--trailer'))).catch(
       (problem) => {
         console.error(problem.message);
