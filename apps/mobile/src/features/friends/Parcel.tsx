@@ -14,7 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { services } from '../../services/index.ts';
-import { CoachMark, colours, Drawn, glide, KeeperMedallion, SHADOW, useTheme } from '../../ui/index.ts';
+import { CoachMark, colours, Drawn, doubleTap, glide, KeeperMedallion, SHADOW, useTheme } from '../../ui/index.ts';
 import type { Opening, Shake } from './gifts.ts';
 import { STILL, shake } from './gifts.ts';
 import { parcelArt } from './parcel-art.ts';
@@ -96,8 +96,7 @@ export function Parcel({ from, state, size, label, hint, onShake, children }: Pa
           accessible={!open}
           accessibilityRole="button"
           accessibilityLabel={label}
-          accessibilityActions={[{ name: 'activate' }]}
-          onAccessibilityAction={push}
+          {...doubleTap(push)}
           collapsable={false}
           pointerEvents={open ? 'none' : 'auto'}
           style={[StyleSheet.absoluteFill, box]}
@@ -107,7 +106,7 @@ export function Parcel({ from, state, size, label, hint, onShake, children }: Pa
         </Animated.View>
       </GestureDetector>
       {children}
-      {from ? <Label avatar={from} size={size} swing={x} /> : null}
+      {from ? <Label avatar={from} size={size} swing={x} open={open} /> : null}
       {/* never on the words below: they say the same */}
       {hint ? (
         <CoachMark
@@ -231,14 +230,22 @@ function Label({
   avatar,
   size,
   swing,
+  open,
 }: {
   avatar: AvatarLook;
   size: number;
   swing: ReturnType<typeof useSharedValue<number>>;
+  open: boolean;
 }) {
+  const { calm } = useTheme();
   const face = Math.round(size * 0.34);
+  /** It makes room for the picture: whoever cannot read has only that, and half of it would lie below the face. */
+  const aside = useSharedValue(open ? 1 : 0);
+  useEffect(() => {
+    aside.value = glide(open ? 1 : 0, calm, 'settle');
+  }, [open, calm, aside]);
   const hanging = useAnimatedStyle(() => ({
-    transform: [{ translateX: swing.value }, { rotate: `${6 - swing.value * 0.3}deg` }],
+    transform: [{ translateX: swing.value + aside.value * face * 0.5 }, { rotate: `${6 - swing.value * 0.3}deg` }],
   }));
   return (
     <Animated.View

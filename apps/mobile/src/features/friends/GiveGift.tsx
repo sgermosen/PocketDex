@@ -1,6 +1,6 @@
 import type { EmoteId, ItemId } from '@game/core';
 import { dayKey } from '@game/core';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { create } from 'zustand';
 import { NetError } from '../../contracts/services.ts';
@@ -29,9 +29,9 @@ import {
   useText,
   Words,
 } from '../../ui/index.ts';
-import { isLarge, isLow } from './friends.ts';
+import { isLarge, isLow, mayTryAgain } from './friends.ts';
 import type { Given } from './gifts.ts';
-import { giveTo, hadEnough, limitPerDay, NOTHING_GIVEN } from './gifts.ts';
+import { giveTo, hadEnough, limitPerDay, NOTHING_GIVEN, treatsOf } from './gifts.ts';
 import { OpenBox } from './OpenBox.tsx';
 import { Pictures, Treats } from './Packing.tsx';
 import { parcelArt } from './parcel-art.ts';
@@ -106,6 +106,7 @@ function Pages({
   const { width, height } = useFreeWindow();
   const own = useGame((g) => g.player.profile.avatar);
   const content = useGame((g) => g.content);
+  const bag = useGame((g) => g.player.bag);
   const given = useGiven();
   const page = pageOf(me);
 
@@ -121,6 +122,8 @@ function Pages({
   const [sent, setSent] = useState<Person | null>(null);
   const [sending, setSending] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  /** Nobody has answered when a parcel was sent to this one. It may be there all the same. */
+  const unclear = useRef<string | null>(null);
   const treat = item ? content.itemById.get(item) : undefined;
 
   const turn = (next: Leaf): void => {
@@ -152,22 +155,28 @@ function Pages({
         // a fast answer would take away the moment in which the bow is tied
         sleep(TYING_MS),
       ]);
-      useGiven.setState((now) => giveTo(now, page, person.playerId));
-      feel.success();
-      setSent(person);
+      arrived(person);
     } catch (error) {
-      feel.softNo();
-      refused(error, person.playerId);
+      refused(error, person);
     } finally {
       setSending(false);
     }
   }
+  function arrived(to: Person): void {
+    useGiven.setState((now) => giveTo(now, page, to.playerId));
+    feel.success();
+    setSent(to);
+  }
   /** Everything that was chosen stays in the box, except what cannot go. */
-  function refused(error: unknown, playerId: string): void {
-    switch (error instanceof NetError ? error.code : '') {
+  function refused(error: unknown, to: Person): void {
+    const code = error instanceof NetError ? error.code : '';
+    // the first one was not lost, only the answer to it. "One a day" would be a no to something that has worked
+    if (code === 'dailyCap' && unclear.current === to.playerId) return arrived(to);
+    feel.softNo();
+    switch (code) {
       case 'dailyCap':
         // the first page says why, and somebody else can be chosen there
-        useGiven.setState((now) => giveTo(now, page, playerId));
+        useGiven.setState((now) => giveTo(now, page, to.playerId));
         return setLeaf('whom');
       case 'notEnoughItems':
         setItem(null);
@@ -179,12 +188,18 @@ function Pages({
         friendsAgain();
         return setNote(t('gifts.notThere'));
       default:
+        if (mayTryAgain(error)) unclear.current = to.playerId;
         return setNote(problemText(t, error));
     }
   }
 
   const question = leaf === 'whom' ? t('gifts.whom') : leaf === 'picture' ? t('gifts.picture') : t('gifts.treat');
-  useSaid(sent ? null : question);
+  const said = enough && leaf === 'whom' ? t('gifts.enough', { count: limitPerDay }) : note;
+  // without a treat in the bag somebody says so on that page, and nobody asks for one
+  const asks = !sent && (leaf !== 'treat' || treatsOf(content, bag).length > 0);
+  useSaid(asks ? question : null);
+  // after the question, so that it is the one who speaks when both are new
+  useSaid(sent ? null : said);
 
   if (sent) {
     const others = people.some(({ playerId }) => !hadEnough(given, page, playerId));
@@ -213,7 +228,6 @@ function Pages({
   );
   // while nothing looks out of the box it moves up and leaves more room for the faces. On a low phone the last row of pictures needs a little of it
   const up = leaf === 'whom' && !emote ? size * 0.36 : isLow(height) ? SPACE.small : 0;
-  const said = enough && leaf === 'whom' ? t('gifts.enough', { count: limitPerDay }) : note;
   return (
     <>
       <Page

@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { colours, Icon, mix, SPACE, useText, Words } from '../../ui/index.ts';
+import { colours, Icon, mix, SPACE, useSaid, useText, Words } from '../../ui/index.ts';
 import { isLarge } from './friends.ts';
 
 /** One phone looks at the other, a grown-up on each side says yes, and then they sit together. */
@@ -13,6 +13,7 @@ const STEPS = [
 /** The way to a friend in three pictures, so that nobody has to read it. */
 export function NobodyYet() {
   const t = useText();
+  useSaid(t('friends.nobody'));
   const { width } = useWindowDimensions();
   const size = isLarge(width) ? 108 : 76;
   return (

@@ -8,6 +8,7 @@ import {
   Button,
   Card,
   colours,
+  Heard,
   Icon,
   inSentences,
   KeeperMedallion,
@@ -16,6 +17,7 @@ import {
   Rows,
   SPACE,
   Trouble,
+  toSay,
   useText,
   Words,
 } from '../../ui/index.ts';
@@ -134,14 +136,17 @@ function Ended({ trade, me, face }: OneProps) {
   const name = t.nickname(other.nickname);
   const { name: species } = useFacts(other.offer);
   const came = trade.status === 'done' ? other.offer : null;
+  const line = t(`trade.line.${lineOf(trade, me)}`, { name, species });
   return (
-    <Row
-      picture={<KeeperMedallion avatar={face} size={44} label="" />}
-      title={name}
-      text={t(`trade.line.${lineOf(trade, me)}`, { name, species })}
-      {...(came ? { end: <Somebody offer={came} size={44} /> } : {})}
-      testID={`over-${trade.id}`}
-    />
+    <Heard text={toSay(name, line)}>
+      <Row
+        picture={<KeeperMedallion avatar={face} size={44} label="" />}
+        title={name}
+        text={line}
+        {...(came ? { end: <Somebody offer={came} size={44} /> } : {})}
+        testID={`over-${trade.id}`}
+      />
+    </Heard>
   );
 }
 

@@ -1,12 +1,12 @@
 /**
- * The parcel in somebody's hands. It outlives the sheet: the server hands over what is inside at the first shake, so whoever closes
- * the sheet then finds the loose paper again later. Nothing that somebody has sent stays unseen.
+ * The parcel in somebody's hands. It outlives the sheet, and the app: the server hands over what is inside at the first shake and does not
+ * tell of it again, so whoever closes the sheet then finds the loose paper later. Nothing that somebody has sent stays unseen.
  */
 import type { GiftInfo } from '@game/core';
 import { createStore } from 'zustand/vanilla';
 import { NetError } from '../../contracts/services.ts';
 import type { Opening } from './gifts.ts';
-import { opening } from './gifts.ts';
+import { lyingThere, opening } from './gifts.ts';
 
 export interface Hands {
   owner: string | null;
@@ -23,7 +23,20 @@ const EMPTY: Hands = { owner: null, parcel: null, state: 'closed', error: null, 
 export const handsOf = (hands: Hands, playerId: string): Hands =>
   hands.owner === playerId ? hands : { ...EMPTY, owner: playerId };
 
-export function createHands(open: (id: string) => Promise<unknown>) {
+export interface Kept {
+  owner: string;
+  parcel: GiftInfo;
+}
+/** Where the phone keeps it while the app is closed. */
+export interface Drawer {
+  get(): Promise<Kept | null>;
+  set(kept: Kept): Promise<void>;
+  remove(): Promise<void>;
+}
+/** A phone that is full keeps nothing. The parcel can be opened all the same. */
+const quietly = (writing: Promise<void>): void => void writing.catch(() => undefined);
+
+export function createHands(open: (id: string) => Promise<unknown>, drawer: Drawer) {
   const store = createStore<Hands>(() => EMPTY);
 
   const change = (id: string, how: (now: Hands) => Partial<Hands>): void =>
@@ -41,19 +54,38 @@ export function createHands(open: (id: string) => Promise<unknown>) {
   }
 
   function putAway(id: string): void {
-    change(id, ({ away }) => ({ parcel: null, state: 'closed', error: null, away: new Set(away).add(id) }));
+    if (store.getState().parcel?.id !== id) return;
+    store.setState(({ away }) => ({ parcel: null, state: 'closed', error: null, away: new Set(away).add(id) }));
+    quietly(drawer.remove());
   }
 
   return {
     store,
     putAway,
+    /**
+     * Before the first look at the post: what this player had begun to open when the app was closed. The bow is tied again, because to ask the
+     * server once more is harmless. From then on `owner` is this player.
+     */
+    async find(playerId: string): Promise<void> {
+      if (store.getState().owner === playerId) return;
+      const kept = await drawer.get().catch(() => null);
+      if (kept && kept.owner !== playerId) quietly(drawer.remove());
+      store.setState((now) => {
+        // somebody was quicker and holds another one already
+        if (now.owner === playerId) return now;
+        const [parcel = null] = kept?.owner === playerId ? lyingThere([kept.parcel], EMPTY.away) : [];
+        return { ...EMPTY, owner: playerId, parcel };
+      });
+    },
     /** The first shake asks the server, so that nobody has to wait after the second one. */
     shake(playerId: string, parcel: GiftInfo): void {
       const before = handsOf(store.getState(), playerId);
       const same = before.parcel?.id === parcel.id;
       const state = same ? before.state : 'closed';
       store.setState({ ...before, parcel, state: opening(state, 'shake'), error: null });
-      if (state === 'closed') void ask(parcel.id);
+      if (state !== 'closed') return;
+      quietly(drawer.set({ owner: playerId, parcel }));
+      void ask(parcel.id);
     },
   };
 }

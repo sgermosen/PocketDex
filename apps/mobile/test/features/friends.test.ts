@@ -28,6 +28,7 @@ import {
   shake,
   treatsOf,
 } from '../../src/features/friends/gifts.ts';
+import type { Drawer, Kept } from '../../src/features/friends/hands.ts';
 import { createHands, handsOf } from '../../src/features/friends/hands.ts';
 import { LEGAL } from '../../src/generated/legal.ts';
 import { inviteLink } from '../../src/nav/invite.ts';
@@ -265,11 +266,26 @@ describe('the parcel in the hands', () => {
     grants: [],
     createdAt: 0,
   };
-  /** A server that answers when the test says so. */
-  function withServer() {
+  /** What stays on the phone when the app is closed. */
+  function createDrawer(): Drawer & { kept: Kept | null } {
+    const drawer = {
+      kept: null as Kept | null,
+      get: async () => drawer.kept,
+      set: async (kept: Kept) => {
+        drawer.kept = kept;
+      },
+      remove: async () => {
+        drawer.kept = null;
+      },
+    };
+    return drawer;
+  }
+  /** A server that answers when the test says so. The same drawer once more = the app was closed and opened again. */
+  function withServer(drawer: Drawer = createDrawer()) {
     const waiting: { id: string; answer(): void; refuse(error: unknown): void }[] = [];
     const hands = createHands(
       (id) => new Promise((answer, refuse) => waiting.push({ id, answer: () => answer(null), refuse })),
+      drawer,
     );
     const settle = () => new Promise((done) => setTimeout(done, 0));
     return { hands, waiting, settle, now: (playerId = 'me') => handsOf(hands.store.getState(), playerId) };
@@ -324,6 +340,67 @@ describe('the parcel in the hands', () => {
     hands.shake('me', parcel);
     expect(now('sister')).toMatchObject({ parcel: null, state: 'closed' });
     expect(now('me').parcel).toBe(parcel);
+  });
+
+  it('comes back with its bow tied when the app was closed after the first shake: the server does not tell of it again', async () => {
+    const drawer = createDrawer();
+    withServer(drawer).hands.shake('me', parcel);
+    const { hands, waiting, settle, now } = withServer(drawer);
+    expect(hands.store.getState().owner, 'nobody has looked into the drawer yet').toBeNull();
+    await hands.find('me');
+    expect(hands.store.getState()).toMatchObject({ owner: 'me', parcel, state: 'closed' });
+    hands.shake('me', parcel);
+    expect(waiting.map(({ id }) => id)).toEqual(['g1']);
+    waiting[0]!.answer();
+    await settle();
+    hands.shake('me', parcel);
+    expect(now().state).toBe('open');
+    hands.putAway(parcel.id);
+    expect(drawer.kept, 'it was seen, so nothing of it stays on the phone').toBeNull();
+  });
+
+  it('does not come back to somebody else, and does not stay on the phone then', async () => {
+    const drawer = createDrawer();
+    withServer(drawer).hands.shake('me', parcel);
+    const { hands, now } = withServer(drawer);
+    await hands.find('sister');
+    expect(hands.store.getState().owner).toBe('sister');
+    expect(now('sister').parcel).toBeNull();
+    expect(drawer.kept).toBeNull();
+  });
+
+  it('stays in the drawer when only this version of the game does not know its picture', async () => {
+    const drawer = createDrawer();
+    drawer.kept = { owner: 'me', parcel: { ...parcel, emote: 'a dragon' as GiftInfo['emote'] } };
+    const { hands, now } = withServer(drawer);
+    await hands.find('me');
+    expect(now().parcel).toBeNull();
+    expect(drawer.kept).not.toBeNull();
+  });
+
+  it('opens on a phone that can keep nothing', async () => {
+    const full = () => Promise.reject(new Error('The phone is full'));
+    const { hands, waiting, settle, now } = withServer({ get: full, set: full, remove: full });
+    await hands.find('me');
+    hands.shake('me', parcel);
+    hands.shake('me', parcel);
+    waiting[0]!.answer();
+    await settle();
+    expect(now().state).toBe('open');
+    hands.putAway(parcel.id);
+    await settle();
+    expect(now().parcel).toBeNull();
+  });
+
+  it('is not changed for another one by a drawer that opens slowly', async () => {
+    const drawer = createDrawer();
+    drawer.kept = { owner: 'me', parcel };
+    const { hands, now } = withServer(drawer);
+    const finding = hands.find('me');
+    const other = { ...parcel, id: 'g2' };
+    hands.shake('me', other);
+    await finding;
+    expect(now()).toMatchObject({ parcel: other, state: 'loose' });
   });
 });
 

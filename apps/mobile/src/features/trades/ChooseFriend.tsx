@@ -9,7 +9,6 @@ import {
   feel,
   glide,
   Icon,
-  inSentences,
   KeeperMedallion,
   LongList,
   Note,
@@ -19,11 +18,13 @@ import {
   SHADOW,
   SPACE,
   say,
+  toSay,
   useSaid,
   useText,
   useTheme,
   Words,
 } from '../../ui/index.ts';
+import { useFacts } from './Somebody.tsx';
 import { offers } from './trades.ts';
 
 export interface ChooseFriendProps {
@@ -50,7 +51,9 @@ export function ChooseFriend({ name, face, away, onShow, onBack }: ChooseFriendP
   const chosen = free.some((one) => one.uid === uid) ? uid : null;
   const [showing, setShowing] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  useSaid(t('trade.choose'));
+  // when everybody stays at home, that page says it
+  useSaid(free.length ? t('trade.choose') : null);
+  useSaid(note);
 
   async function show(): Promise<void> {
     if (!chosen || showing) return;
@@ -126,6 +129,7 @@ function Choice({ creature, chosen, width, onPress }: ChoiceProps) {
   const t = useText();
   const { accent, calm, readAloud, language } = useTheme();
   const species = useGame((g) => g.content.speciesById.get(creature.speciesId));
+  const { said } = useFacts(creature);
   const up = useSharedValue(chosen ? 1 : 0);
   useEffect(() => {
     up.value = glide(chosen ? 1 : 0, calm, 'pop');
@@ -144,7 +148,7 @@ function Choice({ creature, chosen, width, onPress }: ChoiceProps) {
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityLabel={inSentences([name, ...(creature.nickname ? [species.name] : []), level])}
+      accessibilityLabel={toSay(creature.nickname, said)}
       aria-checked={chosen}
       onPress={() => {
         feel.tap();

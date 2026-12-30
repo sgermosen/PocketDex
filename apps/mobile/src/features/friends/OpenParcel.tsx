@@ -16,6 +16,7 @@ import {
   SPACE,
   TOUCH_BIG,
   useFreeWindow,
+  useSaid,
   useText,
   Words,
 } from '../../ui/index.ts';
@@ -65,6 +66,10 @@ export function OpenParcel({ parcel, sender, hands, behind, onShake, onDone, onG
   };
   const line =
     state === 'closed' ? t('gifts.shake') : state === 'wait' ? t('common.network.loading') : t('gifts.again');
+  const trouble = error && state === 'closed' ? problemText(t, error) : null;
+  const label = inSentences([t('gifts.parcel', { name }), line]);
+  // once it is open, the picture has the word
+  useSaid(open ? null : (trouble ?? (state === 'closed' ? label : line)));
   return (
     <>
       <Page
@@ -99,7 +104,7 @@ export function OpenParcel({ parcel, sender, hands, behind, onShake, onDone, onG
               from={sender}
               state={state}
               size={size}
-              label={inSentences([t('gifts.parcel', { name }), line])}
+              label={label}
               hint={state === 'closed' && !steady && (!knows || idle)}
               onShake={shake}
             >
@@ -110,9 +115,9 @@ export function OpenParcel({ parcel, sender, hands, behind, onShake, onDone, onG
             <Inside parcel={parcel} name={name} />
           ) : (
             <View style={styles.words}>
-              {error && state === 'closed' ? (
+              {trouble ? (
                 // it asks for the same thing as the line whose place it takes
-                <Note text={problemText(t, error)} testID="trouble" />
+                <Note text={trouble} testID="trouble" />
               ) : (
                 <Words kind="title" align="center">
                   {line}
