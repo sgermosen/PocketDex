@@ -39,7 +39,8 @@ function squeezedBy(node: HTMLElement): HTMLElement | null {
   const line = Number.parseFloat(getComputedStyle(node).lineHeight);
   for (let box: HTMLElement | null = node; box; box = box.parentElement) {
     const { display, position, overflowY, paddingTop, paddingBottom } = getComputedStyle(box);
-    if (display === 'contents') continue;
+    // where things in a column have too little room, a browser takes it from the texts, and a phone lets them stand out a little
+    if (display === 'contents' || (box === node && !isFixed(node))) continue;
     if (box !== node && (overflowY === 'auto' || overflowY === 'scroll')) return null;
     const room = box.clientHeight - Number.parseFloat(paddingTop) - Number.parseFloat(paddingBottom);
     if (room < line + (isFixed(box) ? 0.5 : -0.5)) return box;
