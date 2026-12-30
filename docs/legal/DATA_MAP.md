@@ -77,7 +77,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | Creatures: kind, level, friendship, size, where and when it joined | `creatures`, `team`, `buddy` | The game | C / P | Profile | Family report, support. A trade shows one creature |
 | **Names of creatures**, free text up to 14 characters | `creatures[].nickname` | Fun | C / P | Profile | Own family, support. **Must never reach another family:** G23 |
 | Level, coins, things, clothes, garden | `xp`, `level`, `wallet`, `light`, `bag`, `wardrobe`, `pots`, `seedBox` | The game | C / P | Profile | Own, support. The level: also friends |
-| Album, charms, story, quests, walking goal, Family Trail | `album`, `charms`, `realm`, `realms`, `quests`, `walkGoal`, `trail` | The game | C / P | Profile | Own, support. What everybody did for the running family quest: own family |
+| Album, charms, story, quests, walking goal, Family Trail | `album`, `charms`, `realm`, `realms`, `quests`, `walkGoal`, `trail` | The game | C / P | Profile | Own, support. How much all the others together did for the running family quest: own family, never by name |
 | What is running now | `encounter`, `trails`, `personal`, `walkWell`, `chime`, `boosts`, `finder`, `outing`, `passDays` | Go on after a break | C / P | Minutes to days | Own, support |
 | Used map numbers | `claims`: opaque numbers with an end time | Nobody meets the same creature twice | C / P | Minutes to hours | Support, as numbers without a place |
 | "How does it feel?" answered, talks, walks together | `stats.feelingsAsked`, `feelingsRight`, `talks`, `together` | Rewards and the family report. Only counts, never an answer | C / P | Profile | Parents, support |
@@ -168,7 +168,7 @@ above the 3 km² which [Google calls "approximate"](https://developer.android.co
 | | Child | Parents | Other family | Support | Viewer, editor | Hosting, mail |
 |---|---|---|---|---|---|---|
 | Invented name, figure, level | Own family, friends | Yes | Friends | Yes | No | Stores it |
-| Metres and minutes | Own, and what everybody did for the running family quest | **All children** | No | Totals and today | Only sums of everybody | Stores it |
+| Metres and minutes | Own, and how much all the others together did for the running family quest | **All children** | No | Totals and today | Only sums of everybody | Stores it |
 | Pet names | Own | Export | **No** (G23) | Yes | No | Stores it |
 | Family name | Yes | Yes | No | No | No | Encrypted |
 | Email | No | Own | No | No | No | Mail company |
