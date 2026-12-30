@@ -35,8 +35,9 @@ test('a ribbon that is held draws itself slowly', async ({ game }) => {
   );
   await game.at('encounter');
   await expect(game.page.getByTestId('ribbon-hold-1')).toBeVisible();
-  // a whole ribbon takes three seconds, and on a busy machine a finger stays longer than it was told. The first moments need the usual time
-  await game.settled();
+  // the first moments of a page catch every touch, and they are over by the clock: once it stands still they would last for ever
+  await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
+  // a whole ribbon takes three seconds, and on a busy machine a finger stays longer than it was told
   await holdTime(game);
   await game.hold(['Hold'], () => pass(game, 0.7));
   await game.page.waitForTimeout(700);

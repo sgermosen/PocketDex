@@ -5,11 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-30 05:47
-by: 2026-12-30-a
+status: done
 needs: []
-files: [e2e/album.spec.ts, e2e/cosmetics.spec.ts, e2e/garden.spec.ts, e2e/photo.spec.ts, e2e/shell.spec.ts, e2e/store.spec.ts, e2e/support/game.ts, e2e/support/family.ts, apps/mobile/src/features/store/Doors.tsx, apps/mobile/src/features/album/use-turning.ts, apps/mobile/src/features/album/turning.ts (new), apps/mobile/src/features/garden/use-arrival.ts, apps/mobile/src/features/garden/GardenScreen.tsx, apps/mobile/src/state/session/store.ts, apps/mobile/test/session.test.ts, apps/mobile/test/features/album.test.ts, apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts, packages/i18n/src/en/album.ts, packages/i18n/src/es/album.ts, apps/mobile/src/features/album/AlbumScreen.tsx, apps/mobile/src/features/album/StickerPlace.tsx, apps/mobile/test/features/album-turning.test.ts (new), apps/mobile/test/ui/rows-that-wrap.test.ts]
+files: [e2e/album.spec.ts, e2e/cosmetics.spec.ts, e2e/garden.spec.ts, e2e/photo.spec.ts, e2e/shell.spec.ts, e2e/store.spec.ts, e2e/support/game.ts, e2e/support/family.ts, apps/mobile/src/features/store/Doors.tsx, apps/mobile/src/features/album/use-turning.ts, apps/mobile/src/features/album/turning.ts (new), apps/mobile/src/features/garden/use-arrival.ts, apps/mobile/src/features/garden/GardenScreen.tsx, apps/mobile/src/state/session/store.ts, apps/mobile/test/session.test.ts, apps/mobile/test/features/album.test.ts, apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts, packages/i18n/src/en/album.ts, packages/i18n/src/es/album.ts, apps/mobile/src/features/album/AlbumScreen.tsx, apps/mobile/src/features/album/StickerPlace.tsx, apps/mobile/src/features/album/book.ts, apps/mobile/test/features/album-turning.test.ts (new), apps/mobile/test/ui/rows-that-wrap.test.ts]
 verify: npm run look -- album cosmetics garden photo shell store
 parts: []
 ---
@@ -75,8 +73,12 @@ at the very end one commit with `[whole game]` in its message.
 **Looked at by 2026-12-30-a** (second pair of eyes, from 08:53 UTC). What was found and repaired:
 - **The app: an arrow and then a finger got the book stuck** on a busy phone. The app heard of the arrow only after the finger had pulled; the page of the finger was stopped for ever, the line below said another page than the one that was seen, and stickers did not answer. Three quick touches on the arrow could count as one,
   because it reckoned from the last picture. Now every message of a finger says how many arrows it knew of (`heard` in `use-turning.ts`), and arrows turn with `turnBy()`. A browser has one thread and cannot show it: `album-turning.test.ts` gives fingers and app a queue each (four of its tests were red before)
-- **The app:** on the smallest phone long names below the stickers touched each other ("Mallowink Muchocolate"): `lettersFor` in `StickerPlace.tsx`
+- **The app:** on the smallest phone long names below the stickers touched each other and the seam of the page ("Mallowink Muchocolate"). `wide()` in `book.ts` knows now that an M needs three times the room of an i, and 4 points stay free
 - **Left out silently, done now:** the two lines about `game.ts` below (07:05 UTC: 700 ms after a picture in several sizes, and the first line of the error in `✘ When "..." stopped`), and the row `who` in the garden (07:53 UTC, below the table)
+- **Every repair of the app was taken away once in a copy, and its test was red:** the end of the celebration (`garden:225`), the first wrong repair of it (`garden:196`), the door that looks again (`store:107`), the old gesture (`album:141` and `album:168`). So no longer wait covers a fault
+- **Up to five fingers drummed** on the album (12 times) and on a garden with three ready pots (10 times), on a processor eight times slower: the line below the book always named the page that was seen, every open pot had exactly one friend and one hello, and nothing got stuck. On the closed door of the store nothing went wrong either
+- **On machines of GitHub, 08:54 to 09:46 UTC, all green:** `photo`, `shell` and `store` (58), `cosmetics` (8), `album` (13, twice), `garden` (17, twice in one run), `store` with the new wait (21). `offer-pass`, `offer-thanks` and `offer-rides` show the right shelf now
+- Parts of `npm run check` that touch these files are green: types of mobile and e2e, biome, unit tests of album, garden, store, session, worklets, rows and i18n. The whole check and the commit with `[whole game]` are for the lead
 **Seen from outside (07:05 UTC), two things for `e2e/support/game.ts`:**
 - After `picture(name, { also: [...] })` the helper waits 300 ms, but a list takes every movement within 500 ms after a change of the size for the phone's own and goes back (`HANDS_BUSY_MS` in `apps/mobile/src/ui/surfaces/same-place.ts`). So `offer-pass`, `offer-thanks` and `offer-rides` of `e2e/store.spec.ts` show the suits at the top of the store, and the
   tests are green all the same. `await this.settled(also.length ? 700 : 300)` at the end of `picture()` repairs it (proven with a scratch test). Look at those three pictures afterwards
@@ -123,3 +125,8 @@ On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 2
 **Seen from outside** (2026-12-29-a, T-099, 07:53 UTC), one word in `features/garden/GardenScreen.tsx`, which you hold: on a real phone the row `who` never wraps, so the name of a friend is cut to what level and hearts leave of the line, also with usual letters: on a small phone *Dozibel* needs 68 points and gets 49, on one of 390 every name from about 13 letters on is too long (calculated with Yoga and our own fonts). A row never wraps there when exactly one thing in it may both grow and shrink
 ([ADD_A_SCREEN, 15](../docs/guides/ADD_A_SCREEN.md#15-the-flow-in-the-browser)). `style={styles.level}` on the words with the level and `level: { flexShrink: 1 }` repairs it, and the browser shows what it shows today. Then delete its line in `WAITS` of `apps/mobile/test/ui/rows-that-wrap.test.ts`.
 | `album`, seven tests at 07:50 | Four times **the app**: since 06:22 the line between the arrows of the smallest phone is one line, and "Here is room for all your friends" and "368 Brumigos live in your album" were cut there. Three times the test: it made the name of a friend from its id, and Snoozle is called Dozibel now | Shorter words in both languages. The test reads names from the content |
+
+**The complete run of 09:09 UTC (52718295866, commit `3fdb727`), read by the lead as its parts end.** Green: parts 4, 7 and 9. Red:
+- `less-motion.spec.ts:13` (part 5): *first-moments* never became 0. They end by the clock of the pictures (`FirstMoments.tsx`), and the test had already stopped it with `holdTime`. **Repaired by the lead at 09:57 UTC:** it waits for them before it stops the clock. The same trap waits for everybody who calls `holdTime` right after a page has come
+- `gifts.spec.ts:43` (part 5): 450 seconds were not enough, it stood at the picture in line 86. In the hands of T-062
+- `sizes.spec.ts:64`, part 1 of 4 (part 10): the friends in the garden were others, and the lantern in the attic swings. In the hands of T-274, which has the same dice for both phones since 09:30
