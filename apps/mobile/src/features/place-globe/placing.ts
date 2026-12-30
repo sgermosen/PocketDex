@@ -13,6 +13,12 @@ export interface Size {
   width: number;
   height: number;
 }
+/** What a window or a picture shows. All of them lie on the same flat ground, on which the middle is measured in metres. */
+export interface Frame extends Size {
+  middle: Vec2;
+  /** Points per metre. */
+  scale: number;
+}
 export type Direction = 'north' | 'east' | 'south' | 'west';
 
 /** Points per metre. */
@@ -25,6 +31,28 @@ export function scaleFor(radiusM: number, side: number): number {
 export function moved(from: Vec2, dx: number, dy: number, scale: number): Vec2 {
   'worklet';
   return { x: from.x - dx / scale, y: from.y + dy / scale };
+}
+
+/** Does the picture still fill the whole window, and is it sharp enough while something moves? */
+export function covers(picture: Frame, window: Frame): boolean {
+  'worklet';
+  const zoom = window.scale / picture.scale;
+  return (
+    zoom > 0.7 &&
+    zoom < 1.5 &&
+    Math.abs(window.middle.x - picture.middle.x) <= picture.width / picture.scale / 2 - window.width / window.scale / 2 &&
+    Math.abs(window.middle.y - picture.middle.y) <= picture.height / picture.scale / 2 - window.height / window.scale / 2
+  );
+}
+
+/** Good enough to stay when everything rests: sharp, and with room on all sides for the next push. */
+export function isFresh(picture: Frame, window: Frame): boolean {
+  const [x, y] = [window.middle.x - picture.middle.x, window.middle.y - picture.middle.y];
+  return (
+    Math.abs(window.scale / picture.scale - 1) < 0.01 &&
+    Math.abs(x) * window.scale < window.width * 0.12 &&
+    Math.abs(y) * window.scale < window.height * 0.12
+  );
 }
 
 /** So many metres east and north of a place: a place again, also on the other side of the 180th meridian. */

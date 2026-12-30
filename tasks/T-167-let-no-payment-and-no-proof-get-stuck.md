@@ -44,4 +44,8 @@ Three small holes, all found by reading the code. A family that has paid must ke
 - [ ] The verify command is green, and both tests of step 4 are green three times in a row while something else uses all processors
 
 ## Where it stands
-A builder works on it since 03:50 UTC, before T-085 changes the same `settlement.ts`. Then somebody else attacks it. Nothing is there yet.
+A builder works on it since 03:50 UTC, before T-085 changes the same `settlement.ts`. Then somebody else attacks it. Everything around it is read, step 1 is being written.
+**Next:** step 1, then 2 (adapter, settlement, job), 3, 4, the documents.
+
+**Decided, with the reason:**
+- The challenge is given back with its old end, so a silent service never makes one live longer. `busy` in every `INTEGRITY_MODE`: `attest` has no "only write it down", and the app goes on with the work challenge anyway

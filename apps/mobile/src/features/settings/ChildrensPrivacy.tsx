@@ -1,22 +1,11 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { LegalBlock, LegalId } from '../../contracts/legal.ts';
-import {
-  Card,
-  Heard,
-  hush,
-  IconButton,
-  LegalText,
-  SPACE,
-  Speaker,
-  Swiper,
-  say,
-  useText,
-  useTheme,
-} from '../../ui/index.ts';
+import { Card, Heard, hush, IconButton, LegalText, SPACE, Speaker, Swiper, useText, useTheme } from '../../ui/index.ts';
 import { Picture } from './Picture.tsx';
 import type { Told } from './settings.ts';
 import { aroundPictures, picturesOf } from './settings.ts';
+import { useVoice } from './voice.ts';
 
 export interface ChildrensPrivacyProps {
   blocks: readonly LegalBlock[];
@@ -62,7 +51,8 @@ function useSize(): number {
 
 function Sentence({ told: { label, sentence }, index, front }: { told: Told; index: number; front: boolean }) {
   const t = useText();
-  const { language, leftHanded } = useTheme();
+  const { leftHanded } = useTheme();
+  const tell = useVoice();
   const size = useSize();
   return (
     <Card style={styles.card}>
@@ -80,7 +70,7 @@ function Sentence({ told: { label, sentence }, index, front }: { told: Told; ind
               label={t('shell.story.readAloud')}
               size={48}
               feeling={null}
-              onPress={() => say({ text: sentence, who: 'wick', language })}
+              onPress={() => tell(sentence, 'wick')}
               testID={`hear-${index}`}
             />
           </View>

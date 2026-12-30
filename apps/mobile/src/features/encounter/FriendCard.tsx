@@ -10,7 +10,6 @@ import {
   Button,
   Card,
   colours,
-  hush,
   Icon,
   RibbonTitle,
   ROUND,
@@ -18,6 +17,7 @@ import {
   SPACE,
   say,
   Tag,
+  toSay,
   useEdges,
   useText,
   useTheme,
@@ -53,16 +53,21 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
   // the album remembers it at once, but the question stays until this card is closed
   const [knew] = useState(() => useGame.getState().player.album[species.id]?.talked === true);
   const [talked, setTalked] = useState(false);
-  const closing = knew ? species.gift : species.askTogether;
+  const heard = t('encounter.card.heard', { name: species.name });
+  const closing = talked ? heard : knew ? species.gift : species.askTogether;
   const asks = !knew && !talked;
 
-  const read = (): void => void say({ text: `${species.moment} ${closing}`, language });
+  const stop = useRef<() => void>(undefined);
+  const speak = (...lines: string[]): void => {
+    stop.current = say({ text: toSay(...lines), language });
+  };
+  const read = (): void => speak(species.moment, closing);
   const first = useRef({ read, readAloud, isNew });
   useEffect(() => {
     const now = first.current;
     services.audio.play(now.isNew ? 'new-page' : 'sticker-press');
     if (now.readAloud) now.read();
-    return hush;
+    return () => stop.current?.();
   }, []);
 
   return (
@@ -95,7 +100,7 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
             <Card look="felt" colour={species.tint[0]} stitched={false} style={[styles.talk, low && styles.lowTalk]}>
               <Icon name={talked ? 'heart' : knew ? 'gift' : 'talk'} size={low ? 30 : 40} />
               <Words kind="strong" style={styles.words} onPress={read}>
-                {talked ? t('encounter.card.heard', { name: species.name }) : closing}
+                {closing}
               </Words>
             </Card>
           </ScrollView>
@@ -111,6 +116,7 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
             onPress={() => {
               setTalked(true);
               onTalk();
+              if (readAloud) speak(heard);
             }}
             style={styles.asks}
             testID="encounter-talked"

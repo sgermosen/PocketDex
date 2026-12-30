@@ -93,7 +93,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | **Metres and minutes per day**, creatures helped, talks, outings, trades, kinds that were met | `player_days`, today also in `state.day` | Family report, family quest, numbers for everybody together | C / P | **90 days** | Parents. We tell the child that they can see it |
 | Metres since the start, by steps, live map or sofa | `stats.*Meters` | Goals of the game | C / P | Profile | Parents, support |
 | Part of the globe (inner, middle, outer) with each stretch of walking | Command `walk`, `ring` | How rare a creature may be | C / P | Not stored. Only with the encounter that is running | Nobody |
-| Time zone, time of the last move | `players.guard` | When a new day and the quiet hours start | I | Overwritten all the time | Own export |
+| Time zone, time of the last move | `players.guard` | When a new day and the quiet hours start, and which day a letter to a grown-up names | I | Overwritten all the time | Own export |
 | Received moves: random number, time, worked or not | `command_ids` | A lost answer does no harm | I | 8 days | Nobody |
 | **List of what came in and went out**, with the exact time | `ledger` | Fair trades, refunds, help after a mistake | C / P, I | Profile. Times too exact: G18 | Own export, support |
 | Signs of automatic play | `signals`: rule, points, short note | Fair trades. **Decides nothing alone** | I | 180 days | Support, own export |
@@ -208,7 +208,7 @@ The export (`GET /v1/account/export`) shows the same data to the grown-up, witho
 | **Is walking health data?** | We store metres and minutes per day. That is *activity* or *fitness* data and is declared in both stores. We store no pulse, weight, calories or medical facts, and we do not read Apple Health or Health Connect. Never use it for advertising, insurance or comparisons between children ([Apple 5.1.3](https://developer.apple.com/app-store/review/guidelines/#5.1.3)). Washington State has a wide definition of health data: L8 |
 | Does the server learn a place from the map numbers? | No. A number (`slot`) is mixed with a secret of 128 bits that only the family's phones know. Moves are not stored, and used numbers disappear after minutes or hours. **Do not start to store them:** a long list of numbers that follow each other could be compared with a street map |
 | Does the ring tell where a child is? | It says "inner, middle or outer part of a globe". We do not know where the globe is. The lawyer confirms that this is no location data (L1) |
-| Why the time zone? | Quiet hours and the new day have to start at the right time. It names a part of the world, never a place |
+| Why the time zone? | Quiet hours and the new day have to start at the right time, and a letter names the day where its reader lives. It names a part of the world, never a place |
 | Why a device number for children? | Only for "support for internal operations" in the words of COPPA: keep the login, protect against misuse. Section 6 of the notice says it, as [the rule asks](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.4) |
 | Profiling? | The risk score looks at impossible play only, and a person decides. No advertising, no prediction, no comparison |
 

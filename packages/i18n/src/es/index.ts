@@ -8,6 +8,7 @@ import { creature } from './creature.ts';
 import { encounter } from './encounter.ts';
 import { family } from './family.ts';
 import { familyStore } from './familyStore.ts';
+import { festival } from './festival.ts';
 import { friends } from './friends.ts';
 import { games } from './games.ts';
 import { garden } from './garden.ts';
@@ -43,6 +44,7 @@ export const es = {
   encounter,
   family,
   familyStore,
+  festival,
   friends,
   games,
   garden,

@@ -79,8 +79,8 @@ shown on a real PostgreSQL. `await this.lock(t, session.familyId);` as the first
 **Repaired** at 03:51 UTC: seen as an error 500 on the real PostgreSQL first, for a child that is removed as well as for a whole family; now both answer `notFound`. Test "get no code for somebody who is deleted in the same second" in `test/accounts/family.test.ts` (not in the list above, nobody had it).
 
 ## Where it stands
-In work since 2026-12-30 02:22. **Works:** all seven steps: the rules (`family-quest.ts`, also what the route answers: `familyQuestInfo`), `services/family-news.ts` and all its callers, `LiveStore.contentIn`, the route, `test/family-jar.test.ts` in memory and on a real PostgreSQL, the documents. `FAMILIES=200 npx vitest run --project server same-result` is
-green. All server tests in memory at 03:39: only two of `console/team.test.ts` were red, T-084 was changing them in that minute. **Missing:** `npm run simulate` once more after the last change of `sysFamily` (before it, the lines were the same as with the old rules), all server tests on the real PostgreSQL. The very next step: these two, then somebody else attacks it.
+In work since 2026-12-30 02:22. **Works:** all seven steps: the rules (`family-quest.ts`, also what the route answers: `familyQuestInfo`), `services/family-news.ts` and all its callers, `LiveStore.contentIn`, the route, `test/family-jar.test.ts` in memory and on a real PostgreSQL, the documents. `npm run simulate` prints the same lines as with the old
+rules (both from one copy of the checkout), `FAMILIES=200 npx vitest run --project server same-result` is green. All server tests in memory at 03:39: only two of `console/team.test.ts` were red, T-084 was changing them in that minute. **Missing:** all server tests on the real PostgreSQL. The very next step: that run, then somebody else attacks it.
 
 **Decisions, each with its reason**
 - **Only the same quest adds up**: the share of a member counts when number *and* id of the quest are the same. `familyQuest` is `pool[number % pool.length]`, so after a release with one more family quest the same number means another quest, and metres would fill a jar of Brumigos for nothing.

@@ -21,6 +21,13 @@ export interface Device extends KnownDevice {
   id: string;
   trust: DeviceTrust;
 }
+/** A row of `challenges`. Only the hash is kept, so nobody can read a challenge out of the database. */
+interface OpenChallenge {
+  hash: string;
+  device_id: string;
+  difficulty: number;
+  expires_at: number;
+}
 
 const CHALLENGE_MS = 10 * 60_000;
 /** The more challenges a network asks for, the more each of them costs: one more bit is twice the work. */
@@ -57,7 +64,7 @@ export class Devices {
   }
 
   async challenge(deviceId: string, network: string): Promise<ChallengeResponse> {
-    const { config, db, clock } = this.base;
+    const { config, clock } = this.base;
     const verified = await this.isVerified(deviceId);
     const asked = this.limiter.count(`challenge:${network}`);
     this.limiter.take(`challenge:${network}`, { max: 2_000, windowS: 600 });
@@ -65,19 +72,21 @@ export class Devices {
     const difficulty = verified ? 0 : config.workBits + extra;
     const challenge = randomToken();
     const expiresAt = clock.now() + CHALLENGE_MS;
-    await db.query('INSERT INTO challenges (hash, device_id, difficulty, expires_at) VALUES ($1, $2, $3, $4)', [
-      tokenHash(challenge),
-      deviceId,
-      difficulty,
-      expiresAt,
-    ]);
+    await this.keepChallenge({ hash: tokenHash(challenge), device_id: deviceId, difficulty, expires_at: expiresAt });
     return { challenge, difficulty, expiresAt };
   }
 
+  private async keepChallenge(c: OpenChallenge): Promise<void> {
+    await this.base.db.query(
+      'INSERT INTO challenges (hash, device_id, difficulty, expires_at) VALUES ($1, $2, $3, $4)',
+      [c.hash, c.device_id, c.difficulty, c.expires_at],
+    );
+  }
+
   /** Every challenge works once, for the device that asked for it. */
-  private async takeChallenge(challenge: string, deviceId: string): Promise<{ difficulty: number }> {
-    const [row] = await this.base.db.query<{ difficulty: number }>(
-      'DELETE FROM challenges WHERE hash = $1 AND device_id = $2 AND expires_at > $3 RETURNING difficulty',
+  private async takeChallenge(challenge: string, deviceId: string): Promise<OpenChallenge> {
+    const [row] = await this.base.db.query<OpenChallenge>(
+      'DELETE FROM challenges WHERE hash = $1 AND device_id = $2 AND expires_at > $3 RETURNING hash, device_id, difficulty, expires_at',
       [tokenHash(challenge), deviceId, this.base.clock.now()],
     );
     if (!row) throw refuse('challenge');
@@ -85,8 +94,18 @@ export class Devices {
   }
 
   async attest(request: AttestDeviceRequest & { deviceId: string }): Promise<AttestDeviceResponse> {
-    await this.takeChallenge(request.challenge, request.deviceId);
-    const { trust, key } = await this.verifier.register(request);
+    // taken before Apple or Google are asked: two requests at the same moment must not both get an answer for it
+    const challenge = await this.takeChallenge(request.challenge, request.deviceId);
+    let answer: Awaited<ReturnType<IntegrityVerifier['register']>>;
+    try {
+      answer = await this.verifier.register(request);
+    } catch (error) {
+      this.base.log.error({ err: error }, 'integrity service is not reachable');
+      // nobody has said a word about this phone, so it may ask again with the same challenge, until its old end
+      await this.keepChallenge(challenge);
+      throw refuse('busy', undefined, { retryAfter: 5 });
+    }
+    const { trust, key } = answer;
     const now = this.base.clock.now();
     // trust only grows: a failed attempt must not switch off the phone of somebody else
     const [row] = await this.base.db.query<{ trust: DeviceTrust }>(

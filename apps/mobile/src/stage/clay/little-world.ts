@@ -65,7 +65,7 @@ export function littleLand(world: Miniature, theme: Colours, key: string): Model
     const tone = i % 2 ? blend(theme.groundAlt, theme.accent, 0.1) : blend(theme.ground, '#ffffff', 0.2);
     const edge = [0, 0.012, 0.03, 0.05, 0.07].map((d) => radius - d);
     kit.lathe(
-      [[radius, -0.02], ...[...edge, ...[0.7, 0.45, 0.2, 0].map((t) => (radius - 0.07) * t)].map((r): [number, number] => {
+      [[radius, -0.08], ...[...edge, ...[0.7, 0.45, 0.2, 0].map((t) => (radius - 0.07) * t)].map((r): [number, number] => {
         const inside = Math.min(1, (radius - r) / 0.07);
         return [r, top * Math.sqrt(1 - (1 - inside) ** 2)];
       })],
@@ -81,6 +81,7 @@ export function littleLand(world: Miniature, theme: Colours, key: string): Model
 
   const dice = seeded(key);
   for (const { wide, line } of paths) pathOf(kit, line, wide, world, theme, dice);
+  stairs(kit, paths[1]!.line.at(-1)!, hills[0]!, theme);
 
   // the shore, and water with a bright rim
   const { x: px, z: pz, radius } = pond;
@@ -106,7 +107,7 @@ export function littleLand(world: Miniature, theme: Colours, key: string): Model
       shade: 0,
       color: ([x, , z]) => {
         const r = Math.hypot(x - px, z - pz) / radius;
-        return blend(theme.water, '#ffffff', 0.12 + 0.3 * smooth(0.55, 1, r) + 0.08 * Math.sin(r * 26));
+        return blend(theme.water, theme.path, 0.1 + 0.34 * smooth(0.5, 1, r) + 0.07 * Math.sin(r * 26));
       },
     },
     40,
@@ -155,6 +156,23 @@ function pathOf(kit: Modeller, line: V3[], wide: number, { ground, pond }: Minia
   }
 }
 
+/** Three steps up to the landmark, from the end of its lane. */
+function stairs(kit: Modeller, [x, , z]: V3, hill: Miniature['hills'][number], theme: Colours): void {
+  const [dx, dz] = [hill.x - x, hill.z - z];
+  const long = Math.hypot(dx, dz);
+  const turn: V3 = [0, (Math.atan2(dx, dz) * 180) / Math.PI, 0];
+  const color = blend(theme.path, '#ffffff', 0.25);
+  for (let i = 0; i < 3; i++) {
+    const away = long - hill.radius + i * 0.024;
+    kit.box(
+      [0.092 - i * 0.008, hill.high * 0.36 * (i + 1) + 0.03, 0.034],
+      0.008,
+      { at: [x + (dx / long) * away, -0.024, z + (dz / long) * away], turn, color, shade: 0.25 },
+      1,
+    );
+  }
+}
+
 /** Little bushes, buttons and flowers where nothing else stands: they make the big things big. */
 function tufts(kit: Modeller, world: Miniature, theme: Colours, dice: () => number): void {
   const { home, pieces, pond, hills, paths, ground } = world;
@@ -164,7 +182,7 @@ function tufts(kit: Modeller, world: Miniature, theme: Colours, dice: () => numb
     ...pieces.filter(({ role }) => role !== 'boat').map((one): [number, number, number] => [one.at[0], one.at[2], one.room * 0.8]),
     ...paths.flatMap(({ wide, line }) => line.map(([x, , z]): [number, number, number] => [x, z, wide * 0.72])),
   ];
-  const bush = [blend(theme.ground, '#ffffff', 0.42), blend(theme.groundAlt, theme.water, 0.22)];
+  const bush = [blend(theme.ground, '#ffffff', 0.5), blend(theme.accent, '#ffffff', 0.45)];
   const petals = [theme.accent, '#ffffff', '#ffd166', theme.water];
   for (let tries = 0, made = 0; tries < 500 && made < 36; tries++) {
     const [angle, away] = [dice() * Math.PI * 2, Math.sqrt(dice()) * (LAND - 0.05)];
@@ -208,6 +226,12 @@ const WINDOWS: ReadonlyArray<readonly [at: V3, turn: number, wide: number, tall:
 ];
 export const CHIMNEY: V3 = [0.24, 1.02, -0.16];
 
+/** Yellow turns into olive under the moon, so a roof of a yellow globe is of coral. */
+const roofOf = (accent: string): V3 => {
+  const [r, g, b] = toLinear(accent);
+  return g > r * 0.3 && b < r * 0.25 ? blend(accent, '#e2504a', 0.85) : [r, g, b];
+};
+
 /** The house of the family, the same in every globe. Its windows are of light: finish glow. One unit high, its door looks at us. */
 export function littleHouse(theme: Colours): Modeller {
   const kit = modeller();
@@ -221,12 +245,13 @@ export function littleHouse(theme: Colours): Modeller {
   // a roof of thick soft rolls
   const rolls = 6;
   const over = DEEP + 0.075;
-  const light = blend(theme.accent, '#ffffff', 0.2);
+  const tile = roofOf(theme.accent);
+  const light = between(tile, [1, 1, 1], 0.2);
   for (const s of [-1, 1])
     for (let i = 0; i < rolls; i++) {
       const t = (i + 0.35) / rolls;
       const [x, y] = [s * (0.02 + 0.53 * t), RIDGE + 0.045 - 0.53 * t];
-      roll(kit, [x, y, over], [x, y, -over], 0.074, i % 2 ? light : toLinear(theme.accent));
+      roll(kit, [x, y, over], [x, y, -over], 0.074, i % 2 ? light : tile);
     }
   roll(kit, [0, RIDGE + 0.05, over + 0.015], [0, RIDGE + 0.05, -over - 0.015], 0.07, light);
 

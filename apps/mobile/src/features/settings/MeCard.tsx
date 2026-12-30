@@ -14,13 +14,13 @@ import {
   Row,
   Rows,
   SPACE,
-  say,
   TOUCH,
   useText,
   useTheme,
   Words,
 } from '../../ui/index.ts';
 import { HelpPicture, HelpTray } from './HelpTray.tsx';
+import { useAnswer } from './voice.ts';
 
 /** Another one than this: a throw of the dice always changes something. */
 function otherThan(name: string): string {
@@ -33,7 +33,8 @@ function otherThan(name: string): string {
 /** Who plays here: name, clothes, and how much Wick helps. */
 export function MeCard() {
   const t = useText();
-  const { calm, language, readAloud } = useTheme();
+  const { calm } = useTheme();
+  const answer = useAnswer();
   const { nickname: name, avatar, helper } = useGame((g) => g.player.profile);
   const level = useGame((g) => g.player.level);
   const xp = useGame((g) => g.player.xp);
@@ -43,7 +44,7 @@ export function MeCard() {
   const rename = (next: string): void => {
     services.audio.play('sticker-press');
     useGame.getState().run({ type: 'profile.update', patch: { nickname: next } });
-    if (readAloud) say({ text: t.nickname(next), language });
+    answer(t.nickname(next));
   };
   const roll = (): void => {
     setOld(old ?? name);

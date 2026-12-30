@@ -1,5 +1,6 @@
 /** Quality level for components. The meter changes it at most once, the battery saver whenever a grown-up likes. */
 import { useEffect } from 'react';
+import { useReducedMotion } from 'react-native-reanimated';
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
 import { useDevice } from '../state/index.ts';
@@ -27,13 +28,16 @@ export function useMeter(running: boolean, undisturbed: () => boolean): void {
   }, [running, fixed, level, undisturbed]);
 }
 
+/** Somebody wants it calm: the switch of the game, or the phone, which asks this of every app. */
+export function useCalm(): boolean {
+  const asked = useReducedMotion();
+  return useDevice((state) => state.settings.calmMotion) || asked;
+}
 export function useQuality(): Quality {
   const level = useStore(measured, (state) => state.level);
   const batterySaver = useDevice((state) => state.settings.batterySaver);
-  const calmMotion = useDevice((state) => state.settings.calmMotion);
-  return qualityFor(level, { batterySaver, calmMotion });
+  return qualityFor(level, { batterySaver, calmMotion: useCalm() });
 }
-export const useCalm = (): boolean => useDevice((state) => state.settings.calmMotion);
 /** Lamps, sails and leaves move by themselves, unless somebody wants it calm or the phone has enough to do. */
 export function useStillThings(): boolean {
   const calm = useCalm();

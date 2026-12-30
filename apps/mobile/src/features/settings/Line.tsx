@@ -1,22 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 import { services } from '../../services/index.ts';
 import { useDevice } from '../../state/index.ts';
-import {
-  Heard,
-  hush,
-  Icon,
-  Row,
-  Slider,
-  SPACE,
-  say,
-  Toggle,
-  toSay,
-  useText,
-  useTheme,
-  vinyl,
-  Words,
-} from '../../ui/index.ts';
+import { Heard, hush, Icon, Row, Slider, SPACE, Toggle, toSay, useText, vinyl, Words } from '../../ui/index.ts';
 import type { Look, SwitchRow } from './settings.ts';
+import { useAnswer } from './voice.ts';
 
 /** A sign on a round toy: its colour is easier to find again than its shape. */
 export function Badge({ sign, colour }: Look) {
@@ -63,7 +50,7 @@ export function Group({
 /** On or off. Touch the words to hear them, touch the switch to change it. */
 export function SwitchLine({ id, sign, colour, phoneAsks }: SwitchRow) {
   const t = useText();
-  const { language } = useTheme();
+  const answer = useAnswer();
   const on = useDevice((d) => d.settings[id]) || phoneAsks;
   const title = t(`settings.switch.${id}.title`);
   const text = phoneAsks ? t('settings.comfort.phoneAsks') : t(`settings.switch.${id}.text`);
@@ -71,9 +58,9 @@ export function SwitchLine({ id, sign, colour, phoneAsks }: SwitchRow) {
   const change = (next: boolean): void => {
     useDevice.getState().change({ [id]: next });
     if (id === 'haptics' && next) services.haptics.play('success');
-    if (id === 'readAloud') return next ? void say({ text: t('settings.sound.hello'), who: 'wick', language }) : hush();
-    if (useDevice.getState().settings.readAloud)
-      say({ text: `${title}: ${t(next ? 'rules.on' : 'rules.off')}`, language });
+    if (id !== 'readAloud') answer(`${title}: ${t(next ? 'rules.on' : 'rules.off')}`);
+    else if (next) answer(t('settings.sound.hello'), 'wick');
+    else hush();
   };
   return (
     <Heard text={toSay(title, text)}>
