@@ -2,14 +2,14 @@ import type { MatchDef, RealmDef, StageDef } from '@game/core';
 import { autoAction, BALANCE, legalActions, suggestTeam } from '@game/core';
 import type { MusicId } from '@game/sound-factory/ids';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { StageCue, StageScene } from '../../contracts/stage.ts';
 import { nav, useAwake, useInFront, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useStage, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { useGame, useWorld } from '../../state/index.ts';
-import { feel, READING_WIDTH, SPACE, toast, useText } from '../../ui/index.ts';
+import { feel, READING_WIDTH, SPACE, say, toast, useText, useTheme } from '../../ui/index.ts';
 import { useNotesBelow } from '../../ui/shell/toasts.ts';
 import type { Beat } from './beats.ts';
 import { beatsOf, NOBODY_YET, viewOf } from './beats.ts';
@@ -22,12 +22,12 @@ import { heartsNow, outcomeOf, spoken } from './outcome.ts';
 import { belowOf, PlayTable, plateOf } from './PlayTable.tsx';
 import type { Friend } from './people.ts';
 import { friendsOf, guestOnStage, onStage } from './people.ts';
-import { wordsOf } from './SayLine.tsx';
+import { heardOf, wordsOf } from './SayLine.tsx';
 import type { Move, Solo } from './solo.ts';
 import { begin, move, report, sitDown } from './solo.ts';
 import { useAsking } from './use-asking.ts';
 import { useDuo } from './use-duo.ts';
-import { useForeground, useHint, useSteady } from './use-ease.ts';
+import { tellListener, useForeground, useHint, useSteady } from './use-ease.ts';
 import { useShow } from './use-show.ts';
 
 /** Remembers that this family has seen how a ring closes. */
@@ -46,6 +46,7 @@ interface Round {
 /** Chairs, then the two rugs, then everybody sits. */
 export function CheerOff({ realm, def, match }: { realm: RealmDef; def: StageDef; match: MatchDef }) {
   const t = useText();
+  const { readAloud, language } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const content = useGame((g) => g.content);
@@ -60,6 +61,8 @@ export function CheerOff({ realm, def, match }: { realm: RealmDef; def: StageDef
   const [solo, setSolo] = useState<Solo | null>(null);
   /** The rules are ahead of the picture, and a finger can be quicker than both. */
   const now = useRef<Solo | null>(null);
+  /** Who has cheered for whom already: from the second time on the cheer is praised, and not once more the soft spot. */
+  const knows = useRef(new Set<string>());
   const [round, setRound] = useState<Round>({ team: [], hearts: [] });
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   /** The rules did not want it, for example because the same player has finished it on another phone. */
@@ -73,11 +76,16 @@ export function CheerOff({ realm, def, match }: { realm: RealmDef; def: StageDef
   const missing = useStageMissing();
   const duo = useDuo();
   const cue = (one: StageCue): void => (missing ? duo.play(one) : stage.cue(one));
-  const tell = ({ cue: cues, sound, touch, words }: Beat): void => {
+  const tell = ({ cue: cues, sound, touch, words, ear }: Beat): void => {
     for (const one of cues ? [cues].flat() : []) cue(one);
     if (sound) services.audio.play(sound);
     if (touch) services.haptics.play(touch);
-    if (words) AccessibilityInfo.announceForAccessibility(wordsOf(words, t, round.team, content).text);
+    if (words) {
+      const { text } = wordsOf(words, t, round.team, content);
+      tellListener(text);
+      if (readAloud) say({ text, language });
+    }
+    if (ear) tellListener(heardOf(ear, t, round.team, content));
   };
 
   const running = solo?.match.status === 'running';
@@ -96,6 +104,8 @@ export function CheerOff({ realm, def, match }: { realm: RealmDef; def: StageDef
   useMusic(playing ? (match.guardian ? 'guardian' : 'cheer-off') : (realm.theme.music as MusicId));
 
   const start = (): void => {
+    // two quick touches are one start
+    if (now.current) return;
     const game = useGame.getState();
     if (chosen.join() !== game.player.team.join()) {
       const result = game.run({ type: 'creature.team', uids: chosen });
@@ -105,6 +115,7 @@ export function CheerOff({ realm, def, match }: { realm: RealmDef; def: StageDef
     const next = begin(player, def, content);
     if (!next) return;
     now.current = next;
+    knows.current.clear();
     setSolo(next);
     setOutcome(null);
     setRound({
@@ -127,7 +138,10 @@ export function CheerOff({ realm, def, match }: { realm: RealmDef; def: StageDef
       useGame.getState().run({ type: 'flag', key: RING_TIP, value: 1 });
     }
     const { match: after } = step.solo;
-    play(beatsOf(before.match, step.events, after, LANE, (id) => content.speciesById.get(id)?.trick.id));
+    const pair = `${before.match.foe}:${before.match.lanes[LANE]!.active}`;
+    const known = knows.current.has(pair);
+    if (one.do === 'cheer' || one.do === 'special') knows.current.add(pair);
+    play(beatsOf(before.match, step.events, after, LANE, (id) => content.speciesById.get(id)?.trick.id, known));
     if (after.status === 'running') return;
     // at once: whoever closes the app during the last cheer has won all the same
     const result = useGame.getState().run(report(step.solo));

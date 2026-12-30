@@ -1,5 +1,5 @@
 /** Every 3D scene without its screen: shows at once when the engine, a model or the light is broken. Look at the pictures in .shots/stage. */
-import type { StageCreature, StageScene, StageTap } from '../apps/mobile/src/contracts/stage.ts';
+import type { KeeperLook, StageCreature, StageScene, StageTap } from '../apps/mobile/src/contracts/stage.ts';
 import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, SIZES, test } from './support/game.ts';
 
@@ -21,24 +21,59 @@ const SCENES: Record<string, StageScene> = {
   },
 };
 
-for (const [name, scene] of Object.entries(SCENES))
-  test(name, async ({ game }) => {
-    await game.open({ age: 'kid', stage: true });
-    await game.do((g, wanted) => g.scene(wanted), scene);
-    expect(await game.do((g) => g.stage(40_000)), 'the scene should be ready').toBe(true);
-    await game.picture(name, { languages: ['en'] });
-  });
-
-/** Before the handshake the globe sleeps. This is what children see for the rest of the walk. */
-test('globe-walk and globe-overview', async ({ game }) => {
-  await game.open({ age: 'kid', stage: true });
+async function show(game: Game, scene: StageScene): Promise<void> {
+  await game.do((g, wanted) => g.scene(wanted), scene);
+  expect(await game.do((g) => g.stage(40_000)), 'the scene should be ready').toBe(true);
+}
+/** Out for a walk, with a few footprints behind the keeper. */
+async function stroll(game: Game): Promise<void> {
   await game.do(async (g) => {
     g.run({ type: 'outing.start', together: true });
     await g.move('steps');
     g.scene({ kind: 'globe', view: 'follow' });
     await g.walk(40, 20);
   });
-  expect(await game.do((g) => g.stage(40_000))).toBe(true);
+  expect(await game.do((g) => g.stage(40_000)), 'the globe should be ready').toBe(true);
+}
+const keeperOf = (game: Game): Promise<KeeperLook> =>
+  game.do((g) => {
+    const { profile, wardrobe } = g.state().player;
+    return { avatar: profile.avatar, equipped: wardrobe.equipped };
+  });
+const campfire = (keeper: KeeperLook): StageScene => ({ kind: 'campfire', friends: [friend('snoozle')], keeper });
+
+for (const [name, scene] of Object.entries(SCENES))
+  test(name, async ({ game }) => {
+    await game.open({ age: 'kid', stage: true });
+    await show(game, scene);
+    await game.picture(name, { languages: ['en'] });
+  });
+
+/**
+ * Slow phones, and everybody with the battery saver, see the same scenes without bloom. What is soft must stay soft there: lay these pictures
+ * beside the ones of the other tests. The engine once painted a dark edge around everything that lets something through.
+ */
+test('low: the Mist, petals, a campfire and a walk on a slow phone', async ({ game }) => {
+  await game.open({ age: 'kid', stage: true });
+  const keeper = await keeperOf(game);
+  await game.do((g) => g.quality('low'));
+  await show(game, SCENES['encounter-mist']!);
+  await game.picture('low-mist', { languages: ['en'] });
+  await game.do((g) => g.weather('petals'));
+  await show(game, SCENES['encounter-clear']!);
+  await game.do((g) => g.stage(40_000, 2));
+  await game.picture('low-petals', { languages: ['en'] });
+  await game.do((g) => g.weather(null));
+  await show(game, campfire(keeper));
+  await game.picture('low-campfire', { languages: ['en'] });
+  await stroll(game);
+  await game.picture('low-walk', { languages: ['en'] });
+});
+
+/** Before the handshake the globe sleeps. This is what children see for the rest of the walk. */
+test('globe-walk and globe-overview', async ({ game }) => {
+  await game.open({ age: 'kid', stage: true });
+  await stroll(game);
   await game.picture('globe-walk', { languages: ['en'] });
   await game.do((g) => g.scene({ kind: 'globe', view: 'overview' }));
   await game.page.waitForTimeout(2_500);
@@ -85,18 +120,10 @@ test('globe-water: the water of a town, and nobody at its edge', async ({ game }
 
 test('showcase-keeper and campfire', async ({ game }) => {
   await game.open({ age: 'kid', stage: true });
-  const keeper = await game.do((g) => {
-    const { profile, wardrobe } = g.state().player;
-    return { avatar: profile.avatar, equipped: wardrobe.equipped };
-  });
-  await game.do((g, k) => g.scene({ kind: 'showcase', subject: { keeper: k } }), keeper);
-  expect(await game.do((g) => g.stage(40_000))).toBe(true);
+  const keeper = await keeperOf(game);
+  await show(game, { kind: 'showcase', subject: { keeper } });
   await game.picture('showcase-keeper', { languages: ['en'] });
-  await game.do(
-    (g, k) => g.scene({ kind: 'campfire', friends: [{ key: 'a', speciesId: 'snoozle' }], keeper: k }),
-    keeper,
-  );
-  expect(await game.do((g) => g.stage(40_000))).toBe(true);
+  await show(game, campfire(keeper));
   await game.picture('campfire', { languages: ['en'] });
 });
 

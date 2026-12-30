@@ -3,6 +3,7 @@ import { BALANCE, charmEffect } from '@game/core';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
+  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -30,6 +31,9 @@ import { Sparks } from './Plates.tsx';
 import type { Friend } from './people.ts';
 import { SIGN } from './people.ts';
 
+/** Also on a phone that wants less motion: otherwise the hint would be over before anybody has seen it. */
+const SLOW = { duration: 400, reduceMotion: ReduceMotion.Never };
+
 interface Hopping {
   /** Hops once: this is what Wick would take. */
   hops?: boolean;
@@ -46,7 +50,7 @@ function Hop({ hops = false, shines = false, round, children }: Hopping) {
     if (!hops) return;
     // calm motion does not jump: the toy only comes up and stays there for a while
     up.value = calm
-      ? withSequence(withTiming(0.5, { duration: 400 }), withDelay(1_600, withTiming(0, { duration: 400 })))
+      ? withSequence(withTiming(0.5, SLOW), withDelay(1_600, withTiming(0, SLOW), SLOW.reduceMotion))
       : withSequence(withTiming(1, { duration: 170 }), glide(0, false, 'pop'));
   }, [hops, calm, up]);
   useEffect(() => {

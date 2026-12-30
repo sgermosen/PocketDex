@@ -3,7 +3,7 @@ import { useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTi
 import type { StageCue } from '../../contracts/stage.ts';
 import { playFx } from '../../fx/index.ts';
 import { useTheme } from '../../ui/index.ts';
-import { TRAVEL_MS } from './beats.ts';
+import { guestKey, TRAVEL_MS } from './beats.ts';
 
 type Side = 'own' | 'foe';
 export type Cheer = Extract<StageCue, { cue: 'cheer' }> & { id: number };
@@ -18,6 +18,8 @@ export function useDuo() {
   const [leaves, setLeaves] = useState<string | null>(null);
   const hop = { own: useSharedValue(0), foe: useSharedValue(0) };
   const push = { own: useSharedValue(0), foe: useSharedValue(0) };
+  /** Counts how often somebody was glad, by key of the stage: also those who only wait. */
+  const [glad, setGlad] = useState<Record<string, number>>({});
   const spin = useSharedValue(0);
   const next = useRef(1);
   const moves = useRef({ hop, push });
@@ -46,6 +48,9 @@ export function useDuo() {
       } else if (cue.cue === 'trick') {
         jump('own', 44);
         if (!calm) spin.value = withSequence(withTiming(1, { duration: 620 }), withTiming(0, { duration: 0 }));
+      } else if (cue.cue === 'clip') {
+        setGlad((before) => ({ ...before, [cue.key]: (before[cue.key] ?? 0) + 1 }));
+        if (cue.key.startsWith(guestKey(''))) jump('foe', 22, 2);
       } else if (cue.cue === 'hearts') {
         playFx('hearts');
         jump('own', 24);
@@ -56,5 +61,5 @@ export function useDuo() {
     },
     [calm, spin],
   );
-  return { play, cheer, leaves, hop, push, spin };
+  return { play, cheer, leaves, glad, hop, push, spin };
 }

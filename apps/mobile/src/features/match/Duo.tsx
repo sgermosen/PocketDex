@@ -1,5 +1,5 @@
 /** The two rugs on a phone without the 3D picture: our friend in front on the left, the guest at the back on the right. */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import Animated, {
@@ -7,9 +7,13 @@ import Animated, {
   FadeIn,
   FadeInRight,
   interpolate,
+  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
+  withRepeat,
+  withSequence,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { alpha, colours, ELEMENT_COLOURS, glide, Icon, mix, Portrait, useTheme } from '../../ui/index.ts';
@@ -67,8 +71,7 @@ export function Duo({ team, guests, view, moves, top, bottom }: DuoProps) {
             { left: left + wide * 0.04 + i * small * 1.12, top: own.y - size * 0.62 - small, width: small },
           ]}
         >
-          <Portrait species={one.species} size={small} prismatic={one.prismatic} />
-          {view.resting.includes(one.uid) ? <Icon name="moon" size={small * 0.5} style={styles.nap} /> : null}
+          <Waits friend={one} size={small} naps={view.resting.includes(one.uid)} glad={moves.glad[one.uid] ?? 0} />
         </Animated.View>
       ))}
       {guest ? (
@@ -105,6 +108,30 @@ export function Duo({ team, guests, view, moves, top, bottom }: DuoProps) {
         />
       ) : null}
     </View>
+  );
+}
+
+/** Somebody who watches from behind, and hops when it was lovely. */
+function Waits({ friend, size, naps, glad }: { friend: Friend; size: number; naps: boolean; glad: number }) {
+  const { calm } = useTheme();
+  const up = useSharedValue(0);
+  // whoever comes back from the rug does not hop for something that was long ago
+  const seen = useRef(glad);
+  useEffect(() => {
+    if (glad === seen.current) return;
+    seen.current = glad;
+    if (calm) return;
+    up.value = withRepeat(
+      withSequence(withTiming(size * 0.24, { duration: 140 }), withSpring(0, { damping: 11, stiffness: 300 })),
+      2,
+    );
+  }, [glad, calm, size, up]);
+  const hops = useAnimatedStyle(() => ({ transform: [{ translateY: -up.value }] }));
+  return (
+    <Animated.View style={hops}>
+      <Portrait species={friend.species} size={size} prismatic={friend.prismatic} />
+      {naps ? <Icon name="moon" size={size * 0.5} style={styles.nap} /> : null}
+    </Animated.View>
   );
 }
 
@@ -182,9 +209,12 @@ function Somebody({ species, prismatic = false, at, hop, push, spin, to, leaves 
 function Wave({ cheer, from, to }: { cheer: Cheer; from: Spot; to: Spot }) {
   const way = useSharedValue(0);
   useEffect(() => {
+    const reduceMotion = ReduceMotion.Never;
     way.value = withDelay(
       BREATH_MS,
-      withTiming(1.5, { duration: (TRAVEL_MS - BREATH_MS) * 1.5, easing: Easing.linear }),
+      withTiming(1.5, { duration: (TRAVEL_MS - BREATH_MS) * 1.5, easing: Easing.linear, reduceMotion }),
+      // it is the only thing that shows who cheers for whom, so it also travels on a phone that wants less motion
+      reduceMotion,
     );
   }, [way]);
   const { main } = ELEMENT_COLOURS[cheer.element];

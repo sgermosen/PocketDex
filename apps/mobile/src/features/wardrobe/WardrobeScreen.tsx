@@ -34,6 +34,8 @@ const DRAWERS: readonly DrawerId[] = ['me', ...COSMETIC_SLOTS];
 const LOW = 700;
 /** Six tabs of "Me" side by side need a little more than the usual column of the smallest phones. */
 const NARROW = 340;
+/** A tablet has room for a larger drawing. */
+const WIDE = 700;
 
 /** What the dice have changed, as it was before them. */
 interface Before {
@@ -152,6 +154,7 @@ export function WardrobeScreen() {
   });
   const drawer = bigButtons ? TOUCH + 8 : TOUCH;
   const plate = bigButtons ? 88 : 76;
+  const drawn = width < WIDE ? 1 : 1.6;
 
   return (
     <OnStage
@@ -222,13 +225,13 @@ export function WardrobeScreen() {
       instead={
         <View style={styles.instead}>
           <View style={styles.line}>
-            <KeeperMedallion avatar={avatar} size={160} label={t.nickname(player.profile.nickname)} />
-            {beside ? <CosmeticMedallion cosmetic={beside} size={132} /> : null}
+            <KeeperMedallion avatar={avatar} size={160 * drawn} label={t.nickname(player.profile.nickname)} />
+            {beside ? <CosmeticMedallion cosmetic={beside} size={132 * drawn} /> : null}
           </View>
           {others.length ? (
             <View style={styles.line}>
               {others.map((look) => (
-                <CosmeticMedallion key={look.id} cosmetic={look} size={64} />
+                <CosmeticMedallion key={look.id} cosmetic={look} size={64 * drawn} />
               ))}
             </View>
           ) : null}
@@ -238,7 +241,7 @@ export function WardrobeScreen() {
     >
       {beside && !noPicture ? (
         <View style={[styles.beside, leftHanded ? styles.right : styles.left]} pointerEvents="none">
-          <CosmeticMedallion cosmetic={beside} size={low ? 96 : 120} />
+          <CosmeticMedallion cosmetic={beside} size={low ? 96 : 104} />
         </View>
       ) : null}
     </OnStage>
@@ -248,7 +251,8 @@ export function WardrobeScreen() {
 const styles = StyleSheet.create({
   paper: { gap: SPACE.small },
   low: { paddingVertical: SPACE.medium, gap: SPACE.tiny },
-  wider: { marginHorizontal: -SPACE.small, paddingHorizontal: SPACE.small },
+  // the shelves run out right at the edge here, and its round corners stay round
+  wider: { marginHorizontal: -SPACE.small, paddingHorizontal: SPACE.small, overflow: 'hidden' },
   inset: { paddingHorizontal: SPACE.tiny },
   instead: { alignItems: 'center', gap: SPACE.medium },
   line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },

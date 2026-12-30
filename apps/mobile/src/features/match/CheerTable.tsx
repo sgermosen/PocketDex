@@ -16,8 +16,8 @@ import {
   useTheme,
   Words,
 } from '../../ui/index.ts';
-import type { Grade, View as Sight } from './beats.ts';
 import { Bloom } from './Bloom.tsx';
+import type { Grade, View as Sight } from './beats.ts';
 import { ClosingRing } from './ClosingRing.tsx';
 import type { Measures } from './measures.ts';
 import { PaperFan } from './PaperFan.tsx';
@@ -25,6 +25,7 @@ import type { Friend } from './people.ts';
 import { feelsOf, SayLine } from './SayLine.tsx';
 import type { Move } from './solo.ts';
 import { CheerToy, FriendToy, SideToy, SnackToy, SpecialToy } from './Toys.tsx';
+import { useAloud } from './use-ease.ts';
 
 export interface CheerTableProps {
   /** How the table looks right now. It walks behind the rules. */
@@ -66,20 +67,33 @@ type Aim = 'cheer' | 'special';
  * whole screen, because the ring may be touched anywhere in the lower part.
  */
 export function CheerTable(props: CheerTableProps) {
+  const { measures, below, onMove } = props;
+  /** The last touch that was measured. Every one of them gets a light of its own, whatever lies on the table meanwhile. */
+  const [hit, setHit] = useState<{ id: number; grade: Grade } | null>(null);
+  const move = (one: Move): void => {
+    if ('timing' in one) setHit((last) => ({ id: (last?.id ?? 0) + 1, grade: timingGrade(one.timing) }));
+    onMove(one);
+  };
+  return (
+    <>
+      <OnTheTable {...props} onMove={move} />
+      {hit ? <Bloom key={hit.id} grade={hit.grade} size={measures.big} middle={middleOf(measures, below)} /> : null}
+    </>
+  );
+}
+
+/** From the lower edge of the screen to the middle of the big toy. */
+const middleOf = ({ big, row }: Measures, below: number): number => below + row - big / 2;
+
+function OnTheTable(props: CheerTableProps) {
   const { view, lane, legal, guest, team, waits, on, walks, steady, tolerance, hint, teaches, measures, below, reach } =
     props;
-  const { wordsAt } = props;
+  const { wordsAt, onMove } = props;
   const t = useText();
   const { leftHanded } = useTheme();
   const { width, height } = useWindowDimensions();
   const [aim, setAim] = useState<Aim | null>(null);
   const [tray, setTray] = useState(false);
-  /** The last touch that was measured. Every one of them gets a light of its own. */
-  const [hit, setHit] = useState<{ id: number; grade: Grade } | null>(null);
-  const onMove = (move: Move): void => {
-    if ('timing' in move) setHit((last) => ({ id: (last?.id ?? 0) + 1, grade: timingGrade(move.timing) }));
-    props.onMove(move);
-  };
   const { big, side, row } = measures;
   const narrow = width < NARROW;
 
@@ -92,7 +106,7 @@ export function CheerTable(props: CheerTableProps) {
   const friend = team[view.active];
   const wind = view.fan;
   const guards = lane.phase === 'guard' && !waits;
-  const middle = below + row - big / 2;
+  const middle = middleOf(measures, below);
   const ring = { size: big, middle, reach, tolerance, on: on && !walks };
 
   const choose = (one: Aim): void => {
@@ -110,7 +124,6 @@ export function CheerTable(props: CheerTableProps) {
     </View>
   ) : null;
   const place = { bottom: below, height: row };
-  const bloom = hit && waits ? <Bloom key={hit.id} grade={hit.grade} size={big} middle={middle} /> : null;
 
   if (walks && !waits) return <Still place={place} />;
   if (wind && friend) {
@@ -148,8 +161,9 @@ export function CheerTable(props: CheerTableProps) {
           />
         ) : null}
         {guards ? hand : null}
-        {bloom}
-        {wind.hug === null && wordsAt !== null ? <Prompt text={words} icon="emote-hug" bottom={wordsAt} /> : null}
+        {wind.hug === null && wordsAt !== null ? (
+          <Prompt text={words} icon="emote-hug" bottom={wordsAt} aloud={lane.turns <= 1} />
+        ) : null}
       </>
     );
   }
@@ -173,9 +187,8 @@ export function CheerTable(props: CheerTableProps) {
           <ClosingRing {...ring} label={t('match.play.now')} onTap={(timing) => onMove({ do: aim, timing })} />
         )}
         {waits ? null : hand}
-        {bloom}
         {teaches && !waits && wordsAt !== null ? (
-          <Prompt text={t('match.play.ring')} icon="spark" bottom={wordsAt} />
+          <Prompt text={t('match.play.ring')} icon="spark" bottom={wordsAt} aloud />
         ) : null}
       </>
     );
@@ -246,14 +259,18 @@ export function CheerTable(props: CheerTableProps) {
 }
 
 /** What the ring asks for. Above everything that a closing ring covers. */
-const Prompt = ({ text, icon, bottom }: { text: string; icon: IconName; bottom: number }) => (
-  <View style={[styles.place, styles.prompt, { bottom }]} pointerEvents="none">
-    <SayLine text={text} icon={icon} />
-  </View>
-);
+function Prompt({ text, icon, bottom, aloud }: { text: string; icon: IconName; bottom: number; aloud: boolean }) {
+  useAloud(aloud ? text : null);
+  return (
+    <View style={[styles.place, styles.prompt, { bottom }]} pointerEvents="none">
+      <SayLine text={text} icon={icon} />
+    </View>
+  );
+}
 
 function Still({ place }: { place: { bottom: number; height: number } }) {
   const t = useText();
+  useAloud(t('match.play.still'));
   return (
     <Animated.View entering={FadeIn.duration(250)} style={[styles.place, styles.wide, place]} testID="match-still">
       <View style={styles.sign} aria-hidden>
