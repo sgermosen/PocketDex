@@ -1,13 +1,13 @@
 # Builds the real iOS and Android apps, starts them once and keeps a picture as proof. No accounts needed: the Android
 # package is signed with a debug key and the iOS build is for the simulator. Store builds: docs/DEPLOYMENT.md.
-# Runs on the default branch, by hand, or when the commit message contains [native].
+# Runs on the default branch, by hand, or when the message of one of the pushed commits contains [native].
 name: Native apps
 on:
   push:
     branches: [master, main, "claude/**"]
   workflow_dispatch:
 concurrency:
-  group: native-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[native]') }}
+  group: native-${{ github.ref }}-${{ contains(join(github.event.commits.*.message), '[native]') }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -18,7 +18,7 @@ env:
 jobs:
   assets:
     name: Models and sounds
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master' || contains(github.event.head_commit.message, '[native]')
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master' || contains(join(github.event.commits.*.message), '[native]')
     uses: ./.github/workflows/assets.yml
 
   android:

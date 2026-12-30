@@ -18,8 +18,9 @@ import { IconButton, useText } from '../ui/index.ts';
 import { Board } from './Board.tsx';
 import type { RibbonWayProps } from './DrawnRibbon.tsx';
 import { DRAWN_FOR_YOU, SIGNS } from './DrawnRibbon.tsx';
-import { onGlass, useGlass } from './glass.ts';
+import { useGlass } from './glass.ts';
 import { HoldButton } from './HoldButton.tsx';
+import { onGlass } from './pane.ts';
 import { RibbonOnGlass } from './Ribbon.tsx';
 import { useRibbonSound } from './ribbon-sound.ts';
 

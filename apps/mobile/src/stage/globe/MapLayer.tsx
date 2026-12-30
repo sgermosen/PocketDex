@@ -42,7 +42,7 @@ export function useMap(): GlobeMap {
 }
 
 /** The old version stays until the new one can be seen. */
-function Piece({ piece, visible }: { piece: MapPiece; visible: boolean }) {
+function Piece({ piece, visible, unseen }: { piece: MapPiece; visible: boolean; unseen: boolean }) {
   const [shown, setShown] = useState<AssetSource | null>(null);
   const uriOf = (file: AssetSource): string => (typeof file === 'number' ? String(file) : file.uri);
   const files = shown && uriOf(shown) !== uriOf(piece.file) ? [shown, piece.file] : [piece.file];
@@ -55,6 +55,7 @@ function Piece({ piece, visible }: { piece: MapPiece; visible: boolean }) {
           material={piece.glow ? 'lamp' : 'world'}
           shadow={!piece.glow && piece.id !== ISLAND}
           waits={false}
+          unseen={unseen}
           onReady={() => file === piece.file && setShown(file)}
         />
       ))}
@@ -120,7 +121,7 @@ function Layer({ visible }: { visible: boolean }) {
     <ViroNode ref={node} visible={visible}>
       {pieces.map((piece) =>
         missing.has(piece.id) ? null : (
-          <Piece key={`${key}-${piece.id}`} piece={piece} visible={!hidden.has(piece.id)} />
+          <Piece key={`${key}-${piece.id}`} piece={piece} visible={!hidden.has(piece.id)} unseen={!visible} />
         ),
       )}
     </ViroNode>

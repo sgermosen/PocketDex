@@ -15,6 +15,8 @@ import { Sparkles } from '../fx/index.ts';
 import { colours, mix, useTheme } from '../ui/index.ts';
 
 const RAYS = 9;
+/** Radius of the white light right behind the sticker, which has 20. */
+const GLOW = 36;
 /** Times as wide as somebody. */
 const WIDE = 2.5;
 const TURN_MS = 48_000;
@@ -51,9 +53,9 @@ export function Halo({ tint, size }: { tint: readonly [string, string]; size: nu
     width,
     height: width,
   } as const;
-  const light = (id: string, colour: string, most: number) => (
-    <RadialGradient id={`${scope}${id}`} cx="50" cy="50" r="50" gradientUnits="userSpaceOnUse">
-      <Stop offset="0.3" stopColor={colour} stopOpacity={most} />
+  const light = (id: string, colour: string, most: number, reach = 50) => (
+    <RadialGradient id={`${scope}${id}`} cx="50" cy="50" r={reach} gradientUnits="userSpaceOnUse">
+      <Stop offset="0.35" stopColor={colour} stopOpacity={most} />
       <Stop offset="1" stopColor={colour} stopOpacity={0} />
     </RadialGradient>
   );
@@ -66,13 +68,13 @@ export function Halo({ tint, size }: { tint: readonly [string, string]; size: nu
         <Animated.View style={[StyleSheet.absoluteFill, slowly]}>
           <Svg width={width} height={width} viewBox="0 0 100 100">
             <Defs>
-              {light('a', mix(tint[0], '#ffffff', 0.45), 0.75)}
-              {light('b', mix(tint[1], '#ffffff', 0.45), 0.75)}
-              {light('c', colours.paperLight, 0.85)}
+              {light('a', mix(tint[0], '#ffffff', 0.35), 0.9)}
+              {light('b', mix(tint[1], '#ffffff', 0.35), 0.9)}
+              {light('c', colours.paperLight, 1, GLOW)}
             </Defs>
             <Path d={FIRST} fill={`url(#${scope}a)`} />
             <Path d={SECOND} fill={`url(#${scope}b)`} />
-            <Circle cx="50" cy="50" r="34" fill={`url(#${scope}c)`} />
+            <Circle cx="50" cy="50" r={GLOW} fill={`url(#${scope}c)`} />
           </Svg>
         </Animated.View>
       </Animated.View>

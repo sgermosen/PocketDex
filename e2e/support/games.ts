@@ -19,8 +19,8 @@ import { tippyTap } from '../../apps/mobile/src/games/models/tippy-tap.ts';
 import { LULLABY, ROW } from '../../apps/mobile/src/games/numbers.ts';
 import type { Game } from './game.ts';
 
-/** One drawn picture stands for so much time: a phone that is not the newest. */
-const FRAME_MS = 1000 / 30;
+/** One drawn picture stands for so much time: a phone that is tired. The games themselves allow twice as much. */
+const FRAME_MS = 50;
 
 declare global {
   interface Window {
@@ -123,8 +123,8 @@ const HANDS: Record<MiniGameId, Hand> = {
         if (!inward || big) await mouse.up();
         holds = inward;
       }
-      if (turn === 14) yield 'grows';
-      await pass(game, 0.15);
+      if (turn === 7) yield 'grows';
+      await pass(game, 0.3);
     }
     await mouse.up();
   },

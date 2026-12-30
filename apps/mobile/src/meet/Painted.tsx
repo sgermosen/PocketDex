@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import type { StageCue } from '../contracts/stage.ts';
 import { MistVeil, playFx } from '../fx/index.ts';
+import { useArrived } from '../nav/index.ts';
 import { glide, Portrait, usePicture, useTheme } from '../ui/index.ts';
 import { ACTING_S, poseOf } from './acting.ts';
 import { Halo } from './Halo.tsx';
@@ -122,6 +123,7 @@ export function Painted({ species, prismatic, mist, moves, still = false, room }
   const face = bright !== null && dim !== null;
   const middle = useSharedValue(0);
   const fit = useSharedValue(0);
+  const seen = useSharedValue(0);
   const clock = useSharedValue(0);
   const cover = useSharedValue(1);
   // calm motion keeps the pose and loses the haste; a friend has nothing to act any more
@@ -132,11 +134,12 @@ export function Painted({ species, prismatic, mist, moves, still = false, room }
   const size = room ? Math.min(1, Math.max(0.4, (room.height - 12) / side)) : 0;
   useEffect(() => {
     if (!size) return;
-    // the first place is simply there, afterwards it glides as the camera would
+    // at first somebody appears there, afterwards it glides as the camera would
     middle.value = known.current ? glide(to, calm, 'settle') : to;
     fit.value = known.current ? glide(size, calm, 'settle') : size;
+    seen.value = withTiming(1, { duration: 500 });
     known.current = true;
-  }, [to, size, calm, middle, fit]);
+  }, [to, size, calm, middle, fit, seen]);
   useEffect(() => {
     clock.value = 0;
     clock.value = withRepeat(withTiming(ACTING_S, { duration: ACTING_S * 1_000, easing: Easing.linear }), -1);
@@ -153,7 +156,7 @@ export function Painted({ species, prismatic, mist, moves, still = false, room }
     const act = poseOf(mood, clock.value);
     const breath = calm ? 0 : 0.012 * Math.sin((clock.value * Math.PI * 2) / BREATH_S);
     return {
-      opacity: fit.value === 0 ? 0 : 1 - away.value,
+      opacity: seen.value * (1 - away.value),
       transform: [
         { translateX: away.value * width * 0.55 + shiver.value * 9 + act.x * side * much.value },
         { translateY: middle.value - side / 2 + jump.value + act.y * side * much.value },
@@ -185,13 +188,20 @@ export function Painted({ species, prismatic, mist, moves, still = false, room }
   );
 }
 
-/** Reports where the free middle of the screen lies. */
+/** Reports where the free middle of the screen lies, as soon as the screen itself stands still. */
 export function Middle({ onRoom }: { onRoom(room: { middle: number; height: number }): void }) {
+  const arrived = useArrived();
   const place = useRef<ComponentRef<typeof View>>(null);
-  const measure = (): void =>
+  const latest = useRef(onRoom);
+  latest.current = onRoom;
+  const measure = useCallback((): void => {
+    if (!arrived) return;
     place.current?.measureInWindow((_x, y, _width, height) => {
-      if (height > 0) onRoom({ middle: y + height / 2, height });
+      if (height > 0) latest.current({ middle: y + height / 2, height });
     });
+  }, [arrived]);
+  // once when it has arrived, afterwards whenever the room gets bigger or smaller
+  useEffect(measure, [measure]);
   return (
     <View
       ref={place}

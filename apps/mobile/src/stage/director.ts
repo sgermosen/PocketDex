@@ -82,7 +82,7 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
   /** What is still on its way, and since when. */
   const loading = new Map<symbol, number>();
   /** Everything that was asked for and is not there yet, also what nobody waits for. */
-  const missing = new Set<symbol>();
+  const missing = new Map<symbol, { name: string; unseen: boolean }>();
   const cueListeners = new Set<Listener<StageCue>>();
   const tapListeners = new Set<Listener<StageTap>>();
   let waiting: Array<{ cue: StageCue; at: number }> = [];
@@ -177,20 +177,23 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
       }
     },
 
-    /** Something of the set is still being loaded. Call the result when it is there. waits = the curtain stays closed until then. */
-    loading(waits = true, name = 'something'): () => void {
-      const mark = Symbol(name);
-      missing.add(mark);
+    /**
+     * Something of the set is still being loaded. Call the result when it is there. waits = the curtain stays closed until then.
+     * unseen = it is for later, nobody can see it in this set.
+     */
+    loading(waits = true, name = 'something', unseen = false): () => void {
+      const mark = Symbol('loading');
+      missing.set(mark, { name, unseen });
       if (waits) loading.set(mark, clock);
       return () => {
         loading.delete(mark);
         missing.delete(mark);
       };
     },
-    /** Really everything is there. The curtain opens earlier, but a picture for people to judge waits for this. */
+    /** Nothing at all is on its way any more. */
     complete: (): boolean => ready() && missing.size === 0,
-    /** Names of what is not there yet, for somebody who wonders why it takes so long. */
-    awaited: (): string[] => [...missing].map(({ description }) => description!),
+    /** Names of what still has to come into the picture. The curtain opens earlier, but a picture for people to judge waits for the last one. */
+    awaited: (): string[] => [...missing.values()].flatMap(({ name, unseen }) => (unseen ? [] : [name])),
 
     /** Effects that are asked for during a scene change wait for the new set. */
     cue(cue: StageCue): void {

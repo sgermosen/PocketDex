@@ -91,7 +91,8 @@ function Body({ block, onFollow }: Omit<BlockProps, 'first'>) {
   if (block.kind === 'list') return <List list={block} onFollow={onFollow} />;
   if (block.kind === 'heading') return null;
   // the consent begins with its title as a bold line
-  if (block.words.every((word) => word.bold)) return <LegalLine kind="heading" words={block.words} />;
+  if (block.words.every((word) => word.bold))
+    return <LegalLine kind="heading" accessibilityRole="header" words={block.words} />;
   const [word, ...more] = block.words;
   // nothing but the way itself: the button says it
   if (word && more.length === 0 && leadsTo(block).length > 0) return null;

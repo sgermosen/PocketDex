@@ -285,10 +285,10 @@ function main(check) {
   const lock = JSON.parse(read('package-lock.json'));
   const carried = JSON.parse(read(BY_HAND));
   const places = unique([...reachable(lock, APP), ...ALSO_INSIDE.map((name) => placeOf(lock, APP, name))]);
-  if (!places.every((place) => existsSync(`${root}${place}`))) throw new Error('Packages are missing. Run: npm ci');
-
   const packages = shipped(lock, places);
-  const problems = [...refused(packages, carried), ...unsettled(lock, places, carried)];
+  const problems = places.every((place) => existsSync(`${root}${place}`))
+    ? [...refused(packages, carried), ...unsettled(lock, places, carried)]
+    : ['Packages are missing. Run: npm ci'];
   if (!problems.length) {
     const files = {
       'docs/THIRD_PARTY.md': documentFile(packages, carried),

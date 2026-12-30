@@ -60,9 +60,13 @@ describe('the director of the stage', () => {
     expect(director.ready()).toBe(true);
     expect(director.complete()).toBe(false);
     expect(director.awaited()).toEqual(['fence']);
+    // the streets behind the scene are on their way, too, but nobody misses them in this picture
+    const later = director.loading(false, 'streets', true);
     arrived();
-    expect(director.complete()).toBe(true);
     expect(director.awaited()).toEqual([]);
+    expect(director.complete()).toBe(false);
+    later();
+    expect(director.complete()).toBe(true);
   });
 
   it('does not wait for ever for a file that never comes', () => {

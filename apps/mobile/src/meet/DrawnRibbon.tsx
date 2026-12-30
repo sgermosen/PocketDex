@@ -7,7 +7,8 @@ import type { IconName } from '../ui/index.ts';
 import { Button, useText } from '../ui/index.ts';
 import type { RibbonWord } from './Board.tsx';
 import { Board } from './Board.tsx';
-import { offGlass, onGlass, useGlass } from './glass.ts';
+import { useGlass } from './glass.ts';
+import { offGlass, onGlass } from './pane.ts';
 import { RibbonOnGlass, SETTLE_MS, useRibbon } from './Ribbon.tsx';
 import type { RibbonBoardProps } from './RibbonBoard.tsx';
 import { useRibbonSound } from './ribbon-sound.ts';
@@ -38,7 +39,7 @@ export function DrawnRibbon({ seal, tint, tolerance, duet, onHands, onDone }: Ri
   const [drawing, setDrawing] = useState<readonly number[]>([]);
   const [word, setWord] = useState<RibbonWord>(duet ? 'duet' : 'draw');
   const [closing, setClosing] = useState(false);
-  const ribbons = [useRibbon(), useRibbon()];
+  const ribbons = [useRibbon(size), useRibbon(size)];
   const sound = useRibbonSound();
   /** What the fingers have done since the last picture. */
   const now = useRef({ strands, drawing });

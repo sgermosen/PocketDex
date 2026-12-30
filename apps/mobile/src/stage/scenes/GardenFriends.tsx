@@ -11,14 +11,14 @@ import { loop } from '../loop.ts';
 import { seeded } from '../math.ts';
 import { useCalm } from '../use-quality.ts';
 import type { Placed } from './GardenFriend.tsx';
-import { friendHeight, GardenFriend } from './GardenFriend.tsx';
+import { friendHeight, friendWidth, GardenFriend } from './GardenFriend.tsx';
 import type { Guest } from './garden-guests.ts';
 import { atHome, changed, sleepsAt } from './garden-guests.ts';
 import type { Idea, Life } from './garden-life.ts';
 import { createLife } from './garden-life.ts';
 import type { Garden } from './garden-places.ts';
 import { away, closestPlaces, FRONT, placesFor } from './garden-places.ts';
-import { gateFor } from './garden-ways.ts';
+import { elbowOf, gateFor } from './garden-ways.ts';
 import type { Daytime } from './use-daytime.ts';
 
 /** The curtain waits for these; the others appear one after the other. */
@@ -68,6 +68,7 @@ const dwellersOf = (guests: readonly Guest[], { day, part }: Daytime) =>
       uid: friend.uid,
       sleepy: sleepsAt(part, speciesOf(friend.speciesId), friend.uid, day),
       pace: paceOf(friend),
+      wide: elbowOf(friendWidth(friend)),
     }));
 
 export function GardenFriends({ friends, buddy, pots, garden, time, watched }: Props) {
@@ -105,7 +106,8 @@ export function GardenFriends({ friends, buddy, pots, garden, time, watched }: P
     const opened = old.filter(({ id }) => seedIn(old, id) && !seedIn(pots, id)).map(({ id }) => id);
     const next = changed(before, friends, opened);
     const stand = new Map(before.map(({ friend: { uid }, home }) => [uid, life.where(uid) ?? home]));
-    const uids = next.filter(({ leaves }) => !leaves).map(({ friend }) => friend.uid);
+    const dwellers = dwellersOf(next, time);
+    const uids = dwellers.map(({ uid }) => uid);
     const front = [...life.spots].find(([, spot]) => spot === FRONT)?.[0];
     const places =
       ground.current === garden
@@ -113,17 +115,20 @@ export function GardenFriends({ friends, buddy, pots, garden, time, watched }: P
         : closestPlaces(garden, new Map([...stand].filter(([uid]) => uids.includes(uid))), front);
     ground.current = garden;
     const spots = placesFor(garden, uids, buddy, places);
-    life.people(dwellersOf(next, time), spots, buddy);
+    life.people(dwellers, spots, buddy);
     for (const [i, pot] of pots.entries()) if (pot.seed && !seedIn(old, pot.id)) life.clear(garden.pots[i]!);
 
     setGuests(
       next.map((guest): Placed => {
         const { uid } = guest.friend;
-        const others = uids.filter((other) => other !== uid).flatMap((other) => stand.get(other) ?? []);
+        const others = dwellers.flatMap((other) => {
+          const at = other.uid === uid ? undefined : stand.get(other.uid);
+          return at ? [{ ...at, wide: other.wide }] : [];
+        });
         const same = before.find(({ friend }) => friend.uid === uid);
         if (same?.leaves === guest.leaves) return { ...same, ...guest };
         const at = stand.get(uid) ?? garden.spots[spots.get(uid) ?? 0]!;
-        const gate = calm ? at : gateFor(at, garden, others);
+        const gate = calm ? at : gateFor({ ...at, wide: elbowOf(friendWidth(guest.friend)) }, garden, others);
         const side = Math.sign(gate.x - at.x) * 90;
         if (same) return { ...same, ...guest, gate: guest.leaves ? { ...gate, yaw: side } : null };
         const pot = garden.pots[pots.findIndex(({ id }) => id === guest.comes)];

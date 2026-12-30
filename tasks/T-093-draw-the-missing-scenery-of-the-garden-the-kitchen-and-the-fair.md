@@ -121,3 +121,13 @@ fields today: on the map, behind every meeting and in every match. You write one
 - *Windows and gates have their own four corners* (`[[-0.5,-0.5,0.03],[0.5,-0.5,0.03],[0.5,0.5,0.48],[-0.5,0.5,0.48]]`): the outline `arch` loses its lower left corner as soon as it has fewer than about 35 points.
 - *Boats keep their underside at -0.03*: `y = 0` is the water line, but the check warns from -0.04 on. The app may lower them by a few centimetres.
 - *Four small bushes stand at the foot of the toaster*: they make a mountain out of it, and they keep it apart from the creature `toastuvius`.
+- **Hullabaloo Fair is finished** (popcorn-tree, sugar-cloud-bush, striped-tent, little-carousel, bulb-garland-post, queue-rope, swan-boat, helter-skelter): four looks passed, one sheet with all eight looked at,
+  no warnings, tidy.
+- *The jokes come from `looks/briefs/hullabaloo-fair.json`* wherever they do not contradict the lines above: the clown's shoe on the doormat, the empty pole of the carousel, the firefly, the boot that is first in line,
+  the popcorn on the bench of the swan, the cushions at the end of the slide. The colours and shapes are those of this task.
+- *The popcorn is nine small `fluff`s with yellow hull spots*, not the kit part `smoke`: they look like popcorn and cost less. What lies on the ground is `"loose": true`, otherwise the check calls it floating.
+- *No bite in the sugar cloud*: a `dent` in pink wool looks like a bruise. The piece on the ground tells the same story.
+- *Five lights hang on the post, but the fifth is a firefly.* It sits on the dark bulb on top; the bulbs have leaves, because they grow. The arms come forward a little, so that the side is not one thin line.
+- *The boot is teal and carries the ticket*: yellow vanished between the brass posts, and a ticket on the ground cannot be seen from a child's height.
+- *The slide consists of two tubes*, a flat floor and a standing rim: one flat band is a thin line from the side. It ends 0.3 above the ground, in the cushions.
+- *A `smooth` lathe with few points instead of rounded corners* wherever a round thing is big: `nv` hardly limits the rows of rounded corners, and then everything else gets corners.

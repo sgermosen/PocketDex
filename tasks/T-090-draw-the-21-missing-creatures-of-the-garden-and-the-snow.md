@@ -130,3 +130,8 @@ Just started.
 - **smallegend, yarnstick, tallegend: finished** (lane snow). What stays: stripes of the same height with one feature on each (brows on red, eyes on white, snow moustache on red, mouth on white), teal
   sleeves and the flat hand. A red top, red sleeves or one big white face made an old man with a red cap out of it: keep the top white. The sticker is `idle` at 0, because the wave would lift the hand that
   measures. Tallegend is a straight pole in the recipe; its bend is the pose (`spine` and `pose.head`), so it can sit up when it is happy.
+- **palmitten, avalaunt, snowsolo: finished** (lane snow). Palmitten: a crown needs a clear fan, seven tips about 35 degrees apart; the fronds are flat tubes with painted veins, because seven slabs cost
+  4,000 triangles. Avalaunt: heaps of snow beside the hem looked like feet and are gone; the shawl is a turned shape with `drip` and two tongues, which gives it a point in front and at the back; the
+  windows have their own corners, because the outline `arch` loses its lower left corner when it is built small. Snowsolo: all six arms carry the same pair of twigs near the middle, only their ends differ,
+  otherwise nobody sees a snowflake. Its brows are worried, not brave: with brave brows it looked angry. No `glass`, the tips disappeared on the light page.
+- The two warnings that are left in lane snow (*carrot covers 14 %*, *moustacheR covers 16 % of the mouth*) are the empty edge of the mouth picture; every expression was looked at.

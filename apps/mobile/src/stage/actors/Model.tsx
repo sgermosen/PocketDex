@@ -26,6 +26,8 @@ export interface ModelProps {
   lamps?: boolean;
   /** false: may arrive later, nobody has to wait for it behind the curtain. */
   waits?: boolean;
+  /** It is prepared for another set: this one is complete without it. */
+  unseen?: boolean;
   onReady?: () => void;
   onFail?: () => void;
 }
@@ -41,6 +43,7 @@ export function Model({
   shadow = true,
   lamps = true,
   waits = true,
+  unseen = false,
   onReady,
   onFail,
 }: ModelProps) {
@@ -49,9 +52,9 @@ export function Model({
   const finished = useRef(false);
   useEffect(() => {
     // the engine remembers files: a second copy may be there before this effect runs
-    if (!finished.current) done.current = director.loading(waits, name);
+    if (!finished.current) done.current = director.loading(waits, name, unseen);
     return () => done.current?.();
-  }, [waits, name]);
+  }, [waits, name, unseen]);
   useEffect(() => (loaded ? materialInUse(material) : undefined), [loaded, material]);
   // the engine starts a clip again when it gets a new object, even with the same content. Only `run` may change: it pauses and goes on
   const [playing] = useState(() => (clip ? { name: clip, loop: true, delay: late } : undefined));

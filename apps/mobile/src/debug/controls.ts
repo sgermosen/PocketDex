@@ -307,7 +307,8 @@ export const controls = {
   async stage(timeoutMs = 30_000, whole = false): Promise<boolean> {
     let calm = 0;
     for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50)) {
-      calm = (whole ? director.complete() && rig.arrived() : director.ready()) ? calm + 1 : 0;
+      const settled = director.awaited().length === 0 && rig.arrived();
+      calm = director.ready() && (settled || !whole) ? calm + 1 : 0;
       // what may come later is asked for when the curtain opens, a moment after it is ready
       if (calm > (whole ? 8 : 0)) return true;
     }
@@ -320,7 +321,7 @@ export const controls = {
     before?.end();
   },
   cue: (cue: StageCue): void => director.cue(cue),
-  /** Files that the stage is still waiting for. */
+  /** Files that are still missing in the picture. */
   awaited: director.awaited,
   /** What can be touched on stage, and where on the screen. Friends walk about: ask again before every touch. */
   touchables,

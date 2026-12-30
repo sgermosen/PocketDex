@@ -182,8 +182,8 @@ A turn-based contest where both teams cheer until the other side is so moved tha
 ## 12. Quests
 
 **Quests wait for the family, not the other way round.** Three are always there (walk, clear, care) plus one for *two*. Each one stays until it is done;
-fresh ones appear when the next walk begins, never at midnight. One that does not fit can be swapped, three times a day. Every third finished quest sews a
-button on the **button card**: 40 buttons and 40 thread.
+fresh ones appear when the next walk begins, never at midnight. One that does not fit can be swapped, three times a day. Each of the three that is
+finished sews a button on the **button card**. The third button fills it: 40 buttons and 40 thread more, and an empty card begins.
 
 **The family quest** has one goal for everybody: all metres or all helped creatures add up, however long it takes. The next one comes in the week after the
 old one was finished. **Walking goals** are three rings that fill again and again; what was walked today still counts tomorrow.
