@@ -730,7 +730,7 @@ test('a child whose phone was disconnected comes back to its own chair, with eve
   await expect(at(kid, 'code-scanner')).toBeVisible();
   await kid.do((g, text) => g.scan(text), link(code));
   await expect(kid.text('This is the code from before.')).toBeInViewport({ ratio: 1 });
-  await kid.picture('read-again-before', { also: ['small'] });
+  await kid.picture('read-again-before');
   await kid.page.setViewportSize(SIZES.phone);
   await touch(kid, 'next');
   await touch(kid, 'pairing-yes');

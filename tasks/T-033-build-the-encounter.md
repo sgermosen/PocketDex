@@ -111,6 +111,15 @@ All four were the tests, and are repaired: the first one said hello on the globe
 `e2e/support/meet.ts` waits now); `playTo` takes a charm that never leads to a slip; every waiting time of this file is multiplied with `PATIENCE`, and the pictures with the 3D engine need seconds now instead of minutes (see the decisions).
 
 ## Where it stands
+**Second pair of eyes** (2026-12-30, 11:15 UTC, somebody who has not built it). Played as a child of five by ear, as a grandmother with the largest letters, on 320 x 568, closed and opened again everywhere, without a network, over the quiet hours
+and midnight: all of that holds. Found, and being repaired in this order:
+- [ ] A wrong face, then a few steps, then the right face: the screen closes and opens again, because the faces forgot what was touched while the sign "stand still" lay there
+- [ ] A phone that lay in a pocket for more than three hours in the middle of a meeting: whatever is touched closes the screen, and the globe opens it again, until the next tick of the clock. "Later" does the same
+- [ ] A mere tap beside the light throws half a ribbon away, and a thumb that rests on the edge of the glass takes the only line, so that the finger draws nothing
+- [ ] "Read aloud" never says who it is: the name of the new friend is only seen
+- [ ] 320 x 568 with five charms (every grown-up has five): from letters of 1.5 on they lie over what Wick says, and with 1.3 the treats hang below the edge. The glass shrinks to a dot with large letters and big buttons. "Página nueva en tu álbum" is cut
+- [ ] An answer goes away by itself faster than the notes of the game say that a second-grader reads. Hearts and burst start in the middle of the screen and not at the painted friend
+
 **Seen from outside** (2026-12-29-a, 09:21 UTC, by the builder of the games): without the 3D picture the painted friend did not answer the cues of a game. **Repaired (10:10 UTC):** `usePainted()` hears by itself whatever is asked of the
 stage (`useCue`), also `clip`: it hops for every good touch, waves when the shy one looks out, and its head sinks at the end of the lullaby. The Mist that it loses lies behind the toys now (`Painted.tsx`), with `playFx` it lay over them. The
 second thing, two sheets of Mist at once during the statue, is written down in T-105.

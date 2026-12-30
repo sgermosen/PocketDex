@@ -5,7 +5,7 @@
  */
 import { Direction, Edge, Errata, loadYoga, PositionType } from 'yoga-layout/load';
 import { dress, length } from './dress.mjs';
-import { longestWord, ruler, twinOf } from './ruler.mjs';
+import { ruler, twinOf } from './ruler.mjs';
 
 /** Letters are rounded in another way. A mistake is a gap, a line or the whole screen: nothing on our screens is closer together than 8 points. */
 const TOLERANCE = 6;
@@ -29,11 +29,12 @@ function* componentsOf(element) {
     yield { name: nameOf(at.type), props: at.memoizedProps };
 }
 
-/** So much larger than usual are these letters: `Words` writes both sizes, the usual one and, where somebody needs large letters, a second one behind it. */
-function grownIn(style) {
-  const sizes = [style].flat(Number.POSITIVE_INFINITY).flatMap((one) => one?.fontSize ?? []);
-  return Math.max(1, sizes.at(-1) / sizes[0] || 1);
+/** 2 = these letters are twice as large as usual, because somebody needs that. `Words` writes the usual size first, and the browser may have taken some back. */
+function grownIn(element, style) {
+  const usual = [style].flat(Number.POSITIVE_INFINITY).find((one) => one?.fontSize)?.fontSize;
+  return Math.max(1, Number.parseFloat(getComputedStyle(element).fontSize) / usual || 1);
 }
+
 /** What a phone would make of it. null = a wrapper or a drawing that only the browser has. */
 function nativeOf(element) {
   for (const { name, props } of componentsOf(element)) {
@@ -42,7 +43,7 @@ function nativeOf(element) {
     // what moves has written its newest size into the element
     for (const key of ['width', 'height', 'top', 'left', 'right', 'bottom'])
       if (typeof style[key] === 'number') style[key] = length(element.style[key]) ?? style[key];
-    return { kind: name, style, shrinks: !!props.adjustsFontSizeToFit, grown: grownIn(props.style) };
+    return { kind: name, style, shrinks: !!props.adjustsFontSizeToFit, grown: grownIn(element, props.style) };
   }
   return null;
 }
@@ -88,8 +89,8 @@ function build(element, above, rules, yoga, pieces) {
     for (const side of SIDES) box.setBorder(Edge[side], Number.parseFloat(css[`border${side}Width`]));
   }
   if (native?.kind === 'Text') {
-    piece.ask = twinOf(element);
-    box.setMeasureFunc(ruler(piece.ask, { grown: native.grown }));
+    piece.twin = twinOf(element);
+    box.setMeasureFunc(ruler(piece.twin, { grown: native.grown }));
     return [box];
   }
   if (native?.kind === 'TextInput') {
@@ -117,13 +118,13 @@ function build(element, above, rules, yoga, pieces) {
 }
 
 /** How far the phone is off, in points: { width: 34, left: -17 }. */
-function differences({ element, box, above, kind, shrinks, grown }) {
+function differences({ element, box, above, kind, shrinks, grown, twin }) {
   // what nobody sees needs no place either: a picture for which there is no room at all, a note that has not come yet
   if (element.offsetWidth === undefined || !isSeen(element)) return [];
   const { left, top, width, height } = box.getComputedLayout();
   const off = { width: width - element.offsetWidth, height: height - element.offsetHeight };
   // here the longest word stands out of a box that is too narrow. A phone makes its letters smaller, usual ones only when they have a single line
-  const word = kind === 'Text' && off.width < 0 ? longestWord(element) : 0;
+  const word = twin && off.width < 0 ? twin.longestWord() : 0;
   const mayShrink = shrinks || width * grown > word - 1;
   const standsOut = word && mayShrink && element.offsetWidth <= word + 1 ? -off.width : 0;
   if (standsOut) off.width = 0;
@@ -161,7 +162,7 @@ function dotsIn(pieces, layOut) {
     for (const side of SIDES) box.setBorder(Edge[side], undefined);
     dress(box, style);
   }
-  const texts = pieces.filter(({ ask }) => ask);
+  const texts = pieces.filter(({ twin }) => twin);
   for (const piece of texts) {
     const line = Number.parseFloat(getComputedStyle(piece.element).lineHeight);
     piece.line = Math.ceil(line * SHARPNESS - 0.01) / SHARPNESS;
@@ -169,7 +170,7 @@ function dotsIn(pieces, layOut) {
     const heard = (height) => {
       piece.room = Math.min(piece.room, height);
     };
-    piece.box.setMeasureFunc(ruler(piece.ask, { grown: piece.grown, higher: piece.line / line || 1, heard }));
+    piece.box.setMeasureFunc(ruler(piece.twin, { grown: piece.grown, higher: piece.line / line || 1, heard }));
     piece.box.markDirty();
   }
   layOut();
