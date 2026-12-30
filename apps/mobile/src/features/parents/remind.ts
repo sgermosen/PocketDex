@@ -24,6 +24,5 @@ export const remindText = (t: Translator, reminder: Reminder | null): string =>
     : t('parents.remind.off');
 
 /** Did a touch on this day change something else as well? A third day sends one away, a school day moves the morning to the afternoon. */
-export const movesMore = (before: Reminder | null, after: Reminder, day: number): boolean =>
-  before !== null &&
-  (before.minute !== after.minute || before.days.some((one) => one !== day && !after.days.includes(one)));
+export const movesMore = (before: Reminder, after: Reminder, day: number): boolean =>
+  before.minute !== after.minute || before.days.some((one) => one !== day && !after.days.includes(one));

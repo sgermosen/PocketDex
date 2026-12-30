@@ -79,7 +79,7 @@ export function RemindTray() {
       AccessibilityInfo.announceForAccessibility(t('parents.remind.quiet'));
       return;
     }
-    const before = latest();
+    const before = latest() ?? { days: [], minute: minuteFor([], wish.minute) };
     const next = { days, minute: minuteFor(days, wish.minute) };
     setWish((old) => ({ ...old, days }));
     setOpen(true);
@@ -219,7 +219,7 @@ export function RemindTray() {
 }
 
 const styles = StyleSheet.create({
-  part: { gap: SPACE.small },
+  part: { gap: SPACE.medium },
   days: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.small },
   day: { flexGrow: 1, flexShrink: 1 },
   hour: { alignItems: 'center' },
