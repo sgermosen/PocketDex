@@ -310,6 +310,21 @@ describe('taking back a yes', () => {
     expect(world.mails).toHaveLength(before);
   });
 
+  it('of a parent who has gone is told to all who could have done it, but not to the one who did', async () => {
+    const { parent } = await family();
+    const partner = await reader(await invitedBy(parent));
+    const third = await reader({ locale: 'es', ...(await invitedBy(parent)) });
+    const newcomer = await world.parent(await invitedBy(parent));
+    await gone(parent);
+    const token = await secondLetter(partner);
+    expect(await takeBack(token)).toMatchObject({ status: 200 });
+    await world.settled();
+    expect(subjects(third).at(-1)).toBe('El perfil de Marmota Valiente está borrado');
+    expect(subjects(partner).at(-1)).toBe('The yes for Brave Marmot');
+    expect(letters(newcomer)).toHaveLength(1);
+    expect(await look(world.token('consent', third.email))).toMatchObject(DEAD);
+  });
+
   it('works for thirty days', async () => {
     const { parent, kid } = await family();
     const token = await secondLetter(parent);
@@ -392,7 +407,7 @@ describe('deleting a child in the app', () => {
       const letter = letters(parent).at(-1);
       expect(letter!.subject).toBe('El perfil de Marmota Valiente está borrado');
       expect(flat(letter)).toContain(
-        `El ${dayOf(world.clock.now(), 'es')}, un adulto de tu familia borró en el juego el perfil de Marmota Valiente`,
+        `El ${dayOf(world.clock.now(), 'es')}, un adulto de tu familia borró el perfil de Marmota Valiente`,
       );
       expect(letters(partner)).toHaveLength(before);
     }
@@ -536,6 +551,35 @@ describe('leaving with nothing but a mail program', () => {
     expect(await leave(late)).toMatchObject(DEAD);
     expect(await parent.ok('GET /v1/me')).not.toHaveProperty('deleteAfter');
   });
+
+  it.each([
+    ['leave', 'POST /v1/auth/leave-link'],
+    ['reset', 'POST /v1/auth/forgot'],
+  ] as const)(
+    'two letters that are asked for in the same moment leave one link that works: %s',
+    async (kind, route) => {
+      const parent = await reader();
+      await whileChanging(
+        world.db,
+        ['SELECT 1 FROM accounts WHERE player_id = $1 FOR UPDATE', [parent.id]],
+        async () => {
+          for (let i = 0; i < 2; i++) await world.phone().ok(route, { body: { email: parent.email } });
+          await world.settled();
+        },
+        2,
+      );
+      const links = letters(parent)
+        .slice(-2)
+        .map((mail) => new RegExp(`/link/${kind}#([\\w-]{40,})`).exec(mail.text)![1]!);
+      expect(new Set(links).size).toBe(2);
+      const password = 'a new pair of boots';
+      const use = (token: string): Promise<Answer<unknown>> =>
+        kind === 'leave' ? leave(token) : world.phone().call('POST /v1/auth/reset', { body: { token, password } });
+      const answers = [await use(links[0]!), await use(links[1]!)];
+      expect(answers.map(({ status }) => status).sort()).toEqual([200, 400]);
+      expect(answers.find(({ status }) => status === 400)).toMatchObject(DEAD);
+    },
+  );
 
   it('is written down once when somebody taps twice in the same moment', async () => {
     const parent = await reader();

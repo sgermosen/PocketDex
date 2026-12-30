@@ -9,7 +9,7 @@ import { AddChild } from './AddChild.tsx';
 import { CodePage } from './CodePage.tsx';
 import { Letter } from './Letter.tsx';
 import type { Guest } from './pairing.ts';
-import { childrenOf, pairStep } from './pairing.ts';
+import { childrenOf, freeChairs, pairStep } from './pairing.ts';
 import { Leaf, Note, wayToPhones } from './parts.tsx';
 import { WhoIsNext } from './WhoIsNext.tsx';
 import { createWayBack } from './way-back.ts';
@@ -60,7 +60,8 @@ export function PairPhoneScreen({ params }: { params: Screens['pairPhone'] }) {
       />
     );
   if (!family) return <NoFamilyYet />;
-  if (adding)
+  // without a free chair the list says so, before somebody has filled in three pages
+  if (adding && freeChairs(family).kids > 0)
     return (
       <AddChild
         onAdded={(child) => {

@@ -123,3 +123,7 @@ usual letters, when the button is wide. The repair is one word, because with two
 - `ui/game/Speaker.tsx` speaks also when its page lies below a sheet. With *Read to me* on, somebody chooses *Español* in the settings, and the globe below talks into them: *"Shhh, aquí adentro todo el mundo duerme …"* (measured in the browser). In the effect of `Speaker`, `useRoom().inFront?.()` knows it at
   that moment. Until then `settings/LanguageGroup.tsx` speaks one picture later, so that its own word is the last one.
 - *"a phone that is folded while they play"* cannot see a list without `useSamePlace`: Chromium holds the place by itself (scroll anchoring), and a phone does not. The settings had none and passed. `style.overflowAnchor = 'none'` on the list before the fold makes the browser like a phone, as in `e2e/settings.spec.ts`.
+
+**Seen from outside** (2026-12-29-a, 08:58 UTC): **with a mouse nobody can begin a walk**, because one mouse cannot hold two thumbs, and *big buttons* is off by default. `ui/game/ThumbPad.tsx` is yours, so only the page for friends (`npm run playable`) is repaired, from outside, with 25 lines in `tools/playable/boot.js`: a click
+leaves the thumb there, the next click lifts it. Better in the kit: `toggles || MOUSE` with `const MOUSE = Platform.OS === 'web' && navigator.maxTouchPoints === 0`. Browser tests keep their fingers, because they play with `hasTouch: true`. Then those lines and their test in `tools/test/playable.test.ts` can go. The next place with
+the same two thumbs is `features/creature/GlowUpScreen.tsx`.

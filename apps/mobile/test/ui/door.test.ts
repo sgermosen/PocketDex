@@ -11,6 +11,7 @@ describe('the door of the grown-ups', () => {
   let ahead: number;
   let until: number;
   let inside: boolean;
+  let isRead: boolean;
   let questions: number;
   let answer: () => boolean | Promise<boolean>;
   let closed: number;
@@ -29,6 +30,7 @@ describe('the door of the grown-ups', () => {
     ahead = 0;
     until = 0;
     inside = true;
+    isRead = false;
     questions = 0;
     answer = () => true;
     closed = 0;
@@ -36,6 +38,7 @@ describe('the door of the grown-ups', () => {
       now,
       timers: time,
       inside: () => inside,
+      isRead: () => isRead,
       async ask() {
         questions++;
         const yes = await answer();
@@ -71,6 +74,22 @@ describe('the door of the grown-ups', () => {
     answer = () => false;
     await time.pass(OPEN_MS);
     expect({ closed, questions, until }).toEqual({ closed: 1, questions: 3, until: 0 });
+  });
+
+  it('does not lay a question on the code that another phone is reading, and asks as soon as somebody goes on', async () => {
+    isRead = true;
+    open();
+    await time.pass(OPEN_MS + 9 * MINUTE);
+    expect({ closed, questions }).toEqual({ closed: 0, questions: 0 });
+    isRead = false;
+    await time.pass(1_000);
+    expect({ closed, questions }).toEqual({ closed: 0, questions: 1 });
+    // whoever has left by then is not asked any more
+    isRead = true;
+    await time.pass(OPEN_MS + MINUTE);
+    inside = false;
+    await time.pass(1_000);
+    expect({ closed, questions, until }).toEqual({ closed: 1, questions: 1, until: 0 });
   });
 
   it('closes nothing before the answer', async () => {

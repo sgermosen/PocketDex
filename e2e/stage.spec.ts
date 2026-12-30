@@ -456,6 +456,8 @@ test.describe('the globe from outside', () => {
       await outside(game, realm);
       await look(game, `globe-${realm}-asleep`);
       await game.do((g) => g.run({ type: 'outing.start', together: true }));
+      // the light turns, and the lamps of the room come back with the colours of the day
+      await game.everythingOnStage({ seconds: 60, longer: 4 });
       await look(game, `globe-${realm}-day`);
     });
 

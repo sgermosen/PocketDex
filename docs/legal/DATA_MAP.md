@@ -33,10 +33,10 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 |---|---|---|
 | Position, way, speed. Only a grown-up who switched on the live map | Memory, `services/phone/location.ts` | Not kept |
 | Place, size and secret number of the globe | Keychain or Keystore. In no backup | Until the globe moves. An iPhone keeps it when the app is removed; a new installation deletes it first (`state/fresh-installation.ts`) |
-| Map around the globe | Folder without backup, `state/regions.ts` | Until the globe moves to another region |
+| Map around the globe | Folder without backup, `state/regions.ts`. Its drawn pieces: the cache folder, `stage/globe/work.ts`, and the copies that the 3D engine makes of them, `services/phone/leftovers.ts` | Until the globe moves to another region. The copies: at most until the app leaves the front the next time |
 | Steps, compass | Memory | Not kept |
 | Picture of the camera, code of a second family phone | Memory | Not kept. A photo only after a tap on "Save" |
-| Game of a guest. With an account: a copy, and up to 7 days of moves that wait for the network | `game.db` | Until the app is removed |
+| Game of a guest. With an account: a copy, and the moves that wait for the network | `game.db` | Until the app is removed. The moves: as long as there is no network |
 | Login, random device number | Keychain or Keystore | Until logout. The number: until a new installation |
 | Purchases that are not finished: number of the order, *pending* or *paid*. Only on the phone that began them | `game.db`, `state/payments.ts` | Until they are finished, at most 3 days, looked at when the family store opens |
 | Sound, big buttons, calm mode, read aloud, left hand | `game.db` | Until the app is removed |

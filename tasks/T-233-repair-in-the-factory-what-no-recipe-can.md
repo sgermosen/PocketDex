@@ -72,5 +72,11 @@ without a word (`runsDown()`) · *Unexpected end of JSON input* when somebody el
 only one side, all between 0.58 and 0.74 of its height, and that is this roof. `lantern-gate` has 56, `gold-lantern-post` 146. Of the 86 things and 365 creatures that are built, 216 have an edge on which a corner of the neighbour lies in the middle, and there a point of the background can shine through; the most in Tiptoegether (160), Alphacrobat (112),
 Beaterix (105), Allofuss and Pufftridge (104). Not proven: that this is the reason in the roof, where no such corner was found. On a phone one sees it hardly, on a tablet from close by perhaps. A count of open edges in `inspect.ts` would show it for every model.
 
+**Seen from outside** (2026-12-29-a, lane "encounter", T-033, 09:05 UTC): ***no face moves while a clip plays*, please take it into this rebuild.** `faceChannel` (`src/export/animation.ts:101`) writes the expressions as channels with `"STEP"`, and of such a channel the engine shows only the first and the last key.
+Counted in the 365 finished files: **nobody ever blinks** (`idle`) or moves the mouth (`talk`), nobody smiles in `wave`, 319 show only the first face in the Mist (Snoozle never shuts its eyes there: exactly what a child has to recognise), and **208 have no face at all for 0.8 s in the middle of their trick**, only the shade around the eyes
+(1.46 s in Knozzle, Nopaw, Napkindly). Seen frame by frame in the browser, which plays the same engine: 29 frames of `misted`, 22 of `idle`, 17 of `talk`, 12 tricks. Nobody has looked at it on a phone.
+**The cure, proven with the same frames:** the same keys as `"LINEAR"`, with the old value once more a thousandth of a second before each change (`0 on · 1.249 on · 1.25 off · 1.416 off · 1.417 on`). Then Snoozle falls asleep, its head sinks, it is startled with wide eyes, it blinks, and it talks. A channel with one single key can stay as it is.
+Worth a test in `test/`: no channel with more than one key is a `STEP`, and at every moment of every clip exactly one expression is shown. The other expressions become visible with this for the first time in motion, so look at `misted`, `talk` and `trick` in the "after".
+
 ## Where it stands
 Just started.

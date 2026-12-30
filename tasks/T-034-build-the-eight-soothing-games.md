@@ -115,17 +115,14 @@ after the games had learned to follow the finger that plays (`parts/finger.ts`).
 
 **The real Android app has shown all eight** (run `phone-my9ohntx` of T-261, 30 December, 05:31 to 05:46 UTC, on an emulator of GitHub, pictures and log were read). No crash. Lanterns, string, moon, cradle, stars, arrows, cushions, mat, small lights, Wick,
 letters, the night and the warm light are the same as in the browser. A message of the emulator covered the middle of every picture. Two things were different, and neither is a fault of a game:
-- **"That is enough" was 131 points high instead of 56**, as high as Wick and the button together. Phones stretch a button that is only as wide as its word. Since 06:24 UTC `src/Root.tsx` asks them to lay out like a browser (T-099). Calculated with the
+- **"That is enough" was 131 points high instead of 56**, as high as Wick and the button together. Phones stretch a button that is only as wide as its word. Since 07:12 UTC the box of every toy asks them to lay out like a browser (`ui/controls/Toy.tsx`, T-099). Calculated with the
   layout engine of React Native itself (`node_modules/react-native/ReactCommon/yoga`) for exactly this place: 131 before, 56 now. The run `phone-my9uc0v9` (08:00 to 08:30 UTC) has shown it: 56 in *Tickle Bubbles* and *Lullaby*, and the friend stands where it should, since
   the camera listens (T-261). *Tippy Tap* and *Copycat* were over before the picture was taken, that emulator is slow
 - **Nothing that Skia paints is there:** the felt heart, the Mist of the statue, sparks and the trail of the finger. The emulator translates the app from arm64, because the AR library exists for nothing else, and its translator does not know three functions of
   the driver ANGLE (`berberis: eglGetProcAddress("glMultiDraw...ANGLE") failed`, then `GrDirectContexts::MakeGL failed`). A real phone translates nothing. The simulator of the iPhone can show them: `npm run look -- iphone -g game`
 
-**Seen from outside** (2026-12-29-a, T-099, 08:28 UTC): the rule for that button no longer stands in `src/Root.tsx` but in `ui/controls/Toy.tsx` (since 07:12 UTC, only the box of a toy; for the whole app it broke two other pages). *That is enough* is right with it: the four pictures of "whoever has had enough can stop after a while", laid out once
-more as a phone does, agree with the browser to the point. Without the rule the button would be 72 to 93 points higher there.
-
-**`npm run check` is green on GitHub** (run 52705679083, commit `77f04f2`, 07:45 UTC, all steps). On the tree that everybody works on it was never green as a whole, because somebody is always in the middle of a file; in two runs (07:20 and 08:09 UTC, the second
-one with 6,045 tests) nothing of the games was red.
+**`npm run check` is green on GitHub** (run 52705679083, commit `77f04f2`, 07:45 UTC, all steps). After it only the effects have learned to ask for their size (see *Nobody has to tell the Mist*): run 52714221894, commit `61d415e`, 08:43 UTC, 6,122 tests passed, and
+what was red there belongs to others (the console, a document, the pictures for the stores). On the tree that everybody works on it was never green as a whole, because somebody is always in the middle of a file.
 
 **Missing:** a second pair of eyes. In calm motion the browser plays each game only to its middle: the rules are the same as in the other two ways, and the unit tests play them to the end.
 Nobody has held a game in the hand on a real phone yet: whether the frames are smooth there and how the touches feel is not known.
@@ -199,6 +196,6 @@ other four).
   the picture belongs to the view and stays with it (`Container.native.ts` of Skia; read, not tried on a phone)
 - **Nobody has to tell the Mist how large it is.** On Android the report of a size gets lost when something moves in the same moment (T-274, seen twice in the real app). Tried in the browser with nobody telling anything: all eight games lie right, because a game
   asks for its room (`measureInWindow` in `Play.tsx`), but the statue stood in the open with two painted eyes on it: its Mist was waiting. `useSize` in the UI kit asks, and `src/fx` uses it, so hearts and puffs come as well. `e2e/games.spec.ts` has a test
-  for it
+  for it. T-274 does the same for all other screens and has the hook now
 - **The browser test holds the time.** The games count drawn frames, and a busy computer draws few of them, so a hand that plays in real time would sometimes fail. `holdTime` stops the clock of the page, `pass` lets it run in exact
   portions, and the real mouse plays in between. The hands watch what is shown (`game-shows-<n>`) and repeat it like a child, so they also work in a real meeting, where nobody knows the seed

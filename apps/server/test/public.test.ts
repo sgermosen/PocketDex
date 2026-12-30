@@ -179,6 +179,8 @@ describe('region packs', () => {
   it('come compressed and only once', async () => {
     const br = await get('2200/1343', { 'accept-encoding': 'gzip, br' });
     expect(br.headers['content-encoding']).toBe('br');
+    // an iPhone would keep the map around the home
+    expect(br.headers['cache-control']).toBe('no-store');
     const pack = JSON.parse(brotliDecompressSync(br.rawPayload).toString()) as AtlasPack;
     expect(pack).toMatchObject({ id: '12/2200/1343', attribution: expect.any(String) });
     expect(pack.roads.length).toBeGreaterThan(0);

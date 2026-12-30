@@ -12,6 +12,8 @@ export interface DoorDeps {
   timers: Timers;
   /** Is a page of the grown-ups open? */
   inside(): boolean;
+  /** Another phone reads a code from this page: a question would lie on top of it. It comes as soon as somebody leaves the page. */
+  isRead(): boolean;
   /** Is a grown-up still here? A yes keeps the rooms open, and follow() hears about the new time. */
   ask(): Promise<boolean>;
   close(): void;
@@ -21,7 +23,7 @@ export interface DoorDeps {
  * The rooms of the grown-ups close when their time is over. Whoever is inside is asked first, and nothing closes before
  * the answer: what was typed or is being paid survives a yes. There is no countdown and no warning.
  */
-export function createDoor({ now, timers, inside, ask, close }: DoorDeps) {
+export function createDoor({ now, timers, inside, isRead, ask, close }: DoorDeps) {
   let until = 0;
   let timer: unknown = null;
 
@@ -38,6 +40,7 @@ export function createDoor({ now, timers, inside, ask, close }: DoorDeps) {
     const left = until - now();
     if (left > 0) return wait(Math.min(left, LONGEST_MS));
     if (!inside()) return close();
+    if (isRead()) return wait(BREATH_MS);
     const over = until;
     const stays = await ask().catch(() => false);
     if (!stays && until === over) close();

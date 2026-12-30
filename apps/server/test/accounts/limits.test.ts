@@ -153,13 +153,51 @@ describe('mails', () => {
     };
     await owner.ok('POST /v1/account/verification');
     await forgot(20);
-    expect(world.mails).toHaveLength(before + 8);
+    expect(world.mails).toHaveLength(before + 5);
+    for (let i = 0; i < 3; i++) await owner.ok('POST /v1/account/verification');
     expect(await owner.call('POST /v1/account/verification')).toMatchObject({ status: 429, error: 'slowDown' });
-    // each of these letters lets the owner of the address in, and then no stranger can use anything up
+    await world.settled();
+    expect(world.mails).toHaveLength(before + 8);
+    // from here on a letter can only go to its owner
     await owner.ok('POST /v1/auth/verify-email', { body: { token: world.token('verify', owner.email) } });
     await forgot(12);
     expect(world.mails).toHaveLength(before + 20);
     expect(world.log.slice(noise).filter((line) => line.includes('"level":50'))).toEqual([]);
+  });
+
+  it('to a new address that a stranger asks for never use up the one that the owner needs to confirm it', async () => {
+    const owner = await world.parent();
+    /** All that somebody who knows nothing but the address may ask for in one hour. */
+    const strangerAsks = async (times = 4): Promise<void> => {
+      for (let i = 0; i < times; i++)
+        for (const route of ['POST /v1/auth/leave-link', 'POST /v1/auth/forgot'] as const)
+          expect(await world.phone().call(route, { body: { email: owner.email } })).toMatchObject({ status: 200 });
+      await world.settled();
+    };
+    const lettersWith = async (link: string, work: () => Promise<unknown>): Promise<number> => {
+      const before = world.mails.length;
+      await work();
+      await world.settled();
+      return world.mails.slice(before).filter(({ to, text }) => to === owner.email && text.includes(link)).length;
+    };
+    const ask = () => owner.ok('POST /v1/account/verification');
+    // without a link that works, an account ends after two weeks
+    for (let day = 0; day < 14; day++) {
+      expect(await lettersWith('/link/', () => strangerAsks())).toBe(4);
+      expect(await lettersWith('/link/verify#', ask)).toBe(1);
+      world.clock.advance(24 * 3_600_000);
+    }
+    // The days are not counted from midnight, so the stranger can put the end of one and the beginning of the next into
+    // the same day of the owner. One of the eight is still left
+    await ask();
+    world.clock.advance(3_600_000);
+    await strangerAsks(1);
+    world.clock.advance(23 * 3_600_000 - 1);
+    await strangerAsks(1);
+    world.clock.advance(1);
+    await strangerAsks();
+    expect(await lettersWith('/link/verify#', ask)).toBe(1);
+    await owner.ok('POST /v1/auth/verify-email', { body: { token: world.token('verify', owner.email) } });
   });
 
   it('with a link to leave are sent four times an hour and eight a day, whether an address is known or not', async () => {
