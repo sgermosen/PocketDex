@@ -1,13 +1,37 @@
 /** The garden: one kind next step, dream pots that grow with real steps, everybody who lives there, and a goodbye that is asked for once. */
+import { content } from '@game/content';
 import { largeLetters } from './support/evening.ts';
 import type { Game, Size } from './support/game.ts';
 import { expect, test } from './support/game.ts';
-import { makeFriends } from './support/journey.ts';
+import { makeFriends as befriend } from './support/journey.ts';
 import { listen } from './support/voice.ts';
 
 const MAY = '2026-05-25T15:00';
 const ALL: { also: Size[] } = { also: ['small', 'tablet'] };
-const FAMILY = ['snoozle', 'soxolo', 'mallowink', 'plumpo', 'fortling', 'grandoze', 'pillowatt'];
+const FAMILY = ['snoozle', 'soxolo', 'mallowink', 'plumpo', 'fortling', 'grandoze', 'escargogo'];
+
+/** The first one as a new player gets it. The others have lived here for a while: no note about each of them lies on the pictures. */
+async function makeFriends(game: Game, species: readonly string[]): Promise<string[]> {
+  const [first] = await befriend(game, species.slice(0, 1));
+  const note = game.page.getByText(/ moves into your garden$/);
+  await expect(note).toBeVisible();
+  await expect(note).toHaveCount(0);
+  return game.do(
+    (g, { first, others }) => {
+      const { player, content } = g.stores.game.getState();
+      const one = player.creatures[first]!;
+      const more = others.map((speciesId, i) => {
+        if (!content.speciesById.has(speciesId)) throw new Error(speciesId);
+        return { ...one, uid: `friend-${i}`, speciesId, metAt: one.metAt - 1_000 * (i + 1) };
+      });
+      g.stores.game.setState({
+        player: { ...player, creatures: { ...player.creatures, ...Object.fromEntries(more.map((x) => [x.uid, x])) } },
+      });
+      return [first, ...more.map(({ uid }) => uid)];
+    },
+    { first: first!, others: species.slice(1) },
+  );
+}
 
 const garden = (game: Game) => game.do((g) => g.nav.reset('garden'));
 /** While one garden goes and the next one comes both are there for a moment. */
@@ -230,24 +254,22 @@ test('a mystery stays one: the pot never tells, shows or loads who is inside', a
 test('forty friends: sorted three ways, and two of them go home', async ({ game }) => {
   test.setTimeout(240_000);
   await game.open({ age: 'kid', at: MAY });
-  const uids = await game.do((g) => {
-    const { content } = g.stores.game.getState();
-    const wanted = content.species.filter((_, i) => i % 9 === 0).slice(0, 39);
-    g.give(wanted.map(({ id: speciesId }) => ({ type: 'creature' as const, speciesId })));
+  const wanted = content.species.filter((_, i) => i % 9 === 0).slice(0, 39);
+  const uids = await makeFriends(game, ['snoozle', ...wanted.map((species) => species.id)]);
+  await game.do((g) =>
     g.stores.game.setState(({ player }) => ({
       player: {
         ...player,
         creatures: Object.fromEntries(
           Object.entries(player.creatures).map(([uid, one], i) => [
             uid,
-            { ...one, metAt: 1_000 + i, level: 1 + (i % 12), prismatic: i % 11 === 5, favourite: i === 30 },
+            { ...one, metAt: 1_000 - i, level: 1 + (i % 12), prismatic: i % 11 === 5, favourite: i === 5 },
           ]),
         ),
       },
-    }));
-    return Object.keys(g.state().player.creatures);
-  });
-  const [pal, helper, , ...others] = uids.toReversed();
+    })),
+  );
+  const [pal, helper, , ...others] = uids;
   await buddy(game, pal!);
   await game.do((g, uid) => void g.run({ type: 'creature.team', uids: [uid] }), helper!);
   await garden(game);

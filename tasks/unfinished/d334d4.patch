@@ -1,0 +1,271 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/apps/mobile/src/stage/look/png.ts b/apps/mobile/src/stage/look/png.ts
+index 2c636b3cb4cadc6184a70324429bd69b2fb0194b..b080ab76bdcb68d856741a2bac7b46c0a81ca736 100644
+--- a/apps/mobile/src/stage/look/png.ts
++++ b/apps/mobile/src/stage/look/png.ts
+@@ -65,28 +65,11 @@ function squeeze(bytes: Uint8Array): Uint8Array {
+   return Uint8Array.from(out);
+ }
+ 
+-type Chunk = readonly [name: string, bytes: Uint8Array];
+-const paletteChunks = (palette: Uint8Array): [colours: Chunk, clear: Chunk] => [
+-  ['PLTE', Uint8Array.from({ length: 768 }, (_, i) => palette[Math.floor(i / 3) * 4 + (i % 3)]!)],
+-  ['tRNS', Uint8Array.from({ length: 256 }, (_, i) => palette[i * 4 + 3]!)],
+-];
+-/** Writes one chunk at `at` and answers where the next one begins. */
+-function put(file: Uint8Array, at: number, [name, bytes]: Chunk): number {
+-  const body = new Uint8Array(4 + bytes.length);
+-  body.set([...name].map((letter) => letter.charCodeAt(0)));
+-  body.set(bytes, 4);
+-  const out = new DataView(file.buffer, at);
+-  out.setUint32(0, bytes.length);
+-  file.set(body, at + 4);
+-  out.setUint32(4 + body.length, crc(body));
+-  return at + 8 + body.length;
+-}
+-
+-/** pixels = RGBA, 8 bits each, top row first. With a palette (256 times RGBA) one number for every point. */
+-export function encodePng(width: number, height: number, pixels: Uint8Array, palette?: Uint8Array): Uint8Array {
+-  const line = width * (palette ? 1 : 4);
+-  const rows = new Uint8Array(height * (line + 1));
+-  for (let y = 0; y < height; y++) rows.set(pixels.subarray(y * line, (y + 1) * line), y * (line + 1) + 1);
++/** pixels = RGBA, 8 bits each, top row first. */
++export function encodePng(width: number, height: number, pixels: Uint8Array): Uint8Array {
++  const rows = new Uint8Array(height * (width * 4 + 1));
++  for (let y = 0; y < height; y++)
++    rows.set(pixels.subarray(y * width * 4, (y + 1) * width * 4), y * (width * 4 + 1) + 1);
+   const packed = squeeze(rows);
+   const data = new Uint8Array(packed.length + 6);
+   data.set([0x78, 0x01]);
+@@ -97,25 +80,25 @@ export function encodePng(width: number, height: number, pixels: Uint8Array, pal
+   const view = new DataView(head.buffer);
+   view.setUint32(0, width);
+   view.setUint32(4, height);
+-  head.set([8, palette ? 3 : 6, 0, 0, 0], 8);
++  head.set([8, 6, 0, 0, 0], 8);
+ 
+-  const chunks: Chunk[] = [
++  const chunks = [
+     ['IHDR', head],
+-    ...(palette ? paletteChunks(palette) : []),
+     ['IDAT', data],
+     ['IEND', new Uint8Array(0)],
+-  ];
++  ] as const;
+   const file = new Uint8Array(8 + chunks.reduce((sum, [, bytes]) => sum + 12 + bytes.length, 0));
+   file.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+   let at = 8;
+-  for (const chunk of chunks) at = put(file, at, chunk);
++  for (const [name, bytes] of chunks) {
++    const body = new Uint8Array(4 + bytes.length);
++    body.set([...name].map((letter) => letter.charCodeAt(0)));
++    body.set(bytes, 4);
++    const out = new DataView(file.buffer, at);
++    out.setUint32(0, bytes.length);
++    file.set(body, at + 4);
++    out.setUint32(4 + body.length, crc(body));
++    at += 8 + body.length;
++  }
+   return file;
+ }
+-
+-/** The same picture in other colours: only its palette changes, which is a hundred times less work than drawing it. */
+-export function repaint(file: Uint8Array, palette: Uint8Array): Uint8Array {
+-  const copy = file.slice();
+-  let at = 8 + 25; // behind the signature and the head
+-  for (const chunk of paletteChunks(palette)) at = put(copy, at, chunk);
+-  return copy;
+-}
+diff --git a/apps/mobile/src/stage/look/sprite-materials.ts b/apps/mobile/src/stage/look/sprite-materials.ts
+index 91731667d426ffc3fb1fde9115f6d6ec1ad1f98b..d5e03e038b4ab31d416a79be230afe5320829d51 100644
+--- a/apps/mobile/src/stage/look/sprite-materials.ts
++++ b/apps/mobile/src/stage/look/sprite-materials.ts
+@@ -5,36 +5,21 @@ import type { AssetSource } from '../../contracts/services.ts';
+ import { director } from '../director.ts';
+ import { made } from '../files/made.ts';
+ import { heard } from './materials.ts';
+-import { mixHex } from './moods.ts';
+-import type { Blend, SpriteName } from './sprites.ts';
++import type { SpriteName } from './sprites.ts';
+ import { drawSprite } from './sprites.ts';
+ 
+-export type { Blend } from './sprites.ts';
+-
+-const WHITE = '#ffffff';
++const found = new Map<SpriteName, AssetSource>();
+ const SIZES: Partial<Record<SpriteName, number>> = { glow: 96, puff: 96, ring: 192, spark: 96, note: 96 };
+ 
+-/** Pictures that are on the disk of this phone, by their names. */
+-const found = new Map<string, AssetSource>();
+-const nameOf = (sprite: SpriteName, blend: Blend, color = WHITE): string => `${sprite}-${blend}-${color.slice(1)}`;
+-function picture(sprite: SpriteName, blend: Blend, color = WHITE): Promise<AssetSource> {
+-  const name = nameOf(sprite, blend, color);
+-  return made(`sprite-${name}.png`, () => drawSprite(sprite, blend, color, SIZES[sprite])).then((source) => {
++export const spriteFile = (name: SpriteName): Promise<AssetSource> =>
++  made(`sprite-${name}.png`, () => drawSprite(name, SIZES[name] ?? 64)).then((source) => {
+     found.set(name, source);
+     return source;
+   });
+-}
+ 
+ type Files = Partial<Record<SpriteName, AssetSource>>;
+-const both = (names: readonly SpriteName[]): Array<[SpriteName, Blend]> =>
+-  names.flatMap((name): Array<[SpriteName, Blend]> => [
+-    [name, 'shine'],
+-    [name, 'cover'],
+-  ]);
+ const read = (names: readonly SpriteName[]): Files | null =>
+-  both(names).every((one) => found.has(nameOf(...one)))
+-    ? Object.fromEntries(names.map((name) => [name, found.get(nameOf(name, 'cover'))]))
+-    : null;
++  names.every((name) => found.has(name)) ? Object.fromEntries(names.map((name) => [name, found.get(name)])) : null;
+ 
+ /**
+  * null until the pictures are there, which takes a few milliseconds once in the life of the app. The result is a new object whenever the
+@@ -52,7 +37,7 @@ export function useSprites(names: readonly SpriteName[]): Files | null {
+     }
+     let wanted = true;
+     const done = director.loading(true, key);
+-    Promise.all(both(names).map((one) => picture(...one)))
++    Promise.all(names.map(spriteFile))
+       .then(() => wanted && setFiles({ key, files: read(names) }))
+       .catch((error: unknown) => console.warn('The stage could not draw a sprite', error))
+       .finally(done);
+@@ -66,52 +51,16 @@ export function useSprites(names: readonly SpriteName[]): Files | null {
+   return useMemo(() => (files.key === key && files.files ? { ...files.files } : null), [files, key, known]);
+ }
+ 
+-/** Two colours that nobody could tell apart are one, all others are one picture each. */
+-export function tones([a, b]: readonly [string, string]): string[] {
+-  const [p, q] = [a, b].map((hex) => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16))) as [number[], number[]];
+-  return Math.hypot(...p.map((v, i) => v - q[i]!)) < 60 ? [mixHex(a, b, 0.5)] : [a, b];
+-}
+-
+-/**
+- * Pictures for particles in their final colours, one for each tone, or null until they are there. They come with their colour because the
+- * engine cannot be asked to give them one: see `drawSprite`.
+- */
+-export function useSpecks(sprite: SpriteName, colors: readonly [string, string], blend: Blend): AssetSource[] | null {
+-  const key = [sprite, blend, ...colors].join();
+-  const readAll = (): AssetSource[] | null => {
+-    const files = tones(colors).map((color) => found.get(nameOf(sprite, blend, color)));
+-    return files.every((file) => file !== undefined) ? files : null;
+-  };
+-  const [known, setKnown] = useState(() => ({ key, files: readAll() }));
+-  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for the sprite and its colours
+-  useEffect(() => {
+-    const now = readAll();
+-    if (now) {
+-      setKnown((old) => (old.key === key && old.files ? old : { key, files: now }));
+-      return;
+-    }
+-    let wanted = true;
+-    const done = director.loading(true, key);
+-    Promise.all(tones(colors).map((color) => picture(sprite, blend, color)))
+-      .then((files) => wanted && setKnown({ key, files }))
+-      .catch((error: unknown) => console.warn('The stage could not draw a sprite', error))
+-      .finally(done);
+-    return () => {
+-      wanted = false;
+-      done();
+-    };
+-  }, [key]);
+-  return known.key === key ? known.files : null;
+-}
+-
+ const created = new Set<string>();
++/** shine = adds its light to what is behind it, cover = lies on top like paint. */
++export type Blend = 'shine' | 'cover';
+ 
+ /**
+  * Name of a material with this sprite in this colour, or null as long as the engine has not heard of it. Always `ready && spriteMaterial(...)`,
+  * with `ready` from `useSprites` in the same component.
+  */
+ export function spriteMaterial(sprite: SpriteName, color: string, blend: Blend): string | null {
+-  const source = found.get(nameOf(sprite, blend));
++  const source = found.get(sprite);
+   if (!source) return null;
+   const name = `stage-${blend}-${sprite}-${color.replace('#', '')}`;
+   if (!created.has(name)) {
+diff --git a/apps/mobile/src/stage/look/sprites.ts b/apps/mobile/src/stage/look/sprites.ts
+index 2f9e8c03fe00d0ca9c39ab20db7902444a820ef9..d8f5090461c30c921c3a93a545a2e0a648eb0a0a 100644
+--- a/apps/mobile/src/stage/look/sprites.ts
++++ b/apps/mobile/src/stage/look/sprites.ts
+@@ -1,6 +1,6 @@
+-/** The little pictures that particles and glows are made of, drawn with formulas and dipped into any colour. */
++/** The little pictures that particles, glows and signs are made of, drawn with formulas: white, so that they can take any colour. */
+ import { clamp, smooth } from '../math.ts';
+-import { encodePng, repaint } from './png.ts';
++import { encodePng } from './png.ts';
+ 
+ /** Answers how much of the point is covered (0-1), and how bright it is when that is not simply white. x right, y up, -1 to 1. */
+ type Drawing = (x: number, y: number, blur: number) => number | [amount: number, light: number];
+@@ -139,54 +139,23 @@ export type Blend = 'shine' | 'cover';
+ const linear = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+ const onScreen = (v: number): number => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+ 
+-/** What the 256 numbers of a picture mean. Soft light: how much, in steps that the eye cannot see. */
+-const SOFT = Array.from({ length: 256 }, (_, i) => [linear(i / 255), 1] as const);
+-/** Shapes with a shade: 16 steps of how much, times 16 steps of how bright. */
+-const DARKEST = 0.55;
+-const SHADED = Array.from(
+-  { length: 256 },
+-  (_, i) => [(i >> 4) / 15, DARKEST + ((i & 15) / 15) * (1 - DARKEST)] as const,
+-);
+-
+-interface Stencil {
+-  file: Uint8Array;
+-  shades: typeof SOFT | typeof SHADED;
+-}
+-const stencils = new Map<string, Stencil>();
+-function stencilOf(name: SpriteName, size: number): Stencil {
+-  const id = `${name}-${size}`;
+-  const known = stencils.get(id);
+-  if (known) return known;
+-  const points = new Uint8Array(size * size);
++/**
++ * Paint, and everything that flies as a particle, is clear around its shape. A flat sign that shines is black there and clear nowhere:
++ * Android multiplies the colours of a picture with its transparency when it loads it, and the engine does it once more, so halos and
++ * beams came out thin and dark.
++ */
++export function drawSprite(name: SpriteName, blend: Blend, size = 64): Uint8Array {
++  const pixels = new Uint8Array(size * size * 4);
+   const draw: Drawing = DRAWINGS[name];
+-  const shaded = typeof draw(0, 0, 2 / size) !== 'number';
+   for (let row = 0; row < size; row++) {
+     for (let column = 0; column < size; column++) {
+       const seen = draw(((column + 0.5) / size) * 2 - 1, 1 - ((row + 0.5) / size) * 2, 2 / size);
+       const [amount, light] = typeof seen === 'number' ? [seen, 1] : seen;
+-      const much = clamp(amount, 0, 1);
+-      points[row * size + column] = shaded
+-        ? Math.round(much * 15) * 16 + Math.round(clamp((light - DARKEST) / (1 - DARKEST), 0, 1) * 15)
+-        : Math.round(onScreen(much) * 255);
++      const [much, bright] = [clamp(amount, 0, 1), clamp(light, 0, 1)];
++      const at = (row * size + column) * 4;
++      pixels.fill(Math.round((blend === 'shine' ? onScreen(linear(bright) * much) : bright) * 255), at, at + 3);
++      pixels[at + 3] = blend === 'shine' ? 255 : Math.round(much * 255);
+     }
+   }
+-  const stencil = { file: encodePng(size, size, points, new Uint8Array(1024)), shades: shaded ? SHADED : SOFT };
+-  stencils.set(id, stencil);
+-  return stencil;
+-}
+-
+-/**
+- * Light and paint need two kinds of pictures. Paint is transparent around its shape. Light is black there and transparent nowhere: Android
+- * multiplies the colours of a picture with its transparency when it loads it, and the engine does it once more, so soft light came out thin
+- * and dark. The colour is in the picture because Android hands the colours of particles over 255 times too bright: everything became white.
+- */
+-export function drawSprite(name: SpriteName, blend: Blend, color = '#ffffff', size = 64): Uint8Array {
+-  const { file, shades } = stencilOf(name, size);
+-  const paint = [1, 3, 5].map((at) => linear(Number.parseInt(color.slice(at, at + 2), 16) / 255));
+-  const palette = new Uint8Array(1024);
+-  shades.forEach(([amount, light], i) => {
+-    const bright = linear(light) * (blend === 'shine' ? amount : 1);
+-    palette.set([...paint.map((v) => Math.round(onScreen(v * bright) * 255)), blend === 'shine' ? 255 : Math.round(amount * 255)], i * 4);
+-  });
+-  return repaint(file, palette);
++  return encodePng(size, size, pixels);
+ }
