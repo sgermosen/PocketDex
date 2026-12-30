@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: L
 area: admin
-status: open
+status: taken
+since: 2026-12-30 15:47
+by: 2026-12-29-a
 needs: [T-021, T-084, T-085, T-086]
 files: [apps/server/src/cli/seed-demo.ts, apps/server/src/cli/demo-crowd.ts (new), apps/server/test/cli.test.ts, apps/server/test/console/pretend.test.ts (new), e2e/console.spec.ts (new), e2e/support/console.ts (new), e2e/support/ports.mjs, apps/admin/test/walk/visitor.cjs, apps/admin/test/walk/flows-basics.cjs, apps/admin/test/fake/guard.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake-server.test.ts, apps/admin/README.md]
 verify: npx vitest run --project server console/pretend cli && npx vitest run --project admin && npm run e2e -- console
@@ -63,3 +65,6 @@ All tests of the console run in front of a pretend server that we wrote ourselve
 - [ ] You have changed one reply of the real server for a moment, and `pretend.test.ts` has noticed it
 - [ ] You have looked at the pictures of Players, Risk queue, Orders and Overview: they look like a game with families in it
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.
