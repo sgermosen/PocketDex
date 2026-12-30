@@ -5,7 +5,7 @@ import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import type { StoryRef } from '../../state/stories.ts';
 import { markerOf } from '../../state/stories.ts';
-import { colours, Icon, IconButton, Portrait, ROUND, SHADOW, SPACE, Tag, useText } from '../../ui/index.ts';
+import { colours, Icon, IconButton, Portrait, ROUND, SHADOW, SPACE, useText } from '../../ui/index.ts';
 import { Landscape } from './Landscape.tsx';
 import { wonMatch } from './next-step.ts';
 
@@ -36,11 +36,11 @@ export function Picture({ realm, def, progress }: PictureProps) {
 
   const { match } = def;
   const low = window < 640;
-  const height = match ? (low ? 158 : 204) : low ? 116 : 164;
+  const height = low ? 116 : match ? 176 : 164;
   // a tired guest has its colours back
   const look = wonMatch(def, progress) ? 'friend' : 'misted';
   const guests = (match?.foes ?? []).flatMap(({ speciesId }) => content.speciesById.get(speciesId) ?? []);
-  const guest = Math.min(low ? 80 : 96, (width - SPACE.normal * 2) / Math.max(1, guests.length) - 4);
+  const guest = Math.min(low ? 74 : 100, (width - SPACE.normal * 2) / Math.max(1, guests.length) - 4);
   return (
     <View style={[styles.paper, { height }]}>
       <View style={styles.print} onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}>
@@ -59,11 +59,6 @@ export function Picture({ realm, def, progress }: PictureProps) {
             <Icon name={`stage-${def.kind}`} size={low ? 68 : 104} />
           </View>
         )}
-        {match ? (
-          <View style={styles.name}>
-            <Tag icon="stage-match" label={match.name} />
-          </View>
-        ) : null}
       </View>
       <View style={styles.back}>
         <IconButton
@@ -115,9 +110,8 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     justifyContent: 'center',
     gap: 4,
-    paddingBottom: 50,
+    paddingBottom: 26,
   },
-  name: { position: 'absolute', top: SPACE.medium, left: 64, right: 64, alignItems: 'center' },
   back: { position: 'absolute', left: 3, top: 3 },
   story: { position: 'absolute', right: 3, top: 3 },
 });

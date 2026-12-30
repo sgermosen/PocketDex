@@ -1,9 +1,15 @@
 /**
- * Runs in front of the game (build.ts puts it into game.html). Models and pictures come in a few packs: many hosts take only so many files, and
+ * Runs in front of the game (build.ts puts it into game.html). Models, pictures and voices come in a few packs: many hosts take only so many files, and
  * some refuse models. The game asks for them by `files['<name>']`, or fetches them as if they lay beside the page.
  */
 const packs = ['{{packs}}'];
-const KINDS = { webp: 'image/webp', png: 'image/png', glb: 'model/gltf-binary', data: 'application/octet-stream' };
+const KINDS = {
+  webp: 'image/webp',
+  png: 'image/png',
+  glb: 'model/gltf-binary',
+  mp3: 'audio/mpeg',
+  data: 'application/octet-stream',
+};
 window.files = {};
 
 const load = window.fetch;

@@ -1,6 +1,6 @@
 import type { RealmDef, RealmId } from '@game/core';
 import type { MusicId } from '@game/sound-factory/ids';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,17 +17,15 @@ import {
   READING_WIDTH,
   realmColours,
   SPACE,
-  say,
   ThemeProvider,
   TOUCH_BIG,
-  toast,
   useCoversStage,
   useRoom,
   useText,
-  useTheme,
   Words,
 } from '../../ui/index.ts';
 import { useNotesBelow } from '../../ui/shell/toasts.ts';
+import { AsleepNote } from './AsleepNote.tsx';
 import { GlobeShelf, shelfHeight } from './GlobeShelf.tsx';
 import { FrontHill } from './Landscape.tsx';
 import { bigStep } from './next-step.ts';
@@ -67,11 +65,15 @@ export function SagaScreen({ params }: { params: Screens['saga'] }) {
   const [button, setButton] = useState<number>(TOUCH_BIG);
   const front = room.bottom + SPACE.normal + button;
   const window = { top: insets.top + shelf - UNDER, height: height - insets.top - shelf + UNDER - front };
-  usePictures();
-  const answer = useAsleep();
+  usePictures(realm.id);
+  // whoever touches a sleeping globe hears when it wakes up, and stays where they are
+  const [asleep, setAsleep] = useState<{ realm: RealmDef; at: number } | null>(null);
+  const quiet = useCallback(() => setAsleep(null), []);
   const look = (one: RealmDef): void => {
-    if (useGame.getState().player.realms[one.id]?.unlocked) setLooked(one.id);
-    else answer(one);
+    const awake = !!useGame.getState().player.realms[one.id]?.unlocked;
+    if (awake) setLooked(one.id);
+    else feel.softNo();
+    setAsleep((old) => (awake ? null : { realm: one, at: (old?.at ?? 0) + 1 }));
   };
 
   return (
@@ -91,6 +93,7 @@ export function SagaScreen({ params }: { params: Screens['saga'] }) {
               {realm.name}
             </Words>
           </Card>
+          {asleep ? <AsleepNote key={asleep.at} realm={asleep.realm} onGone={quiet} /> : null}
         </View>
         <View style={[styles.cabinet, { paddingTop: insets.top + room.top }]}>
           <View style={styles.planks} pointerEvents="none">
@@ -111,28 +114,13 @@ export function SagaScreen({ params }: { params: Screens['saga'] }) {
 }
 
 /** Guardians stand in their globes as soon as the pictures of these globes are on the phone. */
-function usePictures(): void {
+function usePictures(first: RealmId): void {
   const realms = useGame((g) => g.player.realms);
   useEffect(() => {
-    for (const [id, { unlocked }] of Object.entries(realms))
-      if (unlocked && services.assets.pack(id).state === 'missing') services.assets.ensure(id).catch(() => undefined);
-  }, [realms]);
-}
-
-/** A globe that still sleeps says when it wakes up. The page stays where it was. */
-function useAsleep(): (realm: RealmDef) => void {
-  const t = useText();
-  const { readAloud, language } = useTheme();
-  return (realm) => {
-    const { realmById } = useGame.getState().content;
-    const before = realm.unlockAfter && realmById.get(realm.unlockAfter)?.name;
-    const text = before
-      ? t('saga.asleep.text', { globe: realm.name, before })
-      : t('saga.asleep.alone', { globe: realm.name });
-    feel.softNo();
-    toast({ text, icon: 'moon', key: 'asleep' });
-    if (readAloud) say({ text, language });
-  };
+    const awake = Object.keys(realms).filter((id) => id !== first && realms[id]!.unlocked);
+    for (const id of [first, ...awake])
+      if (services.assets.pack(id).state === 'missing') services.assets.ensure(id).catch(() => undefined);
+  }, [realms, first]);
 }
 
 function BigStep({ looked, onTravelled }: { looked: RealmId; onTravelled: (realm: RealmId) => void }) {
@@ -200,10 +188,10 @@ const styles = StyleSheet.create({
   },
   planks: { ...StyleSheet.absoluteFill, justifyContent: 'space-evenly' },
   plank: { height: 2, backgroundColor: 'rgba(122,72,34,0.22)' },
-  sign: { position: 'absolute', left: SPACE.large, right: SPACE.large, alignItems: 'center' },
+  sign: { position: 'absolute', left: SPACE.large, right: SPACE.large, alignItems: 'center', gap: SPACE.small },
   threads: { width: 96, height: THREAD + 8, flexDirection: 'row', justifyContent: 'space-between' },
   thread: { width: 3, borderRadius: 2, backgroundColor: '#8f5730' },
-  board: { marginTop: -4, paddingVertical: 4, paddingHorizontal: SPACE.large, maxWidth: '100%' },
+  board: { marginTop: -4 - SPACE.small, paddingVertical: 4, paddingHorizontal: SPACE.large, maxWidth: '100%' },
   footer: {
     position: 'absolute',
     left: 0,

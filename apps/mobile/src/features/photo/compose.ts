@@ -93,7 +93,8 @@ export async function compose({ shot, painted, marks, tall }: Parts): Promise<st
         else {
           const source = typeof layer.source === 'number' ? layer.source : layer.source.uri;
           const image = await imageOf(source);
-          if (!image) continue;
+          // better no picture than one on which a friend is missing
+          if (!image) return null;
           const size = layer.size * WIDTH;
           const own = Math.min(size / image.width(), size / image.height());
           const [w, h] = [image.width() * own, image.height() * own];

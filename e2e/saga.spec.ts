@@ -12,7 +12,7 @@ const has = (game: Game, screen: 'match' | 'garden' | 'coop') =>
 const player = async (game: Game) => (await game.state()).player;
 /** Notes about new friends lie over the way for a moment. */
 const notesAreGone = (game: Game) =>
-  expect(game.page.getByText(/moves into your garden/)).toHaveCount(0, { timeout: 40_000 });
+  expect(game.page.getByText(/moves into your garden|^Done: /)).toHaveCount(0, { timeout: 40_000 });
 const openCard = async (game: Game, id: StageId) => {
   await game.do((g, stage) => g.nav.push('stage', { id: stage }), id);
   await expect(next(game)).toBeVisible();
@@ -87,6 +87,9 @@ test('in the middle of a globe: a finished way above, friends beside it, a prese
   await game.picture('middle', { also: ['small', 'tablet'] });
   await game.page.getByTestId('way').evaluate((way) => way.scrollTo({ top: 0 }));
   await game.picture('middle-above', { also: ['small'] });
+  await game.page.getByTestId('way').evaluate((way) => way.scrollTo({ top: way.scrollHeight }));
+  await game.picture('mist', { languages: ['en'] });
+  await game.page.getByTestId('way').evaluate((way) => way.scrollTo({ top: 0 }));
 
   // a friend beside the way opens its page
   await game.page.getByTestId('friend-fortling').click();
@@ -122,7 +125,7 @@ test('the shelf: a finished globe, the one after it, and one that is still aslee
   await game.page.getByTestId('globe-puddle-harbor').click();
   await expect(game.text('Puddle Harbor is still asleep. It wakes up when Backyard Wilds shines again.')).toBeVisible();
   await expect(game.page.getByTestId('globe-cozy-hollow')).toHaveAttribute('aria-selected', 'true');
-  await game.picture('asleep', { also: ['small'], languages: ['en'] });
+  await game.picture('asleep', { also: ['small'] });
 
   await big(game).click();
   await expect.poll(async () => (await player(game)).realm).toBe('backyard-wilds');
@@ -161,6 +164,8 @@ test('all eight globes shine: the way is finished, and a walk is always right', 
   await heard(game, 'dreamlight-library');
   await game.tap('Journey');
   await expect(big(game)).toHaveAccessibleName('Let’s go!');
+  // every guardian stands in its globe as soon as the pictures have come
+  await expect(game.page.getByTestId('globe-shelf').locator('img')).toHaveCount(8, { timeout: 60_000 });
   await game.picture('all-shine', { also: ['small', 'tablet'] });
   await big(game).click();
   await game.at('globe');
@@ -208,6 +213,7 @@ test('after its Cheer-Off the guardian waits for the next walk', async ({ game }
   await notesAreGone(game);
   await goToStage(game, 'ch-12', { ready: true });
   await winCheerOff(game, 'ch-12');
+  await notesAreGone(game);
   await openCard(game, 'ch-12');
   await expect(game.page.getByLabel(/^Wick\. Quiltimoth is waiting for you on the next walk\.$/)).toBeVisible();
   await expect(next(game)).toHaveAccessibleName('Let’s go!');
@@ -224,8 +230,13 @@ test('a Lantern Key opens the walking goal, after a question, and only where it 
   await game.page.getByTestId('lantern-key').scrollIntoViewIfNeeded();
   await game.picture('card-key', { also: ['small'] });
   await game.page.getByTestId('lantern-key').click();
-  await game.picture('key-question', { languages: ['en', 'es'] });
+  await game.picture('key-question', { languages: ['en'] });
   await game.tap('Not now');
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await game.page.getByTestId('lantern-key').click();
+  await game.picture('key-question', { also: ['small'], languages: ['es'] });
+  await game.tap('Ahora no');
+  await game.do((g) => g.stores.device.getState().change({ locale: 'en' }));
   expect((await player(game)).bag['lantern-key']).toBe(2);
   await game.page.getByTestId('lantern-key').click();
   await game.tap('Open the gate');

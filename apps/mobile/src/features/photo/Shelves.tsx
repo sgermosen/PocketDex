@@ -7,7 +7,7 @@ import { Drawn, KeeperMedallion, Plate, Portrait, Shelf, useText } from '../../u
 import type { FrameId } from './frames.ts';
 import { FRAMES, frameMarks } from './frames.ts';
 import { Marks } from './Marks.tsx';
-import { backdropOf, globeDrawing, HORIZON } from './painted.ts';
+import { backdropOf, globeDrawing, HORIZON, KEEPER } from './painted.ts';
 import type { StickerIcon } from './picture.ts';
 import { STICKERS, stickerDrawing } from './picture.ts';
 
@@ -24,7 +24,6 @@ export interface FriendsShelfProps {
   onFriend: (uid: string) => void;
   onKeeper: () => void;
 }
-const KEEPER = 'keeper';
 export function FriendsShelf({ uids, guests, keeper, last, onFriend, onKeeper }: FriendsShelfProps) {
   const t = useText();
   const plate = usePlate();

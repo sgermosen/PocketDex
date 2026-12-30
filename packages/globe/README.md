@@ -16,11 +16,11 @@ emptyGlobeMap(globe): GlobeMap                                               // 
 interface GlobeMap {
   globe: PlacedGlobe; radiusM: number; attribution: string
   roads: Array<{ c: RoadClass; p: number[] }>; parks: number[][]; water: number[][]; buildings: Array<{ h: number; p: number[] }>
-  places: Place[]                                                            // every walkable cell with its opaque slot number
+  places: Place[]                                                            // at most one for each 70 m square, with its opaque slot number
 }
 interface Place { slot: number; pos: Vec2; ring: Ring; well: boolean; spot?: SpotKind }
 placesNear(map, pos: Vec2, radiusM: number): Place[]
-personalPlace(map, player: Vec2, placeSeed: number): Vec2                    // 12-28 m away, walkable, never on a road
+personalPlace(map, player: Vec2, placeSeed: number): Vec2                    // 12-28 m away on public ground; longer ways from gardens and big roads
 walkable(map, pos: Vec2): boolean
 
 // who is around --------------------------------------------------------------------------------------------

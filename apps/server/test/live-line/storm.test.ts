@@ -101,7 +101,7 @@ it(`tells everybody the same story in ${ROUNDS} waves (seed ${SEED})`, async () 
       const player = pick(players);
       const { talk, uids } = player;
       if (!talk) continue;
-      const { match } = screen(talk);
+      const { match, room } = screen(talk);
       const lane = match?.lanes.findIndex((l) => l.playerId === player.phone.id) ?? -1;
       const action = match && lane >= 0 ? autoAction(match, lane, random()) : null;
       // somebody who plays mostly plays, otherwise no Cheer-Off would ever end
@@ -114,9 +114,12 @@ it(`tells everybody the same story in ${ROUNDS} waves (seed ${SEED})`, async () 
               { t: 'party.join', code: codes.length ? pick(codes) : 'BBBB' },
               ...(random() < 0.3 ? [{ t: 'party.leave' } as const] : []),
               { t: 'emote', id: 'hi' },
-              { t: 'coop.open', stage: STAGE },
+              // whoever opens it again sends everybody back to the start
+              ...(!room || random() < 0.2 ? [{ t: 'coop.open', stage: STAGE } as const] : []),
               { t: 'coop.ready', uids: random() < 0.9 ? uids : [] },
               { t: 'coop.ready', uids },
+              { t: 'coop.ready', uids },
+              { t: 'coop.begin' },
               { t: 'coop.begin' },
             ]);
       talk.say(message);

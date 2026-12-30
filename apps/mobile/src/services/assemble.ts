@@ -42,6 +42,9 @@ export interface Backstage {
   openAssets(): Promise<void>;
 }
 
+/** Pictures that must not outlive the moment for which they were made: of the photo spot, and of the stage or the real room. */
+const PICTURES = ['photo.jpg', 'stage-picture.jpg'];
+
 const client = (device: DeviceService): string => `${device.platform}/${device.version}`;
 
 export function assemble(parts: Parts): { services: Services; backstage: Backstage } {
@@ -103,7 +106,11 @@ export function assemble(parts: Parts): { services: Services; backstage: Backsta
       attestation,
       random,
       onSignedOut: (listener) => net.onSignedOut(listener),
-      openAssets: assets.open,
+      openAssets() {
+        // an app that was closed in the middle of a photo has left it here
+        for (const picture of PICTURES) void discard(picture).catch(() => undefined);
+        return assets.open();
+      },
     },
   };
 }

@@ -55,13 +55,13 @@ export interface Box {
   width: number;
   height: number;
 }
-/** Air between the picture and the edges of the free middle. */
-const AIR = 8;
+/** Air between the picture and the edges of the free middle. Its white edge stands exactly above the edge of the panel. */
+const AIR = { side: 21, above: 9 };
 const TALLEST = 5 / 4;
 
 /** The largest picture in the free middle of the screen: from a square up to 4 : 5. In the middle of it, in whole points. */
 export function windowOf(free: { width: number; height: number }): Box {
-  const [wide, high] = [Math.max(0, free.width - 2 * AIR), Math.max(0, free.height - 2 * AIR)];
+  const [wide, high] = [Math.max(0, free.width - 2 * AIR.side), Math.max(0, free.height - 2 * AIR.above)];
   const width = Math.floor(Math.min(wide, high));
   const height = Math.floor(Math.min(high, width * TALLEST));
   return {
@@ -114,17 +114,19 @@ export const MOST_STICKERS = 8;
 export const SIZES = [0.2, 0.28, 0.38] as const;
 const TURNS = [-12, 9, -6, 13, -9, 6, -14, 11];
 
-/** The corners first, then the edges. Never the middle: the faces are there. Shares of the width and of the height. */
+/** The sky first, the ground last. Never the middle, and late the lower corners: the faces are there. Shares of the width and of the height. */
 const SPOTS: ReadonlyArray<readonly [across: number, down: number]> = [
   [0.14, 0.13],
   [0.86, 0.13],
+  [0.5, 0.11],
+  [0.13, 0.43],
+  [0.87, 0.43],
   [0.86, 0.87],
   [0.14, 0.87],
-  [0.5, 0.11],
   [0.5, 0.89],
-  [0.13, 0.4],
-  [0.87, 0.4],
 ];
+/** In a frame everything moves a little towards the middle: a heart on a heart in the corner would be nothing but red. */
+const FRAMED = 0.74;
 
 /** Nothing of a sticker is ever cut off. */
 export function inside(sticker: Sticker, tall: number): Sticker {
@@ -135,13 +137,17 @@ export function inside(sticker: Sticker, tall: number): Sticker {
 }
 
 /** Glues one more onto the first free spot. A ninth makes the oldest one go. */
-export function stick(stickers: readonly Sticker[], icon: StickerIcon, tall: number): Sticker[] {
+export function stick(stickers: readonly Sticker[], icon: StickerIcon, tall: number, framed = false): Sticker[] {
   const number = 1 + Math.max(0, ...stickers.map(({ id }) => Number(id)));
   const kept = stickers.slice(-(MOST_STICKERS - 1));
   const away = ([x, y]: readonly [number, number]): number =>
     Math.min(9, ...kept.map((one) => Math.hypot(one.x - x, one.y - y * tall)));
+  const spots = SPOTS.map(([x, y]): readonly [number, number] => {
+    const share = framed ? FRAMED : 1;
+    return [0.5 + (x - 0.5) * share, 0.5 + (y - 0.5) * share];
+  });
   const spot =
-    SPOTS.find((one) => away(one) > 0.2) ?? SPOTS.reduce((best, one) => (away(one) > away(best) ? one : best));
+    spots.find((one) => away(one) > 0.2) ?? spots.reduce((best, one) => (away(one) > away(best) ? one : best));
   const made: Sticker = {
     id: String(number),
     icon,

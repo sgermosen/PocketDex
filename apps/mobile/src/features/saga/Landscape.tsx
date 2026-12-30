@@ -3,6 +3,7 @@ import { memo, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { mix } from '../../ui/index.ts';
+import { luminance } from '../../ui/theme/colour-math.ts';
 
 export interface LandscapeProps {
   theme: RealmTheme;
@@ -41,7 +42,13 @@ export const Landscape = memo(function Landscape({ theme, width, height, sky }: 
       <View style={[styles.sky, { height: sky + 60, backgroundImage: `linear-gradient(180deg, ${top}, ${bottom})` }]} />
       <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
         {hills.map(({ d, fill, light }) => (
-          <Path key={d} d={d} fill={fill} stroke={mix(fill, '#fff8ea', light)} strokeWidth={5} />
+          <Path
+            key={d}
+            d={d}
+            fill={fill}
+            stroke={mix(fill, '#fff8ea', luminance(fill) < 0.2 ? light / 2 : light)}
+            strokeWidth={5}
+          />
         ))}
       </Svg>
     </View>
@@ -60,7 +67,7 @@ export function FrontHill({ theme, height }: { theme: RealmTheme; height: number
         <Path
           d={`${crest}V${height + RISE}H0Z`}
           fill={mix(felt, '#5a3418', 0.14)}
-          stroke={mix(felt, '#fff8ea', 0.35)}
+          stroke={mix(felt, '#fff8ea', luminance(felt) < 0.2 ? 0.18 : 0.35)}
           strokeWidth={4}
         />
       </Svg>

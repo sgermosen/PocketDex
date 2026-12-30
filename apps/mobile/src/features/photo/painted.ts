@@ -12,7 +12,7 @@ import { GRID } from './picture.ts';
 /** One sheet of the picture. They lie on top of each other in the order of the list. Lengths are shares of the width. */
 export type Layer =
   | { kind: 'marks'; marks: Drawing }
-  | { kind: 'image'; source: AssetSource; x: number; y: number; size: number; turn: number };
+  | { kind: 'image'; key: string; source: AssetSource; x: number; y: number; size: number; turn: number };
 
 /** The lower colour of the sky is reached here, as a share of the height. */
 export const HORIZON = 0.7;
@@ -87,6 +87,8 @@ export interface PaintedFriend {
   /** Metres tall on the stage. */
   height: number;
   pose: Pose;
+  /** Shimmers in all colours. */
+  prismatic?: boolean;
 }
 export interface Spot {
   key: string;
@@ -127,6 +129,24 @@ export function spotsOf(friends: readonly PaintedFriend[], tall: number): Spot[]
   });
 }
 
+export const KEEPER = 'keeper';
+/** It leans to one side, to the other, and stands straight again. */
+const LEANS = [0, 9, -9];
+/** Where a finger finds the face of the keeper. */
+export function keeperSpot(friends: number, tall: number): Spot {
+  const [x, y, size] = peek(friends, tall * GRID);
+  return { key: KEEPER, x: x / GRID, y: (y - size * 0.06) / GRID, size: size / GRID, turn: 0 };
+}
+/** Three little lights around somebody who shimmers. */
+const shimmer = ({ x, y, size }: Spot): Drawing =>
+  [
+    [-0.4, -0.34, 0.2],
+    [0.42, -0.4, 0.14],
+    [0.45, 0.06, 0.18],
+  ].flatMap(([dx, dy, own]) =>
+    place(DRAWINGS.spark, (x + dx! * size) * GRID, (y + dy! * size) * GRID, own! * size * GRID),
+  );
+
 /** The keeper stands behind the hill: its shoulders always reach below the grass. Middle and size on the grid. */
 const peek = (friends: number, high: number): [x: number, y: number, size: number] => {
   // between two friends it needs a longer neck, otherwise they hide its face
@@ -139,7 +159,8 @@ export function paintedLayers(
   theme: RealmTheme,
   tall: number,
   friends: readonly PaintedFriend[],
-  keeper: AvatarLook | null,
+  /** waves = how often it has greeted. */
+  keeper: { avatar: AvatarLook; waves: number } | null,
 ): Layer[] {
   const { far, near } = backdropOf(theme, tall);
   const high = tall * GRID;
@@ -150,7 +171,9 @@ export function paintedLayers(
       marks: [
         ...far,
         // looks over the hill
-        ...(keeper ? place(keeperDrawing(keeper), ...peek(friends.length, high)) : []),
+        ...(keeper
+          ? place(keeperDrawing(keeper.avatar), ...peek(friends.length, high), LEANS[keeper.waves % LEANS.length])
+          : []),
         ...near,
         ...spots.flatMap(({ x, y, size, turn }, i) => {
           const feet = (PLACES[spots.length]![i]!.down - 0.012) * high;
@@ -169,13 +192,14 @@ export function paintedLayers(
     .map((spot, i) => ({ spot, i }))
     .sort((a, b) => a.spot.y + a.spot.size / 2 - (b.spot.y + b.spot.size / 2));
   for (const { spot, i } of order) {
-    const { picture } = friends[i]!;
-    const { x, y, size, turn } = spot;
+    const { picture, prismatic } = friends[i]!;
+    const { key, x, y, size, turn } = spot;
     layers.push(
       Array.isArray(picture)
         ? { kind: 'marks', marks: place(picture, x * GRID, y * GRID, size * GRID, turn) }
-        : { kind: 'image', source: picture as AssetSource, x, y, size, turn },
+        : { kind: 'image', key, source: picture as AssetSource, x, y, size, turn },
     );
+    if (prismatic) layers.push({ kind: 'marks', marks: shimmer(spot) });
   }
   return layers;
 }

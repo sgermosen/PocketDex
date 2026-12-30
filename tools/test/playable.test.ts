@@ -32,6 +32,8 @@ it('gives sounds the kind that every host knows', () => {
   const { code, names } = shorter(`play("./${sound}")`, [sound]);
   expect(code).toBe('play("./1a2b3c4d.mp3")');
   expect(names.get(sound)).toBe('1a2b3c4d.mp3');
+  // music stays a file and comes when it is played, a small noise travels with the pictures
+  expect(shorter(`play("./${sound}")`, [sound], new Set([sound])).code).toBe('play(window.files["1a2b3c4d.mp3"])');
 });
 
 it('begins a new pack when one is full, and never cuts a file in two', () => {
