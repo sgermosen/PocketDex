@@ -27,6 +27,8 @@ deleted the phone gets no new days any more, and after two days nobody appears i
 - `players.give(row, cmd)` runs a command as the server with `{ parent: true, confirmed: true }`. Its type only allows `sys.*` and `safety.update`.
 - Only a guest makes its own `seeds`. An account gets them from the server, for yesterday, today and the next two days.
 - A deleted child: every call of its phone answers 401 `session`, `useSession().problem` becomes `'expired'`, the game stays on the phone, and the commands wait for ever. The same happens after 12 months, after a new password, and when a grown-up signs the phone out in the list of phones.
+- **And when nobody has confirmed the address within 14 days** (T-078). Then there is nothing left to sign in to: the page `again` says *"Sign in with the same address and go on"*, and the server answers `credentials`, as to a stranger. In that state the refusal needs one sentence more: *"If nobody has opened the link in our letter, we have forgotten the
+  address, as the letter said. Play on without the account, or make a new one: the game on this phone comes along."*
 - `Game.join(playerId, how, keep)`: the pattern for a change of the owner that survives a crash. When a saved game belongs to somebody who is not signed in, `open()` puts it on a shelf and the phone looks empty.
 - `LookPicker { look, onChange }` (T-030), `nickname(seed)`, `t.nickname` (T-026), the rules page with `PeoplePicker` (T-075), the page `again` and the list of children (T-072), the state *Away* (T-060).
 

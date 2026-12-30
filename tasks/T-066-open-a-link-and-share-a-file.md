@@ -71,7 +71,7 @@ Checked: `ui/outside` with the real door and the real pile of screens, `e2e/glob
 
 **Tried by a second pair of eyes on 30 December** in the real app, with the real question. It found two things, both repaired and both in `e2e/outside.spec.ts` (new):
 - The address of a page that does not open was cut on both sides, and the sentence above it with it: a word without a gap made the text wider than the card. One line in `ui/surfaces/Dialog.tsx`, for every question of the app.
-- **The question for the grown-up does not hear its first 0.4 seconds** (`services/grown-up/GrownUpQuestion.tsx`). The second tap of a quick finger lands on a key that has just appeared: a digit stood there before anybody had
+- **The question for the grown-up does not hear its first 0.4 seconds** (`ui/surfaces/FirstMoments.tsx`, which every dialog and every new screen has as well since then). The second tap of a quick finger lands on a key that has just appeared: a digit stood there before anybody had
   counted, the right answer was wrong, and after three wrong ones the keys rest. The question that comes by itself after five minutes has the same trouble with somebody who is just typing.
 
 **Missing:** nothing of this task. On real phones somebody has to try it once: a page, a letter on a phone without a mail app, and the share sheet of an iPad (T-005, T-099).

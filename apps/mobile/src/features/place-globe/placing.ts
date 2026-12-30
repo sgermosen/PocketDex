@@ -27,6 +27,15 @@ export function scaleFor(radiusM: number, side: number): number {
   return (side * GLASS_SHARE) / (2 * radiusM);
 }
 
+export const radiusAt = (scale: number, side: number): number => (side * GLASS_SHARE) / (2 * scale);
+
+/** The next size that somebody can say: from 1 km on nobody writes 50 metres any more, and "1.1 km" must not stand there twice. */
+export function sizeNear(radiusM: number): number {
+  const steps = radiusM <= 1_000 ? 50 : 100;
+  const { minGlobeM, maxGlobeM } = BALANCE.reach;
+  return Math.min(maxGlobeM, Math.max(minGlobeM, Math.round(radiusM / steps) * steps));
+}
+
 /** The middle in metres after a finger has pushed the map by so many points. Whoever pushes it to the right looks further to the west. */
 export function moved(from: Vec2, dx: number, dy: number, scale: number): Vec2 {
   'worklet';
@@ -40,8 +49,10 @@ export function covers(picture: Frame, window: Frame): boolean {
   return (
     zoom > 0.7 &&
     zoom < 1.5 &&
-    Math.abs(window.middle.x - picture.middle.x) <= picture.width / picture.scale / 2 - window.width / window.scale / 2 &&
-    Math.abs(window.middle.y - picture.middle.y) <= picture.height / picture.scale / 2 - window.height / window.scale / 2
+    Math.abs(window.middle.x - picture.middle.x) <=
+      picture.width / picture.scale / 2 - window.width / window.scale / 2 &&
+    Math.abs(window.middle.y - picture.middle.y) <=
+      picture.height / picture.scale / 2 - window.height / window.scale / 2
   );
 }
 

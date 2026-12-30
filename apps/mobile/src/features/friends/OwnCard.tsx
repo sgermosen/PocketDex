@@ -10,6 +10,8 @@ export function OwnCard({ code }: { code: string }) {
   const { nickname, avatar } = useGame((g) => g.player.profile);
   const name = t.nickname(nickname);
   const [face, picture] = isLarge(width) ? [144, 264] : width < 360 || height < 640 ? [72, 148] : [88, 190];
+  /** A long name takes two lines instead of touching the picture. */
+  const beside = isLarge(width) ? face * 1.3 : face + SPACE.small;
   return (
     // the picture has a seam of its own
     <Card stitched={false} style={[styles.card, width < 360 && styles.narrow]} testID="own-card">
@@ -17,7 +19,7 @@ export function OwnCard({ code }: { code: string }) {
         {t('friends.card.show')}
       </Words>
       <View style={styles.beside}>
-        <View style={[styles.who, { width: face + 2 * SPACE.small }]}>
+        <View style={[styles.who, { width: beside }]}>
           <KeeperMedallion avatar={avatar} size={face} label={name} />
           <Words kind="label" align="center" aria-hidden>
             {name}

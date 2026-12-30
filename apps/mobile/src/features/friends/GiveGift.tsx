@@ -6,6 +6,7 @@ import { create } from 'zustand';
 import { NetError } from '../../contracts/services.ts';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
+import { sleep } from '../../services/shared/timing.ts';
 import { useGame, useSession } from '../../state/index.ts';
 import type { Person } from '../../state/people.ts';
 import { peopleOf, useFriends } from '../../state/people.ts';
@@ -86,6 +87,7 @@ export function GiveGift(props: GiveGiftProps) {
 }
 
 type Leaf = 'whom' | 'picture' | 'treat' | 'sent';
+const TYING_MS = 750;
 
 function Pages({
   me,
@@ -130,8 +132,13 @@ function Pages({
     setSending(true);
     setNote(null);
     const body = { to: person.playerId, emote, ...(item ? { item } : {}) };
+    services.audio.play('page-turn');
     try {
-      await useGame.getState().onServer(() => services.net.call('POST /v1/gifts', { body }));
+      await Promise.all([
+        useGame.getState().onServer(() => services.net.call('POST /v1/gifts', { body })),
+        // a fast answer would take away the moment in which the bow is tied
+        sleep(TYING_MS),
+      ]);
       useGiven.setState((now) => giveTo(now, page, person.playerId));
       feel.success();
       setLeaf('sent');

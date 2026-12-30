@@ -120,7 +120,7 @@ colours and one clear shape.
   its broad side: in ochre it was a banana, and in coral, seen from the camera of the globe, a carrot.
 - **Snowdrift Lane: 8 of 8 finished** (`mitten-tree`, `too-big-snowball`, `snow-fort`, `scarf-bollard`, `gold-lantern-post`, `puzzled-ice-duck`, `hat-chimney`, `gold-window-house`), all without a warning, one sheet with all
   eight looked at. Decided: no string between the two mittens on the snowball, because with it they made a smiling face; two leaves
-  stick to its back, because one walks around it. The scarf of the bollard ends wide and with six tassels, because a narrow end with four looked like
+  stick to its back, because one walks around it. The mittens are not at the same height either (seen in the game: side by side they were two red eyes, and the ridges of the track were paws): one still pushes, the other was carried up. The scarf of the bollard ends wide and with six tassels, because a narrow end with four looked like
   an arm with a hand. The duck has one icicle on its beak: two were fangs. Arches of the house have their own corners, because the outline `arch` loses its
   corners at few segments. The cornice of the house hides the seam between wall and gable. Its roof is a `ball` that lies on its side, so that its large face can be painted: the cat has left a track in the snow, and slipped once at the edge.
 - **Dreamlight Library: 8 of 8 finished** (`page-leaf-tree`, `potted-star`, `rolling-library-ladder`, `open-book-bench`, `lidded-telescope`, `inkwell-boat`, `page-corner-moon`, `book-canyon-wall`), all without a warning, one
@@ -142,7 +142,7 @@ colours and one clear shape.
 - **Second pair of eyes, Snowdrift Lane (30 December):** nine looked at, four rebuilt. `snow-fort`: the single blocks looked like teeth, now every row is one curved wall with narrow blue joints, five turned blocks are the battlements and
   everything stands on one patch of snow. `puzzled-ice-duck`: tail, back, breast and neck are one skin (a collar was where three parts met), the ice is bluer (#a6e2fb instead of #bfe4f5, which turned grey in the warm light of the pictures).
   Steam: a closed curl was read as a trunk or as a hook, stacked puffs as snowballs. `hat-chimney` and `well-snowdrift-lane` now have two soft waves each, as one draws them above a hot cup, and they sway. The soup of the pot reaches the
-  rim from below, so the inner wall is gone. Unchanged in their shape, because every look was at least a 4: `mitten-tree`, `too-big-snowball`, `scarf-bollard`, `gold-lantern-post`, `gold-window-house`.
+  rim from below, so the inner wall is gone. Unchanged in their shape, because every look was at least a 4: `mitten-tree`, `scarf-bollard`, `gold-lantern-post`, `gold-window-house`.
 - **Second pair of eyes, Dreamlight Library (30 December):** nine looked at, eight changed. `page-leaf-tree`: the pages were strips of paper that all looked to the front; now three pages sit at the tip of every branch, turned by 120 degrees
   to each other, so that one can read them from every side, with two columns of print and a star, a moon or a heart. A `slab` with a `bevel` below 0.015 costs half as much, that paid for them. `rolling-library-ladder`: steps are boards one can
   stand on, not bars, and the castors have a brass hood. `book-canyon-wall` and `page-corner-moon`: the covers were thin wedges with pointed corners, now they are soft boards with blunt edges, the pages have flat ends, and the ladder that shows

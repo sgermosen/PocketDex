@@ -4,7 +4,6 @@
  */
 export const friends = {
   title: 'Friends',
-  yours: 'Your friends',
   /** The own code, as a picture and as eight signs. It is held out to somebody who stands beside you. */
   card: {
     show: 'Show this to somebody you know.',
@@ -22,7 +21,7 @@ export const friends = {
     gone: 'This question is not here any more.',
   },
   /** The yes of a child is one half. The other half is said by its grown-up. */
-  waiting: 'Your grown-up still says yes or no.',
+  waiting: 'Your grown-up still says yes\u00a0or\u00a0no.',
   asked: 'Your letter is on its way.',
   takeBack: 'Take it back',
 
@@ -60,7 +59,7 @@ export const friends = {
     end: 'End the friendship',
     ask: 'End the friendship with {name}?',
     /** Whoever wants to get rid of somebody must not be afraid of an answer. */
-    text: 'Nobody gets a message. You can start again whenever both want to.',
+    text: 'Nobody gets a message. You can start again whenever both want\u00a0to.',
     yes: 'End it',
     no: 'Stay friends',
     ended: 'The friendship has ended.',

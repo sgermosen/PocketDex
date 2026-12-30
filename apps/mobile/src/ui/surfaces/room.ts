@@ -11,6 +11,8 @@ export interface Room {
   top: number;
   /** Height of the tab bar including the safe edge. 0 when it is hidden. */
   bottom: number;
+  /** Asked in the moment of a touch: the glass shows a screen a little longer than it is open, and a quick finger reaches it again. */
+  inFront?: () => boolean;
   /** The title. Screen readers start there when the screen has come in. */
   heading?: RefObject<ComponentRef<typeof Text> | null>;
   /** The screen hides the 3D picture completely, so the stage may rest. */
@@ -26,8 +28,10 @@ export interface AroundList {
   below: number;
   /** It lies on paper, not over the 3D picture. */
   paper: boolean;
+  /** It ends above the next step, and nothing hides what is cut in half there. */
+  footer: boolean;
 }
-const AroundListContext = createContext<AroundList>({ below: 0, paper: false });
+const AroundListContext = createContext<AroundList>({ below: 0, paper: false, footer: false });
 export const AroundListProvider = AroundListContext.Provider;
 export const useAroundList = (): AroundList => useContext(AroundListContext);
 

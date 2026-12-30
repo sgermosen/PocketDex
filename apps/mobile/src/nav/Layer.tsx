@@ -15,8 +15,9 @@ import { ThemeProvider, useTheme } from '../ui/theme/theme.tsx';
 import { Careful } from './Careful.tsx';
 import { HOME } from './create.ts';
 import { ScreenContext } from './hooks.ts';
-import { moves, nav } from './nav.ts';
+import { moves, nav, navStore } from './nav.ts';
 import type { Entry } from './stack.ts';
+import { front as frontOf } from './stack.ts';
 
 export interface LayerProps {
   entry: Entry;
@@ -88,19 +89,24 @@ export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
   const hud = showsHud(def);
   const tab = def?.tab !== undefined;
   const onCover = useCallback((covers: boolean) => moves.cover(key, covers), [key]);
+  const inFront = useCallback(() => frontOf(navStore.getState().stack)?.key === key, [key]);
   const room = useMemo(
     (): Room => ({
       kind: sheet ? 'sheet' : 'full',
       tall,
       top: hud && !sheet ? HUD_HEIGHT : 0,
       bottom: tab && !sheet ? TAB_BAR_HEIGHT + insets.bottom : 0,
+      inFront,
       heading,
       onCover,
     }),
-    [sheet, tall, hud, tab, insets.bottom, onCover],
+    [sheet, tall, hud, tab, insets.bottom, inFront, onCover],
   );
   const around = useMemo(() => ({ key, front }), [key, front]);
   const onGone = useCallback(() => moves.gone(key), [key]);
+  const onClose = useCallback(() => {
+    if (inFront()) nav.back();
+  }, [inFront]);
 
   const Screen = tray?.component ?? (def?.component as React.ComponentType<{ params: unknown }> | undefined);
   if (!Screen) return null;
@@ -123,7 +129,7 @@ export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
           <RoomProvider value={room}>
             <ThemeProvider grownUp={grownUp}>
               {sheet ? (
-                <Sheet open={!leaving} onClose={nav.back} onGone={onGone} tall={tall}>
+                <Sheet open={!leaving} onClose={onClose} onGone={onGone} tall={tall}>
                   {page}
                 </Sheet>
               ) : (
