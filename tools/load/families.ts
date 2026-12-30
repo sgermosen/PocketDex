@@ -71,6 +71,28 @@ export function longSaves(count: number, now: number, days = 60): PlayerState[] 
   return Array.from({ length: count }, (_, i) => playFamily(content, HABITS[0], i + 1, days, { firstDay })[0]!.state);
 }
 
+/** A grown-up opens an account, with an address that nobody has. */
+export async function signUp(where: Address): Promise<{ session: SessionInfo; email: string }> {
+  const net = openNet(where, () => null);
+  const deviceId = randomUUID();
+  const email = `load-${randomBytes(8).toString('hex')}@example.com`;
+  const work = await solve(await net.call('POST /v1/device/challenge', { body: { deviceId } }));
+  const session = await net.call('POST /v1/auth/register', {
+    body: {
+      email,
+      password: `load ${randomBytes(12).toString('hex')}`,
+      nickname: 'Sunny Otter',
+      avatar: AVATAR,
+      locale: 'en',
+      birthYear: 1985,
+      acceptTerms: true,
+      deviceId,
+      work,
+    },
+  });
+  return { session, email };
+}
+
 /** One request with a proof that everybody can make. Production refuses it, so production can never be loaded by mistake. */
 export async function proveRehearsal(where: Address, session: SessionInfo): Promise<void> {
   const net = openNet({ ...where, fine: () => true }, () => session);
@@ -102,24 +124,8 @@ export async function morning({ server, book, families, pace, mail, say }: Morni
   const register = async (number: number): Promise<PretendFamily> => {
     const network = networkOf(number);
     const where: Address = { server, network, book, fine: (route) => route === 'POST /v1/player/import' };
-    let grownUp: SessionInfo | null = null;
+    const { session: grownUp, email } = await signUp(where);
     const parent = openNet(where, () => grownUp);
-    const deviceId = randomUUID();
-    const email = `load-${randomBytes(8).toString('hex')}@example.com`;
-    const work = await solve(await parent.call('POST /v1/device/challenge', { body: { deviceId } }));
-    grownUp = await parent.call('POST /v1/auth/register', {
-      body: {
-        email,
-        password: `load ${randomBytes(12).toString('hex')}`,
-        nickname: 'Sunny Otter',
-        avatar: AVATAR,
-        locale: 'en',
-        birthYear: 1985,
-        acceptTerms: true,
-        deviceId,
-        work,
-      },
-    });
     if (number === 0) await proveRehearsal(where, grownUp);
     if (mail) await parent.call('POST /v1/auth/verify-email', { body: { token: await tokenFromLetter(mail, email) } });
 

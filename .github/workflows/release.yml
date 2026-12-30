@@ -65,13 +65,9 @@ jobs:
       # docs/ENGAGEMENT.md is a release gate: whatever leaves has passed every test that it names, on exactly this commit.
       # tools/test/charter.test.ts compares these lines with its table. Nothing leaves in a rehearsal, so that one stays quick
       - run: npx playwright install --with-deps chromium
-        if: inputs.mode == 'send'
       - run: sudo apt-get install -y --no-install-recommends ffmpeg
-        if: inputs.mode == 'send'
       - run: npm test
-        if: inputs.mode == 'send'
       - run: npm run e2e -- encounter globe outing store
-        if: inputs.mode == 'send'
 
   android:
     name: Google Play

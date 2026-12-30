@@ -5,10 +5,10 @@ import type { AssetManifest, ServerMessage } from '@game/core';
 import { MINUTE } from '@game/core';
 import { measured, openLine, openNet } from './door.ts';
 import type { PretendFamily } from './families.ts';
-import { minutesUntilEvening, networkOf, solve } from './families.ts';
+import { minutesUntilEvening, networkOf, proveRehearsal, signUp, solve } from './families.ts';
 import { Phone } from './phone.ts';
 import { planOuting } from './recorder.ts';
-import type { Book } from './report.ts';
+import { Book } from './report.ts';
 
 export interface Playing {
   server: string;
@@ -174,6 +174,8 @@ const STRANGERS = 200;
  * then for patience: every number of the rehearsal would be about that limit and not about the machine.
  */
 export async function doors({ server, book }: Pick<Playing, 'server' | 'book'>): Promise<void> {
+  const own = { server, network: networkOf(0), book };
+  await proveRehearsal({ ...own, book: new Book() }, (await signUp(own)).session);
   const first = new Set<number>();
   const one = async (number: number): Promise<void> => {
     const network = networkOf(10_000 + number);
