@@ -18,6 +18,7 @@ import { BALANCE, HOUR, needsSecondPerson } from '@game/core';
 import type { Queryable, Tx } from '../db/index.ts';
 import { json } from '../db/index.ts';
 import { refuse } from '../http/errors.ts';
+import type { Limiter } from '../http/limits.ts';
 import { utcDay } from '../lib/clock.ts';
 import { newId } from '../lib/ids.ts';
 import type { AuditLog } from './audit.ts';
@@ -30,7 +31,7 @@ import type { Settlement } from './settlement.ts';
 import type { StaffSession } from './staff-door.ts';
 import { forbidden } from './staff-door.ts';
 import { addressesOf } from './staff-table.ts';
-import { findOrders, findPlayers, QUEUE, readOrder, readPlayer, riskQueue } from './support-table.ts';
+import { findOrders, findPlayers, isWholeId, QUEUE, readOrder, readPlayer, riskQueue } from './support-table.ts';
 
 interface GrantRow {
   id: string;
@@ -52,7 +53,11 @@ export interface SupportParts {
   settlement: Settlement;
   audit: AuditLog;
   pauses: Pauses;
+  limiter: Limiter;
 }
+
+/** A list is many looks at once. One budget for both lists, so that nobody copies everybody page by page. */
+const LOOKING_AROUND = { max: 150, windowS: 3_600 };
 
 export class Support {
   private readonly p: SupportParts;
@@ -63,28 +68,41 @@ export class Support {
 
   // ---------------------------------------------------------------- look
 
-  find(typed?: string, cursor?: string): Promise<Page<AdminPlayerRow>> {
+  async find(who: StaffSession, typed?: string, cursor?: string): Promise<Page<AdminPlayerRow>> {
+    // our own pages ask for one player with the whole id. An address is looking around as well
+    if (typed === undefined || !isWholeId(typed)) await this.lookAround(who, 'players');
     return findPlayers(this.p.base, typed, cursor);
   }
 
+  async open({ staffId }: StaffSession, playerId: string): Promise<AdminPlayerDetail> {
+    const { base, players } = this.p;
+    const detail = await readPlayer(base, players, playerId);
+    await this.seen(staffId, 'player.view', playerId);
+    return detail;
+  }
+
+  /** The line never says what was typed. */
+  private lookAround({ id, staffId }: StaffSession, list: 'players' | 'orders'): Promise<void> {
+    this.p.limiter.take(`console:pages:${id}`, LOOKING_AROUND);
+    return this.seen(staffId, `list.${list}`, list);
+  }
+
   /**
-   * That somebody has looked is written down before the answer leaves, once an hour for each colleague and player, and
+   * That somebody has looked is written down before the answer leaves, once an hour for each colleague and target, and
    * again when a new day has begun: the export names every day.
    */
-  async open({ staffId }: StaffSession, playerId: string): Promise<AdminPlayerDetail> {
-    const { base, players, audit } = this.p;
-    const detail = await readPlayer(base, players, playerId);
-    await base.db.tx(async (t) => {
+  private seen(staffId: string, action: string, target: string): Promise<void> {
+    const { base, audit } = this.p;
+    return base.db.tx(async (t) => {
       // a second request of the same colleague waits here, and finds the line of the first one afterwards
       await t.query('SELECT 1 FROM staff WHERE id = $1 FOR NO KEY UPDATE', [staffId]);
       const now = base.clock.now();
       const known = await t.query(
-        "SELECT 1 FROM audit WHERE target = $1 AND at > $2 AND at >= $3 AND staff_id = $4 AND action = 'player.view' LIMIT 1",
-        [playerId, now - HOUR, Date.parse(utcDay(now)), staffId],
+        'SELECT 1 FROM audit WHERE target = $1 AND at > $2 AND at >= $3 AND staff_id = $4 AND action = $5 LIMIT 1',
+        [target, now - HOUR, Date.parse(utcDay(now)), staffId, action],
       );
-      if (!known.length) await audit.write(t, { staff: staffId }, 'player.view', playerId);
+      if (!known.length) await audit.write(t, { staff: staffId }, action, target);
     });
-    return detail;
   }
 
   // ---------------------------------------------------------------- give
@@ -196,7 +214,9 @@ export class Support {
 
   // ---------------------------------------------------------------- suspicions
 
-  suspicions(): Promise<RiskRow[]> {
+  /** No budget here: the number in the navigation asks for it all the time. */
+  async suspicions({ staffId }: StaffSession): Promise<RiskRow[]> {
+    await this.seen(staffId, 'list.risk', 'risk');
     return riskQueue(this.p.base);
   }
 
@@ -216,7 +236,8 @@ export class Support {
 
   // ---------------------------------------------------------------- orders
 
-  orders(status?: string, cursor?: string): Promise<Page<AdminOrder>> {
+  async orders(who: StaffSession, status?: string, cursor?: string): Promise<Page<AdminOrder>> {
+    await this.lookAround(who, 'orders');
     return findOrders(this.p.base, status, cursor);
   }
 

@@ -1,6 +1,7 @@
 /** An invented town of four by four kilometres in the form of the map, flat or on a hillside. Its walls, steps and weirs are as many as in a real one. */
-import { Rng } from '@game/core';
+
 import type { Vec2 } from '@game/core';
+import { Rng } from '@game/core';
 import type { Tags } from '../../src/atlas/osm/types.ts';
 import type { Tile } from '../../src/atlas/tile.ts';
 import { Village } from './osm-village.ts';
@@ -34,10 +35,7 @@ export function townOf(tile: Tile, land: 'flat' | 'hills', seed = 5): InventedTo
   const along = (from: XY, to: XY, off: number, share: number, metres: number): [XY, XY] => {
     const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
     const size = Math.hypot(dx, dy);
-    const on = (m: number): XY => [
-      from[0] + (dx * m - dy * off) / size,
-      from[1] + (dy * m + dx * off) / size,
-    ];
+    const on = (m: number): XY => [from[0] + (dx * m - dy * off) / size, from[1] + (dy * m + dx * off) / size];
     return [on(share * (size - metres)), on(share * (size - metres) + metres)];
   };
   const danger = (name: string, away: number, tags: Tags, ...line: XY[]): void => {
@@ -61,7 +59,12 @@ export function townOf(tile: Tile, land: 'flat' | 'hills', seed = 5): InventedTo
         continue;
       }
       if ((i + j) % 2) village.way({ highway: 'footway' }, at(i + 0.5, j), at(i + 0.5, j + 1));
-      for (const [u, v] of [[0.15, 0.12], [0.6, 0.12], [0.15, 0.72], [0.6, 0.72]] as const)
+      for (const [u, v] of [
+        [0.15, 0.12],
+        [0.6, 0.12],
+        [0.15, 0.72],
+        [0.6, 0.72],
+      ] as const)
         village.field({ building: 'house' }, at(i + u, j + v), 13, 10);
     }
   }
@@ -112,7 +115,7 @@ export function townOf(tile: Tile, land: 'flat' | 'hills', seed = 5): InventedTo
       if (rng.chance(0.12)) {
         const height = rng.pick(['', '', '1.5', '3', '5 m']);
         const [a, b] = along(from, to, rng.chance(0.5) ? 7 : -7, rng.next(), rng.range(25, 80));
-        danger('wall', Number.parseFloat(height) >= 2 ? 10 : 6, { barrier: 'retaining_wall', ...(height ? { height } : {}) }, a, b);
+        danger('wall', height === '1.5' ? 6 : 10, { barrier: 'retaining_wall', ...(height ? { height } : {}) }, a, b);
       }
       if (rng.chance(0.05)) {
         const [a, b] = along(from, to, 6, rng.next(), rng.range(10, 30));

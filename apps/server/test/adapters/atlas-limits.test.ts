@@ -99,14 +99,15 @@ describe('a dense city', () => {
     expect(count(some, 'street')).toBeGreaterThan(0);
   });
 
-  it('gives up houses and streets, but never the lake and the park', async () => {
+  it('gives up houses and streets, but never the lake, the park and where nobody waits', async () => {
     const v = village()
       .field({ natural: 'water' }, [500, 500], 300, 300)
       .field({ leisure: 'park' }, [2000, 500], 300, 300);
     for (let i = 0; i < 400; i++)
       v.field({ building: 'yes' }, [100 + 20 * (i % 40), 2000 + 20 * Math.floor(i / 40)], 12, 12);
-    v.way({ highway: 'residential' }, [100, 100], [3000, 100]);
+    v.way({ highway: 'residential' }, [100, 100], [3000, 100]).way({ natural: 'cliff' }, [100, 120], [3000, 120]);
     const pack = await convert(v, 10);
+    expect(pack.quiet?.length).toBe((await convert(v)).quiet!.length);
     expect(pack).toMatchObject({ roads: [], buildings: [] });
     expect([pack.water.length, pack.parks.length]).toEqual([1, 1]);
   });

@@ -59,7 +59,7 @@ export const consoleFamilyRoutes: Area = ({ router, services: { exporter, staff,
     access,
     query: z.strictObject({ query: z.string().max(254).transform(readable).optional(), cursor }),
     limits: [{ by: 'session', max: 120, windowS: 60 }],
-    handler: ({ query }) => support.find(query.query, query.cursor),
+    handler: ({ session, query }) => support.find(session, query.query, query.cursor),
   });
 
   router.route('GET /admin/api/players/:id', {
@@ -111,7 +111,7 @@ export const consoleFamilyRoutes: Area = ({ router, services: { exporter, staff,
     },
   });
 
-  router.route('GET /admin/api/risk', { access, handler: () => support.suspicions() });
+  router.route('GET /admin/api/risk', { access, handler: ({ session }) => support.suspicions(session) });
 
   router.route('POST /admin/api/risk/:id', {
     access,
@@ -130,7 +130,7 @@ export const consoleFamilyRoutes: Area = ({ router, services: { exporter, staff,
   router.route('GET /admin/api/orders', {
     access,
     query: z.strictObject({ status: status.optional(), cursor }),
-    handler: ({ query }) => support.orders(query.status, query.cursor),
+    handler: ({ session, query }) => support.orders(session, query.status, query.cursor),
   });
 
   router.route('POST /admin/api/orders/:id/refund', {

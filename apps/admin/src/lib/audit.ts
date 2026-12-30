@@ -13,6 +13,9 @@ const ACTIONS: Record<string, readonly [IconName, string]> = {
   'password.changed': ['lock', 'Changed the own password'],
   'otp.linked': ['phone', 'Linked an authenticator app'],
   'player.view': ['eye', 'Looked at a player'],
+  'list.players': ['eye', 'Looked through the list of players'],
+  'list.orders': ['eye', 'Looked through the list of orders'],
+  'list.risk': ['eye', 'Looked at the risk queue'],
   'player.grant': ['gift', 'Gave something to a player'],
   'player.suspend': ['stop', 'Paused a player'],
   'player.resume': ['done', 'Let a player continue'],
@@ -37,7 +40,7 @@ export function targetKind({ action, target }: Pick<AuditRow, 'action' | 'target
   const area = action.split('.')[0];
   if (area === 'player' || area === 'family' || area === 'grant' || area === 'risk') return 'player';
   if (area === 'order' || area === 'staff') return area;
-  return area === 'live' ? undefined : 'other';
+  return area === 'live' || area === 'list' ? undefined : 'other';
 }
 
 /** One detail in words, or undefined when it says nothing new. */

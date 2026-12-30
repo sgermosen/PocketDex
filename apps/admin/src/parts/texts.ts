@@ -73,6 +73,8 @@ export const t = {
       family:
         'Also logs out every phone of the family and forgets all passwords. Only somebody who can read the mailbox gets in again, with a new password.',
     },
+    contactAlone:
+      'Whoever has a second profile goes on with that one: the page of the player can pause the whole family.',
     danger: 'Nobody gets a letter. Only when a letter could harm somebody. Write down who decided it.',
   },
   pauseLogOnly:
