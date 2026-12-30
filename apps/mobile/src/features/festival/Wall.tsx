@@ -1,10 +1,11 @@
+import { StatusBar } from 'expo-status-bar';
 import { useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { curve, poly } from '../../ui/icons/draw.ts';
 import { mix, SPACE, TOUCH, useRoom } from '../../ui/index.ts';
-import { PAPER } from './on-paper.ts';
+import { PAPER, signsOn } from './on-paper.ts';
 import { rays } from './prints/press.ts';
 import type { Inks } from './prints/print.ts';
 
@@ -36,6 +37,7 @@ export function Wall({
         { backgroundColor: sky[0], backgroundImage: `linear-gradient(180deg, ${sky[0]}, ${sky[1]})` },
       ]}
     >
+      <StatusBar style={signsOn(sky[0])} />
       <View style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden>
         {beams ? (
           <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
