@@ -555,7 +555,7 @@ test.describe('the globe from outside', () => {
     await outside(game, 'cozy-hollow', { top: 20, bottom: 40 });
     /** Of the globe on its table, 0 to 255. */
     const brightness = async (): Promise<number> => {
-      const points = await colours(game, [6, 6], { x: 80, y: 280, width: 230, height: 230 });
+      const points = await colours(game, [6, 6], { x: 40, y: 90, width: 160, height: 190 });
       return points.reduce((sum, one) => sum + one, 0) / points.length;
     };
     const before = await brightness();

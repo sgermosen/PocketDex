@@ -55,60 +55,20 @@ door to the edge, two or three things that exist only in this globe. A child wan
   second, and never on the iPhone simulator of GitHub. `loop.onFrame` knows `dt`: `Math.max(HURRY_MS, dt * 1000 / 4)` while it hurries would give slow phones the same share of their time as quick ones, and nobody sees a stutter behind the curtain. Then `npm run look -- iphone -g "globe-walk"` may show the walk without a line in `debug/controls.ts`
 - `stroll` in `e2e/stage.spec.ts` sets a scene that does not know the panels, so the keeper stands behind the card in `globe-walk.en.png`. `g.nav.reset('globe')`, as `goForAWalk` in `debug/parade.ts` does it, shows what a child sees
 
+**Answered** (13:20 UTC): the walk in `e2e/stage.spec.ts` shows what the screen wants, panels and all. `MapLayer.tsx` belongs to T-098, so the two points about it stand there, together with the line of T-266.
+
 ## Where it stands
-**The fresh eyes** (somebody who did not build it, page 2026-12-29-a) are at work since 11:05 UTC, 30 December. Pictures and films of the builder are good; what they found by reading and by counting, and repair now:
-1. *Two fingers can come so close that the little world turns into mist* on tablets of 4:3 and on phones that fold (zoom 0.3 is 1.16 to 1.67 radii there, the little world stands whole from 1.7 on). On phones it never happens
-2. *Who has pulled the globe close never gets it back*: only turning comes back by itself, closeness and tilt do not (the garden brings both back after 8 seconds)
-3. *A second touch lets all flakes in the air vanish* and begins again at the ground
-4. `Landmarks.tsx` has a bounce of its own that does not know calm eyes; `stage/use-bounce.ts` does
-5. *The shadow of the foot does not begin at the foot*: pale strips on the mat at its lower left, best seen on a tablet in the evening
-6. To be filmed: what the glass does when a grown-up changes the size of the globe while everybody looks at it from outside
+Built from 03:33 UTC on, 30 December, then read, played, attacked and repaired by somebody who did not build it (from 11:05 UTC on). Both on page 2026-12-29-a of the journal.
 
-**Repaired by the fresh eyes** (11:28 UTC, unit tests green, pictures on their way): 1 to 4, each with a test (`stage/rig`, `stage/miniature-view`, `stage/miniature-life`). Decisions:
-- *The nearest distance is a number of metres in the limits of the camera* (`nearest` in `camera/rig.ts`, `atTheTable` in `globe/view.ts`) and no larger factor: a phone may still come as close as before, a tablet stops where the little world stands whole. A factor of
-  its own for every screen would have to know the panels, too
-- *Closeness and tilt come back after 20 seconds*, not after 5 like the turning and not after 8 like in the garden: whoever has pulled the globe close wants to look at something, and nothing on the screen has to fit to the picture here
-- *A push makes a cloud of its own, at most three at once* (`pushed`, `inTheAir`): there is always something in the air for somebody who drums, and a slow phone never paints more than 630 flakes
-- *No finger moves the camera during the flight* (`STILL` in `use-globe-view.ts`): two fingers pulled it out of the mist in the moment in which it turns, and then everybody sees the turn
-- *When the map of the family arrives, the camera is there at once* (`exchange`): the first picture of every day shows the invented meadow of 800 m, and a globe of 400 m stood there half as large for a second. The camera keeps its place in relation to the
-  glass, so the same rule holds in the first half of the flight, too, and there it waits for the new streets
-- *The light in the windows never flickers* (`touchedAt`, `swellOf`): a second touch switched its swelling off in one picture, and a child that drums made it blink. Now the last two touches count, and one that comes while the light swells changes nothing
-- *The shadow under the foot begins at once* (`shadowBias` of `Weather`, `LITTLE_BIAS = 0.0008` instead of 0.004): a bright strip lay between foot and mat, and the globe seemed to float. Five values were photographed in the evening, by day and with the
-  large shadow map: at 0.0012 a hair of it was left, at 0.0008 nothing, and no stripes on brass, roof or chair. All other scenes keep their value, nothing floats there
+**What is there**
+- *The little world of every globe*, made from its content alone: `globe/miniature.ts` (who stands where, pure), `clay/little-world.ts` (land, hills, paths, pond, house), `globe/Miniature.tsx`, `AtHome.tsx` (the friend of the family), `SmallLife.tsx` (smoke, "z"), `RoomLights.tsx` (the room behind)
+- *It answers a finger*: `globe/Shaken.tsx`, `lamp-light.ts`, `small-moves.ts` (pure)
+- *The way through the glass*: `globe/flight.ts` (pure), `rising.ts`, `use-globe-view.ts`, for calm eyes `Veil.tsx`
+- Tests: `stage/miniature*.test.ts`, `stage/rig.test.ts`, and everything with "globe" in `e2e/stage.spec.ts`. Pictures of all eight: `E2E_GLOBES=cozy-hollow,backyard-wilds,puddle-harbor,crumb-kingdom,hullabaloo-fair,echo-attic,snowdrift-lane,dreamlight-library npm run e2e -- stage -g "little world"`
 
-- *The haze of the streets comes while the camera comes down* (`hazeAt` in `flight.ts`, tested on every screen and globe): the way through the glass had one hard cut that nobody had seen. At 64 metres above the ground the town disappeared in haze from one picture to
-  the next, because up there the haze began 2,400 metres further away. Now it changes as evenly as the camera flies, from the moment in which the streets have come out of the mist. `TRUE_M` lives in `camera/now.ts` for that, because `flight.ts` must stay free of the engine
-
-**Seen by the fresh eyes** (11:55 UTC, with the repairs): the screen on 320x568, 360x780, 390x844, 400x640, 820x1180, 840x840, 840x1120 and 1024x1366 in both languages, with and without a friend, with the largest letters, big buttons and left hand, calm and read aloud, at night;
-twelve quick touches; a walk through the real door that is closed in the middle of the flight and goes on; home again; midnight and the next morning; the real Android app (the foot stands firmly there, too, no stripes). Nothing broke.
-
-**Every single picture of the flight** (12:05 to 13:00 UTC: by day, with dark glass, a small globe, calm eyes, the way home; a computer looked for cuts between two pictures). Found and repaired, each with a test:
-- *In the thickest mist nothing of either world can be seen* (`thicker` in `fogAt` of `Weather`): since 10:38 the haze of all streets hides only 84 % (T-280, and there that is right), so a ghost of the little world turned into a ghost of the streets
-- *The shadows of the streets come at 64 metres, while everything moves* (`isLow` in `flight.ts`), and no longer in the moment of the landing, where all of them jumped into a picture that stood still
-- *The glass fades with the mist* (`stage_mist` in `glassFragment`): dark glass of the wardrobe tinted the picture until deep inside, and then went out
-- *For calm eyes a veil lies before the eye* (`globe/Veil.tsx`), because the camera does not fly and everything that shines by itself shone through the haze and went out at once: lamps of the room, rings of light, letters. It covers the glow of lit windows too, and only a thing that
-  glows itself can do that: the engine keeps all glow in a picture of its own. So the veil glows in black. Nobody else needs it, who flies has passed everything by then
-- *In the browser the light stays until the next one has arrived* (`useLights` in `Weather.tsx`): the engine of the browser puts the light out as soon as one goes, and needs three more pictures for the next. Everything stood in the dark for a blink at the end of every walk and at every
-  eighth of the day, in all scenes. The phones never did that, their engine was looked up
-- The walk in `e2e/stage.spec.ts` now shows what a child sees, with the keeper beside the card and not behind it (third point of *Seen from outside*). The two points about `MapLayer.tsx` stand in T-098 now, which holds that file
-
-**The very next step of the fresh eyes:** look at the new films `calm`, `calmhome` and `home` (`e2e/zz-little-world-eyes-cuts.spec.ts`, on GitHub since 12:57), then `npm run e2e -- stage -g globe` once more for everything together.
-
-**In work** since 03:33 UTC, 30 December (page 2026-12-29-a, lane "little-world").
-**Works in the real engine:** the little world of all eight globes (`globe/miniature.ts` = who stands where, pure; `clay/little-world.ts` = land, hills, paths, pond, house; `globe/Miniature.tsx`), windows and light in front of the door when it is
-dark, smoke and "z" (`globe/SmallLife.tsx`), the shaking (`globe/Shaken.tsx`), the way through the glass (`globe/flight.ts`, `rising.ts`, `use-globe-view.ts`). Unit tests: `stage/miniature*.test.ts` (18).
-**Looked at on machines of GitHub:** all eight globes in the evening, turned by a quarter and by a half, and by day (phone, small, tablet), the globe screen with all its panels in both languages, the story page, shaking with and without the pack of the
-globe, a film of the way in and back out with held time, the calm way (06:39 to 07:32 UTC). No two worlds, no flash, no gap. Then every glass of the wardrobe, the story and the first evening with it: 13 tests, all green (08:03), and the seven tests of the globe on the
-stage with the land that throws no shadow (08:21). In the real Android app the globe is as beautiful as in the browser and stands above Wick with its whole foot (08:08, look `phone-my9uecux`: globe, garden, first page and encounter).
-**The last look at everything together** on machines of GitHub, with the heart of the plate and the closed horizon: `stage -g globe` 7 of 7 (08:57), and the screens that share the frame with the globe 18 of 18 (09:01: encounter, wardrobe, stall, globe, `on-stage`, handshake and campfire).
-**Once more at the very end** (09:30 to 10:23 UTC): all eight globes in the evening from three sides and by day (8 tests), the globe screen on phone, small and tablet and the first page of the story in both languages (5 tests), and the globe in the real Android app with the
-frame that asks with `useSize` since 08:43 (look `phone-my9wq5h7`). Nothing left to repair in any of these pictures.
-**In the real iPhone app** (11:02 UTC, look `iphone-my9zmqzr`: `globe-overview`, `screen-globe`, `globe-walk`): the globe stands there by day and at sunset as in the browser, with house, armchair, pond, gate, glass, brass and mat. The run itself is red, because this
-simulator has no graphics card ("Apple Software Renderer") and paints a few pictures a minute: the flight of four seconds was not over after four minutes, and in `globe-walk` the large pieces of the ground are missing, as T-224 has found. No fault of the globe.
-**Still open:** only the last box, and a real phone in somebody's hand.
-**The very next step:** somebody who did not build it looks at the pictures:
-`E2E_GLOBES=cozy-hollow,backyard-wilds,puddle-harbor,crumb-kingdom,hullabaloo-fair,echo-attic,snowdrift-lane,dreamlight-library npm run e2e -- stage -g "little world"`, and `npm run look -- phone -g "^screen-globe$"`.
-Repaired on the way, because they were red on slow machines of GitHub and waited for a time instead of for what happens: `turnCard` in `e2e/support/campfire.ts`, the held ribbon in `e2e/less-motion.spec.ts`, the double touches in `e2e/story.spec.ts`.
+**Looked at**: all eight globes in the evening from three sides and by day; every glass of the wardrobe; the globe screen on 320x568, 360x780, 390x844, 400x640, 820x1180, 840x840, 840x1120 and 1024x1366 in both languages, with and without a friend, with the largest letters, big buttons, left hand, calm and read aloud, at night; twelve quick
+touches; a walk through the real door that is closed in the middle of the flight and goes on, home again, midnight and the next morning; every single picture of the flight in both directions, for calm eyes too; the real Android app and the real iPhone app (`screen-globe` in both).
+**Only a real phone in somebody's hand can prove** how fluent it is: nothing here has a graphics card (T-005). `npm run look -- iphone -g screen-globe` brings the right picture and is red all the same, because that simulator paints one picture a minute and the flight takes four seconds (T-224).
 
 What the globe from outside costs, before and after (browser without a graphics card, 390 x 844, measured twice, 07:55 UTC). The time is that of the processor for painting one picture, so it does not matter what else the machine does; pictures per second
 said something else on every machine of GitHub (before 4.42 on `low` and 2.96 on `normal`, after 3.18 and 1.41 on a slower one):
@@ -124,7 +84,23 @@ Read call by call: on `normal` about two fifths of what is new is painting the s
 fifths of the triangles are gone, and only land and mat are new. The first screen of every day is also the place where a phone finds out what it can do (`useMeter`): whoever cannot afford the shadow is on `low` after 190 pictures. None of this measures a graphics card, and nobody has held it on a real
 phone yet.
 
-Decisions, each with its reason:
+**What the second pair of eyes found and repaired**, each with a test:
+- *Two fingers could come so close that the little world turned into mist*, on tablets of 4:3 and on phones that fold. The nearest distance is a number of metres now (`nearest` in `camera/rig.ts`, `atTheTable` in `globe/view.ts`) and no larger factor: a phone may still come as close as before
+- *Who had pulled the globe close never got it back*: closeness and tilt come back after 20 seconds, not after 5 like the turning and not after 8 like in the garden, because whoever comes that close wants to look at something
+- *A second touch let all flakes vanish*: now a push makes a cloud of its own, at most three at once (`pushed`, `inTheAir`). There is always something in the air for somebody who drums, and a slow phone never paints more than 630 flakes
+- *Drumming made the lit windows blink*: the last two touches count, and one that comes while the light swells changes nothing (`touchedAt`, `swellOf`)
+- *The gate bounced for calm eyes, too*: it uses `use-bounce.ts` like everything else
+- *Two fingers in the middle of the flight pulled the camera out of the mist*, in the moment in which it turns: no finger moves it on the way (`STILL`)
+- *When the map of the family arrived, another globe stood there half as large for a second*: the first picture of every day shows the invented meadow of 800 m. The camera is there at once now (`exchange`), also in the first half of the flight, and there it waits for the new streets
+- *A bright strip lay between foot and mat*, and the globe seemed to float: its shadow begins at once (`LITTLE_BIAS = 0.0008`; at 0.0012 a hair of the strip was left, at 0.0008 there are no stripes on brass, roof or chair, on both kinds of real phones). All other scenes keep their value, nothing floats there
+- *At 64 metres above the ground the town vanished in haze from one picture to the next*: the haze comes and goes as evenly as the camera flies (`hazeAt`). `TRUE_M` lives in `camera/now.ts` for that, because `flight.ts` must stay free of the engine
+- *The shadows of the streets jumped in at the landing*, into a picture that stood still: they come at 64 metres, while everything moves (`isLow`)
+- *In the thickest mist ghosts of one world turned into ghosts of the other*, since the haze of all streets hides only 84 % (T-280, and there that is right): in the mist it hides everything (`thicker` in `fogAt` of `Weather`)
+- *Dark glass of the wardrobe tinted the picture until deep inside and then went out*: the glass fades with the mist (`stage_mist` in `glassFragment`)
+- *For calm eyes lamps, letters, rings and lit windows shone through the mist and went out at once*, because their camera does not fly past them: a veil lies before the eye (`Veil.tsx`). The engine keeps all glow in a picture of its own, and only a thing that glows itself covers anything there, so the veil glows in black
+- *In the browser everything stood in the dark for a blink at the end of every walk and at every eighth of the day*, in all scenes: its engine puts the light out as soon as one goes, and needs three more pictures for the next one. There all lights of a place stay until the place goes (`useLights` in `Weather.tsx`). The phones never did that: looked up in the source of the engine
+
+**Decisions of the one who built it**, each with its reason:
 - *One plan for all globes, every other one mirrored*, instead of eight arrangements: the way from the door through the gate is always found at once, and a new globe gets its little world without a line of code
 - *The content says who stands where:* `edge` = the landmark in the middle at the back, the most frequent `green` = the trees, the **rarest** `green` = the best places (a carousel says "fair", a bush does not), the tallest `pavement` = beside the path,
   `water` = on the pond, `roof` = on the roof of the house. A globe with much water in its streets gets a bigger pond with two boats
