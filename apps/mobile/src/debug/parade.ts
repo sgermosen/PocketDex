@@ -337,7 +337,10 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
     const lost = await cameraIn(g);
     if (lost) say(`stumbles ${name} ${lost}`);
     const back = name === 'code-list' ? Promise.race([awayAndBack(), pause(PATIENCE)]) : null;
-    say(`photo ${name} ${Math.round((Date.now() - start) / 1000)}${g.state().stageRests ? ' s, on paper' : ' s'}`);
+    // a poster hangs on a wall in the colours of its festival. In a dark one the clock of the phone is white
+    const { stageRests, screen } = g.state();
+    const ground = stageRests && screen !== 'festival' ? ', on paper' : '';
+    say(`photo ${name} ${Math.round((Date.now() - start) / 1000)} s${ground}`);
     await back;
     await pause(STILL);
   }
