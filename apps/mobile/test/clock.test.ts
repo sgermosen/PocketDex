@@ -167,6 +167,25 @@ describe('the time of the game', () => {
     expect(empty.clock.now()).toBe(NOON);
   });
 
+  it('knows by how much the time was put back until something new has happened, also after a new start', async () => {
+    const ahead = opened(3 * HOUR);
+    await settled();
+    ahead.notBefore(NOON + 3 * HOUR);
+    expect(ahead.aheadBy()).toBe(0);
+    ahead.correctClock(-2 * HOUR);
+    ahead.correctClock(-HOUR);
+    expect(ahead.aheadBy()).toBe(3 * HOUR);
+    const again = opened(3 * HOUR);
+    await settled();
+    again.notBefore(NOON + 3 * HOUR);
+    expect(again.aheadBy()).toBe(3 * HOUR);
+    again.notBefore(NOON + MINUTE);
+    expect(again.aheadBy()).toBe(0);
+    // behind is something else
+    again.correctClock(HOUR);
+    expect(again.aheadBy()).toBe(0);
+  });
+
   it('believes an answer of the server more than what it remembers', async () => {
     opened(3 * HOUR).correctClock(-3 * HOUR);
     await settled();

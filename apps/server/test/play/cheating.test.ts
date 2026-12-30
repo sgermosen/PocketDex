@@ -1,6 +1,6 @@
 /** What a modified app may try. Honest families never meet these rules. */
-import type { Command, QueuedCommand } from '@game/core';
-import { BALANCE, DAY, HOUR, MINUTE } from '@game/core';
+import type { Command, PlayerState, QueuedCommand } from '@game/core';
+import { BALANCE, DAY, HOUR, MAX_SLOTS, MINUTE, spawnWindow, wildAt } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { forgetOldCommands } from '../../src/services/sync.ts';
 import type { Phone } from '../support/phone.ts';
@@ -191,6 +191,92 @@ describe('time', () => {
     const ticks = Array.from({ length: 5 }, (): Command => ({ type: 'tick', activeMs: HOUR }));
     expect(await send(phone, phone.queue(ticks))).toEqual([undefined, 'invalid', 'invalid', 'invalid', 'invalid']);
     expect((await load(phone)).state.day.activeMs).toBeLessThanOrEqual(2 * MINUTE);
+  });
+});
+
+describe('a clock that was ahead, as somebody says', () => {
+  const wildIn = (state: PlayerState, at: number, count: number): Command[] => {
+    const window = spawnWindow(at);
+    return Array.from({ length: MAX_SLOTS }, (_, slot) => slot)
+      .filter((slot) => wildAt(world.services.live.content, state, 0, slot, window, 0))
+      .slice(0, count)
+      .map((slot) => ({ type: 'purify.start', from: { kind: 'wild', slot, window, ring: 0 }, mode: 'steps' }));
+  };
+  const shown = (queue: QueuedCommand[], ahead: number): QueuedCommand[] =>
+    queue.map((one) => ({ ...one, shownAt: one.at + ahead }));
+
+  it('does not bring a command out of the future', async () => {
+    const phone = await world.parent();
+    const at = world.clock.now() + HOUR;
+    const [early] = phone.queue([{ type: 'tick', activeMs: 0 }], at);
+    expect(await send(phone, [{ ...early!, shownAt: at + DAY }])).toEqual(['invalid']);
+  });
+
+  it.each(['tomorrow', -1, 1.5, null, 9e15])('is a time or nothing: %s', async (shownAt) => {
+    const phone = await world.parent();
+    const [tick] = phone.queue([{ type: 'tick', activeMs: 0 }]);
+    const { status } = await phone.sync(1, [{ ...tick!, shownAt } as unknown as QueuedCommand]);
+    expect(status).toBe(400);
+  });
+
+  it('meets nobody faster', async () => {
+    const phone = await walker();
+    const { state } = await load(phone);
+    const at = world.clock.now() + 2 * DAY;
+    const errors = await send(phone, shown(phone.queue(wildIn(state, at, 20)), 2 * DAY));
+    expect(errors.filter((e) => e === 'notReady').length).toBeGreaterThanOrEqual(20 - TRUST.encounterBurst);
+    expect(await signals(phone)).toEqual(['speed']);
+  });
+
+  it('meets nobody twice, and nobody who is further away than the family has been told', async () => {
+    const phone = await walker();
+    await world.db.query(`UPDATE players SET state = jsonb_set(state, '{light,current}', '1000') WHERE id = $1`, [
+      phone.id,
+    ]);
+    const { state } = await load(phone);
+    const now = world.clock.now();
+    const [first] = wildIn(state, now + 2 * DAY, 1);
+    // a clock that jumps ends the walk, so the next one begins there
+    const start: Command = { type: 'outing.start', together: false };
+    const tick: Command = { type: 'tick', activeMs: 0 };
+    const queue = shown(phone.queue([tick, start, first!, first!]), 2 * DAY);
+    expect(await send(phone, queue)).toEqual([undefined, undefined, undefined, 'alreadyClaimed']);
+    const months: Command = {
+      type: 'purify.start',
+      from: { kind: 'wild', slot: 1, window: spawnWindow(now + 60 * DAY), ring: 0 },
+      mode: 'steps',
+    };
+    expect(await send(phone, shown(phone.queue([tick, start, months]), 60 * DAY))).toEqual([
+      undefined,
+      undefined,
+      'notFound',
+    ]);
+    // the day is really there
+    world.clock.advance(2 * DAY);
+    expect(await send(phone, phone.queue([tick, start, first!]))).toEqual([undefined, undefined, 'alreadyClaimed']);
+  });
+
+  it('brings no present of a day twice, however often it says that another day has come', async () => {
+    const phone = await walker();
+    const before = (await load(phone)).state;
+    const { campfiresPerDay } = BALANCE.limits;
+    const outing: Command[] = [
+      { type: 'outing.end' },
+      { type: 'outing.start', together: true },
+      walk(300, 5 * MINUTE),
+      { type: 'tick', activeMs: 0 },
+    ];
+    for (let day = 0; day < campfiresPerDay + 4; day++) {
+      world.clock.advance(10 * MINUTE);
+      await send(phone, shown(phone.queue(outing), day * DAY));
+    }
+    const { state } = await load(phone);
+    expect(state.day.dayKey).toBe(before.day.dayKey);
+    expect(state.day.uses).toMatchObject({ handshake: campfiresPerDay, campfire: campfiresPerDay });
+    expect(state.quests.weekKey).toBe(before.quests.weekKey);
+    expect(state.quests.events).toEqual(before.quests.events);
+    expect(state.bag).toEqual(before.bag);
+    expect(state.passDays).toBe(before.passDays);
   });
 });
 

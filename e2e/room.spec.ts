@@ -87,6 +87,8 @@ test('a friend in the Mist stands on the carpet, and the Mist goes', async ({ ga
   await game.do((g) => g.cue({ cue: 'trueColours', tint: ['#7f8ad6', '#f6b93b'] }));
   await game.page.waitForTimeout(1_600);
   await game.picture('true-colours-come', { languages: ['en'] });
+  await game.page.waitForTimeout(3_600);
+  await game.picture('true-colours-here', { languages: ['en'] });
   for (let i = 0; i < 2; i++) await game.page.getByTestId('room-mist').click();
   await game.page.waitForTimeout(7_000);
   await game.picture('true-colours');
@@ -94,9 +96,9 @@ test('a friend in the Mist stands on the carpet, and the Mist goes', async ({ ga
   await game.page.waitForTimeout(4_000);
   await game.picture('evening', { languages: ['en'] });
 
-  // a finger on the friend: it hops, and the screen hears about it
+  // a finger on the friend, in the air: it hops, and the screen hears about it
   const { width, height } = game.page.viewportSize()!;
-  await game.page.mouse.click(width / 2, height * 0.47);
+  await game.page.mouse.click(width / 2, height * 0.32);
   await expect.poll(() => game.do((g) => g.touched().at(-1))).toEqual({ on: 'creature', key: 'snoozle' });
 
   // a finger on the floor beside it: it comes over, and after that it goes home

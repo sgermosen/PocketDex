@@ -1,0 +1,42 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/apps/mobile/test/command-queue.test.ts b/apps/mobile/test/command-queue.test.ts
+index 70668aabdbc01b752c90947de326084d888b57c4..7a18c1ac7261c523fd8b48c511ff2ed77aea9a1d 100644
+--- a/apps/mobile/test/command-queue.test.ts
++++ b/apps/mobile/test/command-queue.test.ts
+@@ -177,6 +177,34 @@ describe('the queue', () => {
+       expect(putRight([0, 5, 190, 191, 200], 30)).toEqual([0, 5, 20, 21, 30]);
+       expect(putRight([190, 195, 16, 17], 18)).toEqual([11, 16, 16, 17]);
+     });
++
++    it('goes back to the hour in which it was, when the server has said by how much the clock was wrong', () => {
++      // three hours ahead, and the network came back an hour after the walk
++      const queue = queueOf([5, 190, 191, 200]);
++      queue.noLaterThan(WEDNESDAY + 80 * MINUTE, 180 * MINUTE);
++      const minute = (time?: number) => time && (time - WEDNESDAY) / MINUTE;
++      expect(queue.plain().map((e) => [minute(e.at), minute(e.shownAt)])).toEqual([
++        [5, undefined],
++        [10, 190],
++        [11, 191],
++        [20, 200],
++      ]);
++      // asked again, everything stays, and so does what the clock showed
++      const moved = queue.plain();
++      expect(queue.noLaterThan(WEDNESDAY + 80 * MINUTE, 180 * MINUTE)).toBe(false);
++      expect(queue.plain()).toEqual(moved);
++      queue.noLaterThan(WEDNESDAY + 15 * MINUTE);
++      expect(minute(queue.last!.shownAt)).toBe(200);
++      expect(minute(queue.last!.at)).toBe(15);
++    });
++
++    it('does not become one with a walk of the right time', () => {
++      phone.run(walk(10));
++      phone.queue.noLaterThan(phone.now - DAY);
++      phone.run(walk(10));
++      const walks = phone.queue.plain().filter((c) => c.cmd.type === 'walk');
++      expect(walks.map((c) => c.shownAt === undefined)).toEqual([false, true]);
++    });
+   });
+ 
+   it('settles only what the server has answered', () => {
