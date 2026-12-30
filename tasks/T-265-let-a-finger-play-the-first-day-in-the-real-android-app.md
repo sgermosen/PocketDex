@@ -46,6 +46,9 @@ that can be touched and has no name for a screen reader.
 - [ ] Of the steps that were walked the app has counted nearly all
 
 ## Where it stands
+**Seen from outside** (2026-12-29-a, 10:20 UTC), because `tools/look.mjs` is in your hands: GitHub had no free Mac for `npm run look -- iphone` this morning (asked at 09:21, given up at 10:07: *"The job was not acquired by Runner of type hosted even after multiple attempts"*). Such a job is `completed` and `cancelled`, has no step and no log, so
+`answer()` ends with a bare *HTTP 404*. One line before `readLog` says what to do: `if (!steps?.length) throw new Error(\`GitHub had no free machine for ${name} and has given up. Ask for it again.\`);` with `steps` taken from `await job(name)`.
+
 **Written and tried on this computer:** everything in `tools/finger/`: eyes and fingers (`Finger.java`, `hand.ts`), steps for the sensor of the emulator (`legs.ts`), somebody who plays (`player.ts`), the ribbon and the charms (`meeting.ts`), the phone (`phone.ts`) and the day (`play.ts`): attic, first
 friend, two thumbs, a walk, somebody in the Mist, campfire, opened again, garden, five tabs, Spanish. Unit tests: `npx vitest run --project tools finger`. `npm run look -- finger` starts it.
 
