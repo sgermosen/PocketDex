@@ -680,7 +680,8 @@ For the first launch. What has to be true for **every** version is in the [relea
 
 ## 8. Emergency switches
 
-Everything in the console works within a minute, without a new app, and is written into the audit log. "Live" needs the role _editor_.
+Everything in the console works within a minute, without a new app, and is written into the audit log. "Live" needs the role _editor_. The server follows at once, and so does
+every phone with an account while the app is open (within half a minute). A guest's phone has no line to us: it asks when the app comes to the front, at most once an hour.
 
 | Turn off                                                | How                                                                                                                    | What families see                                                                                                 |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
