@@ -92,4 +92,12 @@ another name, a game without an end, a page that waits for somebody) is found th
   chance. It touches the bubbles themselves now, and a game is given up after a time and not after a number of touches. The same holds for the emulator, so the eighth try will be stuck there, too, if it meets the giggles
 - Whoever got stuck on the walk goes home by *Later* and the campfire when the app is opened again, so the rest of the day is played all the same
 
-**Next step:** read the eighth try, `npm run look -- --answer finger-my9wd9iz`. The first line of a game says which threads keep the phone busy: if it is the 3D engine, a smaller window for the picture helps; if it is JavaScript, look there.
+8. **(08:56 to 09:31 UTC, `finger-my9wd9iz`) The first friend is made in the real Android app.** Attic (572 seconds), then the friend from the Mist to the first page: feeling, charm, *Lullaby*, ribbon, true colours, page, door (512 seconds, 39 looks of 11.2 seconds). Two thumbs woke the lantern, and the globe came. The app was closed and opened again
+   and remembered everything: garden, thread, buttons, the friend with its level. No crash, no question of the system, every picture right, no copy of a model left for too long (102 there, 0 too old). **All three red chapters were faults of the finger:**
+   - *two thumbs*: from the last heartbeat to the globe a busy phone needs more than 20 seconds. The finger wanted to hold the thumbs once more, and they were gone. It waits for a third of its patience now, and never holds what is not there
+   - *everybody in the garden* wanted two friends, although the walk with the second one was never played. It counts the friends that were made
+   - *the five tabs* and *in Spanish* touched the tabs behind the sheet of the garden, which was still open. Every chapter closes what the one before has left open
+   Seen in its pictures: the podium at the door is still empty when the page is there already, and the garden after a cold start as well, because the models of the friend take their time on this machine. The four processors made the attic no faster (5.1 seconds for a look, as with two)
+
+**Next step:** read the ninth try (sent 09:34 UTC, name in the journal), and the third day in the browser (`web-first-day-my9x7ogw`), which waits for a machine since 09:16 because the whole game is being played there. The first line of a game says which threads keep the phone busy: if it is the 3D engine, a smaller window for the picture helps;
+if it is JavaScript, look there.

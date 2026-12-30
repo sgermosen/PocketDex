@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     paddingLeft: 9,
     paddingRight: SPACE.large,
   },
-  flat: { paddingVertical: 2 },
+  flat: { paddingVertical: 4 },
   closer: { gap: SPACE.small, paddingRight: SPACE.normal },
   patch: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   // a long word in large letters: the letters give way, not the edge of the screen

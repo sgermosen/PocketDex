@@ -56,7 +56,9 @@ async function thumbs(p: Player): Promise<void> {
   await p.picture('two-thumbs');
   for (const ms of HOLD_MS) {
     await p.hold(ms, 'thumb-big', 'thumb-small');
-    if (await p.within(20_000, 'metres')) break;
+    // a busy phone needs a minute from the last heartbeat to the globe. The thumbs are gone before that
+    if (await p.within(p.phone.patience / 3, 'metres')) break;
+    if (!(await p.there('thumb-big'))) break;
   }
   await p.see('metres');
   await p.picture('globe');
@@ -107,18 +109,27 @@ async function again(p: Player): Promise<void> {
   if (first.id === 'to-campfire') await campfire(p);
 }
 
-async function garden(p: Player): Promise<void> {
+/** Closes what the chapter before has left open. */
+async function tidy(p: Player): Promise<void> {
+  if (!(await p.there('sheet-veil'))) return;
+  await p.phone.back();
+  await p.gone('sheet-veil');
+}
+
+async function garden(p: Player, made: number): Promise<void> {
+  await tidy(p);
   await p.tap('tab-garden', 'everybody');
   await p.picture('garden');
   await p.tap('everybody', 'everybody-list');
   const friends = (await p.things()).filter((one) => one.id?.startsWith('friend-'));
   await p.picture('everybody');
-  if (friends.length < 2) p.stuck(`two friends were made, and ${friends.length} live in the garden`);
+  if (friends.length !== made) p.stuck(`${made} friends were made, and ${friends.length} live in the garden`);
   await p.phone.back();
   await p.see('everybody');
 }
 
 async function tabs(p: Player): Promise<void> {
+  await tidy(p);
   for (const tab of ['album', 'saga', 'family', 'globe']) {
     await p.tap(`tab-${tab}`, `screen-${tab}`);
     await p.within(6_000);
@@ -128,6 +139,7 @@ async function tabs(p: Player): Promise<void> {
 
 async function spanish(p: Player): Promise<void> {
   const t = createTranslator('es');
+  await tidy(p);
   await p.tap('hud-keeper', 'settings-list');
   await p.picture('settings');
   await p.touch(await p.reach('language-es', p.phone.height));
@@ -146,21 +158,20 @@ async function spanish(p: Player): Promise<void> {
 /** true = the whole day went well. */
 export async function play(p: Player): Promise<boolean> {
   await p.phone.open();
-  const met =
+  const first =
     (await p.chapter('the attic', () => attic(p))) && (await p.chapter('the first friend', () => firstFriend(p)));
-  const out =
-    met &&
+  if (!first) return false;
+  const second =
     (await p.chapter('two thumbs', () => thumbs(p))) &&
     (await p.chapter('a walk', () => walk(p))) &&
-    (await p.chapter('somebody in the Mist', () => meeting(p))) &&
-    (await p.chapter('the campfire', () => campfire(p)));
-  if (!met) return false;
+    (await p.chapter('somebody in the Mist', () => meeting(p)));
+  const home = second && (await p.chapter('the campfire', () => campfire(p)));
   const back = await p.chapter('opened again', () => again(p));
   if (!back) return false;
   const all = [
-    await p.chapter('everybody in the garden', () => garden(p)),
+    await p.chapter('everybody in the garden', () => garden(p, second ? 2 : 1)),
     await p.chapter('the five tabs', () => tabs(p)),
     await p.chapter('in Spanish, and still after a new start', () => spanish(p)),
   ];
-  return out && all.every(Boolean);
+  return home && all.every(Boolean);
 }

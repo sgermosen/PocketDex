@@ -62,7 +62,7 @@ export function Side({ moment, way, onTable }: SideProps) {
           testID="letter"
         />
       ) : null}
-      {onTable ? <Round icon="table" label={t('ar.button.table')} onPress={onTable} testID="on-our-table" /> : null}
+      {onTable ? <TableButton onPress={onTable} /> : null}
     </>
   );
 }
@@ -77,3 +77,9 @@ const Round = ({
   onPress: () => void;
   testID: string;
 }) => <IconButton kind="secondary" {...(badge ? { badge } : {})} {...button} />;
+
+/** The own globe on the table of the family. */
+export function TableButton({ onPress }: { onPress: () => void }) {
+  const t = useText();
+  return <Round icon="table" label={t('ar.button.table')} onPress={onPress} testID="on-our-table" />;
+}
