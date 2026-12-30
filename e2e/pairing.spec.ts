@@ -603,8 +603,10 @@ test('whoever has forgotten the password gets a letter, and comes back to the co
   const { email } = await signUp(mum);
   await openPairing(mum);
   await touch(mum, 'pairing-invite');
+  await at(mum, 'account-password').fill('one of the old ones');
   await touch(mum, 'pairing-forgot');
   await isSeen(mum, 'A letter is on its way to the address of your account.');
+  await expect(at(mum, 'account-password')).toHaveValue('');
   await mum.picture('password-letter', { also: ['small'] });
   await at(mum, 'dialog-yes').click();
   const password = 'a new pair of boots';

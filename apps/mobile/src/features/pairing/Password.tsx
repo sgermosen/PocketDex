@@ -47,6 +47,8 @@ export function Password({ back, onTyped }: PasswordProps) {
   }
   async function forgot(address: string): Promise<void> {
     if (!(await send('letter', () => services.net.call('POST /v1/auth/forgot', { body: { email: address } })))) return;
+    // the next one that is typed here is the new one, and not behind the dots of an old try
+    setPassword('');
     await tell({
       title: t('account.login.forgotTitle'),
       text: t('pairing.password.sent'),
