@@ -143,6 +143,25 @@ describe('the family account', () => {
     expect(session.store.getState().approvals).toHaveLength(1);
   });
 
+  it('believes the newest answer, also when an older one comes in after it', async () => {
+    await session.store.getState().login({ email: 'parent@example.com', password: 'a long password' });
+    let answer = (): void => undefined;
+    phone.server.before = () =>
+      new Promise((done) => {
+        answer = done;
+      });
+    const old = session.store.getState().refresh();
+    phone.server.before = () => undefined;
+    // the link of the letter was opened in between
+    more = { emailVerified: true };
+    await session.store.getState().refresh();
+    expect(session.store.getState().emailVerified).toBe(true);
+    more = { emailVerified: false };
+    answer();
+    await old;
+    expect(session.store.getState().emailVerified).toBe(true);
+  });
+
   it('never asks for approvals on the phone of a child', async () => {
     await session.store.getState().pair('ABCD-EFGH');
     pendingApprovals = 1;

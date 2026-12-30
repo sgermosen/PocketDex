@@ -7,7 +7,6 @@ import Animated, {
   FadeIn,
   FadeInRight,
   interpolate,
-  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -209,12 +208,10 @@ function Somebody({ species, prismatic = false, at, hop, push, spin, to, leaves 
 function Wave({ cheer, from, to }: { cheer: Cheer; from: Spot; to: Spot }) {
   const way = useSharedValue(0);
   useEffect(() => {
-    const reduceMotion = ReduceMotion.Never;
     way.value = withDelay(
       BREATH_MS,
-      withTiming(1.5, { duration: (TRAVEL_MS - BREATH_MS) * 1.5, easing: Easing.linear, reduceMotion }),
-      // it is the only thing that shows who cheers for whom, so it also travels on a phone that wants less motion
-      reduceMotion,
+      // also in calm motion: it is the only thing that shows who cheers for whom
+      withTiming(1.5, { duration: (TRAVEL_MS - BREATH_MS) * 1.5, easing: Easing.linear }),
     );
   }, [way]);
   const { main } = ELEMENT_COLOURS[cheer.element];

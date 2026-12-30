@@ -76,6 +76,17 @@ describe('the open line', () => {
     expect(last().sent.map((m) => m.t)).toEqual(['auth', 'party.create']);
   });
 
+  it('keeps nothing that a guest says: it would leave after a later sign-in', () => {
+    session = null;
+    line.connect();
+    line.send({ t: 'party.create' });
+    session = { token: 'token', secret: 'secret' };
+    open();
+    expect(last().sent.map((m) => m.t)).toEqual(['auth']);
+    line.send({ t: 'party.create' });
+    expect(last().sent.map((m) => m.t)).toEqual(['auth', 'party.create']);
+  });
+
   it('comes back after a tunnel, later and later', async () => {
     open();
     last().onclose!();

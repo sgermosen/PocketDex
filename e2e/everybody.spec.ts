@@ -50,13 +50,15 @@ async function goAs(
   options: OpenOptions,
   look: (screen: ScreenId) => Promise<string[]>,
   before: () => Promise<unknown> = async () => {},
+  among: readonly ScreenId[] = ALL_SCREENS,
 ): Promise<void> {
   test.setTimeout(240_000);
   mkdirSync(SHOTS, { recursive: true });
   await game.open(openAs(options));
   await before();
   const wrong: string[] = [];
-  await everywhere(game, wanted(test.info()), async (screen) => {
+  const screens = wanted(test.info()).filter((id) => among.includes(id));
+  await everywhere(game, screens, async (screen) => {
     wrong.push(...(await look(screen)).map((what) => `${screen}: ${what}`));
   });
   expect(wrong).toEqual([]);
@@ -230,16 +232,22 @@ test('eyes without colours', everyScreen, async ({ game }) => {
   });
 });
 
-test('a quick finger', everyScreen, async ({ game }) => {
-  // a page of the internet opens outside of the app
-  game.page.context().on('page', (page) => void page.close());
-  await goAs(
-    game,
-    {},
-    (screen) => quickFinger(game, screen),
-    () => calm(game),
-  );
-});
+// it touches a few hundred things twice, so it goes in parts: each of them is one start of the app, and may go to another machine
+const HANDS = 4;
+for (let hand = 0; hand < HANDS; hand++) {
+  const mine = ALL_SCREENS.filter((_, i) => i % HANDS === hand);
+  test(`a quick finger, part ${hand + 1} of ${HANDS}`, { tag: mine.map((id) => `@${id}`) }, async ({ game }) => {
+    // a page of the internet opens outside of the app
+    game.page.context().on('page', (page) => void page.close());
+    await goAs(
+      game,
+      {},
+      (screen) => quickFinger(game, screen),
+      () => calm(game),
+      mine,
+    );
+  });
+}
 
 test('a phone that is folded while they play', everyScreen, async ({ game }) => {
   await goAs(

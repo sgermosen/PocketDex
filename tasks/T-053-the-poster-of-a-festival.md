@@ -94,3 +94,6 @@ A builder works on it since 03:48 UTC (30 December), then somebody else plays it
 - *The word for fetching is "Collect"* (`quests.collect`), because the board says so for the same act.
 - *The legend stays a shape until it was met.* Its name is told when the path is done, not before: the surprise belongs to the walk.
 - *Several festivals at once:* the screen opens with the first one that has a present waiting. `festival` has no parameters on purpose, a note cannot name one.
+
+**Seen from outside** (2026-12-30-a, 05:56 UTC): `check-privacy` is red because of a name: `useFetching()` gives back a function called `fetch`, and `fetch(id)` in `FestivalScreen.tsx:109` and `use-fetching.ts:38` looks like a call of the network past `services.net`. Another name, for example `bring`, and
+`npx vitest run --project mobile check-privacy` is green. It is one of two red tests of the whole app (the other one is ours), and five finished tasks wait for a green check.

@@ -1,6 +1,6 @@
 /** What every component needs to know: the colour of the globe, calm motion, left hand, grown-up place. */
 import { createContext, useContext, useMemo } from 'react';
-import { useReducedMotion } from 'react-native-reanimated';
+import { ReducedMotionConfig, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import type { RealmColours, Vinyl } from './colours.ts';
 import { colours, HOME_REALM, vinyl } from './colours.ts';
 
@@ -71,7 +71,14 @@ export function ThemeProvider({
       readAloud: readAloud ?? outer.readAloud,
     };
   }, [outer, realm, calmMotion, reduced, leftHanded, bigButtons, grownUp, language, readAloud]);
-  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={theme}>
+      {/* Without this the library ends every animation at once on a phone that asks for less motion, also a breath that a child follows
+          and a ribbon that is held. What stands still there is decided by `calm`, piece by piece. First, because effects run in this order. */}
+      {outer === plain ? <ReducedMotionConfig mode={ReduceMotion.Never} /> : null}
+      {children}
+    </ThemeContext.Provider>
+  );
 }
 
 export const useTheme = (): Theme => useContext(ThemeContext);

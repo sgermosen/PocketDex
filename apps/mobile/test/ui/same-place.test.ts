@@ -5,32 +5,43 @@ const CLOSED = { wide: 400, room: 500, length: 1_500 };
 const BOOK = { wide: 840, room: 900, length: 800 };
 const SQUARE = { wide: 840, room: 600, length: 800 };
 
+/** The phone was unfolded long ago. */
+const LATER = 1_000;
+
 it('finds its place again after the phone was open, although everything fitted on it for a while', () => {
   const place = createSamePlace();
-  expect(place.look(0, CLOSED)).toBeNull();
-  expect(place.look(500, CLOSED)).toBeNull();
+  expect(place.look(0, CLOSED, 0)).toBeNull();
+  expect(place.look(500, CLOSED, 0)).toBeNull();
   // unfolded: the browser and the phone push the list to its beginning
-  expect(place.look(500, BOOK)).toBe(0);
-  expect(place.look(0, BOOK)).toBeNull();
-  expect(place.look(0, SQUARE)).toBe(100);
-  expect(place.look(100, SQUARE)).toBeNull();
-  expect(place.look(100, CLOSED)).toBe(500);
+  expect(place.look(500, BOOK, 0)).toBe(0);
+  expect(place.look(0, BOOK, 0)).toBeNull();
+  expect(place.look(0, SQUARE, 0)).toBe(100);
+  expect(place.look(100, SQUARE, 0)).toBeNull();
+  expect(place.look(100, CLOSED, 0)).toBe(500);
+});
+
+it('is not mistaken when the browser moves the list a moment after its size', () => {
+  const place = createSamePlace();
+  place.look(500, CLOSED, 0);
+  expect(place.look(500, SQUARE, 100)).toBe(100);
+  expect(place.look(200, SQUARE, 116)).toBe(100);
+  expect(place.look(100, CLOSED, LATER)).toBe(500);
 });
 
 it('follows the finger, also on the open phone', () => {
   const place = createSamePlace();
-  place.look(500, CLOSED);
-  expect(place.look(0, SQUARE)).toBe(100);
-  place.look(100, SQUARE);
-  expect(place.look(200, SQUARE)).toBeNull();
-  expect(place.look(200, CLOSED)).toBe(1_000);
+  place.look(500, CLOSED, 0);
+  expect(place.look(0, SQUARE, 0)).toBe(100);
+  place.look(100, SQUARE, 0);
+  expect(place.look(200, SQUARE, LATER)).toBeNull();
+  expect(place.look(200, CLOSED, LATER)).toBe(1_000);
 });
 
 it('does not pull anybody away when the list becomes longer or the keyboard comes', () => {
   const place = createSamePlace();
-  place.look(400, CLOSED);
-  expect(place.look(400, { ...CLOSED, length: 2_000 })).toBeNull();
-  expect(place.look(400, { ...CLOSED, room: 260 })).toBeNull();
+  place.look(400, CLOSED, 0);
+  expect(place.look(400, { ...CLOSED, length: 2_000 }, 0)).toBeNull();
+  expect(place.look(400, { ...CLOSED, room: 260 }, 0)).toBeNull();
   // half a point more or less is nothing
-  expect(place.look(400, { ...CLOSED, room: 260.6 })).toBeNull();
+  expect(place.look(400, { ...CLOSED, room: 260.6 }, 0)).toBeNull();
 });
