@@ -9,6 +9,7 @@ import type { V3 } from '../math.ts';
 import { useQuality } from '../use-quality.ts';
 import type { Layer, Recipe } from './recipes.ts';
 import { lasts } from './recipes.ts';
+import { streamOf } from './stream.ts';
 
 export interface Burst {
   recipe: Recipe;
@@ -77,8 +78,6 @@ export function Effects() {
 }
 
 const DEFAULT_TINT: [string, string] = ['#ffd9a0', '#ffffff'];
-/** So many drops in one round. The engine needs three frames to begin a new round: with one drop in each nothing would ever fall on a slow computer. */
-const DROPS = 8;
 const scale3 = (v: V3, f: number): V3 => [v[0] * f, v[1] * f, v[2] * f];
 
 interface ParticlesProps {
@@ -97,9 +96,7 @@ export function Particles({ layer, file, height, grow, tint = DEFAULT_TINT, endl
   const colorOf = (name: string): string => (name === 'main' ? tint[0] : name === 'accent' ? tint[1] : name);
   const f = height * grow;
   const count = Math.max(1, Math.round(layer.count * Math.min(1, 0.25 + quality.particles)));
-  const over = (layer.over ?? 0) * 1000;
-  // the engine loses everything in a stream of less than about two in a second: such a stream drips, one after the other
-  const drips = endless && (count * 1000) / over < 3;
+  const { duration, ...stream } = streamOf(count, layer.over ?? (endless ? 1 : 0), endless);
   // the engine turns a fading picture dark instead of clear: only light fades, everything else grows, shrinks and is gone
   const middle = (layer.life[0] + layer.life[1]) * 500;
   const life: [number, number] = layer.shine ? [layer.life[0] * 1000, layer.life[1] * 1000] : [middle, middle];
@@ -114,7 +111,7 @@ export function Particles({ layer, file, height, grow, tint = DEFAULT_TINT, endl
   return (
     <ViroParticleEmitter
       position={[0, (layer.height ?? 0.5) * height, 0]}
-      duration={drips ? (over / count) * DROPS : endless ? 2000 : Math.max(300, over)}
+      duration={duration}
       run
       loop={endless}
       // what does not travel with its source keeps the size of its first moment as its measure, so it cannot grow from nothing
@@ -128,21 +125,7 @@ export function Particles({ layer, file, height, grow, tint = DEFAULT_TINT, endl
       spawnBehavior={{
         particleLifetime: life,
         maxParticles: count * 2 + 2,
-        ...(over === 0 || drips
-          ? {
-              emissionBurst: [
-                drips
-                  ? { time: 0, min: 1, max: 1, cycles: DROPS, cooldownPeriod: over / count }
-                  : { time: 0, min: count, max: count, cycles: 1 },
-              ],
-              emissionRatePerSecond: [0, 0] as [number, number],
-            }
-          : {
-              emissionRatePerSecond: [Math.ceil((count * 1000) / over), Math.ceil((count * 1000) / over)] as [
-                number,
-                number,
-              ],
-            }),
+        ...stream,
         ...(layer.room
           ? { spawnVolume: { shape: 'box', params: scale3(layer.room, 2 * f), spawnOnSurface: false } }
           : {}),

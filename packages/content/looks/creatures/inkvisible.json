@@ -40,8 +40,8 @@
           "c": "g+16", "mat": "satin"
         },
         {
-          "mirror": true, "shape": "slab", "out": "rect", "size": [0.3, 0.05], "at": [0.44, 0.06, -0.15],
-          "rot": [0, 74, 0], "depth": 0.03, "bevel": 0.012, "c": "g+16", "mat": "satin"
+          "mirror": true, "shape": "ball", "r": [0.05, 0.03, 0.03], "sq": 3, "at": [0.418, 0.055, -0.016],
+          "rot": [0, 34, 0], "c": "g+16", "mat": "satin", "nu": 16, "nv": 10
         }
       ]
     },

@@ -147,9 +147,12 @@ All eight were looked at on 320, 390 and 820 points, normal, big and calm, in bo
 - **The gallery page** starts `games/<id>` at once, over the real scene of a meeting; mood, helper and rarity can be chosen after the first round
 - **The room knows the window.** The upper corners belong to the way out of the meeting (72 points), and they are counted from the edge of the window: in the meeting the game begins below the header, and counted twice they pushed
   Wick 80 points down on the smallest phone. The night, the evening and the Mist cover the whole window and not only the place of the game, so there is no hard edge; the header of the meeting lies above them (`OnStage`)
-- **Nothing is measured on its way.** A screen glides in from 20 points below. Measured during that time everything lay 20 points too high, so a game waits with its clock until the screen stands still (`useArrived()` in `src/nav`)
+- **Nothing is measured on its way.** A screen glides in from 20 points below. Measured during that time everything lay 20 points too high, so a game waits with its clock until the screen stands still (`useArrived()` in `src/nav`),
+  at most 1.2 seconds: nobody may ever sit in front of an empty picture because a message got lost
 - **Tablets:** toys grow up to 1.8 times (measure: 390 x 690 points), the friend up to 300 points. Lanterns hang on two strings as soon as that makes them a quarter larger. Wick's bubble only grows as far as the UI kit has letters for it
 - **copycat on narrow phones:** the pad moves towards the thumb that plays, so "Show me again" has air on the other side. On the lowest screens the row of small squares reaches a little into the place of the friend, never under the pad
+- **copycat:** the arrow that dances up stays below two lines of Wick (`WORDS`), on the smallest phone it danced behind his bubble
+- **tippy-tap:** the mat lies a fifth of its width above the edge, so the golden ring can be seen as a whole before it fits and not only its upper half
 - **big-breaths:** where the room is low the word lies on the paper of the lantern instead of hanging below it, and the light flows behind the word
 - **Calm motion:** feet lift only a quarter, and what bursts lights up and fades instead of flying
 - **A sentence of Wick has at most two lines** on 320 points, in both languages, and no last word stands alone

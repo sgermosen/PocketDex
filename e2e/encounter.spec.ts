@@ -371,7 +371,7 @@ test('somebody who is known already has a present instead of the question', asyn
     g.run({ type: 'talk', speciesId: 'snoozle' });
   });
   await noMoreNotes(game);
-  await playTo(game, 'ribbon', 'snoozle', { prismatic: true, id: 'once-more' });
+  await playTo(game, 'ribbon', 'snoozle', { prismatic: true });
   await drawRibbon(game, known('snoozle').seal);
   await expect(game.text('How nice to see you again!')).toBeVisible({ timeout: 20_000 });
   await expect(game.text(known('snoozle').gift)).toBeVisible();

@@ -136,12 +136,12 @@ export interface Modeller {
   tube(path: V3[], radius: number | ((t: number) => number), look: Placed, segments?: number): Modeller;
   /** A flat ribbon along a line of points, `wide` metres across in the direction `up`. Seen from both sides only with a material that allows it. */
   band(path: V3[], wide: number | ((t: number) => number), look: Placed, up?: V3): Modeller;
-  /** Round piece of ground. height tells the height for a place. */
+  /** Round piece of ground. height tells the height for a place. rings = how many, or how far each of them is from the middle. */
   land(
     radius: number,
     height: (x: number, z: number) => number,
     look: Placed,
-    rings?: number,
+    rings?: number | readonly number[],
     segments?: number,
   ): Modeller;
   /** `only` picks finishes: things that shine or are made of glass need a material and a file of their own. */
@@ -342,9 +342,12 @@ export function modeller(): Modeller {
 
     land(radius, height, look, rings = 14, segments = 48) {
       const points: V3[] = [];
-      for (let r = 0; r <= rings; r++) {
-        // rings are closer together towards the rim
-        const d = radius * (1 - (1 - r / rings) ** 1.25);
+      // rings are closer together towards the rim
+      const away =
+        typeof rings === 'number'
+          ? Array.from({ length: rings + 1 }, (_, r) => radius * (1 - (1 - r / rings) ** 1.25))
+          : rings;
+      for (const d of away) {
         for (let c = 0; c <= segments; c++) {
           const angle = -(c / segments) * Math.PI * 2;
           const [x, z] = [Math.sin(angle) * d, Math.cos(angle) * d];
@@ -354,8 +357,8 @@ export function modeller(): Modeller {
       return put(
         {
           points,
-          normals: gridNormals(points, rings + 1, segments + 1, true),
-          indices: gridIndices(rings + 1, segments + 1),
+          normals: gridNormals(points, away.length, segments + 1, true),
+          indices: gridIndices(away.length, segments + 1),
         },
         { shade: 0, ...look },
       );

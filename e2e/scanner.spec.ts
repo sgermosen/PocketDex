@@ -1,5 +1,6 @@
 /** Two pieces that several features share, as they stand in the gallery: the window that looks for a code, and the legal texts. */
 import type { LegalId } from '../apps/mobile/src/contracts/legal.ts';
+import type { Permission } from '../apps/mobile/src/contracts/services.ts';
 import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
 import { complaints } from './support/friendly.ts';
 import type { Game, Size } from './support/game.ts';
@@ -73,6 +74,35 @@ test('the window of the scanner knows everything that can happen to a camera', a
   await game.do((g) => g.permit('camera', 'granted'));
   await game.tap('Try again');
   await expect(scanner).toBeVisible();
+});
+
+test('a first "no" locks nothing, and two taps are one question', async ({ game }) => {
+  await game.open();
+  // the phone asks, and somebody takes a while with the answer
+  await game.do((g) => {
+    g.permit('camera', 'unasked');
+    const questions: Array<(answer: Permission) => void> = [];
+    Object.assign(globalThis, { questions });
+    g.services.camera.request = () => new Promise((settle) => questions.push(settle));
+  });
+  const answer = (says: Permission): Promise<number> =>
+    game.page.evaluate((permission) => {
+      const { questions } = globalThis as unknown as { questions: Array<(answer: string) => void> };
+      for (const settle of questions) settle(permission);
+      return questions.length;
+    }, says);
+
+  await openPage(game, 'pieces/scanner');
+  const button = game.control('Open the camera');
+  await button.dblclick();
+  await expect(button).toBeDisabled();
+  // Android would ask a second time after this "no": nothing is locked yet
+  expect(await answer('unasked')).toBe(1);
+  await expect(button).toBeEnabled();
+  await expect(game.control('Open the settings')).toHaveCount(0);
+  await button.click();
+  expect(await answer('granted')).toBe(2);
+  await expect(game.page.getByTestId('code-scanner')).toBeVisible();
 });
 
 /** The part of a long page that begins with these words, in every size and language. Every size breaks the lines elsewhere. */
