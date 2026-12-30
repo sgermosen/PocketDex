@@ -42,7 +42,7 @@ const MEMBERS: Record<Where, [least: number, most: number]> = {
   edge: [1, 1],
 };
 /** The smaller, the sooner it has its turn. There is room for a roof or a pond only here and there, and beside a way everybody comes by. */
-const TURN: Record<Where, number> = { edge: 0, water: 0, roof: 0, pavement: 0.4, green: 1 };
+const TURN: Record<Where, number> = { edge: 0, water: 0.02, roof: 0.02, pavement: 0.4, green: 1 };
 /** Free space between two groups, in addition to the size of their things. */
 const APART_M = 6;
 /** So close to one of its kind a thing is chosen this much more rarely. Never at all would make whatever is meant to be common as rare as the rest. */
@@ -104,12 +104,13 @@ export function* propSteps(
   const out = [...down.all];
   let tried = 0;
   for (const c of candidates) {
-    if (out.length >= most) break;
+    // the ways of a small invented meadow alone may need all the room, and its edge would be bare
+    if (out.length >= most && c.on !== 'edge') break;
     if (++tried % 40 === 0) yield;
     const crowd = c.on === 'roof' ? up : down;
     for (const prop of groupAt(ground, c, byPlace.get(c.on)!, crowd)) {
       crowd.add(prop);
-      if (out.length < most) out.push(prop);
+      if (out.length < most || c.on === 'edge') out.push(prop);
     }
   }
   return out;
