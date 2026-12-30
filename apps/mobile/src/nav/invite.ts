@@ -1,4 +1,6 @@
+import { MINUTE } from '@game/core';
 import brand from '../../../../brand.json';
+import type { LocalStorage } from '../contracts/services.ts';
 
 /** The same address as `scheme` in app.config.ts. */
 const SCHEME = brand.game.toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -24,4 +26,25 @@ export const inviteLink = (code: string): string => `${SCHEME}://join?code=${cod
 export function codeFromLink(text: string): string | null {
   const link = LINK.exec(text.trim());
   return link ? familyCode(link[1]!) : null;
+}
+
+/** Then the server has forgotten the code (CODE_MS in apps/server/src/services/families.ts). */
+const LIFE_MS = 10 * MINUTE;
+const LAST = 'invitation';
+
+/**
+ * The code in the link that has started the app. An Android phone that fetches the app from its list of recent ones starts it with the old link
+ * again, weeks later, too: nobody may be asked for a grown-up because of a code that has died long ago. null = nothing to ask.
+ */
+export async function startedWith(
+  url: string | null,
+  local: Pick<LocalStorage, 'get' | 'set'>,
+  now: number,
+): Promise<string | null> {
+  const code = url && codeFromLink(url);
+  if (!code) return null;
+  const last = await local.get<{ code: string; at: number }>(LAST);
+  if (last?.code === code) return now - last.at < LIFE_MS ? code : null;
+  await local.set(LAST, { code, at: now });
+  return code;
 }

@@ -5,7 +5,7 @@
 import type { Command, Creature, Grant, PersonalSpawn, PlayerState, Result, SpeciesId, WalkMode } from '@game/core';
 import { BALANCE, charmEffect, clockOfDay, DAY, distance, isEventActive, MINUTE } from '@game/core';
 import { newSalt } from '@game/globe';
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import type { Nav } from '../contracts/nav.ts';
 import type { Permission } from '../contracts/services.ts';
 import type { StageCue, StageScene, StageTap } from '../contracts/stage.ts';
@@ -168,6 +168,11 @@ export const controls = {
    * what it finds; light: 1000 = a normal room; sight: 'good' 'fast' 'bare' 'dark' 'none'.
    */
   room: (change: Partial<PretendRoom>): void => pretendRoom.setState(change),
+  /** A link that opens the app, as the camera of the phone does it after it has read a code. Only in a browser. */
+  link(url: string): void {
+    const browser = Linking as unknown as { _dispatchEvent(event: 'url', data: { url: string }): void };
+    browser._dispatchEvent('url', { url });
+  },
   /** Opens a keyboard of this height, as a phone does when somebody types. 0 closes it. */
   keyboard: (points: number): void => pretendKeyboard(points),
   /** What the phone answers when it asks for a grown-up: 'ask' shows the real question. */
