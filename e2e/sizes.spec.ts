@@ -13,7 +13,7 @@ import type { TestInfo } from '@playwright/test';
 import type { ScreenId } from '../apps/mobile/src/contracts/nav.ts';
 import { ALL_SCREENS, everywhere, openAs } from './support/everybody.ts';
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 import { root } from './support/ports.mjs';
 import type { Thing } from './support/sizes.ts';
 import { loseSizes, sameDice, thingsOn, unlike } from './support/sizes.ts';
@@ -60,3 +60,166 @@ for (let part = 0; part < PARTS; part++) {
     expect(wrong).toEqual([]);
   });
 }
+
+/** A phone that has never told a size, in front of this screen. */
+async function openSilent(game: Game, screen: ScreenId): Promise<void> {
+  await loseSizes(game);
+  await game.open({ size: 'phone' });
+  await game.do((g, id) => (g.nav.push as (screen: string) => void)(id), screen);
+  await game.at(screen);
+  await game.settled();
+}
+
+test('nothing was ever told: a slider can be moved, a shelf is full, and cards turn', async ({ game }) => {
+  await openSilent(game, 'settings');
+  const music = game.page.getByTestId('volume-music');
+  const loud = (): Promise<number> => game.do((g) => g.stores.device.getState().settings.music);
+  const { width, height } = (await music.boundingBox())!;
+  await music.click({ position: { x: width - 4, y: height / 2 } });
+  expect(await loud()).toBe(1);
+  await music.click({ position: { x: 4, y: height / 2 } });
+  expect(await loud()).toBe(0);
+  await expect(music).toHaveAttribute('aria-valuenow', '0');
+
+  await game.do((g) => g.nav.push('wardrobe'));
+  await game.settled();
+  const drawers = game.page.getByTestId('drawers').getByRole('tab');
+  const last = drawers.last();
+  expect(await drawers.count()).toBeGreaterThan(3);
+  await expect(drawers.first()).toBeInViewport({ ratio: 1 });
+  await last.scrollIntoViewIfNeeded();
+  await last.click();
+  await expect(last).toHaveAttribute('aria-selected', 'true');
+
+  await game.do((g) => g.nav.push('legal', { text: 'privacy-for-children' }));
+  await game.settled();
+  const cards = game.page.locator('[data-testid^="hear-"]');
+  await expect(cards.first()).toBeInViewport({ ratio: 1 });
+  await game.page.getByTestId('card-next').click();
+  await expect(cards.nth(1)).toBeInViewport({ ratio: 1 });
+  await expect(cards.first()).not.toBeInViewport();
+  await game.picture('card', { languages: ['en'] });
+});
+
+test('a screen that slept while the phone was unfolded wakes up in the new size', async ({ game }) => {
+  test.setTimeout(150_000);
+  await openSilent(game, 'settings');
+  await game.do((g) => g.stores.device.getState().change({ calmMotion: true }));
+  const wrong: string[] = [];
+  for (const screen of ['wardrobe', 'album', 'settings', 'saga', 'photo', 'shop'] as const) {
+    await game.page.setViewportSize(SIZES.closed);
+    const open = async (): Promise<void> => {
+      await game.do(({ nav }, id) => {
+        nav.reset('globe');
+        nav.push(id);
+      }, screen);
+      await game.settled(900);
+    };
+    await open();
+    const page = game.page.getByTestId(`screen-${screen}`);
+    await expect(page).toBeVisible();
+    await game.do((g) => g.nav.push('credits'));
+    await game.settled();
+    await expect(page, 'nobody sees it, so it sleeps').toBeHidden();
+    await game.page.setViewportSize(SIZES.book);
+    await game.settled();
+    await game.do((g) => g.nav.back());
+    await game.settled(900);
+    const woken = await thingsOn(game);
+    await game.page.screenshot({ path: join(SHOTS, `${screen}.woken.png`) });
+    await open();
+    wrong.push(...unlike(await thingsOn(game), woken).map((what) => `${screen}, ${what}`));
+  }
+  expect(wrong).toEqual([]);
+});
+
+test('whoever opens a screen never sees something grow from nothing to its size', async ({ game }) => {
+  await game.open({ size: 'phone' });
+  /** How wide these things are in every picture since the screen was opened. `inside` says where in the first one the second one lies. */
+  const watch = (screen: ScreenId, inside: string, thing: string): Promise<number[][]> =>
+    game.do(
+      async ({ nav }, [id, around, part]) => {
+        nav.reset('globe');
+        await new Promise((done) => setTimeout(done, 600));
+        const seen: number[][] = [];
+        (nav.push as (screen: string) => void)(id);
+        for (let i = 0; i < 60; i++) {
+          await new Promise(requestAnimationFrame);
+          const [outer, inner] = [document.querySelector(around), document.querySelector(`${around} ${part}`)];
+          if (!outer) continue;
+          const [a, b] = [outer.getBoundingClientRect(), inner?.getBoundingClientRect()];
+          seen.push(b ? [Math.round(b.x - a.x), Math.round(b.width)] : []);
+        }
+        return seen;
+      },
+      [screen, inside, thing] as const,
+    );
+  for (const [screen, inside, thing] of [
+    // the bead on its string, the plates on their shelf, the ribbon behind its window
+    ['settings', '[data-testid=volume-music]', ':scope > :last-child'],
+    ['wardrobe', '[data-testid=drawers]', '[role=tab]'],
+    ['quests', '[role=progressbar]', ':scope > * > :last-child'],
+  ] as const) {
+    const seen = await watch(screen, inside, thing.replace(':scope ', ''));
+    expect(seen.length, screen).toBeGreaterThan(3);
+    const end = seen.at(-1)!;
+    expect(end, screen).toHaveLength(2);
+    for (const one of seen) {
+      expect(one, `${screen}: it is there in the first picture`).toHaveLength(2);
+      expect(Math.max(...one.map((value, i) => Math.abs(value - end[i]!))), screen).toBeLessThanOrEqual(2);
+    }
+  }
+});
+
+test('a long list asks when it draws, and not in every picture', async ({ game }) => {
+  await game.open({ size: 'phone' });
+  await game.do((g) => {
+    const { content } = g.stores.game.getState();
+    g.give(content.species.slice(0, 300).map(({ id }) => ({ type: 'creature', speciesId: id })));
+    g.nav.reset('garden');
+  });
+  await game.settled();
+  await game.page.evaluate(() => {
+    const [high, wide] = (['offsetHeight', 'offsetWidth'] as const).map(
+      (name) => Object.getOwnPropertyDescriptor(HTMLElement.prototype, name)!.get!,
+    );
+    const count = { asked: 0, ms: 0 };
+    Object.assign(globalThis, { count });
+    for (const [name, get] of [
+      ['offsetHeight', high!],
+      ['offsetWidth', wide!],
+    ] as const)
+      Object.defineProperty(HTMLElement.prototype, name, {
+        configurable: true,
+        get(this: HTMLElement) {
+          const since = performance.now();
+          const value = get.call(this) as number;
+          count.asked++;
+          count.ms += performance.now() - since;
+          return value;
+        },
+      });
+  });
+  const counted = () =>
+    game.page.evaluate(() => ({ ...(globalThis as unknown as { count: { asked: number; ms: number } }).count }));
+  await game.tap('Everybody');
+  await game.settled();
+  const opened = await counted();
+  const { frames, way } = await game.page.evaluate(async () => {
+    const list = [...document.querySelectorAll<HTMLElement>('[data-testid^="tray-"] *')]
+      .filter((one) => getComputedStyle(one).overflowY === 'auto' && one.scrollHeight > one.clientHeight)
+      .sort((a, b) => b.scrollHeight - a.scrollHeight)[0]!;
+    const frames = 120;
+    for (let i = 0; i < frames; i++) {
+      list.scrollTop += 60;
+      await new Promise(requestAnimationFrame);
+    }
+    return { frames, way: list.scrollTop };
+  });
+  const scrolled = await counted();
+  console.log(`opening asked ${opened.asked} times (${opened.ms.toFixed(1)} ms), ${frames} pictures of scrolling ${way} points
+    asked ${scrolled.asked - opened.asked} times (${(scrolled.ms - opened.ms).toFixed(1)} ms)`);
+  expect(way).toBeGreaterThan(3_000);
+  // two numbers for the window and two for what lies in it, each time when new rows are made
+  expect(scrolled.asked - opened.asked).toBeLessThan(frames * 12);
+});
