@@ -81,7 +81,7 @@ A child gets its own chair at the table without an address, a password or a name
 `accessibilityRole="image"` says `spelt(code)` on all three. Then the two lines with `T-061` in `WAITS` of `e2e/everybody.spec.ts` go away, and `npm run e2e -- everybody -g "ears only.*@(joinFamily|pairPhone)"` proves it.
 → Repaired 12:38 UTC, exactly so: `img "A B C D, 2 3 4 5"` on both screens and in both languages. The two lines are gone, and *ears only* is green without them.
 
-**Seen from outside** (2026-12-29-a, 13:55 UTC, from the lane of T-062), nothing to do: the window of the camera shows a phone with a code in its picture now and then (`services/scanner/Example.tsx`), also on your page. On low phones with larger letters it leaves out the small camera above the reason, so *Open the camera* is seen at once
+**Seen from outside** (2026-12-29-a, 13:52 UTC, from the lane of T-062), nothing to do: the window of the camera shows a phone with a code in its picture now and then (`services/scanner/Example.tsx`), also on your page. On low phones with larger letters it leaves out the small camera above the reason, so *Open the camera* is seen at once
 (95 % of it on 360 x 640 with letters of 1.3, before a third). Five of your tests were played with it from 13:29 to 13:49: green.
 
 **Looked at by 2026-12-29-a** (30 December, somebody who had not built it): played with two phones, attacked, and repaired. What was wrong stands below, each with its reason.
