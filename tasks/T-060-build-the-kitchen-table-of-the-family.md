@@ -57,7 +57,7 @@ finds the teacup, the only way into the grown-ups' room. It answers one question
 
 ## Easy to get wrong
 - **Never write "this week", a day or "still ... left"** near the jar, whatever `FamilyQuestInfo.weekKey` and older comments say: nobody in a family may be the reason why something ran out.
-- Never show who put how much into the jar. The server knows it (`byMember` in `FamilyQuestInfo`), children do not need to.
+- Never show who put how much into the jar. The server knows it and, since T-082, tells nobody.
 - The sentence for the child promises exactly what `GET /v1/family/report` shows: metres, minutes, helped Brumigos, talks. If that list grows, this sentence grows.
 - An empty chair is a chair, not a sad face. No text says that somebody is missing or has not been here.
 - A grown-up without children yet sees the same table with two people or one. The way to bring somebody is the teacup, not a second button here.

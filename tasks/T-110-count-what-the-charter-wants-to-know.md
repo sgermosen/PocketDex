@@ -64,3 +64,6 @@ Charter rule E14 and `docs/MARKETING.md` 11 name four numbers that decide whethe
 - [ ] The old rows of `metrics_days` still open the page (zeros, no error)
 - [ ] You looked at the overview at 1440 and at 390 points, light and dark, with the pretend numbers
 - [ ] The table in `docs/MARKETING.md` 11 has no "Missing" any more, `npm run check` is green
+
+**Seen from outside** (2026-12-29-a, 09:35 UTC, by the builder of T-081, read and not tried): `DayBook.record` books a `trade.done` on `after.day.dayKey`, and that is the last day on which somebody played, because an approval reaches people who are away. So a trade counts on an old day, never for somebody who has not played yet, and it can bring back the
+line of a day that the nightly job has already deleted. `metrics.ts` counts trades in the table `trades`, so only the export of a family shows this number. Give trades the day of the server, or leave the column out of `player_days`.

@@ -2,6 +2,7 @@
 import { addKid, becomeFriends, joinAsGrownUp, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
+import { tremble } from './support/tremble.ts';
 import { listen } from './support/voice.ts';
 
 const ALL = { also: ['small', 'tablet'] } as const;
@@ -91,6 +92,14 @@ test('one phone looks at the other, a grown-up on each side says yes, and then t
   await kid.picture('friend', all);
   await at(kid, 'end').click();
   await kid.picture('ending', { languages: ['en'], also: ['small'] });
+  // on a small phone "Send a gift" lies below the no
+  await kid.page.setViewportSize(SIZES.small);
+  await kid.settled();
+  await tremble(at(kid, 'dialog-no'));
+  await kid.settled();
+  expect((await kid.state()).screen, 'the second touch after an answer leads nowhere').toBe('friends');
+  await kid.page.setViewportSize(SIZES.phone);
+  await at(kid, 'end').click();
   await at(kid, 'dialog-yes').click();
   await expect(at(kid, `friend-${dadId}`)).toHaveCount(0);
   await expect(at(dad, `friend-${kidId}`)).toHaveCount(0);
