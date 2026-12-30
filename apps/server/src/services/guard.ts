@@ -39,7 +39,7 @@ export const newGuard = (now: number, tz = 0): Guard => ({
   commands: 0,
   wells: 0,
   since: now,
-  heard: now,
+  heard: 0,
 });
 
 /** The local day of a player, for what other areas allow once a day. It never goes back: see admit(). */
@@ -67,7 +67,8 @@ const minutes = (ms: number): string => `${Math.round(ms / MINUTE)} minutes`;
  * brings only new things, however old they are.
  */
 function playedBefore(g: Guard, at: number, serverNow: number): boolean {
-  if (!(serverNow - g.since < TRUST.maxAgeMs)) Object.assign(g, { since: serverNow, heard: g.at });
+  // a player without a day has never told us anything: the clock only says when the account was made
+  if (!(serverNow - g.since < TRUST.maxAgeMs)) Object.assign(g, { since: serverNow, heard: g.day ? g.at : 0 });
   return at < serverNow - TRUST.maxAgeMs && at <= g.heard;
 }
 

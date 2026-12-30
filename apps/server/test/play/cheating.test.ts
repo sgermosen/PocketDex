@@ -129,19 +129,20 @@ describe('time', () => {
     const tick: Command = { type: 'tick', activeMs: 0 };
     const start = world.clock.now();
     world.clock.advance(30 * DAY);
-    const holiday = [0, 1, 2 * DAY, 29 * DAY].map((later) => phone.queue([tick], start + later)[0]!);
     // the first one is as old as the account itself
-    expect(await send(phone, holiday)).toEqual(['invalid', undefined, undefined, undefined]);
+    const holiday = [0, 1, 2 * DAY, 29 * DAY].map((later) => phone.queue([tick], start + later)[0]!);
+    expect(await send(phone, holiday)).toEqual(holiday.map(() => undefined));
 
-    // whoever waits until the ids are forgotten finds that the clock has moved on
+    // The ids are forgotten a day after a command has become too old, so whoever waits for that comes too late
+    const remembered = () => world.db.query('SELECT 1 FROM command_ids WHERE player_id = $1', [phone.id]);
     world.clock.advance(TRUST.maxAgeMs + DAY + 1);
-    const now = world.clock.now();
-    expect(await world.db.query('SELECT 1 FROM command_ids WHERE player_id = $1', [phone.id])).toHaveLength(4);
-    await forgetOldCommands(world.db, now);
-    expect(await world.db.query('SELECT 1 FROM command_ids WHERE player_id = $1', [phone.id])).toEqual([]);
-    expect(await send(phone, holiday)).toEqual(holiday.map(() => 'invalid'));
-    // only the clock of a phone that runs behind a little is put right
-    expect(await send(phone, phone.queue([tick], now - TRUST.maxAgeMs))).toEqual([undefined]);
+    expect(await remembered()).toHaveLength(holiday.length);
+    await forgetOldCommands(world.db, world.clock.now());
+    expect(await remembered()).toEqual([]);
+    const later = phone.queue([tick], start + 29 * DAY + 1);
+    expect(await send(phone, [...holiday, ...later])).toEqual([...holiday.map(() => 'invalid'), undefined]);
+    // a little behind is only put right
+    expect(await send(phone, phone.queue([tick], world.clock.now() - TRUST.maxAgeMs))).toEqual([undefined]);
   });
 
   it('never runs backwards', async () => {

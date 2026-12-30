@@ -86,7 +86,7 @@ them reacts, rewrite it. Jokes for grown-ups are always kind and always safe for
 
 **Copy test.** Children do what a funny creature does. Read it again and ask: what if a child of four does this today? Nobody ties laces
 together, digs deeper than a knee, leans over a toaster, lets go of the handlebar, swaps lunch at school or owes anybody a hug.
-[A test](../packages/content/test/never-again.test.ts) remembers these seven, because we had written them all.
+[A test](../packages/content/test/never-again.test.ts) remembers them, because each of them was in the game once.
 
 **Variety test.** In every globe: at most 2 creatures share a body plan with a neighbour on the album page; at least a
 third are *objects or food or weather* that came alive, at most a third look like animals, the rest are something new.

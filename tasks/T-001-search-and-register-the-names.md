@@ -73,7 +73,7 @@ Our own web search found no conflict for *Mirabrilla* and *Brumigos*, but only a
    while nobody works on them, and before the pictures for the stores (T-113)**:
 
    ```bash
-   git grep -l Snoozle -- . ':!docs/journal' ':!tasks' ':!packages/content/looks' | xargs sed -i 's/Snoozle/Dozibel/g'
+   git grep -l Snoozle -- . ':!docs/journal' ':!tasks' | xargs sed -i 's/Snoozle/Dozibel/g'
    ```
 
    Then the Spanish name with its pun in `packages/content/src/es/cozy-hollow.ts` (`snoozle`) and in the one Spanish line of `e2e/globe.spec.ts`, two rows in the table above, `npm run check` and the browser tests that `git diff --stat` names.

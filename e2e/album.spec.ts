@@ -140,6 +140,8 @@ test('whoever is in a hurry leafs with quick fingers, and no touch gets lost', a
   await looked(game);
   await album(game);
   await expect(game.text('Page 1 of 5')).toBeVisible();
+  // the first moments of a new screen belong to the screen before, see FirstMoments
+  await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
   // forwards, three times, without waiting for the page before
   for (let i = 0; i < 3; i++) await pull(game, 0.9, 0.3);
   await expect(game.text('Page 4 of 5')).toBeVisible();
@@ -168,7 +170,9 @@ test('three fingers that come before a slow phone has drawn once turn three page
   await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
   const book = (await game.page.getByTestId('book').boundingBox())!;
   // everything in one breath: the app gets no chance to draw in between, as on a phone that is busy
-  await game.page.evaluate(({ x, y, width, height }) => {
+  const drawn = await game.page.evaluate(async ({ x, y, width, height }) => {
+    let pictures = 0;
+    requestAnimationFrame(() => pictures++);
     const finger = (type: string, share: number, buttons: number): void => {
       const [clientX, clientY] = [x + width * share, y + height * 0.6];
       const about = { clientX, clientY, buttons, button: type === 'pointermove' ? -1 : 0, pointerId: 1 };
@@ -179,8 +183,12 @@ test('three fingers that come before a slow phone has drawn once turn three page
       finger('pointerdown', 0.9, 1);
       for (const share of [0.8, 0.7, 0.5, 0.3]) finger('pointermove', share, 1);
       finger('pointerup', 0.3, 0);
+      // the gesture tidies up behind itself, which takes no time
+      for (let tick = 0; tick < 5; tick++) await Promise.resolve();
     }
+    return pictures;
   }, book);
+  expect(drawn).toBe(0);
   await expect(game.text('Page 4 of 5')).toBeVisible();
   await game.settled();
   await expect(game.text('Page 4 of 5')).toBeVisible();

@@ -87,6 +87,16 @@ describe('the check refuses', () => {
       'lets people hear "Spaz", and that is a rude word in some countries',
     ],
     [
+      'a globe with such a name',
+      (raw) => Object.assign(raw.realms[0]!, { name: 'Spazzle Valley' }),
+      'globe cozy-hollow name: lets people hear "Spaz"',
+    ],
+    [
+      'a festival with such a name',
+      (raw) => Object.assign(raw.events[0]!, { name: 'Spazzle Week' }),
+      'name: lets people hear "Spaz"',
+    ],
+    [
       'two creatures with one name',
       (raw) => Object.assign(raw.species[1]!, { name: firstOf(raw).name.toUpperCase() }),
       'is already used by',
