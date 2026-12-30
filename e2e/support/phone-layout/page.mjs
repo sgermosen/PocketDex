@@ -123,7 +123,7 @@ function differences({ element, box, above, kind }) {
     if (off.left > 0 && off.left <= standsOut + 1) off.left = 0;
     off.top = top - element.offsetTop - around.clientTop;
   }
-  // a browser makes a line lower when its box is too low, a phone lets it stand out above and below: both write the same
+  // a browser makes a line lower when its box is too low, a phone lets it stand out above and below: both write the same, or see missingFor
   const line = kind === 'Text' ? Number.parseFloat(getComputedStyle(element).lineHeight) || 0 : 0;
   const enough = { height: Math.max(TOLERANCE, line - 1), top: Math.max(TOLERANCE, line / 2) };
   return Object.entries(off).filter(([what, by]) => Math.abs(by) > (enough[what] ?? TOLERANCE));

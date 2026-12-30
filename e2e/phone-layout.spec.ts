@@ -47,3 +47,21 @@ test('what a phone would lay out in another way is found: the page of the globe 
     expect(more).toEqual([]);
   });
 });
+
+test('a line that is higher than its box is found: the level on the badge as it was on a phone with the largest letters', async ({
+  game,
+}) => {
+  await game.open({ size: 'phone' });
+  await game.at('globe');
+  await game.settled(500);
+  expect(await unlikeOnAPhone(game.page)).toEqual([]);
+  const level = game.page.getByTestId('hud-keeper').locator('[dir="auto"]');
+  await level.evaluate((number) => {
+    number.style.lineHeight = '28.5px';
+  });
+  expect(await unlikeOnAPhone(game.page)).toEqual([
+    expect.stringMatching(
+      /^"\d+" \(.*KeeperMedallion.*\) is a dot on a phone: its box is 5\.6 points lower than its line$/,
+    ),
+  ]);
+});
