@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-30 10:26
+by: 2026-12-29-a
 needs: []
 files: [apps/mobile/src/stage/globe/Walkers.tsx, apps/mobile/src/stage/globe/Trail.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/globe/use-walk-sound.ts (new), apps/mobile/src/services/shared/walk-sound.ts (new), apps/mobile/test/walk-sound.test.ts (new), apps/mobile/src/services/shared/mixer.ts, packages/sound-factory/README.md]
 verify: npx vitest run --project mobile walk-sound mixer
@@ -46,3 +48,6 @@ After this task the way sounds like a way: quiet steps on what lies below, birds
 - [ ] On the globe there is one loop at most, and none after the screen was left (test)
 - [ ] Sounds off in the settings means silence, also for steps
 - [ ] `npm run e2e -- globe` is green
+
+## Where it stands
+Just started.
