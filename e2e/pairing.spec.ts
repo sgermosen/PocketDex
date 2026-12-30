@@ -785,7 +785,9 @@ test('without a network, with a full table, and on the wrong phone everybody hea
   await openJoining(game);
   await isSeen(game, /^This phone sits at the table of/);
   await game.picture('at-table', { also: ['small', 'tablet'] });
-  await game.do((g) => g.nav.back());
+  // the page with the code would become the same list as the next one, and both can be seen while one slides over the other
+  await game.do((g) => g.nav.reset('globe'));
+  await game.at('globe');
 
   const names = Array.from({ length: FAMILY_CHAIRS.kid + FAMILY_CHAIRS.adult }, (_, i) => nickname(i * 977 + 5));
   const fill = (g: GameControls, all: string[]): void => {
