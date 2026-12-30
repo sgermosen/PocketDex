@@ -336,7 +336,7 @@ export const common = {
     shut: 'Para tu adulto: ahora este teléfono no abre su caja fuerte. Apágalo, enciéndelo y prueba otra vez. Si no basta, prepáralo de nuevo.',
     setUp: 'Preparar de nuevo este teléfono',
     setUpWhy:
-      '¿Preparar de nuevo este teléfono? Después pones el globo otra vez y, si tienes una cuenta, entras en ella. Todos los que conociste se quedan.',
+      '¿Preparar de nuevo este teléfono? Después pones otra vez el globo y tus lugares tranquilos y, si tienes una cuenta, entras en ella. Todos los que conociste se quedan.',
   },
 
   network: {

@@ -56,7 +56,12 @@ export function TablePage(props: TablePageProps) {
   const host = people.find((one) => one.host);
   const hosting = host?.playerId === me;
   const hostName = t.nickname(host?.nickname ?? '');
-  const here = room && findStage(room.stage, content);
+  // whoever has become the host because the first one went home may have no Cheer-Off to lay
+  const lays = useMemo(
+    () => !hosting || cheerOffsFor(useGame.getState().player, content).length > 0,
+    [hosting, content],
+  );
+  const here = room && lays ? findStage(room.stage, content) : null;
   const guests = useMemo(
     () => here?.match.foes.flatMap(({ speciesId }) => content.speciesById.get(speciesId) ?? []) ?? [],
     [here, content],

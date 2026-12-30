@@ -288,9 +288,6 @@ export function GlobeScreen() {
                 </Card>
               ) : null}
             </>
-          ) : cutOff ? (
-            // before they put on their shoes: nobody would be out there
-            <TroubleNote trouble="thread" mode={mode} onPress={() => nav.reset('family')} />
           ) : null
         }
         side={

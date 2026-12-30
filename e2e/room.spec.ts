@@ -487,6 +487,13 @@ async function allClear(game: Game, seconds = 40): Promise<void> {
   await game.page.waitForTimeout(1_200);
   expect(await game.do((g, ms) => g.stage(ms, 1), seconds * 1_000 * PATIENCE)).toBe(true);
 }
+/** A real phone knows from its first second whether it can show the room. This one has just learned it, so the globe asks once more. */
+async function globeAgain(game: Game): Promise<void> {
+  await game.do((g) => g.nav.reset('album'));
+  await game.at('album');
+  await game.do((g) => g.nav.reset('globe'));
+  await game.at('globe');
+}
 /** The back button of an Android phone. */
 const backButton = (game: Game) => game.do((g) => g.nav.back());
 
@@ -495,7 +502,7 @@ test('the own globe stands on the kitchen table, with the real streets in it', a
   await game.open({ age: 'kid', stage: true });
   await game.do((g) => g.room({ support: 'full', floor: false, table: false }));
   await game.do((g) => g.place());
-  await game.at('globe');
+  await globeAgain(game);
   await expect(onTable(game)).toBeVisible();
   await game.everythingOnStage({ seconds: 60 });
   await game.picture('door-table', { also: ['small'] });
@@ -740,8 +747,7 @@ test('no button promises a camera that this phone or this family does not have',
   test.setTimeout(240_000);
   /** Every door is looked for on its own screen. */
   const doors = async () => {
-    await game.do((g) => g.nav.reset('globe'));
-    await game.at('globe');
+    await globeAgain(game);
     await game.page.waitForTimeout(600);
     const table = (await onTable(game).count()) > 0;
     await photo(game);

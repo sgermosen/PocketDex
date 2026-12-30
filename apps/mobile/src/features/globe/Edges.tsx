@@ -12,20 +12,27 @@ export const ECLIPSE_SIGN = <Icon name="eclipse-glasses" size={72} />;
 export const useWhyNot = (): GameErrorCode | null =>
   useGame(({ wouldRefuse }) => wouldRefuse({ type: 'outing.start', together: true }));
 
-/** Everybody sleeps under the glass. One button, or a good night when there is no walk any more today. */
-export function Asleep() {
+/**
+ * Everybody sleeps under the glass. One button, or a good night when there is no walk any more today. `first`: something that is good to know
+ * before a walk, in the place where Wick would speak, because on a small phone there is no room for both.
+ */
+export function Asleep({ first }: { first?: React.ReactNode }) {
   const t = useText();
   const no = useWhyNot();
   return (
     <>
-      <Speaker
-        who="wick"
-        face="calm"
-        text={
-          no === null ? t('home.asleep.hello') : no === 'sleepy' ? t('home.asleep.fullDay') : t(`common.error.${no}`)
-        }
-        {...(no === 'eclipse' ? { title: ECLIPSE_SIGN } : {})}
-      />
+      {no === null && first ? (
+        first
+      ) : (
+        <Speaker
+          who="wick"
+          face="calm"
+          text={
+            no === null ? t('home.asleep.hello') : no === 'sleepy' ? t('home.asleep.fullDay') : t(`common.error.${no}`)
+          }
+          {...(no === 'eclipse' ? { title: ECLIPSE_SIGN } : {})}
+        />
+      )}
       {no === null ? (
         <Button
           label={t('home.asleep.go')}
