@@ -75,6 +75,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | P3 | D. ⋮ and *A friend*, until somebody from another globe comes | It is an egg first, and itself within a minute, with its voice | – | – | – |
 | P4 | Then flight mode on, close the app, start the phone anew, open the game | Nobody is an egg again | – | – | – |
 | P5 | Install a newer D over it | The same | – | – | – |
+| P6 | A or C. Look at the storage that the phone shows for the game (its settings, *Apps*). Then half an hour of globe and garden, another app in front, and look again | It has not grown by more than 30 MB | – | – | – |
 
 ### R. The real room
 
@@ -146,6 +147,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | V7 | Cheer-Off: touch when the ring fits | It counts as you have seen it. Otherwise change `lateMs` in `balance.ts` | – | – | – |
 | V8 | Count the seconds from the touch on the icon to the first page, and on to the globe | The limits stand in T-105 | – | – | – |
 | V9 | Fingers that are quicker than the glass: touch the Light at the top twice as fast as you can, *Back* twice, the ground beside a sheet twice | Each time one thing happens, not two. On Android no friend hops behind it and no slider moves in the first moment | – | – | – |
+| V10 | *Where the globe stands*: push the map with one finger, draw two fingers together, touch *Place it here* with a finger still on the map. Then *Show the code*, and press the button for the open apps | The map follows the finger without a jerk, is sharp when it rests, and the globe stands where the pin was. The small picture of the game shows no code (Android: [T-205](../../tasks/T-205-keep-the-code-of-the-globe-out-of-the-list-of-open-apps.md)) | – | – | – |
 
 ### M. Money and proofs, only with the store accounts
 
@@ -161,6 +163,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 
 | Line | Where |
 |---|---|
+| P6 | `COPY` in `src/services/phone/leftovers.ts`: the engine has given its copies another name |
 | R2 | `keepGoing` in `src/stage/clock.ts`: both engines wait with changing places until the app is in front again, because an iPhone ends an app that draws in the background |
 | R3 | `PAUSE_MS` in `src/stage/director.ts`: the quarter of a second between two engines |
 | R8 | The materials `shade` and `touch` in `src/stage/look/materials.ts` |
@@ -172,3 +175,4 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | S3 | `src/ui/keyboard-room.ts` and `src/ui/keyboard.ts` |
 | V1 | `src/stage/look/sprite-materials.ts` for sheets. Holes: the simulator of iPhones leaves out large triangles that reach far beyond the picture, one piece of the sky or every other one of the ground of the globe ([T-224](../../tasks/T-224-see-every-scene-in-the-real-iphone-app.md)). A real graphics chip cuts them. If it does not: `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces |
 | V9 | `src/ui/surfaces/FirstMoments.tsx`: a gesture on Android looks for its goal without asking what lies above it |
+| V10 | `src/features/place-globe/use-moving.ts` for the fingers, `use-streets.ts` beside it for a map that stays blurred |

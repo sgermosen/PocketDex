@@ -1,3 +1,4 @@
+import { HOUR } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
@@ -165,40 +166,51 @@ describe('mails', () => {
     expect(world.log.slice(noise).filter((line) => line.includes('"level":50'))).toEqual([]);
   });
 
-  it('to a new address that a stranger asks for never use up the one that the owner needs to confirm it', async () => {
-    const owner = await world.parent();
-    /** All that somebody who knows nothing but the address may ask for in one hour. */
-    const strangerAsks = async (times = 4): Promise<void> => {
-      for (let i = 0; i < times; i++)
-        for (const route of ['POST /v1/auth/leave-link', 'POST /v1/auth/forgot'] as const)
+  it.each(['POST /v1/auth/leave-link', 'POST /v1/auth/forgot'] as const)(
+    'that a stranger asks for never use up the one that a new owner needs to confirm the address: %s',
+    async (route) => {
+      const owner = await world.parent();
+      await world.settled();
+      /** Letters to the owner with a link of this kind that `work` causes. */
+      const lettersWith = async (link: string, work: () => Promise<unknown>): Promise<number> => {
+        const before = world.mails.length;
+        await work();
+        await world.settled();
+        return world.mails.slice(before).filter(({ to, text }) => to === owner.email && text.includes(link)).length;
+      };
+      const ask = () => owner.ok('POST /v1/account/verification');
+      const strangerAsks = async (times: number): Promise<void> => {
+        for (let i = 0; i < times; i++)
           expect(await world.phone().call(route, { body: { email: owner.email } })).toMatchObject({ status: 200 });
-      await world.settled();
-    };
-    const lettersWith = async (link: string, work: () => Promise<unknown>): Promise<number> => {
-      const before = world.mails.length;
-      await work();
-      await world.settled();
-      return world.mails.slice(before).filter(({ to, text }) => to === owner.email && text.includes(link)).length;
-    };
-    const ask = () => owner.ok('POST /v1/account/verification');
-    // without a link that works, an account ends after two weeks
-    for (let day = 0; day < 14; day++) {
-      expect(await lettersWith('/link/', () => strangerAsks())).toBe(4);
+        // the letters are counted behind the answer, and the clock must not move before that
+        await world.settled();
+      };
+      // without a link that works, an account ends after two weeks
+      for (let day = 0; day < 14; day++) {
+        const asMuchAsPossible = async () => {
+          await strangerAsks(4);
+          world.clock.advance(HOUR);
+          await strangerAsks(4);
+        };
+        expect(await lettersWith('/link/', asMuchAsPossible)).toBe(4);
+        expect(await lettersWith('/link/verify#', ask)).toBe(1);
+        world.clock.advance(23 * HOUR);
+      }
+      // each day begins with its first letter: the stranger can put seven into one day of the owner, and never the eighth
+      await ask();
+      world.clock.advance(HOUR);
+      await strangerAsks(1);
+      world.clock.advance(23 * HOUR);
+      const twoDaysInOne = async () => {
+        await strangerAsks(3);
+        world.clock.advance(HOUR);
+        await strangerAsks(4);
+      };
+      expect(await lettersWith('/link/', twoDaysInOne)).toBe(7);
       expect(await lettersWith('/link/verify#', ask)).toBe(1);
-      world.clock.advance(24 * 3_600_000);
-    }
-    // The days are not counted from midnight, so the stranger can put the end of one and the beginning of the next into
-    // the same day of the owner. One of the eight is still left
-    await ask();
-    world.clock.advance(3_600_000);
-    await strangerAsks(1);
-    world.clock.advance(23 * 3_600_000 - 1);
-    await strangerAsks(1);
-    world.clock.advance(1);
-    await strangerAsks();
-    expect(await lettersWith('/link/verify#', ask)).toBe(1);
-    await owner.ok('POST /v1/auth/verify-email', { body: { token: world.token('verify', owner.email) } });
-  });
+      await owner.ok('POST /v1/auth/verify-email', { body: { token: world.token('verify', owner.email) } });
+    },
+  );
 
   it('with a link to leave are sent four times an hour and eight a day, whether an address is known or not', async () => {
     const owner = await world.parent();

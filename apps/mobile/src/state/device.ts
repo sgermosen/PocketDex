@@ -256,7 +256,13 @@ export function createDeviceStore({
       } catch {
         // unreadable: the grown-up places it again
       }
-      if (isGlobe(globe)) store.setState({ globe, region: 'loading', quietPlaces: (await regions.quiet()).length });
+      if (!isGlobe(globe)) return;
+      // only the number for the page of the grown-ups. When the vault refuses, loadRegions() does, too, and no map appears without its quiet places
+      const quietPlaces = await regions.quiet().then(
+        (spots) => spots.length,
+        () => 0,
+      );
+      store.setState({ globe, region: 'loading', quietPlaces });
     },
   };
 }

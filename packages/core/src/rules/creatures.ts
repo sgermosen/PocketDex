@@ -50,9 +50,9 @@ export function creatureLevel(g: Engine, cmd: CommandOf<'creature.level'>): void
 export function creatureGlowUp(g: Engine, cmd: CommandOf<'creature.glowup'>): void {
   const { s, c } = g;
   const creature = owned(g, cmd.uid);
+  need(g.species(creature.speciesId).glowUp, 'invalid', 'It is already exactly right');
   const check = glowUpCheck(s, creature, c, g.ctx, !!cmd.together);
-  need(check, 'invalid', 'It is already exactly right');
-  if (!check.ready || c.live.disabledSpecies.includes(check.glowUp.to)) fail('notReady', 'Not yet');
+  if (!check?.ready) fail('notReady', 'Not yet');
   const from = creature.speciesId;
   g.wallet('thread', -check.glowUp.thread, 'glowup');
   if (check.glowUp.item) g.take(check.glowUp.item);

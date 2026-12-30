@@ -271,6 +271,25 @@ describe('messages from the store', () => {
     ]);
   });
 
+  it('about one of two payments leave what the other one has brought as well', async () => {
+    const parent = await buyer(world);
+    const offer = pass(world);
+    const [look] = offer.grants.flatMap((g) => (g.type === 'cosmetic' ? [g.id] : []));
+    const has = async () => {
+      const { passDays, wardrobe } = await stateOf(parent);
+      return [passDays, wardrobe.owned.includes(look!)];
+    };
+    const bills = [await buy(world, parent, offer.id), await buy(world, parent, offer.id)];
+    expect(await has()).toEqual([60, true]);
+    // whichever of the two it is, and it does not matter which one had brought the look
+    const [first, second] = bills.map(({ receipt }) => world.store.transactionOf(receipt));
+    await fromTheStore([{ kind: 'refund', transactionId: first! }]);
+    expect(await has()).toEqual([30, true]);
+    await fromTheStore([{ kind: 'refund', transactionId: second! }]);
+    expect(await has()).toEqual([0, false]);
+    expect(await compareLedger(world.db, parent.id, await stateOf(parent))).toEqual([]);
+  });
+
   it('about a refund that the store has taken back deliver once more', async () => {
     const parent = await buyer(world);
     const offer = outfit(world);

@@ -20,7 +20,7 @@ import {
   useTheme,
   Words,
 } from '../../ui/index.ts';
-import { halves, spelt } from './pairing.ts';
+import { halves, LETTERS, spelt } from './pairing.ts';
 
 /** Less than this: pictures get smaller, so that the words and the next step stand on the screen together. */
 const LOW = 700;
@@ -124,7 +124,7 @@ export function Leaf(leaf: LeafProps) {
           {children}
         </Animated.View>
       </Page>
-      {/* the pages of a screen take each other's place: where "A child" was lies an age, and where "Next" was a yes for the lawyers */}
+      {/* the pages of a screen take each other's place: where "A child" was lies an age now, and nobody would see that it was chosen */}
       <FirstMoments key={state} />
     </>
   );
@@ -175,7 +175,6 @@ export function Note({ icon, text, important = false }: { icon: IconName; text: 
 const GAP = 6;
 const MIDDLE = 18;
 const WIDEST = 48;
-const LETTERS = 8;
 /** All eight stand on one line, also on the smallest phone. */
 export function useTile(): { width: number; height: number } {
   const { width, high } = useRoomFor();

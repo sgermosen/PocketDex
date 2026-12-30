@@ -15,7 +15,7 @@ import {
   tradesWith,
 } from '../src/index.ts';
 import { only, Play } from './support/play.ts';
-import { toy } from './support/toy-content.ts';
+import { toy, toyWith } from './support/toy-content.ts';
 
 const C = BALANCE.creature;
 const started = () => {
@@ -166,6 +166,19 @@ describe('Glow-Up', () => {
     expect(p.state.bag['moon-button']).toBeUndefined();
     expect(p.events('together').at(-1)).toEqual({ type: 'together', what: 'glowup' });
     expect(p.refused(glow)).toBe('invalid');
+  });
+
+  it('is not offered while the one it would become has a rest, and is refused as something for later', () => {
+    const { p, uid } = ready('sprout', maxLove());
+    const glow = { type: 'creature.glowup', uid } as const;
+    const offered = () => glowUpCheck(p.state, p.state.creatures[uid]!, p.content, p.ctx)?.glowUp.to;
+    expect(offered()).toBe('sapling');
+    p.content = toyWith({ disabledSpecies: ['sapling'] });
+    expect(offered()).toBeUndefined();
+    expect(p.refused(glow)).toBe('notReady');
+    p.content = toy;
+    p.run(glow);
+    expect(p.state.creatures[uid]!.speciesId).toBe('sapling');
   });
 
   it('knows day, night and a kilometre together', () => {

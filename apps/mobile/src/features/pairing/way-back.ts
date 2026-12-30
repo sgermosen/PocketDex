@@ -6,7 +6,7 @@ import type { SessionStore } from '../../contracts/state.ts';
 const PATIENCE_MS = 30 * MINUTE;
 
 export interface WayBackDeps {
-  follow(listener: (session: Pick<SessionStore, 'emailVerified'>) => void): () => void;
+  follow(listener: (session: Pick<SessionStore, 'emailVerified' | 'role'>) => void): () => void;
   now(): number;
   /** Is a page of the grown-ups open? Then the next one comes by itself. The time says nothing: a wrong clock is corrected in the middle of a page. */
   inside(): boolean;
@@ -27,8 +27,9 @@ export function createWayBack({ follow, now, inside, lead }: WayBackDeps): WayBa
   return {
     wait() {
       until = now() + PATIENCE_MS;
-      stop ??= follow(({ emailVerified }) => {
-        if (!emailVerified) return;
+      stop ??= follow(({ emailVerified, role }) => {
+        // the server calls every child confirmed: it has no address that could be wrong
+        if (!emailVerified || role !== 'adult') return;
         stop?.();
         stop = null;
         if (now() < until && !inside()) lead();

@@ -2,12 +2,13 @@
 import { ONBOARDED_FLAG } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { useState } from 'react';
+import { NetError } from '../../contracts/services.ts';
 import { playFx } from '../../fx/index.ts';
 import { nav } from '../../nav/index.ts';
 import { useDevice, useGame, useSession } from '../../state/index.ts';
 import { KeeperMedallion, tell } from '../../ui/index.ts';
 import type { Face } from './pairing.ts';
-import { faceOf, sameFace } from './pairing.ts';
+import { faceOf, sameFace, seated } from './pairing.ts';
 
 export type Joining =
   | { at: 'still' }
@@ -15,6 +16,10 @@ export type Joining =
   | { at: 'problem'; error: unknown }
   /** Somebody has played here before and looks different from the player at the table. */
   | { at: 'faces'; mine: Face; theirs: Face };
+
+/** The server does not know this code, and never will again: the next step is another one. */
+export const isRefused = (now: Joining): boolean =>
+  now.at === 'problem' && now.error instanceof NetError && now.error.code === 'code';
 
 export interface Joiner {
   now: Joining;
@@ -59,9 +64,9 @@ export function useJoining(): Joiner {
 /** The rooms of the grown-ups close, the phone goes back to the child, and the game says hello. */
 async function sitDown(): Promise<void> {
   const t = createTranslator(useDevice.getState().locale);
-  const { problem, playerId, family } = useSession.getState();
+  const session = useSession.getState();
   const { player } = useGame.getState();
-  const me = (player.guest && family?.members.find((one) => one.playerId === playerId)) || player.profile;
+  const me = seated(player, session);
   useDevice.getState().closeParentArea();
   nav.reset(player.flags[ONBOARDED_FLAG] ? 'globe' : 'welcome');
   playFx('confetti');
@@ -69,7 +74,7 @@ async function sitDown(): Promise<void> {
   await tell({
     picture: <KeeperMedallion avatar={me.avatar} size={132} label={name} />,
     title: t('pairing.join.hello', { name }),
-    text: t(problem === 'importRefused' ? 'pairing.join.helloAgain' : 'pairing.join.helloText'),
+    text: t(session.problem === 'importRefused' ? 'pairing.join.helloAgain' : 'pairing.join.helloText'),
     yes: { label: t('common.button.letsGo'), icon: 'lantern' },
   });
 }

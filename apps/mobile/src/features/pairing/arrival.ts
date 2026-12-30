@@ -10,33 +10,41 @@ export interface ArrivalDeps {
   family(): FamilyInfo | null;
 }
 export interface Arrival {
-  /** Who is there already. Before the code exists: afterwards somebody may be quicker than we are. */
-  remember(): Promise<void>;
+  /**
+   * Who is there already. Before the code exists: afterwards somebody may be quicker than we are. The same for the next code, and it tells who has
+   * come in with the last one while nobody looked: from now on they would count as somebody who has always been here.
+   */
+  remember(): Promise<MemberInfo | null>;
   /** Whoever has come in since then. A child brings one more phone, a grown-up is one more member. */
   look(): Promise<MemberInfo | null>;
 }
 
 export function watchFor(guest: Guest, { phones, refresh, family }: ArrivalDeps): Arrival {
   if (guest === 'grownUp') {
-    let people: ReadonlySet<string> = new Set();
+    let people: ReadonlySet<string> | null = null;
     return {
       async remember() {
         await refresh();
+        const came = people && newcomer(people, family(), 'adult');
         people = new Set(family()?.members.map((one) => one.playerId));
+        return came;
       },
       async look() {
         await refresh();
-        return newcomer(people, family(), 'adult');
+        return people && newcomer(people, family(), 'adult');
       },
     };
   }
-  let before: readonly DeviceSession[] = [];
+  let before: readonly DeviceSession[] | null = null;
   return {
     async remember() {
-      before = await phones();
+      const now = await phones();
+      const came = before && arrived(before, now, guest.playerId) ? guest : null;
+      before = now;
+      return came;
     },
     async look() {
-      return arrived(before, await phones(), guest.playerId) ? guest : null;
+      return before && arrived(before, await phones(), guest.playerId) ? guest : null;
     },
   };
 }

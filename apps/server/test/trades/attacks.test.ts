@@ -49,29 +49,38 @@ async function toldTo({ parent, kid }: { parent: Phone; kid: Phone }): Promise<s
   return JSON.stringify(await Promise.all([...both, ...grownUp]));
 }
 
+/** Every hour and minute in this text, of whatever day: a week that began at 09:14 also ends at 09:14. */
+const minutesIn = (text: string): Set<string> =>
+  new Set(
+    [
+      ...Array.from(text.matchAll(/\b1\d{12}\b/g), ([at]) => new Date(Number(at)).toISOString()),
+      ...Array.from(text.matchAll(/\d{4}-\d\d-\d\dT[\d:.]+Z/g), ([at]) => at),
+    ].map((at) => at.slice(11, 16)),
+  );
+
 it('nobody finds out at what time the other child was there', async () => {
   const { one, two } = await neighbours(world);
   const [ada, ben] = [one.kid, two.kid];
   const [[give], [get]] = [await guests(world, ada, 'soxolo'), await guests(world, ben, 'fortling')];
-  const { id } = await good(offer(ada, ben, give!));
 
-  // everybody does something at a minute of the own, and then the other family looks everywhere
+  // everybody does something in a minute of the own, and then both families look everywhere
   const step = async (who: Phone, act: () => Promise<{ status: number }>) => {
-    world.clock.advance(10 * MINUTE);
-    const at = world.clock.now();
+    world.clock.advance(7 * MINUTE);
+    const minute = new Date(world.clock.now()).toISOString().slice(11, 16);
     expect((await act()).status).toBe(200);
-    world.clock.advance(10 * MINUTE);
+    world.clock.advance(7 * MINUTE);
     const [own, other] = who === ada ? [one, two] : [two, one];
-    expect(await toldTo(own)).toContain(id);
-    const told = await toldTo(other);
-    for (const time of [String(at).slice(0, 8), new Date(at).toISOString().slice(0, 16)])
-      expect(told).not.toContain(time);
+    expect(minutesIn(await toldTo(other))).not.toContain(minute);
+    return minutesIn(await toldTo(own)).has(minute);
   };
+  // when an own child began is in the own export, so whoever looks here does find something
+  expect(await step(ada, () => offer(ada, ben, give!))).toBe(true);
+  const { id } = (await ada.ok('GET /v1/trades'))[0]!;
   await step(ben, () => answer(ben, id, get!));
   await step(ada, () => nod(ada, id, get!));
   // with this one the grown-ups of both are asked
   await step(ben, () => nod(ben, id, give!));
-  await step(two.parent, await reply(world, { id }, ben, two.parent));
+  expect(await step(two.parent, await reply(world, { id }, ben, two.parent))).toBe(true);
   await step(ada, () => leave(ada, id));
 });
 

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { playFx } from '../../fx/index.ts';
-import { inviteLink, nav, useAwake, useInFront } from '../../nav/index.ts';
+import { inviteLink, nav, useAwake, useInFront, useUndisturbed } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useSession } from '../../state/index.ts';
 import { isNews } from '../../state/loaded.ts';
@@ -54,6 +54,8 @@ export function CodePage({ guest, back }: CodePageProps) {
   const name = guest === 'grownUp' ? null : t.nickname(guest.nickname);
   const failed = now.at === 'problem';
   useAwake(now.at === 'code');
+  // the code works for longer than the rooms of the grown-ups stay open. And nobody asks right in the middle of the good news
+  useUndisturbed(now.at === 'code' || now.at === 'here');
 
   if (now.at === 'here') return <Here who={now.who} back={back} />;
   return (
@@ -63,6 +65,7 @@ export function CodePage({ guest, back }: CodePageProps) {
       icon={failed ? 'postman' : undefined}
       top={!failed && !high}
       heading={name ? t('pairing.code.child', { name }) : t('pairing.code.grownUp')}
+      state={now.at}
       testID="pairing-code"
     >
       {failed ? (
@@ -91,12 +94,17 @@ function useCode(guest: Guest): { now: Now; again(): void } {
       family: () => useSession.getState().family,
     }),
   );
+  const welcome = useCallback((who: MemberInfo): void => {
+    feel.success();
+    setNow({ at: 'here', who });
+  }, []);
   const making = useRef(false);
   const make = useCallback(async (): Promise<void> => {
     if (making.current) return;
     making.current = true;
     try {
-      await arrival.remember();
+      const came = await arrival.remember();
+      if (came) return welcome(came);
       const { code, expiresAt } =
         guest === 'grownUp'
           ? await services.net.call('POST /v1/family/invite')
@@ -107,7 +115,7 @@ function useCode(guest: Guest): { now: Now; again(): void } {
     } finally {
       making.current = false;
     }
-  }, [arrival, guest]);
+  }, [arrival, guest, welcome]);
   const empty = now.at === 'making';
   useEffect(() => {
     if (empty) void make();
@@ -126,10 +134,8 @@ function useCode(guest: Guest): { now: Now; again(): void } {
       const who = await arrival.look().catch(() => null);
       looking = false;
       if (away) return;
-      if (who) {
-        feel.success();
-        setNow({ at: 'here', who });
-      } else if (until !== null && services.clock.now() >= until) setNow({ at: 'over' });
+      if (who) welcome(who);
+      else if (until !== null && services.clock.now() >= until) setNow({ at: 'over' });
     };
     // the clock of the server decides: somebody may still get in when this phone thinks that it is too late
     const stop = services.realtime.listen((message) => {
@@ -141,7 +147,7 @@ function useCode(guest: Guest): { now: Now; again(): void } {
       stop();
       clearInterval(timer);
     };
-  }, [waits, until, inFront, arrival]);
+  }, [waits, until, inFront, arrival, welcome]);
 
   return { now, again: () => setNow({ at: 'making' }) };
 }

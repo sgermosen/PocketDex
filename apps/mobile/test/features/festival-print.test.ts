@@ -183,11 +183,11 @@ describe('the lines of a poster', () => {
       'Sé quien quieras. Eso\u00a0sí: vuelve para la\u00a0sopa.',
     );
     expect(tied('se derrite igual. ¿Y dónde? Por allá, y a nadie le importa')).toBe(
-      'se derrite igual. ¿Y\u00a0dónde? Por\u00a0allá, y\u00a0a\u00a0nadie le importa',
+      'se derrite igual. ¿Y\u00a0dónde? Por\u00a0allá, y\u00a0a\u00a0nadie le\u00a0importa',
     );
   });
   it('do not leave a short word alone at the end', () => {
-    expect(tied('Yes, over the costume. Yes, with a hat.')).toBe('Yes, over the costume. Yes, with\u00a0a\u00a0hat.');
+    expect(tied('Yes, over the costume. Yes, with a hat.')).toBe('Yes, over the costume. Yes, with a\u00a0hat.');
     expect(tied('¿Cuál es la más azul?')).toBe('¿Cuál es la más\u00a0azul?');
     expect(tied('Big Shoes'), 'two words are free').toBe('Big Shoes');
   });

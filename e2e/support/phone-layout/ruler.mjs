@@ -40,11 +40,15 @@ function twinOf(text) {
 
 export function ruler(text) {
   const ask = twinOf(text);
-  return (width, how) => {
+  return (width, how, height, howHigh) => {
     const free = ask('max-content');
     const fits = how === MeasureMode.Undefined || free.width <= width + 0.01;
-    const { height } = fits ? free : ask(`${Math.max(1, width)}px`);
-    return { width: how === MeasureMode.Exactly || !fits ? width : free.width, height };
+    const lines = fits ? free.height : ask(`${Math.max(1, width)}px`).height;
+    const most = howHigh === MeasureMode.AtMost ? Math.min(lines, height) : lines;
+    return {
+      width: how === MeasureMode.Exactly || !fits ? width : free.width,
+      height: howHigh === MeasureMode.Exactly ? height : most,
+    };
   };
 }
 /** As wide as this it has to be, so that no word is torn apart. */

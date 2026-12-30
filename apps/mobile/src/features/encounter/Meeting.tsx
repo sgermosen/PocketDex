@@ -185,15 +185,17 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
           <Onward key={beat} after={TOUCH_MS[beat]} onPress={go} />
         ) : null}
         {touchable && !walksOn && !looks ? (
-          <Pressable
-            style={styles.friend}
-            // the stage knows better where its friend is, and a finger may turn the picture there
-            pointerEvents={missing ? 'auto' : 'none'}
-            onPress={touch}
-            accessibilityRole="button"
-            accessibilityLabel={still ? species.name : t(`encounter.hint.${species.mood}`)}
-            testID="encounter-friend"
-          />
+          <View style={styles.middle} pointerEvents="box-none">
+            <Pressable
+              style={styles.friend}
+              // the stage knows better where its friend is, and a finger may turn the picture there
+              pointerEvents={missing ? 'auto' : 'none'}
+              onPress={touch}
+              accessibilityRole="button"
+              accessibilityLabel={still ? species.name : t(`encounter.hint.${species.mood}`)}
+              testID="encounter-friend"
+            />
+          </View>
         ) : null}
         {walksOn && !says ? <StandStill over /> : null}
         <Covered on={waits}>
@@ -228,6 +230,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  middle: { ...StyleSheet.absoluteFill, flexDirection: 'row', justifyContent: 'center' },
   // as wide as somebody, so that the hint beside it has its own place
-  friend: { position: 'absolute', top: 0, bottom: 0, alignSelf: 'center', width: '50%', maxWidth: 300 },
+  friend: { width: '50%', maxWidth: 300 },
 });

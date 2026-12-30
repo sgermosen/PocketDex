@@ -36,7 +36,7 @@ function nativeOf(element) {
     // what moves has written its newest size into the element
     for (const key of ['width', 'height', 'top', 'left', 'right', 'bottom'])
       if (typeof style[key] === 'number') style[key] = length(element.style[key]) ?? style[key];
-    return { kind: name, style };
+    return { kind: name, style, shrinks: !!props.adjustsFontSizeToFit };
   }
   return null;
 }
@@ -73,7 +73,7 @@ function build(element, above, rules, yoga, pieces) {
 
   const native = nativeOf(element);
   const box = yoga.Node.create(yoga.rules[mode]);
-  const piece = { element, box, above, kind: native?.kind };
+  const piece = { element, box, above, kind: native?.kind, shrinks: native?.shrinks };
   pieces.push(piece);
   if (native) dress(box, native.style);
   if (native?.kind === 'Text') {
@@ -126,10 +126,21 @@ function differences({ element, box, above, kind }) {
   const enough = { height: Math.max(TOLERANCE, line - 1), top: Math.max(TOLERANCE, line / 2) };
   return Object.entries(off).filter(([what, by]) => Math.abs(by) > (enough[what] ?? TOLERANCE));
 }
+/**
+ * Phones make the letters of a line smaller until it fits, also into its height. But a line stays as high as it is however small its letters get, so in a
+ * box that is too low they end as dots of 4 points (TextLayoutManager.kt and NSTextStorage+FontScaling.m of React Native). How much is missing, in points.
+ */
+function missingFor({ element, box, shrinks }) {
+  if (!shrinks || !element.checkVisibility({ opacityProperty: true })) return 0;
+  const missing = Number.parseFloat(getComputedStyle(element).lineHeight) - box.getComputedLayout().height;
+  return missing > 0.5 ? missing : 0;
+}
 const NAMES = { width: 'wider', height: 'higher', left: 'further right', top: 'further down' };
 const LESS = { width: 'narrower', height: 'lower', left: 'further left', top: 'further up' };
+const nameIt = (element) =>
+  `${wordsOf(element)} (${[element.dataset.testid, authorsOf(element)].filter(Boolean).join(': ')})`;
 const inWords = ({ element }, off) =>
-  `${wordsOf(element)} (${[element.dataset.testid, authorsOf(element)].filter(Boolean).join(': ')}) is ${off
+  `${nameIt(element)} is ${off
     .map(([what, by]) => `${Math.abs(Math.round(by))} points ${(by > 0 ? NAMES : LESS)[what]}`)
     .join(' and ')} on a phone than here`;
 
@@ -160,6 +171,11 @@ globalThis.__layOutAsOnAPhone = async ({ toys = true } = {}) => {
   const wrong = new Set();
   const said = [];
   for (const piece of pieces) {
+    const missing = missingFor(piece);
+    if (missing)
+      said.push(
+        `${nameIt(piece.element)} is a dot on a phone: its box is ${missing.toFixed(1)} points lower than its line`,
+      );
     const off = differences(piece);
     if (!off.length) continue;
     wrong.add(piece);

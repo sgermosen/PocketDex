@@ -372,6 +372,7 @@ test('eight pictures: a voice says one sentence for each of them, and it waits f
   await leave(game, 'text-privacy-for-children');
   await touch(game, 'switch-readAloud');
   await touch(game, 'read-privacy-for-children');
+  await game.settled();
   expect(SENTENCES).toHaveLength(8);
   for (const [i, sentence] of SENTENCES.entries()) {
     if (i > 0) await touch(game, 'card-next');
@@ -384,9 +385,8 @@ test('eight pictures: a voice says one sentence for each of them, and it waits f
   // a page that lay under another one says nothing twice
   const words = async () => (await spoken()).filter(Boolean).length;
   const before = await words();
-  await game.do((g) => g.nav.push('credits'));
-  await game.at('credits');
-  await leave(game, 'credits');
+  await openText(game, 'privacy-notice');
+  await leave(game, 'text-privacy-notice');
   await game.settled();
   expect(await words()).toBe(before);
   await leave(game, 'text-privacy-for-children');
@@ -444,7 +444,11 @@ test('the thank you needs no network, and every part tells who made it and what 
       .first(),
   ).toBeAttached();
   await leave(game, 'licence');
+  // when the list does not come, the page stays and another try brings it
+  await game.page.route(/licences/, (route) => route.abort(), { times: 1 });
   await touch(game, 'credit-software');
+  await expect(game.text('The list does not open.')).toBeVisible();
+  await game.tap('Try again');
   const parts = at(game, 'software').getByTestId(/^part-/);
   await expect(parts.first()).toContainText('MIT');
   await parts.first().click();

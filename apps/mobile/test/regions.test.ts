@@ -342,6 +342,25 @@ describe('"not here"', () => {
     expect(now().quietPlaces).toBe(1);
   });
 
+  it('never comes back only because the phone does not open its vault: until then there is no map at all', async () => {
+    await now().keepQuiet(POS);
+    const get = secure.get.bind(secure);
+    secure.get = async (key) => {
+      if (key === SECURE.quiet) throw new Error('Could not decrypt');
+      return get(key);
+    };
+    await start();
+    maps = [];
+    await expect(device.loadRegions()).rejects.toThrow('Could not decrypt');
+    await expect(now().keepQuiet({ x: -200, y: 30 })).rejects.toThrow('Could not decrypt');
+    expect(now().region).toBe('missing');
+    expect(maps.flat()).toEqual([]);
+    secure.get = get;
+    await device.loadRegions();
+    expect(quietOf(maps.at(-1)!)).toHaveLength(1);
+    expect(now()).toMatchObject({ region: 'ready', quietPlaces: 1 });
+  });
+
   it('stays at its place when the globe is moved a little, and goes away with the globe or to another town', async () => {
     await now().askGrownUp('Place the globe');
     await now().keepQuiet(POS);

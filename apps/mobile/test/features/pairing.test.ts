@@ -17,12 +17,14 @@ import {
   halves,
   hasFound,
   joinStep,
+  lettersIn,
   newcomer,
   pairStep,
   phonesOf,
   randomLook,
   sameFace,
   sameLook,
+  seated,
   spelt,
   strayLetter,
 } from '../../src/features/pairing/pairing.ts';
@@ -84,6 +86,17 @@ describe('which page is right', () => {
     ['a grown-up comes back with an address, not with a code', { ...adult, problem: 'expired' }, null, 'atTable'],
     ['a child comes back to its own chair without a question', { ...kid, problem: 'expired' }, null, 'child'],
   ])('on the phone that joins: %s', (_, who, answer, step) => expect(joinStep(who, answer)).toBe(step));
+
+  it.each<[string, Who, string]>([
+    ['a grown-up who has joined on the page of the account is welcome', adult, 'seated'],
+    ['also with a game that was played before', { ...adult, problem: 'importRefused' }, 'seated'],
+    ['a family that rests says so', { ...adult, problem: 'suspended' }, 'atTable'],
+    ['a session that is over already', { ...adult, problem: 'expired' }, 'atTable'],
+    // a child has heard its hello, and this page is gone
+    ['a child', kid, 'atTable'],
+  ])('when somebody without a chair has opened the page: %s', (_, who, step) =>
+    expect(joinStep(who, 'grownUp', true)).toBe(step),
+  );
 });
 
 describe('chairs', () => {
@@ -137,6 +150,42 @@ describe('noticing an arrival', () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 
+  it('knows about somebody who came in at the last moment before it remembers everybody for the next code', async () => {
+    const ada = member('ada');
+    let phones = [old];
+    const child = watchFor(ada, { phones: async () => phones, refresh: async () => undefined, family: () => null });
+    // a phone that was there before the first code is no news
+    expect(await child.remember()).toBeNull();
+    expect(await child.remember()).toBeNull();
+    phones = [old, phone('2', 'ada')];
+    expect(await child.remember()).toBe(ada);
+    // it was said, and the next one is another phone
+    expect(await child.remember()).toBeNull();
+
+    let now = family(member('mum', 'adult'));
+    const dad = member('dad', 'adult');
+    const grownUp = watchFor('grownUp', {
+      phones: async () => [],
+      refresh: async () => undefined,
+      family: () => now,
+    });
+    expect(await grownUp.remember()).toBeNull();
+    now = family(...now.members, dad);
+    expect(await grownUp.remember()).toBe(dad);
+    expect(await grownUp.look()).toBeNull();
+  });
+
+  it('forgets nobody when the network is gone for a moment', async () => {
+    const ada = member('ada');
+    const phones = vi.fn(async () => [old]);
+    const arrival = watchFor(ada, { phones, refresh: async () => undefined, family: () => null });
+    await arrival.remember();
+    phones.mockRejectedValueOnce(new Error('no network'));
+    await expect(arrival.remember()).rejects.toThrow('no network');
+    phones.mockResolvedValue([old, phone('2', 'ada')]);
+    expect(await arrival.remember()).toBe(ada);
+  });
+
   it('asks for the people when a grown-up is awaited', async () => {
     let now = family(member('mum', 'adult'));
     const dad = member('dad', 'adult', { nickname: 'Quiet Teapot' });
@@ -169,6 +218,15 @@ describe('codes', () => {
     ['BÑ', 'Ñ'],
     ['BC.', '.'],
   ])('says which letter of "%s" was misread', (typed, letter) => expect(strayLetter(typed)).toBe(letter));
+
+  it.each([
+    ['', 0],
+    ['bcd', 3],
+    ['BCDF 2345', 8],
+    ['bcdf-2345', 8],
+    [' BCDF  2345-', 8],
+    ['BCDFG2345', 9],
+  ])('counts the letters of "%s", and nothing else', (typed, count) => expect(lettersIn(typed)).toBe(count));
 });
 
 describe('a face for a child that is not here', () => {
@@ -230,6 +288,15 @@ describe('who was here before', () => {
     expect(sameFace(one, { ...one, avatar: { ...DEFAULT_AVATAR } })).toBe(true);
     expect(sameFace(one, { ...one, nickname: 'Quiet Teapot' })).toBe(false);
     expect(sameLook(DEFAULT_AVATAR, { ...DEFAULT_AVATAR, aid: 'glasses' })).toBe(false);
+  });
+  it('is greeted with the name at the table, also when the connection broke right after the code', () => {
+    const guest = player({ profile: { ...newProfile(), nickname: 'Brave Lantern' } });
+    const ada = member('ada', 'kid', { nickname: 'Quiet Teapot' });
+    const home = { family: family(member('mum', 'adult'), ada), playerId: 'ada' };
+    expect(seated(guest, home).nickname).toBe('Quiet Teapot');
+    // the player of the table is here
+    expect(seated({ ...guest, guest: false }, home).nickname).toBe('Brave Lantern');
+    expect(seated(guest, { family: null, playerId: 'ada' }).nickname).toBe('Brave Lantern');
   });
   it('has something to bring along after the first friend or the first steps', () => {
     expect(hasFound(playing())).toBe(false);
@@ -318,7 +385,8 @@ describe('adding a child', () => {
 
 describe('the way back from our letter', () => {
   function setUp() {
-    const listeners = new Set<(session: { emailVerified: boolean }) => void>();
+    type Session = { emailVerified: boolean; role: MemberInfo['role'] | null };
+    const listeners = new Set<(session: Session) => void>();
     const phone = { now: 1_000_000, inside: false };
     const lead = vi.fn();
     const wayBack = createWayBack({
@@ -330,8 +398,8 @@ describe('the way back from our letter', () => {
       inside: () => phone.inside,
       lead,
     });
-    const hear = (emailVerified: boolean): void => {
-      for (const listener of [...listeners]) listener({ emailVerified });
+    const hear = (emailVerified: boolean, role: Session['role'] = 'adult'): void => {
+      for (const listener of [...listeners]) listener({ emailVerified, role });
     };
     return { listeners, phone, lead, wayBack, hear };
   }
@@ -347,6 +415,14 @@ describe('the way back from our letter', () => {
     hear(true);
     expect(lead).toHaveBeenCalledTimes(1);
     expect(listeners.size).toBe(0);
+  });
+
+  it('does not ask a child that has taken a chair on this phone: the server calls everybody without an address confirmed', () => {
+    const { lead, wayBack, hear } = setUp();
+    wayBack.wait();
+    hear(true, 'kid');
+    hear(true, null);
+    expect(lead).not.toHaveBeenCalled();
   });
 
   it('is silent where the next page comes by itself', () => {

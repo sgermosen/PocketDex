@@ -8,6 +8,8 @@ import { tremble } from './support/tremble.ts';
 
 type Pictures = NonNullable<Parameters<Game['picture']>[1]>;
 const ALL: Pictures = { also: ['small', 'tablet'] };
+/** For what a tablet shows in the same way as a phone. */
+const PHONES: Pictures = { also: ['small'] };
 
 const at = (game: Game, id: string) => game.page.getByTestId(id).filter({ visible: true }).last();
 const tables = (game: Game): Promise<TradeInfo[]> => game.do((g) => g.services.net.call('GET /v1/trades'));
@@ -59,14 +61,14 @@ test('a child and a grown-up trade: every light goes on, and both move at the sa
   await kid.picture('choose', ALL);
   await show(kid, given.uid);
   await expect(at(kid, 'table-wait')).toBeVisible();
-  await kid.picture('shown', ALL);
+  await kid.picture('shown', PHONES);
 
   await openTrades(mum);
   const [{ id }] = (await tables(mum)) as [TradeInfo];
-  await mum.picture('list', ALL);
+  await mum.picture('list', PHONES);
   await at(mum, `trade-${id}`).click();
   await expect(at(mum, 'table-answer')).toBeVisible();
-  await mum.picture('asked', ALL);
+  await mum.picture('asked', PHONES);
   await at(mum, 'choose').click();
   await show(mum, taken.uid);
   await expect(at(mum, 'table-nod')).toBeVisible();
@@ -76,7 +78,7 @@ test('a child and a grown-up trade: every light goes on, and both move at the sa
 
   await at(kid, 'nod').click();
   await expect(at(kid, 'dialog')).toContainText('Your page in the album stays.');
-  await kid.picture('honest', ALL);
+  await kid.picture('honest', PHONES);
   await at(kid, 'dialog-no').click();
   await expect(at(kid, 'table-nod'), 'a wrong touch has changed nothing').toBeVisible();
   await nod(kid);
@@ -86,7 +88,7 @@ test('a child and a grown-up trade: every light goes on, and both move at the sa
   await expect(at(mum, 'table-sign'), 'she is the grown-up who is asked').toBeVisible();
   await mum.picture('sign', ALL);
   await expect(at(kid, 'table-grownUp')).toBeVisible();
-  await kid.picture('grown-up', ALL);
+  await kid.picture('grown-up', PHONES);
   expect(await livesWith(kid, given.uid)).toBe(true);
   expect(await livesWith(mum, taken.uid)).toBe(true);
 
@@ -96,7 +98,7 @@ test('a child and a grown-up trade: every light goes on, and both move at the sa
   await expect(mum.page.getByTestId(/^question-/)).toHaveCount(1);
   await expect(at(mum, 'questions')).toContainText('Brave Lantern would like to trade with\u00a0you.');
   await expect(at(mum, 'know'), 'she does know herself').toHaveCount(0);
-  await mum.picture('question', ALL);
+  await mum.picture('question', PHONES);
   await mum.page.getByTestId(/^yes-/).click();
   await expect(mum.page.getByTestId(/^said-yes-/)).toBeVisible();
   await at(mum, 'questions').getByTestId('back').click();

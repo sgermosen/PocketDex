@@ -79,13 +79,19 @@ export const pairing = {
     look: 'Ahora mira el otro teléfono',
     where: 'El código está allí en {family}, {grownUps}, {phones}.',
     whereInShort: 'Mira en el otro teléfono: {family}, {grownUps}, {phones}.',
-    again: 'Todo lo de este teléfono sigue aquí. Un código nuevo lo trae de vuelta: {family}, {grownUps}, {phones}.',
+    again:
+      'Todo lo de este teléfono sigue aquí. Solo hace falta un código nuevo. En el otro teléfono: {family}, {grownUps}, {phones}.',
     stays: 'Todo lo de este teléfono sigue aquí.',
     hint: 'Ponlo frente al código',
     different: 'Este dibujo es otro. Busca el que está en “{phones}”.',
+    same: 'Este código no sirve. Pide uno nuevo en el otro teléfono.',
     type: 'O escribe las letras',
     letters: 'Las ocho letras debajo del dibujo',
     stray: 'En nuestros códigos no hay {letter}. Mira otra vez.',
+    count: {
+      one: 'Un código tiene ocho letras, y aquí hay {count}.',
+      other: 'Un código tiene ocho letras, y aquí hay {count}.',
+    },
     have: 'Ya tengo una cuenta',
 
     check: '¿Es este el código del otro teléfono?',
@@ -95,6 +101,9 @@ export const pairing = {
     other: 'Otro código',
     wrong: 'Este código no sirve',
     wrongText: 'Tiene más de diez minutos, o es uno para un adulto. Pide uno nuevo en el otro teléfono.',
+    wrongTyped:
+      '¿Son iguales todas las letras en el otro teléfono? Entonces tiene más de diez minutos, o es uno para un adulto, y hace falta uno nuevo.',
+    typeAgain: 'Escribir otra vez',
 
     atTable: 'Este teléfono está en la mesa de {family}',
     atATable: 'Este teléfono ya está en una mesa',

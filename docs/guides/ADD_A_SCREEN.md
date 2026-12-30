@@ -132,7 +132,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 
 ## 3. Moving between screens
 
-`import { askGrownUp, askOnce, nav, openOutside, useArrived, useAwake, useInFront, useLeaveGuard, useMusic } from '../../nav/index.ts';`
+`import { askGrownUp, askOnce, nav, openOutside, useArrived, useAwake, useInFront, useLeaveGuard, useMusic, useUndisturbed } from '../../nav/index.ts';`
 
 | You want to | Write |
 |---|---|
@@ -147,6 +147,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 | know if a screen is built | `nav.has('photo')`. Leave its button out until it is there; then the button appears by itself |
 | play the music of this screen | `useMusic('garden')`, `null` = no wish: the piece before plays on until somebody wishes another one |
 | keep the phone bright | `useAwake()`, `useAwake(playing)` on every screen where people look without touching: walk, encounter, story, a code to scan. Not on lists. After five quiet minutes the phone may sleep all the same |
+| let another phone read a code from a page of the grown-ups | `useUndisturbed(shown)`. The question *Is a grown-up still here?* would lie on the code after five minutes. It waits, and comes as soon as somebody goes on. Not where the code should hide while they are asked |
 
 | In `index.ts` | Meaning |
 |---|---|

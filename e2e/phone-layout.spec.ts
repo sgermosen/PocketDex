@@ -15,10 +15,7 @@ test.describe.configure({ mode: 'parallel' });
  * Found, but in a file that somebody is working on. Each one also stands in "Where it stands" of its task. Whoever repairs it deletes the line here;
  * a repaired one that is still in this list makes nothing red.
  */
-const WAITS: ReadonlyArray<readonly [task: string, screen: ScreenId, what: RegExp]> = [
-  // the place to touch a friend has no height in a browser. Phones are right
-  ['T-033', 'encounter', /\(encounter-friend: /],
-];
+const WAITS: ReadonlyArray<readonly [task: string, screen: ScreenId, what: RegExp]> = [];
 const waits = (screen: ScreenId, what: string): boolean =>
   WAITS.some(([, where, words]) => where === screen && words.test(what));
 

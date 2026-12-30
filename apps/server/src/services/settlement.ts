@@ -2,7 +2,7 @@
  * Family store, second half: a payment is certain. Grants the content exactly once, takes it back after a refund, and
  * tells the store that everything was delivered. Rows are always locked in the order player, then order.
  */
-import type { GameContent, OrderInfo, StoreProvider } from '@game/core';
+import type { GameContent, Grant, OfferDef, OrderInfo, StoreProvider } from '@game/core';
 import { DAY, HOUR, MINUTE, storeProductId } from '@game/core';
 import type { StoreNotice, StoreReceipt, StoreVerifier } from '../adapters.ts';
 import type { Tx } from '../db/index.ts';
@@ -142,7 +142,8 @@ export class Settlement {
       if (order.status === 'refunded') return orderInfo(order);
       if (order.status !== 'granted' && order.status !== 'paid') throw refuse('conflict', 'This order was not paid');
       if (order.status === 'granted' && player) {
-        this.players.give(player, { type: 'sys.revoke', grants: order.offer.grants, reason: `refund:${order.id}` });
+        const grants = await this.unpaidNow(t, order);
+        this.players.give(player, { type: 'sys.revoke', grants, reason: `refund:${order.id}` });
         await this.players.save(t, player, { tell: true });
       }
       await t.query("UPDATE orders SET status = 'refunded', refunded_at = $2, note = $3 WHERE id = $1", [
@@ -153,6 +154,16 @@ export class Settlement {
       await also?.(t);
       return orderInfo({ ...order, status: 'refunded' });
     });
+  }
+
+  /** Whoever has bought the pass twice by mistake keeps its lantern: another payment that stands has brought it as well. */
+  private async unpaidNow(t: Tx, { id, player_id, offer }: OrderRow): Promise<Grant[]> {
+    const others = await t.query<{ offer: OfferDef }>(
+      "SELECT offer FROM orders WHERE player_id = $1 AND id <> $2 AND status = 'granted'",
+      [player_id, id],
+    );
+    const paid = new Set(others.flatMap((o) => o.offer.grants).flatMap((g) => (g.type === 'cosmetic' ? g.id : [])));
+    return offer.grants.filter((g) => g.type !== 'cosmetic' || !paid.has(g.id));
   }
 
   // ---------------------------------------------------------------- messages from the stores

@@ -139,9 +139,14 @@ export function createRegions({ local, net, secure, today }: RegionDeps): Region
     return fresh;
   }
 
+  /**
+   * An error of the vault goes through. Whoever took it for an empty list would let the danger come back, or write a new
+   * list over one that nobody has read.
+   */
   async function quiet(): Promise<QuietSpot[]> {
+    const text = await secure().get(SECURE.quiet);
     try {
-      const spots: unknown = JSON.parse((await secure().get(SECURE.quiet)) ?? '[]');
+      const spots: unknown = JSON.parse(text ?? '[]');
       return Array.isArray(spots) ? spots.filter(isSpot) : [];
     } catch {
       return [];

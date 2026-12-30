@@ -225,6 +225,13 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
 
 test('a face that does not fit lies down, and Wick says what the body does', async ({ game }) => {
   await meet(game);
+  await expect(part(game, 'feeling-question')).toBeVisible();
+  // children touch what they love, and it answers
+  const voices = async () => (await game.do((g) => g.diary())).sounds.filter((one) => one === 'voice-sleepy').length;
+  await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
+  expect(await voices()).toBe(1);
+  await game.page.mouse.click(195, 300);
+  await expect.poll(voices).toBe(2);
   const others = (await encounter(game))!.feelings.filter((one) => one !== 'sleepy');
   await feel(game, others[0]!);
   await expect(game.text(/Its head goes down, and down/)).toBeVisible();
