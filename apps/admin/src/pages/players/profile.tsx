@@ -152,7 +152,7 @@ function About({ player }: { player: AdminPlayerDetail }) {
 /** The search finds everybody of a family by its id. */
 function Family({ player }: { player: AdminPlayerDetail }) {
   const client = useClient();
-  const load = useLoad(`family-${player.familyId}`, (signal) =>
+  const load = useLoad(`family-${player.familyId}-${player.household.playing}`, (signal) =>
     client.call('GET /admin/api/players', { query: { query: player.familyId }, signal }),
   );
   return (
