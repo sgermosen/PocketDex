@@ -12,7 +12,7 @@ export const together = {
   },
   alone: 'Cheer alone',
   door: {
-    ask: 'Do you lay the table, or does somebody else?',
+    ask: 'Will you lay the table, or will somebody else?',
     create: 'Lay the table',
     createText: 'You get four pictures. Show them to the others.',
     join: 'I know the four pictures',
@@ -75,7 +75,7 @@ export const together = {
     sayCode: 'Say the pictures',
     show: 'Show somebody the four pictures.',
     guests: 'These guests come',
-    choose: 'Whom do we cheer for?',
+    choose: 'Who are we cheering for?',
     waits: '{name} chooses the guests.',
     none: 'Whoever has a Cheer-Off open lays the table.',
     team: 'Your friends',

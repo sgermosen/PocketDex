@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:15
 by: 2026-12-30-a
 needs: []
-files: [apps/mobile/src/debug/parade.ts (new), apps/mobile/src/debug/controls.ts, tools/parade.mjs (new), tools/look.mjs, tools/test/look.test.ts, .github/workflows/look.yml, AGENTS.md]
+files: [apps/mobile/src/debug/parade.ts (new), apps/mobile/src/debug/controls.ts, apps/mobile/src/stage/Root.tsx, apps/mobile/src/stage/camera/seen.ts (new), apps/mobile/src/stage/camera/shots.ts, apps/mobile/test/stage/moved.test.ts (new), e2e/camera.spec.ts (new), tools/parade.mjs (new), tools/look.mjs, tools/test/look.test.ts, .github/workflows/look.yml, AGENTS.md]
 verify: npx vitest run --project tools look && npm run typecheck -- mobile
 parts: []
 ---
@@ -61,8 +61,7 @@ Of the screens each one lay above the one before, so `screen-settings` and `scre
 grown-up finger touches it), so the scene opens it.
 **`phone-my9nsnys`** (04:54 to 05:10 UTC, green, the newest app with the repair of T-176): attic three times, meeting with and without Mist, campfire, Glow-Up in the light and after it, photo. Compared with the browser side by side, and at full size where something is small:
 - Colours, letters, signs, beams, glow, Mist, fire, coloured lamps, stars, the pink circle, and now also dust and sparks are the same
-- The camera stands farther away and a little to the side in `encounter-*`, `campfire` and `photo`, and there is more haze between: the emulator draws less than one picture in a second, a picture moves the camera on by at most a tenth of a second (`loop.ts`), so it is still flying in.
-  No fault, but nobody should judge the frame of a picture by these
+- The camera stands farther away and a little to the side in `encounter-*`, `campfire` and `photo`. Here stood that it was still flying in because the emulator is slow, and that this is no fault. **It was one, on every Android phone:** see *The camera that did not listen* below
 - 62 times *Unable to generate missing tangents for this model* in the log. We have no bumps that would need them, nothing is to be seen
 **`phone-my9ntwxc`** (05:00 to 05:23 UTC): garden, family, wardrobe, bag, settings, legal text, credits, meeting, walk, whole globe, evening, Cheer-Off, both podiums: 14 of 15. Beside the browser everything is the same: pictures drawn by hand, stitches, dashed circles, sliders, the tail of the
 bubble, the hyphen in the ribbon, glass, haze, letters. What was found:
@@ -79,7 +78,15 @@ came before the page, and the page tells the clock what it is made of only when 
 **`phone-my9px4ur`** (06:09 to 06:33 UTC): the message of the emulator is gone, but another question lies over 14 of the 15 pictures: *twelve × twenty-three*, ours. The page with the map asks for a grown-up, a phone without a lock asks for a product, and nobody was there to say it. The parade answers now by itself
 (`grownUpGate.onChange` in `parade.ts`) and says so when a question is still open at the moment of the photo.
 
-**Next:** games, welcome, map, second phone, and `credits|family|settings|legal` once more, all in one run. Look at the pictures, compare them with those of the browser.
+**The camera that did not listen** (found 07:50 UTC in the pictures of all runs laid beside the browser, repaired 07:54 UTC, commit `154e88e`). In the real Android app the picture was nearly always taken from somewhere else: meeting and games from much too near, from the side and from above, attic, campfire and Cheer-Off from
+too far away, and on the walk the keeper stood at the right edge.
+- **Cause, read in the compiled engine (3.6.0):** the game moves the camera with commands past React. For an ordinary node `VRTNode.setPosition` tells the engine at once. `VRTCamera.setPosition(float[])` only writes the place down, and `onPropsSet()` hands it over: when one of the *properties* changes, and the only one we give is the opening of the lens. Two scenes with the same
+  lens one after the other (whole globe and meeting: both 36 degrees) and the camera stays where it was. On a real phone it would not have followed the keeper, and fingers could neither turn nor zoom the globe. The iPhone (`-[VRTCamera setPosition:]`) and the browser hand it over at once, so nothing there could show it
+- **Repair:** the camera stands in a `ViroNode`, and that one is moved (`stage/Root.tsx`). `updateCamera` of the engine takes place and direction of the node around it. `apps/mobile/test/stage/moved.test.ts` lets nobody move a camera, a light or a sound by itself again
+- **Whoever looks at a picture does not see such a thing at once, so the engine is asked now:** `g.camera()` (`stage/camera/seen.ts`, only in test builds) says how far its camera is from the place where the game has sent it. The parade is red when that is more than a twentieth of the way or three degrees, half a minute after the scene was ready. `e2e/camera.spec.ts` holds
+  that the question itself is right
+
+**Next:** the scenes once more in both real apps with the repaired camera, and the four games that are missing. Look at the pictures, compare them with those of the browser.
 
 **Seen from outside** (2026-12-29-a, lane "settings", 04:36 UTC): the parade has no page yet that is mostly letters. Three lines would show one of each kind on the real Android app: `'screen-settings': screen('settings')`, `'screen-legal': screen('legal', { text: 'privacy-for-children' })` and
 `'screen-credits': screen('credits')`. What could look different there: the shadow and the tail of the bubble, dashed circles, the hyphen that does not break in the ribbon (U+2011 is not in our two fonts), and the string of the volume.

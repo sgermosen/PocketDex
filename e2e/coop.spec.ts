@@ -1,7 +1,7 @@
 /** The family Cheer-Off: every player on the own phone, at one table. Phones find each other by touching four pictures. */
 
 import { content } from '@game/content';
-import type { Match, MatchEvent, PartyMember } from '@game/core';
+import type { Match, MatchEvent, PartyMember, ServerMessage } from '@game/core';
 import { autoAction, createMatch, DEFAULT_AVATAR, playMatch } from '@game/core';
 import { addKid, becomeFriends, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
@@ -28,19 +28,24 @@ async function grownUp(
   game: Game,
   friends = STRONG_TEAM,
   grown: { level: number; hearts: number } = STRONG,
+  stage = 'ch-04',
 ): Promise<void> {
   await game.open({ age: 'adult' });
   await makeFriends(game, friends, grown);
-  await goToStage(game, 'ch-04', { ready: true });
+  await goToStage(game, stage, { ready: true });
   await signUp(game);
   await notesAreGone(game);
 }
-type AnotherPhone = (options?: { age?: 'kid' | 'adult' }) => Promise<Game>;
+type AnotherPhone = (options?: { age?: 'little' | 'kid' | 'adult' }) => Promise<Game>;
 /** A child of this family with friends of its own. */
-async function child(mum: Game, anotherPhone: AnotherPhone): Promise<Game> {
-  const kid = await anotherPhone({ age: 'kid' });
-  await makeFriends(kid, STRONG_TEAM, STRONG);
-  await pair(kid, await addKid(mum));
+async function child(
+  mum: Game,
+  anotherPhone: AnotherPhone,
+  { age = 'kid', grown = STRONG }: { age?: 'little' | 'kid'; grown?: { level: number; hearts: number } } = {},
+): Promise<Game> {
+  const kid = await anotherPhone({ age });
+  await makeFriends(kid, STRONG_TEAM, grown);
+  await pair(kid, await addKid(mum, { ageBand: age }));
   await notesAreGone(kid);
   return kid;
 }
@@ -56,7 +61,21 @@ async function touchCode(game: Game, code: string): Promise<void> {
   await touchSigns(game, code);
 }
 async function touchSigns(game: Game, code: string): Promise<void> {
-  for (const sign of code) await mark(game, PICTURE(sign)).click();
+  for (const [i, sign] of [...code].entries()) {
+    // twice the same picture: a person needs a moment between, and whoever is quicker has only trembled
+    if (sign === code[i - 1]) await game.page.waitForTimeout(350);
+    await mark(game, PICTURE(sign)).click();
+  }
+}
+/** As children do it: the same place once more, 120 ms later, whatever has come to lie there. right = near the right edge of the toy. */
+async function touchTwice(game: Game, id: string, { right = false } = {}): Promise<void> {
+  const toy = mark(game, id);
+  await toy.click({ trial: true });
+  const { x, y, width, height } = (await toy.boundingBox())!;
+  const at = [right ? x + width - 40 : x + width / 2, y + height / 2] as const;
+  await game.page.mouse.click(...at);
+  await game.page.waitForTimeout(120);
+  await game.page.mouse.click(...at);
 }
 async function everybodyReady(host: Game, ...others: Game[]): Promise<void> {
   for (const game of [host, ...others]) await mark(game, 'coop-ready').click();
@@ -515,4 +534,244 @@ test('the largest letters on the smallest phone', async ({ game }) => {
   await endsWith(game, false);
   await expect(mark(game, 'coop-lost')).toBeVisible({ timeout: 20_000 });
   await game.picture('large-lost');
+});
+
+/** Everything that the server says to this phone from now on. */
+const listenTo = (game: Game): Promise<void> =>
+  game.do((g) => {
+    const world = globalThis as { __said?: ServerMessage[] };
+    world.__said = [];
+    g.services.realtime.listen((one) => void world.__said!.push(one));
+  });
+const heard = (game: Game): Promise<ServerMessage[]> =>
+  game.do(() => (globalThis as { __said?: ServerMessage[] }).__said!);
+
+/** A child of four: everywhere on the toys, all the time, and now and then with two fingers at once. */
+async function drum(game: Game, until: () => boolean): Promise<void> {
+  const hand = await game.page.context().newCDPSession(game.page);
+  const { width, height } = game.page.viewportSize()!;
+  for (let step = 0; !until(); step++) {
+    const [x, y] = [width * (0.1 + ((step * 0.37) % 0.8)), height * (0.8 + ((step * 0.23) % 0.15))];
+    const touchPoints = [{ x, y, id: 0 }, ...(step % 4 === 3 ? [{ x: width - x, y: height * 0.5, id: 1 }] : [])];
+    await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
+    await hand.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await game.page.waitForTimeout(90);
+  }
+  await hand.detach();
+}
+/** A child of nine: cheers at once, and touches the ring when it lies on its seam. */
+async function hurry(game: Game, until: () => boolean): Promise<void> {
+  const { width, height } = game.page.viewportSize()!;
+  while (!until()) {
+    if (!(await mark(game, 'match-ring').count())) {
+      if (!(await touchNow(game, 'match-special'))) await touchNow(game, 'match-cheer');
+      await game.page.waitForTimeout(40);
+      continue;
+    }
+    const closed = await game.page
+      .waitForFunction(
+        () => {
+          const light = document.querySelector('[data-testid=match-light]');
+          return !light || new DOMMatrix(getComputedStyle(light).transform).a < 1.12;
+        },
+        null,
+        { polling: 'raf', timeout: 5_000 },
+      )
+      .then(
+        () => true,
+        () => false,
+      );
+    if (closed && (await mark(game, 'match-ring').count())) await game.page.mouse.click(width / 2, height * 0.85);
+    await game.page.waitForTimeout(60);
+  }
+}
+
+test('four phones at one table: one drums, one is in a hurry, one has big buttons, and the host has to go', async ({
+  game: mum,
+  anotherPhone,
+}) => {
+  test.setTimeout(480_000);
+  const grown = { level: 10, hearts: 1 };
+  await grownUp(mum, STRONG_TEAM, grown, 'ch-09');
+  const drummer = await child(mum, anotherPhone, { age: 'little', grown });
+  const quick = await child(mum, anotherPhone, { grown });
+  const granny = await child(mum, anotherPhone, { grown });
+  await big(granny);
+  const code = await layTable(mum, 'ch-09');
+  for (const game of [drummer, quick, granny]) {
+    await toCoop(game);
+    await touchCode(game, code);
+    await expect(mark(game, 'guests-ch-09')).toBeVisible();
+  }
+  await mum.picture('real-four', { also: ['small'] });
+
+  // the host changes the guests: whoever was ready looks at the new ones first
+  await mark(granny, 'coop-ready').click();
+  await expect(mark(granny, 'coop-ready-words')).toBeVisible();
+  await mark(mum, 'card-next').click();
+  await expect(mark(granny, 'guests-ch-04')).toBeVisible();
+  await expect(mark(granny, 'coop-ready')).toBeVisible();
+  await mark(mum, 'card-back').click();
+  await expect(mark(granny, 'guests-ch-09')).toBeVisible();
+
+  const everybody = [mum, drummer, quick, granny];
+  await Promise.all(everybody.map(listenTo));
+  await everybodyReady(mum, drummer, quick, granny);
+  await mum.picture('real-play', { also: ['small'], languages: ['en'] });
+  const three = [drummer, quick, granny];
+  const ends: Array<string | null> = [null, null, null];
+  let done = false;
+  const watch = (async () => {
+    for (let step = 0; step < 1_200 && !done; step++) {
+      for (const [i, game] of three.entries()) ends[i] = await over(game);
+      done = ends.every(Boolean);
+      await quick.page.waitForTimeout(150);
+    }
+    done = true;
+  })();
+  const everyTouch = [
+    drum(drummer, () => ends[0] !== null || done),
+    hurry(quick, () => ends[1] !== null || done),
+    (async () => {
+      while (ends[2] === null && !done) {
+        await touchSomething(granny);
+        await granny.page.waitForTimeout(120);
+      }
+    })(),
+  ];
+  // mum has cheered, too, and then the door bell rings
+  await expect.poll(() => touchNow(mum, 'match-cheer'), { timeout: 20_000 }).toBe(true);
+  await mum.do((g) => g.nav.back());
+  await mum.tap('Leave');
+  await Promise.all([watch, ...everyTouch]);
+  expect(new Set(ends).size, `the same end for everybody: ${ends.join()}`).toBe(1);
+  expect(ends[0]).toMatch(/won|lost/);
+
+  const moves = (await heard(granny)).flatMap((one) => (one.t === 'coop.update' ? one.events : []));
+  const cheers = moves.flatMap((one) => (one.type === 'hit' && one.by === 'team' ? [one] : []));
+  expect(new Set(cheers.map(({ lane }) => lane)).size, 'nobody has waited for anybody').toBeGreaterThanOrEqual(3);
+  const mine = cheers.filter(({ lane }) => lane === 2);
+  expect(
+    mine.some(({ grade }) => grade !== 'miss'),
+    'the ring counts',
+  ).toBe(true);
+  for (const game of three) await expect(game.text(/needs a moment longer|did not arrive/)).toHaveCount(0);
+  // the one who has sat there longest lays the table now, and nobody had to go
+  expect(await quick.do((g) => g.stores.party.getState().members.map(({ host }) => host))).toEqual([
+    true,
+    false,
+    false,
+  ]);
+  await quick.picture('real-end', { also: ['small'], languages: ['en'] });
+});
+
+test('a quick finger never undoes what it has just done', async ({ game: mum, anotherPhone }) => {
+  test.setTimeout(300_000);
+  await grownUp(mum);
+  const kid = await child(mum, anotherPhone);
+  const code = await layTable(mum);
+  await toCoop(kid);
+  await touchTwice(kid, 'know-code');
+  await expect(mark(kid, 'sign-pad')).toBeVisible();
+  await expect(mark(kid, 'sign-slots')).toHaveAccessibleName('Which four pictures?');
+  for (const [i, sign] of [...code].entries()) {
+    if (sign === code[i - 1]) await kid.page.waitForTimeout(350);
+    if (i < code.length - 1) await touchTwice(kid, PICTURE(sign));
+    else await mark(kid, PICTURE(sign)).click();
+  }
+  await expect(mark(kid, 'coop-table')).toBeVisible();
+
+  await touchTwice(kid, 'emotes');
+  await kid.page.waitForTimeout(500);
+  await expect(mark(kid, 'emote-tray')).toBeVisible();
+  await mark(kid, 'emotes').click();
+  await expect(mark(kid, 'emote-tray')).toHaveCount(0);
+
+  await expect(mark(kid, 'coop-ready')).toBeVisible();
+  const before = await kid.do((g) => g.state().player.team);
+  await touchTwice(kid, 'change-team');
+  await expect(mark(kid, 'match-team')).toBeVisible();
+  await expect(kid.page.getByTestId(/^match-seat-(?!free)/).filter({ visible: true })).toHaveCount(before.length);
+  await touchTwice(kid, 'team-chosen');
+  await expect(mark(kid, 'coop-ready')).toBeVisible();
+  expect((await mum.do((g) => g.stores.party.getState().coop!.ready)).length).toBe(0);
+
+  await touchTwice(kid, 'coop-ready', { right: true });
+  await expect(mark(kid, 'coop-ready-words')).toBeVisible();
+  await kid.page.waitForTimeout(700);
+  await expect(mark(kid, 'coop-ready-words')).toBeVisible();
+  // the last one who is ready is the host: "Start" comes up under the same finger, and mum has not seen the check marks yet
+  await touchTwice(mum, 'coop-ready');
+  await expect(mark(mum, 'coop-start')).toBeVisible();
+  await mum.page.waitForTimeout(700);
+  await expect(mark(mum, 'coop-play')).toHaveCount(0);
+  await big(kid);
+  await big(mum);
+  await touchTwice(mum, 'coop-start');
+  await expect(mark(kid, 'coop-play')).toBeVisible();
+  expect(await playToTheEnd(mum, kid)).toEqual(['won', 'won']);
+  // whoever drums on finds "Done" where the cheer was a moment ago
+  await expect(mark(kid, 'coop-won')).toBeVisible();
+  await touchTwice(kid, 'coop-done');
+  await kid.page.waitForTimeout(400);
+  expect(await kid.do((g) => g.state().screen)).toBe('coop');
+});
+
+test('a line that loses words and takes its time', async ({ game: mum }) => {
+  test.setTimeout(240_000);
+  /** What the tunnel does with the lines of this phone. */
+  const tunnel = { loses: null as string | null, slowMs: 0, cut: (): void => {} };
+  await mum.page.routeWebSocket(/\/v1\/ws/, (phone) => {
+    const server = phone.connectToServer();
+    tunnel.cut = () => void phone.close({ code: 1001 });
+    phone.onMessage((text) => {
+      if (tunnel.loses && String(text).includes(`"${tunnel.loses}"`)) tunnel.loses = null;
+      else server.send(text);
+    });
+    let turn = Promise.resolve();
+    server.onMessage((text) => {
+      const waitMs = String(text).includes('"ready","playerId"') ? 0 : tunnel.slowMs;
+      turn = turn.then(async () => {
+        if (waitMs) await new Promise((done) => setTimeout(done, waitMs));
+        phone.send(text);
+      });
+    });
+  });
+  await grownUp(mum, THREE, { level: 9, hearts: 1 });
+  await toCoop(mum);
+  // the pictures have never arrived at the server: nobody knocks for ever
+  await mark(mum, 'know-code').click();
+  tunnel.loses = 'party.join';
+  await touchSigns(mum, 'BCDF');
+  await expect(mum.text('Knock, knock...')).toBeVisible();
+  await expect(mum.text(/That did not arrive/)).toBeVisible({ timeout: 15_000 });
+  await touchSigns(mum, 'BCDF');
+  await expect(mum.text('Nobody has these pictures. Look at them once more.')).toBeVisible();
+  await mum.do((g) => g.nav.back());
+  // and an old refusal is not said about the next wish
+  await expect(mark(mum, 'door-says')).toHaveText('Will you lay the table, or will somebody else?');
+  tunnel.loses = 'coop.open';
+  await mark(mum, 'lay-table').click();
+  await expect(mark(mum, 'table-code')).toBeVisible();
+  await expect(mark(mum, 'guests-ch-04')).toBeVisible();
+  await expect(mark(mum, 'coop-ready'), 'laid once more, although the first try was lost').toBeVisible({
+    timeout: 15_000,
+  });
+
+  // a match, a blink without a line, and a server that needs a second to find the table again
+  const uids = await mum.do((g) => Object.keys(g.state().player.creatures));
+  const me = await mum.do((g) => g.state().session.playerId!);
+  const { foes } = content.realms[0]!.stages.find(({ id }) => id === 'ch-04')!.match!;
+  const match = createMatch({ seed: 7, foes, lanes: lanes(me, uids) }, content);
+  await fourChairs(mum, { match, emotes: false });
+  await expect(mark(mum, 'coop-play')).toBeVisible();
+  tunnel.slowMs = 1_200;
+  tunnel.cut();
+  await expect.poll(() => mum.do((g) => g.services.realtime.state())).not.toBe('open');
+  await expect.poll(() => mum.do((g) => g.services.realtime.state()), { timeout: 20_000 }).toBe('open');
+  await mum.page.waitForTimeout(900);
+  await expect(mark(mum, 'coop-over'), 'the server has not said a word about the match yet').toHaveCount(0);
+  await expect(mark(mum, 'coop-play')).toBeVisible();
+  // now it has: only the table is there, so this match is over
+  await expect(mark(mum, 'coop-over')).toBeVisible({ timeout: 15_000 });
 });

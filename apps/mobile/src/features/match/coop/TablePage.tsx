@@ -7,6 +7,7 @@ import type { IconName } from '../../../ui/index.ts';
 import {
   Button,
   Card,
+  FirstMoments,
   Icon,
   IconButton,
   Page,
@@ -49,6 +50,11 @@ export interface TablePageProps {
   onBack(): void;
 }
 
+/** So long a button turns its wheel. Then the answer has got lost, and somebody may touch it once more. */
+const ANSWER_MS = 4_000;
+/** No guests after this time: what the host has laid never arrived. */
+const LAID_MS = 3_000;
+
 /** Everybody sits down, the host chooses for whom they cheer, and everybody brings three friends. Nobody is counted down. */
 export function TablePage(props: TablePageProps) {
   const { people, me, code, room, wished, team, emotes, line, choosing, content, onTeam, onChoosing, onBack } = props;
@@ -79,15 +85,34 @@ export function TablePage(props: TablePageProps) {
   useEffect(
     () =>
       services.realtime.listen((message) => {
-        if (message.t === 'error') toast({ text: refusalText(t, message.code), key: 'refused' });
+        if (message.t !== 'error') return;
+        setAsks(null);
+        toast({ text: refusalText(t, message.code), key: 'refused' });
       }),
     [t],
   );
 
+  /** What was said to the server a moment ago. Whatever it answers is the end of it. */
+  const [asks, setAsks] = useState<'ready' | 'start' | null>(null);
+  const [heard, setHeard] = useState(room);
+  if (heard !== room) {
+    setHeard(room);
+    setAsks(null);
+  }
+  useEffect(() => {
+    if (!asks) return;
+    const timer = setTimeout(() => setAsks(null), ANSWER_MS);
+    return () => clearTimeout(timer);
+  }, [asks]);
+  const now = useRef({ stage: room?.stage, uids, choosing });
+  now.current = { stage: room?.stage, uids, choosing };
   const sayReady = async (): Promise<void> => {
+    setAsks('ready');
     // the server must know the friends of a minute ago
     await useGame.getState().syncNow();
-    useParty.getState().ready(uids);
+    // meanwhile somebody may have opened the chairs, or other guests have come: that was a yes to something else
+    if (now.current.choosing || now.current.stage !== room?.stage) return setAsks(null);
+    useParty.getState().ready(now.current.uids);
   };
   const change = (next: string[]): void => {
     if (iAmReady) useParty.getState().ready([]);
@@ -129,7 +154,11 @@ export function TablePage(props: TablePageProps) {
         icon="stage-together"
         size="big"
         wide
-        onPress={() => useParty.getState().begin()}
+        busy={asks === 'start'}
+        onPress={() => {
+          setAsks('start');
+          useParty.getState().begin();
+        }}
         testID="coop-start"
       />
     ) : (
@@ -149,6 +178,7 @@ export function TablePage(props: TablePageProps) {
       size="big"
       wide
       disabled={!uids.length}
+      busy={asks === 'ready'}
       feeling="on"
       onPress={() => void sayReady()}
       testID="coop-ready"
@@ -161,7 +191,15 @@ export function TablePage(props: TablePageProps) {
         title={t('together.title')}
         onBack={onBack}
         action={<EmoteButton open={pictures} rests={rests} onPress={toggle} />}
-        footer={footer}
+        // the step changes under the finger: ready, then start, and the way back lies at the edge of both
+        footer={
+          footer ? (
+            <View>
+              {footer}
+              <FirstMoments key={`${iAmReady} ${everybody}`} />
+            </View>
+          ) : null
+        }
         testID="coop-table"
       >
         <Table people={people} me={me} ready={ready} code={code} emotes={emotes} />
@@ -169,7 +207,7 @@ export function TablePage(props: TablePageProps) {
           <Speaker who="wick" face="happy" size={56} text={`${spokenSigns(code, t)}. ${t('together.table.show')}`} />
         ) : null}
         {hosting ? (
-          <HostChooses wished={wished} open={room?.stage ?? null} content={content} />
+          <HostChooses wished={wished} open={room?.stage ?? null} lined={!line} content={content} />
         ) : here ? (
           <GuestCard one={here} content={content} title={t('together.table.guests')} />
         ) : (
@@ -261,10 +299,13 @@ function GuestCard({ one, content, title }: { one: CheerOffOf; content: GameCont
 function HostChooses({
   wished,
   open,
+  lined,
   content,
 }: {
   wished: StageId | undefined;
   open: StageId | null;
+  /** Is there a line at the moment? */
+  lined: boolean;
   content: GameContent;
 }) {
   const t = useText();
@@ -283,6 +324,16 @@ function HostChooses({
   };
   const latest = useRef(lay);
   latest.current = lay;
+  // a tunnel may have swallowed the wish. Without guests nobody at the table could go on
+  useEffect(() => {
+    if (open || !lined) return;
+    const timer = setTimeout(() => {
+      const wish = asked.current;
+      asked.current = null;
+      void latest.current(stages.find(({ def }) => def.id === wish) ?? stages[0]);
+    }, LAID_MS);
+    return () => clearTimeout(timer);
+  }, [open, lined, stages]);
   const [first] = stages;
   useEffect(() => {
     void latest.current(first);
