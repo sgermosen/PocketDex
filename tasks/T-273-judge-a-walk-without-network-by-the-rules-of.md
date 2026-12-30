@@ -4,7 +4,7 @@ title: Judge a walk without network by the rules of its own time
 phase: 2
 tier: sonnet
 size: S
-area: core
+area: server
 status: open
 needs: [T-038, T-039]
 files: [packages/core/src/rules/profile.ts, packages/core/src/execute.ts, packages/core/src/state.ts, packages/core/test/without-network.test.ts, apps/server/src/services/families.ts, apps/server/test/play/sync.test.ts, docs/legal/DATA_MAP.md]

@@ -33,13 +33,13 @@ async function attic(p: Player): Promise<void> {
   await p.picture('keeper');
   await p.tap('keeper-done', 'story-next');
   await p.picture('story');
-  while ((await p.see(`friend-${FRIEND}`, 'story-next')).id === 'story-next') {
-    const next = await p.there('story-next');
-    if (next) await p.touch(next);
-    await p.within(1_500, `friend-${FRIEND}`);
+  const friend = `friend-${FRIEND}`;
+  for (let now = await p.see(friend, 'story-next'); now.id !== friend; now = await p.see(friend, 'story-next')) {
+    await p.touch(now);
+    await p.within(1_000, friend);
   }
   await p.picture('friends');
-  await p.tap(`friend-${FRIEND}`, 'friends-come');
+  await p.tap(friend, 'friends-come');
 }
 
 async function firstFriend(p: Player, { density }: Phone): Promise<void> {

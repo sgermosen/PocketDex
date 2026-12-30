@@ -45,6 +45,8 @@ export interface Hand {
   look(): Promise<Pane[]>;
   /** Every line has a finger of its own, and all of them are on the glass from the beginning to the end. */
   draw(ms: number, ...lines: (readonly Vec2[])[]): Promise<void>;
+  /** All looks so far, and how long they took together. A busy phone needs seconds for one. */
+  readonly looks: { count: number; ms: number };
   end(): void;
 }
 
@@ -99,8 +101,16 @@ async function grow(): Promise<Hand> {
     return soon;
   };
   await answer();
+  const looks = { count: 0, ms: 0 };
   return {
-    look: async () => (await ask('look')).windows as Pane[],
+    looks,
+    async look() {
+      const start = Date.now();
+      const { windows } = await ask('look');
+      looks.count++;
+      looks.ms += Date.now() - start;
+      return windows as Pane[];
+    },
     draw: async (ms, ...lines) => void (await ask(order(ms, lines))),
     end: () => there.stdin.end(),
   };

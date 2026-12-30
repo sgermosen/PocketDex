@@ -31,6 +31,12 @@ public final class Finger {
       AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
           | AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
           | AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
+  /**
+   * Fifty things with one question (Android 13 and later). A phone answers only between two pictures, and an emulator needs a second for one
+   * picture: asked for one thing after the other, a page of the story took longer than somebody needs to read it aloud.
+   */
+  private static final int TOGETHER =
+      AccessibilityNodeInfo.FLAG_PREFETCH_DESCENDANTS_DEPTH_FIRST | AccessibilityNodeInfo.FLAG_PREFETCH_UNINTERRUPTIBLE;
   /** Between two places of a finger that moves. */
   private static final long MOVE_MS = 12;
 
@@ -97,9 +103,11 @@ public final class Finger {
 
   private static JSONObject look() throws Exception {
     JSONArray windows = new JSONArray();
+    // what was seen a moment ago may have moved without telling anybody
+    phone.clearCache();
     // the one in front comes first
     for (AccessibilityWindowInfo window : phone.getWindows()) {
-      AccessibilityNodeInfo root = window.getRoot();
+      AccessibilityNodeInfo root = window.getRoot(TOGETHER);
       if (root == null) continue;
       JSONArray things = new JSONArray();
       collect(root, -1, things);
@@ -131,7 +139,7 @@ public final class Finger {
     if (!node.isEnabled()) thing.put("off", true);
     things.put(thing);
     for (int i = 0; i < node.getChildCount(); i++) {
-      AccessibilityNodeInfo child = node.getChild(i);
+      AccessibilityNodeInfo child = node.getChild(i, TOGETHER);
       // it can go while we look
       if (child != null) collect(child, place, things);
     }

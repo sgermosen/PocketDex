@@ -438,6 +438,10 @@ test('with a screen reader: every control has a name, and the order is that of t
   expect(said).toEqual([
     'Back',
     'Rules',
+    'Age group',
+    '4 to 6 years',
+    '7 to 9 years',
+    '10 to 17 years',
     'Time',
     'Time for one day',
     'Time for one outing',

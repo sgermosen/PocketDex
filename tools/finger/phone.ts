@@ -85,6 +85,22 @@ function turnTheClock(place: string): boolean {
   return turned;
 }
 
+/** Who keeps the processor busy at this moment, in a few words. 100 % is one of its cores. */
+export const busiest = (top: string, most = 3): string =>
+  top
+    .split('\n')
+    .flatMap(
+      (line) =>
+        line
+          .match(/^\s*(\d+(?:\.\d+)?)\s+(\S+)/)
+          ?.slice(1, 3)
+          .join(' % ') ?? [],
+    )
+    // the first list is about the whole time since each of them began
+    .slice(-most)
+    .join(', ');
+export const busy = (): string => busiest(ask('top -b -q -n 2 -d 3 -m 3 -o %CPU,ARGS'));
+
 export function phone(apk: string): Phone {
   answers();
   if (!turnTheClock(wakingPlace(new Date()))) console.log('  this phone keeps its own time');

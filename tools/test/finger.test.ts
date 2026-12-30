@@ -9,7 +9,7 @@ import { AccelerationSteps } from '../../apps/mobile/src/services/shared/step-me
 import { order } from '../finger/hand.ts';
 import { STEP_MS, swing } from '../finger/legs.ts';
 import { onGlass, sealIn } from '../finger/meeting.ts';
-import { wakingPlace } from '../finger/phone.ts';
+import { busiest, wakingPlace } from '../finger/phone.ts';
 import { metres } from '../finger/play.ts';
 import type { Thing } from '../finger/reading.ts';
 import { canBeMet, find, listed, middle, nameless, spoken } from '../finger/reading.ts';
@@ -112,6 +112,13 @@ describe('the legs', () => {
     expect(metres('1,2 km')).toBe(1_200);
     expect(createTranslator('en').distance(100 * BALANCE.movement.strideM.kid)).toMatch(/^55\sm$/);
   });
+});
+
+it('knows who keeps the phone busy, now and not since it was switched on', () => {
+  const top =
+    ' 12.0 com.example.mirabrilla\n  3.1 system_server\n\n  187 com.example.mirabrilla\n 35.5 system_server -v\n  4.0 logcat\n';
+  expect(busiest(top)).toBe('187 % com.example.mirabrilla, 35.5 % system_server, 4.0 % logcat');
+  expect(busiest('')).toBe('');
 });
 
 it('is always morning somewhere', () => {

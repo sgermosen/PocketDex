@@ -52,7 +52,8 @@ jobs:
       matrix:
         kind: ${{ fromJSON(!contains(join(github.event.commits.*.message), 'Look finger-') && '["phone"]' || contains(join(github.event.commits.*.message), 'Look phone-') && '["phone","finger"]' || '["finger"]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    # a whole day of play takes longer than photos (DAY_MS in tools/finger/player.ts)
+    timeout-minutes: ${{ matrix.kind == 'finger' && 95 || 50 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
