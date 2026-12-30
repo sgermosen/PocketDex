@@ -115,7 +115,8 @@ Leave out while friends, gifts and trades are switched off.
 - [ ] **9.5 "This place is not safe."** Report one on Monday: on Tuesday nothing waits there any more, also on a phone that had the map already. (G11)
 - [ ] **9.6 The sentences** of [SAFETY_CONCEPT, section 6](SAFETY_CONCEPT.md#6-sentences-for-the-app) appear at their moment, read aloud, in both languages.
 - [ ] **9.7 Battery.** One outing of 25 minutes with a two-year-old phone: write the percentage here: ____ .
-- [ ] **9.8 No flashing.** Film the true colours, the Glow-Up and the Cheer-Off in slow motion: never more than three flashes in one second. Calm mode is calm.
+- [ ] **9.8 No flashing.** Film the true colours, the Glow-Up, the Cheer-Off and *Night Lights* (with a hand that taps wildly on all lanterns) in slow motion: never
+      more than three flashes in one second. Calm mode is calm.
 - [ ] **9.9 Eclipse.** Clock of the phone on 2 August 2027, 10:45 in Spain: the globe sleeps, and the camera stays closed. (G12)
       **Once a year, in January:** does the list in `packages/core/src/eclipses.ts` reach at least two years ahead? It ends with 2030, and an old app learns nothing new. Two sources that agree, the table in
       [SAFETY_CONCEPT, section 4](SAFETY_CONCEPT.md#4-the-eclipses), then a new version. Does the page for families name the next one?

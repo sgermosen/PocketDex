@@ -81,7 +81,15 @@ try it by hand once. By hand it will be forgotten. After this task every push pr
 - `apps/server/test/accounts/leaving.test.ts:89` once: friends with the same time come in another order. Say an order in the query, or compare without one
 
 ## Where it stands
-Just started. **Done already, by the lead of the page 2026-12-29-a (10:25 UTC), of what is asked for below:** `ci.yml` plays the whole game in sixteen parts, eight at a time, and installs the browser without `--with-deps`; `e2e/support/stand.mjs` and `tools/dev.mjs` write the legal texts of the app before they look whether anything is new, and
+**Begun at 10:43 UTC on 30 December.** Works: nothing of its own yet. Next step: the tests of steps 2 and 3, then the job.
+
+**Decided, each with its reason:**
+- *A line is broken on purpose only in memory, never in this folder*: about twelve people work here, and every few minutes a script pushes what lies there. A plugin of Vite changes the text of the file while the tests load it.
+- *`untilOthersWait` counts everybody in `pg_locks` who waits, not in `pg_stat_activity`*, as it was suggested below. Tried on PostgreSQL 16 with four connections: the old question saw 1 of 2 and 2 of 3 who waited, the new one sees all. `pg_stat_activity` stands still inside of a transaction, so whoever connects after the first look is never seen.
+
+**Measured before the first change**, on PostgreSQL 16: `live-line/tables` and `accounts/leaving` twelve times, 3 of 12 red, always `tables.test.ts:308`. What the phone heard there was right (`ready, party, state, emote, gift, party`): the scene had not begun as the test believed.
+
+**Done already, by the lead of the page 2026-12-29-a (10:25 UTC), of what is asked for below:** `ci.yml` plays the whole game in sixteen parts, eight at a time, and installs the browser without `--with-deps`; `e2e/support/stand.mjs` and `tools/dev.mjs` write the legal texts of the app before they look whether anything is new, and
 `tools/legal-texts.mjs` leaves its file alone when no word has changed. Still open from below: `untilOthersWait`.
 
 **Seen from outside** (2026-12-30-a, 04:50 UTC), because `ci.yml` is yours: in run 52679300544 the line `npx playwright install --with-deps chromium` took **eleven minutes**, all of it waiting for system packages, and the tests began after thirteen. `look.yml` has played the same tests
