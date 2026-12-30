@@ -179,15 +179,20 @@ describe('POST /v1/player/import', () => {
     });
   });
 
-  it('refuses the save of an account and of a newer app', async () => {
+  it('refuses the save of an account and nonsense', async () => {
     const phone = await world.parent();
     const save = copy(guest().state);
     expect(await bring(phone, { ...save, guest: false })).toMatchObject({ status: 422, error: 'importRefused' });
-    expect(await bring(phone, { ...save, schema: save.schema + 1 })).toMatchObject({
-      status: 422,
-      error: 'importRefused',
-    });
     expect(await bring(phone, null as unknown as PlayerState)).toMatchObject({ status: 400, error: 'invalid' });
+  });
+
+  it('asks an app that is newer than this server to come again, instead of saying no for ever', async () => {
+    const phone = await world.parent();
+    const save = copy(guest().state);
+    const newer = await bring(phone, { ...save, schema: save.schema + 1 });
+    expect(newer).toMatchObject({ status: 503, error: 'busy', body: { retryAfter: 60 } });
+    // nothing was taken over in the meantime, so the same phone can still bring everything
+    expect(await bring(phone, save)).toMatchObject({ status: 200 });
   });
 
   it('cuts off what nobody can have, and remembers it', async () => {

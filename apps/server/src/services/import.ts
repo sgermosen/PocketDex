@@ -36,8 +36,9 @@ export class GuestImport {
 
   run(session: PlayerSession, { state: save }: ImportRequest): Promise<PlayerResponse> {
     if (!save.guest) throw refuse('importRefused', 'Only a save without an account can be taken over');
+    // not a no for ever: the phone keeps its game and brings it again when this server has been updated as well
     if (save.schema > SCHEMA_VERSION)
-      throw refuse('importRefused', 'This save was written by a newer version of the app');
+      throw refuse('busy', 'This save was written by a newer version of the app', { retryAfter: 60 });
     const { db, clock } = this.base;
     return db.tx(async (t) => {
       const row = await this.players.lockOne(t, session.playerId);

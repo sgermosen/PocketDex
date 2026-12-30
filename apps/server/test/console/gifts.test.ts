@@ -298,7 +298,9 @@ describe('the second person', () => {
     const parent = await world.parent();
     const kid = await world.kid(parent);
     const id = await ask(kid, buttons(1_000));
-    await whileChanging(world.db, ['DELETE FROM players WHERE id = $1', [kid.id]], async () => {
+    // as services/farewell.ts does it: the ledger lets nobody go by mistake
+    const leave = `WITH erase AS (SELECT set_config('game.erase', 'on', TRUE)) DELETE FROM players USING erase WHERE id = $1`;
+    await whileChanging(world.db, [leave, [kid.id]], async () => {
       expect(await decide(id, true)).toMatchObject({ status: 404, error: 'notFound' });
     });
     expect(await decide(id, false)).toMatchObject({ status: 404 });
@@ -318,7 +320,7 @@ describe('the second person', () => {
     expect(await decide(id, true)).toMatchObject({
       status: 400,
       error: 'invalid',
-      body: { message: 'Unknown item "pop-corn"' },
+      body: { message: 'Unknown item' },
     });
     expect(await parent.ok('GET /v1/player')).toEqual(before);
     expect(await waitingFor(parent)).toHaveLength(1);

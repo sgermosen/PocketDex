@@ -75,8 +75,9 @@ A child gets its own chair at the table without an address, a password or a name
 ## Where it stands
 **Found by `everybody` (T-104, 30 December):** `joinFamily`, `pairPhone`: nothing is wrong, also with letters of 2.0 on 320 x 568 in both languages.
 
-**Works**, on both phones and in both languages. `e2e/pairing.spec.ts` was played on a machine of GitHub at 05:07 UTC on 30 December: 10 of 10 tests are green. They play the whole way with two phones (picture, typing, a guest whose game comes along, a second grown-up,
-a disconnected child that comes back), and everything that can go wrong on it (no account yet, a letter that was not opened, a code that is too old, a wrong code, a lost answer, no network, a full table, the wrong phone). All pictures were looked at in three sizes.
+**Works**, on both phones and in both languages. All 11 tests of `e2e/pairing.spec.ts` are green with this code (30 December, played in parts between 07:36 and 08:05 UTC). They play the whole way with two phones (picture, typing, a guest whose game comes along, a second
+grown-up, a disconnected child that comes back), everything that can go wrong on it (no account yet, a letter that was not opened, a code that is too old, a wrong code, a lost answer, no network, a full table, the wrong phone), and the whole way once more with the
+largest letters and big buttons on 320 x 568. The pictures were looked at on a small phone, a phone and a tablet, those of the main way also on a phone that folds.
 
 **Missing:** nobody has held two real phones side by side yet. Look there first: does the camera find the picture on a screen that is turned down in the evening, and does the way back come after the mails (`AppState` of a real phone, not of a browser)?
 For the last box: 3.4 to 3.6 of the release checklist hold for the app, the tests are named there; `npm run check` belongs to whoever reviews.

@@ -64,7 +64,8 @@ export function PlaceGlobeScreen() {
       ...all.map((one) => (one.on === 'map' && one.stands === 'now' ? { ...one, stands: 'already' as const } : one)),
       stop(to),
     ]);
-  const back = (): void => setWay((all) => all.slice(0, -1));
+  /** Two quick ones can come before the first of them is drawn, and there is always a page left. */
+  const back = (): void => setWay((all) => (all.length > 1 ? all.slice(0, -1) : all));
   /** The way back leads past the page that is there now: it would ask at once again. */
   const instead = (to: NewStop): void => setWay((all) => [...all.slice(0, -1), stop(to)]);
   useLeaveGuard(

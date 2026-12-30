@@ -27,7 +27,7 @@ interface Rows {
   never: number[];
 }
 
-/** Reads the rows of one file. What a row gets from outside, as `{children}`, nobody can see from here. */
+/** Reads the rows of one file. What a row gets from outside (`{children}`), and what a part wears by its own nature, only e2e/phone-layout.spec.ts can see. */
 function rowsIn(source: string): Rows {
   const tree = babel.parseSync(source, {
     filename: 'screen.tsx',

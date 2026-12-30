@@ -3,6 +3,7 @@
  * way the tests do in the browser, so what has to happen is part of the bundle. Only with EXPO_PUBLIC_HARNESS=1 and a list in EXPO_PUBLIC_PARADE.
  * npm run look -- phone -g "garden|encounter" (tools/parade.mjs reads the log and takes the pictures)
  */
+import { targetOf } from '@game/core';
 import { Linking } from 'react-native';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import type { ScreenId, Screens } from '../contracts/nav.ts';
@@ -179,6 +180,16 @@ export const PARADE: Record<string, Step> = {
   'posters-2': screen('gallery', { page: 'posters/2' }),
   'posters-3': screen('gallery', { page: 'posters/3' }),
   'posters-4': screen('gallery', { page: 'posters/4' }),
+  /** The first quest of the board is done: its picture rings, and its present waits. */
+  'screen-quests-present': async (g) => {
+    g.stores.game.setState(({ player }) => {
+      const walk = player.quests.walk.map((quest, i) =>
+        i === 0 ? { ...quest, progress: targetOf(quest.objective) } : quest,
+      );
+      return { player: { ...player, quests: { ...player.quests, walk } } };
+    });
+    await screen('quests')(g);
+  },
   // on other days of the year, so behind everything that belongs to an ordinary one
   'screen-festival': async (g) => {
     await g.festival('home-lights');
