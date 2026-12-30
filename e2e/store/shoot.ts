@@ -131,6 +131,7 @@ export async function withoutNotes(game: Game): Promise<void> {
  * draws nine times as long at three. The camera of the browser stays open, because closing it would undo this.
  */
 export async function pixelsPerPoint(game: Game, scale: number): Promise<void> {
+  if ((await game.page.evaluate(() => devicePixelRatio)) === scale) return;
   const { width, height } = game.page.viewportSize()!;
   const eyes = cameras.get(game.page) ?? (await game.page.context().newCDPSession(game.page));
   cameras.set(game.page, eyes);
@@ -198,7 +199,7 @@ async function clearMoment(game: Game, part: Part): Promise<void> {
     await game.page.bringToFront();
     await game.page.waitForTimeout(250);
     const seen = await clearness(table, await photo(game), part);
-    if (take >= 30 && seen >= best - 6) break;
+    if (take >= 30 && seen >= best - 4) break;
     best = Math.max(best, seen);
   }
   await table.close();
