@@ -29,7 +29,7 @@ import {
   useText,
   Words,
 } from '../../ui/index.ts';
-import { SCHOOL_DAYS, WEEKEND, weekdayName } from './remind.ts';
+import { capital, SCHOOL_DAYS, WEEKEND, weekdayName } from './remind.ts';
 
 /** One or two days a week and an hour. Everything counts at once, as in the rules: "Done" only closes. */
 export function RemindTray() {
@@ -94,7 +94,7 @@ export function RemindTray() {
     <Plate
       key={day}
       role="checkbox"
-      label={weekdayName(t, day)}
+      label={capital(weekdayName(t, day))}
       selected={days.includes(day)}
       tick={days.includes(day)}
       feeling={days.includes(day) ? 'off' : 'on'}
@@ -103,7 +103,7 @@ export function RemindTray() {
       testID={`remind-day-${day}`}
     >
       <Words kind="strong" lines={1} align="center">
-        {weekdayName(t, day, style)}
+        {capital(weekdayName(t, day, style))}
       </Words>
     </Plate>
   );
@@ -118,9 +118,8 @@ export function RemindTray() {
     >
       <Rows>
         <Row
-          icon="watch"
+          icon="calendar"
           title={t('parents.remind.switch')}
-          text={t('parents.remind.silent')}
           end={
             <Toggle
               value={isOn}
@@ -140,7 +139,7 @@ export function RemindTray() {
         <Card look="felt" colour={colours.honey} style={styles.quiet} testID="remind-quiet">
           <Words>{t('parents.remind.quiet')}</Words>
           <Button
-            label={t('parents.remind.phone')}
+            label={t('common.button.settings')}
             icon="settings"
             kind="secondary"
             onPress={() => services.device.openSettings()}
@@ -181,20 +180,24 @@ export function RemindTray() {
               </Words>
             ) : null}
           </View>
-          <View style={styles.part}>
-            <Words kind="strong">{t('parents.remind.how')}</Words>
-            <Card style={styles.note} testID="remind-note">
-              <Icon name="lantern" size={40} />
-              <View style={styles.words}>
-                <Words kind="label" color="soft">
-                  {t('common.word.game')}
-                </Words>
-                <Words>{t('parents.remind.note')}</Words>
-              </View>
-            </Card>
-          </View>
         </>
       ) : null}
+
+      <View style={styles.part}>
+        <Words kind="strong">{t('parents.remind.how')}</Words>
+        <Card style={styles.note} testID="remind-note">
+          <Icon name="lantern" size={40} />
+          <View style={styles.words}>
+            <Words kind="label" color="soft">
+              {t('common.word.game')}
+            </Words>
+            <Words>{t('parents.remind.note')}</Words>
+          </View>
+        </Card>
+        <Words kind="label" color="soft">
+          {t('parents.remind.silent')}
+        </Words>
+      </View>
     </Page>
   );
 }

@@ -44,7 +44,13 @@ interface News {
   /** null = the square came with an older version of the app, or from somewhere without a name. */
   tag: string | null;
   asked: number;
+  /** Nobody had made a map of this square: the open sea, or a country that comes later. */
+  none?: true;
 }
+/** A clock that was wrong once must not keep a phone silent for years. */
+const isFresh = (last: News | undefined, now: number): boolean =>
+  !!last && now >= last.asked && now - last.asked < ASK_AGAIN_MS;
+const isNone = (error: unknown): boolean => error instanceof NetError && error.code === 'notFound';
 
 const isSpot = (v: unknown): v is QuietSpot => {
   const spot = v as Partial<QuietSpot> | null;
@@ -66,8 +72,8 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
   const known = async (): Promise<string[]> => (await local().get<string[]>(regionListKey)) ?? [];
   const news = async (): Promise<Record<string, News>> =>
     (await local().get<Record<string, News>>(regionNewsKey)) ?? {};
-  const note = async (id: string, tag: string | null): Promise<void> =>
-    local().set(regionNewsKey, { ...(await news()), [id]: { tag, asked: now() } satisfies News });
+  const note = async (id: string, what: Omit<News, 'asked'>): Promise<void> =>
+    local().set(regionNewsKey, { ...(await news()), [id]: { ...what, asked: now() } satisfies News });
   const keyOf = (id: string): string => {
     const [, x, y] = id.split('/').map(Number);
     return regionKey(x!, y!);
@@ -76,6 +82,18 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
   async function kept(id: string): Promise<AtlasPack | null> {
     const pack = await local().get<AtlasPack>(keyOf(id));
     return pack?.id === id ? pack : null;
+  }
+  /** A phone without room shows the square all the same, and asks for it once more the next time. */
+  async function write(fresh: AtlasPack): Promise<void> {
+    const { id } = fresh;
+    try {
+      const ids = await known();
+      if (!ids.includes(id)) await local().set(regionListKey, [...ids, id]);
+      await local().set(keyOf(id), fresh);
+      await note(id, { tag: tags.get(fresh) ?? null });
+    } catch (error) {
+      if (__DEV__) console.info('A square was not written down:', error);
+    }
   }
   /** null = still the same as the one with this tag. */
   async function ask(id: string, tag: string | null): Promise<AtlasPack | null> {
@@ -97,13 +115,23 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
     underWay.set(id, answer);
     return answer;
   }
-  async function pack(id: string, seen: readonly AtlasPack[]): Promise<AtlasPack> {
+  /** null = nobody has made a map of this square. */
+  async function pack(id: string, seen: readonly AtlasPack[], mayWait: boolean): Promise<AtlasPack | null> {
     const old = await kept(id);
     if (old) return old;
-    const fresh = seen.find((one) => one.id === id) ?? (await fetched(id));
-    await local().set(regionListKey, [...new Set([...(await known()), id])]);
-    await local().set(keyOf(id), fresh);
-    await note(id, tags.get(fresh) ?? null);
+    let fresh = seen.find((one) => one.id === id);
+    const last = (await news())[id];
+    // renew() asks for it tomorrow. Nobody stands at a dangerous place and waits for a slow network because of the sea
+    if (!fresh && last?.none && mayWait && isFresh(last, now())) return null;
+    try {
+      fresh ??= await fetched(id);
+    } catch (error) {
+      if (isNone(error)) await note(id, { tag: null, none: true }).catch(() => undefined);
+      // without a network it is what it was
+      else if (!last?.none) throw error;
+      return null;
+    }
+    await write(fresh);
     return fresh;
   }
 
@@ -132,18 +160,17 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
     async load(globe, seen = []) {
       turn++;
       const needed = packsFor(globe);
-      const packs: AtlasPack[] = [];
-      let refused: unknown;
-      for (const id of needed) {
-        try {
-          packs.push(await pack(id, seen));
-        } catch (error) {
-          // nobody has made a map of this square: the streets of the others are better than a meadow
-          if (!(error instanceof NetError && error.code === 'notFound')) throw error;
-          refused = error;
+      let packs: AtlasPack[] = [];
+      // the streets of the other squares are better than a meadow. When there is no other, it is asked for in any case
+      for (const mayWait of [true, false]) {
+        packs = [];
+        for (const id of needed) {
+          const one = await pack(id, seen, mayWait);
+          if (one) packs.push(one);
         }
+        if (packs.length) break;
       }
-      if (packs.length === 0) throw refused;
+      if (!packs.length) throw new NetError('notFound', 'Nobody has made a map of this region yet', 404);
       const old = (await known()).filter((id) => !needed.includes(id));
       for (const id of old) await local().remove(keyOf(id));
       if (old.length) {
@@ -164,28 +191,26 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
       let changed = false;
       for (const id of packsFor(globe)) {
         const old = await kept(id);
-        if (mine !== turn) return null;
-        // nobody had made a map of this square, or it is not here yet: that is the work of load(). The others are looked after all the same
-        if (!old) continue;
-        packs.push(old);
         const last = (await news())[id];
-        // a clock that was wrong once must not keep a phone silent for years
-        const since = now() - (last?.asked ?? Number.NEGATIVE_INFINITY);
-        if ((since >= 0 && since < ASK_AGAIN_MS) || !net().online()) continue;
-        let fresh: AtlasPack | null;
+        if (mine !== turn) return null;
+        // not here yet: that is the work of load(). The others are looked after all the same
+        if (!old && !last?.none) continue;
+        if (old) packs.push(old);
+        if (isFresh(last, now()) || !net().online()) continue;
+        let fresh: AtlasPack | null = null;
         try {
-          fresh = await ask(id, last?.tag ?? null);
-        } catch {
+          fresh = await ask(id, old ? (last?.tag ?? null) : null);
+        } catch (error) {
           // offline, or a server that is busy: the map stays, and the next time somebody opens the app it is asked for again
-          continue;
+          if (old || !isNone(error)) continue;
         }
         if (mine !== turn) return null;
         if (fresh) {
-          await local().set(keyOf(id), fresh);
-          packs[packs.length - 1] = fresh;
+          if (old) packs.pop();
+          packs.push(fresh);
           changed = true;
-        }
-        await note(id, fresh ? (tags.get(fresh) ?? null) : (last?.tag ?? null));
+          await write(fresh);
+        } else await note(id, old ? { tag: last?.tag ?? null } : { tag: null, none: true });
       }
       return changed ? withOwn(packs) : null;
     },

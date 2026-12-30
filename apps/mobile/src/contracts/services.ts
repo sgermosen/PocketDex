@@ -100,9 +100,7 @@ export interface StoreService {
   readonly provider: StoreProvider;
   /** Local prices as the store shows them, by offer id. Offers the store does not know are missing. */
   prices(offers: OfferId[]): Promise<Record<OfferId, StorePrice>>;
-  buy(
-    order: CreateOrderResponse,
-  ): Promise<
+  buy(order: CreateOrderResponse): Promise<
     | { status: 'paid'; paid: PaidReceipt }
     | { status: 'cancelled' | 'pending' }
     /** before = the sheet for paying was never open, so no money can be on its way. */

@@ -40,7 +40,7 @@ test('a grown-up switches it on, chooses days and an hour, and walks', async ({ 
   });
   await game.at('parents');
   await expect(at(game, 'remind-row')).toHaveAttribute('aria-label', 'Remind me of a walk. Off');
-  await at(game, 'remind-row').scrollIntoViewIfNeeded();
+  await at(game, 'remind-row').evaluate((row) => row.scrollIntoView({ block: 'center' }));
   await game.picture('row-off', { also: ['small'] });
   await at(game, 'remind-row').click();
   await isSwitched(game, false);
@@ -76,13 +76,17 @@ test('a grown-up switches it on, chooses days and an hour, and walks', async ({ 
     game,
     WEEKENDS.map((moment) => moment.replace('10:00', '10:30')),
   );
+  await game.page.setViewportSize({ width: 320, height: 568 });
+  await at(game, 'remind-note').evaluate((note) => note.scrollIntoView({ block: 'center' }));
+  await game.picture('below', { languages: ['es'] });
+  await game.page.setViewportSize({ width: 390, height: 844 });
   await game.tap('Done');
   await game.at('parents');
   await expect(at(game, 'remind-row')).toHaveAttribute(
     'aria-label',
     /^Remind me of a walk\. Saturday and Sunday, 10:30.AM$/,
   );
-  await at(game, 'remind-row').scrollIntoViewIfNeeded();
+  await at(game, 'remind-row').evaluate((row) => row.scrollIntoView({ block: 'center' }));
   await game.picture('row-on', { also: ['small'] });
 
   // Sunday morning: whoever is out already is not asked to go out
@@ -182,4 +186,7 @@ test('it is still there after a night, and large letters fit on the smallest pho
   await isSwitched(game, true);
   await largeLetters(game);
   await game.picture('large', { languages: ['es'], also: ['small'] });
+  await game.page.setViewportSize({ width: 320, height: 568 });
+  await at(game, 'remind-note').scrollIntoViewIfNeeded();
+  await game.picture('large-below', { languages: ['es'] });
 });

@@ -111,8 +111,8 @@ describe('days and hours to choose from', () => {
   it('are written down as people say them', () => {
     const [en, es] = [createTranslator('en'), createTranslator('es')];
     expect(remindText(en, SUGGESTION).replace(/\u00a0/g, ' ')).toBe('Saturday and Sunday, 10:00 AM');
-    expect(remindText(es, SUGGESTION)).toBe('Cada sábado y domingo, a las 10:00');
-    expect(remindText(es, { days: [6, 1], minute: 990 })).toBe('Cada lunes y sábado, a las 16:30');
+    expect(remindText(es, SUGGESTION)).toBe('Sábado y domingo, 10:00');
+    expect(remindText(es, { days: [6, 1], minute: 990 })).toBe('Lunes y sábado, 16:30');
     expect(remindText(en, null)).toBe('Off');
   });
 });

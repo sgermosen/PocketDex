@@ -276,8 +276,13 @@ test('Pieceful grows up with two thumbs, and with two touches for big buttons', 
 
   await game.do((g) => g.nav.reset('globe'));
   await game.do((g) => g.stores.device.getState().change({ bigButtons: true, calmMotion: true, leftHanded: true }));
-  const second = await visit(game, setting);
+  const second = await visit(game, { ...setting, player: { ...BAG, ...RICH } });
   await game.picture('left-handed');
+  // one touch each: nothing has to be pulled or held
+  await game.tap(/^Marshmallow/);
+  await expect.poll(async () => (await friend(game, second))!.fedCount).toBe(1);
+  await game.tap(/^To level 2/);
+  expect((await friend(game, second))!.level).toBe(2);
   await game.page.getByTestId('glow-up').last().click();
   await game.tap('One thumb');
   await expect(game.text('One thumb is there. Now the other one!')).toBeVisible();

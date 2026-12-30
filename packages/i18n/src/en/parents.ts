@@ -59,8 +59,8 @@ export const parents = {
     when: '{days}, {time}',
     /** What the phone says. Always this sentence: nobody asks, waits or misses anybody. */
     note: 'You asked me to remind you: a little walk together?',
-    switch: 'A reminder on this phone',
-    silent: 'Once or twice a week. When nobody opens the game, it stops by itself.',
+    switch: 'Remind me',
+    silent: 'Only on this phone. If nobody opens the game any more, it stops by itself.',
     days: 'Which days? One or two',
     hour: 'At what time?',
     earlier: 'Earlier',
@@ -68,7 +68,6 @@ export const parents = {
     school: 'From Monday to Friday it comes after school, from {time} on.',
     how: 'This is what you will read',
     quiet: 'Your phone keeps us quiet. You can change that in its settings.',
-    phone: 'Settings of the phone',
   },
   /** Closes the room behind it. */
   giveBack: 'Done, give the phone back',

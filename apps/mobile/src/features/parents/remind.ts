@@ -11,11 +11,14 @@ const IN_ORDER = [...SCHOOL_DAYS, ...WEEKEND];
 export const weekdayName = (t: Translator, day: number, style?: 'long' | 'short'): string =>
   t.weekday(`2026-02-0${day + 1}`, style);
 
+/** Spanish writes its days small, but not at the beginning of a line. */
+export const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
 /** "Saturday and Sunday, 10:00 AM" */
 export const remindText = (t: Translator, reminder: Reminder | null): string =>
   reminder
     ? t('parents.remind.when', {
-        days: t.list(IN_ORDER.filter((day) => reminder.days.includes(day)).map((day) => weekdayName(t, day))),
+        days: capital(t.list(IN_ORDER.filter((day) => reminder.days.includes(day)).map((day) => weekdayName(t, day)))),
         time: t.time(reminder.minute),
       })
     : t('parents.remind.off');

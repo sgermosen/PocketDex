@@ -444,7 +444,7 @@ Change the first sentence so that it fits the person. Keep it this short.
 </details>
 
 <details>
-<summary><b>Park or nature centre</b> · Eight places to look up (<code>game quiet add</code> leaves a corner alone in every game, <code>docs/OPERATIONS.md</code>)</summary>
+<summary><b>Park or nature centre</b> · Eight places to look up (<code>game quiet add</code> leaves a corner alone in every game: <code>infra/README.md</code>)</summary>
 
 > Dear {{CONTACT_NAME}},
 >

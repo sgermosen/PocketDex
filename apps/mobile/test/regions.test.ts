@@ -147,6 +147,52 @@ describe('the map of a phone', () => {
     expect(quietOf(maps.at(-1)!)).toEqual([{ x: 5, y: 6, r: 80 }]);
   });
 
+  it('is there without a network although nobody has made one of its squares, and "not here" waits for nobody', async () => {
+    const answer = phone.server.routes[ATLAS]!;
+    phone.server.routes[ATLAS] = (question) => {
+      if (`12/${question.params!.x}/${question.params!.y}` === SQUARES[0])
+        throw new NetError('notFound', 'no map', 404);
+      return answer(question);
+    };
+    await now().removeGlobe();
+    await now().placeGlobe(GLOBE);
+    phone.server.requests.length = 0;
+    // a slow network outside: whoever says "not safe" does not stand there and wait for a square that is not there
+    await now().keepQuiet(POS);
+    expect(asked()).toBe(0);
+    expect(maps.at(-1)!.map(({ id }) => id)).toEqual(SQUARES.slice(1));
+
+    later(DAY);
+    phone.server.online = false;
+    await start();
+    await device.loadRegions();
+    expect(now().region).toBe('ready');
+    expect(maps.at(-1)!.map(({ id }) => id)).toEqual(SQUARES.slice(1));
+
+    // somebody has made it: it comes on the next day without anybody doing anything
+    phone.server.online = true;
+    phone.server.routes[ATLAS] = answer;
+    await device.renewRegions();
+    expect(maps.at(-1)!.map(({ id }) => id)).toEqual(SQUARES);
+  });
+
+  it('is drawn without the dangerous place also when the phone has no room left to write it down', async () => {
+    taken[SQUARES[0]!] = [{ x: 5, y: 6, r: 80 }];
+    later(DAY);
+    const { set } = phone.local;
+    phone.local.set = async (key, value) => {
+      if (key.startsWith('region/')) throw new Error('No space left on device');
+      return set.call(phone.local, key, value);
+    };
+    await device.renewRegions();
+    expect(quietOf(maps.at(-1) ?? [])).toHaveLength(1);
+    phone.local.set = set;
+    // it was not written down, so it is asked for once more
+    phone.server.requests.length = 0;
+    await device.renewRegions();
+    expect(asked()).toBeGreaterThan(0);
+  });
+
   it('stays when nobody answers, and is asked for as soon as somebody does', async () => {
     taken[SQUARES[0]!] = [{ x: 5, y: 6, r: 80 }];
     later(DAY);

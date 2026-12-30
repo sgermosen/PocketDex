@@ -109,7 +109,7 @@ export function ParentsScreen() {
       {isGrownUp ? (
         <Rows>
           <Row
-            icon="watch"
+            icon="calendar"
             title={t('parents.remind.title')}
             text={remindText(t, reminder)}
             onPress={() => nav.tray(RemindTray)}

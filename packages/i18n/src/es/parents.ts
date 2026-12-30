@@ -46,10 +46,10 @@ export const parents = {
   remind: {
     title: 'Recordarme un paseo',
     off: 'No',
-    when: 'Cada {days}, a las {time}',
+    when: '{days}, {time}',
     note: 'Me pediste que te lo recordara: ¿un paseíto en familia?',
-    switch: 'Un recordatorio en este teléfono',
-    silent: 'Una o dos veces por semana. Si nadie abre el juego, se calla solo.',
+    switch: 'Recuérdame',
+    silent: 'Solo en este teléfono. Si ya nadie abre el juego, se calla solo.',
     days: '¿Qué días? Uno o dos',
     hour: '¿A qué hora?',
     earlier: 'Más temprano',
@@ -57,7 +57,6 @@ export const parents = {
     school: 'De lunes a viernes llega después de la escuela, desde las {time}.',
     how: 'Esto es lo que vas a leer',
     quiet: 'Tu teléfono no nos deja sonar. Puedes cambiarlo en sus ajustes.',
-    phone: 'Ajustes del teléfono',
   },
   giveBack: 'Listo, devolver el teléfono',
 

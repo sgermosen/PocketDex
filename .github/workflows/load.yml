@@ -31,7 +31,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - id: read
-        env: { MESSAGES: "${{ github.event_name == 'workflow_dispatch' && toJSON(format('[load] {0}', github.event.inputs.settings)) || toJSON(github.event.commits.*.message) }}" }
+        env:
+          {
+            MESSAGES: "${{ github.event_name == 'workflow_dispatch' && toJSON(format('[load] {0}', github.event.inputs.settings)) || toJSON(github.event.commits.*.message) }}",
+          }
         run: node tools/load/wish.mjs >> "$GITHUB_OUTPUT"
 
   rehearse:
