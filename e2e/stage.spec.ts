@@ -25,7 +25,7 @@ const SCENES: Record<string, StageScene> = {
 
 async function show(game: Game, scene: StageScene): Promise<void> {
   await game.do((g, wanted) => g.scene(wanted), scene);
-  expect(await game.do((g) => g.stage(40_000)), 'the scene should be ready').toBe(true);
+  expect(await game.do((g, ms) => g.stage(ms), 40_000 * PATIENCE), 'the scene should be ready').toBe(true);
 }
 /** Out for a walk, with a few footprints behind the keeper. */
 async function stroll(game: Game): Promise<void> {
@@ -36,7 +36,7 @@ async function stroll(game: Game): Promise<void> {
     await g.walk(40, 20);
   });
   // a walk begins outside of the globe, and the camera flies in
-  expect(await game.do((g) => g.stage(60_000, true)), 'the globe should be ready').toBe(true);
+  await game.everythingOnStage({ seconds: 60 });
 }
 const keeperOf = (game: Game): Promise<KeeperLook> =>
   game.do((g) => {
@@ -116,7 +116,7 @@ test('globe-water: the water of a town, and nobody at its edge', async ({ game }
     await g.walk(5, 0);
     g.scene({ kind: 'globe', view: 'follow' });
   });
-  expect(await game.do((g) => g.stage(40_000))).toBe(true);
+  expect(await game.do((g, ms) => g.stage(ms), 40_000 * PATIENCE)).toBe(true);
   await game.page.waitForTimeout(2_500);
   await game.picture('globe-water', { languages: ['en'] });
 });
@@ -301,7 +301,6 @@ test.describe('garden', () => {
     const before = await places(game);
     await turn();
     await expect.poll(async () => furthest(before, await places(game))).toBeGreaterThan(30);
-    // the buttons of the screen lie below the pots: without a finger they fit again
     await expect.poll(async () => furthest(before, await places(game)), { timeout: 40_000 * PATIENCE }).toBeLessThan(2);
 
     await lookAt(other);
@@ -310,6 +309,28 @@ test.describe('garden', () => {
     await turn();
     await lookAt(other);
     expect(furthest(straight, await places(game))).toBeLessThan(2);
+
+    // under its real screen: the small buttons lie right below their pots, or they are not there
+    await game.page.setViewportSize(SIZES.small);
+    await game.do((g) => {
+      g.nav.reset('garden');
+      g.scene(null);
+    });
+    const chip = (pot: number) => game.page.getByTestId(`pot-${pot}`).last();
+    const besideTheirPots = async (): Promise<number> => {
+      await game.everythingOnStage({ longer: 0.3 });
+      const pots = await game.do((g) => g.touchables().filter(({ tap }) => tap.on === 'pot'));
+      const aside = pots.map(async ({ tap, x }) => {
+        const box = (await chip('id' in tap ? tap.id : 0).boundingBox())!;
+        return Math.abs(box.x + box.width / 2 - x);
+      });
+      return Math.max(...(await Promise.all(aside)));
+    };
+    expect(await besideTheirPots()).toBeLessThan(24);
+    await turn();
+    await expect(chip(1)).toHaveCount(0);
+    await expect(chip(1)).toHaveCount(1, { timeout: 40_000 * PATIENCE });
+    expect(await besideTheirPots()).toBeLessThan(24);
   });
 
   test('garden in which somebody stays until the night, and the day after', async ({ game }) => {

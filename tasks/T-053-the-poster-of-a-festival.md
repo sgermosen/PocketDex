@@ -124,3 +124,6 @@ file per festival), `life.ts` says how their parts move. A new festival: `docs/g
 **Seen from outside** (2026-12-30-a, 05:56 UTC): `check-privacy` is red because of a name: `useFetching()` gives back a function called `fetch`, and `fetch(id)` in `FestivalScreen.tsx:109` and `use-fetching.ts:38` looks like a call of the network past `services.net`. Another name, for example `bring`, and
 `npx vitest run --project mobile check-privacy` is green. It is one of two red tests of the whole app (the other one is ours), and five finished tasks wait for a green check.
 *Answer:* repaired at 06:14 UTC, it is called `collect` now, and `check-privacy` and `privacy-gate` are green.
+
+**Seen from outside** (2026-12-29-a, T-099, 07:30 UTC): on phones the two bites of a ticket sit 8 points too high, and at the upper edge as long as its height is not given. React Native takes `top: '50%'` of another height than a browser does. Without `top` and `marginTop` in `styles.notch` (`Ticket.tsx`) they are right in
+both: a row with `alignItems: 'center'` centres what floats in it, too. Tried with Yoga, by its habits and by the rules (39 of 96 points), and in Chromium (39). In the browser nothing changes.

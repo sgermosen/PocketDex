@@ -52,9 +52,9 @@ export const placeGlobe = {
     south: 'Further south',
     west: 'Further west',
     coming: 'The streets are on their way.',
-    missing: 'The streets are not here yet. You can place the globe all the same.',
+    missing: 'The streets are not here yet. You can place the globe all\u00a0the\u00a0same.',
     /** Not a matter of the connection: nobody has made it. */
-    none: 'We have no map of this place yet. The globe can stand here all the same.',
+    none: 'We have no map of this place yet. The globe can stand here all\u00a0the\u00a0same.',
     size: 'Size of the globe',
     reach: {
       one: '{distance}, about {count} minute to\u00a0the\u00a0edge',

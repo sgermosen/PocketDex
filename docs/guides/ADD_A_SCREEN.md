@@ -300,6 +300,7 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
 | play an effect | `const stage = useStageApi(); stage.cue({ cue: 'trick', key: uid, trick })`. During a change of scene it waits up to 4 seconds |
 | hear taps | `useEffect(() => stage.onTap((tap) => { if (tap.on === 'creature') open(tap.key); }), [stage, open])` |
 | know that it can be seen | `stage.ready()` |
+| lay a button on a place of the picture | Take it away while `useTurned()`: a finger has turned the picture. In the garden it comes back by itself, and the buttons with it (`features/garden/PotChips.tsx`) |
 | take a picture | `const uri = await stage.snapshot()`, null = this phone has no 3D view. After `askOnce()`: `services.device.saveImage(uri)` or `shareImage(uri)`. There is only ever one; `await stage.forgetPicture()` throws it away |
 | show friends in the real room | `const room = useRealRoom(mode)`, see below |
 
@@ -313,7 +314,7 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
 | `match` | `realm`, `own`, `ownActive`, `foe`, `resting` | `cheer leave` | creature |
 | `campfire` | `friends`, `keeper` | | creature, keeper |
 | `photo` | `creatures` (one to three, side by side; each has its own `clip`), `realm`, `keeper?`. Whoever joins later walks in. The only scene that is ever photographed | | creature, keeper |
-| `garden` | `focus?` = uid of a friend or `pot-<id>`: the camera goes there, the friend stays and looks at us. Reads friends, pots and the time of day by itself | | creature, pot, door (`to` 'shop' 'wardrobe' 'photo'), ground |
+| `garden` | `focus?` = uid of a friend or `pot-<id>`: the camera goes there, the friend stays and looks at us. Reads friends, pots and the time of day by itself, and plays the sound of a touch, too | | creature, pot, door (`to` 'shop' 'wardrobe' 'photo'), ground |
 
 All scenes answer `shake confetti trick clip hearts`. A creature is `{ key: uid, speciesId, prismatic, size }`, a keeper `{ avatar: player.profile.avatar, equipped: player.wardrobe.equipped }`. Values such as `mist`,
 `step` or `ownActive` change inside the scene; another kind, creature or globe closes a curtain of mist for about a second.

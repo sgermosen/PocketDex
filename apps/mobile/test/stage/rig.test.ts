@@ -83,11 +83,12 @@ describe('camera operator', () => {
 
   it('goes back to its view when nobody touches the picture any more, where the set wants that', () => {
     const LOOK_ROUND = { yaw: 60, pitch: [10, 50] as [number, number], zoom: [0.35, 1.15] as [number, number] };
-    const after = (seconds: number, returns: boolean, calm = false): Shot => {
+    const after = (seconds: number, returns: boolean, calm = false): Shot & { turned: boolean } => {
       const rig = createRig();
       rig.setCalm(calm);
       rig.allow({ ...LOOK_ROUND, returns });
       rig.jump(FAR);
+      expect(rig.turned).toBe(false);
       rig.touch(true);
       rig.turn(45, -12);
       rig.zoom(0.5);
@@ -96,11 +97,12 @@ describe('camera operator', () => {
       expect(rig.shot.yaw).toBeCloseTo(45);
       rig.touch(false);
       for (let i = 0; i < 60 * seconds; i++) rig.step(FRAME);
-      return rig.shot;
+      return { ...rig.shot, turned: rig.turned };
     };
     // it leaves time to look, and a picture that is turned again and again never pulls at the finger
-    expect(after(4.5, true)).toMatchObject({ yaw: expect.closeTo(45), pitch: expect.closeTo(18) });
+    expect(after(4.5, true)).toMatchObject({ yaw: expect.closeTo(45), pitch: expect.closeTo(18), turned: true });
     const home = after(12, true);
+    expect(home.turned).toBe(false);
     expect(home.yaw).toBeCloseTo(FAR.yaw, 0);
     expect(home.pitch).toBeCloseTo(FAR.pitch, 0);
     expect(home.distance).toBeCloseTo(FAR.distance, 0);
