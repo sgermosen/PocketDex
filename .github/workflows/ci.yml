@@ -29,7 +29,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      # the whole game is eight hours of work for the machines that GitHub gives us, and `npm run look` and the native apps would wait behind every push.
+      # the whole game is six hours of work for the machines that GitHub gives us, and `npm run look` and the native apps would wait behind every push.
       # So it is played two hours after the last time, for a pull request, and when a commit asks for it: [whole game]
       - id: whole
         env:
@@ -106,13 +106,14 @@ jobs:
   e2e:
     needs: check
     if: ${{ !cancelled() && needs.check.outputs.whole }}
-    # one machine alone would need eight hours. GitHub gives us about fourteen at a time: eight for this leave six for the fast check, for `npm run look` and for
-    # the native apps
-    name: The real app against a real server, part ${{ matrix.part }} of 16
+    # one machine alone would need six hours. GitHub gives us about fourteen at a time: eight for this leave six for the fast check, for `npm run look` and for
+    # the native apps. Every part gets the same number of tests, and those that draw in 3D stand side by side: before you change the number of parts,
+    # look where the borders fall. Twenty have forty minutes for the longest one, sixteen fifty, and twenty-four forty-six
+    name: The real app against a real server, part ${{ matrix.part }} of 20
     strategy:
       fail-fast: false
       max-parallel: 8
-      matrix: { part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] }
+      matrix: { part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -131,7 +132,7 @@ jobs:
           restore-keys: assets-
       - run: test ! -f build/assets/manifest.json || node tools/bundle-assets.mjs
       # it stops by itself before the machine is taken away: only then does it say why something was red
-      - run: npm run e2e -- --shard=${{ matrix.part }}/16 --global-timeout=3240000
+      - run: npm run e2e -- --shard=${{ matrix.part }}/20 --global-timeout=3240000
       # pictures of every state, for people: look at them before you say that a screen is finished
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
