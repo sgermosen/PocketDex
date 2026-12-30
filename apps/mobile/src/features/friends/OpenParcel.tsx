@@ -19,6 +19,7 @@ import {
   useText,
   Words,
 } from '../../ui/index.ts';
+import { isLow } from './friends.ts';
 import type { Hands } from './hands.ts';
 import { Inside, Picture } from './Inside.tsx';
 import { Parcel } from './Parcel.tsx';
@@ -53,7 +54,7 @@ export function OpenParcel({ parcel, sender, hands, behind, onShake, onDone, onG
   const { state, error } = hands;
   const open = state === 'open';
   const idle = useIdle(state);
-  const size = Math.round(Math.max(132, Math.min(330, width * 0.6, height * 0.27)));
+  const size = Math.round(Math.max(128, Math.min(330, width * 0.6, height * (isLow(height) ? 0.23 : 0.27))));
 
   const shake = (): void => {
     onShake();

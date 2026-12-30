@@ -41,12 +41,7 @@ export function MarkedFace({ avatar, size, sign = null }: MarkedFaceProps) {
       <KeeperMedallion avatar={avatar} size={size} label="" />
       {sign ? (
         <Animated.View
-          style={[
-            styles.sign,
-            { width: corner, height: corner, borderRadius: corner / 2 },
-            yes && styles.yes,
-            pop,
-          ]}
+          style={[styles.sign, { width: corner, height: corner, borderRadius: corner / 2 }, yes && styles.yes, pop]}
         >
           <Icon name={sign} size={corner - 10} color={yes ? colours.cream : colours.ink} />
         </Animated.View>

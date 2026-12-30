@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the app on the running emulator, starts it, takes pictures and fails when it stumbles or crashes.
+# Installs the app on the running emulator, starts it, takes pictures, opens an invitation and fails when it stumbles or crashes.
 set -euo pipefail
 mkdir -p smoke
 apk=$(ls apps/mobile/android/app/build/outputs/apk/release/*.apk | head -1)
@@ -21,6 +21,9 @@ sleep 25 && adb exec-out screencap -p > smoke/1-start.png
 adb shell input tap 540 1400 && sleep 8 && adb exec-out screencap -p > smoke/2-after-tap.png
 # the emulator draws 3D on the processor and translates every ARM instruction: give the first 3D picture a minute more
 sleep 45 && adb exec-out screencap -p > smoke/3-later.png
+# an invitation into a family, as the camera of the phone opens it. A question for a grown-up has to lie over the picture then
+adb shell am start -W -a android.intent.action.VIEW -d "'mirabrilla://join?code=BCDFGHJK'" "$package" | tee smoke/link.txt || true
+sleep 8 && adb exec-out screencap -p > smoke/4-invitation.png
 pid=$(adb shell pidof "$package" | tr -d '\r' || true)
 adb logcat -d > smoke/logcat.txt
 adb logcat -d -b crash > smoke/crash.txt
@@ -39,3 +42,4 @@ fi
 adb shell pidof "$package" || { echo "--- the app is no longer running"; exit 1; }
 # a painted sky is not enough: the app hides a broken 3D engine kindly (apps/mobile/src/nav/Backdrop.tsx)
 grep -q "Acquired sRGB framebuffer" smoke/logcat.txt || { echo "--- the 3D view got no surface"; exit 1; }
+grep -q "Status: ok" smoke/link.txt || { echo "--- the app does not open its own links: scheme in apps/mobile/app.config.ts"; exit 1; }
