@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { Ctx } from '../src/index.ts';
 import {
   BALANCE,
+  claimsIn,
   DAY,
   dayKey,
   execute,
@@ -17,6 +18,7 @@ import {
   spawnWindow,
   wildAt,
   windowEnd,
+  withClockPutBack,
 } from '../src/index.ts';
 import { Play, WEDNESDAY } from './support/play.ts';
 import { later, likelyCommand } from './support/random-play.ts';
@@ -251,4 +253,28 @@ it('whatever somebody writes there, the player stays whole and nobody has two fr
       expect(next.ok && brokenPromises(next.state, toy, p.now), `family ${seed}, command ${i}`).toEqual([]);
     }
   }
+  // four thousand commands: alone this takes three seconds, on a busy machine more than twice as long
+}, 30_000);
+
+describe('a phone that puts its own player right', () => {
+  it('keeps what everything had left, and knows whom the family has met', () => {
+    const p = Phone.withAccount();
+    const { now } = p;
+    p.set((s) => {
+      s.boosts = [{ stat: 'thread', multiplier: 2, until: now + DAY + 10 * MINUTE }];
+      s.claims = { 'w:1': now + DAY + HOUR, 's:3:1': now + HOUR };
+    });
+    const before = JSON.parse(JSON.stringify(p.state)) as typeof p.state;
+    const from = { kind: 'wild', slot: 4, window: spawnWindow(now + DAY), ring: 0 } as const;
+    const [[key, until]] = claimsIn({ type: 'purify.start', from, mode: 'steps' }) as [[string, number]];
+    const right = withClockPutBack(p.state, DAY, now, { [key]: until });
+    expect(right.boosts[0]!.until).toBe(now + 10 * MINUTE);
+    expect(right.claims).toEqual({ 'w:1': now + HOUR, 's:3:1': now + HOUR, [key]: until });
+    expect(until).toBeGreaterThan(now + DAY);
+    expect(right.updatedAt).toBe(now);
+    // the walk goes on where it really is
+    expect(right.outing).toMatchObject({ seenAt: now, aheadBy: DAY });
+    expect(right).toMatchObject({ wallet: before.wallet, creatures: before.creatures, day: before.day });
+    expect(p.state).toEqual(before);
+  });
 });

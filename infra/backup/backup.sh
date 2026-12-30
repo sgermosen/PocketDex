@@ -7,7 +7,8 @@
 #   backup list                 show what is there
 #   backup check                fail when the newest backup is too old (health check)
 #   backup restore FILE NEW_DB  restore into a new or empty database and compare it with the backup's own list
-#   backup forget NEW_DB [yes]  before the switch: who has left PGDATABASE since the backup, leaves NEW_DB too
+#   backup forget NEW_DB [yes]  before the switch: who has left PGDATABASE since the backup, leaves NEW_DB too, and whoever
+#                               was paused or has a new password since then has that there as well
 #   backup switch NEW_DB        put NEW_DB in the place of PGDATABASE; the old one is kept under another name
 #   backup fingerprint          rows and checksum of every table of PGDATABASE
 #
@@ -22,7 +23,7 @@ BACKUP_EVERY_HOURS=${BACKUP_EVERY_HOURS:-6}
 BACKUP_KEEP_DAYS=${BACKUP_KEEP_DAYS:-14}
 BACKUP_PUBLIC_KEY_FILE=${BACKUP_PUBLIC_KEY_FILE:-/run/secrets/backup_public_key}
 BACKUP_PRIVATE_KEY_FILE=${BACKUP_PRIVATE_KEY_FILE:-/run/secrets/backup_private_key}
-SQL_DIR=/usr/local/share/backup
+SQL_DIR=${SQL_DIR:-/usr/local/share/backup}
 
 # Same shape as the log lines of the server: one JSON object per line.
 log() { printf '{"level":"%s","time":"%s","name":"backup","msg":"%s"}\n' "$1" "$(date -u +%FT%TZ)" "$2" >&2; }
@@ -167,21 +168,40 @@ restore() {
   sql --dbname="$target" --command="UPDATE accounts SET verify_sent_at = $(date +%s)000 WHERE verified_at IS NULL"
 }
 
-# A backup brings back people who have left since then, and forgets who has confirmed the address. As long as the live
-# database is there, it knows better.
+# A backup brings back people who have left since then, forgets who has confirmed the address, and opens doors again that
+# were closed: for somebody who was paused, for a password that a stranger knew. As long as the live database is there, it
+# knows better. Nobody may read any of it here: errors come without the line that they are about.
 forget() {
   local target=${1:?which restored database?} sure=${2:-}
+  sql --command='SELECT 1' >/dev/null ||
+    die "$PGDATABASE does not answer, so nobody knows what has happened since the backup. infra/README.md says what to do by hand"
   {
     echo 'BEGIN;'
-    echo 'CREATE TEMP TABLE here (player_id UUID PRIMARY KEY, delete_after BIGINT, verified_at BIGINT, verify_sent_at BIGINT);'
-    echo 'COPY here FROM STDIN;'
-    sql --command='COPY (SELECT p.id, a.delete_after, a.verified_at, a.verify_sent_at FROM players p
-                         LEFT JOIN accounts a ON a.player_id = p.id) TO STDOUT'
-    echo '\.'
+    take here 'player_id UUID PRIMARY KEY, delete_after BIGINT, verified_at BIGINT, verify_sent_at BIGINT, password_hash TEXT,
+               suspended BOOLEAN, paused_at BIGINT, paused_why TEXT, paused_with_family BOOLEAN' \
+      'SELECT p.id, a.delete_after, a.verified_at, a.verify_sent_at, a.password_hash,
+              p.suspended, p.paused_at, p.paused_why, p.paused_with_family
+         FROM players p LEFT JOIN accounts a ON a.player_id = p.id'
+    take here_phones 'id UUID PRIMARY KEY' \
+      "SELECT s.id FROM sessions s JOIN players p ON p.id = s.player_id WHERE p.role = 'kid'"
+    take here_friendships 'id UUID PRIMARY KEY' 'SELECT id FROM friendships'
+    take here_ended 'id UUID PRIMARY KEY, a_id UUID, b_id UUID, since BIGINT, ended_at BIGINT, ended_by UUID' \
+      'SELECT id, a_id, b_id, since, ended_at, ended_by FROM ended_friendships'
+    take here_log 'id BIGINT PRIMARY KEY, at BIGINT, staff_id UUID, actor TEXT, action TEXT, target TEXT, detail JSONB' \
+      "SELECT id, at, staff_id, actor, action, target, detail FROM audit WHERE detail ->> 'why' IS NOT NULL"
     cat "$SQL_DIR/forget.sql"
     if [[ $sure == yes ]]; then echo 'COMMIT;'; else echo 'ROLLBACK;'; fi
-  } | sql --dbname="$target"
+  } | sql --set=VERBOSITY=terse --set=SHOW_CONTEXT=never --dbname="$target"
   if [[ $sure == yes ]]; then echo "Done in $target."; else echo "Nothing is changed yet. When these numbers can be true: forget $target yes"; fi
+}
+
+# What the live database has, as a table for forget.sql. COPY keeps "nothing" (\N) and "empty" apart.
+take() {
+  local table=$1 columns=$2 rows=$3
+  echo "CREATE TEMP TABLE $table ($columns);"
+  echo "COPY $table FROM STDIN;"
+  sql --command="COPY ($rows) TO STDOUT"
+  echo '\.'
 }
 
 switch() {
