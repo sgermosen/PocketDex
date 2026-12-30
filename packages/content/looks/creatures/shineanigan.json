@@ -21,8 +21,9 @@
       ]
     },
     {
-      "id": "roofCorner", "mirror": true, "shape": "ball", "r": [0.09, 0.075, 0.06], "at": [0.33, 1, -0.05],
-      "rot": [0, 0, -26], "c": "a+6"
+      "id": "roofCorner", "mirror": true, "shape": "tube",
+      "path": [[0.2, 0.96, -0.05], [0.33, 0.99, -0.05], [0.45, 1.08, -0.05]], "r": [0.08, 0.075, 0.022],
+      "asp": [1, 0.8], "c": "a+6"
     },
     {
       "id": "cave", "shape": "slab", "out": "arch", "size": [1, 0.34], "depth": 0.24, "bevel": 0.06,

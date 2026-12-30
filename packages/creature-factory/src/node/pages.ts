@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
-import type { Browser, Page } from 'playwright';
 import { build } from 'esbuild';
+import type { Browser, Page } from 'playwright';
 import type { Factory } from '../page/main.ts';
 import { FACTORY } from './paths.ts';
 

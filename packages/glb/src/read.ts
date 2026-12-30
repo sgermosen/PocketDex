@@ -1,6 +1,6 @@
 import type { GltfJson, GltfPrimitive } from './json.ts';
+import { CHUNK_BIN, CHUNK_JSON, FLOAT, I8, I16, MAGIC, U16, U32 } from './json.ts';
 import type { GlbChannel, GlbDocument, GlbMaterial, MeshPart, Quat, Rgba, Vec3 } from './types.ts';
-import { CHUNK_BIN, CHUNK_JSON, FLOAT, I16, I8, MAGIC, U16, U32 } from './json.ts';
 
 const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 } as const;
 
@@ -30,7 +30,12 @@ export function readGlb(bytes: Uint8Array): GlbDocument {
   const raw = (index: number): { values: number[]; normalized: boolean; componentType: number } => {
     const a = json.accessors![index]!;
     const size = SIZE[a.type];
-    const width = a.componentType === FLOAT || a.componentType === U32 ? 4 : a.componentType === U16 || a.componentType === I16 ? 2 : 1;
+    const width =
+      a.componentType === FLOAT || a.componentType === U32
+        ? 4
+        : a.componentType === U16 || a.componentType === I16
+          ? 2
+          : 1;
     const values = Array<number>(a.count * size).fill(0);
     if (a.bufferView === undefined) return { values, normalized: !!a.normalized, componentType: a.componentType };
     const v = json.bufferViews![a.bufferView]!;
@@ -41,19 +46,34 @@ export function readGlb(bytes: Uint8Array): GlbDocument {
       for (let k = 0; k < size; k++) {
         const at = start + i * stride + k * width;
         values[i * size + k] =
-          a.componentType === FLOAT ? data.getFloat32(at, true)
-          : a.componentType === U32 ? data.getUint32(at, true)
-          : a.componentType === U16 ? data.getUint16(at, true)
-          : a.componentType === I16 ? data.getInt16(at, true)
-          : a.componentType === I8 ? data.getInt8(at)
-          : data.getUint8(at);
+          a.componentType === FLOAT
+            ? data.getFloat32(at, true)
+            : a.componentType === U32
+              ? data.getUint32(at, true)
+              : a.componentType === U16
+                ? data.getUint16(at, true)
+                : a.componentType === I16
+                  ? data.getInt16(at, true)
+                  : a.componentType === I8
+                    ? data.getInt8(at)
+                    : data.getUint8(at);
       }
     }
     return { values, normalized: !!a.normalized, componentType: a.componentType };
   };
   const floats = (index: number): Float32Array => {
     const r = raw(index);
-    const scale = !r.normalized ? 1 : r.componentType === U16 ? 1 / 65535 : r.componentType === I16 ? 1 / 32767 : r.componentType === I8 ? 1 / 127 : r.componentType === FLOAT ? 1 : 1 / 255;
+    const scale = !r.normalized
+      ? 1
+      : r.componentType === U16
+        ? 1 / 65535
+        : r.componentType === I16
+          ? 1 / 32767
+          : r.componentType === I8
+            ? 1 / 127
+            : r.componentType === FLOAT
+              ? 1
+              : 1 / 255;
     return scale === 1 ? Float32Array.from(r.values) : Float32Array.from(r.values, (x) => Math.max(-1, x * scale));
   };
   /** 0-255 bytes from any colour or weight encoding. */
@@ -71,7 +91,9 @@ export function readGlb(bytes: Uint8Array): GlbDocument {
     let colors = a['COLOR_0'] === undefined ? undefined : bytes255(a['COLOR_0']);
     if (colors && colors.length === count * 3) {
       const rgb = colors;
-      colors = Uint8Array.from({ length: count * 4 }, (_, i) => (i % 4 === 3 ? 255 : rgb[Math.floor(i / 4) * 3 + (i % 4)]!));
+      colors = Uint8Array.from({ length: count * 4 }, (_, i) =>
+        i % 4 === 3 ? 255 : rgb[Math.floor(i / 4) * 3 + (i % 4)]!,
+      );
     }
     return {
       positions,
@@ -104,7 +126,9 @@ export function readGlb(bytes: Uint8Array): GlbDocument {
       roughness: pbr.roughnessFactor ?? 1,
       ...(pbr.baseColorTexture ? { baseColorTexture: image(pbr.baseColorTexture.index) } : {}),
       ...(pbr.metallicRoughnessTexture ? { metallicRoughnessTexture: image(pbr.metallicRoughnessTexture.index) } : {}),
-      ...(m.normalTexture ? { normalTexture: image(m.normalTexture.index), normalScale: m.normalTexture.scale ?? 1 } : {}),
+      ...(m.normalTexture
+        ? { normalTexture: image(m.normalTexture.index), normalScale: m.normalTexture.scale ?? 1 }
+        : {}),
       ...(m.occlusionTexture ? { occlusionTexture: image(m.occlusionTexture.index) } : {}),
       ...(m.emissiveTexture ? { emissiveTexture: image(m.emissiveTexture.index) } : {}),
       ...(m.emissiveFactor ? { emissive: m.emissiveFactor as Vec3 } : {}),
@@ -127,8 +151,15 @@ export function readGlb(bytes: Uint8Array): GlbDocument {
       ...(n.skin !== undefined ? { skin: n.skin } : {}),
     })),
     roots: [...(json.scenes?.[json.scene ?? 0]?.nodes ?? [])],
-    meshes: (json.meshes ?? []).map((m, i) => ({ name: m.name ?? `mesh${i}`, parts: m.primitives.map((p) => part(p, m.extras?.targetNames ?? [])) })),
-    skins: (json.skins ?? []).map((s, i) => ({ name: s.name ?? `skin${i}`, joints: [...s.joints], inverseBind: floats(s.inverseBindMatrices!) })),
+    meshes: (json.meshes ?? []).map((m, i) => ({
+      name: m.name ?? `mesh${i}`,
+      parts: m.primitives.map((p) => part(p, m.extras?.targetNames ?? [])),
+    })),
+    skins: (json.skins ?? []).map((s, i) => ({
+      name: s.name ?? `skin${i}`,
+      joints: [...s.joints],
+      inverseBind: floats(s.inverseBindMatrices!),
+    })),
     materials,
     textures: (json.images ?? []).map((im, i) => {
       const v = json.bufferViews![im.bufferView!]!;
@@ -143,7 +174,9 @@ export function readGlb(bytes: Uint8Array): GlbDocument {
     animations: (json.animations ?? []).map((a, i) => ({
       name: a.name ?? `clip${i}`,
       channels: a.channels
-        .filter((c) => c.target.node !== undefined && ['translation', 'rotation', 'scale', 'weights'].includes(c.target.path))
+        .filter(
+          (c) => c.target.node !== undefined && ['translation', 'rotation', 'scale', 'weights'].includes(c.target.path),
+        )
         .map((c): GlbChannel => {
           const s = a.samplers[c.sampler]!;
           return {

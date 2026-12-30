@@ -108,15 +108,32 @@ export const REFERENCE: Record<string, () => string> = {
       ),
     ].join('\n'),
   surface: () => table(SURFACE),
-  finishes: () => rows('Finish', Object.entries(FINISHES).map(([name, f]) => [name, f.about])),
-  paints: () => joined(Object.entries(PAINTS).map(([name, p]) => word(name, p.about, inline(p.args, new Set()), p.example))),
+  finishes: () =>
+    rows(
+      'Finish',
+      Object.entries(FINISHES).map(([name, f]) => [name, f.about]),
+    ),
+  paints: () =>
+    joined(Object.entries(PAINTS).map(([name, p]) => word(name, p.about, inline(p.args, new Set()), p.example))),
   place: () => table(PLACE),
-  sockets: () => rows('Socket', Object.entries(SOCKETS).map(([name, s]) => [name, s.about])),
+  sockets: () =>
+    rows(
+      'Socket',
+      Object.entries(SOCKETS).map(([name, s]) => [name, s.about]),
+    ),
   kit: () => joined(DRAWERS.map(([title, parts]) => `#### ${title}\n\n${joined(Object.entries(parts).map(kitPart))}`)),
   face: () => table(FACE),
   eye: () => table(EYE),
-  eyes: () => rows('Kind of eye', Object.entries(EYES).map(([name, e]) => [name, e.about ?? ''])),
-  mouths: () => rows('Mouth', Object.entries(MOUTHS).map(([name, m]) => [name, m.about])),
+  eyes: () =>
+    rows(
+      'Kind of eye',
+      Object.entries(EYES).map(([name, e]) => [name, e.about ?? '']),
+    ),
+  mouths: () =>
+    rows(
+      'Mouth',
+      Object.entries(MOUTHS).map(([name, m]) => [name, m.about]),
+    ),
   stickers: () => table(STICKER),
   moves: () =>
     [

@@ -9,50 +9,62 @@
     { "id": "body", "shape": "ball", "at": [-0.42, 0.72, 0.46], "r": [0.4, 0.38, 0.37], "c": ["a-6", "a+12"] },
     { "id": "middle", "shape": "ball", "at": [0.02, 0.53, 0.02], "r": 0.35, "c": ["b-10", "b+8"] },
     { "id": "torso", "shape": "ball", "at": [0.52, 0.66, -0.46], "r": [0.52, 0.5, 0.52], "c": ["a-12", "a+6"] },
-    { "id": "hyphenA", "shape": "tube", "path": [[-0.32, 0.62, 0.34], [-0.1, 0.56, 0.12]], "r": 0.1, "c": "k" },
-    { "id": "hyphenB", "shape": "tube", "path": [[0.14, 0.56, -0.1], [0.36, 0.62, -0.3]], "r": 0.11, "c": "k" },
     {
-      "id": "book", "at": [0.52, 1.18, -0.46], "rot": [0, 44, 0],
+      "id": "hyphenA", "shape": "ring", "at": [-0.19, 0.62, 0.23], "rot": [74, -45, 0], "R": 0.17, "r": 0.05, "c": "w"
+    },
+    { "id": "hyphenB", "shape": "ring", "at": [0.2, 0.57, -0.15], "rot": [84, -45, 0], "R": 0.2, "r": 0.05, "c": "w" },
+    {
+      "id": "spine", "shape": "tube", "path": [[-0.4, 0, 0], [0, 0.07, 0], [0.4, 0, 0]], "at": [0.52, 1.22, -0.46],
+      "rot": [0, 44, 0], "r": 0.055, "c": "r-14", "mat": "cloth"
+    },
+    {
+      "id": "caseFront", "at": [0.52, 0.66, -0.46], "rot": [0, 44, 0],
       "parts": [
-        { "shape": "tube", "path": [[-0.42, 0, 0], [0.42, 0, 0]], "r": 0.055, "c": "r-14", "mat": "cloth" },
         {
-          "id": "caseFront", "at": [0, 0, 0.03], "rot": [-44, 0, 0], "joint": true, "move": ["sway", 3, 0.5, 0, 0],
-          "cheer": [-38, 0, 0],
+          "rot": [-44, 0, 0], "pivot": [0, 0.42, 0.4], "joint": true, "move": ["sway", 3, 0.5, 0, 0],
+          "cheer": [-34, 0, 0],
           "parts": [
             {
-              "shape": "slab", "out": "rect", "radius": 0.05, "size": [0.84, 0.66], "depth": 0.055, "bevel": 0.02,
-              "at": [0, -0.33, 0.075], "c": "r", "mat": "cloth", "deform": [["curl", -0.95]],
+              "shape": "slab", "out": "rect", "radius": 0.05, "size": [0.92, 0.78], "depth": 0.055, "bevel": 0.02,
+              "at": [0, 0, 0.605], "c": "r", "mat": "cloth", "deform": [["curl", -0.62], ["wrap", 1.1]], "rings": 4,
               "paint": [
                 { "p": "border", "c": "r-22", "w": 0.035, "inset": 0.03 },
-                { "p": "icons", "c": "#fff0c8", "shape": "house", "at": [[0.36, 0.44, 0.27, 0]] },
-                { "p": "icons", "c": "#3f8fc4", "shape": "arch", "at": [[0.36, 0.36, 0.09, 0]] },
-                { "p": "icons", "c": "#fff0c8", "shape": "cloud", "at": [[0.72, 0.62, 0.15, 0]] }
+                { "p": "icons", "c": "#fff0c8", "shape": "house", "at": [[0.36, 0.46, 0.3, 0]] },
+                { "p": "icons", "c": "#3f8fc4", "shape": "arch", "at": [[0.36, 0.38, 0.1, 0]] },
+                { "p": "icons", "c": "#fff0c8", "shape": "cloud", "at": [[0.73, 0.62, 0.17, 0]] }
               ]
             },
             {
-              "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.76, 0.6], "depth": 0.06, "bevel": 0.014,
-              "at": [0, -0.31, 0.025], "c": "w", "side": "w-14", "mat": "paper", "deform": [["curl", -0.95]]
-            }
-          ]
-        },
-        {
-          "id": "caseBack", "at": [0, 0, -0.03], "rot": [44, 0, 0], "joint": true, "move": ["sway", 3, 0.5, 0.5, 0],
-          "cheer": [38, 0, 0],
-          "parts": [
-            {
-              "shape": "slab", "out": "rect", "radius": 0.05, "size": [0.84, 0.66], "depth": 0.055, "bevel": 0.02,
-              "at": [0, -0.33, -0.075], "c": "r", "mat": "cloth", "deform": [["curl", 0.95]]
-            },
-            {
-              "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.76, 0.6], "depth": 0.06, "bevel": 0.014,
-              "at": [0, -0.31, -0.025], "c": "w", "side": "w-14", "mat": "paper", "deform": [["curl", 0.95]]
+              "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.84, 0.72], "depth": 0.055, "bevel": 0.014,
+              "at": [0, 0, 0.555], "c": "w", "side": "w-14", "mat": "paper",
+              "deform": [["curl", -0.57], ["wrap", 1.05]], "rings": 4
             }
           ]
         }
       ]
     },
     {
-      "id": "legs", "bone": "root",
+      "id": "caseBack", "at": [0.52, 0.66, -0.46], "rot": [0, 224, 0],
+      "parts": [
+        {
+          "rot": [-44, 0, 0], "pivot": [0, 0.42, 0.4], "joint": true, "move": ["sway", 3, 0.5, 0.5, 0],
+          "cheer": [-34, 0, 0],
+          "parts": [
+            {
+              "shape": "slab", "out": "rect", "radius": 0.05, "size": [0.92, 0.78], "depth": 0.055, "bevel": 0.02,
+              "at": [0, 0, 0.605], "c": "r", "mat": "cloth", "deform": [["curl", -0.62], ["wrap", 1.1]], "rings": 4
+            },
+            {
+              "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.84, 0.72], "depth": 0.055, "bevel": 0.014,
+              "at": [0, 0, 0.555], "c": "w", "side": "w-14", "mat": "paper",
+              "deform": [["curl", -0.57], ["wrap", 1.05]], "rings": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legs", "bone": "root", "pivot": [0.3, 0.2, 0],
       "parts": [
         {
           "shape": "tube", "path": [[-0.14, 0.34, 0.18], [-0.24, 0.2, 0.34], [-0.2, 0.06, 0.38]], "r": 0.038, "c": "k",

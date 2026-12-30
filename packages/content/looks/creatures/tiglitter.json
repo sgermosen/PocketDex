@@ -1,0 +1,19 @@
+{
+  "id": "tiglitter",
+  "name": "Tiglitter",
+  "memory": "You were a tiger until bath time. There was glitter in the bed until Easter.",
+  "pal": {"a": "#f58a2c", "b": "#ffe28a", "c": "#ffe6c8", "d": "#5a2a1c", "e": "#49b9c4", "p": "#ff9d84"},
+  "mat": "matte",
+  "yaw": -12,
+  "parts": [
+    {"id": "body", "shape": "lathe", "smooth": true, "c": "c", "prof": [[0, 0.06], [0.34, 0.08], [0.56, 0.32], [0.54, 0.66], [0.36, 1], [0.17, 1.26], [0.06, 1.42], [0, 1.45]], "paint": [{"p": "spray", "c": "a", "at": [0.64, 0.3], "r": 0.3, "squash": 0.5, "a": 0.45}, {"p": "spray", "c": "a", "at": [0.7, 0.62], "r": 0.24, "squash": 0.4, "a": 0.35}, {"p": "stripes", "c": "a", "n": 1, "w": 0.5, "shift": 0.25}, {"p": "icons", "c": "d", "shape": "leaf", "at": [[0.33, 0.74, 0.34, 78], [0.27, 0.56, 0.36, 90], [0.3, 0.37, 0.34, 100], [0.12, 0.66, 0.36, 90], [0.1, 0.42, 0.36, 90]]}, {"p": "stars", "c": "#fff0b0", "n": 150, "size": 0.75}], "deform": [["lean", 0.1, 0, 3]]},
+    {"use": "earRound", "r": 0.17, "mirror": false, "id": "earTiger", "c": "a", "inner": "c", "on": {"az": -58, "y": 0.72, "sink": 0.05, "upright": 0.5}},
+    {"id": "armTiger", "at": [-0.47, 0.52, 0.2], "joint": true, "cheer": [-16, 0, 0], "droop": [6, 0, 0], "parts": [{"shape": "tube", "path": [[0.02, 0.02, -0.08], [-0.06, -0.08, 0.14], [0.08, -0.16, 0.34], [0.26, -0.15, 0.42]], "r": [0.1, 0.09, 0.085, 0.095], "c": "a", "bands": [[0.3, 0.4, "d"], [0.52, 0.62, "d"]], "nu": 13, "nv": 16}]},
+    {"id": "armPale", "at": [0.5, 0.5, 0.2], "joint": true, "cheer": [-16, 0, 0], "droop": [6, 0, 0], "parts": [{"shape": "tube", "path": [[-0.02, 0.02, -0.08], [0.06, -0.08, 0.14], [-0.08, -0.17, 0.34], [-0.28, -0.17, 0.42]], "r": [0.1, 0.09, 0.085, 0.095], "c": ["c-6", "c"], "nu": 13, "nv": 16}]},
+    {"id": "flannel", "at": [0, 0.4, 0.55], "rot": [-8, 0, 5], "move": ["sway", 3, 0.6], "parts": [{"shape": "slab", "out": "rect", "radius": 0.06, "size": [0.52, 0.4], "depth": 0.07, "bevel": 0.03, "puff": 0.02, "at": [0, -0.13, 0], "c": "e", "mat": "cloth", "nu": 32, "rings": 6, "paint": [{"p": "border", "c": "e+30", "w": 0.045, "inset": 0.05}, {"p": "splat", "c": "a", "at": [[0.68, 0.44, 0.07], [0.3, 0.7, 0.05]]}], "deform": [["wave", 0.03, 1.5, 0.2]]}]},
+    {"use": "puddle", "r": [0.82, 0.68], "c": "a-4", "ripple": "b", "seed": 5},
+    {"use": "drop", "id": "drip", "size": 0.055, "c": "e+30", "at": [0.16, 0.05, 0.72], "move": ["pulse", 0.12, 0.7]}
+  ],
+  "face": {"y": 0.76, "gap": 0.44, "eye": {"kind": "round", "size": 0.175, "ink": "#43200f", "glow": "#ffd45c", "odd": 1.08}, "mouth": "o", "happy": "laugh", "sad": "wobble", "mouthY": -0.175, "mouthSize": 0.1, "blush": "p", "blushX": 0.33, "blushY": -0.14},
+  "pose": {"head": [-3, 0, -5]}
+}

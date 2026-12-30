@@ -56,7 +56,9 @@ export type StageTap =
   | { on: 'home' }
   | { on: 'pot'; id: number }
   | { on: 'keeper' }
-  | { on: 'ground'; pos: Vec2 };
+  | { on: 'ground'; pos: Vec2 }
+  /** Garden: Nana's stall, the wardrobe, the picture frame, the fire. */
+  | { on: 'door'; door: 'stall' | 'wardrobe' | 'photo' | 'campfire' };
 
 export interface StageApi {
   cue(cue: StageCue): void;

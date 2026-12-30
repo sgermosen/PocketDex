@@ -1,0 +1,46 @@
+{
+  "id": "pieceful",
+  "name": "Pieceful",
+  "memory": "Everybody is looking for it under the table. It has never been so popular.",
+  "pal": { "a": "#5cb88a", "b": "#f7d774", "c": "#d9b98a", "d": "#3f8f68", "e": "#fff6e2", "f": "#8a5a33", "g": "#b9aec4", "s": "#a9def0" },
+  "mat": "vinyl",
+  "yaw": -20,
+  "parts": [
+    {
+      "id": "body", "shape": "cutout", "out": "puzzle", "knobs": [1, 1, -1, -1], "size": [1.34, 1.34], "depth": 0.3, "bevel": 0.034, "at": [0, 0.56, 0], "c": "a", "side": "c",
+      "paint": [
+        { "p": "grad", "from": "a-4", "to": "s", "v": [0.6, 0.68] },
+        { "p": "waves", "c": "a+22", "n": 3, "v": [0.18, 0.52], "count": 3, "amp": 0.02, "w": 0.018, "a": 0.7 },
+        { "p": "icons", "shape": "flower", "petals": 9, "c": "b", "at": [[0.8, 0.8, 0.44, 10]] },
+        { "p": "icons", "shape": "circle", "c": "f", "at": [[0.8, 0.8, 0.17]] },
+        { "p": "icons", "shape": "flower", "petals": 6, "c": "e", "at": [[0.27, 0.27, 0.1], [0.7, 0.24, 0.085], [0.76, 0.34, 0.06]] },
+        { "p": "icons", "shape": "circle", "c": "b", "at": [[0.27, 0.27, 0.036], [0.7, 0.24, 0.032]] }
+      ]
+    },
+    { "use": "foot", "x": 0.27, "z": 0.05, "r": [0.125, 0.09, 0.19], "c": "d" },
+    {
+      "id": "armL", "at": [-0.24, 0.55, 0.05], "move": ["sway", 3, 0.5], "cheer": [0, 0, -46], "droop": [0, 0, 60],
+      "parts": [
+        { "shape": "tube", "path": [[0.1, 0, 0], [-0.16, -0.03, 0.1], [-0.33, 0.1, 0.16], [-0.3, 0.32, 0.17]], "r": [0.06, 0.056, 0.056, 0.06], "c": "d" },
+        { "shape": "ball", "r": [0.1, 0.11, 0.05], "at": [-0.27, 0.4, 0.2], "rot": [0, 40, -14], "c": "e", "deform": [["curl", 0.16]] },
+        { "shape": "ball", "r": [0.034, 0.06, 0.034], "at": [-0.21, 0.33, 0.25], "rot": [0, 0, -46], "c": "e" }
+      ]
+    },
+    {
+      "id": "dust", "at": [0.02, 1.2, 0.0], "move": ["hopper", 0.7],
+      "parts": [
+        { "shape": "fluff", "r": [0.15, 0.105, 0.13], "bumps": 14, "amp": 0.3, "at": [0, 0.07, 0], "c": ["g-6", "g+10"], "mat": "flock" },
+        { "shape": "ball", "r": [0.03, 0.075, 0.025], "at": [-0.05, 0.2, 0], "rot": [0, 0, 16], "c": "g+6", "mat": "flock", "nu": 9, "nv": 6 },
+        { "shape": "ball", "r": [0.03, 0.075, 0.025], "at": [0.06, 0.195, 0], "rot": [0, 0, -34], "c": "g+6", "mat": "flock", "nu": 9, "nv": 6 },
+        { "shape": "ball", "r": 0.02, "at": [-0.045, 0.085, 0.13], "c": "#3a3346", "mat": "gloss", "nu": 9, "nv": 6 },
+        { "shape": "ball", "r": 0.02, "at": [0.045, 0.085, 0.13], "c": "#3a3346", "mat": "gloss", "nu": 9, "nv": 6 }
+      ]
+    }
+  ],
+  "face": {
+    "y": 0.74, "x": 0.02, "gap": 0.4, "eye": { "kind": "oval", "size": 0.155, "odd": 1.18, "ink": "#2a2a1c", "glow": "#7fd06a" }, "mouth": "whistle", "happy": "laugh",
+    "mouthX": 0.02, "mouthY": -0.16, "mouthSize": 0.075, "blush": "#ff9f7a", "blushX": 0.31, "blushY": -0.1, "blushSize": 0.06
+  },
+  "pose": { "head": [0, 0, 7], "body": [0, 0, 3] },
+  "life": { "speed": 1.1 }
+}

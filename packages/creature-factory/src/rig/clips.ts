@@ -43,15 +43,16 @@ function idle(c: Character): Clip {
       squash: wave(t, 2 / T) * 0.014 * c.breath,
       lean: wave(t, 1 / T) * 1.8 * c.sway,
       nod: wave(t, 1 / T, 0.2) * 1.4 * c.sway - wave(t, 2 / T, 0.1) * 0.6 * c.sway,
-      turn: track(t, [
-        [0, 0],
-        [1.1, 0],
-        [1.7, 7],
-        [2.6, 7],
-        [3.2, -5],
-        [4, -5],
-        [4.7, 0],
-      ]) * c.sway,
+      turn:
+        track(t, [
+          [0, 0],
+          [1.1, 0],
+          [1.7, 7],
+          [2.6, 7],
+          [3.2, -5],
+          [4, -5],
+          [4.7, 0],
+        ]) * c.sway,
       y: wave(t, 1 / T) * c.float,
     }),
     face: blinks(1.25, 3.05, 3.3),
@@ -292,7 +293,12 @@ function walk(c: Character): Clip {
     return {
       frames: 24,
       loop: true,
-      drive: (t) => ({ y: wave(t, 1 / T) * 0.04, nod: 7, lean: wave(t, 1 / T, 0.1) * 3, squash: wave(t, 2 / T) * 0.02 }),
+      drive: (t) => ({
+        y: wave(t, 1 / T) * 0.04,
+        nod: 7,
+        lean: wave(t, 1 / T, 0.1) * 3,
+        squash: wave(t, 2 / T) * 0.02,
+      }),
       face: () => 'open',
     };
   }
@@ -372,7 +378,11 @@ const fallbackTrick = (c: Character): Clip => ({
   loop: false,
   drive(t) {
     const h = hop(t / 1.2);
-    return { y: h.y * c.hop, squash: h.squash + settle(t, 1.2) * 0.03, cheer: smooth(0, 0.2, t) * (1 - smooth(1.2, 1.5, t)) };
+    return {
+      y: h.y * c.hop,
+      squash: h.squash + settle(t, 1.2) * 0.03,
+      cheer: smooth(0, 0.2, t) * (1 - smooth(1.2, 1.5, t)),
+    };
   },
   face: () => 'happy',
 });

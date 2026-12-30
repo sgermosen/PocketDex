@@ -93,13 +93,21 @@ export const cloud = definePart({
     const base = fit.stance(0.16);
     const [w, h, d] = size ?? [base.w * 1.24, 0.24, base.d * 1.24];
     const random = randomFrom(n);
-    const puff = (x: number, z: number, r: number): PartSpec => bead([x, r * 0.62, z], [r, r * 0.94, r], c, mat, { nu: 18, nv: 11, deform: [['sit', 0.2, 0.08]] });
+    const puff = (x: number, z: number, r: number): PartSpec =>
+      bead([x, r * 0.62, z], [r, r * 0.94, r], c, mat, { nu: 18, nv: 11, deform: [['sit', 0.2, 0.08]] });
     const around = range(n).map((i) => {
       const a = (i / n) * Math.PI * 2;
       const r = h * (0.62 + random() * 0.24);
       return puff(Math.sin(a) * (w - r * 0.7), Math.cos(a) * (d - r * 0.7), r);
     });
-    const middle: PartSpec = { shape: 'ball', r: [w * 0.86, h * 0.5, d * 0.86], sq: [2.2, 3], at: [0, h * 0.42, 0], c, mat };
+    const middle: PartSpec = {
+      shape: 'ball',
+      r: [w * 0.86, h * 0.5, d * 0.86],
+      sq: [2.2, 3],
+      at: [0, h * 0.42, 0],
+      c,
+      mat,
+    };
     return { at: size ? [0, 0, 0] : [base.x, 0, base.z], parts: [middle, ...around] };
   },
 });
@@ -188,7 +196,14 @@ export const bubbles = definePart({
   make({ n, r, side, c, mat }, fit) {
     const { face } = fit;
     const depth = fit.section(face.y).z;
-    const places = [[0.06, 0.02], [0.2, 0.26], [0.02, 0.42], [0.26, 0.56], [0.12, 0.72], [0.34, 0.12]];
+    const places = [
+      [0.06, 0.02],
+      [0.2, 0.26],
+      [0.02, 0.42],
+      [0.26, 0.56],
+      [0.12, 0.72],
+      [0.34, 0.12],
+    ];
     return {
       at: [face.x, face.y, depth + 0.12],
       parts: range(n).map((i) => {
@@ -221,7 +236,9 @@ export const puddle = definePart({
     const phase = [random() * 6, random() * 6, random() * 6];
     const outline = range(44).map((i) => {
       const a = (i / 44) * Math.PI * 2;
-      const k = 0.44 * (1 + 0.09 * Math.sin(2 * a + phase[0]) + 0.07 * Math.sin(3 * a + phase[1]) + 0.04 * Math.sin(5 * a + phase[2]));
+      const k =
+        0.44 *
+        (1 + 0.09 * Math.sin(2 * a + phase[0]) + 0.07 * Math.sin(3 * a + phase[1]) + 0.04 * Math.sin(5 * a + phase[2]));
       return [Math.cos(a) * k, Math.sin(a) * k];
     });
     const flat = (size: number, y: number, more: Partial<PartSpec>): PartSpec => ({

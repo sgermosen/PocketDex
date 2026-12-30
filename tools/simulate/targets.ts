@@ -1,7 +1,19 @@
 /** The targets of docs/GAME_DESIGN.md, section 16, and whether they are met. */
 import { DRY_TWIN, FREE_TWIN } from '../../packages/content/test/family/index.ts';
 import type { Played } from './family-worker.ts';
-import { buttonsLeft, dayOf, firstTry, median, metMore, percent, quantile, stronger, walks } from './numbers.ts';
+import {
+  buttonsLeft,
+  dayOf,
+  firstTry,
+  median,
+  metMore,
+  percent,
+  share,
+  show,
+  spread,
+  stronger,
+  walks,
+} from './numbers.ts';
 
 export interface Target {
   measure: string;
@@ -20,11 +32,7 @@ export interface Report {
   lostPages: readonly string[];
 }
 
-const round = (n: number, digits = 0): string => (Number.isFinite(n) ? n.toFixed(digits) : 'never');
 const within = (n: number, low: number, high: number): boolean => n >= low && n <= high;
-/** The middle family, and where eight of ten families are. */
-const spread = (list: readonly number[], digits = 0): string =>
-  `${round(median(list), digits)}  (${round(quantile(list, 0.1), digits)}-${round(quantile(list, 0.9), digits)})`;
 
 export function targets({ families, roads, days, globes, lostPages }: Report): Target[] {
   const of = (habit: string): Played[] => families.filter((f) => f.habit === habit);
@@ -69,25 +77,25 @@ export function targets({ families, roads, days, globes, lostPages }: Report): T
     {
       measure: 'First Glow-Up',
       target: 'outing 2 or 3',
-      result: `${round(median(firstGlow))}  (${round(inTime * 100)} % of the families in time)`,
+      result: `${show(median(firstGlow))}  (${share(inTime)} of the families in time)`,
       met: within(median(firstGlow), 2, 3) && inTime >= 0.75,
     },
     {
       measure: 'Buttons left after a typical week',
       target: '10-25 % of income',
-      result: `${round(left * 100)} %`,
+      result: share(left),
       met: within(left, 0.1, 0.25),
     },
     {
       measure: 'Cheer-Offs won at the first try',
       target: 'at least 85 %',
-      result: `${round(tries * 100)} %`,
+      result: share(tries),
       met: tries >= 0.85,
     },
     {
       measure: `A free player finishes all ${globes.length} globes`,
       target: 'yes',
-      result: `${finished.length} of ${roads.length} children, last one on day ${round(Math.max(...lastDay))} of daily walks`,
+      result: `${finished.length} of ${roads.length} children, last one on day ${show(Math.max(...lastDay))} of daily walks`,
       met: roads.length > 0 && finished.length === roads.length,
     },
     {

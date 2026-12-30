@@ -50,6 +50,7 @@ docker compose -f infra/compose.test.yml down
 You need a Mac with Xcode (iPhone) or Android Studio (Android), a cable, and the server from 1.1 running. Phone and laptop are in the same Wi-Fi.
 
 ```bash
+node tools/bundle-assets.mjs                            # puts the first models and all sounds into the app
 cd apps/mobile
 export APP_VARIANT=development                          # own name and icon place, next to the app from the store
 export EXPO_PUBLIC_API_URL=http://192.168.0.10:8787     # the address of your laptop
@@ -91,7 +92,9 @@ Ports 80 or 8025 already taken? Change `HTTP_PORT` and `MAIL_PORT` in `infra/sta
 5. On the machine:
 
    ```bash
-   git clone https://github.com/OWNER/REPO.git /srv/mirabrilla && cd /srv/mirabrilla
+   git clone https://github.com/OWNER/REPO.git /srv/mirabrilla && cd /srv/mirabrilla && mkdir -p build
+   # now on your laptop: the models of the later globes, made by "npm run assets"
+   #   scp -r build/assets you@staging.example.com:/srv/mirabrilla/build/
    docker build -f infra/docker/server.Dockerfile -t mirabrilla-server .
    sh infra/setup.sh staging
    nano infra/staging.env
@@ -115,6 +118,7 @@ Ports 80 or 8025 already taken? Change `HTTP_PORT` and `MAIL_PORT` in `infra/sta
 **2.3 A test app that talks to staging**
 
 ```bash
+node tools/bundle-assets.mjs       # on the laptop that made the models of the server: an app only trusts the key of its own models
 cd apps/mobile
 export APP_VARIANT=development EXPO_PUBLIC_API_URL=https://staging.example.com EXPO_PUBLIC_STORE=sandbox
 npx expo run:ios --device --configuration Release      # or: npx expo run:android --device --variant release
@@ -193,7 +197,7 @@ Never in Git, mail or chat. One key for one purpose. When a person leaves: remov
 | 3   | **App** and its package name. Fixed for ever with the first upload                                                       | Play Console → Create app                                                                                                                                                                          | `android.package` in `brand.json`, `GOOGLE_PACKAGE_NAME`                                                                        |
 | 4   | **Upload key**                                                                                                           | You make it: 3.5                                                                                                                                                                                   | Vault, and GitHub `stores`: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` |
 | 5   | **Fingerprint of the real app**                                                                                          | After the first upload: [Protected with Play → Play Store distribution → Play app signing][play-signing]. Copy the SHA-256 of the **app signing key**, not of the upload key                       | `GOOGLE_CERT_SHA256`                                                                                                            |
-| 6   | **Google Cloud project** with three APIs switched on: _Google Play Android Developer_, _Play Integrity_, _Cloud Pub/Sub_ | [console.cloud.google.com](https://console.cloud.google.com)                                                                                                                                       | Its **number** (not the name): `EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT` when the app is built                                         |
+| 6   | **Google Cloud project** with three APIs switched on: _Google Play Android Developer_, _Play Integrity_, _Cloud Pub/Sub_ | [console.cloud.google.com](https://console.cloud.google.com)                                                                                                                                       | Its **number** (not the name): `GOOGLE_CLOUD_PROJECT` at GitHub (3.6)                                                           |
 | 7   | **Play Integrity**                                                                                                       | [Play Console → Protected with Play → Play Integrity API → Link Cloud project][play-integrity]                                                                                                     | -                                                                                                                               |
 | 8   | **Service account for the server**                                                                                       | Cloud → IAM → Service accounts → Create → Keys → JSON. Then [Play Console → Users and permissions → Invite][play-users]: only _View financial data, orders…_ and _Manage orders and subscriptions_ | File: `secrets/production/google_service_account`                                                                               |
 | 9   | **Messages about refunds**                                                                                               | Five steps in 3.4                                                                                                                                                                                  | `GOOGLE_PUBSUB_AUDIENCE`, `GOOGLE_PUBSUB_ACCOUNT`                                                                               |
@@ -239,22 +243,22 @@ docker run --rm --entrypoint age-keygen mirabrilla-backup > backup-private-key.t
 docker run --rm -i --entrypoint age-keygen mirabrilla-backup -y < backup-private-key.txt > backup_public_key
 ```
 
-Put the whole folder into the vault, then delete it from the computer. `ASSET_PRIVATE_KEY` is only for the machine that builds the models, never for the server.
+Put the whole folder into the vault, then delete it from the computer. `ASSET_SIGNING_KEY` is only for the machine that builds the models, never for the server.
 
 `sh infra/setup.sh production` makes the others on the server: database passwords, `data_keys`, `lookup_key`, `password_peppers`.
 **Put the last three into the vault on the same day.** No backup contains them, and without them nobody can ever log in again.
 
 ### 3.6 Everything else
 
-| What                               | Where                                                                                                                             | Put it into                                                                                 |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **Domain**                         | Any registrar. One name for everything is enough: `play.example.com`                                                              | `DOMAIN`, `website` in `brand.json`                                                         |
-| **Machine**                        | See [6](#6-production). Agreement of Art. 28 GDPR, as for staging                                                                 | -                                                                                           |
-| **Mail sender** (SMTP)             | Any provider that signs the same agreement. Add the SPF, DKIM and DMARC records it shows you; without them our mails land in spam | File `secrets/production/smtp_url`: `smtps://user:password@mail.example.com`. `MAIL_FROM`   |
-| **Maps**                           | Your own Overpass (2.5). No account                                                                                               | `MAPS_EXTRACT_URL`, `MAPS_UPDATES_URL`                                                      |
-| **GitHub**                         | Settings → Environments → `stores`, with yourself as _required reviewer_                                                          | The secrets above, and `OPERATOR_ENV`: everything that stands in `infra/operator.env` (6.4) |
-|                                    | Settings → Secrets and variables → Actions → _Variables_                                                                          | `API_URL`: `https://play.example.com`. `GOOGLE_CLOUD_PROJECT`: the number of the Google Cloud project. `ASSET_PUBLIC_KEY`: from 3.5                         |
-| **A call when the server is dead** | Any "dead man's switch", for example healthchecks.io or your own Uptime Kuma                                                      | `CHECK_PING_URL`                                                                            |
+| What                               | Where                                                                                                                             | Put it into                                                                                                                         |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Domain**                         | Any registrar. One name for everything is enough: `play.example.com`                                                              | `DOMAIN`, `website` in `brand.json`                                                                                                 |
+| **Machine**                        | See [6](#6-production). Agreement of Art. 28 GDPR, as for staging                                                                 | -                                                                                                                                   |
+| **Mail sender** (SMTP)             | Any provider that signs the same agreement. Add the SPF, DKIM and DMARC records it shows you; without them our mails land in spam | File `secrets/production/smtp_url`: `smtps://user:password@mail.example.com`. `MAIL_FROM`                                           |
+| **Maps**                           | Your own Overpass (2.5). No account                                                                                               | `MAPS_EXTRACT_URL`, `MAPS_UPDATES_URL`                                                                                              |
+| **GitHub**                         | Settings → Environments → `stores`, with yourself as _required reviewer_                                                          | The secrets above, `ASSET_SIGNING_KEY` from 3.5, and `OPERATOR_ENV`: everything that stands in `infra/operator.env` (6.4)           |
+|                                    | Settings → Secrets and variables → Actions → _Variables_                                                                          | `API_URL`: `https://play.example.com`. `GOOGLE_CLOUD_PROJECT`: the number of the Google Cloud project. `ASSET_PUBLIC_KEY`: from 3.5 |
+| **A call when the server is dead** | Any "dead man's switch", for example healthchecks.io or your own Uptime Kuma                                                      | `CHECK_PING_URL`                                                                                                                    |
 
 ## 4. Build and submit the apps
 
@@ -283,6 +287,7 @@ The step from the test track to everybody is always made by a person in the cons
 ### Way B: your computer
 
 ```bash
+export ASSET_SIGNING_KEY=...                               # from the vault (3.5). Without it the app refuses the models of your server
 npm ci && npm run assets && node tools/bundle-assets.mjs
 npm run legal -- --release                                 # privacy notice, terms ... for the app. Refuses drafts (6.4)
 cd apps/mobile
@@ -319,13 +324,16 @@ android.injected.signing.key.password=...
    your secrets would be uploaded, too** ([Expo's explanation][eas-archive]). In the root of the project:
 
    ```bash
+   export ASSET_SIGNING_KEY=...                            # as in way B
    npm run assets && node tools/bundle-assets.mjs && npm run legal -- --release
    grep -v '^apps/mobile/assets/generated/' .gitignore > .easignore
-   printf '%s\n' '/infra/secrets/' '/infra/backups/' '/infra/*.env' >> .easignore
+   printf '%s\n' '/infra/secrets/' '/infra/backups/' '/infra/*.env' '!/infra/operator.env' >> .easignore
    cd apps/mobile
    eas build:inspect --platform android --stage archive --output /tmp/eas --profile production
-   ls -a /tmp/eas/infra                                    # no "secrets" and no "….env" may be here
+   ls -a /tmp/eas/infra                                    # no "secrets", and only one "….env": operator.env
    ```
+
+   `operator.env` has to travel along: Expo's machine writes the legal texts again and would show drafts without your name. What stands in it can be read in the app anyway.
 
 4. `eas build --platform all --profile production`, then `eas submit --platform ios` and `eas submit --platform android`.
 
@@ -396,7 +404,8 @@ switch it off when the maps are there (2.5). Prepare the machine like in 2.2, st
 
 Production never builds anything. It takes a finished image that GitHub has made, tested and signed.
 
-1. `git tag v1.0.0 && git push origin v1.0.0`. The workflow _Containers_ tests it with a rehearsal and publishes `ghcr.io/OWNER/REPO/server:1.0.0`.
+1. `git tag v1.0.0 && git push origin v1.0.0`. The workflow _Containers_ tests it with a rehearsal, asks you for a "yes", signs the models with the key of the environment
+   `stores` (3.6) and publishes everything together as `ghcr.io/OWNER/REPO/server:1.0.0`.
 2. The package is private at first. Make it public (_Package settings → Change visibility_), or log in once on the machine: `docker login ghcr.io` with a token that may only
    read packages.
 
@@ -414,8 +423,10 @@ Copy the files of section 3 into `infra/secrets/production/`: `smtp_url`, `apple
 sh infra/setup.sh production       # now it must say: nothing, you can start it
 sh infra/stack.sh production up -d --wait
 sh infra/check.sh
-node infra/smoke.mjs https://play.example.com      # from your laptop; looks only, creates nothing
+node infra/smoke.mjs https://play.example.com --asset-key KEY      # from your laptop; looks only, creates nothing
 ```
+
+`KEY` is `ASSET_PUBLIC_KEY` from 3.5: so you know that the apps will accept the models of this server.
 
 Does the server refuse to start? `sh infra/stack.sh production logs server-1` names what is missing or weak. First account of the console: [2.4](#2-staging-in-one-evening).
 

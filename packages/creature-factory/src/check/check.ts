@@ -37,7 +37,8 @@ export function examineLook(json: unknown, id: string, options: CheckOptions = {
   }
   let look = json as Look;
   const problems: Problem[] = [];
-  if (look.id !== undefined && look.id !== id) problems.push(error(`"id" is "${look.id}", but the file is called "${id}"`));
+  if (look.id !== undefined && look.id !== id)
+    problems.push(error(`"id" is "${look.id}", but the file is called "${id}"`));
   if (look.extends) {
     if (!find) return { problems };
     try {

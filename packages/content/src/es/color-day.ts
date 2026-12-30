@@ -35,6 +35,8 @@ export const festival: FestivalText = {
     },
     // ------------------------------------------------------------ one more colour
     brownbow: {
+      // marrón + arcoíris
+      name: 'Marroniris',
       moment: 'Nació cuando alguien mezcló todos los colores para hacer el más bonito del mundo. Salió marrón.',
       mischief: 'Mira tu dibujo un buen rato y dice: "Le falta un colorcito".',
       gift: 'Sabe quién más es marrón: el chocolate, los ositos de peluche y la tierra donde nacen todas las flores.',

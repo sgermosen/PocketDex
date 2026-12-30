@@ -31,7 +31,7 @@ export const shell = {
     walkGoal: 'Tus pies se ganaron un regalito',
     questDone: 'Hecho: {quest}',
     stageDone: 'Hecho: {stage}',
-    stageStar: 'Una nueva estrella para {stage}',
+    stageStar: 'Una estrella nueva para {stage}',
     charm: 'Tu encanto de {element} creció',
     chime: 'La campanilla está cantando',
     dusk: 'El sol está bajando. Hora de volver a casa.',

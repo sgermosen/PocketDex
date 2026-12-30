@@ -8,7 +8,7 @@ import type { Vec2 } from '@game/core';
 import { BALANCE, project } from '@game/core';
 import { hypot } from '../geometry/lines.ts';
 import type { GlobeMap, WalkStep } from '../types.ts';
-import { HurryWatch, headingOf, kmh, StepMaker } from './common.ts';
+import { HurryWatch, headingOf, kmh, Order, StepMaker } from './common.ts';
 import { Smoother } from './smoother.ts';
 
 export interface GpsFix {
@@ -35,7 +35,7 @@ const SURE_RADII = 3.3;
 const SURE_M = 20;
 /** With a measured walking speed much less is enough. */
 const SURE_MOVING_M = 8;
-/** And this many fixes in a row must say so: a single wild one is not a walk. */
+/** Without a measured speed so many fixes in a row must say so: a single wild one is not a walk. */
 const SURE_FIXES = 3;
 /**
  * Indoors a phone hops between radio masts. From one fix to the next a resting player gets this far at most, plus some
@@ -82,6 +82,7 @@ export class GpsWalker {
   private readonly maxAccuracyM: number;
   private readonly steps: StepMaker;
   private readonly hurry = new HurryWatch();
+  private readonly order = new Order();
   private filter: Smoother | null = null;
   private last = Number.NEGATIVE_INFINITY;
   /** The last fix that was believed, as it came. */
@@ -112,20 +113,18 @@ export class GpsWalker {
   /** null: this fix was not good enough, nothing has changed. */
   push(fix: GpsFix): WalkStep | null {
     const { lat, lng, accuracyM, t } = fix;
-    if (
-      ![lat, lng, accuracyM, t].every(Number.isFinite) ||
-      Math.abs(lat) > 90 ||
-      accuracyM > this.maxAccuracyM ||
-      t <= this.last
-    )
+    if (![lat, lng, accuracyM, t].every(Number.isFinite) || Math.abs(lat) > 90 || accuracyM > this.maxAccuracyM)
       return null;
+    const order = this.order.check(t, this.suspects[this.suspects.length - 1]?.t ?? this.last);
+    if (order === 'late') return null;
+    if (order === 'clock changed') [this.filter, this.suspects] = [null, []];
     const at: Point = { ...project(this.map.globe.center, { lat, lng }), t };
     const accuracy = Math.max(3, accuracyM);
     const gap = (t - this.last) / 1000;
     // 68 % of a round cloud lie within 1.5 standard deviations
     const variance = (accuracy / 1.5) ** 2 * Math.max(1, ERROR_LASTS_S / gap);
     if (!this.filter || gap > M.maxGapS) {
-      // first fix, or the first one after a tunnel: a new start
+      // first fix, or the first one after a tunnel or after a change of the clock: a new start
       this.hurry.forget();
       const trail = this.suspects.filter((p) => t - p.t <= M.maxGapS * 1000);
       return this.startAt([...trail, at], accuracy, variance);
@@ -194,11 +193,14 @@ export class GpsWalker {
     return speeds.length < 3 ? null : speeds.reduce((sum, s) => sum + s.v, 0) / speeds.length;
   }
 
+  private get moves(): boolean {
+    return (this.measured() ?? 0) > MOVING_MS;
+  }
+
   /** How far away nobody can doubt that somebody walks. */
   private sure(accuracy: number): number {
-    const speed = this.measured();
-    if (speed !== null && speed > MOVING_MS) return Math.max(SURE_MOVING_M, accuracy);
-    return Math.max(SURE_M, SURE_RADII * accuracy) * (speed === null ? 1 : 1.5);
+    if (this.moves) return Math.max(SURE_MOVING_M, accuracy);
+    return Math.max(SURE_M, SURE_RADII * accuracy) * (this.measured() === null ? 1 : 1.5);
   }
 
   private rest(here: Point, accuracy: number, gap: number): Piece | null {
@@ -206,7 +208,7 @@ export class GpsWalker {
     const d = apart(here, anchor);
     const sure = this.sure(accuracy);
     this.farFixes = d >= sure ? this.farFixes + 1 : 0;
-    if (this.farFixes >= SURE_FIXES) {
+    if (this.farFixes >= (this.moves ? 1 : SURE_FIXES)) {
       this.walking = true;
       this.farFixes = 0;
       this.rolled = { m: 0, s: 0 };
@@ -278,9 +280,8 @@ export class GpsWalker {
   }
 
   private draw(here: Point, accuracy: number, gap: number): void {
-    const speed = this.measured();
-    const moving = this.walking || (speed !== null && speed > MOVING_MS);
-    const wanted = accuracy * (moving ? LEASH_WALK : speed === null ? LEASH_UNKNOWN : LEASH_REST);
+    const calm = this.measured() === null ? LEASH_UNKNOWN : LEASH_REST;
+    const wanted = accuracy * (this.walking || this.moves ? LEASH_WALK : calm);
     this.leash += (wanted - this.leash) * (1 - Math.exp(-gap / LEASH_S));
     const d = apart(here, this.shown);
     if (d > this.leash) {

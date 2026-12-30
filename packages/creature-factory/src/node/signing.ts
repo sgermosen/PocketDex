@@ -1,8 +1,8 @@
 import { createPrivateKey, createPublicKey, generateKeyPairSync, type KeyObject, sign, verify } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { SignedManifest } from '@game/core';
-import { DATA } from './paths.ts';
 import { sha256 } from './hash.ts';
+import { DATA } from './paths.ts';
 
 /**
  * The app accepts packs only when their list carries our signature. The key for real releases comes from

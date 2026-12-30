@@ -17,7 +17,7 @@ const items: SharedText['items'] = {
   marshmallow: { name: 'Malvavisco', plural: 'Malvaviscos', description: 'Blanco, blandito y... ¡adiós!' },
   'honey-toast': { name: 'Pan con miel', plural: 'Panes con miel', description: 'Se cae del lado de la miel. Siempre.' },
   blueberry: { name: 'Arándano', plural: 'Arándanos', description: 'Pinta la lengua de azul. ¡A ver la tuya!' },
-  popcorn: { name: 'Palomitas de maíz', plural: 'Palomitas de maíz', description: 'Imposibles de comer en secreto.' },
+  popcorn: { name: 'Palomitas de maíz', plural: 'Palomitas de maíz', description: 'Imposibles de comer en silencio.' },
   'warm-milk': { name: 'Leche tibia', plural: 'Tazas de leche tibia', description: 'Sabe mejor si abrazas la taza.' },
   'lemon-drop': { name: 'Limoncito', plural: 'Limoncitos', description: 'Nadie se lo come con cara seria.' },
   'apple-slice': { name: 'Barquito de manzana', plural: 'Barquitos de manzana', description: 'Del plato a la boca, viento en popa.' },

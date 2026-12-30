@@ -11,7 +11,7 @@ export async function drawSound(path: string): Promise<string> {
   const drawing = [
     '[0:a]aformat=channel_layouts=mono,asplit[a][b]',
     '[a]showspectrumpic=s=1400x600:legend=0:fscale=log:scale=log:color=magma[spectrum]',
-    '[b]showwavespic=s=1400x160:colors=0x8fb8de[wave]',
+    '[b]showwavespic=s=1400x160:colors=0x8fb8de:scale=sqrt[wave]',
     '[spectrum][wave]vstack',
   ].join(';');
   await ffmpeg(['-y', '-i', path, '-filter_complex', drawing, '-frames:v', '1', picture]);

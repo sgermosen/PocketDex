@@ -55,8 +55,9 @@
       ]
     },
     {
-      "use": "nightcap", "at": [0.235, 1.085, -0.01], "rot": [0, 0, -26], "R": 0.27, "dir": 1, "c": "n", "trim": "w",
-      "pom": 0.085
+      "use": "nightcap", "at": [0.245, 1.085, -0.01], "rot": [0, 0, -28], "R": 0.265, "dir": 1, "c": "n", "trim": "w",
+      "pom": 0.09, "path": [[0, 0, 0], [0.01, 0.17, 0], [0.12, 0.31, 0.02], [0.27, 0.27, 0.05], [0.36, 0.1, 0.08]],
+      "radii": [0.265, 0.235, 0.16, 0.1, 0.055]
     },
     {
       "id": "armL", "at": [-0.46, 0.62, 0.12], "joint": true, "move": ["sway", 7, 0.8], "cheer": [0, 0, -24],
@@ -115,30 +116,30 @@
       ]
     },
     {
-      "id": "bubble", "shape": "ball", "at": [0.13, 0.5, 0.535], "r": 0.062, "c": "#dfe9ff", "mat": "glass",
+      "id": "bubble", "shape": "ball", "at": [0.13, 0.47, 0.56], "r": 0.075, "c": "#cfe0ff", "mat": "gel",
       "move": ["pulse", 0.22, 0.45], "nu": 16, "nv": 11, "loose": true
     }
   ],
   "face": {
     "x": -0.235, "y": 0.72, "eyes": 1,
-    "eye": { "kind": "round", "size": 0.2, "ink": "#3b2350", "glow": "#f58a4a", "shape": { "lash": 2 } },
+    "eye": { "kind": "round", "size": 0.225, "ink": "#3b2350", "glow": "#f58a4a", "shape": { "lash": 2 } },
     "mouth": "open", "happy": "laugh", "mouthX": 0.085, "mouthY": -0.215, "mouthSize": 0.1, "blush": "#ff8a5a",
     "blushX": 0.13, "blushY": -0.17
   },
   "faces": [
     {
-      "x": 0.235, "y": 0.71, "eyes": 1, "eye": { "kind": "asleep", "size": 0.19, "ink": "#dfe4ff" }, "mouth": false,
+      "x": 0.235, "y": 0.71, "eyes": 1, "eye": { "kind": "asleep", "size": 0.22, "ink": "#dfe4ff" }, "mouth": false,
       "blush": false
     }
   ],
   "stickers": [
     {
-      "at": [0.3, 0.545], "size": [0.09, 0.09],
-      "paint": [{ "p": "icons", "shape": "star", "c": "#ffe9a0", "at": [[0.5, 0.5, 0.8]] }]
+      "at": [0.3, 0.52], "size": [0.12, 0.12],
+      "paint": [{ "p": "icons", "shape": "star", "c": "#ffe9a0", "at": [[0.5, 0.5, 0.4]] }]
     },
     {
-      "at": [0.385, 0.6], "size": [0.06, 0.06],
-      "paint": [{ "p": "icons", "shape": "star", "c": "#ffe9a0", "at": [[0.5, 0.5, 0.8]] }]
+      "at": [0.39, 0.585], "size": [0.085, 0.085],
+      "paint": [{ "p": "icons", "shape": "star", "c": "#ffe9a0", "at": [[0.5, 0.5, 0.4]] }]
     }
   ],
   "pose": { "body": [0, 0, -4], "head": [0, 0, -4] },

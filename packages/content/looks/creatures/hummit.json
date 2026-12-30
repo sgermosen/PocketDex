@@ -8,7 +8,7 @@
       "c": ["c", "a", 0.1, 0.5]
     },
     {
-      "id": "legs", "mirror": true, "bone": "root",
+      "id": "legs", "mirror": true, "bone": "root", "pivot": [0.5, 0.3, 0],
       "parts": [
         {
           "shape": "tube", "path": [[0.36, 0.3, 0.16], [0.6, 0.3, 0.24], [0.66, 0.03, 0.28]], "r": [0.06, 0.05, 0.02],
@@ -46,7 +46,10 @@
       "id": "eyeball", "mirror": true, "bone": "head",
       "parts": [
         { "shape": "tube", "path": [[0.15, 0.46, 0.3], [0.18, 0.6, 0.44]], "r": [0.07, 0.07], "c": "a" },
-        { "id": "ball", "shape": "ball", "r": [0.17, 0.17, 0.16], "at": [0.19, 0.64, 0.5], "c": "a+14" }
+        {
+          "id": "ball", "shape": "ball", "r": [0.175, 0.175, 0.165], "at": [0.19, 0.64, 0.5], "c": "a+14", "nu": 26,
+          "nv": 18
+        }
       ]
     },
     {
@@ -120,7 +123,7 @@
   ],
   "face": {
     "on": ["ball", "body"], "eye": { "kind": "shy", "size": 0.145, "ink": "#52263a", "glow": "#ffcf6a" },
-    "mouth": "whistle", "happy": "laugh", "mouthY": -0.235, "mouthSize": 0.095, "blush": "#ff7f92", "blushX": 0.27,
+    "mouth": "shy", "happy": "laugh", "mouthY": -0.235, "mouthSize": 0.1, "blush": "#ff7f92", "blushX": 0.27,
     "blushY": -0.24
   },
   "pose": { "head": [2, 0, -4] }

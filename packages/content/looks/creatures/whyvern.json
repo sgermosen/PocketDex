@@ -21,8 +21,8 @@
     { "use": "earLeaf", "len": 0.24, "c": "a", "inner": "b" },
     { "use": "foot", "x": 0.2, "z": 0.12, "r": [0.14, 0.09, 0.2], "c": "a-4", "toes": "k", "yaw": 12 },
     {
-      "id": "wing", "mirror": true, "at": [0.24, 0.52, -0.16], "rot": [-14, 0, -58], "joint": true,
-      "move": ["flap", 12, 1.6, 0, 2], "cheer": [0, 0, 34],
+      "id": "wing", "mirror": true, "at": [0.24, 0.52, -0.16], "rot": [-10, 0, -50], "scale": 1.18, "joint": true,
+      "move": ["flap", 12, 1.6, 0, 2], "cheer": [0, 0, 30],
       "parts": [
         {
           "rot": [0, 32, 0],
@@ -68,7 +68,7 @@
       "r": [0.15, 0.13, 0.11, 0.092, 0.078, 0.066, 0.056, 0.048, 0.04], "c": ["a-6", "a+4"], "nv": 34
     },
     {
-      "id": "puff", "at": [0.2, 1.04, 0.66], "move": ["bob", 0.03, 0.6], "loose": true,
+      "id": "puff", "at": [0.33, 0.87, 0.64], "move": ["bob", 0.03, 0.6], "loose": true,
       "parts": [
         { "shape": "fluff", "r": 0.125, "bumps": 9, "amp": 0.3, "at": [0.1, 0.07, 0.03], "c": "p", "mat": "matte" },
         { "shape": "ball", "r": 0.05, "at": [-0.05, -0.02, -0.02], "c": "p", "mat": "matte", "nu": 12, "nv": 8 }
@@ -81,6 +81,6 @@
     "on": ["body", "snout"], "mouth": "smile", "mouthSize": 0.07, "mouthY": -0.265, "happy": "open",
     "blush": "#ff9ab0", "blushX": 0.4, "blushY": -0.16
   },
-  "pose": { "head": [4, 0, 15] },
+  "pose": { "head": [4, 0, 20] },
   "life": { "speed": 1.2, "hop": 0.42 }
 }

@@ -50,8 +50,10 @@ World axes in 3D: `x = east`, `z = -north`, `y = up`, one unit = one metre.
 ### Placement and map
 
 - `packsFor(globe)` lists the ids of the region packs to download (zoom 12 tiles, 1-4 of them). Then `buildGlobeMap(globe, packs)`.
-- `GlobeMap` is plain data: keep it as JSON on the phone. The same globe and the same packs give exactly the same map on every
-  phone, in Hermes and in Node, whatever the order of the packs.
+- `GlobeMap` is plain data. It may be kept as JSON on the phone, but nowhere else: it holds the place of the globe. The same globe
+  and the same packs give exactly the same map on every phone, in Hermes and in Node, whatever the order of the packs.
+- Cutting the map takes some tenths of a second for 800 m on a phone and more than a second for a dense city of 2 km: do it behind
+  a curtain and keep the result.
 - Broken shapes in a pack are skipped one by one. A region with fewer than 8 places (open sea, desert) becomes the meadow, and so
   does `buildGlobeMap(globe, [])`. `emptyGlobeMap()` works without a placed globe.
 - `encodeShare` is for a QR image on the screen of one family phone and the camera of another. It holds the position: never send,
@@ -71,10 +73,16 @@ World axes in 3D: `x = east`, `z = -north`, `y = up`, one unit = one metre.
 |---|---|---|
 | `GpsWalker(map, { maxAccuracyM })` | fixes worse than 35 m are ignored by default | pass `speed` when the system has it: counting gets much better |
 | `StepWalker(map, start, { ageBand, strideM, total })` | `strideM` = measured step length, `total: true` for a pedometer with a running total | slides along houses and shores, turns round softly before the edge |
-| `StrollWalker(map, start)` | `route` = the way ahead for a dotted line, `stop()` | uses paths and pavements, is on the carriageway only to cross it |
+| `StrollWalker(map, start)` | `route` = the way ahead for a dotted line, `stop()` | uses paths and pavements, is on the carriageway only to cross it; stands still when no way leads there |
 
 Send `meters` and `ms` of every step with `meters > 0`. Both are 0 while standing, in vehicles and after jumps. `pos` is calm while
 the phone lies on a table, so it can be drawn as it is.
+
+`GpsWalker` is made for one position every one or two seconds and gets along with one every 20 seconds, and with systems that keep
+quiet until the phone has moved some metres. `null` means "nothing has changed": the fix was poor, late or doubtful. The first metres
+of a walk come after about ten seconds, when it is sure that somebody walks, but then with all metres since the first step. It
+prefers to count too little: positions that hop between radio masts, a tunnel, a ride and a phone on a table count nothing, and
+with poor positions (accuracy above 25 m) and no measured speed a third of the way or more is missing.
 
 ### The 3D map
 

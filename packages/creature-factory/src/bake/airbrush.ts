@@ -63,7 +63,11 @@ export function spray(ctx: Canvas2d, area: Placed, patch: Patch, brush: Airbrush
   const local = (k: number): Vec3 => subtract([p[k * 3], p[k * 3 + 1], p[k * 3 + 2]], brush.at);
   patch.eachTriangle((a, b, c) => {
     const corners = [local(a), local(b), local(c)];
-    if ([0, 1, 2].some((k) => Math.min(...corners.map((v) => v[k])) > reach || Math.max(...corners.map((v) => v[k])) < -reach)) {
+    if (
+      [0, 1, 2].some(
+        (k) => Math.min(...corners.map((v) => v[k])) > reach || Math.max(...corners.map((v) => v[k])) < -reach,
+      )
+    ) {
       return;
     }
     if (dot(cross(subtract(corners[1], corners[0]), subtract(corners[2], corners[0])), brush.out) <= 0) return;

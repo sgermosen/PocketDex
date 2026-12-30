@@ -65,7 +65,8 @@ function channel(
   if (still) return null;
   const stride = divisors(frames).find((s) => fits(values, size, s, tolerance)) ?? 1;
   const keys = new Float32Array((frames / stride + 1) * size);
-  for (let i = 0; i <= frames / stride; i++) keys.set(values.subarray(i * stride * size, (i * stride + 1) * size), i * size);
+  for (let i = 0; i <= frames / stride; i++)
+    keys.set(values.subarray(i * stride * size, (i * stride + 1) * size), i * size);
   return { node, path, times: lines.even(frames, stride), values: keys, interpolation: 'LINEAR' };
 }
 
@@ -80,11 +81,11 @@ function continuous(values: Float32Array): Float32Array {
 }
 
 /** Local position of a joint in the file; only the root knows where the ground is. */
-export const placeJoint = ([x, y, z]: readonly number[], isRoot: boolean, space: FileSpace): [number, number, number] => [
-  x * space.scale,
-  (y + (isRoot ? space.lift : 0)) * space.scale,
-  z * space.scale,
-];
+export const placeJoint = (
+  [x, y, z]: readonly number[],
+  isRoot: boolean,
+  space: FileSpace,
+): [number, number, number] => [x * space.scale, (y + (isRoot ? space.lift : 0)) * space.scale, z * space.scale];
 
 export interface FaceNodes {
   node: number;
@@ -95,8 +96,7 @@ const shown = Float32Array.of(1, 1, 1);
 const hidden = Float32Array.of(SMALL, SMALL, SMALL);
 const start = Float32Array.of(0);
 
-export const faceScale = (visible: boolean): [number, number, number] =>
-  visible ? [1, 1, 1] : [SMALL, SMALL, SMALL];
+export const faceScale = (visible: boolean): [number, number, number] => (visible ? [1, 1, 1] : [SMALL, SMALL, SMALL]);
 
 function faceChannel(clip: SampledClip, face: FaceNodes): GlbChannel {
   const times: number[] = [];
@@ -110,8 +110,15 @@ function faceChannel(clip: SampledClip, face: FaceNodes): GlbChannel {
     values.push(...faceScale(visible));
   });
   const path = 'scale' as const;
-  if (times.length === 1) return { node: face.node, path, times: start, values: last ? shown : hidden, interpolation: 'STEP' };
-  return { node: face.node, path, times: Float32Array.from(times), values: Float32Array.from(values), interpolation: 'STEP' };
+  if (times.length === 1)
+    return { node: face.node, path, times: start, values: last ? shown : hidden, interpolation: 'STEP' };
+  return {
+    node: face.node,
+    path,
+    times: Float32Array.from(times),
+    values: Float32Array.from(values),
+    interpolation: 'STEP',
+  };
 }
 
 export function animate(

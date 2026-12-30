@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { error, type Problem, warning } from '../check/problem.ts';
 import type { Kind, Look } from '../look/types.ts';
-import { sha256, stable } from './hash.ts';
 import { Examiner } from './examine.ts';
+import { sha256, stable } from './hash.ts';
 import { completeLook, optionsFor } from './make.ts';
 import { type AssetEntry, nameOf, readIndex, tidyOutput, writeIndex, writeOutput } from './output.ts';
 import { makePacks, writeManifest } from './packs.ts';
@@ -131,6 +131,7 @@ function limits({ bytes, triangles, kind }: AssetEntry): Problem[] {
   const size = `${Math.round(bytes / 1000)} KB`;
   if (bytes > MOST_BYTES) problems.push(error(`${size}: a model may have ${MOST_BYTES / 1000} KB`));
   if (triangles > MOST_TRIANGLES) problems.push(error(`${triangles} triangles: ${MOST_TRIANGLES} is the limit`));
-  else if (triangles > MANY_TRIANGLES[kind]) problems.push(warning(`${triangles} triangles are many: fewer small parts`));
+  else if (triangles > MANY_TRIANGLES[kind])
+    problems.push(warning(`${triangles} triangles are many: fewer small parts`));
   return problems;
 }

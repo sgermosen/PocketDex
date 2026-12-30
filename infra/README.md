@@ -60,6 +60,9 @@ All commands run on the machine, in the folder of the project (`/srv/mirabrilla`
 
 3. Way back: the same with the old number. `deploy.sh` prints the command.
 
+**First the server, then the app in the stores.** A new app looks for the models of new creatures on the server; an old app does not mind a newer server.
+After a way back, phones that have already seen the newer list of models load no other globe until the next version. What they have goes on.
+
 `deploy.sh` makes a backup, brings the database up to date, then changes one server after the other. A wrong setting or a bad change of the database stops it before any server is touched.
 When a new server does not become healthy, it shows why and brings back the old version by itself.
 
@@ -142,16 +145,17 @@ sh infra/stack.sh production up -d --wait                                  # the
 
 One file per key in `infra/secrets/production/`. After every change: `sh infra/deploy.sh`, and the new key into the vault.
 
-| Key                                                           | What for                                               | Lost                                                                     | Read by a stranger                                                                                                                                      |
-| ------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data_keys`                                                   | Encrypts mail addresses, family names, receipts        | Unreadable **for ever**                                                  | Change it, see below                                                                                                                                    |
-| `password_peppers`                                            | Is mixed into every password                           | Everybody needs "forgot password"                                        | New one in front. The old one stays until everybody has logged in again                                                                                 |
-| `lookup_key`                                                  | Finds an account by its mail address                   | Nobody can log in until somebody writes a repair tool. There is none yet | Cannot be changed yet, for the same reason. Together with the database, a stranger can test whether an address is in it                                 |
-| `backup_public_key`                                           | Encrypts the backups. Its private half is in the vault | Old backups unreadable                                                   | New pair ([3.5](../docs/DEPLOYMENT.md#35-keys-that-you-make-yourself)). Keep the old half for 14 days, and delete the copies that the stranger may have |
-| `db_password`                                                 | Servers and backups open the database                  | Set a new one                                                            | See below                                                                                                                                               |
-| `db_admin_password`                                           | You and the restore open the database                  | Set a new one                                                            | `ALTER ROLE postgres …`, as below                                                                                                                       |
-| `smtp_url`, `apple_api_private_key`, `google_service_account` | The outside world                                      | Make a new one there                                                     | New one there, change the file, deploy, delete the old one there                                                                                        |
-| Upload key of Android (vault, GitHub)                         | Signs our uploads                                      | Google replaces it in about two days                                     | The same                                                                                                                                                |
+| Key                                                           | What for                                               | Lost                                                                                                                                                       | Read by a stranger                                                                                                                                      |
+| ------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data_keys`                                                   | Encrypts mail addresses, family names, receipts        | Unreadable **for ever**                                                                                                                                    | Change it, see below                                                                                                                                    |
+| `password_peppers`                                            | Is mixed into every password                           | Everybody needs "forgot password"                                                                                                                          | New one in front. The old one stays until everybody has logged in again                                                                                 |
+| `lookup_key`                                                  | Finds an account by its mail address                   | Nobody can log in until somebody writes a repair tool. There is none yet                                                                                   | Cannot be changed yet, for the same reason. Together with the database, a stranger can test whether an address is in it                                 |
+| `backup_public_key`                                           | Encrypts the backups. Its private half is in the vault | Old backups unreadable                                                                                                                                     | New pair ([3.5](../docs/DEPLOYMENT.md#35-keys-that-you-make-yourself)). Keep the old half for 14 days, and delete the copies that the stranger may have |
+| `ASSET_SIGNING_KEY` (vault, GitHub)                           | Signs 3D models. Apps take no others                   | New pair ([3.5](../docs/DEPLOYMENT.md#35-keys-that-you-make-yourself)) and a new version of the app. Older apps keep what they have, but get no new globes | The same. Without our server a stranger can do nothing with it                                                                                          |
+| `db_password`                                                 | Servers and backups open the database                  | Set a new one                                                                                                                                              | See below                                                                                                                                               |
+| `db_admin_password`                                           | You and the restore open the database                  | Set a new one                                                                                                                                              | `ALTER ROLE postgres …`, as below                                                                                                                       |
+| `smtp_url`, `apple_api_private_key`, `google_service_account` | The outside world                                      | Make a new one there                                                                                                                                       | New one there, change the file, deploy, delete the old one there                                                                                        |
+| Upload key of Android (vault, GitHub)                         | Signs our uploads                                      | Google replaces it in about two days                                                                                                                       | The same                                                                                                                                                |
 
 **A new key for the data**, in three steps, because two servers run at the same time. Families notice nothing.
 
@@ -224,10 +228,23 @@ Take the first line that helps. Look before and after: `docker stats`, and the s
 | 1. A bigger machine      | Processor above 60 % in the afternoon, or the database reads a lot from the disk | Rent it, [move](#moving-to-another-machine). `DB_MEMORY=4G`, `DB_SHARED_BUFFERS=1GB`                                                                                 |
 | 2. More server processes | One process is at 100 % of one processor                                         | In `compose.production.yml` copy `server-2` to `server-3` and add it to `SERVERS`. `up -d --wait`. Up to 8: each one opens 11 of the 100 connections of the database |
 | 3. A provider's database | Six lost hours are too many, or you want to sleep                                | Below                                                                                                                                                                |
-| 4. Models from elsewhere | The line is full on the day of an update                                         | Copy `build/assets` to a CDN in the EU and build the app with `EXPO_PUBLIC_ASSETS_URL`. The files are signed, so a stranger cannot change them                       |
+| 4. Models from elsewhere | The line is full on the day of an update                                         | [Copy them to a CDN](#models-from-another-place) in the EU. The files are signed, so a stranger cannot change them                                                   |
 
 Server processes keep nothing for themselves; they tell each other news through PostgreSQL. Only people who play together at this moment have to meet in the same process:
 Caddy sends all open lines to the first healthy one. When this one process is not enough for the open lines, a change in the server is needed.
+
+### Models from another place
+
+A CDN gets the files without folders, each one called like its SHA-256. The list itself still comes from the server.
+
+```bash
+mkdir -p cdn && docker run --rm --entrypoint cat ghcr.io/OWNER/REPO/server:1.2.0 build/assets/manifest.json |
+  jq -r '.payload | fromjson | .packs[].files[] | [.sha256, .path] | @tsv' > cdn-list.txt
+docker create --name models ghcr.io/OWNER/REPO/server:1.2.0 && docker cp models:/app/build/assets models-here && docker rm models
+while read -r sha path; do cp "models-here/$path" "cdn/$sha"; done < cdn-list.txt
+```
+
+Upload `cdn/` **before** the new server version starts, never delete the old files, and build the app with `EXPO_PUBLIC_ASSETS_URL=https://cdn.example.com`.
 
 **Moving to a provider's database.** It should offer _point-in-time recovery_, stand in the EU near your machine and come with an agreement of Art. 28 GDPR. Same main version of
 PostgreSQL as in `compose.base.yml`. A pooler between must work in _session_ mode, because the servers listen to news.

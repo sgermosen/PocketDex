@@ -1,7 +1,7 @@
 /** npm run build -w @game/sound-factory, and a few tools for people who write music and sounds. */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { Problem } from './analyse.ts';
 import { analyse, checkNotes, checkSound, MOST_BYTES } from './analyse.ts';
@@ -35,7 +35,7 @@ const { positionals, values } = parseArgs({
   },
 });
 const [command = 'help', ...rest] = positionals;
-const threads = Math.max(1, Number(values.threads ?? process.env.SOUND_THREADS ?? availableParallelism() - 1));
+const threads = Math.max(1, Math.floor(Number(values.threads ?? availableParallelism() - 1)) || 1);
 const say = (line: string): void => console.log(line);
 const here = (path: string): string => relative(process.env.INIT_CWD ?? process.cwd(), path) || '.';
 
@@ -93,29 +93,36 @@ async function listen(): Promise<void> {
   say(`Files: ${here(folder)}`);
 }
 
-switch (command) {
-  case 'build':
-    await build();
-    break;
-  case 'listen':
-    await listen();
-    break;
-  case 'notes': {
-    const problems = checkNotes(rest.length ? rest.map(musicFrom) : undefined);
-    report(problems);
-    if (!problems.length) say('All notes fit.');
-    break;
+async function run(): Promise<void> {
+  switch (command) {
+    case 'build':
+      await build();
+      break;
+    case 'listen':
+      await listen();
+      break;
+    case 'notes': {
+      const problems = checkNotes(rest.length ? rest.map(musicFrom) : undefined);
+      report(problems);
+      if (!problems.length) say('All notes fit.');
+      break;
+    }
+    case 'score':
+      say(textScore(MUSIC[musicFrom(rest[0])].piece, values.parts ? { parts: values.parts.split(',') } : {}));
+      break;
+    case 'midi': {
+      const id = musicFrom(rest[0]);
+      const path = resolve(process.env.INIT_CWD ?? process.cwd(), rest[1] ?? `${id}.mid`);
+      writeFileSync(path, midiFile(MUSIC[id].piece));
+      say(here(path));
+      break;
+    }
+    default:
+      say(HELP);
   }
-  case 'score':
-    say(textScore(MUSIC[musicFrom(rest[0])].piece, values.parts ? { parts: values.parts.split(',') } : {}));
-    break;
-  case 'midi': {
-    const id = musicFrom(rest[0]);
-    const path = join(process.env.INIT_CWD ?? process.cwd(), rest[1] ?? `${id}.mid`);
-    writeFileSync(path, midiFile(MUSIC[id].piece));
-    say(here(path));
-    break;
-  }
-  default:
-    say(HELP);
 }
+
+run().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+});

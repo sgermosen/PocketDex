@@ -1,0 +1,24 @@
+{
+  "id": "well-crumb-kingdom", "name": "Biscuit Barrel Well",
+  "memory": "The jar on the top shelf, and this time nobody says that you may only take one.",
+  "pal": { "a": "#fff1d6", "b": "#e0433f", "c": "#e2a052", "d": "#8a4a26", "e": "#ffd98a", "g": "#7dc99b" },
+  "mat": "ceramic", "yaw": -18,
+  "parts": [
+    { "id": "body", "shape": "lathe", "c": ["a-10", "a+4", 0, 0.5], "nu": 44,
+      "prof": [[0, 0.02], [0.44, 0.02, 0.06], [0.48, 0.09, 0.04], [0.67, 0.36, 0.3], [0.68, 0.72, 0.3], [0.54, 1.06, 0.12], [0.54, 1.14, 0.03], [0.6, 1.18, 0.03], [0.6, 1.25, 0.03], [0.5, 1.255, 0.03], [0.47, 1.1], [0, 1.04]],
+      "bands": [[0.045, 0.1, "b"], [0.6, 0.625, "b"], [0.7, 0.775, "b"]],
+      "paint": [{ "p": "icons", "c": "b", "shape": "heart", "at": [[0.5, 0.36, 0.34], [0.0, 0.36, 0.34], [0.25, 0.36, 0.34], [0.75, 0.36, 0.34]] }, { "p": "dots", "c": "b", "nu": 28, "nv": 1, "r": 0.022, "v": [0.54, 0.58] }] },
+    { "id": "light", "shape": "lathe", "prof": [[0, 1.16], [0.5, 1.15]], "c": "e", "mat": "glow", "glow": 0.95 },
+    { "id": "biscA", "at": [-0.2, 1.26, 0.12], "rot": [14, 18, 16], "move": ["bob", 0.02, 0.4], "parts": [{ "shape": "slab", "out": "burst", "points": 14, "inner": 0.88, "blunt": 0.5, "size": [0.46, 0.46], "depth": 0.1, "bevel": 0.035, "c": "c", "side": "c-10", "mat": "matte", "nu": 28, "paint": [{ "p": "dots", "c": "d", "nu": 5, "nv": 5, "r": 0.026 }] }] },
+    { "id": "biscB", "at": [0.17, 1.27, -0.02], "rot": [-6, -22, -20], "parts": [{ "shape": "slab", "out": "heart", "size": [0.44, 0.42], "depth": 0.1, "bevel": 0.04, "c": "c+8", "side": "c-6", "mat": "matte", "nu": 24, "paint": [{ "p": "icons", "c": "b", "shape": "heart", "at": [[0.5, 0.52, 0.24]] }] }] },
+    { "id": "biscC", "at": [0.0, 1.22, -0.22], "rot": [-14, 0, 4], "parts": [{ "shape": "slab", "out": "circle", "size": [0.44, 0.44], "depth": 0.09, "bevel": 0.035, "c": "d+8", "mat": "matte", "nu": 22 }] },
+    { "id": "lid", "at": [0.78, 0.5, 0.2], "rot": [0, -14, -68], "parts": [
+      { "shape": "lathe", "prof": [[0, 0], [0.5, 0, 0.02], [0.57, 0.03, 0.03], [0.5, 0.12, 0.08], [0.24, 0.24, 0.12], [0, 0.26]], "c": "a", "bands": [[0.46, 0.58, "b"]], "nu": 34 },
+      { "shape": "lathe", "prof": [[0.06, 0.24], [0.05, 0.3, 0.02], [0.12, 0.38, 0.06], [0.09, 0.47, 0.05], [0, 0.48]], "c": "b", "mat": "gloss", "nu": 16 } ] },
+    { "id": "step", "at": [-0.3, 0.06, 0.78], "rot": [-90, 0, 14], "parts": [{ "shape": "slab", "out": "rect", "radius": 0.06, "size": [0.62, 0.4], "depth": 0.12, "bevel": 0.04, "c": "c", "side": "c-8", "mat": "matte", "nu": 24, "paint": [{ "p": "dots", "c": "d", "nu": 5, "nv": 3, "r": 0.02, "stagger": 0 }] }] },
+    { "id": "crumbA", "shape": "ball", "r": [0.1, 0.06, 0.08], "at": [0.26, 0.05, 0.84], "c": "c", "mat": "matte", "deform": [["lump", 0.03, 6, 2]], "nu": 10, "nv": 7 },
+    { "id": "crumbB", "shape": "ball", "r": [0.06, 0.045, 0.06], "at": [0.44, 0.04, 0.96], "c": "c-8", "mat": "matte", "deform": [["lump", 0.03, 6, 3]], "nu": 9, "nv": 6, "loose": true },
+    { "id": "crumbC", "shape": "ball", "r": [0.075, 0.05, 0.06], "at": [-0.78, 0.045, 0.42], "c": "c+6", "mat": "matte", "deform": [["lump", 0.03, 6, 4]], "nu": 9, "nv": 6, "loose": true },
+    { "id": "crumbD", "shape": "ball", "r": [0.05, 0.035, 0.045], "at": [-0.86, 0.03, 0.66], "c": "c", "mat": "matte", "nu": 9, "nv": 6, "loose": true }
+  ]
+}

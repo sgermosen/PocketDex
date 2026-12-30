@@ -1,0 +1,20 @@
+{
+  "id": "toast-raft", "name": "Toast raft",
+  "memory": "It has never been fast. It has always arrived.",
+  "pal": { "a": "#eab465", "b": "#a55f2a", "c": "#fff4e2", "d": "#e0433f", "e": "#b9c3ca", "f": "#f3d79a" },
+  "mat": "matte", "yaw": -26,
+  "parts": [
+    { "id": "toast", "shape": "slab", "out": "bread", "size": [1.5, 1.42], "depth": 0.2, "bevel": 0.06, "at": [0, 0.17, -0.06], "rot": [-90, 0, 0], "c": "a+10", "side": "b", "nu": 36,
+      "paint": [{ "p": "border", "c": "b+14", "out": "bread", "w": 0.05 }, { "p": "speckle", "cs": ["b", "a-14"], "n": 60, "r": [0.012, 0.03], "a": 0.55 }, { "p": "grad", "from": "b", "to": "b", "v": [0, 0.34], "a0": 0.85, "a1": 0 }] },
+    { "id": "soft", "shape": "slab", "out": "rect", "radius": 0.12, "size": [1.24, 0.34], "depth": 0.16, "bevel": 0.07, "at": [0, 0.1, 0.72], "rot": [-52, 0, 2], "c": "b+4", "side": "b-6", "deform": [["wave", 0.025, 2, 0.2]], "mat": "jelly", "nu": 24 },
+    { "id": "mast", "shape": "tube", "path": [[0, 0.2, 0], [0.02, 0.9, 0], [0, 1.72, 0]], "r": [0.075, 0.07, 0.055], "c": ["f-14", "f"], "deform": [["lump", 0.015, 9, 3]], "nu": 11, "nv": 12 },
+    { "id": "yard", "shape": "tube", "path": [[-0.46, 1.42, 0.05], [0.46, 1.46, 0.05]], "r": 0.036, "c": "f-6", "nu": 8, "nv": 4 },
+    { "id": "sail", "shape": "sheet", "w": [0.84, 1.0], "len": 0.84, "t": 0.03, "folds": [2, 0.03], "push": [0, 0.16, 0.22, 0.2, 0.1], "at": [0, 1.46, 0.09], "c": "c", "mat": "cloth", "move": ["sway", 3, 0.35, 0, 0], "paint": [{ "p": "gingham", "c": "d", "nu": 8, "nv": 7 }] },
+    { "id": "pennant", "shape": "slab", "out": [[-0.5, 0.5, 0.05], [0.5, 0.0, 0.05], [-0.5, -0.5, 0.05]], "size": [0.3, 0.18], "depth": 0.03, "bevel": 0.012, "at": [0.17, 1.72, 0], "c": "d", "mat": "cloth", "nu": 12 },
+    { "id": "strainer", "at": [0.66, 0.26, -0.52], "rot": [0, -30, -24], "move": ["sway", 4, 0.4], "parts": [
+      { "shape": "tube", "path": [[-0.12, 0.42, 0], [0.0, 0.3, 0], [0.12, 0.06, 0]], "r": 0.028, "c": "d", "mat": "gloss", "nu": 8, "nv": 6 },
+      { "shape": "ring", "R": 0.18, "r": 0.026, "at": [0.24, -0.1, 0], "rot": [0, 0, -30], "c": "e", "mat": "steel", "nu": 20, "nv": 6 },
+      { "shape": "ball", "r": [0.17, 0.15, 0.17], "at": [0.22, -0.13, 0], "rot": [0, 0, -30], "c": "e+10", "mat": "steel", "deform": [["sit", 0.0]], "paint": [{ "p": "grid", "c": "e-30", "nu": 18, "nv": 9, "w": 0.012 }], "nu": 18, "nv": 10 } ] },
+    { "id": "butter", "shape": "ball", "sq": 5, "r": [0.15, 0.06, 0.12], "at": [-0.4, 0.31, 0.24], "rot": [0, 24, 0], "c": "#ffd95e", "mat": "gloss", "nu": 12, "nv": 7 }
+  ]
+}

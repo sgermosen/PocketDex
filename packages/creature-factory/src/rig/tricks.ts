@@ -80,20 +80,24 @@ const blow: Trick = () =>
     (t) => {
       const puffs = [0.8, 1.15, 1.5].reduce((sum, from) => sum + during(t, from, from + 0.26, 0.1), 0);
       return {
-        squash: track(t, [
-          [0, 0],
-          [0.6, 0.09],
-          [0.85, -0.02],
-          [1.8, -0.03],
-          [2.1, 0],
-        ]) - puffs * 0.03,
-        nod: track(t, [
-          [0, 0],
-          [0.6, -12],
-          [0.85, 7],
-          [1.75, 6],
-          [2.1, 0],
-        ]) + puffs * 4,
+        squash:
+          track(t, [
+            [0, 0],
+            [0.6, 0.09],
+            [0.85, -0.02],
+            [1.8, -0.03],
+            [2.1, 0],
+          ]) -
+          puffs * 0.03,
+        nod:
+          track(t, [
+            [0, 0],
+            [0.6, -12],
+            [0.85, 7],
+            [1.75, 6],
+            [2.1, 0],
+          ]) +
+          puffs * 4,
         turn: track(t, [
           [0.7, 0],
           [0.9, -14],
@@ -222,7 +226,8 @@ const notes: Trick = () =>
         turn: wave(t, 0.4) * 10 * on,
       };
     },
-    (t) => (t > 2.3 ? 'happy' : [0.2, 0.52, 0.84, 1.3, 1.64, 1.95].some((a) => t >= a && t < a + 0.2) ? 'talk' : 'happy'),
+    (t) =>
+      t > 2.3 ? 'happy' : [0.2, 0.52, 0.84, 1.3, 1.64, 1.95].some((a) => t >= a && t < a + 0.2) ? 'talk' : 'happy',
   );
 
 const stars: Trick = (c) =>
@@ -340,7 +345,8 @@ const grow: Trick = () =>
           [1.7, 0.02],
           [1.95, -0.09],
           [2.2, 0],
-        ]) + settle(t, 0.98) * 0.03,
+        ]) +
+        settle(t, 0.98) * 0.03,
       nod: -7 * during(t, 0.5, 1.9, 0.3),
       cheer: during(t, 0.6, 1.9, 0.3),
     }),
@@ -455,13 +461,15 @@ const dance: Trick = (c) =>
         x: wave(t, 1.25) * 0.07 * step,
         lean: wave(t, 1.25) * 11 * step,
         y: Math.abs(wave(t, 1.25)) * c.hop * 0.3 * step + arc(t, 1.6, 2.1) * c.hop * 0.9,
-        squash: wave(t, 2.5, 0.25) * 0.05 * step + track(t, [
-          [1.5, 0],
-          [1.62, -0.12],
-          [1.8, 0.1],
-          [2.12, -0.12],
-          [2.35, 0],
-        ]),
+        squash:
+          wave(t, 2.5, 0.25) * 0.05 * step +
+          track(t, [
+            [1.5, 0],
+            [1.62, -0.12],
+            [1.8, 0.1],
+            [2.12, -0.12],
+            [2.35, 0],
+          ]),
         turn: wave(t, 0.625) * 16 * step,
         spin: 360 * smooth(1.62, 2.12, t),
         cheer: during(t, 0, 2.45, 0.25) * (0.7 + 0.3 * wave(t, 1.25)),

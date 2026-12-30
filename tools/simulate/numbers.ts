@@ -12,6 +12,13 @@ export function quantile(list: readonly number[], share: number): number {
 }
 export const median = (list: readonly number[]): number => quantile(list, 0.5);
 
+/** Numbers for people. What never happened is "never". */
+export const show = (n: number, digits = 0): string => (Number.isFinite(n) ? n.toFixed(digits) : 'never');
+export const share = (n: number): string => `${show(n * 100)} %`;
+/** The middle one, and where eight of ten are. */
+export const spread = (list: readonly number[]): string =>
+  `${show(median(list))}  (${show(quantile(list, 0.1))}-${show(quantile(list, 0.9))})`;
+
 /** Outings on real feet. Rainy afternoons and visits are something else. */
 export const walks = (families: readonly Played[]) =>
   families.flatMap((f) => f.diary.outings.filter((o) => o.kind === 'walk'));

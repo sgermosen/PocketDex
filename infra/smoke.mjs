@@ -2,17 +2,18 @@
  * Does this server work? Asks it the same way as the app does. Needs only Node 22 or newer, no installation.
  *
  *   node infra/smoke.mjs https://play.example.com                      looks only, safe for production
+ *   node infra/smoke.mjs https://play.example.com --asset-key KEY      also: will the apps accept its 3D models?
  *   node infra/smoke.mjs http://localhost:8787 --register              also creates a test family and deletes it again
  *   node infra/smoke.mjs http://localhost --register --mail http://localhost:8025    also follows the link in the mail
  *
  * Ends with code 1 when something is wrong.
  */
-import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, createHmac, createPublicKey, randomBytes, randomUUID, verify } from 'node:crypto';
 import { parseArgs } from 'node:util';
 
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
-  options: { register: { type: 'boolean' }, mail: { type: 'string' } },
+  options: { register: { type: 'boolean' }, mail: { type: 'string' }, 'asset-key': { type: 'string' } },
 });
 const server = positionals[0]?.replace(/\/+$/, '');
 if (!server) {
@@ -96,7 +97,10 @@ await check('list of models and pictures', async () => {
   const { payload, signature } = expect(await call('GET', '/v1/assets/manifest'), 200);
   const { packs } = JSON.parse(payload);
   models = packs.flatMap((p) => p.files);
-  return `${packs.length} packs, ${models.length} files${models.length && !signature ? ', NOT SIGNED' : ''}`;
+  const key = options['asset-key'];
+  if (key && !signedWith(key, payload, signature)) throw new Error('not signed with this key, the apps will refuse it');
+  if (!models.length) return 'empty, the apps only have what is built in';
+  return `${packs.length} packs, ${models.length} files, ${key ? 'signed with this key' : signature ? 'signed' : 'NOT SIGNED'}`;
 });
 await check('nobody gets in without a session', async () => void expect(await call('GET', '/v1/me'), 401));
 await check('a position is refused', async () => {
@@ -175,6 +179,13 @@ if (options.register) {
       return `final on ${new Date(deleteAfter).toISOString().slice(0, 10)}`;
     });
   }
+}
+
+/** The apps do the same with the key that is built in: ASSET_PUBLIC_KEY of `game keys`. */
+function signedWith(key, payload, signature) {
+  const x = Buffer.from(key, 'base64').toString('base64url');
+  const publicKey = createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x }, format: 'jwk' });
+  return verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, 'base64'));
 }
 
 /** Reads the link from the mail catcher (https://mailpit.axllent.org/docs/api-v1/). */

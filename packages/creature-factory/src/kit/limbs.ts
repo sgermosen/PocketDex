@@ -268,7 +268,12 @@ export const wing = definePart({
 
 export const antenna = definePart({
   about: 'curly feeler, with a bead at the end if you like',
-  place: { id: 'antenna', mirror: true, on: { az: 42, el: 66, sink: 0.02, upright: 0.6 }, move: ['dangle', 10, 0.7, 0.2] },
+  place: {
+    id: 'antenna',
+    mirror: true,
+    on: { az: 42, el: 66, sink: 0.02, upright: 0.6 },
+    move: ['dangle', 10, 0.7, 0.2],
+  },
   args: {
     h: arg.number(0.34, 'height'),
     out: arg.number(0.16, 'how far it curls outwards'),

@@ -1,4 +1,5 @@
-import { clamp, lerp, radians, randomFrom, range, smooth, vec3, wobble } from './math.ts';
+import { crumpledBall } from './crumple.ts';
+import { clamp, lerp, radians, smooth, vec3, wobble } from './math.ts';
 import type { Patch } from './patch.ts';
 
 /**
@@ -78,28 +79,21 @@ export const DEFORMERS = {
       out[2] = z * k;
     });
   },
-  /** straight folds all over, like crumpled paper or foil: height, how many, seed, roundness of the folds */
-  crumple(p: Patch, amount = 0.06, folds = 14, seed = 1, softness = 0.05) {
-    const b = p.computeNormals().bounds();
-    const half = Math.max(b[3] - b[0], b[4] - b[1], b[5] - b[2]) / 2 || 1;
-    const random = randomFrom(seed);
-    const lines = range(folds).map((i) => {
-      const up = 1 - (2 * (i + 0.5)) / folds;
-      const turn = i * 2.39996 + random() * 2;
-      const flat = Math.sqrt(1 - up * up);
-      return [Math.cos(turn) * flat, up, Math.sin(turn) * flat, (random() - 0.5) * 1.1, i % 2 ? 1 : -1];
-    });
-    const { positions, normals } = p;
+  /** flat facets with sharp folds between them, like crumpled paper: height of the folds, how many corners, seed, how much of it */
+  crumple(p: Patch, height = 0.14, corners = 70, seed = 1, share = 1) {
+    const b = p.bounds();
+    const middle = [0, 1, 2].map((k) => (b[k] + b[k + 3]) / 2);
+    const half = [0, 1, 2].map((k) => (b[k + 3] - b[k]) / 2 || 1);
+    const ball = crumpledBall(corners, height, seed);
+    const { positions } = p;
     const valley = p.valley ?? new Float32Array(p.count);
-    const share = amount / Math.sqrt(folds) / 0.3;
     for (let k = 0; k < positions.length; k += 3) {
-      let height = 0;
-      for (const [x, y, z, from, direction] of lines) {
-        const far = [x, y, z].reduce((sum, n, axis) => sum + (n * (positions[k + axis] - (b[axis] + b[axis + 3]) / 2)) / half, -from);
-        height += direction * (Math.hypot(far, softness) - 0.45);
-        if (direction > 0) valley[k / 3] = Math.max(valley[k / 3], Math.exp(-((far / softness / 1.6) ** 2)));
-      }
-      for (let axis = 0; axis < 3; axis++) positions[k + axis] += normals[k + axis] * height * share;
+      const [x, y, z] = half.map((h, axis) => (positions[k + axis] - middle[axis]) / h);
+      const size = Math.hypot(x, y, z) || 1;
+      const reach = ball([x / size, y / size, z / size]);
+      const factor = 1 + (reach - 1) * share;
+      for (let axis = 0; axis < 3; axis++) positions[k + axis] = lerp(middle[axis], positions[k + axis], factor);
+      valley[k / 3] = Math.max(valley[k / 3], clamp((1 - reach) / (height * 1.6 || 1)) * share);
     }
     p.valley = valley;
   },

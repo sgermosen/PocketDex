@@ -32,7 +32,7 @@ export const common = {
     settings: 'Ajustes',
     home: 'A casa',
     letsGo: '¡Vamos!',
-    askGrownUp: 'Pregunta a tu adulto',
+    askGrownUp: 'Pregúntale a tu adulto',
   },
 
   word: {
@@ -66,7 +66,7 @@ export const common = {
     familyTrail: 'Sendero Familiar',
     guardian: 'guardián',
     legend: 'leyenda',
-    prismatic: 'irisado',
+    prismatic: 'arcoíris',
     buddy: 'compañero',
     team: 'equipo',
     level: 'Nivel {level}',
@@ -115,7 +115,7 @@ export const common = {
     heart: 'Corazón',
     moon: 'Luna',
     spiral: 'Caracol',
-    infinity: 'Ocho tumbado',
+    infinity: 'Ocho acostado',
     star: 'Estrella',
   },
   rarity: {
@@ -164,7 +164,7 @@ export const common = {
   effect: {
     soft: '¡Esa es su debilidad!',
     plain: 'Eso le gusta.',
-    prickly: 'Mmm, eso le hace refunfuñar.',
+    prickly: 'Mmm, con eso refunfuña.',
   },
   grade: {
     nice: '¡Qué bonito!',
@@ -187,7 +187,7 @@ export const common = {
     outings: { one: '{count} paseo', other: '{count} paseos' },
     metres: { one: '{count} metro', other: '{count} metros' },
     kilometres: { one: '{count} kilómetro', other: '{count} kilómetros' },
-    players: { one: '{count} jugador', other: '{count} jugadores' },
+    players: { one: '{count} persona', other: '{count} personas' },
   },
   progress: '{have} de {need}',
   timesItem: '{count} x {item}',
@@ -204,15 +204,15 @@ export const common = {
     saving: 'Guardando...',
     saved: 'Guardado',
     loading: 'Un momento...',
-    problem: 'Eso no ha llegado. Probamos otra vez en un momento.',
+    problem: 'Eso no llegó. Probamos otra vez en un momento.',
     update: 'Hay una Mirabrilla más nueva en la tienda de aplicaciones. Actualízala para seguir.',
   },
 
   error: {
-    unknown: 'Algo se ha tambaleado. Probemos otra vez.',
+    unknown: 'Algo se tambaleó. Probemos otra vez.',
     notFound: 'Ya siguió su camino. Pronto pasará alguien nuevo.',
     notEnoughLight: 'A tu farol le falta un poco de Luz. Con unos pasos se llena.',
-    notEnoughMoney: 'Todavía no hay botones o hilo suficientes. Cada Brumigo al que ayudas trae algunos.',
+    notEnoughMoney: 'Todavía faltan botones o hilo. Cada Brumigo al que ayudas trae un poco.',
     notEnoughItems: 'Ese bolsillo está vacío. A los pozos de los deseos les gusta llenarlo.',
     dailyCap: 'Por hoy es suficiente. Mañana será otro día.',
     lifetimeCap: 'Ya lo tienes todo.',
@@ -223,10 +223,10 @@ export const common = {
     noEncounter: 'Ahora no hay nadie aquí. Miremos alrededor.',
     invalid: 'Eso no encajó del todo. Probemos otra cosa.',
     quietHours: 'El globo está durmiendo. ¡Buenas noches!',
-    sleepy: 'Los Brumigos se han ido a la cama. Es hora de la fogata.',
+    sleepy: 'Los Brumigos ya se fueron a la cama. Es hora de la fogata.',
     noOuting: 'Primero salimos de paseo. ¿Vamos?',
-    strollCap: 'Por hoy ya es bastante desde el sofá. Los demás vendrán otro día.',
-    parentOnly: 'Esto es para tu adulto. ¡Llámalo!',
+    strollCap: 'El sofá ya paseó bastante por hoy. Los demás vendrán otro día.',
+    parentOnly: 'Esto es para tu adulto. ¡Pídele que venga!',
     forbidden: 'Esto está apagado. Un adulto puede cambiarlo en los ajustes.',
   },
 } as const satisfies Translation<typeof source> & Vocabulary;

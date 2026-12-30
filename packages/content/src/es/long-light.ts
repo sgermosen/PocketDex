@@ -47,6 +47,8 @@ export const festival: FestivalText = {
     },
     // ------------------------------------------------------------ the longest and the shortest day
     solstilts: {
+      // zancos + sol
+      name: 'Zancosol',
       moment: 'Nació el día más largo del año, cuando el sol se subió a unos zancos para no irse a la cama.',
       mischief: 'Se asoma a tu ventana y dice: "¿A dormir? ¡Pero si todavía es de día!".',
       gift: 'El día más corto se baja de los zancos, se sienta junto al fuego y te hace compañía.',

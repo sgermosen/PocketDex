@@ -11,13 +11,14 @@ import { scaleFor, scaleWorlds } from './camera/world.ts';
 import { director } from './director.ts';
 import { burst, Effects } from './effects/Effects.tsx';
 import { CONFETTI } from './effects/recipes.ts';
+import { GardenScene } from './garden/GardenScene.tsx';
+import { GlobeScene } from './globe/GlobeScene.tsx';
+import { GlobeMapLayer } from './globe/MapLayer.tsx';
 import { loop } from './loop.ts';
 import { scaled } from './math.ts';
 import { place, turn } from './place.ts';
 import { CampfireScene } from './scenes/CampfireScene.tsx';
 import { EncounterScene } from './scenes/EncounterScene.tsx';
-import { GlobeMapLayer } from './globe/MapLayer.tsx';
-import { GlobeScene } from './globe/GlobeScene.tsx';
 import { GlowupScene } from './scenes/GlowupScene.tsx';
 import { MatchScene } from './scenes/MatchScene.tsx';
 import { ShowcaseScene } from './scenes/ShowcaseScene.tsx';
@@ -31,6 +32,8 @@ function StageSet({ scene }: { scene: StageScene }) {
       return <GlobeScene scene={scene} />;
     case 'encounter':
       return <EncounterScene scene={scene} />;
+    case 'garden':
+      return <GardenScene scene={scene} />;
     case 'showcase':
       return <ShowcaseScene scene={scene} />;
     case 'glowup':

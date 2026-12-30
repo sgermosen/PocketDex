@@ -130,7 +130,9 @@ export function quantise(rgba: Uint8ClampedArray, width: number, height: number,
       known.set(key, index);
     }
     indices[i] = index;
-    if (a) error += (Math.abs(rounded[index][0] - r) + Math.abs(rounded[index][1] - g) + Math.abs(rounded[index][2] - b)) / 3;
+    if (a)
+      error +=
+        (Math.abs(rounded[index][0] - r) + Math.abs(rounded[index][1] - g) + Math.abs(rounded[index][2] - b)) / 3;
   }
   return {
     width,

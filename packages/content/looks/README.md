@@ -476,7 +476,7 @@ For `out` of `slab` and `loop` and for several paints. Or write your own corners
 | `bulge` | swells or pinches it around a height | amount, height 0..1, width 0..1 | `["bulge", 0.15, 0.4, 0.4]` |
 | `twist` | turns the upper end against the lower one | degrees | `["twist", 30]` |
 | `lump` | makes it organic: stones, dough, hand-made things | amount, frequency, seed | `["lump", 0.04, 2.2, 7]` |
-| `crumple` | straight folds all over: crumpled paper, foil, hewn stone, ice | height, how many, seed, roundness of the folds | `["crumple", 0.06, 14, 3, 0.05]` |
+| `crumple` | flat facets with sharp folds: crumpled paper, foil, hewn stone, ice | height of the folds, how many corners, seed, share 0..1 | `["crumple", 0.14, 70, 3]` |
 | `sit` | flattens the underside so that it sits on the ground | height 0..1, softness | `["sit", 0.15]` |
 | `lean` | pushes the upper part sideways and forwards | x, z, power | `["lean", 0.1, 0.05]` |
 | `curl` | curls a flat part along its height towards the viewer; negative = away | radius | `["curl", 0.5]` |

@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
-import { type Kind, KINDS, type Look } from '../look/types.ts';
 import { tidy } from '../look/tidy.ts';
+import { KINDS, type Kind, type Look } from '../look/types.ts';
 import { EXAMPLES, LOOKS } from './paths.ts';
 
 export interface Recipe {

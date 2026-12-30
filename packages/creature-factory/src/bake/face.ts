@@ -228,7 +228,9 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
       const place = at(skinHosts, side * x, low, { w, h, lift: 0.004, res: 5, hug: 0.8 });
       brushes.push(airbrush(place.patch, { hosts, rx: w / 2, ry: h / 2, color: tint, stops: CHEEK }));
       if (kind === 'soft') continue;
-      const job = sheet.add(`cheek ${kind} ${tint}`, 64, 48, (c, width, height) => drawCheekMarks(c, width, height, tint, kind));
+      const job = sheet.add(`cheek ${kind} ${tint}`, 64, 48, (c, width, height) =>
+        drawCheekMarks(c, width, height, tint, kind),
+      );
       marks.push({ ...place, job, flip: side < 0 });
     }
   }

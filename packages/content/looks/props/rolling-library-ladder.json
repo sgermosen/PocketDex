@@ -1,0 +1,132 @@
+{
+  "id": "rolling-library-ladder",
+  "name": "Rolling library ladder",
+  "memory": "Somebody will be right back. The apple says so.",
+  "pal": {
+    "a": "#b87a45", "b": "#e0a83e", "c": "#d8433b", "d": "#ffd45c", "e": "#3f5a86", "g": "#6fa653", "w": "#fff0cf"
+  },
+  "mat": "wood",
+  "yaw": -24,
+  "parts": [
+    {
+      "id": "body", "rot": [-13, 0, 0], "at": [0, 0.06, 0.34],
+      "parts": [
+        {
+          "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.1, 2.7], "depth": 0.075, "bevel": 0.022,
+          "at": [-0.36, 1.48, 0], "c": ["a-10", "a+4"], "mat": "wood", "nu": 12
+        },
+        {
+          "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.1, 2.7], "depth": 0.075, "bevel": 0.022,
+          "at": [0.36, 1.48, 0], "c": ["a-10", "a+4"], "mat": "wood", "nu": 12
+        },
+        {
+          "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.7, 0.15], "depth": 0.045, "bevel": 0.015,
+          "rot": [-77, 0, 0], "at": [0, 0.42, 0], "c": "a+10", "mat": "wood", "nu": 10
+        },
+        {
+          "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.7, 0.15], "depth": 0.045, "bevel": 0.015,
+          "rot": [-77, 0, 0], "at": [0, 0.78, 0], "c": "a+10", "mat": "wood", "nu": 10
+        },
+        {
+          "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.7, 0.15], "depth": 0.045, "bevel": 0.015,
+          "rot": [-77, 0, 0], "at": [0, 1.14, 0], "c": "a+10", "mat": "wood", "nu": 10
+        },
+        {
+          "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.7, 0.15], "depth": 0.045, "bevel": 0.015,
+          "rot": [-77, 0, 0], "at": [0, 1.5, 0], "c": "a+10", "mat": "wood", "nu": 10
+        },
+        {
+          "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.7, 0.15], "depth": 0.045, "bevel": 0.015,
+          "rot": [-77, 0, 0], "at": [0, 1.86, 0], "c": "a+10", "mat": "wood", "nu": 10
+        },
+        {
+          "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.7, 0.15], "depth": 0.045, "bevel": 0.015,
+          "rot": [-77, 0, 0], "at": [0, 2.22, 0], "c": "a+10", "mat": "wood", "nu": 10
+        },
+        {
+          "shape": "slab", "out": "rect", "radius": 0.03, "size": [0.7, 0.15], "depth": 0.045, "bevel": 0.015,
+          "rot": [-77, 0, 0], "at": [0, 2.58, 0], "c": "a+10", "mat": "wood", "nu": 10
+        },
+        {
+          "shape": "tube", "path": [[-0.36, 2.74, 0], [-0.36, 2.94, -0.02], [-0.36, 2.99, -0.14], [-0.36, 2.9, -0.21]],
+          "r": 0.028, "c": "b", "mat": "metal", "nu": 7, "nv": 9
+        },
+        {
+          "shape": "tube", "path": [[0.36, 2.74, 0], [0.36, 2.94, -0.02], [0.36, 2.99, -0.14], [0.36, 2.9, -0.21]],
+          "r": 0.028, "c": "b", "mat": "metal", "nu": 7, "nv": 9
+        }
+      ]
+    },
+    {
+      "id": "wheelL", "at": [-0.44, 0.17, 0.33], "rot": [0, 0, 90],
+      "parts": [
+        { "shape": "ring", "R": 0.13, "r": 0.04, "c": "b", "mat": "metal", "nu": 20, "nv": 7 },
+        { "shape": "ball", "r": [0.05, 0.05, 0.05], "c": "b-10", "mat": "metal", "nu": 10, "nv": 6 },
+        {
+          "shape": "tube", "path": [[0.12, 0, 0], [-0.12, 0, 0]], "r": 0.015, "c": "b-10", "mat": "metal", "nu": 5,
+          "nv": 2
+        },
+        {
+          "shape": "tube", "path": [[0.06, 0, 0.104], [-0.06, 0, -0.104]], "r": 0.015, "c": "b-10", "mat": "metal",
+          "nu": 5, "nv": 2
+        },
+        {
+          "shape": "tube", "path": [[-0.06, 0, 0.104], [0.06, 0, -0.104]], "r": 0.015, "c": "b-10", "mat": "metal",
+          "nu": 5, "nv": 2
+        }
+      ]
+    },
+    {
+      "id": "wheelR", "at": [0.44, 0.17, 0.33], "rot": [0, 0, 90],
+      "parts": [
+        { "shape": "ring", "R": 0.13, "r": 0.04, "c": "b", "mat": "metal", "nu": 20, "nv": 7 },
+        { "shape": "ball", "r": [0.05, 0.05, 0.05], "c": "b-10", "mat": "metal", "nu": 10, "nv": 6 },
+        {
+          "shape": "tube", "path": [[0.12, 0, 0], [-0.12, 0, 0]], "r": 0.015, "c": "b-10", "mat": "metal", "nu": 5,
+          "nv": 2
+        },
+        {
+          "shape": "tube", "path": [[0.06, 0, 0.104], [-0.06, 0, -0.104]], "r": 0.015, "c": "b-10", "mat": "metal",
+          "nu": 5, "nv": 2
+        },
+        {
+          "shape": "tube", "path": [[-0.06, 0, 0.104], [0.06, 0, -0.104]], "r": 0.015, "c": "b-10", "mat": "metal",
+          "nu": 5, "nv": 2
+        }
+      ]
+    },
+    {
+      "id": "axle", "shape": "tube", "path": [[-0.46, 0.17, 0.33], [0.46, 0.17, 0.33]], "r": 0.026, "c": "b-10",
+      "mat": "metal", "nu": 8
+    },
+    { "use": "lantern", "at": [0.2, 2.44, -0.05], "size": 0.36, "c": "e", "light": "d", "move": ["dangle", 8, 0.4] },
+    {
+      "use": "pillow", "on": null, "at": [-0.08, 1.27, 0.12], "rot": [0, 8, 0], "size": [0.5, 0.36], "puff": 0.1,
+      "c": "c", "pipe": "w"
+    },
+    {
+      "id": "apple", "at": [0.25, 1.29, 0.14], "rot": [0, -20, 0],
+      "parts": [
+        {
+          "shape": "lathe", "smooth": true,
+          "prof": [[0, 0.02], [0.05, 0], [0.085, 0.05], [0.06, 0.1], [0.095, 0.17], [0.04, 0.19], [0, 0.17]], "c": "w",
+          "mat": "matte", "nu": 14
+        },
+        {
+          "shape": "lathe", "smooth": true,
+          "prof": [[0, 0.17], [0.07, 0.165], [0.115, 0.185], [0.08, 0.225], [0.02, 0.215], [0, 0.205]], "c": "c",
+          "mat": "gloss", "nu": 14
+        },
+        {
+          "shape": "lathe", "smooth": true, "prof": [[0, 0], [0.07, -0.005], [0.1, 0.025], [0.07, 0.05], [0, 0.05]],
+          "c": "c", "mat": "gloss", "nu": 14
+        },
+        { "shape": "tube", "path": [[0, 0.2, 0], [0.02, 0.29, 0]], "r": 0.014, "c": "a-24", "nu": 6 },
+        {
+          "shape": "slab", "out": "leaf", "size": [0.07, 0.12], "depth": 0.02, "bevel": 0.007, "at": [0.07, 0.29, 0],
+          "rot": [0, 0, -62], "c": "g", "mat": "satin", "nu": 12
+        }
+      ]
+    }
+  ]
+}

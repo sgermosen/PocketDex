@@ -284,8 +284,11 @@ export const BALANCE = {
     exactTimesDays: 90,
     globeMovesPerDay: 3,
     questSwapsPerDay: 3,
-    /** Seeds of the day that a player keeps. */
-    seedDays: 4,
+    /**
+     * Seeds of the day that a player keeps: today, two days ahead for a weekend without network, and every day that a
+     * command may still be about when it arrives late (trust.maxAgeMs and a day for time zones).
+     */
+    seedDays: 11,
     /** Long walks are counted in steps of this size, so that a phone in a pocket gets the same as one in the hand. */
     walkStepM: 50,
     /** Largest single number in a list of rewards. */

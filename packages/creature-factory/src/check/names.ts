@@ -149,7 +149,8 @@ export class NameCheck {
     } else if (kind === 'texts') wants(Array.isArray(value) && value.every(isText), 'a list of words');
     else if (kind === 'color') this.#paletteColor(where, value);
     else if (kind === 'colors') {
-      if (wants(Array.isArray(value), 'a list of colours')) for (const c of value as unknown[]) this.#paletteColor(where, c);
+      if (wants(Array.isArray(value), 'a list of colours'))
+        for (const c of value as unknown[]) this.#paletteColor(where, c);
     } else if (kind === 'fade') this.#fade(where, value);
     else if (kind === 'finish') {
       if (wants(isText(value), 'a finish') && !FINISHES[value as string]) {
@@ -184,7 +185,8 @@ export class NameCheck {
         const { p: _p, ...rest } = layer as Json;
         const outlined = 'out' in PAINTS[name].args || 'shape' in PAINTS[name].args;
         this.#options(`${where} "${name}"`, rest, PAINTS[name].args, outlined ? SHAPE_WORDS.loop.args : {});
-        for (const key of ['out', 'shape']) if (outlined && isText(rest[key])) this.#outline(`${where}.${key}`, rest[key]);
+        for (const key of ['out', 'shape'])
+          if (outlined && isText(rest[key])) this.#outline(`${where}.${key}`, rest[key]);
       }
     }
   }
@@ -200,7 +202,8 @@ export class NameCheck {
     }
     for (const move of Array.isArray(value[0]) ? value : [value]) {
       const [kind, ...numbers] = move as unknown[];
-      if (!isText(kind) || !MOVE_WORDS[kind]) this.#error(`${where}: ${unknown('movement', String(kind), Object.keys(MOVE_WORDS))}`);
+      if (!isText(kind) || !MOVE_WORDS[kind])
+        this.#error(`${where}: ${unknown('movement', String(kind), Object.keys(MOVE_WORDS))}`);
       if (!numbers.every(isNumber)) this.#error(`${where}: after "${kind}" only numbers may follow`);
     }
   }
@@ -211,7 +214,11 @@ export class NameCheck {
         this.#error(`${above || 'parts'}[${i}] is not a part`);
         return;
       }
-      this.#part(part as PartSpec, `${above ? `${above}/` : ''}${part.id ?? part.use ?? part.shape ?? `part ${i + 1}`}`, top);
+      this.#part(
+        part as PartSpec,
+        `${above ? `${above}/` : ''}${part.id ?? part.use ?? part.shape ?? `part ${i + 1}`}`,
+        top,
+      );
     });
   }
 
@@ -219,17 +226,23 @@ export class NameCheck {
     const says = ['use', 'shape', 'parts'].filter((key) => part[key] !== undefined);
     const kit = part.use === undefined ? undefined : KIT[part.use];
     if (!says.length) this.#error(`${where}: needs "use" (kit part), "shape" or "parts"`);
-    else if (part.use !== undefined && !kit) this.#error(`${where}: ${unknown('kit part', part.use, Object.keys(KIT))}`);
+    else if (part.use !== undefined && !kit)
+      this.#error(`${where}: ${unknown('kit part', part.use, Object.keys(KIT))}`);
     else if (part.shape !== undefined && !SHAPE_WORDS[part.shape]) {
       const other = ELSEWHERE[String(part.shape)];
-      this.#error(`${where}: ${other ? `there is no "${part.shape}", ${other}` : unknown('shape', String(part.shape), Object.keys(SHAPE_WORDS))}`);
+      this.#error(
+        `${where}: ${other ? `there is no "${part.shape}", ${other}` : unknown('shape', String(part.shape), Object.keys(SHAPE_WORDS))}`,
+      );
     } else {
       const { use: _use, shape: _shape, ...rest } = part;
       if (kit) this.#options(where, rest, kit.args, PLACE);
       else this.#options(where, rest, part.shape ? SHAPE_WORDS[part.shape].args : {}, SURFACE, PLACE);
     }
     if (typeof part.out === 'string' && part.shape) this.#outline(where, part.out);
-    if (part.shape === 'slab' && part.out === 'moon') this.#error(`${where}: "moon" only works as paint; use the kit part "moon"`);
+    if ((part.shape === 'slab' || part.shape === 'cutout') && part.out === 'moon')
+      this.#error(`${where}: "moon" only works as paint; use the kit part "moon"`);
+    if (part.shape === 'slab' && part.out === 'puzzle')
+      this.#error(`${where}: a slab would fill the holes of a puzzle piece, take "shape": "cutout"`);
     this.#socket(where, part.on);
     if (Array.isArray(part.deform)) {
       for (const step of part.deform) {
@@ -247,7 +260,9 @@ export class NameCheck {
     const id = part.id ?? part.use;
     if (id) {
       if (top && part.id && this.#ids.has(part.id)) {
-        this.problems.push(warning(`${where}: the id "${part.id}" is used twice; "on" and "extends" only find the first one`));
+        this.problems.push(
+          warning(`${where}: the id "${part.id}" is used twice; "on" and "extends" only find the first one`),
+        );
       }
       this.#ids.add(id);
       if (part.mirror || kit?.place?.mirror) for (const side of ['R', 'L']) this.#ids.add(id + side);
@@ -264,7 +279,8 @@ export class NameCheck {
         this.#error(`${where}.on: ${unknown('socket', String(socket.at), Object.keys(SOCKETS))}`);
       }
       const known = ['at', 'p', 'az', 'el', 'y', 'uv', 'sink', 'out', 'upright'];
-      for (const key of Object.keys(socket)) if (!known.includes(key)) this.#error(`${where}.on: ${unknown('option', key, known)}`);
+      for (const key of Object.keys(socket))
+        if (!known.includes(key)) this.#error(`${where}.on: ${unknown('option', key, known)}`);
       if (isText(socket.p)) this.#host(`${where}.on`, socket.p);
     }
   }
@@ -280,9 +296,11 @@ export class NameCheck {
     for (const id of [face.on ?? []].flat()) if (isText(id) && !this.#ids.has(`${id}R`)) this.#host(where, id);
     for (const key of ['mouth', 'happy', 'sad', 'calm']) {
       const mouth = face[key];
-      if (isText(mouth) && !MOUTHS[mouth]) this.#error(`${where}.${key}: ${unknown('mouth', mouth, Object.keys(MOUTHS))}`);
+      if (isText(mouth) && !MOUTHS[mouth])
+        this.#error(`${where}.${key}: ${unknown('mouth', mouth, Object.keys(MOUTHS))}`);
     }
-    if (face.blush !== undefined && face.blush !== false && face.blush !== null) this.#paletteColor(`${where}.blush`, face.blush);
+    if (face.blush !== undefined && face.blush !== false && face.blush !== null)
+      this.#paletteColor(`${where}.blush`, face.blush);
     const kind = isObject(face.eye) ? face.eye.kind : face.eye;
     if (isObject(face.eye)) this.#options(`${where}.eye`, face.eye, EYE);
     if (kind !== undefined && !EYES[String(kind)]) {

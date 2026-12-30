@@ -215,7 +215,12 @@ export const rays = definePaint({
     for (let i = 0; i < n; i++) {
       const middle = from + (i + 0.5) * step;
       const half = (step * share) / 2;
-      pen.polygon([point(middle - half, r0), point(middle - half, r1), point(middle + half, r1), point(middle + half, r0)]);
+      pen.polygon([
+        point(middle - half, r0),
+        point(middle - half, r1),
+        point(middle + half, r1),
+        point(middle + half, r0),
+      ]);
       pen.ctx.fill();
     }
   },
@@ -389,7 +394,8 @@ export const layers = definePaint({
   },
   example: { p: 'layers', cs: ['#f0605a', '#f7a541', '#f7dc5a', '#6cc17a', '#5a9fe0'] },
   draw(pen, { cs, v, wave: [n, height], at }) {
-    const border = (i: number) => (i <= 0 ? v[0] : i >= cs.length ? v[1] : (at?.[i - 1] ?? lerp(v[0], v[1], i / cs.length)));
+    const border = (i: number) =>
+      i <= 0 ? v[0] : i >= cs.length ? v[1] : (at?.[i - 1] ?? lerp(v[0], v[1], i / cs.length));
     const edge = (i: number, t: number) => {
       const inside = i > 0 && i < cs.length ? height : 0;
       return [t * (pen.w + 12) - 6, pen.y(border(i) + inside * Math.sin(t * TAU * n + i * 1.7))];
@@ -413,7 +419,14 @@ export const splat = definePaint({
     seed: arg.number(3, 'another number gives other splashes'),
     a: alpha,
   },
-  example: { p: 'splat', cs: ['b', '#6cc5f0'], at: [[0.42, 0.62, 0.12], [0.6, 0.35, 0.09]] },
+  example: {
+    p: 'splat',
+    cs: ['b', '#6cc5f0'],
+    at: [
+      [0.42, 0.62, 0.12],
+      [0.6, 0.35, 0.09],
+    ],
+  },
   draw(pen, { c, cs, at, seed, a }) {
     const random = randomFrom(seed);
     at.forEach(([u, v, radius = 0.1], i) => {
@@ -432,7 +445,11 @@ export const splat = definePaint({
       for (let k = 0; k < 6; k++) {
         const angle = random() * TAU;
         const far = radius * (1.2 + random() * 0.6);
-        pen.blob(u + (Math.cos(angle) * far * pen.kx) / pen.w, v + (Math.sin(angle) * far * pen.ky) / pen.h, radius * (0.07 + random() * 0.12));
+        pen.blob(
+          u + (Math.cos(angle) * far * pen.kx) / pen.w,
+          v + (Math.sin(angle) * far * pen.ky) / pen.h,
+          radius * (0.07 + random() * 0.12),
+        );
       }
     });
   },

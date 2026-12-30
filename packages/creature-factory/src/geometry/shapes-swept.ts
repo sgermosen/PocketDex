@@ -107,11 +107,7 @@ function sweepRows(points: Row[], radii: number[], s: TubeSpec): Row[] {
       reference = normal ? normalize([normal[0] + bow[0], normal[1] + bow[1], normal[2] + bow[2]]) : bow;
     }
     const d = reference[0] * tangent[0] + reference[1] * tangent[1] + reference[2] * tangent[2];
-    normal = normalize([
-      reference[0] - tangent[0] * d,
-      reference[1] - tangent[1] * d,
-      reference[2] - tangent[2] * d,
-    ]);
+    normal = normalize([reference[0] - tangent[0] * d, reference[1] - tangent[1] * d, reference[2] - tangent[2] * d]);
     const side = cross(tangent, normal);
     rows.push([...points[i], Math.max(0.002, splineAt(radii, along[i])), ...normal, ...side, ...tangent]);
   }

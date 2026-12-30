@@ -1,0 +1,24 @@
+{
+  "id": "jigsawyer",
+  "name": "Jigsawyer",
+  "memory": "Four hands put in the last piece together, because nobody wanted to do it alone.",
+  "pal": { "a": "#3f7fc4", "b": "#f39c4a", "c": "#fff1d6", "d": "#d9b98a", "g": "#5cb88a", "y": "#f7d774", "k": "#7a4a2c", "r": "#e2604f" },
+  "mat": "vinyl",
+  "yaw": -16,
+  "parts": [
+    { "id": "body", "shape": "cutout", "out": "puzzle", "knobs": [1, -1, 1, 0], "size": [0.84, 0.84], "depth": 0.34, "bevel": 0.022, "at": [-0.252, 0.44, 0], "c": "a", "side": "d", "nu": 80 },
+    { "id": "body", "shape": "cutout", "out": "puzzle", "knobs": [1, 0, 1, 1], "size": [0.84, 0.84], "depth": 0.34, "bevel": 0.022, "at": [0.252, 0.44, 0], "c": "b", "side": "d", "nu": 80 },
+    { "id": "crown", "shape": "cutout", "out": "puzzle", "knobs": [0, 1, -1, 1], "size": [0.84, 0.84], "depth": 0.34, "bevel": 0.022, "at": [-0.252, 0.944, 0], "c": "c", "side": "d", "nu": 80, "paint": [{ "p": "icons", "shape": "flower", "petals": 9, "c": "y", "at": [[0.8, 0.8, 0.5]] }, { "p": "icons", "shape": "circle", "c": "k", "at": [[0.8, 0.8, 0.2]] }] },
+    {
+      "id": "last", "at": [0.36, 1.12, 0.06], "rot": [0, 0, -14], "move": ["bob", 0.02, 0.5], "cheer": [0, 0, 14], "pivot": [-0.1, -0.1, 0],
+      "parts": [{ "shape": "cutout", "out": "puzzle", "knobs": [1, 1, -1, -1], "size": [0.84, 0.84], "depth": 0.34, "bevel": 0.022, "c": "g", "side": "d", "nu": 80, "paint": [{ "p": "icons", "shape": "flower", "petals": 9, "c": "y", "at": [[0.2, 0.8, 0.5]] }, { "p": "icons", "shape": "circle", "c": "k", "at": [[0.2, 0.8, 0.2]] }] }]
+    },
+    { "use": "arm", "id": "armUp", "on": { "az": 88, "y": 0.6, "sink": 0.04 }, "len": 0.4, "r": 0.062, "up": 62, "fwd": 26, "c": "a+6", "handC": "c", "cheer": [0, 0, 12], "droop": [0, 0, -60] },
+    { "use": "arm", "id": "armLow", "on": { "az": 88, "y": 0.36, "sink": 0.04 }, "len": 0.34, "r": 0.062, "up": -20, "fwd": 40, "c": "b-4", "handC": "c", "cheer": [0, 0, 40], "droop": [0, 0, -30] }
+  ],
+  "face": {
+    "y": 0.5, "gap": 0.5, "eye": { "kind": "oval", "size": 0.16, "ink": "#1d2440", "glow": "#7fd0ff" }, "mouth": "smirk", "happy": "laugh",
+    "mouthY": -0.17, "mouthSize": 0.1, "blush": "#ff8f7a", "blushX": 0.4, "blushY": -0.12, "blushSize": 0.06
+  },
+  "pose": { "head": [0, 0, 0] }
+}

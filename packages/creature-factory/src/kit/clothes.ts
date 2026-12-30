@@ -31,10 +31,31 @@ export const tie = definePart({
     const l = len ?? clamp(y - fit.bottom - 0.05, 0.16, 0.5);
     const w = l * 0.36;
     const parts: PartSpec[] = [
-      { shape: 'slab', out: [[0.42, 0.5, 0.05], [0.24, -0.5, 0.05], [-0.24, -0.5, 0.05], [-0.42, 0.5, 0.05]], size: [w * 0.86, w * 0.66], depth: 0.06, bevel: 0.026, puff: [0.014, 0], c, mat, nu: 16 },
       {
         shape: 'slab',
-        out: [[0.22, 0.5, 0.02], [0.5, -0.3, 0.05], [0, -0.5, 0.04], [-0.5, -0.3, 0.05], [-0.22, 0.5, 0.02]],
+        out: [
+          [0.42, 0.5, 0.05],
+          [0.24, -0.5, 0.05],
+          [-0.24, -0.5, 0.05],
+          [-0.42, 0.5, 0.05],
+        ],
+        size: [w * 0.86, w * 0.66],
+        depth: 0.06,
+        bevel: 0.026,
+        puff: [0.014, 0],
+        c,
+        mat,
+        nu: 16,
+      },
+      {
+        shape: 'slab',
+        out: [
+          [0.22, 0.5, 0.02],
+          [0.5, -0.3, 0.05],
+          [0, -0.5, 0.04],
+          [-0.5, -0.3, 0.05],
+          [-0.22, 0.5, 0.02],
+        ],
         size: [w, l],
         depth: 0.034,
         bevel: 0.015,
@@ -69,13 +90,36 @@ export const belt = definePart({
     const front = round.front - round.at[2] + r * 0.34;
     const items: Record<string, () => PartSpec[]> = {
       buckle: () => [
-        { shape: 'loop', out: 'rect', radius: 0.03, size: [w * 1.35, w * 1.35], r: w * 0.16, at: [0, 0, front + 0.006], c: buckle, mat: 'metal', nu: 24, nv: 7 },
+        {
+          shape: 'loop',
+          out: 'rect',
+          radius: 0.03,
+          size: [w * 1.35, w * 1.35],
+          r: w * 0.16,
+          at: [0, 0, front + 0.006],
+          c: buckle,
+          mat: 'metal',
+          nu: 24,
+          nv: 7,
+        },
         rod([0, 0, front + 0.012], [w * 0.62, 0, front + 0.018], w * 0.09, buckle, 'metal'),
       ],
       bow: () => [{ use: 'bow', size: w * 1.5, c, at: [0, 0, front + w * 0.12] }],
       knot: () => [
         bead([0, 0, front], [w * 0.52, w * 0.48, w * 0.36], c, mat),
-        ...[-1, 1].map((k) => ({ shape: 'sheet', w: [w * 0.5, w * 0.8], len: w * 2.6, t: 0.024, folds: [1, 0.008], at: [k * w * 0.2, -w * 0.1, front], rot: [-6, 0, k * 14], c, mat, nu: 5, nv: 5 })),
+        ...[-1, 1].map((k) => ({
+          shape: 'sheet',
+          w: [w * 0.5, w * 0.8],
+          len: w * 2.6,
+          t: 0.024,
+          folds: [1, 0.008],
+          at: [k * w * 0.2, -w * 0.1, front],
+          rot: [-6, 0, k * 14],
+          c,
+          mat,
+          nu: 5,
+          nv: 5,
+        })),
       ],
       none: () => [],
     };
@@ -95,7 +139,11 @@ export const collar = definePart({
   about: 'collar around the neck',
   place: { id: 'collar' },
   args: {
-    kind: arg.choice('ruff', COLLARS, 'ruff (pleated paper), shirt (two points), jester (points with bells), fur, sailor (cape with stripe)'),
+    kind: arg.choice(
+      'ruff',
+      COLLARS,
+      'ruff (pleated paper), shirt (two points), jester (points with bells), fur, sailor (cape with stripe)',
+    ),
     y: arg.maybe.number('height'),
     size: arg.number(0.14, 'width'),
     c: arg.fade('#ffffff', 'colour'),
@@ -110,7 +158,12 @@ export const collar = definePart({
     const front = round.front - round.at[2];
     const flap = (k: number, more: Partial<PartSpec>): PartSpec => ({
       shape: 'slab',
-      out: [[0.5, 0.5, 0.04], [0.5, 0.02, 0.05], [-0.28, -0.5, 0.05], [-0.5, 0.42, 0.05]],
+      out: [
+        [0.5, 0.5, 0.04],
+        [0.5, 0.02, 0.05],
+        [-0.28, -0.5, 0.05],
+        [-0.5, 0.42, 0.05],
+      ],
       size: [k * s * 1.5, s * 1.1],
       depth: 0.036,
       bevel: 0.016,
@@ -123,26 +176,86 @@ export const collar = definePart({
     });
     const kinds: Record<string, () => PartSpec[]> = {
       ruff: () => [
-        { shape: 'ring', R: [R[0] + s * 0.42, R[1] + s * 0.42], r: s * 0.62, asp: [1, 0.44], plan, flute: { n: 18, a: 0.3, sharp: 1 }, c, mat: mat ?? 'paper', nv: 9 },
+        {
+          shape: 'ring',
+          R: [R[0] + s * 0.42, R[1] + s * 0.42],
+          r: s * 0.62,
+          asp: [1, 0.44],
+          plan,
+          flute: { n: 18, a: 0.3, sharp: 1 },
+          c,
+          mat: mat ?? 'paper',
+          nv: 9,
+        },
         { shape: 'ring', R, r: s * 0.24, plan, c: c2 ?? c, mat: 'satin', nv: 7 },
       ],
       shirt: () => [
         { shape: 'ring', R, r: s * 0.36, asp: [0.5, 1.1], plan, c, mat: mat ?? 'cloth', nv: 8 },
         flap(1, {}),
-        flap(-1, { size: [s * 1.5, s * 1.1], out: [[-0.5, 0.5, 0.04], [0.5, 0.42, 0.05], [0.28, -0.5, 0.05], [-0.5, 0.02, 0.05]].reverse() }),
+        flap(-1, {
+          size: [s * 1.5, s * 1.1],
+          out: [
+            [-0.5, 0.5, 0.04],
+            [0.5, 0.42, 0.05],
+            [0.28, -0.5, 0.05],
+            [-0.5, 0.02, 0.05],
+          ].reverse(),
+        }),
       ],
       jester: () => [
         { shape: 'ring', R, r: s * 0.26, plan, c: c2 ?? c, mat: mat ?? 'cloth', nv: 8 },
         ...circle(8, [R[0] * 0.98, R[1] * 0.98], 0, (i) => [
-          { shape: 'slab', out: [[0.5, 0.5, 0.05], [0.06, -0.5, 0.05], [-0.06, -0.5, 0.05], [-0.5, 0.5, 0.05]].reverse(), size: [R[0] * 0.86, s * 1.9], depth: 0.034, bevel: 0.015, at: [0, -s * 0.72, s * 0.5], rot: [-36, 0, 0], c: i % 2 ? (c2 ?? c) : c, mat: mat ?? 'cloth', nu: 16 },
+          {
+            shape: 'slab',
+            out: [
+              [0.5, 0.5, 0.05],
+              [0.06, -0.5, 0.05],
+              [-0.06, -0.5, 0.05],
+              [-0.5, 0.5, 0.05],
+            ].reverse(),
+            size: [R[0] * 0.86, s * 1.9],
+            depth: 0.034,
+            bevel: 0.015,
+            at: [0, -s * 0.72, s * 0.5],
+            rot: [-36, 0, 0],
+            c: i % 2 ? (c2 ?? c) : c,
+            mat: mat ?? 'cloth',
+            nu: 16,
+          },
           bead([0, -s * 1.5, s * 1.04], s * 0.22, '#f2b83c', 'metal', { nu: 10, nv: 7 }),
         ]),
       ],
       fur: () => [
-        { shape: 'ring', R: [R[0] + s * 0.1, R[1] + s * 0.1], r: s * 0.66, plan, flute: { n: 16, a: 0.13, crest: true }, c, mat: mat ?? 'flock', nv: 10 },
+        {
+          shape: 'ring',
+          R: [R[0] + s * 0.1, R[1] + s * 0.1],
+          r: s * 0.66,
+          plan,
+          flute: { n: 16, a: 0.13, crest: true },
+          c,
+          mat: mat ?? 'flock',
+          nv: 10,
+        },
       ],
       sailor: () => [
-        { shape: 'lathe', prof: [[R[0] * 0.9, 0], [R[0] + s * 1.15, -s * 0.72, 0.03], [R[0] + s * 1.1, -s * 0.86, 0.02], [R[0] * 0.9, -s * 0.2]], stretch: [1, 1, (R[1] + s) / (R[0] + s)], c, bands: c2 ? [[0.28, 0.36, c2], [0.4, 0.44, c2]] : undefined, mat: mat ?? 'cloth' },
+        {
+          shape: 'lathe',
+          prof: [
+            [R[0] * 0.9, 0],
+            [R[0] + s * 1.15, -s * 0.72, 0.03],
+            [R[0] + s * 1.1, -s * 0.86, 0.02],
+            [R[0] * 0.9, -s * 0.2],
+          ],
+          stretch: [1, 1, (R[1] + s) / (R[0] + s)],
+          c,
+          bands: c2
+            ? [
+                [0.28, 0.36, c2],
+                [0.4, 0.44, c2],
+              ]
+            : undefined,
+          mat: mat ?? 'cloth',
+        },
         { use: 'bow', size: s * 0.9, c: c2 ?? c, at: [0, -s * 0.34, front + s * 0.66] },
       ],
     };
@@ -191,7 +304,9 @@ export const skirt = definePart({
           paint,
           mat,
         },
-        ...(band ? [{ shape: 'ring', R: [w, cut.d + 0.012], r: 0.03, asp: [0.6, 1.2], plan: cut.plan, c: band, mat: 'satin' }] : []),
+        ...(band
+          ? [{ shape: 'ring', R: [w, cut.d + 0.012], r: 0.03, asp: [0.6, 1.2], plan: cut.plan, c: band, mat: 'satin' }]
+          : []),
       ],
     };
   },
@@ -212,7 +327,14 @@ export const pocket = definePart({
     const parts: PartSpec[] = [
       {
         shape: 'slab',
-        out: [[0.5, 0.5, 0.04], [0.5, -0.2, 0.14], [0.2, -0.5, 0.2], [-0.2, -0.5, 0.2], [-0.5, -0.2, 0.14], [-0.5, 0.5, 0.04]].reverse(),
+        out: [
+          [0.5, 0.5, 0.04],
+          [0.5, -0.2, 0.14],
+          [0.2, -0.5, 0.2],
+          [-0.2, -0.5, 0.2],
+          [-0.5, -0.2, 0.14],
+          [-0.5, 0.5, 0.04],
+        ].reverse(),
         size: [w, h],
         depth: 0.05,
         bevel: 0.022,
@@ -243,9 +365,45 @@ export const medal = definePart({
   example: {},
   make({ size: s, c, ribbon, icon, mat, free }, fit) {
     const parts: PartSpec[] = [
-      { shape: 'slab', out: [[0.5, 0.5, 0.03], [0.24, -0.5, 0.03], [-0.24, -0.5, 0.03], [-0.5, 0.5, 0.03]].reverse(), size: [s * 0.8, s * 0.8], depth: 0.022, bevel: 0.009, c: ribbon, mat: 'satin', nu: 14, paint: [{ p: 'stripes', c: `${ribbon}+36`, n: 3, w: 0.36, shift: 0.32 }] },
-      { shape: 'slab', out: 'circle', size: [s, s], depth: 0.036, bevel: 0.016, at: [0, -s * 0.84, 0.01], c, mat, nu: 24 },
-      { shape: 'slab', out: icon, size: [s * 0.6, s * 0.6], depth: 0.02, bevel: 0.008, half: true, at: [0, -s * 0.84, 0.036], c: `${c}+24`, mat, nu: 22 },
+      {
+        shape: 'slab',
+        out: [
+          [0.5, 0.5, 0.03],
+          [0.24, -0.5, 0.03],
+          [-0.24, -0.5, 0.03],
+          [-0.5, 0.5, 0.03],
+        ].reverse(),
+        size: [s * 0.8, s * 0.8],
+        depth: 0.022,
+        bevel: 0.009,
+        c: ribbon,
+        mat: 'satin',
+        nu: 14,
+        paint: [{ p: 'stripes', c: `${ribbon}+36`, n: 3, w: 0.36, shift: 0.32 }],
+      },
+      {
+        shape: 'slab',
+        out: 'circle',
+        size: [s, s],
+        depth: 0.036,
+        bevel: 0.016,
+        at: [0, -s * 0.84, 0.01],
+        c,
+        mat,
+        nu: 24,
+      },
+      {
+        shape: 'slab',
+        out: icon,
+        size: [s * 0.6, s * 0.6],
+        depth: 0.02,
+        bevel: 0.008,
+        half: true,
+        at: [0, -s * 0.84, 0.036],
+        c: `${c}+24`,
+        mat,
+        nu: 22,
+      },
     ];
     if (!free) return parts;
     const y = fit.neck - 0.02;
@@ -280,7 +438,14 @@ export const backpack = definePart({
       at: [0, 0, 0],
       parts: [
         { shape: 'ball', r: [w, s * 0.5, s * 0.3], sq: [3, 3], at: [cut.x, y, cut.back - s * 0.16], c, mat },
-        { shape: 'ball', r: [w * 1.02, s * 0.24, s * 0.33], sq: [3, 2.6], at: [cut.x, y + s * 0.33, cut.back - s * 0.17], c: second, mat },
+        {
+          shape: 'ball',
+          r: [w * 1.02, s * 0.24, s * 0.33],
+          sq: [3, 2.6],
+          at: [cut.x, y + s * 0.33, cut.back - s * 0.17],
+          c: second,
+          mat,
+        },
         ...(fit.waist === undefined ? [] : [strap(-1), strap(1)]),
       ],
     };
@@ -314,26 +479,97 @@ export const fringe = definePart({
       const long = l * k;
       switch (kind) {
         case 'icicle':
-          return { shape: 'tube', path: [[0, 0.02, 0], [0, -long * 0.5, 0.004], [0, -long, 0.004]], r: [step * 0.5, step * 0.34, step * 0.05], c: color, mat: mat ?? 'jelly', nu: 9, nv: 5 };
+          return {
+            shape: 'tube',
+            path: [
+              [0, 0.02, 0],
+              [0, -long * 0.5, 0.004],
+              [0, -long, 0.004],
+            ],
+            r: [step * 0.5, step * 0.34, step * 0.05],
+            c: color,
+            mat: mat ?? 'jelly',
+            nu: 9,
+            nv: 5,
+          };
         case 'drop':
-          return { shape: 'tube', path: [[0, 0.02, 0], [0, -long * 0.6, 0.004], [0, -long, 0.006]], r: [step * 0.52, step * 0.28, step * 0.4], c: color, mat: mat ?? 'gloss', nu: 10, nv: 7 };
+          return {
+            shape: 'tube',
+            path: [
+              [0, 0.02, 0],
+              [0, -long * 0.6, 0.004],
+              [0, -long, 0.006],
+            ],
+            r: [step * 0.52, step * 0.28, step * 0.4],
+            c: color,
+            mat: mat ?? 'gloss',
+            nu: 10,
+            nv: 7,
+          };
         case 'tassel':
           return [
             bead([0, -l * 0.24, 0], step * 0.26, color, mat ?? 'satin', { nu: 9, nv: 6 }),
-            { shape: 'lathe', prof: [[0, -l], [step * 0.36, -l, 0.004], [step * 0.2, -l * 0.42, 0.02], [step * 0.12, -l * 0.3]], flute: { n: 6, a: 0.12 }, c: color, mat: mat ?? 'satin', nu: 12, nv: 3 },
+            {
+              shape: 'lathe',
+              prof: [
+                [0, -l],
+                [step * 0.36, -l, 0.004],
+                [step * 0.2, -l * 0.42, 0.02],
+                [step * 0.12, -l * 0.3],
+              ],
+              flute: { n: 6, a: 0.12 },
+              c: color,
+              mat: mat ?? 'satin',
+              nu: 12,
+              nv: 3,
+            },
           ];
         case 'bead':
-          return range(3).map((j) => bead([0, -l * (0.16 + j * 0.34), 0], l * 0.17, color, mat ?? 'pearl', { nu: 9, nv: 6 }));
+          return range(3).map((j) =>
+            bead([0, -l * (0.16 + j * 0.34), 0], l * 0.17, color, mat ?? 'pearl', { nu: 9, nv: 6 }),
+          );
         case 'lace':
-          return { shape: 'slab', out: 'petal', size: [step * 1.06, l * 1.5], depth: 0.018, bevel: 0.007, at: [0, -l * 0.3, 0], rot: [0, 0, 180], c: color, mat: mat ?? 'cloth', nu: 14 };
+          return {
+            shape: 'slab',
+            out: 'petal',
+            size: [step * 1.06, l * 1.5],
+            depth: 0.018,
+            bevel: 0.007,
+            at: [0, -l * 0.3, 0],
+            rot: [0, 0, 180],
+            c: color,
+            mat: mat ?? 'cloth',
+            nu: 14,
+          };
         default:
-          return { shape: 'tube', path: [[0, 0.012, 0], [0, -l * 0.6, 0.003], [i % 2 ? 0.006 : -0.006, -l, 0.004]], r: [step * 0.4, step * 0.42, step * 0.3], c: color, mat: mat ?? 'satin', nu: 6, nv: 4 };
+          return {
+            shape: 'tube',
+            path: [
+              [0, 0.012, 0],
+              [0, -l * 0.6, 0.003],
+              [i % 2 ? 0.006 : -0.006, -l, 0.004],
+            ],
+            r: [step * 0.4, step * 0.42, step * 0.3],
+            c: color,
+            mat: mat ?? 'satin',
+            nu: 6,
+            nv: 4,
+          };
       }
     };
     return {
       at: R ? [0, 0, 0] : [cut.x, 0, cut.z],
       parts: [
-        { shape: 'ring', R: [w, d], r: 0.016, plan: R ? 2 : cut.plan, at: [0, height, 0], c, mat: mat ?? (kind === 'icicle' ? 'jelly' : 'satin'), nv: 6 },
+        {
+          shape: 'ring',
+          R: [w, d],
+          r: 0.016,
+          plan: R ? 2 : cut.plan,
+          at: [0, height, 0],
+          c,
+          mat: mat ?? (kind === 'icicle' ? 'jelly' : 'satin'),
+          nv: 6,
+        },
         ...circle(n, [w, d], height, one),
       ],
     };
@@ -356,11 +592,29 @@ export const tassel = definePart({
   make({ kind, size: s, cord, c, c2, mat }) {
     const second = c2 ?? c;
     const string = rod([0, 0.01, 0], [0, -cord - s * 0.1, 0], s * 0.055, second, 'satin', { nu: 7 });
-    if (kind === 'pompom') return [string, { shape: 'fluff', r: s * 0.46, bumps: 16, amp: 0.26, at: [0, -cord - s * 0.44, 0], c, mat: mat ?? 'flock' }];
+    if (kind === 'pompom')
+      return [
+        string,
+        { shape: 'fluff', r: s * 0.46, bumps: 16, amp: 0.26, at: [0, -cord - s * 0.44, 0], c, mat: mat ?? 'flock' },
+      ];
     return [
       string,
       bead([0, -cord - s * 0.12, 0], s * 0.17, second, mat ?? 'satin'),
-      { shape: 'lathe', prof: [[0, -s * 1.06], [s * 0.27, -s, s * 0.05], [s * 0.2, -s * 0.5, s * 0.1], [s * 0.1, -s * 0.22]], flute: { n: 9, a: 0.1 }, at: [0, -cord, 0], c, mat: mat ?? 'satin', nu: 18, nv: 4 },
+      {
+        shape: 'lathe',
+        prof: [
+          [0, -s * 1.06],
+          [s * 0.27, -s, s * 0.05],
+          [s * 0.2, -s * 0.5, s * 0.1],
+          [s * 0.1, -s * 0.22],
+        ],
+        flute: { n: 9, a: 0.1 },
+        at: [0, -cord, 0],
+        c,
+        mat: mat ?? 'satin',
+        nu: 18,
+        nv: 4,
+      },
     ];
   },
 });
@@ -389,13 +643,46 @@ export const zipper = definePart({
     return {
       at: [0, 0, 0],
       parts: [
-        ...(tape ? [{ shape: 'tube', path: range(7).map((i) => point(i / 6, 0)), r: 0.042, asp: [1, 0.24], up: [0, 0, 1], c: tape, mat: 'cloth', nu: 9 }] : []),
+        ...(tape
+          ? [
+              {
+                shape: 'tube',
+                path: range(7).map((i) => point(i / 6, 0)),
+                r: 0.042,
+                asp: [1, 0.24],
+                up: [0, 0, 1],
+                c: tape,
+                mat: 'cloth',
+                nu: 9,
+              },
+            ]
+          : []),
         ...range(n).map((i) => {
           const [px, py, pz] = point((i + 0.5) / n, 0.008);
-          return { shape: 'ball', r: [0.02, 0.0095, 0.012], sq: [3, 3], at: [px + (i % 2 ? 0.009 : -0.009), py, pz], c, mat: 'steel', nu: 7, nv: 5 };
+          return {
+            shape: 'ball',
+            r: [0.02, 0.0095, 0.012],
+            sq: [3, 3],
+            at: [px + (i % 2 ? 0.009 : -0.009), py, pz],
+            c,
+            mat: 'steel',
+            nu: 7,
+            nv: 5,
+          };
         }),
         { shape: 'ball', r: [0.026, 0.034, 0.018], sq: [3, 3], at: [sx, sy, sz], c, mat: 'steel', nu: 12, nv: 8 },
-        { shape: 'loop', out: 'rect', radius: 0.02, size: [0.034, 0.075], r: 0.0075, at: [sx, sy - 0.05, sz + 0.016], c, mat: 'steel', nu: 14, nv: 6 },
+        {
+          shape: 'loop',
+          out: 'rect',
+          radius: 0.02,
+          size: [0.034, 0.075],
+          r: 0.0075,
+          at: [sx, sy - 0.05, sz + 0.016],
+          c,
+          mat: 'steel',
+          nu: 14,
+          nv: 6,
+        },
       ],
     };
   },
@@ -425,7 +712,14 @@ export const buttons = definePart({
           ...onFront(fit, y, s * 0.06),
           parts: [
             { shape: 'slab', out, size: [s, s], depth: s * 0.24, bevel: s * 0.09, c, mat, nu: 18 },
-            ...(out === 'circle' ? [-1, 1].map((k) => bead([k * s * 0.15, 0, s * 0.11], [s * 0.07, s * 0.07, s * 0.035], `${c}-50`, 'matte', { nu: 7, nv: 5 })) : []),
+            ...(out === 'circle'
+              ? [-1, 1].map((k) =>
+                  bead([k * s * 0.15, 0, s * 0.11], [s * 0.07, s * 0.07, s * 0.035], `${c}-50`, 'matte', {
+                    nu: 7,
+                    nv: 5,
+                  }),
+                )
+              : []),
           ],
         };
       }),
@@ -453,7 +747,13 @@ export const beads = definePart({
         const a = (i / n) * Math.PI * 2;
         const height = high - sag * (0.5 + 0.5 * Math.cos(a));
         const cut = fit.section(height);
-        return bead([cut.x + Math.sin(a) * (cut.w + r * 0.5), height, cut.z + Math.cos(a) * (cut.d + r * 0.5)], r, cs[i % cs.length], mat, { nu: 11, nv: 8 });
+        return bead(
+          [cut.x + Math.sin(a) * (cut.w + r * 0.5), height, cut.z + Math.cos(a) * (cut.d + r * 0.5)],
+          r,
+          cs[i % cs.length],
+          mat,
+          { nu: 11, nv: 8 },
+        );
       }),
     };
   },

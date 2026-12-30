@@ -14,6 +14,10 @@ const EMAILS = {
   newcomer: 'nils@example.com',
 };
 
+/** Something else on this computer has changed the network while a request was on its way. */
+const NETWORK_CHANGED = 'net::ERR_NETWORK_CHANGED';
+const isApi = (url) => /^https?:\/\/[^/]+\/(admin\/api|v1)\//.test(url);
+
 class Visitor {
   constructor(page, options) {
     this.page = page;
@@ -28,9 +32,10 @@ class Visitor {
       if (!['error', 'warning'].includes(message.type())) return;
       const text = message.text();
       if (this.expected.some((status) => text.includes(`status of ${status}`))) return;
-      // Something else on this computer has changed the network. The console repeats such requests by itself.
-      if (text.includes('net::ERR_NETWORK_CHANGED')) return;
-      this.problems.push(`${this.place()}: ${text.slice(0, 400)}`);
+      const { url } = message.location();
+      // The console asks the server again by itself. But nobody asks again for a lost file, such as the stylesheet.
+      if (text.includes(NETWORK_CHANGED) && isApi(url)) return;
+      this.problems.push(`${this.place()}: ${text.slice(0, 400)} (${url})`);
     });
   }
 
@@ -42,9 +47,19 @@ class Visitor {
       timezoneId: 'Europe/Berlin',
     });
     const visitor = new Visitor(await context.newPage(), options);
-    await visitor.page.goto(visitor.url);
+    await visitor.load();
     if (role) await visitor.signIn(role);
     return visitor;
+  }
+
+  /** Opens the console, and once more when a part of it got lost on the way, as a person would. */
+  async load() {
+    for (let tries = 3; tries > 0; tries--) {
+      this.problems = [];
+      await this.page.goto(this.url);
+      await this.page.waitForLoadState('networkidle');
+      if (!this.problems.some((problem) => problem.includes(NETWORK_CHANGED))) return;
+    }
   }
 
   place() {

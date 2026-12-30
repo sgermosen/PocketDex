@@ -1,12 +1,17 @@
 import { DRAWERS } from '../kit/index.ts';
-import { type Sample, SAMPLES } from '../look/samples.ts';
+import { SAMPLES, type Sample } from '../look/samples.ts';
 import type { Cell } from '../page/sheet.ts';
 import { PagePool } from './pages.ts';
 import { VOCABULARY } from './paths.ts';
 import { savePicture } from './preview.ts';
 
 /** Pictures of the words themselves, so that artists do not have to guess what "ruff" or "gauze" looks like. */
-export async function drawVocabulary(topic: string, names: readonly string[], out: string, size: number): Promise<number> {
+export async function drawVocabulary(
+  topic: string,
+  names: readonly string[],
+  out: string,
+  size: number,
+): Promise<number> {
   const samples = SAMPLES[topic]?.();
   if (!samples) throw new Error(`Choose one of: ${Object.keys(SAMPLES).join(', ')}`);
   const wanted = names.length ? samples.filter((s) => names.includes(s.title)) : samples;
@@ -51,7 +56,13 @@ export async function writeVocabulary(): Promise<number> {
   }
 }
 
-async function draw(pool: PagePool, samples: readonly Sample[], out: string, size: number, columns: number): Promise<number> {
+async function draw(
+  pool: PagePool,
+  samples: readonly Sample[],
+  out: string,
+  size: number,
+  columns: number,
+): Promise<number> {
   let broken = 0;
   const cells = await Promise.all(
     samples.map(async ({ title, look, yaw = -20 }): Promise<Cell> => {

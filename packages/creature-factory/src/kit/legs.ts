@@ -142,7 +142,11 @@ export const shoe = definePart({
   about: 'pair of shoes under the figure or at the end of legs (give x, z)',
   place: { id: 'shoeFoot', mirror: true, bone: 'root' },
   args: {
-    kind: arg.choice('sneaker', SHOES, 'sneaker, slipper with pom-pom, sandal (flip-flop), wooden clog, lady (dance shoe)'),
+    kind: arg.choice(
+      'sneaker',
+      SHOES,
+      'sneaker, slipper with pom-pom, sandal (flip-flop), wooden clog, lady (dance shoe)',
+    ),
     size: arg.number(1, 'scale; 1 is about 0.36 long'),
     x: arg.maybe.number('distance from the middle'),
     z: arg.maybe.number('how far in front'),
@@ -224,7 +228,16 @@ export const shoe = definePart({
       lady: () => [
         flat(0.17, 0.3, 0.03, `${c}-20`, 'gloss'),
         { ...upper(-0.03), r: [0.08, 0.08, 0.145], at: [0, 0.055, 0.03], mat: mat ?? 'gloss' },
-        { shape: 'loop', out: 'circle', size: [0.15, 0.09], r: 0.012, at: [0, 0.12, -0.05], rot: [-62, 0, 0], c, mat: 'gloss' },
+        {
+          shape: 'loop',
+          out: 'circle',
+          size: [0.15, 0.09],
+          r: 0.012,
+          at: [0, 0.12, -0.05],
+          rot: [-62, 0, 0],
+          c,
+          mat: 'gloss',
+        },
       ],
     };
     return { at, rot: [0, yaw, 0], scale: s, parts: (parts[kind] ?? parts.sneaker)() };
@@ -319,7 +332,10 @@ export const claw = definePart({
           c,
           mat,
         },
-        { at: [0, len, 0], parts: [bead([0, s * 0.08, 0], [s * 0.26, s * 0.22, s * 0.22], shell, mat), half(1, 1), half(-1, 0.74)] },
+        {
+          at: [0, len, 0],
+          parts: [bead([0, s * 0.08, 0], [s * 0.26, s * 0.22, s * 0.22], shell, mat), half(1, 1), half(-1, 0.74)],
+        },
       ],
     };
   },
