@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 05:08
 by: 2026-12-30-a
 needs: []
-files: [e2e/everybody.spec.ts (new), e2e/support/everybody.ts (new), e2e/support/game.ts, e2e/support/friendly.ts, apps/mobile/src/ui/text/letters.ts (new), apps/mobile/src/ui/text/letters.native.ts (new), apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/surfaces/Row.tsx, apps/mobile/src/ui/surfaces/ScrollWindow.tsx, apps/mobile/src/ui/surfaces/LongList.tsx, apps/mobile/src/ui/surfaces/same-place.ts (new), apps/mobile/src/ui/surfaces/use-same-place.ts (new), apps/mobile/src/ui/game/Goal.tsx, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/debug/controls.ts, apps/mobile/test/ui/flashes.test.ts (new), docs/guides/ADD_A_SCREEN.md, docs/legal/RELEASE_CHECKLIST.md]
+files: [e2e/everybody.spec.ts (new), e2e/support/everybody.ts (new), e2e/support/game.ts, e2e/support/friendly.ts, apps/mobile/src/ui/text/letters.ts (new), apps/mobile/src/ui/text/letters.native.ts (new), apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/surfaces/Row.tsx, apps/mobile/src/ui/surfaces/ScrollWindow.tsx, apps/mobile/src/ui/surfaces/LongList.tsx, apps/mobile/src/ui/surfaces/same-place.ts (new), apps/mobile/src/ui/surfaces/use-same-place.ts (new), apps/mobile/src/ui/game/Goal.tsx, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/debug/controls.ts, apps/mobile/test/ui/flashes.test.ts (new), docs/guides/ADD_A_SCREEN.md, docs/legal/RELEASE_CHECKLIST.md, e2e/support/quick-finger.ts (new), apps/mobile/src/ui/text/torn.ts (new), apps/mobile/src/ui/text/whole.ts (new), apps/mobile/src/ui/text/whole.native.ts (new), apps/mobile/src/ui/text/crowded.ts (new), apps/mobile/src/ui/text/SpokenTitle.tsx (new), apps/mobile/test/ui/gestures.test.ts (new), apps/mobile/test/ui/torn.test.ts (new), apps/mobile/test/ui/same-place.test.ts (new)]
 verify: npx vitest run --project mobile ui stage && npm run e2e -- everybody
 parts: []
 ---
@@ -82,16 +82,20 @@ no difference. `Toggle`, `Segmented`, `TabBar` and `LookPicker` show how it is d
 - [ ] The guide and the checklist say how it works, `npm run check` is green
 
 ## Where it stands
-**The machine is built and runs, 30 December. Not green yet.**
-- `e2e/support/everybody.ts` has every screen with its parameters, `e2e/everybody.spec.ts` has the persons: large letters (en, es), calm (switch, phone), one hand, ears only, without colours, folded phone.
-  `npm run e2e -- everybody -g garden` shows one screen as all of them, `-g "ears only"` one of them everywhere. Pictures and ear texts: `.shots/everybody/`
-- `g.letters(2)` makes **all** letters of the browser larger, because `ui/text/letters.ts` changes what `useWindowDimensions().fontScale` says
-- `ui/surfaces/same-place.ts` keeps the place in a list when a phone is folded; `apps/mobile/test/ui/flashes.test.ts` reads every `withRepeat`
-- **Missing:** the quick finger, the review of the 3D stage in calm mode, going through the pictures and ear texts, the guide, the checklist, the lines for screens of tasks in work
-- **Next step:** run every person, repair the kit in `ui/`, then the screens
+**Built and repaired, 30 December. A second pair of eyes may look now.**
 
-**Seen from outside** (2026-12-29-a, T-053, 06:20 UTC): `npm run e2e -- everybody -g festival` goes through **all** screens (24 minutes on a machine of GitHub, then its time was over). Playwright 1.63 keeps the words of `-g` for itself
-(`testRun.options.grep`), and `testInfo.config.grep`, which `wanted` asks in `e2e/everybody.spec.ts`, is always `/.*/`. One way that works: `playwright.config.ts` is read in the first process, so it can put the words of its own
-`process.argv` into `process.env.E2E_TITLES`, and every worker inherits them.
-And one wish for `Rewards` in `ui/game/Goal.tsx`, because the file is yours at the moment: something to wear is still shown as the sign of its drawer (`slot-hat`), although T-048 has made a picture of each of them. `CosmeticPicture` instead of
-`Icon` when `content.cosmeticById` knows the grant, and a child sees the crown of the guardian and not "a hat" (journey, duel, board). The poster does it by itself in `features/festival/Presents.tsx`.
+**Works**
+- `e2e/support/everybody.ts` knows every screen with its parameters (a new `ScreenId` without a line does not compile), `e2e/everybody.spec.ts` has the persons: large letters (en, es), calm (switch, phone), one hand, ears only, without
+  colours, a quick finger in four parts, a folded phone. `npm run e2e -- everybody -g garden` shows one screen as all of them, `-g "ears only"` one of them everywhere. Pictures and ear texts: `.shots/everybody/`
+- Each test is one start of the app, one to three minutes here: about twenty minutes one after the other, so the twelve machines of `ci.yml` share them. That is more than the six minutes that the task wanted; the quick finger alone needs eight
+- `g.letters(2)` makes **all** letters of the browser larger, because `ui/text/letters.ts` changes what `useWindowDimensions().fontScale` says
+- `flashes.test.ts` reads every `withRepeat`, `gestures.test.ts` asks for the way without a gesture of every file that listens to one, `torn.test.ts` and `same-place.test.ts` check what is new in the kit
+- What was repaired stands in the journal, page 2026-12-30-a. All pictures of large letters, the grey ones and the ear texts were gone through; the 3D stage was read in calm mode (scenes, rig, effects)
+
+**Missing**
+- `WAITS` in `everybody.spec.ts` names what was found in screens that somebody is building: T-030, T-033, T-045, T-063. The test is green with it. Whoever repairs one of them deletes its line
+- In calm mode the camera still glides and a creature still hops as quickly as without it, in `stage/scenes/use-shot.ts` and `stage/actors/Body.tsx`: the wish stands in T-042, whose files they are
+- No real phone has shown `ui/text/whole.native.ts` yet (a long word in large letters): look at *settings* and *credits* with the largest letters of the system (T-099)
+- `npm run check` as a whole
+
+**Next step:** `npm run e2e -- everybody`, then the list `WAITS`.

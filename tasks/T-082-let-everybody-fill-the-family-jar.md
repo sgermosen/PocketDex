@@ -85,6 +85,9 @@ Nothing is lost. Leave out a family that is gone.
 today, so nothing breaks; `familyQuestInfo` gets shorter, and its test says that the answer names nobody. The line about it in T-060 belongs to the other account and is only a hint, leave it.
 
 ## Where it stands
+**Seen from outside (2026-12-30-a, 06:45 UTC):** `cli.test.ts`, *the demo family (840 minutes from UTC)*, was red on GitHub by chance, one time in about forty. Nothing of yours is wrong, and nobody loses a reward: the news of the others came while the next one was
+already playing, so the server had opened the full jar for him on Monday, and his phone asked for it once more (`notFound`). `seed-demo.ts` waits for the news now (`background.idle()`): 0 of 198, before 1 of 5, 1 of 78, 3 of 400.
+
 **The second pair of eyes is at work** (30 December, since 05:45 UTC). Repaired so far, each with a test that was red before:
 - **A guest's day was missing in the report of the family.** Since news does not bring old days back (`DayBook.record`), the import wrote no `player_days` any more. It says so itself now (`services/import.ts`).
 - **An invented day ended in an error 500** (`2026-13-45`), and one that is still to come stayed as "last here" for ever (`9999-12-31`). `begunDay` in `core/guest.ts` takes only days that have begun somewhere on Earth, `isDayKey` in `core/time.ts` knows that there is no 30th of February.
