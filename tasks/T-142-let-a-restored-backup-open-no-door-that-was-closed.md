@@ -55,3 +55,27 @@ a one-time password that replaced one that somebody else knew is gone: the old p
 - [ ] `restore.test.ts` was red before and is green on PostgreSQL, with all cases of steps 6 and 7
 - [ ] `sh infra/test.sh` goes through with real containers (the workflow *containers* does it after a push)
 - [ ] `infra/README.md` says what somebody has to look at when there is no living database any more
+
+**Seen from outside** (2026-12-29-a, 15:15 UTC on 30 December, from the builder of T-106): **the proof of a yes has to come along, too.** Whoever said yes for a child leaves one line in `consent_proofs` when the child or this grown-up goes, for three years (`services/consent-proofs.ts`). `forget` deletes children with SQL, so nothing writes this line
+in the restored database, and what the living one has written since the backup would be lost: exactly the proof of whoever has just left. In the same way a **new** yes of the other grown-up is lost, and that person would be asked a second time. Two more tables with `take` in `forget`:
+
+```bash
+take here_proofs 'id UUID PRIMARY KEY, who TEXT, version TEXT, at BIGINT, ended_at BIGINT, own BOOLEAN' \
+  'SELECT id, who, version, at, ended_at, own FROM consent_proofs'
+take here_yes 'player_id UUID, version TEXT, given_by UUID, at BIGINT, told_at BIGINT, PRIMARY KEY (player_id, version)' \
+  'SELECT player_id, version, given_by, at, told_at FROM consents'
+```
+
+and in `forget.sql`, after the children have gone:
+
+```sql
+INSERT INTO consent_proofs (id, who, version, at, ended_at, own)
+SELECT id, who, version, at, ended_at, own FROM here_proofs ON CONFLICT (id) DO NOTHING;
+-- Whoever has left gave no yes any more (given_by is empty there), so the job "deletions" writes no second line for them.
+INSERT INTO consents (player_id, version, given_by, at, told_at)
+SELECT h.player_id, h.version, g.id, h.at, h.told_at
+  FROM here_yes h JOIN players p ON p.id = h.player_id LEFT JOIN players g ON g.id = h.given_by
+    ON CONFLICT (player_id, version) DO UPDATE SET given_by = EXCLUDED.given_by, at = EXCLUDED.at, told_at = EXCLUDED.told_at;
+```
+
+A test for it: a child goes after the backup, and a grown-up who said yes leaves while the child stays; after `forget` and one round of the jobs each of them has exactly one line, and the grown-up who said the new yes gets no second letter. (`accounts/proofs.test.ts` already shows that a restored backup ends the yes of a grown-up only once.)

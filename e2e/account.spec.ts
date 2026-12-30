@@ -4,10 +4,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Locator } from '@playwright/test';
 import { largeLetters } from './support/evening.ts';
+import { front } from './support/everybody.ts';
 import { addKid, inRealTime, invite, joinAsGrownUp, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { makeFriends } from './support/journey.ts';
+import { choosePassword, lookAway, openLetter, resetLink } from './support/letters.ts';
 import { root } from './support/ports.mjs';
 
 const PASSWORD = 'four sleepy teapots';
@@ -25,17 +27,6 @@ async function openAccount(game: Game, step?: 'register' | 'login' | 'manage'): 
     g.nav.push('account', wish ? { step: wish } : undefined);
   }, step);
   await game.at('account');
-}
-/** Opens the link of the mail in a browser. Unlike confirm(), it leaves the app to find that out. */
-async function openLetter(game: Game, email: string): Promise<void> {
-  const link = /https?:\/\/\S+#\S+/.exec(game.mail(email))?.[0];
-  if (!link) throw new Error('The mail contains no link');
-  const browser = await game.page.context().newPage();
-  const confirmed = browser.waitForResponse((reply) => reply.url().endsWith('/v1/auth/verify-email') && reply.ok());
-  await browser.goto(link);
-  await browser.getByRole('button', { name: 'This is my address' }).click();
-  await confirmed;
-  await browser.close();
 }
 interface Person {
   email: string;
@@ -59,6 +50,19 @@ async function signIn(game: Game, email: string, password: string): Promise<void
   await touch(game, 'account-login');
 }
 const session = async (game: Game) => (await game.state()).session;
+/** The picture of a person stands beside their name in words. So it is silent, and nobody hears the name twice. */
+async function namesAreSaidOnce(game: Game): Promise<void> {
+  const { player, session: own } = await game.state();
+  const names = own.family?.members.map(({ nickname }) => nickname) ?? [];
+  for (const name of [player.profile.nickname, ...names])
+    await expect(front(game).getByRole('img', { name })).toHaveCount(0);
+}
+/** On the page "Delete": the question what a new password does comes first, and then the letter. */
+async function askForLetter(game: Game): Promise<void> {
+  await touch(game, 'account-forgot');
+  await answer(game, true);
+  await isSeen(game, /^A letter is on its way\./);
+}
 
 test('registering asks one thing after the other and says first what is stored', async ({ game }) => {
   await game.open();
@@ -339,6 +343,7 @@ test('a grown-up looks after the family: names, phones, what we know, and a chil
   await openAccount(mum);
   await expect(at(mum, `account-child-${added.id}`)).toBeVisible();
   await expect(at(mum, `account-out-${added.id}`)).toBeVisible();
+  await namesAreSaidOnce(mum);
   await mum.picture('manage', { also: ['small', 'tablet'] });
 
   // one more child begins at its first question, and a second phone of this one with its code
@@ -390,6 +395,7 @@ test('a grown-up looks after the family: names, phones, what we know, and a chil
 
   await touch(mum, `account-child-${added.id}`);
   await isSeen(mum, 'No phone at the table');
+  await namesAreSaidOnce(mum);
   await mum.picture('child', { also: ['small'] });
   await touch(mum, 'account-child-delete');
   await isSeen(mum, 'There are no 14 days');
@@ -452,6 +458,133 @@ test('the last grown-up takes the family along in 14 days, and can change that',
   await touch(game, 'account-keep');
   await expect(at(game, 'account-ending')).toBeHidden();
   await isSeen(game, 'Your account stays.');
+});
+
+test('whoever has forgotten the password still deletes a child: a letter, a new password, and back on that page', async ({
+  game,
+}) => {
+  test.setTimeout(180_000);
+  await game.open();
+  const { email } = await signUp(game);
+  const kid = await addKid(game, { name: 'Brave Lantern' });
+  await game.do((g) => g.parent(false));
+  await openAccount(game);
+  await touch(game, `account-child-${kid.id}`);
+  await touch(game, 'account-child-delete');
+  await write(game, 'account-password', 'one of the old ones');
+  await touch(game, 'account-delete-now');
+  await isSeen(game, 'That is not the password of this account.');
+  await game.picture('forgotten-refused', { also: ['small'] });
+
+  // what a new password does is said before the letter goes out, and no is an answer
+  await touch(game, 'account-forgot');
+  await isSeen(game, `We send a letter to ${email}. A new password signs you out on all your phones, this one too.`);
+  await game.picture('forgotten-ask', { also: ['small', 'tablet'] });
+  await answer(game, false);
+  await expect(game.page.getByTestId('dialog-no')).toBeHidden();
+  expect(resetLink(game, email)).toBeUndefined();
+
+  await game.do((g) => g.offline(true));
+  await touch(game, 'account-forgot');
+  await answer(game, true);
+  await isSeen(game, 'The postman is asleep.');
+  await game.picture('forgotten-offline', { also: ['small'] });
+  await game.do((g) => g.offline(false));
+
+  await write(game, 'account-password', 'another old one');
+  await expect(game.text('The postman is asleep.')).toBeHidden();
+  await askForLetter(game);
+  await expect(at(game, 'account-password')).toHaveValue('');
+  await game.picture('forgotten-sent', { also: ['small', 'tablet'] });
+  await answer(game, true);
+
+  // it takes longer than the rooms of the grown-ups stay open, and the new password has signed out this phone
+  await choosePassword(game, email, PASSWORD);
+  await lookAway(game, 2 * 60_000);
+  await isSeen(game, 'Sign in with the new password?');
+  await game.at('globe');
+  await game.picture('forgotten-back', { also: ['small', 'tablet'] });
+  await answer(game, true);
+  await game.at('account');
+  await isSeen(game, 'Now the new password, and you are back where you were.');
+  await expect(at(game, 'account-email')).toHaveValue(email);
+  await game.picture('forgotten-login', { also: ['small', 'tablet'] });
+  await write(game, 'account-password', PASSWORD);
+  await touch(game, 'account-login');
+
+  // the page itself says that they are back: nothing lies in front of it
+  await isSeen(game, 'Delete Brave Lantern');
+  await isSeen(game, 'There are no 14 days');
+  await expect(game.page.getByTestId('dialog-yes')).toBeHidden();
+  expect((await session(game)).family?.members).toHaveLength(2);
+  await write(game, 'account-password', PASSWORD);
+  await touch(game, 'account-delete-now');
+  await expect(at(game, 'account-export')).toBeVisible();
+  await expect(at(game, `account-child-${kid.id}`)).toBeHidden();
+  expect((await session(game)).family?.members).toHaveLength(1);
+});
+
+test('the account goes without the old password as well, also with an address that nobody has confirmed', async ({
+  game,
+}) => {
+  test.setTimeout(150_000);
+  await game.open();
+  const { email } = await signUp(game, { confirmed: false });
+  await openAccount(game);
+  await touch(game, 'account-more');
+  await touch(game, 'account-delete');
+  await askForLetter(game);
+  await answer(game, true);
+  await choosePassword(game, email, PASSWORD);
+
+  // back within a moment: the rooms are still open, and nobody has to read first why this phone is signed out
+  await lookAway(game);
+  await expect(at(game, 'account-email')).toHaveValue(email);
+  await expect(at(game, 'account-again')).toBeHidden();
+  await write(game, 'account-password', PASSWORD);
+  await touch(game, 'account-login');
+  await isSeen(game, 'Your whole family');
+  await write(game, 'account-password', PASSWORD);
+  await touch(game, 'account-delete-now');
+  await expect(at(game, 'account-ending')).toBeVisible();
+
+  // whoever keeps the account after all is not led to the way out again
+  await touch(game, 'account-keep');
+  await isSeen(game, 'Your account stays.');
+  await expect(at(game, 'account-ending')).toBeHidden();
+  await expect(at(game, 'account-export')).toBeVisible();
+});
+
+test('whoever has left the page meanwhile is only led to the login, and letters have an end', async ({ game }) => {
+  test.setTimeout(150_000);
+  await game.open();
+  const { email } = await signUp(game);
+  await openAccount(game);
+  await touch(game, 'account-delete');
+  await askForLetter(game);
+  await answer(game, true);
+  await game.do((g) => g.nav.back());
+  await expect(at(game, 'account-export')).toBeVisible();
+  await choosePassword(game, email, PASSWORD);
+  await lookAway(game, 2 * 60_000);
+  await isSeen(game, 'Sign in with the new password?');
+  await answer(game, true);
+  await isSeen(game, 'Use the same address as before');
+  await expect(at(game, 'account-email')).toHaveValue('');
+  await signIn(game, email, PASSWORD);
+  await isSeen(game, /Welcome back/);
+  await answer(game, true);
+  await expect(at(game, 'account-export')).toBeVisible();
+
+  await touch(game, 'account-delete');
+  await game.do(async (g, address) => {
+    for (let i = 0; i < 4; i++)
+      await g.services.net.call('POST /v1/auth/forgot', { body: { email: address } }).catch(() => undefined);
+  }, email);
+  await touch(game, 'account-forgot');
+  await answer(game, true);
+  await isSeen(game, /^That was a lot at once\. Wait \d+.minutes? and try again\.$/);
+  await game.picture('forgotten-enough', { also: ['small'] });
 });
 
 /** What the legal text calls the buttons on the way out: **Family**, **Account → Delete**, **Keep my account**. */
@@ -591,6 +724,7 @@ test('the phone of a child, and a family that is paused', async ({ game: mum, an
   await pair(kid, await addKid(mum));
   await openAccount(kid);
   await isSeen(kid, 'The account belongs to your grown-ups.');
+  await namesAreSaidOnce(kid);
   await kid.picture('kid', { also: ['small', 'tablet'] });
   await touch(kid, 'account-sign-out');
   await isSeen(kid, 'Take this phone from the table?');
@@ -750,8 +884,23 @@ test('whoever only listens hears where they are, what it is about, and then what
     - heading "What stays"
     - textbox "Your password"
     - button "Show the password"
+    - button "New password"
     - button "Delete"
   `);
+  await game.do((g) => g.nav.back());
+
+  const kid = await addKid(game, { name: 'Brave Lantern' });
+  await expect(at(game, `account-child-${kid.id}`)).toMatchAriaSnapshot('- button /^Brave Lantern/');
+  await touch(game, `account-child-${kid.id}`);
+  await expect(at(game, 'account')).toMatchAriaSnapshot(`
+    - button "Back"
+    - heading "Account"
+    - heading "Brave Lantern"
+  `);
+  await namesAreSaidOnce(game);
+  await touch(game, 'account-child-figure');
+  await isSeen(game, 'Brave Lantern');
+  await namesAreSaidOnce(game);
 });
 
 test('large letters, big buttons and calm pictures fit on the smallest phone as well', async ({ game }) => {

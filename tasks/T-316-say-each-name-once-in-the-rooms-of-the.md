@@ -41,15 +41,27 @@ Four small things that the second look at the other phones (T-061) found in room
 - [ ] The verify command is green
 
 ## Where it stands
-2026-12-30, 15:10 UTC, by 2026-12-29-a. **Works:** nothing is changed yet, everything is read. **Next step:** the three small steps (2, 3, 4), then `state/way-back.ts` and `state/forgotten.ts`, then `Leave.tsx`.
+2026-12-30, 15:20 UTC, by 2026-12-29-a.
 
-What really happens today to a tired parent on *Leave*: `POST /v1/auth/reset` ends **every** session of this grown-up (`sessions.revokeAll`), also the one on this phone; children and other grown-ups stay signed in.
-Back from the mail within a minute they stand on *Come back to the table* and then on the overview; after more than a minute (`AWAY_MS`, the usual case) the rooms are closed and they stand on the globe without a way in sight.
+**Works** (types, lint and unit tests are green, the browser tests are written and run for the first time):
+- Step 2: the picture is silent (`label=""`, which hides it from the reader) in `ChildPage`, `Manage`, `Phones`, `NameAndFigure`, `ChildCard`, `ReportScreen` and on the page of a child (`Doors.tsx`, `Child`). It speaks where it stands alone (`Again`).
+- Step 3: the envelope stands beside *A new letter is on its way*.
+- Step 4: T-278 has made `useReader` in `ui/reader.ts`, and three of the four places took it. `PhotoScreen.tsx` was the last one.
+- Step 1: `Leave.tsx` has the quiet button, the question before the letter, the letter, and the way back to the same page.
+
+**Next step:** look at the pictures `.shots/account/forgotten-*`, then the whole files `account`, `parents` and `pairing`.
+
+What really happened until now to a tired parent on *Leave*: `POST /v1/auth/reset` ends **every** session of this grown-up (`sessions.revokeAll`), also the one on this phone; children and other grown-ups stay signed in.
+Back from the mail within a minute they stood on *Come back to the table* and then on the overview; after more than a minute (`AWAY_MS`, the usual case) the rooms are closed and they stood on the globe without a way in sight.
 
 Decisions, with their reasons:
 - **A question before the letter goes out**, not a sentence on the page: it says where the letter goes and that a new password signs out all phones of this grown-up, this one too. On the page it would stand in the way of everybody who knows the password, and a quiet button that posts a letter at once is a surprise.
-- **The way back is that of T-061** (`createWayBack`): it moves from `features/pairing` to `state/way-back.ts`, because two features need it now. For this letter it waits for the end of the session instead of the confirmed address, and one hour instead of half an hour, because so long the link works.
+- **The way back is that of T-061** (`createWayBack`): it moved from `features/pairing` to `state/way-back.ts`, because two features need it now. For this letter it waits for the end of the session instead of the confirmed address, and one hour instead of half an hour, because so long the link works.
 - **No hook, two functions in `state/forgotten.ts`** (beside `play-on.ts`): the three pages show *busy* and *refused* in three different places, so the lines that they really share are the request, the way back and the words *Look into your mail*.
-- **`AccountScreen` keeps which page is open inside of the account**, `Manage` did it until now. So the page is still there when the login stands in front of it for a moment. When the rooms were closed meanwhile, the login gets it by a new parameter: `nav.push('account', { step: 'login', leave })`.
+- **`AccountScreen` keeps which page is open inside of the account**, `Manage` did it until now. So the page is still there when the login stands in front of it for a moment. When the rooms were closed meanwhile, the login gets it by a new parameter: `nav.push('account', { step: 'login', leave })`. `whose()` and `onScreen()` in `account.ts` decide it, with a unit test for every no.
+- **Straight to the login, with the address filled in**, but only when this phone has asked for the letter. A session can also end because somebody has signed out a lost phone from afar: then the page explains it as before and shows no address.
+- **No "Welcome back" on this way.** The login says that they will be back where they were, and the page itself shows it. One touch less for somebody who is tired.
 - **The password is typed again on *Leave*, also right after the login.** It cannot be undone, the server wants it, and no page hands a password to the next one.
+- **A letter that cannot go out is said beside the buttons**, not at the field: with the password itself nothing is wrong, and no keyboard jumps up.
+- **The invitation of another grown-up (`Password.tsx`) leads back as well**, one line more: it had the same hole when the letter took longer than a minute.
 - **Only in memory.** After a new start of the app nobody is led: the page of the grown-ups says that the phone is not connected, as before.

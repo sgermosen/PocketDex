@@ -13,6 +13,7 @@ import { complaints, THUMB, torn, unreachable } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { makeFriends } from './support/journey.ts';
+import { choosePassword, lookAway, openLetter } from './support/letters.ts';
 import { tremble } from './support/tremble.ts';
 import { listen as hear } from './support/voice.ts';
 
@@ -62,17 +63,6 @@ async function throughCamera(game: Game): Promise<string> {
   }).toPass({ timeout: 30_000 });
   return found;
 }
-/** The phone shows another app for so long, for example the mails, and then the game again. */
-async function lookAway(game: Game, ms = 0): Promise<void> {
-  const show = (state: 'hidden' | 'visible'): Promise<void> =>
-    game.page.evaluate((now) => {
-      Object.defineProperty(document, 'visibilityState', { configurable: true, value: now });
-      document.dispatchEvent(new Event('visibilitychange'));
-    }, state);
-  await show('hidden');
-  if (ms > 0) await game.do((g, time) => g.passTime(time), ms);
-  await show('visible');
-}
 /** Everything that the page of a new account asks for, from its first word to its last button. */
 async function fillIn(game: Game): Promise<void> {
   await touch(game, 'account-next');
@@ -88,27 +78,6 @@ async function fillIn(game: Game): Promise<void> {
 async function tellPassword(game: Game, password = 'three little lanterns'): Promise<void> {
   await at(game, 'account-password').fill(password);
   await touch(game, 'pairing-show-code');
-}
-/** The letter for whoever has forgotten the password. Its link opens in a browser, too. */
-async function chooseAnother(game: Game, email: string, password: string): Promise<void> {
-  const find = (): string | undefined => /https?:\/\/\S+\/link\/reset#\S+/.exec(game.mail(email))?.[0];
-  await expect.poll(find).toBeDefined();
-  const browser = await game.page.context().newPage();
-  await browser.goto(find()!);
-  await browser.getByLabel('New password').fill(password);
-  await browser.getByRole('button', { name: 'Save password' }).click();
-  await expect(browser.getByText('Your new password is saved.')).toBeVisible();
-  await browser.close();
-}
-/** The link opens in a browser. */
-async function openLetter(game: Game, email: string): Promise<void> {
-  const letter = /https?:\/\/\S+#\S+/.exec(game.mail(email))![0];
-  const browser = await game.page.context().newPage();
-  const confirmed = browser.waitForResponse((reply) => reply.url().endsWith('/v1/auth/verify-email') && reply.ok());
-  await browser.goto(letter);
-  await browser.getByRole('button', { name: 'This is my address' }).click();
-  await confirmed;
-  await browser.close();
 }
 /** Everything that this phone asks the server about children, from now on. */
 function listen(game: Game): CreateKidRequest[] {
@@ -610,7 +579,7 @@ test('whoever has forgotten the password gets a letter, and comes back to the co
   await mum.picture('password-letter', { also: ['small'] });
   await at(mum, 'dialog-yes').click();
   const password = 'a new pair of boots';
-  await chooseAnother(mum, email, password);
+  await choosePassword(mum, email, password);
 
   // a new password ends every session, also this one. The page says so, and leads straight to the fields
   await tellPassword(mum, password);
@@ -627,6 +596,27 @@ test('whoever has forgotten the password gets a letter, and comes back to the co
   await isSeen(mum, 'First your password');
   await tellPassword(mum, password);
   await expect(at(mum, 'pairing-letters')).toBeVisible();
+});
+
+test('the letter with a new password leads back to the other phone as well when the rooms are closed by then', async ({
+  game: mum,
+}) => {
+  test.setTimeout(120_000);
+  await mum.open();
+  const { email } = await signUp(mum);
+  await openPairing(mum);
+  await touch(mum, 'pairing-invite');
+  await touch(mum, 'pairing-forgot');
+  await isSeen(mum, 'A letter is on its way to the address of your account.');
+  await at(mum, 'dialog-yes').click();
+  await choosePassword(mum, email, 'a new pair of boots');
+  await lookAway(mum, 2 * 60_000);
+  await isSeen(mum, 'Sign in with the new password?');
+  await mum.at('globe');
+  await mum.tap('Sign in');
+  await isSeen(mum, 'Come back to the table');
+  await touch(mum, 'pairing-account');
+  await expect(at(mum, 'account-email')).toBeVisible();
 });
 
 test('a finger that touches everything twice decides nothing on the next page', async ({ game: mum, anotherPhone }) => {

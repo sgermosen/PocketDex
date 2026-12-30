@@ -10,7 +10,7 @@ All of these are lists in `packages/content/src`. Copy a line, change it, and wr
 | Hat, outfit, backpack, lantern | `cosmetics.ts` + a drawing with the same id in `apps/mobile/src/stage/keeper`: `HATS` in `hats.ts`, `CUTS` in `clothes.ts`, `PACKS` or `LANTERNS` in `things.ts` | Needs a source: `shop`, `level`, `stage`, `event` or `pass`. For `shop` also a price in buttons in `WARDROBE_PRICES` of `offers.ts`. Then `npm run assets:cosmetics` and open `build/assets/cosmetics/<id>.webp`: would a child of five say what it is? |
 | Ribbon, footprints, globe glass | `cosmetics.ts` | Only colours and an effect name that already exists: `KNOWN_EFFECTS` in `apps/mobile/src/ui/icons/cosmetics.ts` lists them |
 | Shelf for buttons | `offers.ts` | Buttons are earned only |
-| Family store (real money) | `offers.ts`, `section: 'family'` | Only looks, passes that end, or a `shortcut` with a daily limit. Read [ADR 006](../adr/006-honest-money.md). New product ids must also be created at Apple and Google, see [DEPLOYMENT](../DEPLOYMENT.md) |
+| Family store (real money) | `offers.ts`, `section: 'family'` | Only looks, passes that end, or a `shortcut` with a daily limit. A shortcut replaces the rain: a Cloud Ride, never a Lantern Key, because that opens a gate on a dry day as well. Read [ADR 006](../adr/006-honest-money.md). New product ids must also be created at Apple and Google, see [DEPLOYMENT](../DEPLOYMENT.md) |
 
 ## What a quest can count
 
@@ -26,4 +26,4 @@ npm run content:check                                       # links, lengths, wo
 npx vitest run --project content --project mobile           # the drawing, the bag, the shelves
 ```
 
-The first one refuses random content for money, progress for money, shortcuts without a daily limit, words that push or shame. **Only the second one notices a drawing that is missing.**
+The first one refuses random content for money, progress for money, keys for money, shortcuts without a daily limit, words that push or shame. **Only the second one notices a drawing that is missing.**

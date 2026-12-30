@@ -90,9 +90,11 @@ describe('every route', () => {
     await parent.send('PATCH', '/v1/family', { name: 'Secret Garden', lat: 52.520008 });
     await parent.call('GET /v1/atlas/12/:x/:y', { params: { x: '2200', y: '1343' } });
     await parent.send('GET', '/v1/unknown/52.520008?x=Hauptstrasse');
-    const lines = world.log.map((l) => JSON.parse(l) as { route?: string; network?: string; time?: number });
-    // the time could contain the number of the tile by chance
-    const log = lines.map(({ time: _, ...line }) => JSON.stringify(line)).join('\n');
+    const lines = world.log.map(
+      (l) => JSON.parse(l) as { route?: string; network?: string; time?: number; ms?: number },
+    );
+    // the time of day, or how long an answer took, could be the number of the tile by chance
+    const log = lines.map(({ time: _, ms: __, ...line }) => JSON.stringify(line)).join('\n');
     expect(log).toContain('/v1/atlas/12/:x/:y');
     for (const secret of [
       'Secret Garden',

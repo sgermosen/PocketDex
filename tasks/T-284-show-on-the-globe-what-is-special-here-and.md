@@ -47,3 +47,6 @@ After this task the world itself tells both.
 **Seen from outside** (2026-12-29-a, T-053, 12:15 UTC): `features/globe/Side.tsx:24` asks the clock of the phone which festival is on (`services.clock`), the rules and the poster ask the day of the game. After a flight to the west on the last evening the button still says
 "Festival of Home Lights" and leads to the poster of "Lantern Friends", which has not begun; played on 30 December with `g.setTime('2028-01-08T00:20+01:00')`, then `g.setTime('2028-01-07T18:40-05:00')`. The repair is one line, `activeEvents(content, clockOfDay(player.day.dayKey))`,
 as in `features/quests/QuestsScreen.tsx`, and the story to copy is "after a flight to the west" in `e2e/quests.spec.ts`. Not done here, because T-098 has that file. `features/album/AlbumScreen.tsx:291` asks the phone as well.
+
+**Seen from outside** (2026-12-29-a, T-281, 15:20 UTC): the way is heard since today, and `features/globe/use-walk-sound.ts` takes the air from `theme.particles` of the globe. When a festival brings its own particles onto the globe, give the same word to both,
+the picture and `soundAround`: `kindness-week` lets it rain, and rain that is seen has to be heard. Nothing else is needed, and nothing here wants a second loop: there is one sound beside the music at most, and a test counts them (`e2e/globe-sound.spec.ts`).

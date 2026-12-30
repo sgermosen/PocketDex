@@ -205,7 +205,8 @@ export function writeGlb(doc: GlbDocument): Uint8Array {
               c.path === 'rotation'
                 ? bin.accessor(shorts(c.values), 'VEC4', { normalized: true, stream: true })
                 : bin.accessor(c.values, c.path === 'weights' ? 'SCALAR' : 'VEC3', { stream: true }),
-            interpolation: c.interpolation ?? ('LINEAR' as const),
+            // a straight line between two keys is what the standard takes for granted: not saying so saves 1 % of a creature
+            ...(c.interpolation === 'STEP' ? { interpolation: c.interpolation } : {}),
           })),
           channels: a.channels.map((c, i) => ({ sampler: i, target: { node: c.node, path: c.path } })),
         };

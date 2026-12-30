@@ -107,6 +107,38 @@ describe('the exported files', () => {
     }
   });
 
+  it('one face at every moment, in the way in which the engine really shows it', async () => {
+    const { glb, info } = await make(findRecipe('snoozle'));
+    const { nodes, animations } = readGlb(glb);
+    const all = nodes.map((_, i) => i);
+    const faces = all.filter((i) => nodes[i].name?.startsWith('face-'));
+    const above = (node: number): number[] => all.filter((i) => nodes[i].children?.includes(node));
+    const carriers = new Set<number>();
+    for (let level = faces.flatMap(above); level.length; level = level.flatMap(above))
+      for (const joint of level) carriers.add(joint);
+    expect(carriers.size).toBeGreaterThan(0);
+
+    for (const { name, channels } of animations) {
+      const of = (node: number, path: string) => channels.filter((c) => c.node === node && c.path === path);
+      const scales = faces.map((face) => of(face, 'scale')[0]);
+      for (const { times, interpolation } of scales) {
+        expect(interpolation, `${name}: of many steps it shows only the first and the last`).toBe('LINEAR');
+        expect([times[0], times[times.length - 1]], `${name}: a face without an end keeps the clip before`).toEqual([
+          0,
+          expect.closeTo(info.clips[name], 2),
+        ]);
+      }
+      for (let t = 0.02; t < info.clips[name]; t += 1 / 24) {
+        const seen = scales.filter(({ times, values }) => values[3 * times.findLastIndex((at) => at <= t)] === 1);
+        expect(seen.length, `${name} after ${t.toFixed(2)} s`).toBe(1);
+      }
+      // otherwise the face stays in the air when a clip is cut off in the middle of a jump
+      for (const joint of carriers)
+        for (const path of ['translation', 'rotation', 'scale'])
+          expect(of(joint, path).length, `${name}: ${path} of ${nodes[joint].name}`).toBe(1);
+    }
+  });
+
   it('are the same bytes every time, on a fresh page and after other recipes', async () => {
     const recipe = findRecipe('snoozle');
     const [first, , second] = await Promise.all([make(recipe), make(findRecipe('cocoamoo')), make(recipe)]);

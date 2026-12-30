@@ -93,7 +93,8 @@ describe('the job runner', () => {
     isDeadly = true;
     world.clock.advance(MINUTE);
     void server.runDue();
-    await expect.poll(async () => (await server.status())[0]!.lastRun).toBe(world.clock.now());
+    // whoever is at work has not failed
+    await expect.poll(() => server.status()).toEqual([well()]);
     for (let i = 0; i < 3; i++) {
       server = afterRestart();
       world.clock.advance(10 * MINUTE);

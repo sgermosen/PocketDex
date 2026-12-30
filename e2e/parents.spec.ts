@@ -96,6 +96,9 @@ test('a guest finds today, a question for tonight and the ways on', async ({ gam
   await isSeen(game, 'With a family account the last weeks are kept here.');
   await isSeen(game, 'Nobody knows where.');
   await expect(at(game, 'bars')).toBeHidden();
+  const { nickname } = (await game.state()).player.profile;
+  await expect(at(game, 'report').getByRole('heading', { name: nickname })).toBeVisible();
+  await expect(at(game, 'report').getByRole('img', { name: nickname })).toHaveCount(0);
   await game.picture('guest-report', { also: ['small'] });
   await at(game, 'report-guest').click();
   await game.at('account');
@@ -276,6 +279,8 @@ test('whoever only listens hears every card in one sentence and every day with i
     - button "Account. Children, phones, signing out."
     - button "Done, give the phone back"
   `);
+  // the picture is silent: nobody hears the name twice
+  await expect(at(game, 'parents').getByRole('img', { name: 'Brave Lantern' })).toHaveCount(0);
   await game.control(/Brave Lantern/).click();
   await game.at('report');
   await expect(at(game, 'day-line')).toBeVisible();

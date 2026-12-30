@@ -50,20 +50,25 @@ After this task the way sounds like a way: quiet steps on what lies below, birds
 - [ ] `npm run e2e -- globe` is green
 
 ## Where it stands
-**15:05 UTC, 30 December: built and tested without a phone; nothing was heard or played in the browser yet.** The very next step is number 3.
+**15:15 UTC, 30 December: built, tested without a phone, and tuned by measuring; it plays in the browser for the first time now.** The very next step is number 5.
 1. Done: `services/shared/walk-sound.ts` (pure: tables, edge, fader, feet, and a clock for the flat globe), `stage/globe/sound.ts` (the one instance), `features/globe/use-walk-sound.ts` and its line in `GlobeScreen.tsx`, the feet in `Walkers.tsx`, 19 tests in `test/walk-sound.test.ts`
 2. Done: `mixer.ts`: a loop that was opened before the first touch starts with it, and comes back softly after a call; with the sounds switched off no loop runs (before, it went on at volume 0 and cost battery). 5 new tests
-3. **The wind sounds like a car that passes by** (measured: it rises by 19 dB within six seconds and falls again, most of it below 800 Hz). Nobody had ever heard it. It needs another recipe in `packages/sound-factory/src/effects/weather.ts`, and a test that no weather swells like that
-4. Listen to the mix (music, loop, steps every 0.36 s), then set the volumes in `walk-sound.ts`
-5. In the browser: `e2e/globe-sound.spec.ts`. The app opened again in the middle of an outing, one loop, none after leaving, silence at 0. The diary of the pretend phone has the pages `loops` and `steps` for it (`services/create.ts`, `services/harness/diary.ts`); steps do not stand in `sounds`, because other tests count what is there
+3. Done: **the wind sounded like a car that passes by**: it rose by 19 dB within six seconds and fell again, most of it below 800 Hz. It is a new recipe in `packages/sound-factory/src/effects/weather.ts`, and a test in `effects.test.ts` allows no weather to swell like that (the old wind has 17.7 dB there, the limit is 8, the new one has 5.3)
+4. Done: the volumes in `walk-sound.ts`, measured in the whole mix of every globe (music at 0.6 and sounds at 0.85, as on a new phone): music -22.5 LUFS, the loudest moment of a step -40 to -42, a loop over a minute -43 to -46. With both of them the whole is less than 0.15 dB louder than the music alone
+5. In work: `e2e/globe-sound.spec.ts` on port 38000: the app opened again in the middle of an outing, one loop, none after leaving, silence at 0, steps in the flat and in the 3D picture. The diary of the pretend phone has the pages `loops` and `steps` for it (`services/create.ts`, `services/harness/diary.ts`); steps do not stand in `sounds`, because other tests count what is there
 6. `packages/sound-factory/README.md` and `docs/guides/ADD_A_GLOBE.md` say where the ten sounds are played
+7. "Seen from outside" for T-284 (festival particles) and T-037 (the times of the glide), then `npm run look -- globe` once
 
 Decided so far, with the reason:
 - **The sound of a step comes from `theme.floor.pattern`** (T-280), as a `Record<GroundPattern, ...>`: a new pattern does not compile before somebody has said how it sounds. No list of globes. Lawn = grass, sand = puddles, boards and book pages = wood, drifts = snow, tiles with crumbs and the floor of the tent = path, quilt (and a globe without a floor, which is felt) = grass, lower and quieter
 - **No step for a keeper on wheels.** The figure rolls (`ROLLING` in `stage/keeper/moves.ts`), feet would be wrong
 - **A foot lands every 0.36 s**, because both keys of the clip `walk` (0.72 s) that have the body at its lowest are at 0 and at 0.5. The first one comes 0.36 s after the start
-- **Every step stays below the quietest answer to a touch** (`feel.step`, a tap at 0.35: about -36 LUFS) and about 16 dB below the music
+- **Every step stays below the quietest answer to a touch** (`feel.step`, a tap at 0.35: about -36 LUFS) and 17 to 20 dB below the music
 - **The loop follows what is seen:** rain and snow are heard as long as they fall; otherwise wind close to the edge; otherwise birds while it is light, crickets as soon as the picture lights its lanterns, and in the little world that sleeps under the glass. Under the stars of Moonpage Library it is always night. The air comes from the theme and not from the mood: that one has fireflies in every sleeping globe, and crickets would sing in the snow
 - **Two loops never overlap:** the old one goes in less than a second, then the new one comes in within two. The fader lives outside of React, because a screen that is covered is cleaned up at once and could not fade any more
 - **Nothing at all while the family is too fast** (a veil lies over the picture), with a meeting, or under any sheet
+- **The weather plays without a pause** and does not come and go: what is quiet and always there is forgotten after a minute, and every new beginning asks for attention
+- **After the first touch, a call or a change in the settings the mixer brings a loop back softly** (`back` in `mixer.ts`), and it stops all of them at once when the app is put away. The hook needs no logic of its own for that
+- **The wind is quieter by 3 dB at the factory** (-37 instead of -34): the old one was mostly silence between two cars, the new one is there all the time
+- **Rain is turned down to 0.7:** it was the only sound that came through the music all the time
 - **The flat globe has steps, too:** its keeper glides from place to place, and a clock takes a step every 0.36 s while it is on its way (the times are those of `STEP_MS` in `stage/flat/place.ts`, a file of T-037). With the battery saver it jumps, and then nobody walks

@@ -112,10 +112,9 @@ export function offerProblems(offer: OfferDef, raw: RawContent): ContentProblem[
     const effect = effectOf(g, raw);
     const name = g.type === 'item' ? `"${g.id}"` : KINDS[g.type];
     if (isReal) {
-      // no Lantern Key: a ride replaces the rain, a key replaces the walk on a dry day as well
       const isSold = g.type === 'cosmetic' || g.type === 'pass' || effect === 'ride';
-      // the content check has its own words for what is earned, for seeds and for things that do not exist
-      const isSaid = 'amount' in g || effect === 'seed' || (g.type === 'item' && !effect);
+      // the content check has its own words for what is earned, for seeds, for keys and for things that do not exist
+      const isSaid = 'amount' in g || effect === 'seed' || effect === 'gate' || (g.type === 'item' && !effect);
       if (!isSold && !isSaid) error(`sells ${name} for money: only looks, the Keeper Pass and Cloud Rides are sold`);
     } else if (g.type === 'buttons') error('sells buttons for buttons');
     else if (effect === 'seed' || effect === 'memory') error(`sells ${name}, which is left to luck: random content is never sold`);

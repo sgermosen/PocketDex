@@ -233,7 +233,7 @@ async function addFaces(
       first ??= part;
       const node = addMesh(`face${group ? group + 1 : ''}-${name}`, part, jointNodes[joint]);
       document.nodes[node].scale = faceScale(name === 'open');
-      return { node, name };
+      return { node, name, joint };
     });
   });
 }

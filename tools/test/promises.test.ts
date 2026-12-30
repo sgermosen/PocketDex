@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { rawContent, rawContentIn } from '@game/content';
-import type { Grant } from '@game/core';
+import type { Grant, OfferDef } from '@game/core';
 import { daysBetween, storeProductId } from '@game/core';
 import { createTranslator, LANGUAGES } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
@@ -21,6 +21,9 @@ function part(file: string, pattern: RegExp): string {
 
 /** The row of a table that begins with this name. */
 const row = (file: string, name: string): string => part(file, new RegExp(`^\\| \\*\\*${name}\\*\\*.*$`));
+
+/** "1.99", as our documents write it. */
+const dollars = ({ price }: OfferDef): string => (price.currency === 'real' ? (price.cents / 100).toFixed(2) : '');
 
 /** The words that a text needs for each language. A new language brings its own. */
 const WORDS: Record<string, { friends: RegExp[]; together: RegExp; room: RegExp; street: RegExp; numbers: string }> = {
@@ -68,13 +71,17 @@ describe.each(languages)('what costs money, in %s', (language) => {
       );
     const packs = forSale.filter((offer) => offer.grants.some((grant) => grant.type === 'item'));
     expect(packs.length).toBeGreaterThan(0);
-    for (const { id, name, description, grants } of packs) {
+    for (const pack of packs) {
+      const { id, name, description, grants } = pack;
       const inside = Object.fromEntries(grants.flatMap(isThing).map((grant) => [grant.id, grant.qty]));
       // soft: whoever changes the pack hears of every text at once
       expect.soft(said(description), 'the shop').toEqual(inside);
       expect.soft(said(listing(storeProductId(id))), 'the stores').toEqual(inside);
       expect.soft(said(row(`legal/${language}/refunds.md`, name)), 'the rules for refunds').toEqual(inside);
-      if (language === 'en') expect.soft(said(row('GAME_DESIGN.md', name)), 'the game design').toEqual(inside);
+      if (language !== 'en') continue;
+      const design = row('GAME_DESIGN.md', name);
+      expect.soft(said(design), 'the game design').toEqual(inside);
+      expect.soft(design, 'the game design').toContain(`| ${dollars(pack)} |`);
     }
   });
 
@@ -138,6 +145,13 @@ it('a child has the same play name on the first picture in every language', () =
   const badge = /badge that says "([^"]+)"/.exec(read('legal/en/privacy-for-children.md'))![1]!;
   for (const language of languages)
     expect(read(`legal/${language}/privacy-for-children.md`)).toContain(createTranslator(language).nickname(badge));
+});
+
+it('whoever creates the products in the stores reads the prices of the shop', () => {
+  for (const offer of rawContent.offers.filter(({ price }) => price.currency === 'real')) {
+    const product = part('store/README.md', new RegExp(`^\\|.*\`${storeProductId(offer.id)}\`.*$`));
+    expect.soft(product, offer.id).toContain(`| ${dollars(offer)} `);
+  }
 });
 
 it('the testers of the stores look for as many products as they find: a shortcut is not for sale at first', () => {
