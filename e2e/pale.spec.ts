@@ -35,3 +35,32 @@ for (const size of ['phone', 'small'] as const)
     });
     expect(all).toEqual([]);
   });
+
+test('the measure finds a pale word, and leaves hidden ones alone', async ({ page }) => {
+  await page.setContent(`
+    <style>
+      body { margin: 0; background: #fffaf0; font: 700 16px sans-serif; color: #2b2540 }
+      p { margin: 0; height: 40px; position: relative }
+      .lid { position: absolute; inset: 0; background: linear-gradient(90deg, #264b4a, #2b2540) }
+    </style>
+    <p>readable</p>
+    <p style="color: #e9b44c">honey on paper</p>
+    <p style="opacity: 0.3">nearly gone</p>
+    <p style="color: #fffaf0">like its paper</p>
+    <p style="background: linear-gradient(90deg, #fffaf0 40%, #2b2540 60%); width: 200px">half of it on the dark side</p>
+    <p>under a lid <span class="lid"></span></p>
+    <p style="mask-image: linear-gradient(transparent, transparent 60%, #000)">under a soft edge</p>
+    <p aria-disabled="true" style="color: #ddd">not to be pressed</p>
+    <input placeholder="too pale a hint" />
+    <style>::placeholder { color: #d8d0c0 }</style>
+    <svg height="40"><text y="20" fill="#f3d9a4">a drawn word</text></svg>`);
+  const found = (await pale(page)).map((one) => one.match(/"(.*?)"/)![1]);
+  expect(found.sort()).toEqual([
+    'a drawn word',
+    'half of it on the dark side',
+    'honey on paper',
+    'like its paper',
+    'nearly gone',
+    'too pale a hint',
+  ]);
+});
