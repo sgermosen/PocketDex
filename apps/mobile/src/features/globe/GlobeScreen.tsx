@@ -345,7 +345,7 @@ export function GlobeScreen() {
         testID="globe"
       >
         {/* on a low screen a third button would lie on the globe and on the names of those who made the map */}
-        {low && onTable && !table.open ? (
+        {low && onTable && !table.open && trouble !== 'tooFast' ? (
           <View style={[styles.table, leftHanded ? styles.tableRight : styles.tableLeft]}>
             <TableButton onPress={onTable} />
           </View>
@@ -380,8 +380,8 @@ const styles = StyleSheet.create({
     textShadowRadius: 4,
   },
   table: { position: 'absolute', top: 0 },
-  tableLeft: { left: 0 },
-  tableRight: { right: 0 },
+  tableLeft: { left: SPACE.normal },
+  tableRight: { right: SPACE.normal },
   creditLeft: { left: SPACE.small },
   creditRight: { right: SPACE.small },
 });

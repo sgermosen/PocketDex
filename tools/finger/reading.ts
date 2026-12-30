@@ -46,6 +46,15 @@ export function spoken(things: readonly Thing[], place: number): string {
 export const nameless = (things: readonly Thing[]): Thing[] =>
   things.filter((one, i) => one.press && one.read && !spoken(things, i));
 
+/** What somebody looks for in the code: its own name, or how large it is and the closest name around it. */
+export function whereabouts(things: readonly Thing[], one: Thing): string {
+  if (one.id) return one.id;
+  let around = things[one.in];
+  while (around && !around.id) around = things[around.in];
+  const [left, top, right, bottom] = one.at.map(Math.round) as Thing['at'];
+  return `something of ${right - left} × ${bottom - top} at ${left},${top} in ${around?.id ?? 'the window'}`;
+}
+
 /** Android cuts off what lies outside of the window, so what is left can be so thin that no finger meets it. */
 const MEETS = 8;
 export const canBeMet = ({ at: [left, top, right, bottom] }: Thing): boolean =>

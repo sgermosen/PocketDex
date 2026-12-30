@@ -14,7 +14,7 @@ import { onGlass, sealIn } from '../finger/meeting.ts';
 import { busiest, wakingPlace } from '../finger/phone.ts';
 import { metres } from '../finger/play.ts';
 import type { Thing } from '../finger/reading.ts';
-import { canBeMet, find, listed, middle, nameless, spoken } from '../finger/reading.ts';
+import { canBeMet, find, listed, middle, nameless, spoken, whereabouts } from '../finger/reading.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 /** Does something in the app have this testID? Some are put together: `tab-${tab}`. */
@@ -49,6 +49,12 @@ describe('what a screen reader finds', () => {
 
   it('is nothing for a button without words, and that is a fault', () => {
     expect(nameless(things).map(({ id }) => id)).toEqual(['round']);
+  });
+
+  it('is found in the code by its own name, or by the closest one around it', () => {
+    expect(whereabouts(things, things[5]!)).toBe('round');
+    expect(whereabouts(things, things[2]!)).toBe('something of 100 × 50 at 0,0 in say-hello');
+    expect(whereabouts([thing({ press: true })], thing({ press: true }))).toContain('in the window');
   });
 
   it('is the last one with a name, because it lies above the others, and never a sliver at the edge', () => {

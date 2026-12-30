@@ -80,7 +80,7 @@ on the kitchen table, with the real streets in it. That is the picture a child s
 
 ## Where it stands
 **All eight steps are built** (page 2026-12-30-a, 30 December).
-- **Globe on the table:** `stage/ar/TableGlobe.tsx`, `tableFor` in `floor.ts`, waiting times in `room.ts`, `SNOW` in `recipes.ts`. The bars of the shell go away while it is there (`nav/ShellBars.tsx`). Door: `features/globe` (`Side`, `useWhyNot`, `GlobeScreen`). Gallery: `room/tabletop`
+- **Globe on the table:** `stage/ar/TableGlobe.tsx`, `tableFor` in `floor.ts`, waiting times in `room.ts`, `SNOW` in `recipes.ts`. The bars of the shell go away while it is there (`nav/ShellBars.tsx`). Door: `features/globe` (`Side`, `useWhyNot`, `GlobeScreen`); on a screen lower than 620 points it stands in the other upper corner, because three round buttons in a row lay on the globe and on the names of those who made the map. Gallery: `room/tabletop`
 - **Meeting:** `features/encounter/Meeting.tsx`, `TopRow.tsx`, `use-later.ts` (`away()` = the whole screen, "back" = the camera first)
 - **Photo:** `features/photo/PhotoScreen.tsx`. On phones the picture of the room comes from the engine, `stage/picture.native.ts` and `pickUp` in `services/phone/files.ts`
 - **Tests:** the last five in `e2e/room.spec.ts` (all 19 of it, and `encounter` and `photo`, green on GitHub), `test/stage/room.test.ts`

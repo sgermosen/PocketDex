@@ -132,7 +132,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 
 ## 3. Moving between screens
 
-`import { askGrownUp, askOnce, nav, openOutside, useArrived, useAwake, useInFront, useLeaveGuard, useMusic, useUndisturbed } from '../../nav/index.ts';`
+`import { askGrownUp, askOnce, nav, openOutside, useArrived, useAwake, useHidden, useInFront, useLeaveGuard, useMusic, useUndisturbed } from '../../nav/index.ts';`
 
 | You want to | Write |
 |---|---|
@@ -147,6 +147,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 | know if a screen is built | `nav.has('photo')`. Leave its button out until it is there; then the button appears by itself |
 | play the music of this screen | `useMusic('garden')`, `null` = no wish: the piece before plays on until somebody wishes another one |
 | keep the phone bright | `useAwake()`, `useAwake(playing)` on every screen where people look without touching: walk, encounter, story, a code to scan. Not on lists. After five quiet minutes the phone may sleep all the same |
+| let nobody take a picture of a page | `if (useHidden(shown))` and only then draw what is secret. No screenshot, and an empty page in the list of open apps (Android). Only the place of a globe is worth that: families are allowed to photograph everything else |
 | let another phone read a code from a page of the grown-ups | `useUndisturbed(shown)`. The question *Is a grown-up still here?* would lie on the code after five minutes. It waits, and comes as soon as somebody goes on. Not where the code should hide while they are asked |
 
 | In `index.ts` | Meaning |
@@ -530,7 +531,7 @@ Source with comments: `apps/mobile/src/debug/controls.ts`. In the console of `np
 | Walk | `walk(metres, heading?, { speed?, live? }?)`* counts only after `run({ type: 'outing.start', together: true })` and `await move('steps')` · `stroll(metres, heading?)`* · `strollTo(x, y)`* · `stop()` · `turn(heading)` · `move('steps' \| 'gps' \| 'stroll')`* · `place(radiusM?)`* puts the globe into an invented town |
 | Time | `time()` · `setTime('16:30')` or `setTime('2026-10-31T17:00')`* · `passTime(ms)`* playing time · `festival(id)`* jumps to its first day |
 | Friends | `call(speciesId, details?)` puts somebody in front of the player and returns the id for `purify.start` · `befriend(speciesId, details?)` plays the whole encounter, needs a walk · `well()` a little wishing well beside the player. Guests only |
-| Phone | `offline(on)` · `permit('steps' \| 'location' \| 'camera' \| 'notes', permission, answer?)` · `scan(text, timeoutMs?)`* holds a code in front of the camera · `keyboard(points)` opens a keyboard of this height, 0 closes it: touch a field first · `letters(times)` the text size of the phone, 2 = the largest one of most phones · `link(url)` a link that the camera of the phone has read · `room({ support, phone, floor, table, light, sight })` what the camera finds in the pretend room: `support: 'full'` makes this a phone with a real room, `phone: 'android'` one that needs Google's service · `diary()` {sounds music haptics notes shared saved opened awake} · `save()`* |
+| Phone | `offline(on)` · `permit('steps' \| 'location' \| 'camera' \| 'notes', permission, answer?)` · `scan(text, timeoutMs?)`* holds a code in front of the camera · `keyboard(points)` opens a keyboard of this height, 0 closes it: touch a field first · `letters(times)` the text size of the phone, 2 = the largest one of most phones · `link(url)` a link that the camera of the phone has read · `room({ support, phone, floor, table, light, sight })` what the camera finds in the pretend room: `support: 'full'` makes this a phone with a real room, `phone: 'android'` one that needs Google's service · `diary()` {sounds music haptics notes shared saved opened awake hidden} · `save()`* |
 | Grown-up | `grownUp('ask' \| 'yes' \| 'no')` what the question answers · `ask(reason)`* · `question()` · `parent(open)` opens the area without a question · `pay('approve' \| 'decline' \| 'cancel' \| 'later' \| null)` · `agreeLater()`* |
 | Game | `ready()` · `screens()` every screen that is built, with its `grownUp` · `guest(profile?)` · `run(command, { parent? }?)` · `give(grants)` guests only · `sandbox(on)` no caps and no quiet hours · `state()` {phase sync player time online device session world screen stageReady} |
 | Look | `nav.push(...)`, `nav.reset(...)`, `nav.back()`, `nav.current` · `scene(scene \| null, covers?)` shows a 3D scene without its screen · `cue(cue)` · `stage(timeoutMs?, whole?)`* waits for the picture, `true` also for the last file and until the camera stands still, `1.5` so many seconds of the stage longer, until everybody has begun to do something · `awaited()` names the files that are not there yet · `touchables()` what a finger can touch in the picture now and where on the screen, for `page.mouse.click(x, y)` · `touched()` what the picture has told about touches · `quality(level)` · `weather(air \| null)` |

@@ -5,7 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import type { Vec2 } from '@game/core';
 import type { Hand, Legs, Phone } from './body.ts';
 import type { Thing } from './reading.ts';
-import { canBeMet, find, listed, middle, nameless, spoken } from './reading.ts';
+import { canBeMet, find, listed, middle, nameless, spoken, whereabouts } from './reading.ts';
 
 /** Whoever has touched something and sees nothing happen touches it again, after this part of the patience. */
 const AGAIN = 2 / 15;
@@ -154,8 +154,9 @@ export class Player {
   async picture(name: string, seen?: readonly Thing[]): Promise<void> {
     const file = `${String(++this.pictures).padStart(2, '0')}-${name}`;
     writeFileSync(join(this.folder, `${file}.png`), await this.phone.photo());
-    for (const thing of nameless(seen ?? (await this.things().catch((): Thing[] => [])))) {
-      const what = thing.id ?? `something at ${thing.at.slice(0, 2).join(',')}`;
+    const things = seen ?? (await this.things().catch((): Thing[] => []));
+    for (const thing of nameless(things)) {
+      const what = whereabouts(things, thing);
       this.mute.set(what, [...(this.mute.get(what) ?? []), file]);
     }
   }
