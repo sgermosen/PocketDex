@@ -77,6 +77,7 @@ await base.db.tx(async (t) => {
 - Inside `tx` only `t` may be used; `db.query` throws there.
 - `apply()` returns the result of a command, `give()` throws. Commands of phones only arrive through `services.sync`.
 - Whatever enters or leaves a player is booked by itself. `npm run cli -w @game/server -- reconcile` proves it.
+- Whatever somebody did for the quest of the family reaches the others by itself, after the commit (`services.familyNews`).
 
 ## Tell phones and other processes
 
