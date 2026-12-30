@@ -1,7 +1,7 @@
 import { DAY, HOUR } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { NetError } from '../src/contracts/services.ts';
-import { GAME_KEY } from '../src/state/game/saved.ts';
+import { GAME_KEY, LEFT_KEY } from '../src/state/game/saved.ts';
 import { Phone } from './support/phone.ts';
 
 const guest = async (): Promise<Phone> => {
@@ -140,6 +140,54 @@ describe('a guest who gets an account', () => {
     };
     expect(await phone.game.join('player-1', 'import', keep(phone))).toEqual({ refused: true });
     expect(phone.player.id).toBe('player-1');
+  });
+
+  it('finds the game that the account did not take again after signing out, and can move in with it later', async () => {
+    const phone = await guest();
+    phone.walk(500);
+    const { id, stats } = phone.player;
+    let code = 'tooLarge';
+    phone.server.before = (route) => {
+      if (route === 'POST /v1/player/import' && code) throw new NetError(code, '', 413);
+    };
+    await phone.game.join('player-1', 'import', keep(phone));
+    phone.walk(40);
+    await phone.game.settle();
+    await phone.restart();
+    expect(phone.player).toMatchObject({ id: 'player-1', guest: false });
+
+    phone.session = null;
+    await phone.store.forget();
+    expect(phone.store).toMatchObject({ phase: 'playing', sync: 'guest' });
+    expect(phone.player).toMatchObject({ id, guest: true, stats });
+    phone.walk(100);
+    await phone.game.settle();
+    await phone.restart();
+    expect(phone.player.stats.meters).toBeCloseTo(600, 5);
+
+    // the server of next week takes it
+    code = '';
+    expect(await phone.game.join('player-1', 'import', keep(phone))).toEqual({ refused: false });
+    expect(phone.server.state.stats.meters).toBeCloseTo(600, 5);
+    phone.session = null;
+    await phone.store.forget();
+    expect(phone.store.phase).toBe('new');
+    expect(phone.local.items.size).toBe(0);
+  });
+
+  it('leaves nothing behind when the game that came back is deleted', async () => {
+    const phone = await guest();
+    phone.server.before = (route) => {
+      if (route === 'POST /v1/player/import') throw new NetError('importRefused', '', 422);
+    };
+    await phone.game.join('player-1', 'import', keep(phone));
+    expect(phone.local.items.has(LEFT_KEY)).toBe(true);
+    phone.session = null;
+    await phone.store.forget();
+    await phone.store.forget();
+    expect(phone.store.phase).toBe('new');
+    await phone.time.pass(HOUR);
+    expect(phone.local.items.size).toBe(0);
   });
 
   it('plays on without network and moves in later, also after a restart', async () => {
