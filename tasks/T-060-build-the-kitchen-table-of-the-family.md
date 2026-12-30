@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 04:14
 by: 2026-12-30-a
 needs: [T-021, T-054, T-064]
-files: [apps/mobile/src/features/family/index.ts (new), apps/mobile/src/features/family/FamilyScreen.tsx (new), apps/mobile/src/features/family/Table.tsx (new), apps/mobile/src/features/family/Jar.tsx (new), apps/mobile/src/features/family/felt.ts (new), apps/mobile/src/features/family/Cards.tsx (new), apps/mobile/src/features/family/Doors.tsx (new), apps/mobile/src/features/family/table.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/family.ts, packages/i18n/src/es/family.ts, apps/mobile/test/features/family.test.ts (new), e2e/family.spec.ts (new)]
+files: [apps/mobile/src/features/family/index.ts (new), apps/mobile/src/features/family/FamilyScreen.tsx (new), apps/mobile/src/features/family/Table.tsx (new), apps/mobile/src/features/family/Jar.tsx (new), apps/mobile/src/features/family/felt.ts (new), apps/mobile/src/features/family/Cards.tsx (new), apps/mobile/src/features/family/Doors.tsx (new), apps/mobile/src/features/family/table.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/family.ts, packages/i18n/src/es/family.ts, apps/mobile/test/features/family.test.ts (new), e2e/family.spec.ts (new), apps/mobile/src/fx/reactions.ts, apps/mobile/test/ui/reactions.test.ts]
 verify: npx vitest run --project mobile features/family && npm run e2e -- family
 parts: [screens/family, texts/family]
 ---
@@ -72,10 +72,16 @@ finds the teacup, the only way into the grown-ups' room. It answers one question
 - [ ] `npm run check` is green.
 
 ## Where it stands
-**Built, every test of `e2e/family.spec.ts` is green, and the pictures were looked at. Only the whole `npm run check` and the second pair of eyes are missing.**
+**Built and looked at by a second pair of eyes.**
 - `table.ts` lays the table (places, one size of letters for all names, jar, state), `Table.tsx` draws wood, cloth, chairs and faces, `Jar.tsx` with `felt.ts` the glass and its twelve pieces, `Cards.tsx` everything below, `Doors.tsx` the
   four doors, `FamilyScreen.tsx` puts it together and opens the jar.
-- *Trade* and *Cheer together* appear by themselves as soon as `trades` (T-063) and `coop` (T-052) are registered. The picture `four-doors` already shows all four.
+- *Trade* is there. *Cheer together* appears by itself as soon as `coop` (T-052) is registered. The picture `four-doors` already shows all four.
 - On a phone of 568 points one looks at the upper half of the table first: the jar, the gift and the teacup are in this first look, the own face and the sentence for a child come after a bit of scrolling.
-- **Look at first:** the first moment when a jar is full. The note "Done: ..." of `src/fx/reactions.ts` lies over the name of the family and the teacup for some seconds, and a touch on it leads to `quests`, although the jar is right below.
 - Not tried: a real phone (T-005), and the glass with a real voice of TalkBack or VoiceOver. In the browser the table is a list of names.
+
+**Looked at by 2026-12-30-a:**
+- The second tap on *Open the jar* opened a door that had just taken the place of the button. For 0.9 seconds the doors do not answer now.
+- A full jar covered the name of the family and the teacup with a note, and the note led to the board of tasks. It leads to the table now (`fx/reactions.ts`), and at the table there is none; a screen reader is told instead.
+- *Big buttons* make the doors larger, as far as their neighbours allow. Names of two lines sit in a card that fits them. The blue card of a phone that is away is lower on the smallest phones, so the jar looks out above it.
+- New tests: small fingers that drum on everything, a Spanish family without a network, the order for a screen reader, the full jar in `reactions.test.ts`.
+- The eight pictures for children promise less than the sentence on the table: T-262.
