@@ -1,7 +1,7 @@
 import type { AvatarLook, GiftInfo } from '@game/core';
 import { DEFAULT_AVATAR } from '@game/core';
 import { useEffect, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
@@ -15,6 +15,7 @@ import {
   problemText,
   SPACE,
   TOUCH_BIG,
+  useFreeWindow,
   useText,
   Words,
 } from '../../ui/index.ts';
@@ -46,7 +47,7 @@ const GOES_ON_MS = 800;
 /** One parcel at a time, and nothing hurries: how many still lie there is only seen, never counted. */
 export function OpenParcel({ parcel, sender, hands, behind, onShake, onDone, onGive }: OpenParcelProps) {
   const t = useText();
-  const { width, height, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useFreeWindow();
   const steady = useSteady();
   const knows = useGame((g) => !!g.player.flags[SHAKEN]);
   const name = t.nickname(parcel.from.nickname);

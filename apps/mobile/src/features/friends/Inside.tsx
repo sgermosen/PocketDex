@@ -2,7 +2,7 @@
 import type { GiftInfo, Grant } from '@game/core';
 import type { ComponentRef } from 'react';
 import { useEffect, useRef } from 'react';
-import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { playFx } from '../../fx/index.ts';
 import { services } from '../../services/index.ts';
@@ -17,6 +17,7 @@ import {
   SHADOW,
   SPACE,
   say,
+  useFreeWindow,
   useText,
   useTheme,
   Words,
@@ -66,7 +67,7 @@ const SMALL = { satchel: 52, treat: 42, letters: 1.25 };
 
 export function Inside({ parcel: { emote, grants }, name }: { parcel: GiftInfo; name: string }) {
   const t = useText();
-  const { width, height, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useFreeWindow();
   const { letters } = isLow(height) ? SMALL : USUAL;
   const letter = LETTER * Math.max(1, Math.min(fontScale, TYPE.display.grow));
   const { language, readAloud } = useTheme();
@@ -100,7 +101,7 @@ export function Inside({ parcel: { emote, grants }, name }: { parcel: GiftInfo; 
 /** The treat hops into a small satchel and looks out of it. The bag of the screen below may be hidden. */
 function IntoBag({ treat, text }: { treat: RewardPicture; text: string }) {
   const { calm } = useTheme();
-  const low = isLow(useWindowDimensions().height);
+  const low = isLow(useFreeWindow().height);
   const { satchel: bag, treat: small, letters } = low ? SMALL : USUAL;
   const way = useSharedValue(0);
   const hop = useSharedValue(1);

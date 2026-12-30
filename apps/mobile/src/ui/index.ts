@@ -64,6 +64,7 @@ export { Card } from './surfaces/Card.tsx';
 export type { Question } from './surfaces/Dialog.tsx';
 export { ask, tell } from './surfaces/Dialog.tsx';
 export { FirstMoments } from './surfaces/FirstMoments.tsx';
+export { useFreeWindow } from './surfaces/free-window.ts';
 export type { LongListProps } from './surfaces/LongList.tsx';
 export { LongList } from './surfaces/LongList.tsx';
 export type { NoteProps } from './surfaces/Note.tsx';

@@ -1,12 +1,12 @@
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useGame } from '../../state/index.ts';
-import { Card, KeeperMedallion, QrCode, READING_WIDTH, SPACE, useText, Words } from '../../ui/index.ts';
+import { Card, KeeperMedallion, QrCode, READING_WIDTH, SPACE, useFreeWindow, useText, Words } from '../../ui/index.ts';
 import { inHalves, isLarge } from './friends.ts';
 
 /** Held out to somebody who stands beside you: face, picture and signs. The picture holds the eight signs and nothing else. */
 export function OwnCard({ code }: { code: string }) {
   const t = useText();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useFreeWindow();
   const { nickname, avatar } = useGame((g) => g.player.profile);
   const name = t.nickname(nickname);
   const large = isLarge(width);

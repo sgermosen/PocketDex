@@ -2,7 +2,7 @@
 import type { EmoteId, ItemId } from '@game/core';
 import { EMOTES } from '@game/core';
 import { useMemo } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
 import {
@@ -15,6 +15,7 @@ import {
   Speaker,
   say,
   TOUCH,
+  useFreeWindow,
   useText,
   useTheme,
   Words,
@@ -28,7 +29,7 @@ const GAP = 8;
 const AROUND = 430;
 /** On a low phone many pictures get smaller, so that all of them are seen at once: nobody chooses what lies below the edge. */
 function usePlace(count: number): number {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useFreeWindow();
   const { bigButtons } = useTheme();
   const room = Math.min(READING_WIDTH, width - 2 * SPACE.normal);
   const wide = Math.floor((room - (ACROSS - 1) * GAP) / ACROSS);

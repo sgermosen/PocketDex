@@ -1,6 +1,6 @@
 import type { FriendInfo, MemberInfo } from '@game/core';
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { askOnce, nav } from '../../nav/index.ts';
 import { useSession } from '../../state/index.ts';
@@ -22,6 +22,7 @@ import {
   Rows,
   SPACE,
   Trouble,
+  useFreeWindow,
   useSaid,
   useText,
   useTheme,
@@ -56,7 +57,7 @@ export function FriendsScreen() {
 
 function Table() {
   const t = useText();
-  const { width, height, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useFreeWindow();
   const { friends, state, error, again } = useFriends();
   const code = useSession((s) => s.friendCode);
   const role = useSession((s) => s.role);
