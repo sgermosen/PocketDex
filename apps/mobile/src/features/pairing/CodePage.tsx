@@ -112,7 +112,8 @@ function useCode(guest: Guest): { now: Now; make(password: string): Promise<void
         guest === 'grownUp'
           ? await services.net.call('POST /v1/family/invite', { body: { password } })
           : await services.net.call('POST /v1/family/players/:id/pair-code', { params: { id: guest.playerId } });
-      setNow({ at: 'code', code, expiresAt });
+      // somebody may have come in with the code from before while this one was on its way: that is the better news
+      setNow((before) => (before.at === 'here' ? before : { at: 'code', code, expiresAt }));
     },
     [arrival, guest, welcome],
   );
