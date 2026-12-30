@@ -65,9 +65,10 @@ export function keep(
   name: string,
   key: string,
   { published, before }: { published: Finished; before: Finished },
+  ...folders: [from?: string, to?: string]
 ): { entry: AssetEntry; published: boolean } | undefined {
   const [known, last] = [published.get(name), before.get(name)];
-  const taken = known?.key === key ? takeOver(known) : undefined;
+  const taken = known?.key === key ? takeOver(known, ...folders) : undefined;
   if (taken) return { entry: taken, published: true };
   return last?.key === key ? { entry: last, published: false } : undefined;
 }

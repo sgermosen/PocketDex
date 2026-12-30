@@ -14,8 +14,8 @@ import { gitIn } from './git.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 /** Where infra/docker/server.Dockerfile puts them, and where packages/creature-factory looks for them. */
-const INSIDE = '/app/build/assets';
-const HERE = join(ROOT, 'build/published');
+export const INSIDE = '/app/build/assets';
+export const HERE = join(ROOT, 'build/published');
 
 const numbers = (tag) => /^v(\d+)\.(\d+)\.(\d+)$/.exec(tag)?.slice(1).map(Number);
 const newer = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];

@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -54,11 +54,14 @@ describe('a published model', () => {
   });
 
   it('comes before the one of the cache, but only when it was made from the same recipe', () => {
-    const [none, cached] = [new Map(), { ...otter, sha256: 'drawn by another machine' }];
+    const cached = { ...otter, sha256: 'drawn by another machine' };
     const before = new Map([['creatures/otter', cached]]);
+    const known = (shelves: Parameters<typeof keep>[2], name = 'creatures/otter') =>
+      keep(name, otter.key, shelves, published, here);
+    expect(known({ published: readIndex(published), before })).toEqual({ entry: otter, published: true });
     const old = new Map([['creatures/otter', { ...otter, key: 'its recipe of last year' }]]);
-    expect(keep('creatures/otter', otter.key, { published: old, before })).toEqual({ entry: cached, published: false });
-    expect(keep('creatures/otter', otter.key, { published: old, before: old })).toBeUndefined();
-    expect(keep('creatures/whale', otter.key, { published: none, before })).toBeUndefined();
+    expect(known({ published: old, before })).toEqual({ entry: cached, published: false });
+    expect(known({ published: old, before: old })).toBeUndefined();
+    expect(known({ published: old, before }, 'creatures/whale')).toBeUndefined();
   });
 });
