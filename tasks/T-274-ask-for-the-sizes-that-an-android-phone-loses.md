@@ -106,3 +106,8 @@ your ribbon that means: 1.4 is enough now on Android as well. Eight more photos 
 
 **Seen by the lead (30 December, 12:06 UTC): sixteen screens of the real Android app with the finished work, none of them empty** (`phone-mya2isaz`, JavaScript of 11:45): stall, wardrobe, album, photo spot, settings, quests (also with a present), journey, report, story, handshake, Cheer-Off, campfire, legal, garden and the page that places the globe. Shelves are full to their edges, both
 beads stand in their place with colour to their left, the chosen tab has its tile, the postcard way stands at its stop, the friends of the Cheer-Off lie in their row, the arrows and the two big buttons stand below the globe. The box that waited for these photos is ticked; what the second pair of eyes still finds is yours.
+
+**Seen by the lead (30 December, 12:50 UTC), for whoever takes the second look: two of your comparisons are red in the complete run on GitHub** (run 52745828544, code of 12:05). Neither is about sizes:
+- *2 of 4*, the meeting: the portrait has the name *Who could this be?* since T-279, so the exception for what breathes (`MOVES` in `sizes.spec.ts`: `/· (Flaplet|\?)$/`) no longer finds it. Add that name
+- *3 of 4*, the campfire: the first phone said *13 blue whales*, the second *3 football pitches*. The minute is set before the page is opened, but the way to the campfire is a walk, and on a slow machine a minute can be over before it ends. Set the time once more where the walk ends (`WAYS`), or let the clock of both phones stand still
+- *shell.spec.ts:414* in the same part is the old helper for large letters, repaired since 12:31 UTC

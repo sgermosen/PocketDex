@@ -36,4 +36,23 @@ describe('the lantern of home and the gate', () => {
       expect(Math.hypot(home.x, home.y)).toBeLessThan(25);
     }
   });
+
+  it('stand away from a drop, and the gate goes a few steps further when its usual place is none', () => {
+    const map = quay(60);
+    // everything within eleven metres of the lantern but the lantern itself, as between walls
+    const home = homePlace(map);
+    const ring = Array.from({ length: 24 }, (_, i) => {
+      const a = (i / 24) * Math.PI * 2;
+      return { x: home.x + Math.cos(a) * 8.5, y: home.y + Math.sin(a) * 8.5, r: 3 };
+    });
+    const steep: GlobeMap = { ...map, quiet: ring };
+    expect(homePlace(steep)).toEqual(home);
+    const { pos } = gatePlace(steep, home);
+    expect(isDry(steep, pos)).toBe(true);
+    expect(walkable(steep, pos)).toBe(true);
+    expect(Math.hypot(pos.x - home.x, pos.y - home.y)).toBeCloseTo(12);
+    // and nothing moves where the usual place is good
+    const usual = gatePlace(map, home).pos;
+    expect(Math.hypot(usual.x - home.x, usual.y - home.y)).toBeCloseTo(9);
+  });
 });
