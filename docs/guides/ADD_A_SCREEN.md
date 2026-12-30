@@ -309,7 +309,7 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
 | Scene | Fields | Its own cues | Taps |
 |---|---|---|---|
 | `title` | `lit` | | |
-| `globe` | `view` 'follow' 'overview', `lookAt?` = key of somebody in `useWorld().near`: while the keeper stands, the camera turns there. Reads `useWorld` by itself | | creature, well, home, gate, ground, keeper |
+| `globe` | `view` 'follow' (behind the keeper) 'overview' (from outside, with the little world under the glass; from one to the other the stage flies by itself), `lookAt?` = key of somebody in `useWorld().near`: while the keeper stands, the camera turns there. Reads `useWorld` by itself | | creature, well, home, gate, ground, keeper |
 | `encounter` | `creature`, `mist` 0-1, `realm`, `charm?` | `charm mistPuff trueColours leave` | creature |
 | `showcase` | `subject`: `{ creature }`, `{ keeper }` or `{ model }`, `realm?`. A finger turns it | | creature, keeper |
 | `glowup` | `from`, `to`, `step` 'before' 'glow' 'after' | | creature |
