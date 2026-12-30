@@ -1,0 +1,250 @@
+/**
+ * docs/ENGAGEMENT.md is a release gate. Its table names the tests that hold a rule, or the task that will bring one. Here
+ * the table is compared with the tests: a proof that was deleted, renamed or switched off is red, and so is a task that is
+ * finished while its test is missing in the table. A part of rule E6 is proven here as well.
+ */
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseSync } from 'vite';
+import { describe, expect, it } from 'vitest';
+import { readTasks } from '../tasks.mjs';
+
+/** Nobody takes a rule out by accident. */
+const RULES = 14;
+/** `file`: "a test", "another one in the same file", T-110 */
+const PROOF = /(?:`([^`]+)`: )?"([^"]+)"|\b(T-\d+)\b/g;
+const HOW = 'Write `path/of/the.test.ts`: "name of the test", or the task that will bring it';
+const SWITCHED_OFF = /\.(skip|only|todo|fixme|fails|skipIf|runIf)\b/;
+
+type Files = Record<string, string>;
+type Task = { id: string; status: string };
+type Node = { type: string; [part: string]: unknown };
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const read = (file: string): string | undefined =>
+  existsSync(join(root, file)) ? readFileSync(join(root, file), 'utf8') : undefined;
+
+/** Everything in a program as the parser sees it: no comments, and a text stays a text. */
+function* nodesOf(part: unknown): Generator<Node> {
+  if (!part || typeof part !== 'object') return;
+  if ('type' in part) yield part as Node;
+  for (const inner of Object.values(part)) yield* nodesOf(inner);
+}
+const nodesIn = (file: string, source: string): Node[] => [...nodesOf(parseSync(file, source).program)];
+
+/** "it", "it.each" or "describe.skip": what is called, without what it is called with. */
+function called(node: Node): string {
+  if (node.type === 'CallExpression') return called(node.callee as Node);
+  if (node.type === 'MemberExpression') return `${called(node.object as Node)}.${called(node.property as Node)}`;
+  return String(node.name);
+}
+
+/** Everything with a name: tests, groups of tests, and the rows of a table with examples. */
+function testsIn(file: string, source: string): { names: unknown[]; off?: string } {
+  const nodes = nodesIn(file, source);
+  const calls = nodes.filter((node) => node.type === 'CallExpression' && /^(it|test|describe)\b/.test(called(node)));
+  const rows = nodes.filter((node) => node.type === 'ArrayExpression');
+  return {
+    names: [...calls.map((call) => call.arguments), ...rows.map((row) => row.elements)].map(
+      (list) => (list as Array<Node | undefined>)[0]?.value,
+    ),
+    off: calls.map(called).find((name) => SWITCHED_OFF.test(name)),
+  };
+}
+
+function faultsOfProof(proof: string, read: (file: string) => string | undefined, tasks: readonly Task[]): string[] {
+  const words = proof.replace(PROOF, '').replace(/^[,\s]+|[,\s]+$/g, '');
+  if (!proof || words) return [`${proof ? `"${words}" is no proof` : 'nothing proves it'}. ${HOW}`];
+  let file = '';
+  return [...proof.matchAll(PROOF)].flatMap(([, path, name, id]) => {
+    if (id) {
+      const task = tasks.find((one) => one.id === id);
+      if (!task) return [`there is no task ${id}`];
+      return task.status === 'done' ? [`${id} is done, so its test belongs here. ${HOW}`] : [];
+    }
+    file = path ?? file;
+    if (!file) return [`in which file is "${name}"? ${HOW}`];
+    if (!/\.(test|spec)\.tsx?$/.test(file)) return [`${file} is no file with tests. ${HOW}`];
+    const source = read(file);
+    if (source === undefined) return [`there is no ${file}`];
+    const { names, off } = testsIn(file, source);
+    if (off) return [`${file} switches a test off with ${off}. All of them have to run`];
+    return names.includes(name) ? [] : [`${file} has no test "${name}"`];
+  });
+}
+
+/** What is wrong with the last column of the charter, in words that say what to do. */
+function faultsOf(charter: string, read: (file: string) => string | undefined, tasks: readonly Task[]): string[] {
+  const rows = [...charter.matchAll(/^\| (E\d+) \|.*\|(.*)\|$/gm)].map(([, rule, proof]) => [rule!, proof!.trim()]);
+  const rules = Array.from({ length: Math.max(RULES, rows.length) }, (_, i) => `E${i + 1}`);
+  return rules.flatMap((rule) => {
+    const row = rows.find(([name]) => name === rule);
+    const faults = row ? faultsOfProof(row[1]!, read, tasks) : ['the rule is gone'];
+    return faults.map((fault) => `${rule}: ${fault}`);
+  });
+}
+
+describe('every rule of the charter', () => {
+  it('has tests that are there and run, or an open task', () => {
+    expect(faultsOf(read('docs/ENGAGEMENT.md')!, read, readTasks() as unknown as Task[])).toEqual([]);
+  });
+});
+
+describe('the gate', () => {
+  const good = '`walk.test.ts`: "ends at the campfire"';
+  const files: Files = {
+    'walk.test.ts': `
+      import { describe, it } from 'vitest';
+      // it('never ends', () => {});
+      const SHELVES = [['nothing is sold', 1], ['nothing is lost', 2]];
+      describe('a walk', () => {
+        it('ends at the campfire', () => expect('it.skip is a word here').toBeTruthy());
+        it.each<[string, number]>([['a short one', 1], ['a long one', 2]])('is counted: %s', () => {});
+        it.each(SHELVES)('%s', () => {});
+      });`,
+    'home.spec.ts': `test('home is the biggest button', async ({ game }) => { await game.tap('Home'); });`,
+    'walk.ts': `it('ends at the campfire', () => {});`,
+  };
+  const tasks = [
+    { id: 'T-101', status: 'taken' },
+    { id: 'T-102', status: 'done' },
+  ];
+  const table = (last: string, count = RULES): string =>
+    `| # | Rule | Proven by |\n|---|---|---|\n${Array.from(
+      { length: count },
+      (_, i) => `| E${i + 1} | Be kind | ${i + 1 === count ? last : good} |`,
+    ).join('\n')}\n`;
+  const faults = (charter: string, more: Files = {}): string[] =>
+    faultsOf(charter, (file) => ({ ...files, ...more })[file], tasks);
+
+  it.each([
+    ['a test', good],
+    ['several of one file', '`walk.test.ts`: "ends at the campfire", "a walk"'],
+    ['tests of several files', `${good}, \`home.spec.ts\`: "home is the biggest button"`],
+    ['examples, one by one or all together', '`walk.test.ts`: "a long one", "nothing is sold", "is counted: %s"'],
+    ['an open task', 'T-101'],
+    ['a test for one half and a task for the other', `${good}, T-101`],
+  ])('is content with %s', (_, proof) => expect(faults(table(proof))).toEqual([]));
+
+  it.each([
+    ['mere words', 'Engine tests', '"Engine tests" is no proof'],
+    ['words beside a test', `${good}, a look at the pictures`, '"a look at the pictures" is no proof'],
+    ['an empty place', '', 'nothing proves it'],
+    ['a test without its file', '"ends at the campfire"', 'in which file is "ends at the campfire"?'],
+    ['a file that nobody runs', '`walk.ts`: "ends at the campfire"', 'walk.ts is no file with tests'],
+    ['a file that is gone', '`talk.test.ts`: "ends"', 'there is no talk.test.ts'],
+    ['a test with another name', '`walk.test.ts`: "ends at the fire"', 'walk.test.ts has no test "ends at the fire"'],
+    ['a test in a comment', '`walk.test.ts`: "never ends"', 'walk.test.ts has no test "never ends"'],
+    ['a task that nobody knows', 'T-999', 'there is no task T-999'],
+    ['a finished task', `${good}, T-102`, 'T-102 is done, so its test belongs here'],
+  ])('refuses %s', (_, proof, fault) => {
+    expect(faults(table(proof))).toEqual([expect.stringContaining(`E14: ${fault}`)]);
+  });
+
+  it.each([
+    ['it.skip', `it.skip('takes nothing', () => {});`],
+    ['describe.skip', `describe.skip('a race', () => { it('has no winner', () => {}); });`],
+    ['it.skip.each', `it.skip.each([['the first', 1]])('%s waits', () => {});`],
+    ['it.only', `it.only('takes nothing', () => {});`],
+    ['it.todo', `it.todo('is quiet');`],
+    ['test.fixme', `test('the lamp goes out', async () => { test.fixme(true, 'too slow'); });`],
+  ])('refuses a file with %s: a proof has to run', (off, test) => {
+    const fault = `E14: home.spec.ts switches a test off with ${off}. All of them have to run`;
+    const proof = '`home.spec.ts`: "home is the biggest button"';
+    expect(faults(table(proof), { 'home.spec.ts': `${files['home.spec.ts']}\n${test}` })).toEqual([fault]);
+  });
+
+  it('notices a rule that is gone, at the end and in the middle, and asks new ones for a proof as well', () => {
+    expect(faults(table(good, RULES - 1))).toEqual(['E14: the rule is gone']);
+    expect(faults(table(good).replace('| E7 |', '| E15 |'))).toEqual(['E7: the rule is gone']);
+    expect(faults(table('Soon', RULES + 1))).toEqual([expect.stringContaining('E15: "Soon" is no proof')]);
+  });
+});
+
+/**
+ * Nothing in the app shows a note yet. When a grown-up can ask for a reminder (T-027), one file does, so that its test can
+ * prove who hears from us and how often. Addresses for messages from far away are refused in check-privacy.test.ts.
+ */
+describe('E6: nothing calls the child back', () => {
+  const APP = 'apps/mobile/src';
+  const SERVICE = `${APP}/services/phone/notifications.ts`;
+  const LIBRARY = 'expo-notifications';
+  /** Where the service is made, described and played with in tests. */
+  const WORKSHOP = new RegExp(`^${APP}/(services|contracts|debug)/`);
+
+  const filesIn = (folder: string): Files =>
+    Object.fromEntries(
+      readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })
+        .filter((name) => /\.tsx?$/.test(name))
+        .map((name) => [`${folder}/${name}`, read(`${folder}/${name}`)!]),
+    );
+  /** The files whose program says this word. A comment or a longer text does not count. */
+  const saying = (files: Files, word: string): string[] =>
+    Object.keys(files).filter(
+      (file) =>
+        files[file]!.includes(word) &&
+        nodesIn(file, files[file]!).some((node) => node.name === word || node.value === word),
+    );
+
+  function faultsOfApp(app: Files): string[] {
+    const planners = saying(app, 'notifications').filter((file) => !WORKSHOP.test(file));
+    return [
+      ...saying(app, LIBRARY)
+        .filter((file) => file !== SERVICE)
+        .map((file) => `${file} uses ${LIBRARY}. Only ${SERVICE} may`),
+      ...planners
+        .filter((file) => !file.startsWith(`${APP}/state/`))
+        .map((file) => `${file} plans notes. Only one file in ${APP}/state may`),
+      ...(planners.length > 1 ? [`${planners.join(' and ')} plan notes. One file has to be enough`] : []),
+    ];
+  }
+
+  const faultsOfServer = (libraries: string[], server: Files): string[] => [
+    ...libraries.filter((name) => /push|firebase|onesignal|expo-server|\bapn/i.test(name)),
+    ...Object.keys(server).filter((file) =>
+      /exp\.host|fcm\.googleapis|push\.apple\.com|push\.services\.mozilla/.test(server[file]!),
+    ),
+  ];
+
+  it('one file of the app at most plans notes', () => {
+    const app = filesIn(APP);
+    expect(saying(app, LIBRARY)).toEqual([SERVICE]);
+    expect(faultsOfApp(app)).toEqual([]);
+  });
+
+  it('the server has no way to ring a phone', () => {
+    const { dependencies } = JSON.parse(read('apps/server/package.json')!) as { dependencies: Files };
+    const server = filesIn('apps/server/src');
+    expect(Object.keys(server).length).toBeGreaterThan(50);
+    expect(faultsOfServer(Object.keys(dependencies), server)).toEqual([]);
+  });
+
+  it('notices a pot or a gift that wants to ring', () => {
+    const quiet = {
+      [SERVICE]: `import { scheduleNotificationAsync } from '${LIBRARY}';`,
+      [`${APP}/services/create.ts`]: 'export const services = { notifications };',
+      [`${APP}/ui/Row.tsx`]: `// no notifications here\nexport const title = t('parents.notifications');`,
+      [`${APP}/state/reminder.ts`]: 'export const plan = () => services.notifications.schedule(note);',
+    };
+    const faults = (file: string, source: string) => faultsOfApp({ ...quiet, [`${APP}/${file}`]: source });
+    const { [`${APP}/state/reminder.ts`]: _, ...without } = quiet;
+    expect(faultsOfApp(quiet)).toEqual([]);
+    expect(
+      faultsOfApp({ ...without, [`${APP}/features/garden/Pot.tsx`]: 'void services.notifications.schedule(ready);' }),
+    ).toEqual([`${APP}/features/garden/Pot.tsx plans notes. Only one file in ${APP}/state may`]);
+    expect(faults('state/gifts.ts', 'const { notifications: bell } = services;')).toEqual([
+      `${APP}/state/reminder.ts and ${APP}/state/gifts.ts plan notes. One file has to be enough`,
+    ]);
+    expect(faults('services/bell.ts', `const bell = await import('${LIBRARY}');`)).toEqual([
+      `${APP}/services/bell.ts uses ${LIBRARY}. Only ${SERVICE} may`,
+    ]);
+  });
+
+  it('notices a server that learns to ring', () => {
+    const quiet = { 'store/google.ts': '// https://cloud.google.com/pubsub/docs/authenticate-push-subscriptions' };
+    expect(faultsOfServer(['@apple/app-store-server-library', 'fastify'], quiet)).toEqual([]);
+    const loud = ['firebase-admin', 'expo-server-sdk', 'web-push', '@parse/node-apn'];
+    expect(faultsOfServer(loud, { 'gifts.ts': `fetch('https://exp.host/--/api/v2/push/send')` })).toHaveLength(5);
+  });
+});

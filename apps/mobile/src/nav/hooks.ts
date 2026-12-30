@@ -4,7 +4,7 @@ import { useStore } from 'zustand';
 import type { ScreenId } from '../contracts/nav.ts';
 import { awake } from './bright.ts';
 import type { LeaveGuard } from './create.ts';
-import { HOME, hidesStage } from './create.ts';
+import { HOME, hasArrived, hidesStage } from './create.ts';
 import { jukebox } from './music.ts';
 import { nav, navStore } from './nav.ts';
 import { front } from './stack.ts';
@@ -18,6 +18,12 @@ export const useStageHidden = (): boolean => useStore(navStore, hidesStage);
 
 /** false while another screen or a sheet lies above this one. Screens that are not seen at all sleep by themselves. */
 export const useInFront = (): boolean => useContext(ScreenContext).front;
+
+/** true = the screen has come in and stands still. A place in the window can only be measured now: a moment ago it was still on its way. */
+export function useArrived(): boolean {
+  const { key } = useContext(ScreenContext);
+  return useStore(navStore, (state) => hasArrived(state, key));
+}
 
 /**
  * Asks before the screen is left with "back", for example in the middle of a Cheer-Off. true = it may be left.

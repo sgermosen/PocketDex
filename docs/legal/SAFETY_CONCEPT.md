@@ -59,7 +59,7 @@ What can go wrong when families walk with our game, what we do about it, and who
 | Way | Protection | State |
 |---|---|---|
 | Look for a child in the game | No search, no list, no map of others. A friend needs a code **and the yes of a grown-up on both sides**. Until the grown-ups of whoever asks have agreed, the other family does not even see that somebody asked. Everybody can end it at any time, also the grown-up for the child, and then nothing arrives any more | Built, without screens |
-| Pretend to be a child, or ask again and again | The question to the grown-up shows no age, because anybody can lie about it. It says: *"Please say yes only if you know this family."* The same person can be asked three times a week, and a child never hears that somebody waits for it | Built, without screens |
+| Pretend to be a child, or ask again and again | The question to the grown-up shows no age, because anybody can lie about it. It says: *"Please say yes only if you know this family."* The same person can be asked at most three times a week, and no message tells a child that somebody waits | Built, without screens |
 | Wait where children play | Every family has other places, made with a secret number. We do not know them either | Built |
 | Write to a child | No text. Twelve fixed pictures, only between approved friends | Built, without screens |
 | Learn a real name | Names come from lists. Names of creatures are free text and **must never leave the family** | **G23** |

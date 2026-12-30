@@ -108,6 +108,19 @@ describe('second grown-up', () => {
     expect(await third.call('POST /v1/auth/register', { body })).toMatchObject({ status: 403, error: 'code' });
   });
 
+  it('brings nothing into any bag, neither for who invites nor for who comes', async () => {
+    const parent = await world.parent();
+    const things = async (p: Phone) => {
+      const { wallet, bag, wardrobe, xp } = (await p.ok('GET /v1/player')).state;
+      return { wallet, bag, wardrobe, xp };
+    };
+    const before = await things(parent);
+    const { code } = await parent.ok('POST /v1/family/invite');
+    const partner = await world.parent({ familyCode: code });
+    expect(await things(parent)).toEqual(before);
+    expect(await things(partner)).toEqual(before);
+  });
+
   it('cannot come in with a code for a child, and a child not with an invitation', async () => {
     const parent = await world.parent();
     const { playerId } = await parent.ok('POST /v1/family/kids', { body: child() });

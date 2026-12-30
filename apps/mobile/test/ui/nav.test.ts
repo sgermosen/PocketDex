@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScreenDef, ScreenId, ScreenTable } from '../../src/contracts/nav.ts';
 import type { Moves, Navigator, NavState } from '../../src/nav/create.ts';
-import { createNav, hidesStage } from '../../src/nav/create.ts';
+import { createNav, hasArrived, hidesStage } from '../../src/nav/create.ts';
 import * as pile from '../../src/nav/stack.ts';
 
 const page = (rest: Partial<ScreenDef> = {}): ScreenDef => ({ component: () => null, presentation: 'full', ...rest });
@@ -324,6 +324,19 @@ describe('the stage behind the screens', () => {
     expect(hidesStage(state())).toBe(true);
     nav.push('creature', { uid: 'c1' });
     expect(hidesStage(state())).toBe(false);
+  });
+
+  it('tells a screen when it stands still, and lets nobody wait in a sheet', () => {
+    nav.push('garden');
+    const garden = key();
+    expect(hasArrived(state(), garden)).toBe(false);
+    moves.settle(garden);
+    expect(hasArrived(state(), garden)).toBe(true);
+    nav.push('species', { id: 'fortling' });
+    expect(hasArrived(state(), garden)).toBe(true);
+    expect(hasArrived(state(), pile.front(state().stack)!.key)).toBe(true);
+    // outside of any screen
+    expect(hasArrived(state(), 0)).toBe(true);
   });
 
   it('does not count a page that is no longer in front', () => {

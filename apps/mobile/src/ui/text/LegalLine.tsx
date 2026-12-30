@@ -1,0 +1,36 @@
+import { StyleSheet, Text } from 'react-native';
+import type { LegalWord, LegalWords } from '../../contracts/legal.ts';
+import { TYPE } from '../theme/type.ts';
+import type { WordsProps } from './Words.tsx';
+import { Words } from './Words.tsx';
+
+export interface LegalLineProps extends Omit<WordsProps, 'children'> {
+  words: LegalWords;
+  /** Left out where the whole line already is something to touch. */
+  onFollow?: ((word: LegalWord) => void) | undefined;
+}
+
+/** One line of a legal text. The words that lead somewhere are underlined; the way for thumbs and switches is the button below the block. */
+export const LegalLine = ({ words, onFollow, ...rest }: LegalLineProps) => (
+  <Words {...rest}>
+    {words.map((word, i) => {
+      const leads = word.document !== undefined || word.link !== undefined;
+      if (!word.bold && !word.italic && !leads) return word.text;
+      return (
+        <Text
+          key={i}
+          style={[word.bold && styles.bold, word.italic && styles.slanted, leads && styles.leads]}
+          {...(leads && onFollow ? { onPress: () => onFollow(word) } : {})}
+        >
+          {word.text}
+        </Text>
+      );
+    })}
+  </Words>
+);
+
+const styles = StyleSheet.create({
+  bold: { fontFamily: TYPE.strong.fontFamily },
+  slanted: { fontStyle: 'italic' },
+  leads: { textDecorationLine: 'underline' },
+});

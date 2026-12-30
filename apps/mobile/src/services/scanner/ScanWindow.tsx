@@ -1,0 +1,193 @@
+import { useCallback, useEffect, useState } from 'react';
+import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
+import type { Permission } from '../../contracts/services.ts';
+import { useAwake, useInFront } from '../../nav/index.ts';
+import { watchForeground } from '../../state/foreground.ts';
+import type { ButtonProps } from '../../ui/index.ts';
+import { Button, colours, Icon, ROUND, SHADOW, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
+import { services } from '../index.ts';
+import { sleep } from '../shared/timing.ts';
+// a phone has another file for this, so the import has no ending
+import { CodeScanner } from './CodeScanner';
+
+export interface ScanWindowProps {
+  /** Where to point it, below the window: "At the code on the other phone". */
+  hint: string;
+  /** The text of a code. It can be anything, also the address of a stranger: look whether it is ours, never open or show it. */
+  onCode(text: string): void;
+  /** Stops looking, for example while the answer is on the screen. */
+  paused?: boolean;
+}
+
+/** Longest side, and never more than this share of the height: the other way in stands below it. */
+const SIDE = 320;
+const SHARE = 0.45;
+/** Without a code for this long, a tip comes. */
+const PATIENCE_MS = 20_000;
+/** A new try has to be seen, even when it ends like the last one. */
+const BREATH_MS = 350;
+
+/**
+ * A window that looks for a code through the camera, with everything that can happen to a camera. It asks for the camera
+ * only after a finger has touched the button, and closes it while another screen lies above. Offer a second way beside
+ * it that needs no camera.
+ */
+export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
+  const t = useText();
+  const inFront = useInFront();
+  const { width, height } = useWindowDimensions();
+  /** null = we are still asking; 'stuck' = we may use it, but it does not open. */
+  const [camera, setCamera] = useState<Permission | 'stuck' | null>(null);
+  const [slow, setSlow] = useState(false);
+  const open = camera === 'granted' && inFront;
+  useAwake(open);
+
+  const look = useCallback((): void => void services.camera.status().then(setCamera), []);
+  useEffect(() => {
+    if (!inFront) return;
+    look();
+    // somebody may have opened the lock in the settings of the phone
+    return watchForeground((back) => {
+      if (back) look();
+    });
+  }, [inFront, look]);
+
+  const tip = t('shell.scan.tip');
+  useEffect(() => {
+    if (!open || paused) return;
+    const timer = setTimeout(() => {
+      setSlow(true);
+      AccessibilityInfo.announceForAccessibility(tip);
+    }, PATIENCE_MS);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [open, paused, tip]);
+
+  async function again(): Promise<void> {
+    setCamera(null);
+    await sleep(BREATH_MS);
+    look();
+  }
+
+  const side = Math.floor(Math.min(SIDE, width - 2 * SPACE.normal, height * SHARE));
+  return (
+    <View style={styles.all}>
+      {open ? (
+        <View style={[styles.window, styles.dark, { width: side, height: side }]}>
+          <CodeScanner style={StyleSheet.absoluteFill} onCode={onCode} onProblem={() => setCamera('stuck')} paused={paused} />
+          <Stitches colour={colours.cream} looking={!paused} />
+        </View>
+      ) : (
+        <View style={[styles.window, styles.shut, { width: Math.min(SIDE, width - 2 * SPACE.normal), minHeight: side }]}>
+          <Stitches colour={colours.stitch} />
+          {camera === 'unasked' ? (
+            <Shut
+              text={t('shell.scan.why')}
+              button={{
+                label: t('shell.scan.open'),
+                icon: 'sign-camera',
+                onPress: () => void services.camera.request().then(setCamera),
+              }}
+            />
+          ) : camera === 'denied' ? (
+            <Shut
+              text={t('shell.scan.locked')}
+              button={{
+                label: t('shell.scan.settings'),
+                icon: 'settings',
+                onPress: () => void services.device.openSettings(),
+              }}
+            />
+          ) : camera === 'unavailable' || camera === 'stuck' ? (
+            <Shut
+              text={t('shell.scan.stuck')}
+              button={{ label: t('common.button.tryAgain'), icon: 'sign-again', onPress: () => void again() }}
+            />
+          ) : null}
+        </View>
+      )}
+      <View style={styles.below}>
+        <Words kind="strong" align="center">
+          {hint}
+        </Words>
+        {/* its place is there from the beginning, so nothing jumps under a finger */}
+        <Words align="center" color="soft" style={{ opacity: slow ? 1 : 0 }} aria-hidden={!slow}>
+          {tip}
+        </Words>
+      </View>
+    </View>
+  );
+}
+
+const Shut = ({ text, button }: { text: string; button: ButtonProps }) => (
+  <>
+    <Icon name="camera" size={56} />
+    <Words align="center">{text}</Words>
+    <Button {...button} />
+  </>
+);
+
+/** Three stitches around the upper left corner of a square of 56. */
+const CORNER = 'M4 53V42M4 31V26A22 22 0 0 1 26 4H31M42 4H53';
+const TURNS = [
+  { top: 10, left: 10 },
+  { top: 10, right: 10 },
+  { bottom: 10, right: 10 },
+  { bottom: 10, left: 10 },
+] as const;
+
+/** Thread in the four corners. It breathes while the window is looking. */
+function Stitches({ colour, looking = false }: { colour: string; looking?: boolean }) {
+  const { calm } = useTheme();
+  const breath = useSharedValue(0);
+  const moving = looking && !calm;
+  useEffect(() => {
+    const move = (to: number) => withTiming(to, { duration: 1100, easing: Easing.inOut(Easing.sin) });
+    breath.value = moving ? withRepeat(withSequence(move(1), move(0)), -1) : move(0);
+  }, [moving, breath]);
+  const frame = useAnimatedStyle(() => ({ transform: [{ scale: 1 - 0.035 * breath.value }] }));
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, styles.silent, frame]} aria-hidden>
+      {TURNS.map((place, i) => (
+        <View key={i} style={[styles.corner, place, { transform: [{ rotate: `${i * 90}deg` }] }]}>
+          <Svg width={56} height={56} viewBox="0 0 56 56">
+            {looking ? <Path d={CORNER} stroke={colours.ink} strokeOpacity={0.45} strokeWidth={8} {...THREAD} /> : null}
+            <Path d={CORNER} stroke={colour} strokeWidth={5} {...THREAD} />
+          </Svg>
+        </View>
+      ))}
+    </Animated.View>
+  );
+}
+const THREAD = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+
+const styles = StyleSheet.create({
+  all: { alignItems: 'center', gap: SPACE.medium },
+  window: { maxWidth: '100%', borderRadius: ROUND.huge, overflow: 'hidden' },
+  dark: { backgroundColor: '#20242e', boxShadow: SHADOW.toy },
+  shut: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACE.medium,
+    paddingVertical: SPACE.large,
+    paddingHorizontal: SPACE.large,
+    backgroundColor: colours.paperLight,
+    borderWidth: 2,
+    borderColor: colours.paperEdge,
+    boxShadow: SHADOW.pressedIn,
+  },
+  silent: { pointerEvents: 'none' },
+  corner: { position: 'absolute', width: 56, height: 56 },
+  below: { alignSelf: 'stretch', gap: SPACE.tiny },
+});

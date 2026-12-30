@@ -136,6 +136,7 @@ it('nothing is lost, doubled or half after a storm of requests', async () => {
     `SELECT count(*) AS n FROM gifts g JOIN players a ON a.id = g.from_id JOIN players b ON b.id = g.to_id
      WHERE a.family_id <> b.family_id`,
   );
+  console.log('STORM', JSON.stringify({ abroad: abroad!.n, given, ...parcels!, codes: [...codes], open: open.length }));
   expect(abroad!.n).toBeGreaterThan(0);
   expect(parcels!.opened).toBeGreaterThan(0);
   expect([...codes]).toEqual(expect.arrayContaining(['invalid', 'notFound']));

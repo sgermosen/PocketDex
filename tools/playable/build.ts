@@ -17,6 +17,21 @@ const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url
 export const beside = (text: string): string =>
   text.replaceAll(/(["'`])\/(assets|viro)\//g, '$1./$2/').replaceAll(/`\/(\$\{file\}`)/g, '`./$1');
 
+/** Kinds of files that some hosts refuse, although a page may read them: models and the shaders of the 3D engine. They travel as text. */
+export const REFUSED = /\.(glb|data)$/;
+/** Runs in front of the game and gives it such a file as if it had never been text. */
+export const UNPACK = `<script>
+const load = window.fetch;
+window.fetch = async (what, how) => {
+  const url = String(what.url ?? what);
+  if (!${REFUSED}.test(url)) return load(what, how);
+  const answer = await load(url + '.json', how);
+  if (!answer.ok) return answer;
+  const { base64 } = await answer.json();
+  return new Response(Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0)));
+};
+</script>`;
+
 /** The page around the phone. It speaks the language of the browser. */
 export function page(template: string, words: Record<string, Record<string, string>>): string {
   const english = words.en ?? {};
@@ -46,8 +61,13 @@ function build(folder: string): void {
   const name = `game-${createHash('sha256').update(code).digest('hex').slice(0, 10)}.js`;
   writeFileSync(join(folder, name), code);
   const html = readFileSync(join(folder, 'index.html'), 'utf8').replace(`/_expo/static/js/web/${script}`, name);
-  writeFileSync(join(folder, 'game.html'), html);
+  writeFileSync(join(folder, 'game.html'), html.replace('</head>', `${UNPACK}\n</head>`));
   rmSync(join(folder, '_expo'), { recursive: true });
+  for (const file of readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((path) => REFUSED.test(path))) {
+    const base64 = readFileSync(join(folder, file)).toString('base64');
+    writeFileSync(join(folder, `${file}.json`), JSON.stringify({ base64 }));
+    rmSync(join(folder, file));
+  }
   const words = JSON.parse(readFileSync(at('words.json'), 'utf8'));
   writeFileSync(join(folder, 'index.html'), page(readFileSync(at('page.html'), 'utf8'), words));
   console.log(`Ready: ${folder}`);

@@ -1,0 +1,3 @@
+This product includes DNG technology under license by Adobe Systems Incorporated.
+
+The whole DNG SDK License Agreement is at https://android.googlesource.com/platform/external/dng_sdk

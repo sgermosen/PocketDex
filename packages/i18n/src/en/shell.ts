@@ -22,6 +22,16 @@ export const shell = {
   outside: {
     title: 'This phone cannot open it. Here is the address:',
   },
+  /** The camera looks for a code: an invitation, a friend, a shared globe. */
+  scan: {
+    why: 'To read the code this phone looks through its camera. No picture is kept, and none leaves the phone.',
+    open: 'Open the camera',
+    /** After a while without a code. */
+    tip: 'Hold it a hand’s width away. Bright light helps.',
+    locked: 'The camera is locked for this app.',
+    settings: 'Open the settings',
+    stuck: 'The camera does not open right now.',
+  },
   /** Something in the app went wrong. Nothing the player did. */
   tripped: {
     title: 'I tripped. Again?',

@@ -1,0 +1,3 @@
+This software is based in part on the work of the Independent JPEG Group.
+
+The whole licence of the Independent JPEG Group is at https://github.com/libjpeg-turbo/libjpeg-turbo/blob/main/README.ijg

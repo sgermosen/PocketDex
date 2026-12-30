@@ -2,13 +2,14 @@
 import type { MiniGameId } from '@game/core';
 import { hash32, Rng } from '@game/core';
 import type { ComponentRef } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from 'zustand';
 import { playFx } from '../fx/index.ts';
+import { useArrived } from '../nav/index.ts';
 import { services } from '../services/index.ts';
 import { useStageApi, useStageMissing } from '../stage/index.ts';
 import { useGame } from '../state/index.ts';
@@ -77,8 +78,8 @@ export function Play<State extends Timed, Input>({
       big: bigButtons || little || (calm && model.calmIsBig === true),
     }),
   );
-  const clock = useClock(round);
   const { room, measure } = useRoomOfGame();
+  const clock = useClock(round, room !== null);
   const phase = useStore(round.store, (now) => now.phase);
   const stage = useStageApi();
   const missing = useStageMissing();
@@ -155,21 +156,24 @@ function Head<State extends Timed, Input>({
   );
 }
 
-/** The place that the parent leaves for the game. null until it is measured. */
+/** The place that the parent leaves for the game. null until it is measured, and that has to wait until the screen stands still. */
 function useRoomOfGame() {
   const ref = useRef<ComponentRef<typeof View>>(null);
+  const arrived = useArrived();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [size, setSize] = useState<Pick<Box, 'origin' | 'width' | 'height'> | null>(null);
-  const onLayout = (): void =>
-    ref.current?.measureInWindow((x, y, width, height) => setSize({ origin: { x, y }, width, height }));
+  const measure = useCallback((): void => {
+    if (arrived) ref.current?.measureInWindow((x, y, width, height) => setSize({ origin: { x, y }, width, height }));
+  }, [arrived]);
+  useEffect(measure, [measure]);
   const { top, bottom } = insets;
   // the same room as long as nothing has changed: the toys hang on it
   const room = useMemo(
     () => size && roomOf({ ...size, window: { width, height, above: top, below: bottom } }),
     [size, top, bottom, width, height],
   );
-  return { room, measure: { ref, onLayout } };
+  return { room, measure: { ref, onLayout: measure } };
 }
 
 const styles = StyleSheet.create({

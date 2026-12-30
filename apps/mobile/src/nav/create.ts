@@ -151,6 +151,10 @@ export interface Moves {
   cover(key: number, on: boolean): void;
 }
 
+/** A full screen has come in and stands still. A sheet and everything outside of a screen do not wait for anything. */
+export const hasArrived = ({ stack, settled }: NavState, key: number): boolean =>
+  settled === key || !stack.some((one) => one.key === key && !one.sheet);
+
 /** Nothing of the stage is visible: it may rest. */
 export function hidesStage({ stack, opaque, settled }: NavState): boolean {
   const floor = pile.floor(stack);

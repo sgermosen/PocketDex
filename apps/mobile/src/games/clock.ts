@@ -10,7 +10,11 @@ import { FRAME } from './numbers.ts';
 import type { Round } from './round.ts';
 
 /** Seconds of the game. It stands still while nobody plays yet, while something lies over the game, and at the end. */
-export function useClock<State extends Timed, Input>({ store, tick }: Round<State, Input>): SharedValue<number> {
+export function useClock<State extends Timed, Input>(
+  { store, tick }: Round<State, Input>,
+  /** The game can be seen. */
+  seen: boolean,
+): SharedValue<number> {
   const inFront = useInFront();
   const over = useStore(store, ({ phase }) => phase === 'over');
   const clock = useSharedValue(0);
@@ -30,8 +34,8 @@ export function useClock<State extends Timed, Input>({ store, tick }: Round<Stat
   );
   const loop = useFrameCallback(frame, false);
   useEffect(() => {
-    loop.setActive(inFront && !over);
-  }, [loop, inFront, over]);
+    loop.setActive(seen && inFront && !over);
+  }, [loop, seen, inFront, over]);
   useEffect(
     () =>
       store.subscribe(({ phase }, before) => {

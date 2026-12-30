@@ -9,7 +9,6 @@ import {
   Button,
   Card,
   colours,
-  hush,
   Icon,
   Portrait,
   RibbonTitle,
@@ -46,7 +45,10 @@ export function FirstPage({ species, beside, onTalk }: FirstPageProps) {
   const narrow = width < NARROW;
   const sticker = narrow ? 78 : 104;
 
-  const read = (): void => void say({ text: `${species.moment} ${species.askTogether}`, language });
+  const quiet = useRef<() => void>(undefined);
+  const read = (): void => {
+    quiet.current = say({ text: `${species.moment} ${species.askTogether}`, language });
+  };
   const first = useRef({ read, readAloud });
   useEffect(() => {
     const now = first.current;
@@ -56,7 +58,7 @@ export function FirstPage({ species, beside, onTalk }: FirstPageProps) {
     }, STICK_MS + 420);
     return () => {
       clearTimeout(timer);
-      hush();
+      quiet.current?.();
     };
   }, []);
 

@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Command, GameContent, PlayerState } from '../src/index.ts';
-import { addCreature, BALANCE, DAY, execute, lightCap, rideGuests, statsOf } from '../src/index.ts';
+import { AGE_BANDS, addCreature, BALANCE, DAY, execute, lightCap, rideGuests, statsOf } from '../src/index.ts';
 import { cheerOff, only, Play } from './support/play.ts';
 import { toy, toyWith } from './support/toy-content.ts';
 
@@ -26,6 +26,20 @@ function fieldsOf(value: unknown, found = new Set<string>()): Set<string> {
     }
   }
   return found;
+}
+
+/** Somebody in the middle of everything, so that hardly a field of the state is empty. */
+function rich(): Play {
+  const p = new Play({ now: '2026-12-24T10:00:00Z' }).has('chime').has('blanket').has('seed-small').outside(true);
+  p.run({ type: 'item.use', item: 'chime' });
+  p.run({ type: 'item.use', item: 'blanket' });
+  p.run({ type: 'pot.plant', pot: 1, item: 'seed-small' });
+  p.walk(900);
+  p.help('play');
+  p.meet('comet');
+  p.run({ type: 'purify.leave' });
+  p.meet('kite');
+  return p;
 }
 
 it('reads the real rules', () => {
@@ -127,19 +141,6 @@ describe('E1 and E2: no luck where it matters, and money never buys strength', (
 });
 
 describe('E3 and E7: rest costs nothing, coming back earns nothing', () => {
-  const rich = (): Play => {
-    const p = new Play({ now: '2026-12-24T10:00:00Z' }).has('chime').has('blanket').has('seed-small').outside(true);
-    p.run({ type: 'item.use', item: 'chime' });
-    p.run({ type: 'item.use', item: 'blanket' });
-    p.run({ type: 'pot.plant', pot: 1, item: 'seed-small' });
-    p.walk(900);
-    p.help('play');
-    p.meet('comet');
-    p.run({ type: 'purify.leave' });
-    p.meet('kite');
-    return p;
-  };
-
   it('no field of the state counts days in a row or remembers an absence', () => {
     const fields = [...fieldsOf(rich().state)];
     expect(fields.length).toBeGreaterThan(100);
@@ -168,8 +169,8 @@ describe('E3 and E7: rest costs nothing, coming back earns nothing', () => {
     const once = new Play({ id: 'x' });
     daily.tick();
     once.tick();
-    for (let i = 0; i < 6; i++) daily.wait(DAY).tick();
-    once.wait(6 * DAY).tick();
+    for (let i = 0; i < 30; i++) daily.wait(DAY).tick();
+    once.wait(30 * DAY).tick();
     for (const p of [daily, once]) p.tick();
     const { wallet, bag, light, xp, trail, seedBox, wardrobe } = once.state;
     expect(daily.state).toMatchObject({ wallet, bag, light, xp, trail, seedBox, wardrobe });
@@ -249,6 +250,44 @@ describe('E4 and E10: every outing ends, and nothing hurries anybody', () => {
       const r = execute(p.state, cmd, p.ctx);
       if (r.ok) expect(r.state.outing).toMatchObject({ sunset: true });
     }
+  });
+});
+
+describe('E9: the family store', () => {
+  it('begins closed, with ten dollars a month, and nobody can allow more than thirty', () => {
+    for (const ageBand of AGE_BANDS) {
+      const p = new Play({ profile: { ageBand } });
+      expect(p.state.safety, ageBand).toMatchObject({ purchases: 'off', monthlyCapCents: 1000 });
+      p.asParent({ type: 'safety.update', patch: { purchases: 'on', monthlyCapCents: 1e9 } });
+      expect(p.state.safety, ageBand).toMatchObject({ purchases: 'on', monthlyCapCents: 3000 });
+    }
+  });
+});
+
+describe('E12: nobody is ranked, and nobody earns anything by bringing others', () => {
+  const FORBIDDEN = /(?<!p)rank|leader|high_?score|podium|referr|recruit|invit/i;
+  const all = (file: string, pattern: RegExp): string[] => [...code(file).matchAll(pattern)].map((m) => m[1]!);
+
+  it('no request to the server does, except the one for the second grown-up of a family', () => {
+    const routes = all('routes.ts', /'((?:GET|POST|PUT|PATCH|DELETE) \/[^']+)'/g);
+    expect(routes.length).toBeGreaterThan(60);
+    expect(routes.filter((route) => FORBIDDEN.test(route))).toEqual(['POST /v1/family/invite']);
+  });
+
+  it('nothing that is stored or told about a player does', () => {
+    const fields = [...fieldsOf(rich().state), ...['state.ts', 'api.ts'].flatMap((f) => all(f, /\b(\w+)\??:/g))];
+    expect(fields).toEqual(expect.arrayContaining(['wallet', 'nickname', 'giveUid']));
+    expect(fields.filter((name) => FORBIDDEN.test(name))).toEqual([]);
+  });
+
+  it('no goal does, and none asks for friends or presents', () => {
+    const types = code('content-types.ts');
+    const start = types.indexOf('export type Objective =');
+    const goals = [...types.slice(start, types.indexOf('export', start + 1)).matchAll(/kind: '(\w+)'/g)].map(
+      (m) => m[1]!,
+    );
+    expect(goals).toEqual(expect.arrayContaining(['walk', 'together']));
+    expect(goals.filter((goal) => FORBIDDEN.test(goal) || /friend|gift|trade|share/i.test(goal))).toEqual([]);
   });
 });
 

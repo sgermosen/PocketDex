@@ -1,0 +1,1 @@
+This library belongs to Google and is not open source. Its terms are at https://developer.android.com/studio/terms

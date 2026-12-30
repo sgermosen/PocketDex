@@ -11,10 +11,15 @@ import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } fr
 import { posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const DOCUMENT = 'docs/THIRD_PARTY.md';
+const DATA = 'apps/mobile/assets/licences.data';
+const BY_HAND = 'tools/licences/by-hand.json';
+
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(`${root}${path}`, 'utf8');
 const unique = (items) => [...new Set(items)];
 
+/** The text of each one lies in tools/licences/texts/. */
 export const ALLOWED = new Set([
   'MIT',
   'MIT-0',
@@ -32,8 +37,24 @@ export const ALLOWED = new Set([
   'OFL-1.1',
   'WTFPL',
   'PostgreSQL',
-  // Only asks to publish changes to its own files; we use it unchanged (CSS tool inside the bundlers).
+  // Only asks to publish changes to its own files; we use it unchanged (CSS tool inside the bundlers, list of web addresses in OkHttp).
   'MPL-2.0',
+  // Native parts of the app
+  'BSL-1.0',
+  'NCSA',
+  'MIT-Modern-Variant',
+  'Unicode-3.0',
+  'FTL',
+  'IJG',
+  'libpng-2.0',
+  'dtoa',
+  'blessing',
+  'DNG SDK License Agreement',
+  // Not open source, but free of charge inside of an app: there is no other way to the shop, the messages and the AR of Android.
+  'Android Software Development Kit License',
+  'Play Integrity API Terms of Service',
+  'ARCore Additional Terms of Service',
+  'Google APIs Terms of Service',
 ]);
 
 /** Only builds the app, together with everything it needs. One too many here hides somebody's notice, one too few does no harm. */
@@ -104,21 +125,21 @@ export function notice(text) {
 }
 
 /** For whoever names a licence without bringing its text along. */
-function standardText(licence) {
+function generalText(licence) {
   const texts = licence.split(/\s+AND\s+/).map((name) => {
     const file = `tools/licences/texts/${name}.txt`;
     if (existsSync(`${root}${file}`)) return notice(read(file)).text;
-    throw new Error(`${file} is missing. It is at https://github.com/spdx/license-list-data/tree/main/text`);
+    throw new Error(`${file} is missing. Take it from https://github.com/spdx/license-list-data/tree/main/text`);
   });
   return texts.join('\n\n');
 }
 
-/** One line of the credits. `files`: where its own notices are. `standsBehind`: whom to name when they name nobody. */
-function part(name, licence, files, standsBehind) {
-  const notices = files.map((file) => notice(read(file)));
-  const owners = unique(notices.flatMap((own) => own.owners));
-  const text = unique(notices.map((own) => own.text).filter(Boolean)).join('\n\n');
-  return { licence, name, owners: owners.length ? owners : standsBehind, text: text || standardText(licence) };
+/** One entry of the credits. `files` are its own notices, `standsBehind` is named when nobody else is. */
+function credit({ name, licence, owners = [], files, standsBehind = name }) {
+  const own = files.map((file) => notice(read(file)));
+  const named = unique([...owners, ...own.flatMap((each) => each.owners)]);
+  const text = unique(own.map((each) => each.text).filter(Boolean)).join('\n\n');
+  return { licence, name, owners: named.length ? named : [standsBehind], text: text || generalText(licence) };
 }
 
 const nameOf = (place, info) => info.name ?? place.slice(place.lastIndexOf('node_modules/') + 13);
@@ -130,37 +151,58 @@ function licenceOf(place, info) {
   return typeof license === 'string' ? license : (license?.type ?? licenses?.map((l) => l.type).join(' OR ') ?? 'UNKNOWN');
 }
 
-/** The files of a package with its notices. Next to LICENSE-MIT the ones for the other choice do not count. */
+/** The files of a package with its notices. Next to LICENSE-MIT the one for the other choice does not count. */
 function noticeFiles(place, licence) {
   const files = readdirSync(`${root}${place}`, { withFileTypes: true })
-    .filter((file) => file.isFile() && /^(?:licen[cs]e|copying|notice)(?:$|[-_.](?!\w*js))/i.test(file.name))
+    .filter((file) => file.isFile() && /^(?:licen[cs]e|copying|notice)/i.test(file.name))
     .map((file) => file.name)
     .sort();
   const ofChoice = files.filter((file) => file.toUpperCase().includes(`-${licence.toUpperCase()}`));
   return (ofChoice.length ? ofChoice : files).map((file) => `${place}/${file}`);
 }
 
-/** "Felix <felix@example.com>" or { name: "Felix" } */
+/** "Felix <felix@example.com>" or { "name": "Felix" } */
 function authorOf(place) {
   const { author } = JSON.parse(read(`${place}/package.json`));
   return (author?.name ?? author)?.replace(/\s*[<(].*/, '');
 }
 
-/** "baloo-2" → "Baloo 2" */
-const readableName = (place) =>
-  place.slice(FONTS.length).split('-').map((word) => word[0].toUpperCase() + word.slice(1)).join(' ');
+/** "baloo-2" is "Baloo 2" for people. */
+const fontName = (place) =>
+  place
+    .slice(FONTS.length)
+    .split('-')
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join(' ');
 
-function packagePart(place, info) {
+function packageCredit(place, info) {
   const licence = chosen(licenceOf(place, info));
-  const name = place.startsWith(FONTS) ? readableName(place) : nameOf(place, info);
-  return part(name, licence, noticeFiles(place, licence), [authorOf(place) ?? name]);
+  const name = place.startsWith(FONTS) ? fontName(place) : nameOf(place, info);
+  return credit({ name, licence, files: noticeFiles(place, licence), standsBehind: authorOf(place) });
 }
 
-const lock = JSON.parse(read('package-lock.json'));
-const places = unique([...reachable(lock, 'apps/mobile'), ...TOP_OF_EVERY_BUNDLE]);
-const parts = places.map((place) => packagePart(place, lock.packages[place]));
-const byText = new Map();
-for (const p of parts) byText.set(p.text.replace(/\s+/g, ''), [...(byText.get(p.text.replace(/\s+/g, '')) ?? []), p]);
-console.log(parts.length, 'parts', byText.size, 'texts', [...byText.keys()].reduce((s, k) => s + byText.get(k)[0].text.length, 0), 'letters');
-for (const [k, ps] of [...byText].sort((a, b) => b[1].length - a[1].length)) console.log(ps[0].text.length, ps.length, ps[0].licence, ps.slice(0, 4).map((p) => p.name).join(', '), '|', ps[0].text.slice(0, 60).replace(/\n/g, ' '));
-if (process.argv[2] === 'x') console.log(realpathSync(root), writeFileSync);
+const byName = (a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1);
+
+/** The fonts first, then packages and native parts together. */
+function creditsOf(lock, places, native) {
+  const packages = (some) => some.map((place) => packageCredit(place, lock.packages[place])).sort(byName);
+  const isFont = (place) => place.startsWith(FONTS);
+  const byHand = Object.values(native).flat().map(({ notice: file, ...part }) => credit({ ...part, files: file ? [`tools/licences/${file}`] : [] }));
+  return [...packages(places.filter(isFont)), ...[...packages(places.filter((place) => !isFont(place))), ...byHand].sort(byName)];
+}
+
+/** Two texts are the same when only line breaks and the heading differ: "MIT License", "The MIT License (MIT)" or none. */
+const gist = (text) => text.replace(/^.{0,120}?(?=Permission|Redistribution)/s, '').replace(/\s+/g, '');
+
+function dataFile(credits) {
+  const texts = [];
+  const places = new Map();
+  const parts = credits.map(({ text, ...part }) => {
+    const words = gist(text);
+    if (!places.has(words)) places.set(words, texts.push(text) - 1);
+    return JSON.stringify({ ...part, text: places.get(words) });
+  });
+  const lines = (items) => `[\n${items.join(',\n')}\n]`;
+  // the same package in two versions
+  return `{"parts":${lines(unique(parts))},"texts":${lines(texts.map((text) => JSON.stringify(text)))}}\n`;
+}

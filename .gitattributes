@@ -5,3 +5,4 @@
 *.woff2 binary
 *.jar binary
 *.keystore binary
+apps/mobile/assets/*.data text eol=lf linguist-generated

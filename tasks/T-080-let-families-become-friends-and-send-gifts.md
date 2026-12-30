@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-29 23:26
 by: 2026-12-29-a
 needs: []
-files: [apps/server/src/db/migrations/010_friends.sql (new), apps/server/src/db/migrations/011_gifts.sql (new), apps/server/src/services/approvals.ts (new), apps/server/src/services/approval-texts.ts (new), apps/server/src/services/friends.ts (new), apps/server/src/services/gifts.ts (new), apps/server/src/services/index.ts, apps/server/src/routes/friends.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, apps/server/test/friends/* (new), apps/server/test/accounts/leaving.test.ts, apps/server/README.md, docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/SECURITY.md, docs/GAME_DESIGN.md]
+files: [apps/server/src/db/migrations/010_friends.sql (new), apps/server/src/db/migrations/011_gifts.sql (new), apps/server/src/services/approvals.ts (new), apps/server/src/services/approval-texts.ts (new), apps/server/src/services/friends.ts (new), apps/server/src/services/friends-table.ts (new), apps/server/src/services/gifts.ts (new), apps/server/src/services/index.ts, apps/server/src/routes/friends.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, apps/server/test/friends/* (new), apps/server/test/accounts/leaving.test.ts, apps/server/README.md, docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/SECURITY.md, docs/GAME_DESIGN.md]
 verify: npx vitest run --project server friends/ leaving jobs && npx vitest run --project core routes
 parts: [routes/GET /v1/friends, routes/POST /v1/friends, routes/POST /v1/friends/:id/accept, routes/DELETE /v1/friends/:id, routes/GET /v1/gifts, routes/POST /v1/gifts, routes/POST /v1/gifts/:id/open, routes/GET /v1/approvals, routes/POST /v1/approvals/:id]
 ---
@@ -98,7 +98,7 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 - [ ] `npm run check` is green and the documents of step 10 say what the code does
 
 ## Where it stands
-**Works:** all ten steps. On 30 December `friends/ leaving jobs http` (133 tests) were green in memory and on a real PostgreSQL, and so was `ROUNDS=300 ... friends/storm` (3,000 requests at random, ten at the same moment).
+**Works:** all ten steps. On 30 December `friends/ leaving jobs http` were green in memory and on a real PostgreSQL, and so was `ROUNDS=300 ... friends/storm` (3,000 requests at random, ten at the same moment).
 **Missing:** somebody else who attacks it (box 3), and `npm run check` over everything. **Next step:** the attack. Start with `friends.ts` (`hold`, `say`, `remove`) and `approvals.ts` (`answer`), then turn `friends/storm.test.ts` up.
 
 **Decisions** (each with its reason):
@@ -115,4 +115,5 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 - `GET /v1/approvals` shows at most 100 at once: every question is looked up by itself, also for `GET /v1/me`.
 - The export says on which *day* a friendship began and a gift came, and never when the other child opened something: at what time another child plays is nobody's business.
 - **The family is held with `FOR KEY SHARE` (`approvals.hold`), not with `families.lock`.** The storm found circles: `players.load` holds a player and fetches the seeds of a new day, and that insert needs the row of the family, which `families.lock` keeps for itself. The foreign key of a question needs no more than `KEY SHARE`. With it 3,000 requests had no circle, before it was one every second. The cure for everybody would be `FOR NO KEY UPDATE` in `families.ts` (T-067 has that file).
-- A request to the same person only stays counted when it is new (`attempts.guess` in `ask`): otherwise a finger that taps twice at the same moment uses two of three.
+- A request to the same person only stays counted when it is new (`attempts.guess` in `ask`): otherwise a finger that taps twice at the same moment uses two of three. The first look (`attempt(false)`) may never begin a request: otherwise whoever takes back and asks at the same moment gets new ones that nobody counts.
+- Not in the list of files above, but changed by one line each: `services/export.ts` (`iso` for everybody), `docs/DEPLOYMENT.md` (switch for friends), `docs/COMPLIANCE.md` (G4).

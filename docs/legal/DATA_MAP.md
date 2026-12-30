@@ -105,7 +105,7 @@ Friends, questions and gifts are built, trades and playing on several phones not
 
 | Data | Why | Basis | Kept | Sees |
 |---|---|---|---|---|
-| Friends: which two players, who wants it, which grown-up said yes, when (`friendships`) | Only known families meet | C / P | Until somebody ends it. A request that nobody finishes: 90 days | Both families that they are friends. Who said yes and when: only the own family, in the export |
+| Friends: which two players, who wants it, which grown-up said yes, when (`friendships`) | Only known families meet | C / P | Until somebody ends it. A request that nobody finishes: 90 days | Both families that they are friends. Who said yes and when: only the own family, in the export. A request to which the grown-ups of whoever asks have not agreed yet: nobody else, also not in the export of the other family |
 | Questions to parents and their answer (`approvals`), day of the last mail about one (`accounts.asked_on`) | Consent for each friend and trade, at most one mail a day | C / P | 90 days after the answer. An open one goes with the request. The day: with the account | Parents |
 | Trades: two creatures without their names, state | Trade safely | C / P | 90 days after the end | Both sides, parents |
 | Gifts: one of twelve fixed pictures, perhaps a treat, the day (`gifts`) | Joy | C / P | 90 days after it was opened. What nobody has opened waits, at most until the friendship ends | Both sides. Never at what time the other one plays |

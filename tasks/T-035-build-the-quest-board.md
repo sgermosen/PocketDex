@@ -88,7 +88,9 @@ Decisions, each with its reason:
 - **The list is a `ScrollView` of its own** (`Page scroll={false}`), because the eye is led (`use-guide.ts`): when the sheet opens and a second after each touch it moves to the next one that rings, if that one cannot be seen completely.
   Never by itself while somebody reads. It uses `useEdges` and `SoftEdges` of the kit, like every page.
 - **The arrow stands at the right end of the presents;** below the picture for the left hand and on phones narrower than 360, where presents and arrow do not fit side by side.
-- **A touch on an open quest says it aloud** and its picture swings once: whoever cannot read learns what it wants. For a screen reader the row says the same without a touch.
+- **Everything on the board can be heard with a touch** (`Heard.tsx`): an open quest (its picture swings once), a collected one and the button card. Whoever cannot read learns what it wants and what it is good for. For a screen reader the row says the
+  same without a touch. Wick says the good end, so that this can be heard as well.
+- **A second touch within 0.4 s belongs to the first.** A small or trembling finger touches twice, and *Collect* stands in the same place for the next quest: without this one trembling touch would take two presents, or change two cards.
 - **A collected card keeps its small picture** beside the title: a child that cannot read knows which one it was.
 - **"Done" stays in the place of the button for a second** after the last claim, so that the button card does not slide away while a button is sewn on. After a full card it is there for 1.9 s even if something else rings:
   with one more touch the card would be empty before anybody has seen it full.
@@ -98,3 +100,4 @@ Decisions, each with its reason:
 - The title is `home.side.quests`, the very same word as on the button of the globe, not a second copy of it.
 - New cards turn over with `FlipInEasyX`, the others glide with `LinearTransition`: first use of layout animations in the app. They follow "reduce motion" of the phone by themselves.
 - **The mark on the globe** counted collected quests as well. Now each button counts the presents behind it: the board those of `walk` and `family`, the festival its own (`presentsIn` in `features/globe/now.ts`).
+- **Two tests of the globe failed now and then** ("from a sleeping globe", "walks from the sofa"), because by chance somebody stood within reach at the first step. `nobodyInReach` in `e2e/globe.spec.ts` lets those have been met already.

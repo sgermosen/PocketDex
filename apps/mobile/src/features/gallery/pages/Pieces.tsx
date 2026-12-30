@@ -3,6 +3,7 @@ import { ELEMENTS, MOODS, RARITIES, SEALS } from '@game/core';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { askGrownUp, inviteLink } from '../../../nav/index.ts';
+import { ScanWindow } from '../../../services/scanner/index.ts';
 import { useGame } from '../../../state/index.ts';
 import {
   Button,
@@ -37,6 +38,7 @@ export function Pieces() {
   const [alone, setAlone] = useState<string | null>(null);
   const [nobody, setSomebody] = useState<string | null>(null);
   const [sister, setAnother] = useState<string | null>('sister');
+  const [codes, setCodes] = useState(0);
   return (
     <>
       <Block title="Friends: met, in the Mist, not met yet" row>
@@ -132,6 +134,11 @@ export function Pieces() {
       </Block>
       <Block title="Invitation">
         <QrCode value={inviteLink('7KQ2M9XW')} label="Invitation code" size={200} />
+      </Block>
+      <Block title={`Window of the scanner. Codes so far: ${codes}`}>
+        <View testID="scan-window">
+          <ScanWindow hint="Hold a code in front of it" onCode={() => setCodes((n) => n + 1)} />
+        </View>
       </Block>
       <Block title="Coach mark">
         <Card style={styles.coach}>

@@ -12,6 +12,7 @@ Texts live in two places: the interface in `packages/i18n/src/<language>/`, and 
 5. Speak to a child informally, to a grown-up politely.
 6. Give every player a name in your language: `packages/i18n/src/nicknames.ts`. The English pair (*Brave Lantern*) is what is stored and sent, so nobody ever compares yours: it is only shown.
    Every noun appears once, a pair has at most 22 characters, and no word may be rude in any country that speaks your language.
+7. A new language? Run `npm run towns` once and commit `apps/mobile/assets/towns.data`: the list of towns has the name of every country in every language.
 
 ```bash
 npm run typecheck && npm test -- --project i18n && npm run content:check -- --language=es

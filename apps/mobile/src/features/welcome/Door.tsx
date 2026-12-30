@@ -71,19 +71,21 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
       seen = true;
       if (heard) ask();
     }, ASK_MS);
-    if (readAloud)
-      say({
-        text: RULES.map(({ text }) => t(text)).join(' '),
-        who: 'nana',
-        language,
-        onDone() {
-          heard = true;
-          if (seen) ask();
-        },
-      });
     const late = setTimeout(ask, VOICE_MOST_MS);
+    const quiet = readAloud
+      ? say({
+          text: RULES.map(({ text }) => t(text)).join(' '),
+          who: 'nana',
+          language,
+          onDone() {
+            heard = true;
+            if (seen) ask();
+          },
+        })
+      : null;
     return () => {
       for (const one of [...pictures, all, late]) clearTimeout(one);
+      quiet?.();
     };
   }, []);
 

@@ -1,0 +1,587 @@
+{
+  "react-native": [
+    {
+      "name": "AndroidX",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright (C) 2015 The Android Open Source Project"],
+      "address": "https://github.com/androidx/androidx"
+    },
+    {
+      "name": "Bolts",
+      "licence": "BSD-3-Clause",
+      "notice": "notices/bolts.txt",
+      "address": "https://github.com/BoltsFramework/Bolts-Android"
+    },
+    { "name": "Boost", "licence": "BSL-1.0", "address": "https://www.boost.org" },
+    {
+      "name": "DoubleConversion",
+      "licence": "BSD-3-Clause",
+      "notice": "notices/double-conversion.txt",
+      "address": "https://github.com/google/double-conversion"
+    },
+    {
+      "name": "Dragonbox",
+      "licence": "BSL-1.0",
+      "owners": ["Copyright 2020-2025 Junekey Jeon"],
+      "address": "https://github.com/jk-jeon/dragonbox"
+    },
+    { "name": "dtoa", "licence": "dtoa", "notice": "texts/dtoa.txt", "address": "https://netlib.org/fp/" },
+    {
+      "name": "fast_float",
+      "licence": "MIT",
+      "owners": ["Copyright (c) 2021 The fast_float authors"],
+      "address": "https://github.com/fastfloat/fast_float"
+    },
+    {
+      "name": "fbjni",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright (c) Facebook, Inc. and its affiliates."],
+      "address": "https://github.com/facebookincubator/fbjni"
+    },
+    { "name": "fmt", "licence": "MIT", "notice": "notices/fmt.txt", "address": "https://github.com/fmtlib/fmt" },
+    {
+      "name": "Folly",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright (c) Meta Platforms, Inc. and affiliates."],
+      "address": "https://github.com/facebook/folly"
+    },
+    {
+      "name": "Fresco",
+      "licence": "MIT",
+      "owners": ["Copyright (c) Meta Platforms, Inc. and affiliates."],
+      "address": "https://github.com/facebook/fresco"
+    },
+    {
+      "name": "glog",
+      "licence": "BSD-3-Clause",
+      "notice": "notices/glog.txt",
+      "address": "https://github.com/google/glog"
+    },
+    {
+      "name": "Hermes",
+      "licence": "MIT",
+      "owners": ["Copyright (c) Meta Platforms, Inc. and affiliates."],
+      "address": "https://github.com/facebook/hermes"
+    },
+    {
+      "name": "Infer annotations",
+      "licence": "MIT",
+      "owners": ["Copyright (c) Facebook, Inc. and its affiliates."],
+      "address": "https://github.com/facebook/infer"
+    },
+    {
+      "name": "javax.inject",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright (C) 2009 The JSR-330 Expert Group"],
+      "address": "https://github.com/javax-inject/javax-inject"
+    },
+    {
+      "name": "JetBrains annotations",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright 2000-2021 JetBrains s.r.o."],
+      "address": "https://github.com/JetBrains/java-annotations"
+    },
+    { "name": "JSR-305", "licence": "Apache-2.0", "address": "https://github.com/findbugsproject/findbugs" },
+    {
+      "name": "Kotlin",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright 2010-2024 JetBrains s.r.o and respective authors and developers"],
+      "address": "https://github.com/JetBrains/kotlin"
+    },
+    {
+      "name": "kotlinx.coroutines",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright 2000-2020 JetBrains s.r.o. and Kotlin Programming Language contributors."],
+      "address": "https://github.com/Kotlin/kotlinx.coroutines"
+    },
+    { "name": "LLVM", "licence": "Apache-2.0", "address": "https://llvm.org" },
+    { "name": "LLVM before 2019", "licence": "NCSA", "notice": "texts/NCSA.txt", "address": "https://llvm.org" },
+    {
+      "name": "OkHttp",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright 2019 Square, Inc."],
+      "address": "https://github.com/square/okhttp"
+    },
+    {
+      "name": "Okio",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright 2013 Square, Inc."],
+      "address": "https://github.com/square/okio"
+    },
+    {
+      "name": "Public Suffix List",
+      "licence": "MPL-2.0",
+      "notice": "notices/public-suffix-list.txt",
+      "address": "https://publicsuffix.org"
+    },
+    {
+      "name": "SocketRocket",
+      "licence": "BSD-3-Clause",
+      "notice": "notices/socketrocket.txt",
+      "address": "https://github.com/facebookincubator/SocketRocket"
+    },
+    {
+      "name": "SoLoader",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright (c) Meta Platforms, Inc. and affiliates."],
+      "address": "https://github.com/facebook/SoLoader"
+    },
+    {
+      "name": "ThreeTenBP",
+      "licence": "BSD-3-Clause",
+      "notice": "notices/threetenbp.txt",
+      "address": "https://github.com/ThreeTen/threetenbp"
+    },
+    {
+      "name": "Yoga",
+      "licence": "MIT",
+      "owners": ["Copyright (c) Facebook, Inc. and its affiliates."],
+      "address": "https://github.com/facebook/yoga"
+    }
+  ],
+  "expo": [
+    {
+      "name": "Brotli",
+      "licence": "MIT",
+      "owners": ["Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors."],
+      "address": "https://github.com/google/brotli"
+    },
+    {
+      "name": "Zstandard",
+      "licence": "BSD-3-Clause",
+      "notice": "notices/zstandard.txt",
+      "address": "https://github.com/facebook/zstd"
+    },
+    {
+      "name": "zstd-kmp",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright 2025 Square, Inc."],
+      "address": "https://github.com/square/zstd-kmp"
+    }
+  ],
+  "expo-image": [
+    {
+      "name": "AndroidSVG",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright 2013 Paul LeBeau, Cave Rock Software Ltd."],
+      "address": "https://github.com/BigBadaboom/androidsvg"
+    },
+    {
+      "name": "APNG4Android",
+      "licence": "Apache-2.0",
+      "owners": ["Pengfei Zhou"],
+      "address": "https://github.com/penfeizhou/APNG4Android"
+    },
+    {
+      "name": "dav1d",
+      "licence": "BSD-2-Clause",
+      "notice": "notices/dav1d.txt",
+      "address": "https://code.videolan.org/videolan/dav1d"
+    },
+    {
+      "name": "Glide",
+      "licence": "BSD-2-Clause AND Apache-2.0 AND MIT",
+      "notice": "notices/glide.txt",
+      "address": "https://github.com/bumptech/glide"
+    },
+    {
+      "name": "Glide Transformations",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright (C) 2020 Wasabeef"],
+      "address": "https://github.com/wasabeef/glide-transformations"
+    },
+    {
+      "name": "libavif",
+      "licence": "BSD-2-Clause",
+      "owners": ["Copyright 2019 Joe Drago. All rights reserved."],
+      "address": "https://github.com/AOMediaCodec/libavif"
+    },
+    {
+      "name": "libyuv",
+      "licence": "BSD-3-Clause",
+      "notice": "notices/libyuv.txt",
+      "address": "https://chromium.googlesource.com/libyuv/libyuv"
+    },
+    {
+      "name": "SDWebImage",
+      "licence": "MIT",
+      "owners": ["Copyright (c) 2009-2020 Olivier Poitrey rs@dailymotion.com"],
+      "address": "https://github.com/SDWebImage/SDWebImage"
+    },
+    {
+      "name": "SDWebImageAVIFCoder",
+      "licence": "MIT",
+      "owners": ["Copyright (c) 2019 lizhuoli1126@126.com <lizhuoli1126@126.com>"],
+      "address": "https://github.com/SDWebImage/SDWebImageAVIFCoder"
+    },
+    {
+      "name": "SDWebImageSVGCoder",
+      "licence": "MIT",
+      "owners": ["Copyright (c) 2018 lizhuoli1126@126.com <lizhuoli1126@126.com>"],
+      "address": "https://github.com/SDWebImage/SDWebImageSVGCoder"
+    },
+    {
+      "name": "SDWebImageWebPCoder",
+      "licence": "MIT",
+      "owners": ["Copyright (c) 2018 Bogdan Poplauschi"],
+      "address": "https://github.com/SDWebImage/SDWebImageWebPCoder"
+    }
+  ],
+  "expo-file-system": [
+    {
+      "name": "Commons Codec",
+      "licence": "Apache-2.0",
+      "owners": [
+        "Copyright 2002-2014 The Apache Software Foundation",
+        "Copyright (c) 2008 Alexander Beider & Stephen P. Morse."
+      ],
+      "address": "https://github.com/apache/commons-codec"
+    },
+    {
+      "name": "Commons IO",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright 2001-2008 The Apache Software Foundation"],
+      "address": "https://github.com/apache/commons-io"
+    }
+  ],
+  "expo-notifications": [
+    {
+      "name": "Firebase",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright 2020 Google LLC"],
+      "address": "https://github.com/firebase/firebase-android-sdk"
+    },
+    {
+      "name": "Google Play services",
+      "licence": "Android Software Development Kit License",
+      "owners": ["Google LLC"],
+      "address": "https://developers.google.com/android"
+    },
+    {
+      "name": "ShortcutBadger",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright 2014 Leo Lin"],
+      "address": "https://github.com/leolin310148/ShortcutBadger"
+    }
+  ],
+  "expo-audio": [
+    {
+      "name": "Guava",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright (C) 2007 The Guava Authors"],
+      "address": "https://github.com/google/guava"
+    },
+    {
+      "name": "JSpecify",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright 2018-2020 The JSpecify Authors."],
+      "address": "https://github.com/jspecify/jspecify"
+    },
+    {
+      "name": "Media3",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright (C) 2016 The Android Open Source Project"],
+      "address": "https://github.com/androidx/media"
+    }
+  ],
+  "react-native-screens": [
+    {
+      "name": "Material Components for Android",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright (C) 2017 The Android Open Source Project"],
+      "address": "https://github.com/material-components/material-components-android"
+    }
+  ],
+  "@expo/log-box": [
+    {
+      "name": "Gson",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright 2008 Google Inc."],
+      "address": "https://github.com/google/gson"
+    }
+  ],
+  "@expo/app-integrity": [
+    {
+      "name": "Play Integrity API",
+      "licence": "Play Integrity API Terms of Service",
+      "owners": ["Google LLC"],
+      "address": "https://developer.android.com/google/play/integrity"
+    }
+  ],
+  "expo-application": [
+    {
+      "name": "Play Install Referrer",
+      "licence": "Android Software Development Kit License",
+      "owners": ["Google LLC"],
+      "address": "https://developer.android.com/google/play/installreferrer"
+    }
+  ],
+  "expo-iap": [
+    {
+      "name": "Google Play Billing",
+      "licence": "Android Software Development Kit License",
+      "owners": ["Google LLC"],
+      "address": "https://developer.android.com/google/play/billing"
+    },
+    {
+      "name": "OpenIAP",
+      "licence": "MIT",
+      "owners": ["Copyright (c) 2025 hyo.dev"],
+      "address": "https://github.com/hyodotdev/openiap"
+    }
+  ],
+  "expo-sqlite": [
+    {
+      "name": "SQLite",
+      "licence": "blessing",
+      "notice": "texts/blessing.txt",
+      "address": "https://sqlite.org/copyright.html"
+    }
+  ],
+  "@shopify/react-native-skia": [
+    {
+      "name": "Android cpu-features",
+      "licence": "BSD-2-Clause",
+      "notice": "notices/cpu-features.txt",
+      "address": "https://github.com/android/ndk"
+    },
+    {
+      "name": "DNG SDK",
+      "licence": "DNG SDK License Agreement",
+      "owners": ["Adobe Systems Incorporated"],
+      "address": "https://android.googlesource.com/platform/external/dng_sdk"
+    },
+    {
+      "name": "Expat",
+      "licence": "MIT",
+      "owners": [
+        "Copyright (c) 1998-2000 Thai Open Source Software Center Ltd and Clark Cooper",
+        "Copyright (c) 2001-2025 Expat maintainers"
+      ],
+      "address": "https://github.com/libexpat/libexpat"
+    },
+    { "name": "FreeType", "licence": "FTL", "owners": ["The FreeType Project"], "address": "https://freetype.org" },
+    {
+      "name": "HarfBuzz",
+      "licence": "MIT-Modern-Variant",
+      "notice": "notices/harfbuzz.txt",
+      "address": "https://github.com/harfbuzz/harfbuzz"
+    },
+    {
+      "name": "ICU",
+      "licence": "Unicode-3.0",
+      "notice": "notices/icu.txt",
+      "address": "https://github.com/unicode-org/icu"
+    },
+    {
+      "name": "libgrapheme",
+      "licence": "ISC",
+      "owners": ["Copyright 2019-2022 Laslo Hunhold <dev@frign.de>"],
+      "address": "https://github.com/FRIGN/libgrapheme"
+    },
+    {
+      "name": "libjpeg-turbo",
+      "licence": "IJG",
+      "owners": [
+        "This software is copyright (C) 1991-2020, Thomas G. Lane, Guido Vollbeding.",
+        "Copyright (C) 2009-2026 D. R. Commander"
+      ],
+      "address": "https://github.com/libjpeg-turbo/libjpeg-turbo"
+    },
+    {
+      "name": "libpng",
+      "licence": "libpng-2.0",
+      "notice": "texts/libpng-2.0.txt",
+      "address": "https://github.com/pnggroup/libpng"
+    },
+    {
+      "name": "libwebp",
+      "licence": "BSD-3-Clause",
+      "notice": "notices/libwebp.txt",
+      "address": "https://chromium.googlesource.com/webm/libwebp"
+    },
+    {
+      "name": "PIEX",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright 2015 Google Inc."],
+      "address": "https://android.googlesource.com/platform/external/piex"
+    },
+    {
+      "name": "skcms",
+      "licence": "BSD-3-Clause",
+      "notice": "notices/skcms.txt",
+      "address": "https://skia.googlesource.com/skcms"
+    },
+    { "name": "Skia", "licence": "BSD-3-Clause", "notice": "notices/skia.txt", "address": "https://skia.org" },
+    {
+      "name": "Wuffs",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright 2017 The Wuffs Authors."],
+      "address": "https://github.com/google/wuffs"
+    },
+    {
+      "name": "zlib",
+      "licence": "Zlib",
+      "owners": ["(C) 1995-2026 Jean-loup Gailly and Mark Adler"],
+      "address": "https://zlib.net"
+    }
+  ],
+  "@reactvision/react-viro": [
+    {
+      "name": "ARCore",
+      "licence": "ARCore Additional Terms of Service",
+      "owners": ["Google LLC"],
+      "address": "https://developers.google.com/ar"
+    },
+    {
+      "name": "base64",
+      "licence": "Zlib",
+      "owners": ["Copyright (C) 2004-2008 René Nyffenegger"],
+      "address": "https://github.com/ReneNyffenegger/cpp-base64"
+    },
+    {
+      "name": "Bullet Physics",
+      "licence": "Zlib",
+      "owners": ["Copyright (c) 2003-2013 Erwin Coumans http://bulletphysics.org"],
+      "address": "https://github.com/bulletphysics/bullet3"
+    },
+    {
+      "name": "cnpy",
+      "licence": "MIT",
+      "owners": ["Copyright (C) 2011  Carl Rogers"],
+      "address": "https://github.com/rogersce/cnpy"
+    },
+    {
+      "name": "FTGL",
+      "licence": "MIT",
+      "owners": [
+        "Copyright (c) 2001-2004 Henry Maddocks <ftgl@opengl.geek.nz>",
+        "Copyright (c) 2008 Éric Beets <ericbeets@free.fr>",
+        "Copyright (c) 2008 Sam Hocevar <sam@zoy.org>"
+      ],
+      "address": "https://github.com/frankheckenbach/ftgl"
+    },
+    {
+      "name": "GIFLIB",
+      "licence": "MIT",
+      "owners": ["The GIFLIB distribution is Copyright (c) 1997  Eric S. Raymond"],
+      "address": "https://giflib.sourceforge.net"
+    },
+    {
+      "name": "GLM",
+      "licence": "MIT",
+      "owners": ["Copyright (c) 2005 - G-Truc Creation"],
+      "address": "https://github.com/g-truc/glm"
+    },
+    {
+      "name": "Google VR SDK",
+      "licence": "Google APIs Terms of Service",
+      "owners": ["Google LLC"],
+      "address": "https://github.com/googlevr/gvr-android-sdk"
+    },
+    {
+      "name": "JSON for Modern C++",
+      "licence": "MIT",
+      "owners": [
+        "Copyright (c) 2013-2018 Niels Lohmann <http://nlohmann.me>.",
+        "Copyright (c) 2008-2009 Bjoern Hoehrmann <bjoern@hoehrmann.de>",
+        "Copyright (c) 2009 Florian Loitsch."
+      ],
+      "address": "https://github.com/nlohmann/json"
+    },
+    {
+      "name": "Minikin",
+      "licence": "Apache-2.0",
+      "owners": [
+        "Copyright (C) 2012 The Android Open Source Project",
+        "Copyright (C) 2017 The Android Open Source Project"
+      ],
+      "address": "https://android.googlesource.com/platform/frameworks/minikin"
+    },
+    {
+      "name": "OpenXR loader",
+      "licence": "Apache-2.0",
+      "owners": [
+        "Copyright (c) 2017-2026 The Khronos Group Inc.",
+        "Copyright (c) 2017-2019 Valve Corporation",
+        "Copyright (c) 2017-2019 LunarG, Inc."
+      ],
+      "address": "https://github.com/KhronosGroup/OpenXR-SDK"
+    },
+    {
+      "name": "optional.hpp",
+      "licence": "BSL-1.0",
+      "owners": ["Copyright (C) 2011 - 2012 Andrzej Krzemienski."],
+      "address": "https://github.com/akrzemi1/Optional"
+    },
+    {
+      "name": "Poly2Tri",
+      "licence": "BSD-3-Clause",
+      "notice": "notices/poly2tri.txt",
+      "address": "https://github.com/jhasse/poly2tri"
+    },
+    {
+      "name": "Protocol Buffers",
+      "licence": "BSD-3-Clause",
+      "notice": "notices/protobuf.txt",
+      "address": "https://github.com/protocolbuffers/protobuf"
+    },
+    {
+      "name": "reallocarray",
+      "licence": "ISC",
+      "owners": ["Copyright (c) 2008 Otto Moerbeek <otto@drijf.net>"],
+      "address": "https://www.openbsd.org"
+    },
+    {
+      "name": "stb_image",
+      "licence": "MIT",
+      "owners": ["Copyright (c) 2017 Sean Barrett"],
+      "address": "https://github.com/nothings/stb"
+    },
+    {
+      "name": "tinygltf",
+      "licence": "MIT",
+      "owners": ["Copyright (c) 2015 - 2018 Syoyo Fujita, Aurélien Chatelain and many contributors."],
+      "address": "https://github.com/syoyo/tinygltf"
+    },
+    {
+      "name": "tinyobjloader",
+      "licence": "MIT",
+      "owners": ["Copyright (c) 2012-2016 Syoyo Fujita and many contributors."],
+      "address": "https://github.com/tinyobjloader/tinyobjloader"
+    },
+    {
+      "name": "ucdn",
+      "licence": "ISC",
+      "owners": ["Copyright (C) 2012 Grigori Goronzy <greg@kinoho.net>"],
+      "address": "https://github.com/grigorig/ucdn"
+    },
+    {
+      "name": "ViroCore",
+      "licence": "MIT",
+      "owners": ["Copyright (c) 2019 Viro Media, Inc", "Copyright (c) 2021 Viro Community"],
+      "address": "https://github.com/ReactVision/virocore"
+    }
+  ],
+  "@reactvision/viro-web-renderer": [
+    {
+      "name": "Emscripten",
+      "licence": "MIT",
+      "owners": ["© 2010-2024 Emscripten authors"],
+      "address": "https://emscripten.org"
+    },
+    {
+      "name": "musl",
+      "licence": "MIT",
+      "owners": ["Copyright © 2005-2020 Rich Felker, et al."],
+      "address": "https://musl.libc.org"
+    },
+    {
+      "name": "Roboto",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright the Roboto Project Authors"],
+      "address": "https://github.com/googlefonts/roboto"
+    },
+    { "name": "SDL", "licence": "Zlib", "owners": ["© 1997-2024 Sam Lantinga"], "address": "https://www.libsdl.org" }
+  ]
+}
