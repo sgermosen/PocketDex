@@ -12,7 +12,7 @@ import type { Game } from './game.ts';
 import { expect } from './game.ts';
 
 /** From the square of the shape, 0-1, to points of the screen. The pane moves with the window, so this waits until it stands still. */
-async function places(game: Game): Promise<(p: Vec2) => Vec2> {
+export async function places(game: Game): Promise<(p: Vec2) => Vec2> {
   const glass = game.page.getByTestId('ribbon-glass').filter({ visible: true });
   await expect(glass).toBeVisible();
   // a tap waits for that by itself, a hand that draws has to be told: what has just come does not hear anybody for a blink

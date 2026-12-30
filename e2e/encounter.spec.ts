@@ -8,7 +8,7 @@ import { charmEffect, ELEMENTS, effectOn } from '@game/core';
 import type { Locator } from '@playwright/test';
 import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, test } from './support/game.ts';
-import { drawBesideThumb, drawDuet, drawLine, drawRibbon, goOn, stopTime, takeTime } from './support/meet.ts';
+import { drawBesideThumb, drawDuet, drawLine, drawRibbon, goOn, places, stopTime, takeTime } from './support/meet.ts';
 import { listen } from './support/voice.ts';
 
 const known = (id: SpeciesId) => content.speciesById.get(id)!;
@@ -478,12 +478,10 @@ test('a touch throws no half ribbon away, and the thumb that holds the phone tak
   await drawLine(game, circle(0, 0.4));
   const waits = game.text('Go on from the light.');
   await expect(waits).toBeVisible();
-  const { x, y, width } = await boxOf(part(game, 'ribbon-glass'));
-  const middle = { x: x + width / 2, y: y + width / 2 };
-  const [end] = circle(0.4, 1);
+  const place = await places(game);
   // on the friend behind the glass, and on the light itself
-  for (const spot of [middle, { x: x + 28 + end!.x * (width - 56), y: y + 28 + end!.y * (width - 56) }]) {
-    await twice(game, spot);
+  for (const spot of [{ x: 0.5, y: 0.5 }, circle(0.4, 1)[0]!]) {
+    await twice(game, place(spot));
     await game.page.waitForTimeout(500);
     await expect(waits).toBeVisible();
   }

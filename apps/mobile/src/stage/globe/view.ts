@@ -1,9 +1,11 @@
 /** Where the camera is on the map: behind the keeper, or so far away that the whole snow globe stands on the table. Pure. */
 import { hillsWidth } from '@game/globe';
+import type { Limits } from '../camera/rig.ts';
 import type { Margins, Screen, Shot } from '../camera/shots.ts';
 import { fitDistance, focalLength, freeArea } from '../camera/shots.ts';
 import type { V3 } from '../math.ts';
 import { clamp, mix } from '../math.ts';
+import { LITTLE_STANDS } from './flight.ts';
 
 export const FOLLOW_M = 27;
 export const FOLLOW_ZOOM: [near: number, far: number] = [0.42, 2.25];
@@ -42,6 +44,19 @@ export const glassOf = (radiusM: number): number => (radiusM + hillsWidth(radius
 
 /** From here everybody looks at the table: the window of the room lies on the shoulder of the glass, and not in front of the house. */
 export const TABLE_YAW = 70;
+
+/**
+ * What fingers may do with the globe on its table. On a wide screen the camera stands so near that a third of the way would end in the mist
+ * between the two worlds. And whoever has pulled it close gets all of it back after a while: not everybody knows how one goes away again.
+ */
+export const atTheTable = (radiusM: number): Limits => ({
+  yaw: null,
+  pitch: [14, 78],
+  zoom: [0.3, 1.12],
+  nearest: glassOf(radiusM) * LITTLE_STANDS,
+  table: true,
+  returns: 20,
+});
 
 /** What has to be seen of the globe, in radii of its glass: its foot is wider than the glass. */
 const WIDE = 2.36;

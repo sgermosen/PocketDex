@@ -7,7 +7,7 @@ import { services } from '../../services/index.ts';
 import { useGame, useWorld } from '../../state/index.ts';
 import { cameraNow } from '../camera/now.ts';
 import type { Limits } from '../camera/rig.ts';
-import { rig } from '../camera/rig.ts';
+import { rig, STILL } from '../camera/rig.ts';
 import type { Shot } from '../camera/shots.ts';
 import { TRUE_M } from '../camera/world.ts';
 import type { Phase } from '../director.ts';
@@ -24,7 +24,7 @@ import type { Follower, Walk } from './follow.ts';
 import { cameraOfHeading, cameraTowards, createLazyTurn, headingOfYaw } from './follow.ts';
 import { mapWork } from './MapLayer.tsx';
 import { worldsNow } from './rising.ts';
-import { FOLLOW_ZOOM, followShot, glassOf, overviewShot, TABLE_YAW } from './view.ts';
+import { atTheTable, FOLLOW_ZOOM, followShot, glassOf, overviewShot, TABLE_YAW } from './view.ts';
 
 /** The camera leaves the fingers' choice alone for this long. */
 const HANDS_OFF_S = 10;
@@ -39,7 +39,6 @@ const LOOK_S = 0.8;
 const BEGINS_MS = 30_000;
 const BEGINS_M = 3;
 
-const OUTSIDE: Limits = { yaw: null, pitch: [14, 78], zoom: [0.3, 1.12], table: true };
 const INSIDE: Limits = { yaw: null, pitch: [6, 66], zoom: FOLLOW_ZOOM };
 
 /** Turn of the camera towards somebody near. null = nobody, or so close that every direction is right. */
@@ -107,7 +106,9 @@ export function useGlobeView(
     /** Where the camera was sent last. */
     let sentWide = latest.current.wide || begins;
     let { width } = latest.current.frame.screen;
+    let size = latest.current.radiusM;
 
+    const limits = (): Limits => (sentWide ? atTheTable(latest.current.radiusM) : INSIDE);
     const outsideShot = (): Shot => {
       const { frame: area, radiusM: reach } = latest.current;
       return overviewShot(reach, area.screen, area.margins);
@@ -130,7 +131,8 @@ export function useGlobeView(
       flight?.landed();
       sentWide = toWide;
       const from = rig.shot;
-      rig.allow(toWide ? OUTSIDE : INSIDE);
+      // two fingers in the middle of the flight would pull the camera out of the mist
+      rig.allow(STILL);
       if (!toWide) lazy.set(ahead());
       const to = toWide ? outsideShot() : insideShot(lazy.yaw, 1);
       flight = {
@@ -174,10 +176,19 @@ export function useGlobeView(
     const end = (now: Flight): void => {
       now.landed();
       flight = null;
+      rig.allow(limits());
+    };
+    /** The map of the family is here, or a grown-up has changed it: another globe stands there, as large on the screen as the one before. */
+    const exchange = (): void => {
+      const waits = flight !== null && flight.seconds <= 0;
+      if (flight ? !waits : !sentWide) return;
+      rig.jump(outsideShot());
+      if (waits) take(false, LOOK_S);
+      else rig.allow(limits());
     };
 
     // the first picture of the set
-    rig.allow(sentWide ? OUTSIDE : INSIDE);
+    rig.allow(limits());
     if (sentWide) rig.jump(outsideShot());
     else {
       // from above, coming down when the curtain opens
@@ -191,6 +202,10 @@ export function useGlobeView(
       const { wide: wanted, calm: quiet, lookAt: friend, radiusM: reach } = latest.current;
       const { screen } = latest.current.frame;
       const now = follower.now;
+      if (reach !== size) {
+        size = reach;
+        exchange();
+      }
       if (wanted !== sentWide) take(wanted, 0);
       let veil = 0;
       if (flight) veil = fly(flight, dt, quiet);
