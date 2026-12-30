@@ -36,7 +36,7 @@ wins, and a screen goes to sleep about 200 ms **after** the next one has come: i
 1. **`door.ts`**, pure: `createDoor({ now, timers, inside, ask, close })` → `{ follow(parentUntil: number): void }`. `follow` is called with every change of `parentUntil` and sets one timer. When it is due: no page of the grown-ups open
    (`inside()` is false) → `close()`. One is open → `ask()`: yes = nothing else to do, `parentUntil` has changed and the timer starts again; no = `close()`. Nothing closes before the question is answered, so whatever was typed or is
    being paid survives a yes.
-2. **Words**, group `door` in `shell.ts`: *"Five minutes are over. Is a grown-up still here? Nothing on this page gets lost."* · *"Pasaron cinco minutos. ¿Sigue aquí una persona adulta? En esta página no se pierde nada."*
+2. **Words**, group `door` in `shell.ts`: *"Five minutes are over. Is a grown-up still here? Then everything stays as it is."* · *"Pasaron cinco minutos. ¿Sigue aquí un adulto? Entonces todo queda como está."*
    This is the `reason` for `useDevice.getState().askGrownUp(reason)`.
 3. **`useGrownUpDoor`** connects it: subscription to `useDevice`, `services.clock.now`, `realTimers`. What it does today stays.
 4. **`awake.ts`**, pure: `createAwake({ set, now, timers })` → `{ wish(): { end(): void }, touched(): void }`. `set(true)` with the first wish, `set(false)` when the last one ends or when nobody has touched or moved the phone for
@@ -83,3 +83,9 @@ wins, and a screen goes to sleep about 200 ms **after** the next one has come: i
 - A timer that comes much too late means that the phone slept. The door then waits one more second: first the app finds out how long it was away (`AWAY_MS`) and perhaps closes the rooms itself.
 - When the rooms close while a question of theirs is open, the question goes with them: nobody is left who could answer it.
 - The question puts the keyboard away when it opens, because it may come in the middle of a word and has keys of its own. On phones of less than 640 points its picture stands beside the title, so that *Cancel* can be seen.
+
+**Attacked by a second pair of eyes on 30 December.** Three faults, all repaired:
+- **A question of the grown-ups outlived their room.** The door closed, the child stood on the globe, and *Remove this phone?* still lay over it with its red button: a touch would have done it, and the same with *Switch purchases on?*. The questions of these
+  pages are answered with "no" now when the room closes (`dismissGrownUpQuestions` in `ui/surfaces/Dialog.tsx`, `e2e/shell.spec.ts` "goes with them").
+- **The door promised too much.** "Nothing on this page gets lost" is true after the answer and false after *Cancel*, which is what a tired grown-up touches. It says now: "Is a grown-up still here? Then everything stays as it is."
+- **With large letters on a small phone *Cancel* was out of sight**, and an iPhone has no other way out. Only the words of the question scroll now; the numbers, the keys and *Cancel* are always there. The small layout begins earlier when the letters are large.

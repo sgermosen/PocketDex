@@ -8,6 +8,7 @@ import { parseEnv } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import type { ConfigError } from '../src/config.ts';
 import { EXAMPLE_SECRETS, loadConfig, projectRoot } from '../src/config.ts';
+import { createStoreVerifiers } from '../src/store/index.ts';
 
 const key = () => randomBytes(32).toString('base64');
 const PEM = '-----BEGIN PRIVATE KEY-----\nMIGHAgEAMBMG\n-----END PRIVATE KEY-----';
@@ -25,6 +26,7 @@ const production = (): Record<string, string> => ({
   STORE_PROVIDERS: 'apple,google',
   APPLE_TEAM_ID: 'ABCDE12345',
   APPLE_BUNDLE_ID: 'org.example.game',
+  APPLE_APP_ID: '1234567890',
   GOOGLE_PACKAGE_NAME: 'org.example.game',
   GOOGLE_CERT_SHA256: 'AA:BB:CC',
   GOOGLE_SERVICE_ACCOUNT: ACCOUNT,
@@ -161,6 +163,8 @@ describe('in production', () => {
       mail: { smtp: { host: 'mail.example.com', port: 465, secure: true, user: 'user@example.com', password: 'p/w' } },
       operator: 'Ada Otter, Lantern Lane 5, 12345 Willowbrook, +1 555 0100, privacy@mirabrilla.test',
     });
+    // what the stores need is asked for with everything else, not by the first of them in the middle of the start
+    expect(createStoreVerifiers(config).map((store) => store.provider)).toEqual(['apple', 'google']);
   });
 
   it.each<[string, Record<string, string | undefined>, string]>([
@@ -211,6 +215,16 @@ describe('in production', () => {
     const [reason, ...others] = problems({ ...production(), OPERATOR_NAME: undefined });
     expect(others).toEqual([]);
     expect(reason).toMatch(/Fill in infra\/operator\.env: `node infra\/pages\.mjs` creates it$/);
+  });
+
+  it('asks for the number of the app at Apple when purchases of the real App Store have to be checked', () => {
+    const nameless = { ...production(), APPLE_APP_ID: undefined };
+    const reason = 'APPLE_APP_ID is missing: the number of the app in App Store Connect, General, App Information';
+    expect(problems(nameless)).toEqual([reason]);
+    expect(problems({ ...nameless, APPLE_APP_ID: '0' })).toEqual([reason]);
+    expect(problems({ ...nameless, APP_ENV: 'staging' })).toEqual([reason]);
+    expect(problems({ ...nameless, APPLE_STORE_ENVS: 'sandbox' })).toEqual([]);
+    expect(problems({ ...nameless, STORE_PROVIDERS: 'google' })).toEqual([]);
   });
 
   it('is what the image means when nobody says it', () => {

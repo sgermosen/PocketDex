@@ -1,0 +1,32 @@
+# Makes the maps of a whole country before it opens. Step by step: docs/DEPLOYMENT.md, section 2.5.
+# Never on the machine of the families: reading an extract takes all of its memory and disk.
+#
+#   MAPS_EXTRACT_URL=https://download.geofabrik.de/... docker compose -f infra/compose.maps.yml up -d maps
+#   docker compose -f infra/compose.maps.yml run --rm squares /maps/ireland.poly /maps/ireland
+name: mirabrilla-maps
+
+services:
+  maps:
+    extends: { file: compose.base.yml, service: maps }
+
+  # `game maps` in the image of the server, so that the squares are the same as the server's own.
+  squares:
+    profiles: [tools]
+    image: ${SERVER_IMAGE:-mirabrilla-server}
+    entrypoint: [game, maps]
+    init: true
+    # infra/maps belongs to whoever has started this
+    user: root
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      # the image is "production" by itself and would ask for all secrets of a server
+      APP_ENV: development
+      ATLAS_OVERPASS_URL: http://maps/api/interpreter
+    volumes: ["./maps:/maps"]
+    healthcheck: { disable: true }
+
+volumes:
+  maps-data:

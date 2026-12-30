@@ -1,6 +1,7 @@
 /** After the payment: everything is delivered exactly once, whatever goes wrong on the way. */
+import type { OfferDef } from '@game/core';
 import { DAY, HOUR, MINUTE, storeProductId } from '@game/core';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { StoreNotice, StoreVerifier } from '../../src/adapters.ts';
 import { compareLedger } from '../../src/services/ledger.ts';
 import { createGoogleStore } from '../../src/store/google.ts';
@@ -238,6 +239,20 @@ describe('messages from the store', () => {
 });
 
 describe('the repair job', () => {
+  /** A broken offer in the order stands for any mistake of ours: it is paid, and nothing arrives until it is mended. */
+  async function undelivered(parent: Phone, offer: OfferDef) {
+    const { body } = await order(parent, offer.id);
+    const [row] = await world.db.query<{ offer: object }>('SELECT offer FROM orders WHERE id = $1', [body.orderId]);
+    const write = (sold: object) =>
+      world.db.query('UPDATE orders SET offer = $2 WHERE id = $1', [body.orderId, JSON.stringify(sold)]);
+    await write({ ...row!.offer, grants: [{ type: 'item', id: 'no-such-thing', qty: 1 }] });
+    expect(await confirm(parent, body.orderId, world.store.pay(body))).toMatchObject({
+      status: 200,
+      body: { order: { status: 'paid' } },
+    });
+    return { id: body.orderId, mend: () => write(row!.offer) };
+  }
+
   it('tells the store about a delivery when it could not be reached before', async () => {
     const parent = await buyer(world);
     world.store.broken = false;
@@ -261,24 +276,44 @@ describe('the repair job', () => {
   it('delivers later what could not be delivered at once', async () => {
     const parent = await buyer(world);
     const offer = outfit(world);
-    const { body } = await order(parent, offer.id);
-    const receipt = world.store.pay(body);
-    // a broken offer in the order stands for any mistake of ours
-    const [row] = await world.db.query<{ offer: object }>('SELECT offer FROM orders WHERE id = $1', [body.orderId]);
-    const sold = row!.offer;
-    await world.db.query('UPDATE orders SET offer = $2 WHERE id = $1', [
-      body.orderId,
-      JSON.stringify({ ...sold, grants: [{ type: 'item', id: 'no-such-thing', qty: 1 }] }),
-    ]);
-    expect(await confirm(parent, body.orderId, receipt)).toMatchObject({
-      status: 200,
-      body: { order: { status: 'paid' } },
-    });
-    expect(world.log.some((l) => l.includes('could not be delivered') && l.includes(body.orderId))).toBe(true);
-    await world.db.query('UPDATE orders SET offer = $2 WHERE id = $1', [body.orderId, JSON.stringify(sold)]);
-    await world.services.settlement.repair();
-    expect(await statusOf(body.orderId)).toBe('granted');
+    const { id, mend } = await undelivered(parent, offer);
+    expect(world.log.some((l) => l.includes('could not be delivered') && l.includes(id))).toBe(true);
+    expect(await world.services.settlement.repair()).toContain(' 0 of 1 delivered later');
+    await mend();
+    expect(await world.services.settlement.repair()).toContain(' 1 of 1 delivered later');
+    expect(await statusOf(id)).toBe('granted');
     expect((await stateOf(parent)).wardrobe.owned).toContain((offer.grants[0] as { id: string }).id);
+  });
+
+  it('goes on with the others when one order is broken, and is red', async () => {
+    const [damaged, locked, lucky, happy] = [
+      await buyer(world),
+      await buyer(world),
+      await buyer(world),
+      await buyer(world),
+    ];
+    const { finish } = world.store;
+    world.store.finish = () => Promise.reject(new Error('timeout'));
+    // paid, but the row of the player cannot be read. Delivered, but no key opens the receipt any more
+    const unreadable = await undelivered(damaged, outfit(world));
+    await unreadable.mend();
+    await world.db.query("UPDATE players SET guard = 'null' WHERE id = $1", [damaged.id]);
+    const sealed = await buy(world, locked, outfit(world).id);
+    await world.db.query("UPDATE orders SET receipt_enc = 'gone.a.b.c' WHERE id = $1", [sealed.id]);
+    // and one of each with which nothing is wrong
+    const paid = await undelivered(lucky, outfit(world));
+    await paid.mend();
+    const granted = await buy(world, happy, outfit(world).id);
+    await world.settled();
+    world.store.finish = finish;
+
+    world.clock.advance(3 * MINUTE);
+    const lines = world.log.length;
+    await expect(world.services.settlement.repair()).rejects.toThrow('Paid but not delivered: 1, the log names them.');
+    expect(await statusOf(paid.id)).toBe('granted');
+    expect(world.store.finished).toContain(granted.receipt.purchaseToken);
+    for (const { id } of [unreadable, sealed]) expect(world.log.slice(lines).join('')).toContain(id);
+    await world.db.query('DELETE FROM orders WHERE id = ANY($1::UUID[])', [[unreadable.id, sealed.id]]);
   });
 
   it('finds refunds whose message was lost', async () => {
@@ -299,5 +334,183 @@ describe('the repair job', () => {
     world.clock.advance(1);
     await world.services.settlement.repair();
     expect(await statusOf(body.orderId)).toBe('expired');
+  });
+});
+
+describe('a purchase in Google Play whose phone never comes back', () => {
+  // everything is real except for Google: from its message to our word that the purchase was delivered
+  const PACKAGE = 'org.example.walk';
+  let google: FakeGoogle;
+  let sea: World;
+  beforeAll(async () => {
+    google = new FakeGoogle();
+    const play = createGoogleStore(
+      { packageName: PACKAGE, serviceAccount, pubsub: PUSH },
+      { fetch: google.fetch, now: () => google.now },
+    );
+    const silent = () => Promise.reject(new Error('connect ECONNREFUSED'));
+    const apple: StoreVerifier = { provider: 'apple', verify: silent, refundsSince: silent };
+    sea = await startWorld({ adapters: { stores: [apple, play] } });
+    await sellShortcuts(sea, true);
+  });
+  afterAll(() => sea?.close());
+  afterEach(() => {
+    google.answer = (call) => google.play(call);
+    const log = sea.log.join('');
+    for (const purchaseToken of google.purchases.keys()) expect(log).not.toContain(purchaseToken);
+  });
+
+  const tell = (news: object) =>
+    sea.phone().send('POST', '/v1/store/google/notifications', pushMessage(PACKAGE, news), {
+      headers: { authorization: google.pushToken() },
+    });
+  const bought = (purchaseToken: string) =>
+    tell({ oneTimeProductNotification: { version: '1.0', notificationType: 1, purchaseToken } });
+  const refunded = (purchaseToken: string) => {
+    const { orderId } = google.purchases.get(purchaseToken)!;
+    return tell({ voidedPurchaseNotification: { purchaseToken, orderId, productType: 2, refundType: 1 } });
+  };
+  /** Google shows every purchase, but does not take our word. */
+  const deaf: FakeGoogle['answer'] = (call) =>
+    call.method === 'GET' ? google.play(call) : new Response('', { status: 503 });
+  /** Somebody orders and pays, and we hear nothing of it. */
+  async function paidInTheStore(offer: OfferDef) {
+    const parent = await buyer(sea);
+    const { body } = await order(parent, offer.id);
+    return { parent, body, id: body.orderId, purchaseToken: google.pay(body) };
+  }
+  const billOf = async (orderId: string) =>
+    (
+      await sea.db.query<{ status: string; environment: string; finished_at: number | null; receipt_enc: string }>(
+        'SELECT status, environment, refunded_at, finished_at, receipt_enc FROM orders WHERE id = $1',
+        [orderId],
+      )
+    )[0]!;
+
+  it("is delivered by Google's message alone, and Google hears about it", async () => {
+    const offer = pack(sea);
+    const item = offer.grants.find((g) => g.type === 'item')!;
+    const { parent, id, purchaseToken } = await paidInTheStore(offer);
+    const { bag } = await stateOf(parent);
+    expect((await bought(purchaseToken)).status).toBe(200);
+    expect((await stateOf(parent)).bag[item.id]).toBe((bag[item.id] ?? 0) + item.qty);
+    await sea.settled();
+    expect(google.isConsumed(purchaseToken)).toBe(true);
+    const bill = await billOf(id);
+    expect(bill).toMatchObject({ status: 'granted', environment: 'production', finished_at: sea.clock.now() });
+    expect(bill.receipt_enc).not.toContain(purchaseToken);
+  });
+
+  it('is finished by the job when Google does not take our word at once', async () => {
+    const { id, purchaseToken } = await paidInTheStore(outfit(sea));
+    google.answer = deaf;
+    expect((await bought(purchaseToken)).status).toBe(200);
+    await sea.settled();
+    expect(await billOf(id)).toMatchObject({ status: 'granted', finished_at: null });
+    expect(google.isConsumed(purchaseToken)).toBe(false);
+
+    google.answer = (call) => google.play(call);
+    sea.clock.advance(3 * MINUTE);
+    expect(await sea.services.settlement.repair()).toContain(' 1 of 1 reported to the store');
+    expect(google.isConsumed(purchaseToken)).toBe(true);
+    sea.clock.advance(3 * MINUTE);
+    expect(await sea.services.settlement.repair()).toContain(' 0 of 0 reported to the store');
+  });
+
+  it('is delivered and finished once when the phone comes back in the same moment', async () => {
+    const offer = pack(sea);
+    const { parent, body, id, purchaseToken } = await paidInTheStore(offer);
+    const receipt = { provider: 'google', productId: body.productId, purchaseToken } as const;
+    const lines = sea.log.length;
+    const answers = await Promise.all([bought(purchaseToken), confirm(parent, id, receipt), bought(purchaseToken)]);
+    expect(answers.map((a) => a.status)).toEqual([200, 200, 200]);
+    await sea.settled();
+    expect(await booked(parent, id, sea)).toHaveLength(offer.grants.length);
+    expect(google.isConsumed(purchaseToken)).toBe(true);
+    // whoever was second at Google heard a no there, and that is no failure
+    expect(sea.log.slice(lines).join('')).not.toContain('background work failed');
+    expect(await confirm(parent, id, receipt)).toMatchObject({ status: 200, body: { order: { status: 'granted' } } });
+  });
+
+  it.each([
+    ['was finished', (call) => google.play(call)],
+    ['was never finished', deaf],
+  ] satisfies Array<[string, FakeGoogle['answer']]>)(
+    'stays refunded when a late message says again that it was bought: it %s',
+    async (_, answer) => {
+      const offer = pack(sea);
+      const item = offer.grants.find((g) => g.type === 'item')!;
+      const { parent, id, purchaseToken } = await paidInTheStore(offer);
+      const had = async () => (await stateOf(parent)).bag[item.id] ?? 0;
+      const before = await had();
+      google.answer = answer;
+      await bought(purchaseToken);
+      await sea.settled();
+      expect(await had()).toBe(before + item.qty);
+      await refunded(purchaseToken);
+      const { receipt_enc: _receipt, ...bill } = await billOf(id);
+      expect(bill.status).toBe('refunded');
+      const consumed = google.isConsumed(purchaseToken);
+
+      // the worst case: Google repeats itself and does not know of its own refund yet
+      google.answer = (call) => google.play(call);
+      const answers = await Promise.all([bought(purchaseToken), bought(purchaseToken)]);
+      expect(answers.map((a) => a.status)).toEqual([200, 200]);
+      await sea.settled();
+      expect(await billOf(id)).toMatchObject(bill);
+      expect(await had()).toBe(before);
+      expect(google.isConsumed(purchaseToken)).toBe(consumed);
+    },
+  );
+
+  it('is not delivered when the money went back before we heard of it', async () => {
+    const { id, purchaseToken } = await paidInTheStore(outfit(sea));
+    google.purchases.get(purchaseToken)!.productLineItem[0]!.productOfferDetails.refundableQuantity = 0;
+    expect((await refunded(purchaseToken)).status).toBe(200);
+    expect((await bought(purchaseToken)).status).toBe(200);
+    expect(await statusOf(id, sea)).toBe('created');
+  });
+
+  it('is taken once: a second payment for the same order is left to Google, which gives that money back', async () => {
+    const offer = pack(sea);
+    const { parent, body, id, purchaseToken } = await paidInTheStore(offer);
+    const second = google.pay(body);
+    expect((await bought(purchaseToken)).status).toBe(200);
+    // anything but 200 would make Google repeat it for days
+    expect((await bought(second)).status).toBe(200);
+    await sea.settled();
+    expect(await booked(parent, id, sea)).toHaveLength(offer.grants.length);
+    expect([purchaseToken, second].map((token) => google.isConsumed(token))).toEqual([true, false]);
+    expect(sea.log.some((l) => l.includes('second payment') && l.includes(id))).toBe(true);
+  });
+
+  it('brings no receipt back for a family that has left in the meantime', async () => {
+    const { parent, id, purchaseToken } = await paidInTheStore(outfit(sea));
+    const late = (await order(parent, pack(sea).id)).body;
+    const lateToken = google.pay(late);
+    google.answer = deaf;
+    await bought(purchaseToken);
+    await sea.settled();
+    expect(await billOf(id)).toMatchObject({ finished_at: null, receipt_enc: expect.any(String) });
+    const familyId = (await parent.ok('GET /v1/me')).family.id;
+    await sea.db.tx((t) => sea.services.farewell.eraseFamily(t, familyId));
+
+    google.answer = (call) => google.play(call);
+    for (const token of [purchaseToken, lateToken]) expect((await bought(token)).status).toBe(200);
+    await sea.settled();
+    expect(await billOf(id)).toMatchObject({ status: 'granted', receipt_enc: null });
+    expect(await billOf(late.orderId)).toMatchObject({ status: 'paid', receipt_enc: null });
+    // what the family had got is finished. What nobody can get any more is not, so that Google gives the money back
+    expect([purchaseToken, lateToken].map((token) => google.isConsumed(token))).toEqual([true, false]);
+  });
+
+  it('is found by the job when the message about its refund was lost, even while the other store is silent', async () => {
+    const { id, purchaseToken } = await paidInTheStore(outfit(sea));
+    await bought(purchaseToken);
+    await sea.settled();
+    const { orderId } = google.purchases.get(purchaseToken)!;
+    google.answer = () => Response.json({ voidedPurchases: [{ purchaseToken, orderId }] });
+    await expect(sea.services.settlement.findRefunds()).rejects.toThrow('Refunds not looked through: apple, the log');
+    expect(await statusOf(id, sea)).toBe('refunded');
   });
 });

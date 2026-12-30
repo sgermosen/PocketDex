@@ -1,0 +1,130 @@
+/** The little world under the glass, as everybody sees it who holds the globe. Unit: the radius of the glass. See miniature.ts for the plan. */
+import type { RealmDef } from '@game/core';
+import { hash32 } from '@game/core';
+import { writeGlb } from '@game/glb';
+import { ViroNode, ViroOmniLight, ViroQuad } from '@reactvision/react-viro';
+import type { ReactNode } from 'react';
+import { useMemo } from 'react';
+import { services } from '../../services/index.ts';
+import { Made } from '../actors/Model.tsx';
+import { SOLID } from '../clay/kit.ts';
+import { clayTree, littleHouse, littleLand } from '../clay/little-world.ts';
+import { wishingWell } from '../clay/outside.ts';
+import { useModel } from '../files/models.ts';
+import { LAMPS } from '../look/groups.ts';
+import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
+import type { V3 } from '../math.ts';
+import { Thing } from '../scenes/Scenery.tsx';
+import { useQuality } from '../use-quality.ts';
+import type { Piece } from './miniature.ts';
+import { heightOf, miniatureOf } from './miniature.ts';
+import { useRising } from './rising.ts';
+import { Asleep, Smoke } from './SmallLife.tsx';
+import { useUnit } from './use-unit.ts';
+
+/** Enough for a phone that has much to do: the best places come first. */
+const FEW_TREES = 3;
+/** Metres that our own well is tall. */
+const WELL_M = 3;
+const WARM = '#ffa552';
+
+export function Miniature({ realm, dark, glass }: { realm: RealmDef; dark: boolean; glass: number }) {
+  const [node, stands] = useRising('little');
+  const { level } = useQuality();
+  const plan = useMemo(() => miniatureOf(realm), [realm]);
+  const { theme } = realm;
+  const { home } = plan;
+  // the files on the phone are named after everything that they are made from
+  const land = useMemo(() => hash32(JSON.stringify([realm.id, realm.props, realm.theme])).toString(36), [realm]);
+  const paint = theme.accent.slice(1) + theme.water.slice(1);
+  let trees = 0;
+  const pieces = plan.pieces.filter(({ role }) => role !== 'tree' || level !== 'low' || ++trees <= FEW_TREES);
+  const [sin, cos] = [Math.sin((home.turn * Math.PI) / 180), Math.cos((home.turn * Math.PI) / 180)];
+  const before = (away: number, up: number): V3 => [home.at[0] + sin * away, home.at[1] + up, home.at[2] + cos * away];
+  return (
+    <ViroNode ref={node} visible={stands}>
+      <Made name={`little-land-${land}`} build={() => writeGlb(littleLand(plan, theme, realm.id).document('land'))} />
+      {pieces.map((piece, i) => (
+        <Standing key={i} piece={piece} realm={realm} />
+      ))}
+      <ViroNode position={home.at} rotation={[0, home.turn, 0]} scale={[home.height, home.height, home.height]}>
+        <Made name={`little-house-${paint}`} build={() => writeGlb(littleHouse(theme).document('house', SOLID))} />
+        <Made
+          name={`little-windows-${paint}`}
+          build={() => writeGlb(littleHouse(theme).document('windows', ['glow']))}
+          material="lamp"
+          shadow={false}
+        />
+        <Smoke slow={dark} />
+        {dark ? <Asleep /> : null}
+      </ViroNode>
+      {dark ? (
+        <>
+          <DoorLight at={before(0.3, 0.2)} glass={glass} />
+          <Glow at={before(0.17, 0.12)} width={0.5} opacity={0.5} />
+          <Glow at={before(0.26, 0.022)} width={0.62} opacity={0.42} flat />
+        </>
+      ) : null}
+    </ViroNode>
+  );
+}
+
+/** One thing of the globe in its place, or something round of clay as long as it is on its way. */
+function Standing({ piece, realm: { theme } }: { piece: Piece; realm: RealmDef }) {
+  const { role, at, turn, height } = piece;
+  const found = useModel(piece.model);
+  const well = useModel('wishing-well');
+  const model = role === 'well' && !found && well ? 'wishing-well' : piece.model;
+  const tall = heightOf(piece, services.assets.info(model)?.bounds);
+  const instead = (tallest: number, name: string, build: () => Uint8Array): ReactNode => (
+    <ViroNode scale={[height / tallest, height / tallest, height / tallest]}>
+      <Made name={name} build={build} />
+    </ViroNode>
+  );
+  return (
+    <Thing key={model} id={model} at={at} yaw={turn} height={tall}>
+      {role === 'tree' || role === 'landmark'
+        ? instead(1, `clay-tree-${theme.groundAlt.slice(1)}${theme.water.slice(1)}`, () =>
+            writeGlb(clayTree(theme).document('tree')),
+          )
+        : role === 'well'
+          ? instead(WELL_M, `well-${theme.accent.slice(1)}`, () =>
+              writeGlb(wishingWell(theme.accent).document('well', SOLID)),
+            )
+          : null}
+    </Thing>
+  );
+}
+
+/** Light that falls out of the door. */
+function DoorLight({ at, glass }: { at: V3; glass: number }) {
+  const unit = useUnit(glass, 0.03);
+  return (
+    <ViroOmniLight
+      position={at}
+      color={WARM}
+      intensity={0.1 * unit * unit}
+      attenuationStartDistance={0.15 * unit}
+      attenuationEndDistance={1.1 * unit}
+      influenceBitMask={LAMPS}
+    />
+  );
+}
+
+function Glow({ at, width, opacity, flat = false }: { at: V3; width: number; opacity: number; flat?: boolean }) {
+  const ready = useSprites(['glow']);
+  const material = ready && spriteMaterial('glow', '#ff9d42', 'shine');
+  return material ? (
+    <ViroQuad
+      position={at}
+      width={width}
+      height={width}
+      opacity={opacity}
+      {...(flat ? { rotation: [-90, 0, 0] as V3 } : { transformBehaviors: ['billboard'] })}
+      materials={[material]}
+      shadowCastingBitMask={0}
+      renderingOrder={6}
+      ignoreEventHandling
+    />
+  ) : null;
+}

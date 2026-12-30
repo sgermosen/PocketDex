@@ -87,3 +87,11 @@ the guide (sections 3, 9, 17, 18).
   flame, `EmptyState` and `Loading` stand in the middle when there is room, and the page scrolls when there is not. Until now `EmptyState` stuck under the title.
 - `rules.test.ts` also refuses a plain `TextInput` (it does not know the keyboard, T-023) and the clock of the phone (`Date.now()`, `new Date()`): the same kind of fault, and nobody makes it today.
 - The look-over of the browser tests no longer says that the dark ground of a sheet lies on the buttons of a sheet on a tablet (`e2e/support/friendly.ts`).
+
+**Attacked by a second pair of eyes on 30 December.** Children touch everything twice, and the second touch reached what had just come: *Back* left two pages, a row of the grown-ups' room touched a rule or a field on the next page, the ground of a
+sheet closed it again. Repaired for all screens at once (`e2e/shell.spec.ts`, "second touch" and "two touches"):
+- **What has just come to the front takes no touch for 0.4 seconds** (`ui/surfaces/FirstMoments.tsx`): `BetweenScreens` in `nav/Screens.tsx` for pages, sheets, trays, HUD and tab bar, and the same piece in every question. It is as long as the way in of a page,
+  so nobody can have read anything before. No screen has to think about it, and two guards that others had built into `Sheet.tsx` in the same minute are gone.
+- **A page that is closed already takes no touch either** (`inFront` in `ui/surfaces/room.ts`): a slow phone shows it a little longer, and the second touch on its *Back* would have closed the next one. Not a rule in `nav.back()`: some screens close two at once on purpose.
+- **The same question is asked once**, even when its button was touched twice before anybody could see it. The one answer belongs to the first touch.
+- **Notes lie above the title of a sheet**, not on it and on its way back (`Notes` in `nav/ShellBars.tsx`).
