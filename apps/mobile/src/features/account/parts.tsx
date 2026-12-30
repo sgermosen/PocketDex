@@ -1,13 +1,12 @@
 /** What the pages of the account share: one frame, one kind of note, and the two fields in which a grown-up types. */
 
 import { PASSWORD_LENGTH } from '@game/core';
-import type { ComponentRef, Ref } from 'react';
+import type { Ref } from 'react';
 import { useState } from 'react';
-import type { TextInput } from 'react-native';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { nav, useLeaveGuard } from '../../nav/index.ts';
-import type { IconName } from '../../ui/index.ts';
+import type { IconName, TextFieldHandle } from '../../ui/index.ts';
 import {
   Card,
   colours,
@@ -160,7 +159,7 @@ export function Lines({ title, lines }: { title: string; lines: readonly Line[] 
 
 // ---------------------------------------------------------------- fields
 
-type Input = Ref<ComponentRef<typeof TextInput>>;
+type Input = Ref<TextFieldHandle>;
 export interface FieldProps {
   value: string;
   onChange(value: string): void;

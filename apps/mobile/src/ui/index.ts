@@ -8,6 +8,7 @@ export { IconButton } from './controls/IconButton.tsx';
 export { Segmented } from './controls/Segmented.tsx';
 export { Slider } from './controls/Slider.tsx';
 export { Stepper } from './controls/Stepper.tsx';
+export type { TextFieldHandle } from './controls/TextField.tsx';
 export { TextField } from './controls/TextField.tsx';
 export { Toggle } from './controls/Toggle.tsx';
 export { Toy } from './controls/Toy.tsx';

@@ -83,7 +83,18 @@ Everything of the steps is built. Read these first: `PhotoScreen.tsx` (what happ
 - **Works:** one to three friends and the keeper, poses, globes, twenty stickers (finger, two round buttons, arrows for big buttons and screen readers), six frames, shutter, print, keep and show behind the question for the grown-up, throwing away. `e2e/photo.spec.ts` compares the
   kept file with the window on the screen, painted and in 3D; the kept files lie beside the pictures as `.shots/photo/kept-*.jpg`.
 - **Different from the steps:** `groupOf` takes the real width of the models, not only the height. The border of a frame is one of its marks, not a field of its own. The button says "Show it", because the longer sentence touched the rim on the smallest phone. Beside the shutter there is
-  a hand: "Another pose" for everybody. On narrow phones the two buttons of a sticker stand beside the picture. Another globe is another set for the director (`stage/director.ts`), so the curtain closes.
-- **Not done, and why:** nobody has tried it on a real phone: `snapshot()` of the native stage, the question of the phone and *Settings* are only known from the harness. No child has tried it yet either; the way is three touches (sticker sheet, heart, camera). The whole
-  `npm run check` was not run here; everything else of the last line under *Done when* is true. In the browser the tab "Friends" is cut to "Frien..." on the smallest phone: `ui/text/shrink.ts` sees half a point too little. A phone shrinks by itself.
-- **Very next step:** play it with a fresh head, then on a phone.
+  a hand: "Another pose" for everybody. On narrow phones the two buttons of a sticker stand beside the picture. Another globe is another set for the director (`stage/director.ts`), so the curtain closes. New stickers go into the sky first, not into all four corners. The picture has 21
+  points of air at the sides, so that its white edge stands above the edge of the panel.
+- **Looked at by 2026-12-30-a:** played as five people. Repaired, each with a test:
+  - another screen that came over the photo spot during the jump left the shutter asleep for ever, and its picture could have been taken instead of ours
+  - two fingers at once made two pictures, and *Another one* could pull a picture away while the phone was still saving it
+  - a sticker that was glued on during the jump was missing in the file
+  - with big buttons the arrows took the place of the shelf and nothing led back: now there is a tick beside the shutter
+  - an app that is closed while the picture lies there throws it away at its next start (`services/assemble.ts`)
+  - on the painted hill: friends whose pack arrives later get their real picture, somebody prismatic shimmers, the keeper can be touched and waves, its face is free, everybody tips over softly into the next pose
+  - a frame moves the stickers that still lie where they were glued; what a child has moved stays. The third and fourth sticker no longer lie on faces
+  - screen readers hear where a sticker is after gluing and moving it. "Friends" is no longer cut on the smallest phone (`ui/text/shrink.ts`)
+- **Not done, and why:** no child has tried it (first line of *Done when*). A test makes the picture with three touches on pictures in less than a minute; the child itself is step 2 of T-004 now. Nobody has tried it on a real phone: `snapshot()` of the native stage, the question of the phone,
+  *Settings* and a real screen reader are only known from the harness; T-005 and T-099 do that.
+  The whole `npm run check` was not run here. Its parts are green for everything of this task; red is `features/rules` because of `features/account/*.tsx` (T-072: `TextInput` instead of `<TextField>`).
+- **Very next step:** run `npm run check` when T-072 is finished, and decide whether the first line may wait for T-004.

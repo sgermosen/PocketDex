@@ -1,11 +1,10 @@
 import { PASSWORD_LENGTH } from '@game/core';
-import type { ComponentRef } from 'react';
 import { useMemo, useRef, useState } from 'react';
-import type { TextInput } from 'react-native';
 import { NetError } from '../../contracts/services.ts';
 import { nav, openOutside } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useDevice, useSession } from '../../state/index.ts';
+import type { TextFieldHandle } from '../../ui/index.ts';
 import { Button, LegalText, problemText, TextField, tell, toast, useText } from '../../ui/index.ts';
 import { agreement, emailLooksRight, passwordNote, yearOk } from './account.ts';
 import { tellRefused } from './leaving.ts';
@@ -30,7 +29,7 @@ export function Register({ back, code }: { back: (() => void) | null; code: stri
   const [notAdult, setNotAdult] = useState(false);
   /** Somebody has tried to go on: only then a page says what is missing. */
   const [tried, setTried] = useState(false);
-  const second = useRef<ComponentRef<typeof TextInput>>(null);
+  const second = useRef<TextFieldHandle>(null);
   const box = useMemo(() => agreement(t), [t]);
 
   const turnTo = (page: number): void => {
