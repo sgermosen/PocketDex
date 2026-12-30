@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-30 14:10
+by: 2026-12-30-a
 needs: []
 files: [apps/mobile/src/ui/text/fitting.ts (new), apps/mobile/src/ui/text/steady.ts (new), apps/mobile/src/ui/text/steady.android.ts (new), apps/mobile/src/ui/text/Words.tsx, apps/mobile/test/ui/fitting.test.ts (new)]
 verify: npx vitest run --project mobile ui/fitting ui/words two-versions && npm run typecheck -- mobile
