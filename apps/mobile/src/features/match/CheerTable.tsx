@@ -185,8 +185,8 @@ function OnTheTable(props: CheerTableProps & { onRing(closes: boolean): void }) 
   }
 
   const sparks = view.sparkle;
-  // four of them lie side by side on the smallest phone
-  const plate = Math.min(side, Math.floor((width - SPACE.normal * 2 - 52 - SPACE.small * 3) / 3));
+  // four of them lie side by side on the smallest phone, and a long name has to be read there
+  const plate = Math.min(side, Math.floor((width - SPACE.small * 2 - 52 - SPACE.small * 3) / 3));
   if (aim && !(steady && !waits))
     return (
       <>

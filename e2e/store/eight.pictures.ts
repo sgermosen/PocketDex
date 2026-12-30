@@ -104,6 +104,10 @@ test('2 · the globe', async ({ game }) => {
     g.run({ type: 'creature.buddy', uid: friend.uid });
   });
   await lightsOn(game);
+  // until the town has arrived the globe is a meadow, and there the same seed means another place
+  await expect
+    .poll(() => game.do((g) => Boolean(g.stores.world.getState().map?.attribution)), { timeout: 60_000 })
+    .toBe(true);
   const { map, pos } = await game.do(async (g, { x, y, heading }) => {
     g.stores.world.setState({ pos: { x, y } });
     await g.move('steps');

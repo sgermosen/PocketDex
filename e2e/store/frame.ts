@@ -87,13 +87,13 @@ const DUSK: Colour = [84, 88, 156];
 
 /**
  * The band belongs to the time of day of the picture. `edge` is the colour of its uppermost pixels: over paper it stays paper and the letters are ink,
- * a blue sky just goes on and gets darker, and above the orange of an afternoon lies the blue of its evening. Orange made dark is only mud.
+ * a blue sky just goes on, a little clearer and darker, and above the orange of an afternoon lies the blue of its evening. Orange made dark is only mud.
  */
 export function bandOf(edge: Colour): { above: Colour; below: Colour; ink: Colour } {
   const [red, green, blue] = edge;
   const isPaper = Math.min(red, green, blue) > 200 && contrast(edge, INK) >= 9;
   if (isPaper) return { above: between(edge, CREAM, 0.4), below: edge, ink: INK };
-  let below = blue >= red ? edge : DUSK;
+  let below = blue >= red ? between(edge, DUSK, 0.5) : DUSK;
   for (let i = 0; i < 40 && contrast(below, CREAM) < READABLE; i++) below = between(below, NIGHT, 0.06);
   return { above: between(below, NIGHT, 0.5), below, ink: CREAM };
 }

@@ -1,6 +1,6 @@
 import type { ElementId, Species } from '@game/core';
 import { BALANCE, softSpotsOf } from '@game/core';
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import {
@@ -168,13 +168,14 @@ function Chairs({
   // on a low phone Wick stands beside the question: his long button would push the friends below the edge
   const low = useWindowDimensions().height < LOW;
   // everybody moves up into an empty chair, and the second touch of a quick finger would send the next one away as well
-  const moving = useRef<number | null>(null);
+  const [moving, setMoving] = useState<number | null>(null);
+  useEffect(() => {
+    if (moving === null) return;
+    const timer = setTimeout(() => setMoving(null), MOVES_UP_MS);
+    return () => clearTimeout(timer);
+  }, [moving]);
   const stand = (chair: number, uid: string): void => {
-    if (moving.current === chair) return;
-    moving.current = chair;
-    setTimeout(() => {
-      moving.current = null;
-    }, MOVES_UP_MS);
+    setMoving(chair);
     onToggle(uid);
   };
   return (
@@ -196,7 +197,7 @@ function Chairs({
       <View style={styles.chairs}>
         {CHAIRS.map((chair) => {
           const friend = friends.find(({ uid }) => uid === chosen[chair]);
-          return <Chair key={chair} friend={friend} onPress={(uid) => stand(chair, uid)} />;
+          return <Chair key={chair} friend={friend} rests={moving === chair} onPress={(uid) => stand(chair, uid)} />;
         })}
       </View>
       {advice || low ? null : (
@@ -216,12 +217,21 @@ function Chairs({
 const MOVES_UP_MS = 400;
 const SEAT = 72;
 /** A cushion. Whoever sits on it gets up when it is touched. */
-function Chair({ friend, onPress }: { friend: (Friend & { fit: Fit }) | undefined; onPress(uid: string): void }) {
+function Chair({
+  friend,
+  rests,
+  onPress,
+}: {
+  friend: (Friend & { fit: Fit }) | undefined;
+  /** Somebody has just come to sit here, and does not hear a touch yet. */
+  rests: boolean;
+  onPress(uid: string): void;
+}) {
   const t = useText();
   const { accent, calm } = useTheme();
   return (
     <Pressable
-      disabled={!friend}
+      disabled={!friend || rests}
       onPress={() => {
         if (!friend) return;
         feel.off();

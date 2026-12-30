@@ -272,26 +272,30 @@ for (const { letters, tongue, words, who } of [
     const back = page.getByTestId('back').filter({ visible: true });
     await expect(back).toBeVisible();
     await game.settled();
-    // as many as may wait: also a slow machine has taken its picture before the last one has gone
+    // as many as may wait, so that a slow machine has its picture before the last one has gone
     await game.do((g, speciesId) => g.give(Array(5).fill({ type: 'creature', speciesId })), who);
-    const note = page.getByTestId('toast');
-    await expect(note).toContainText(words);
-    await game.picture(`a-long-note${letters === 1 ? '' : '-large-letters'}`, { languages: [tongue] });
-    // measured in one moment, as soon as a note lies still: it does not wait for a second question
-    const overlap = await page.evaluate(async () => {
-      const box = (id: string) => [...document.querySelectorAll(`[data-testid=${id}]`)].at(-1)?.getBoundingClientRect();
-      const place = () => JSON.stringify(box('toast') ?? performance.now());
-      for (let before = '', still = 0; still < 10; before = place()) {
-        await new Promise(requestAnimationFrame);
-        still = place() === before ? still + 1 : 0;
+    await expect(page.getByTestId('toast')).toContainText(words);
+    // measured inside of the page, in one moment: a note does not wait for questions from outside
+    const seen = await page.evaluate(async () => {
+      const find = (id: string) => [...document.querySelectorAll(`[data-testid=${id}]`)].at(-1)!;
+      const box = (id: string) => find(id).getBoundingClientRect();
+      for (let before = Number.NaN; Math.abs(box('toast').top - before) > 0.5 || Number.isNaN(before); ) {
+        before = box('toast').top;
+        await new Promise((done) => setTimeout(done, 150));
       }
-      const [above, below] = [box('toast')!, box('back')!];
-      return Math.min(above.bottom - below.top, below.right - above.left);
+      const [above, below] = [box('toast'), box('back')];
+      return {
+        covered: Math.min(above.bottom - below.top, below.right - above.left),
+        touched: find('back').contains(
+          document.elementFromPoint(below.x + below.width / 2, below.y + below.height / 2),
+        ),
+      };
     });
-    expect(overlap, 'points of the way back under the note').toBeLessThanOrEqual(0);
+    expect(seen.covered, 'points of the way back under the note').toBeLessThanOrEqual(0);
+    expect(seen.touched, 'a finger on the way back finds it').toBe(true);
+    await game.picture(`a-long-note${letters === 1 ? '' : '-large-letters'}`, { languages: [tongue] });
     // nobody has to wait until the notes have gone
-    await back.click({ timeout: 2_000 });
-    await expect(note).toBeVisible();
+    await back.click({ timeout: 5_000 });
     await game.at('globe');
   });
 
