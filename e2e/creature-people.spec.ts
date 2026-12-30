@@ -3,7 +3,7 @@ import type { Creature, PlayerState } from '@game/core';
 import { largeLetters } from './support/evening.ts';
 import { complaints } from './support/friendly.ts';
 import type { Game, OpenOptions } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 import { listen } from './support/voice.ts';
 
 const RICH = { wallet: { thread: 9_000, buttons: 9_000 } };
@@ -72,7 +72,7 @@ test('drumming on the page: one level at a time, three treats, and everything an
   // a friend who is full still likes to be noticed
   const ticks = (): Promise<number> => game.do((g) => g.diary().sounds.length);
   const before = await ticks();
-  await toy(game, 'treats').click({ force: true });
+  await toy(game, 'treats-resting').click({ force: true });
   await expect.poll(ticks).toBeGreaterThan(before);
   const then = await ticks();
   const middle = (await toy(game, 'creature-middle').boundingBox())!;
@@ -92,15 +92,20 @@ test('drumming through a Glow-Up: the great moment is not swept away', async ({ 
   const { x, y } = await game.page.evaluate(() => ({ x: innerWidth / 2, y: innerHeight - 45 }));
   await toy(game, 'glow-start').click();
   const hello = toy(game, 'glow-hello');
-  for (const end = Date.now() + 12_000; Date.now() < end && !(await hello.isVisible()); )
+  const shown = { words: 0, hello: 0 };
+  for (const end = Date.now() + 15_000; Date.now() < end && !shown.hello; ) {
     await game.page.mouse.click(x, y);
+    if (!shown.words && (await game.text(/^Born /).isVisible())) shown.words = Date.now();
+    if (await hello.isVisible()) shown.hello = Date.now();
+  }
   for (let i = 0; i < 4; i++) {
     await game.page.mouse.click(x, y);
     await game.page.waitForTimeout(80);
   }
   await game.at('glowUp');
   await expect(hello).toBeVisible();
-  await game.page.waitForTimeout(900);
+  // the words were there for a while before anybody could touch them away
+  expect(shown.hello - shown.words).toBeGreaterThan(600);
   await hello.click();
   await game.at('creature');
   expect(await friend(game, uid)).toMatchObject({ speciesId: 'sockrates', level: 1 });
@@ -272,6 +277,10 @@ test('somebody who has everything, and the longest names', async ({ game }) => {
   await game.do((g) => g.nav.reset('globe'));
   await visit(game, 'soxolo', { love: 1_100, level: 29, nickname: 'Capitán Siesta' }, lots);
   await game.picture('long-name', { also: ['small'] });
+  await game.page.setViewportSize({ width: 375, height: 667 });
+  await game.settled();
+  await game.page.screenshot({ path: '.shots/creature-people/middle-phone.png' });
+  await game.page.setViewportSize(SIZES.phone);
   await toy(game, 'glow-up').click();
   await game.at('glowUp');
   await game.picture('long-name-before', { also: ['small'] });

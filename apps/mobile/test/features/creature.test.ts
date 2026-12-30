@@ -14,6 +14,7 @@ import {
   teamWith,
   treatsFor,
 } from '../../src/features/creature/care.ts';
+import { middleBeside, mouthReach } from '../../src/features/creature/mouth.ts';
 import { namesOf, surprise } from '../../src/features/creature/names.ts';
 
 const at = (time: string): Clock => ({ now: Date.parse(`${time}Z`), tz: 0 });
@@ -229,5 +230,19 @@ describe('names', () => {
     const names = ['Biscuit', 'Noodle', 'Button'];
     for (let seed = 0; seed < 20; seed++) expect(surprise(names, 'Noodle', seed)).not.toBe('Noodle');
     expect(new Set([0, 1, 2, 3].map((seed) => surprise(names, 'Soxolo', seed)))).toEqual(new Set(names));
+  });
+});
+
+describe('the mouth', () => {
+  const wide = { left: 0, top: 200, width: 390, height: 300 };
+  it('is in the middle, and beside two columns of buttons where the middle is low', () => {
+    expect(middleBeside(wide, false)).toEqual({ x: 195, y: 350 });
+    expect(middleBeside({ ...wide, width: 320, height: 160 }, false)).toEqual({ x: 92, y: 280 });
+    expect(middleBeside({ ...wide, width: 320, height: 160 }, true)).toEqual({ x: 228, y: 280 });
+  });
+  it('is as large as a child aims, and larger on a tablet', () => {
+    expect(mouthReach(320)).toBe(110);
+    expect(mouthReach(390)).toBe(110);
+    expect(mouthReach(820)).toBe(164);
   });
 });
