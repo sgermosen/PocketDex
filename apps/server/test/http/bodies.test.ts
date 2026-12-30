@@ -1,6 +1,8 @@
-import type { ClientRequest } from 'node:http';
+import { once } from 'node:events';
+import type { ClientRequest, IncomingMessage, ServerResponse } from 'node:http';
 import { request } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { setImmediate as nextTurn } from 'node:timers/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
@@ -93,68 +95,59 @@ describe('the size of a body', () => {
 });
 
 describe('large bodies on their way at the same moment', () => {
-  /** Says that so many bytes are coming, sends a few of them and waits. */
-  const open: ClientRequest[] = [];
-  const begin = (network: string, size: number | null = WHOLE_GAME): Promise<string> =>
-    new Promise((resolve) => {
-      const call = request({
-        port,
-        host: '127.0.0.1',
-        method: 'POST',
-        path: '/v1/player/import',
-        headers: {
-          'content-type': 'application/json',
-          'x-forwarded-for': network,
-          ...(size === null ? { 'transfer-encoding': 'chunked' } : { 'content-length': String(size) }),
-        },
-      });
-      open.push(call);
-      call.on('error', () => resolve('hung up'));
-      call.on('response', (reply) => {
-        let text = '';
-        reply.on('data', (part) => (text += part));
-        reply.on('end', () => {
-          call.destroy();
-          resolve(`${(JSON.parse(text) as { error: string }).error} ${reply.headers['retry-after'] ?? ''}`.trim());
-        });
-      });
-      call.write('{"state":');
-      setTimeout(() => resolve('waits'), 400);
+  const open: Array<{ call: ClientRequest; reply: ServerResponse }> = [];
+  /** Says that so many bytes are coming, sends a few of them and stops. null: does not even say how many. */
+  async function begin(network: string, size: number | null = WHOLE_GAME): Promise<string> {
+    const length = size === null ? { 'transfer-encoding': 'chunked' } : { 'content-length': String(size) };
+    const call = request({
+      port,
+      method: 'POST',
+      path: '/v1/player/import',
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': network, ...length },
     });
-  const hangUp = async (count = open.length): Promise<void> => {
-    for (const call of open.splice(0, count)) call.destroy();
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  };
+    const answer = new Promise<IncomingMessage>((resolve) => call.once('response', resolve));
+    call.on('error', () => {});
+    call.write('{"state":');
+    const [, reply] = (await once(world.app.server, 'request')) as [IncomingMessage, ServerResponse];
+    open.push({ call, reply });
+    await nextTurn();
+    if (!reply.writableEnded) return 'waits';
+    const { statusCode, headers } = await answer;
+    return `${statusCode}, again in ${headers['retry-after']} s`;
+  }
+  const NO_ROOM = '503, again in 5 s';
+  async function hangUp(count = open.length): Promise<void> {
+    for (const { call, reply } of open.splice(0, count)) {
+      const noticed = reply.closed ? null : once(reply, 'close');
+      call.destroy();
+      await noticed;
+    }
+    await nextTurn();
+  }
 
   it('have only so much room for each network, and whoever hangs up makes room again', async () => {
-    const four = await Promise.all(Array.from({ length: 4 }, (_, i) => begin(`203.0.113.${i}`)));
-    expect(four).toEqual(['waits', 'waits', 'waits', 'waits']);
-    expect(await begin('203.0.113.9')).toBe('busy 5');
-    // whoever does not say how much is coming may send as much as the route takes
-    expect(await begin('203.0.113.9', null)).toBe('busy 5');
+    for (let i = 0; i < 4; i++) expect(await begin(`203.0.113.${i}`)).toBe('waits');
+    expect(await begin('203.0.113.9')).toBe(NO_ROOM);
+    expect(await begin('203.0.113.9', null)).toBe(NO_ROOM);
     expect(await begin('192.0.2.9')).toBe('waits');
-    // small ones never wait for room, and neither does the game of everybody else
+    // what is small never waits for room
     expect((await send('/v1/auth/login', '{}', {}, '203.0.113.9')).statusCode).toBe(400);
     await hangUp(1);
-    expect(await begin('203.0.113.9')).toBe('waits');
-    expect(await begin('203.0.113.9')).toBe('busy 5');
+    expect(await begin('203.0.113.9', null)).toBe('waits');
+    expect(await begin('203.0.113.9')).toBe(NO_ROOM);
     await hangUp();
   });
 
   it('have only so much room together', async () => {
-    const networks = Array.from({ length: 32 }, (_, i) => `198.51.${i >> 2}.7`);
-    expect(new Set(await Promise.all(networks.map((network) => begin(network))))).toEqual(new Set(['waits']));
-    expect(await begin('192.0.2.9')).toBe('busy 5');
+    for (let i = 0; i < 32; i++) expect(await begin(`198.51.${i >> 2}.7`)).toBe('waits');
+    expect(await begin('192.0.2.9')).toBe(NO_ROOM);
     await hangUp();
     expect(await begin('192.0.2.9')).toBe('waits');
     await hangUp();
   });
 
   it('leave their room when they have been answered', async () => {
-    const network = '192.0.2.200';
-    for (let i = 0; i < 6; i++)
-      expect(
-        (await send('/v1/player/import', JSON.stringify('x'.repeat(WHOLE_GAME - 2)), {}, network)).statusCode,
-      ).toBe(401);
+    const game = JSON.stringify('x'.repeat(WHOLE_GAME - 2));
+    for (let i = 0; i < 6; i++) expect((await send('/v1/player/import', game, {}, '192.0.2.200')).statusCode).toBe(401);
   });
 });
