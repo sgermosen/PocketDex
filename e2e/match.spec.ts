@@ -28,7 +28,7 @@ async function until(game: Game, somebody: Locator): Promise<void> {
 const ringWay = async (game: Game): Promise<number> =>
   1 - ((await toy(game, 'light').evaluate((light) => new DOMMatrix(getComputedStyle(light).transform).a)) - 1) / 1.25;
 /** With held time: one finger comes down somewhere below, so many milliseconds after the ring was closed. */
-async function hitRing(game: Game, offMs: number = BALANCE.match.ring.lateMs): Promise<void> {
+async function hitRing(game: Game, offMs: number = BALANCE.match.ring.lateMs, liesFor = 0.1): Promise<void> {
   await until(game, ring(game));
   for (let step = 0; step < 20 && (await ringWay(game)) < 0.05; step++) await pass(game, 0.05);
   const left = (1 - (await ringWay(game))) * BALANCE.match.ring.closeMs;
@@ -36,7 +36,7 @@ async function hitRing(game: Game, offMs: number = BALANCE.match.ring.lateMs): P
   const { width, height } = game.page.viewportSize()!;
   await game.page.mouse.move(width * 0.2, height * 0.9);
   await game.page.mouse.down();
-  await pass(game, 0.1);
+  await pass(game, liesFor);
   await game.page.mouse.up();
 }
 /** In one look: a toy may go in the moment between two questions, and then nobody shall wait for it. */
@@ -219,7 +219,8 @@ test('the ring: a finger anywhere below, measured when it comes down, and a ques
   await hitRing(game);
   await until(game, game.text(/It shines!|That is its soft spot!|begins to smile/));
   await until(game, game.page.getByTestId('fan-closed'));
-  await hitRing(game);
+  // the finger stays there for a long time: what counts is when it came down
+  await hitRing(game, BALANCE.match.ring.lateMs, 0.7);
   await until(game, game.page.getByTestId('fan-perfect'));
 
   expect(await playToTheEnd(game, { held: true })).toBe('won');
@@ -447,4 +448,59 @@ test('a family without network, with the left hand and sixty friends, against a 
   await pass(game, 2);
   await game.picture('won-guardian', { languages: ['es'], also: ['phone', 'small'] });
   await game.page.context().setOffline(false);
+});
+
+test('a slow phone is not punished: whoever touches what the eye sees has touched well', async ({ game }) => {
+  test.setTimeout(180_000);
+  await game.open({ age: 'kid' });
+  await makeFriends(game, ['fortling', 'plumpo', 'snoozle'], { level: 5 });
+  await toTheCheerOff(game, 'ch-09');
+  await toy(game, 'start').click();
+  await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 10_000 });
+  const engine = await game.page.context().newCDPSession(game.page);
+  await engine.send('Emulation.setCPUThrottlingRate', { rate: 5 });
+  // an eye and a finger inside of the page: they see each drawn picture, and nothing else
+  await game.page.evaluate(() => {
+    const grades: string[] = [];
+    Object.assign(globalThis, { grades });
+    let touched: Element | null = null;
+    let wide: Element | null = null;
+    const look = (): void => {
+      const ring = document.querySelector('[data-testid="match-ring"]');
+      const light = document.querySelector('[data-testid="match-light"]');
+      if (ring && light && ring !== touched) {
+        const { a } = new DOMMatrix(getComputedStyle(light).transform);
+        // before it is drawn for the first time it has the size of the seam as well
+        if (a > 1.5) wide = ring;
+        if (wide === ring && a < 1.03) {
+          touched = ring;
+          const at = {
+            bubbles: true,
+            pointerId: 1,
+            isPrimary: true,
+            clientX: 60,
+            clientY: innerHeight - 60,
+            button: 0,
+          };
+          ring.dispatchEvent(new PointerEvent('pointerdown', { ...at, buttons: 1 }));
+          setTimeout(() => dispatchEvent(new PointerEvent('pointerup', at)), 60);
+        }
+      }
+      const fan = document.querySelector('[data-testid^="fan-"]')?.getAttribute('data-testid');
+      if (fan && fan !== 'fan-closed' && grades.at(-1) !== fan) grades.push(fan);
+      if (!fan) grades.push('');
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  for (let turn = 0; turn < 3; turn++) {
+    await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 40_000 });
+    await toy(game, 'cheer').click();
+    await expect(toy(game, 'cheer')).toBeDisabled();
+  }
+  await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 40_000 });
+  await engine.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  const grades = await game.page.evaluate(() => (globalThis as unknown as { grades: string[] }).grades.filter(Boolean));
+  expect(grades.length).toBeGreaterThanOrEqual(2);
+  for (const grade of grades) expect(grade).toMatch(/fan-(great|perfect)/);
 });

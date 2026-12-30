@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-30 04:38
+by: 2026-12-30-a
 needs: [T-028, T-070]
 files: [apps/mobile/src/contracts/state.ts, apps/mobile/src/state/device.ts, apps/mobile/src/state/reminder.ts (new), apps/mobile/src/state/start.ts, apps/mobile/src/features/parents/*, packages/i18n/src/en/parents.ts, packages/i18n/src/es/parents.ts, apps/mobile/test/reminder.test.ts (new), e2e/reminder.spec.ts (new), docs/UX_BLUEPRINT.md, docs/ENGAGEMENT.md]
 verify: npx vitest run --project mobile reminder && npm run e2e -- reminder && npm run typecheck
@@ -56,3 +58,6 @@ from it and then never again: so it can never call somebody back who has gone. I
 - [ ] `apps/mobile/test/reminder.test.ts` proves E6: off at first, for grown-ups only, two a week at most, silent after the fourth time. The names of these tests stand in the row E6 of `docs/ENGAGEMENT.md` instead of `T-027`
 - [ ] Both languages were looked at, also with the permission refused
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

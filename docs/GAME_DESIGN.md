@@ -158,6 +158,9 @@ A turn-based contest where both teams cheer until the other side is so moved tha
 - The other side answers: tap in time to **hug the wind** and take up to 65 % less.
 - Early and late taps count alike. The youngest get half as much room again around the right moment, explorers a little less. Big buttons
   and screen readers need no ring: they always count as a great tap. Nobody has to have quick fingers.
+- A touch long before the ring is closed costs nothing: the ring goes on. So a double touch is never a soft cheer.
+- Friends who wait hop along with a special or a perfect cheer, a guest that is half moved begins to smile, and the last one asks a question
+  for the bench at the end. That is there to be seen and heard, and changes no result.
 - Soft spots double, grumbles halve. Bringing the right friends matters more than level.
 - Losing costs nothing. Wick suggests three strong friends, first of all those whose element would help, and every try leaves the others
   a little more moved: 15 % per try, at most half. Nobody is stuck for ever.
