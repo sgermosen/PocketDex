@@ -64,8 +64,16 @@ grown-up finger touches it), so the scene opens it.
 - The camera stands farther away and a little to the side in `encounter-*`, `campfire` and `photo`, and there is more haze between: the emulator draws less than one picture in a second, a picture moves the camera on by at most a tenth of a second (`loop.ts`), so it is still flying in.
   No fault, but nobody should judge the frame of a picture by these
 - 62 times *Unable to generate missing tangents for this model* in the log. We have no bumps that would need them, nothing is to be seen
-**Next:** `phone-my9ntwxc` (eight screens alone above the globe, walk, match, podium), then the eight soothing games (`game-…`) and the page that places the globe (`screen-place-globe`), as T-034 and T-071 have asked for: they are in the list since 05:15 UTC.
-**Missing:** step 5 for these.
+**`phone-my9ntwxc`** (05:00 to 05:23 UTC): garden, family, wardrobe, bag, settings, legal text, credits, meeting, walk, whole globe, evening, Cheer-Off, both podiums: 14 of 15. Beside the browser everything is the same: pictures drawn by hand, stitches, dashed circles, sliders, the tail of the
+bubble, the hyphen in the ribbon, glass, haze, letters. What was found:
+- `screen-legal` shows the settings again, still rising: whoever opens a sheet over a sheet in the parade gets the first one on slow machines. The text itself was seen in the browser
+- The app ended twice when a sheet closed: a function without the mark `'worklet'` (T-267, repaired)
+- `globe-asleep` was not ready after four minutes. The emulator draws less than one picture in a second, and the camera wants to arrive first. No fault
+- **On paper (`screen-family`, `screen-credits`) the clock and the battery of the phone are white on cream, nobody can read them.** In the browser the page of paper is noticed and `SystemBar` asks for dark letters (`e2e/less-motion.spec.ts`, last test). Since 06:04 UTC the parade asks Android itself
+  (`whiteClock` in `tools/parade.mjs`) and is red when its clock is white on paper; `phone-my9qckj1` shall say who did not listen
+**`phone-my9ohntx`** (05:31 to 05:46 UTC, green): the eight games and the page that places the globe. No crash. But the message *Pixel Launcher isn't responding* of the emulator covered the middle of all nine pictures. Android reads the switch `hide_error_dialogs` only when its screen changes, so it is
+set before the new size now, and the home screen is closed once.
+**Next:** `phone-my9px4ur` plays them again, together with the second phone (`screen-join`, `screen-pair`, for T-061) and the welcome (four steps, for T-030). Then compare them with the browser, and this is done.
 
 **Seen from outside** (2026-12-29-a, lane "settings", 04:36 UTC): the parade has no page yet that is mostly letters. Three lines would show one of each kind on the real Android app: `'screen-settings': screen('settings')`, `'screen-legal': screen('legal', { text: 'privacy-for-children' })` and
 `'screen-credits': screen('credits')`. What could look different there: the shadow and the tail of the bubble, dashed circles, the hyphen that does not break in the ribbon (U+2011 is not in our two fonts), and the string of the volume.

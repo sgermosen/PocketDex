@@ -3,8 +3,8 @@
  *
  * - In the south school begins in March, and every country lets its children out at another hour. So nobody names a month, and
  *   "three o'clock" is "a la salida": what everybody says at a school gate.
- * - Nadapack needs no translation: "nada" is the answer in every Spanish-speaking home. That is why the one who tells everything has
- *   to be Todopack.
+ * - "Nada" is the answer in every Spanish-speaking home, so the schoolbag that keeps quiet is Nadachila, and the one that tells
+ *   everything Todochila. Never -pack, as in English: "el pack" are naked pictures that somebody passes on, and schools warn of it.
  * - Two sayings: "vivito y coleando" (alive and wagging its tail), said of a snail, and "a mil por hora".
  */
 import type { FestivalText } from '../translate.ts';
@@ -25,6 +25,8 @@ export const festival: FestivalText = {
   creatures: {
     // ------------------------------------------------------------ the question at the gate, the answer in bed
     nadapack: {
+      // nada (nothing) at the gate + mochila
+      name: 'Nadachila',
       moment: 'Nació a la salida de la escuela, de un "¿qué hiciste hoy?" y de la respuesta más famosa del mundo: "Nada".',
       mischief: 'Dice "nada" mientras se le caen brillitos, dos piedras y un caracol vivito y coleando.',
       gift: 'Te guarda el día enterito hasta que te den ganas de contarlo.',
@@ -33,8 +35,8 @@ export const festival: FestivalText = {
       trick: 'Aquí no brilla nada',
     },
     yadapack: {
-      // nada (nothing) at three, todo (everything) at bedtime
-      name: 'Todopack',
+      // todo (everything) at bedtime + mochila
+      name: 'Todochila',
       moment: 'Nació diez segundos después de apagar la luz, de un "¿te cuento todo lo que hice hoy?".',
       mischief: 'Empieza por el desayuno. Cuando llega al recreo, quien escucha ya ronca.',
       gift: 'Te lo cuenta todo, pero todo. Solo hay que quedarse ahí, a oscuras, y preguntar: "¿Y luego?".',

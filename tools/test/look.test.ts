@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { alone } from '../alone.mjs';
 import { asText, readLog, wish, wishesIn } from '../look.mjs';
-import { dumped, fate, heard, troubles } from '../parade.mjs';
+import { dumped, fate, heard, troubles, whiteClock } from '../parade.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const TIME = '2026-12-30T02:55:12.1234567Z ';
@@ -93,7 +93,11 @@ describe('a look at the real app on an emulator', () => {
 
   it('hears what the app says about itself, and nothing else', () => {
     expect(heard('PARADE begins title-dark garden')).toEqual({ kind: 'begins', names: ['title-dark', 'garden'] });
-    expect(heard('PARADE photo title-dark 31')).toEqual({ kind: 'photo', name: 'title-dark', words: '31' });
+    expect(heard('PARADE photo credits 31 s, on paper')).toEqual({
+      kind: 'photo',
+      name: 'credits',
+      words: '31 s, on paper',
+    });
     expect(heard("'PARADE stumbles garden no pot is free'")).toEqual({
       kind: 'stumbles',
       name: 'garden',
@@ -101,6 +105,15 @@ describe('a look at the real app on an emulator', () => {
     });
     expect(heard('PARADE ends')).toEqual({ kind: 'ends' });
     expect(heard("'VRTMaterialManager lookup:', 'FOUND'")).toBeNull();
+  });
+
+  it('sees that nobody can read the clock of the phone on a page of paper', () => {
+    const edge = (words: string) =>
+      `  DisplayPolicy\n    mLastStatusBarAppearanceRegions=\n      ${words}\n    mSafeMode=false`;
+    const white = 'AppearanceRegion{ bounds=[0,0][540,1200]}';
+    expect(whiteClock(edge(white))).toBe(white);
+    expect(whiteClock(edge('AppearanceRegion{LIGHT_STATUS_BARS bounds=[0,0][540,1200]}'))).toBeNull();
+    expect(whiteClock('an older Android')).toBeNull();
   });
 
   it('collects complaints of the engine, each of them once', () => {

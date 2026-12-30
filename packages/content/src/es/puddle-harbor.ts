@@ -172,7 +172,7 @@ export const globe: GlobeText = {
     },
     moatilda: {
       moment: 'Nació diez minutos antes de que llegara el mar, cuando cuatro personas cavaban con una palita, dos cucharas y una chancla.',
-      mischief: 'Grita "¡más hondo, más hondo!" desde la torre más alta. La palita, ni la toca.',
+      mischief: 'Grita "¡más ancho, más ancho!" desde la torre más alta. La palita, ni la toca.',
       gift: 'No deja pasar ni una ola hasta que terminas la frase.',
       askTogether: '¿Qué quieres tanto que le harías un foso alrededor?',
       trick: 'Burbujas en el foso',
@@ -235,8 +235,8 @@ export const globe: GlobeText = {
       trick: '¡No mires!',
     },
     soggabond: {
-      // mojado + vagabundo
-      name: 'Mojabundo',
+      // empapado + nauseabundo
+      name: 'Empapabundo',
       moment: 'Nació en la mochila de natación que se quedó en el pasillo de un jueves al siguiente.',
       mischief: 'Abre la cremallera un centímetro, y la familia se va a vivir a la cocina.',
       gift: 'Se cuelga al sol hasta que vuelve a oler a vacaciones.',
@@ -299,7 +299,7 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ the bath duck
     rubberta: {
       moment: 'Nació en una bañera que ya no tenía agua, cuando alguien explicó: "Es que todavía estoy nadando".',
-      mischief: 'Se mete debajo de la alfombrita del baño hasta que la pisa una persona muy seria. ¡Cuic!',
+      mischief: 'Se mete debajo de la alfombrita del baño hasta que una persona muy seria le pone el pie encima. ¡Cuic!',
       gift: 'Siempre sale a flote. En los días malos te enseña cómo.',
       askTogether: 'De todo lo que flota, ¿qué te gusta más?',
       trick: 'Barba de espuma',
@@ -332,7 +332,7 @@ export const globe: GlobeText = {
       trick: 'Sombrero, barco, sombrero',
     },
 
-    // ------------------------------------------------------------ the very deep hole
+    // ------------------------------------------------------------ the hole at the beach, never deeper than the knees
     spadoodle: {
       moment: 'Nació de dos palitas iguales como dos gotas de agua. Solo que una era roja.',
       mischief: 'Cava siempre justo donde alguien acaba de estirar su toalla.',
@@ -343,9 +343,9 @@ export const globe: GlobeText = {
     holedini: {
       // hoyo + the famous escape artist
       name: 'Hoyudini',
-      moment: 'Nació cuando alguien grande dijo "te ayudo un minuto" y, dos horas después, solo se le veía el sombrero.',
+      moment: 'Nació cuando alguien grande dijo "te ayudo un minuto" y, dos horas después, era la única persona que seguía cavando.',
       mischief: 'Desaparece todas las noches y dice que es magia. Es la marea.',
-      gift: 'Te guarda un lugar fresquito y callado donde nadie te pide nada.',
+      gift: 'Cuando el hoyo te llega a las rodillas, deja de cavar, y el mar sube solito. ¡Tachán!',
       askTogether: 'Si caváramos hasta el otro lado del mundo, ¿quién nos saludaría?',
       trick: 'Nada por aquí',
     },

@@ -188,7 +188,7 @@ run from `(order - 1) * 40 + 1` for globes 1 to 8; 321 to 368 belong to the fest
 - **Legendary:** *Snowsolo*, the first flake, brave enough to go first.
 - **Crime:** he cleared the snow before the children woke up.
 
-### 8 · Dreamlight Library (`dreamlight-library`) · dream, shine, tune, breeze
+### 8 · Moonpage Library (`dreamlight-library`) · dream, shine, tune, breeze
 - **Place:** a library with no roof under the stars: book canyons, bookmark bridges, a moon you can turn like a page, and at the end the
   **Tick-Tock Tower**.
 - **Moments:** one more chapter, reading under the covers, imaginary friends, wishes, made-up languages, "tell me about when I was

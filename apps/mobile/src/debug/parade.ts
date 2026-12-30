@@ -191,7 +191,7 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
       say(`stumbles ${name} ${error instanceof Error ? error.message : String(error)}`);
     }
     await pause(1_500);
-    say(`photo ${name} ${Math.round((Date.now() - start) / 1000)}`);
+    say(`photo ${name} ${Math.round((Date.now() - start) / 1000)}${g.state().stageRests ? ' s, on paper' : ' s'}`);
     await pause(STILL);
   }
   say('ends');

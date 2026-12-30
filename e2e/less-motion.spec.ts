@@ -39,3 +39,16 @@ test('a ribbon that is held draws itself slowly', async ({ game }) => {
   expect(await ends(game), 'half a ribbon after a short while').toBe(false);
   await game.hold(['Hold'], () => expect.poll(() => ends(game), { timeout: 15_000 * PATIENCE }).toBe(true));
 });
+
+test('under a page of paper the 3D picture rests, and it wakes up again', async ({ game }) => {
+  test.setTimeout(120_000 * PATIENCE);
+  await game.page.emulateMedia({ reducedMotion: 'reduce' });
+  await game.open({ age: 'adult', stage: true });
+  const rests = () => game.do((g) => g.state().stageRests);
+  for (const page of ['credits', 'family'] as const) {
+    await game.do((g, page) => g.nav.push(page), page);
+    await expect.poll(rests, { message: page }).toBe(true);
+    await game.do((g) => g.nav.reset('globe'));
+    await expect.poll(rests, { message: `after ${page}` }).toBe(false);
+  }
+});

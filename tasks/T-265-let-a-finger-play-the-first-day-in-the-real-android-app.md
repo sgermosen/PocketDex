@@ -46,4 +46,14 @@ that can be touched and has no name for a screen reader.
 - [ ] Of the steps that were walked the app has counted nearly all
 
 ## Where it stands
-Just started.
+**Written and tried on this computer:** everything in `tools/finger/`: eyes and fingers (`Finger.java`, `hand.ts`), steps for the sensor of the emulator (`legs.ts`), somebody who plays (`player.ts`), the ribbon and the charms (`meeting.ts`), the phone (`phone.ts`) and the day (`play.ts`): attic, first
+friend, two thumbs, a walk, somebody in the Mist, campfire, opened again, garden, five tabs, Spanish. Unit tests: `npx vitest run --project tools finger`. `npm run look -- finger` starts it.
+
+**On GitHub it has not played yet.** Each try costs about 25 minutes, because the machines are busy:
+1. `The finger is gone (137)`, without a reason. 137 = killed. Android does that to a program itself when one of its threads has an accident, and tells it only to its own log
+2. `adb: device offline`: a phone hangs up when somebody asks for more rights. `phone.ts` waits until it answers again
+3. (05:48 UTC, `finger-my9proay`) 137 once more, before its first word. The question for the reason read the last 60 lines of a log in which hundreds are written in a second
+
+**Since then:** the finger is an ordinary guest of the cable and not root (only the clock needs that, for a moment, `turnTheClock`), an accident in a helper thread is printed and ends nothing, the first word is tried three times, and `lastWords()` reads the whole log for the tags that matter.
+
+**Next step:** read the fourth try. If it dies again and the reason does not help: `uiautomator dump` for the eyes and `input motionevent` for one finger work everywhere, two thumbs need `InputManager.injectInputEvent` from `Finger.java` alone, without `UiAutomation`.

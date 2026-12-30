@@ -1,8 +1,8 @@
 /** The list of words that we do not write: each entry with a sentence that it refuses and a good one that it lets through. */
 import { describe, expect, it } from 'vitest';
 import { FORBIDDEN_WORDS, forbiddenWord, translations, WHY_NOT, type Why } from '../src/index.ts';
-import { pattern } from '../src/words.ts';
-import { SENTENCES } from './support/sentences.ts';
+import { HEARD_IN_NAMES, heardInName, pattern } from '../src/words.ts';
+import { NAMES, SENTENCES } from './support/sentences.ts';
 
 const reasons = Object.keys(WHY_NOT) as Why[];
 const languages = Object.keys(FORBIDDEN_WORDS);
@@ -80,4 +80,28 @@ describe('a forbidden word', () => {
   it('is never looked for in the wrong language: one without a list fails', () => {
     expect(() => forbiddenWord('Olá!', 'pt')).toThrow('no list of forbidden words for "pt"');
   });
+});
+
+/** Two words become one name, and the rude one hides in the middle, where nobody looks for a whole word. */
+describe.each(languages)('a name in %s', (language) => {
+  const bad = NAMES[language]!.map(([name]) => ({ name: name.replace(/[[\]]/g, ''), part: /\[(.+)\]/.exec(name)![1]! }));
+
+  it('is refused for a part that everybody hears', () => {
+    for (const { name, part } of bad) expect(heardInName(name, language), name).toBe(part);
+  });
+
+  it('may look like a rude one', () => {
+    expect(NAMES[language]!.map(([, good]) => good).filter((good) => heardInName(good, language))).toEqual([]);
+  });
+
+  it('has an example for every part on the list', () => {
+    const parts = HEARD_IN_NAMES[language]!;
+    expect(parts.filter((part) => !bad.some(({ name }) => new RegExp(part, 'iu').test(name)))).toEqual([]);
+  });
+});
+
+it('a name is never compared with the list of the wrong language', () => {
+  expect(heardInName('Nadapack', 'en')).toBeNull();
+  expect(heardInName('Nadapack', 'es')).toBe('pack');
+  expect(() => heardInName('Olá', 'pt')).toThrow('no list of forbidden words for "pt"');
 });

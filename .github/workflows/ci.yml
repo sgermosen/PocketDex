@@ -1,15 +1,12 @@
-# Fast checks on every push. Needs no secret and no account.
+# Fast checks on every push, and the whole game in a browser every few hours. Needs no secret and no account.
 name: CI
 on:
   push:
     branches: [master, main, "claude/**"]
   pull_request:
-concurrency:
-  group: ci-${{ github.ref }}
-  # somebody pushes to the shared branch every few minutes: a run that is always stopped never says anything
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
+  actions: read
 env:
   EXPO_NO_TELEMETRY: 1
   CI: 1
@@ -17,15 +14,38 @@ env:
 jobs:
   check:
     name: Types, lint, tests, content
+    concurrency:
+      group: check-${{ github.ref }}
+      # somebody pushes to the shared branch every few minutes: a run that is always stopped never says anything
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     # five minutes are normal. On 30 December the servers of Ubuntu were so slow that 20 were not enough, and nobody saw the result
     timeout-minutes: 40
+    outputs:
+      whole: ${{ steps.whole.outputs.due }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: npm
+      # the whole game needs twelve of the twenty machines that GitHub gives us, and `npm run look` and the native apps would wait for an hour behind
+      # every push. So it is played two hours after the last time, for a pull request, and when a commit asks for it: [whole game]
+      - id: whole
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASKED: ${{ github.event_name == 'pull_request' || contains(join(github.event.commits.*.message), '[whole game]') }}
+        run: |
+          # the first one is there as soon as it begins, the second one when its first part is ready
+          last=$(for name in whole-game pictures-1; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name&per_page=1" --jq '.artifacts[].created_at'
+          done | sort | tail -1)
+          minutes=$(( ($(date +%s) - $(date -d "${last:-2026-01-01}" +%s)) / 60 ))
+          echo "It was played $minutes minutes ago. Asked for: $ASKED"
+          if [ "$ASKED" = true ] || [ "$minutes" -ge 120 ]; then echo 'due=true' >> "$GITHUB_OUTPUT"; fi
+      - if: steps.whole.outputs.due
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { name: whole-game, path: package.json, retention-days: 1 }
       - run: npm ci --no-audit --no-fund
       # every step says what it has to say, also when an earlier one is red: on a shared branch somebody is always in the middle of a file
       - run: npm run typecheck
@@ -53,6 +73,8 @@ jobs:
         if: ${{ !cancelled() }}
 
   e2e:
+    needs: check
+    if: ${{ !cancelled() && needs.check.outputs.whole }}
     # one machine alone would need six hours. More than twelve would leave no place for the native apps and for `npm run look`: GitHub gives us twenty at a time
     name: The real app against a real server, part ${{ matrix.part }} of 12
     strategy:

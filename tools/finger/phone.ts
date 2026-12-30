@@ -56,27 +56,38 @@ function answers(): void {
     pause();
   }
 }
-/** Only then we may move its clock to another place. The emulator lets us, a phone of somebody would not. */
-function mayTurnTheClock(): boolean {
-  for (let tries = 0; tries < 5; tries++) {
-    answers();
-    if (ask('id -u') === '0') return true;
-    try {
-      adb('root');
-    } catch {
-      // it has hung up in the middle of the answer
-    }
-    pause();
+/** root = it lets us do everything. The emulator agrees to that, a phone of somebody would not. */
+function become(who: 'root' | 'unroot'): void {
+  try {
+    adb(who);
+  } catch {
+    // it has hung up in the middle of the answer
   }
-  return false;
+  pause();
+  answers();
+}
+function moveTo(place: string): boolean {
+  try {
+    adb('shell', 'cmd', 'alarm', 'set-timezone', place);
+  } catch {
+    // it says so when we may not
+  }
+  return ask('getprop persist.sys.timezone') === place;
+}
+/** Everybody else on this phone, our finger too, is the ordinary guest of a cable: that is how every tool of Android is used. */
+function turnTheClock(place: string): boolean {
+  if (moveTo(place)) return true;
+  become('root');
+  const turned = moveTo(place);
+  become('unroot');
+  return turned;
 }
 
 export function phone(apk: string): Phone {
-  if (!mayTurnTheClock()) console.log('  this phone keeps its own time');
   answers();
+  if (!turnTheClock(wakingPlace(new Date()))) console.log('  this phone keeps its own time');
   const app = install(apk);
-  adb('shell', 'cmd', 'alarm', 'set-timezone', wakingPlace(new Date()));
-  console.log(`  on the phone it is ${ask('date')}`);
+  console.log(`  on the phone it is ${ask('date')}, and we are ${ask('id -un')}`);
   const [width, height] = SMALL.size.split('x').map(Number) as [number, number];
   return {
     app,

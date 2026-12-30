@@ -33,6 +33,12 @@ export function heard(line) {
   return kind === 'ends' ? { kind } : { kind, name, words: words.join(' ') };
 }
 
+/** Android says at its upper edge which windows lie on a light ground. null = its clock is dark, or this Android says nothing about it. */
+export function whiteClock(dump) {
+  const edges = dump.match(/AppearanceRegion\{[^}]*\}/g) ?? [];
+  return edges.length && !edges.some((one) => one.includes('LIGHT_STATUS_BARS')) ? edges.join(' ') : null;
+}
+
 /** Lines in the log of the phone that nobody would see in a picture. */
 const TROUBLE =
   /not registered yet|did you create it|unable to (load|generate)|failed to (load|compile|link)|error loading|cannot update shader|FATAL EXCEPTION|ReactNativeJS.*(Error|Invariant|Stumble )|E Viro/i;
@@ -230,8 +236,20 @@ async function play(apk) {
     if (news.kind === 'stumbles') said.push(`✘ ${news.name}: ${news.words}`);
     if (news.kind === 'photo') {
       photo(news.name);
+      // white letters on white paper: nobody can read the clock and the battery of the phone
+      const white = /on paper/.test(news.words) && whiteClock(ask('dumpsys window displays'));
+      if (white) {
+        // "apr=" is what a window has asked for: ours, or one that lies in front of it
+        const asked = ask(
+          `dumpsys window windows | grep -E "^ *Window #|apr=" | grep -o -E "Window\\{[^}]*\\}|apr=[A-Z_ ]*"`,
+        );
+        said.push(
+          `✘ ${news.name}: the clock of the phone is white on paper, ${white}`,
+          `    ${asked.split(/\s*\n/).join(' | ')}`,
+        );
+      }
       missing?.delete(news.name);
-      if (!said.some((one) => one.startsWith(`✘ ${news.name}:`))) said.push(`✓ ${news.name} (${news.words} s)`);
+      if (!said.some((one) => one.startsWith(`✘ ${news.name}:`))) said.push(`✓ ${news.name} (${news.words})`);
     }
     if (news.kind === 'ends') break;
   }

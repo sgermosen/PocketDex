@@ -20,8 +20,8 @@ export const festival: FestivalText = {
   creatures: {
     // ------------------------------------------------------------ painted hands
     thumblot: {
-      // pulgar + manchón
-      name: 'Pulgarchón',
+      // pulgar + garabato
+      name: 'Pulgarabato',
       moment: 'Nació de un pulgar azul en una puerta blanquísima, mientras toda la familia decía: "Yo no fui".',
       mischief: 'Deja huella en todo lo que está limpio y luego señala al bebé.',
       gift: 'Dice "fui yo" y se ofrece a pintar también la otra puerta, para que hagan juego.',

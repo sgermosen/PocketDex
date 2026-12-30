@@ -8,7 +8,7 @@ export const species = inRealm('crumb-kingdom', 121, [
     {
       id: 'hoptoast', name: 'Hoptoast', tint: ['#e0a050', '#fff0b8'],
       moment: 'Born the second the toast jumped out of the toaster and the whole sleepy family jumped with it.',
-      mischief: 'Waits in the toaster, very quietly, until your nose is right above it.',
+      mischief: 'Waits in the toaster, very quietly, until everybody has stopped looking.',
       gift: 'Gets up with you, so that nobody has to get up alone.',
       askTogether: 'What makes you jump, even when you know it is coming?',
       trick: ['backflip', 'Ding!'],
@@ -127,10 +127,10 @@ export const species = inRealm('crumb-kingdom', 121, [
     },
     {
       id: 'swapwich', name: 'Swapwich', tint: ['#e8b54d', '#7fae5a'], mood: 'curious', seal: 'triangle',
-      moment: 'Born on a school bench, when a cheese sandwich became two samosas and both sides thought they had won.',
-      mischief: 'Swaps lunches, hats and, on Fridays, left and right.',
+      moment: 'Born at a picnic with the neighbours, when a cheese sandwich became two samosas and both sides thought they had won.',
+      mischief: 'Swaps hats, chairs and, on Fridays, left and right.',
       gift: 'Lets you taste how it is at somebody else’s table.',
-      askTogether: 'Whose lunch would you like to try, and what would you give for it?',
+      askTogether: 'Whose dinner would you like to try, and what would you bring?',
       trick: ['split', 'Half and Half'], needs: { when: 'together' },
     },
     {

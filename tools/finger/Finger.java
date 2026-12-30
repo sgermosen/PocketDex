@@ -37,6 +37,8 @@ public final class Finger {
   private static UiAutomation phone;
 
   public static void main(String[] unused) {
+    // an accident in one of Android's own threads would take the whole program away without a word
+    Thread.setDefaultUncaughtExceptionHandler((thread, problem) -> problem.printStackTrace());
     try {
       listen();
     } catch (Throwable problem) {

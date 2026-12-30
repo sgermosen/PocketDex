@@ -311,6 +311,8 @@ export const controls = {
       },
       screen: debugTargets.nav?.current ?? null,
       stageReady: director.ready(),
+      /** A page lies on the whole 3D picture, or the app is away: nothing is drawn, and the clock of the phone is dark. */
+      stageRests: director.store.getState().covered,
     };
   },
   /** Opens screens directly: __game.nav.push('album'). */

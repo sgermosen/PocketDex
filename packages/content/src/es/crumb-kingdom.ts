@@ -122,7 +122,7 @@ export const globe: GlobeText = {
       // salto + tostada
       name: 'Saltostada',
       moment: 'Nació cuando el pan saltó de la tostadora. ¡Tin! Y la familia entera, medio dormida, saltó también.',
-      mischief: 'Espera en la tostadora, sin hacer ruido, hasta que asomas la nariz.',
+      mischief: 'Espera en la tostadora, sin hacer ruido, hasta que ya nadie está mirando.',
       // "las penas con pan son menos": sorrows are smaller with bread
       gift: 'Se levanta contigo, porque los lunes con pan son menos lunes.',
       askTogether: '¿Qué te hace saltar del susto, aunque sepas que ya viene?',
@@ -246,10 +246,10 @@ export const globe: GlobeText = {
     swapwich: {
       // cambiar + sándwich
       name: 'Cambiwich',
-      moment: 'Nació en el recreo, cuando un sándwich de queso se cambió por dos empanadas. De los dos lados pensaron lo mismo: "¡Gané!".',
-      mischief: 'Cambia almuerzos, gorros y, los viernes, la izquierda por la derecha.',
+      moment: 'Nació en un picnic con los vecinos, cuando un sándwich de queso se cambió por dos empanadas. De los dos lados pensaron lo mismo: "¡Gané!".',
+      mischief: 'Cambia gorros, sillas y, los viernes, la izquierda por la derecha.',
       gift: 'Con un solo bocado te lleva de visita a otra casa.',
-      askTogether: '¿Con quién cambiarías el almuerzo, y qué le darías tú?',
+      askTogether: '¿En casa de quién te gustaría cenar, y qué llevarías tú?',
       trick: 'Mitad y mitad',
     },
     picnicolas: {

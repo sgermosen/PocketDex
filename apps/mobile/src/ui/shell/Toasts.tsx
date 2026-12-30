@@ -29,6 +29,9 @@ const FROM_OUTSIDE = 90;
 /** Below something that can be touched a note only takes a small step, so that it never flies over a button. */
 const FROM_BELOW_A_BAR = 14;
 
+/** Where the way back ends, and a little air. */
+const BESIDE = SPACE.normal + TOUCH + SPACE.small;
+
 /** Mounted once by App.tsx. */
 export function Toasts({ top = 0, sheet = false }: ToastsProps) {
   const insets = useSafeAreaInsets();
@@ -62,6 +65,7 @@ interface NoteProps {
 }
 function Note({ note, others, room, way }: NoteProps) {
   const { calm, realm } = useTheme();
+  const { width } = useWindowDimensions();
   const tint = note.colour ?? realm.accent;
   const here = useSharedValue(0);
   const pulled = useSharedValue(0);
@@ -117,7 +121,7 @@ function Note({ note, others, room, way }: NoteProps) {
       <Animated.View
         style={[
           styles.note,
-          shape === 'beside' && styles.beside,
+          shape === 'beside' && [styles.beside, { maxWidth: width - BESIDE - SPACE.medium }],
           { borderColor: mix(tint, colours.paper, 0.35) },
           style,
         ]}
@@ -165,8 +169,7 @@ const styles = StyleSheet.create({
     backgroundColor: colours.paperLight,
     boxShadow: SHADOW.float,
   },
-  // the place begins at the edge of the screen: way back, and a little air
-  beside: { marginLeft: SPACE.normal + TOUCH + SPACE.small - SPACE.medium },
+  beside: { marginLeft: BESIDE - SPACE.medium },
   press: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -178,5 +181,6 @@ const styles = StyleSheet.create({
   },
   closer: { gap: SPACE.small, paddingRight: SPACE.normal },
   patch: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
-  text: { flexShrink: 1 },
+  // a long word in large letters: the letters give way, not the edge of the screen
+  text: { flexShrink: 1, minWidth: 0 },
 });

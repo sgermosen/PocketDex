@@ -4,7 +4,7 @@
  */
 import type { Grant, Objective, RawContent, Species } from '@game/core';
 import { CHARACTERS, ELEMENTS, MOODS, RARITIES, SEALS, TRICKS } from '@game/core';
-import { FORBIDDEN_WORDS, forbiddenWord, WHY_NOT } from './words.ts';
+import { FORBIDDEN_WORDS, forbiddenWord, heardInName, WHY_NOT } from './words.ts';
 
 export interface ContentProblem {
   level: 'error' | 'warning';
@@ -104,6 +104,8 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     for (const part of ['askTogether', 'gift'] as const)
       if (forbiddenWord(s[part], words, ['secrets'])) error(`${at} ${part}`, 'speaks about secrets: children should not be asked for them, talk about surprises instead');
     if (FOREIGN_NAME.test(s.name)) error(`${at} name`, 'sounds like another franchise');
+    const heard = heardInName(s.name, words);
+    if (heard) error(`${at} name`, `lets people hear "${heard}", and that ${WHY_NOT.rude}`);
     const other = names.get(s.name.toLowerCase());
     if (other) error(`${at} name`, `is already used by ${other}`);
     names.set(s.name.toLowerCase(), s.id);

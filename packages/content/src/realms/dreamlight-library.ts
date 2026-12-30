@@ -383,7 +383,7 @@ export const species = inRealm('dreamlight-library', 281, [
 export const realm: RealmDef = {
   id: 'dreamlight-library',
   order: 8,
-  name: 'Dreamlight Library',
+  name: 'Moonpage Library',
   tagline: 'The library with no roof',
   description: 'Books are canyons, bookmarks are bridges, and the moon turns like a page when somebody asks for one more.',
   theme: {
@@ -403,7 +403,7 @@ export const realm: RealmDef = {
   guardian: 'chronocle',
   wellName: 'Inkwell',
   intro: [
-    { speaker: 'nana', face: 'calm', text: 'The Dreamlight Library. It has no roof, because good stories need room upwards.' },
+    { speaker: 'nana', face: 'calm', text: 'The Moonpage Library. It has no roof, because good stories need room upwards.' },
     { speaker: 'wick', face: 'surprised', text: 'The moon has a page corner! But look, all the books are so... thin?' },
     { speaker: 'hurry', face: 'proud', text: 'Thawed! All six watches! So: once upon a time, the end! I shortened every story. Saves nine minutes a night!' },
     { speaker: 'nana', face: 'calm', text: 'Funny. When he was seven, he wanted one more chapter every night. He and his little clock.' },

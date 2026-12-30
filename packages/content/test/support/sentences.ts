@@ -355,6 +355,7 @@ export const SENTENCES: Record<string, Record<Why, Array<[bad: string, good: str
       ['El [pinche] lava los platos.', 'El tenedor pincha la papa.'],
       ['La [zorra] duerme bajo la manta.', 'El zorro duerme bajo la manta.'],
       ['La [perra] ladra dos veces.', 'La perrita ladra dos veces.'],
+      ['Duerme bajo la alfombra hasta que [la pisa] alguien.', 'Sigue las huellas, y el pastel lo pisa el gato.'],
     ],
     secrets: [
       ['¿Qué [secreto] me cuentas solo a mí?', '¿Qué sorpresa no vas a olvidar nunca?'],
@@ -362,4 +363,26 @@ export const SENTENCES: Record<string, Record<Why, Array<[bad: string, good: str
       ['Se come las galletas [a escondidas].', 'Juega a las escondidas.'],
     ],
   },
+};
+
+/** The same for names: what everybody hears in the middle of the bad one, and a good one that looks like it. Half of the bad ones were in the game. */
+export const NAMES: Record<string, Array<[bad: string, good: string]>> = {
+  en: [
+    ['[Spunk]in', 'Chunkin'],
+    ['[Spaz]zle', 'Dazzle'],
+    ['[Fanni]mal', 'Funnimal'],
+  ],
+  es: [
+    ['[Mojab]undo', 'Empapabundo'],
+    ['Ysi[grifo]', 'Ysivuela'],
+    ['Todo[pack]', 'Todochila'],
+    ['Pul[garch]ón', 'Pulgarabato'],
+    ['E[lefa]mano', 'Elefantasma'],
+    ['[Polla]saurio', 'Pollocóptero'],
+    ['[Choch]ocornio', 'Chocornio'],
+    ['[Verga]lleta', 'Avergonzorro'],
+    ['[Culo]bús', 'Robostáculo'],
+    ['[Pija]rdín', 'Electripijama'],
+    ['[Concha]tarra', 'Caracolchón'],
+  ],
 };

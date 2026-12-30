@@ -142,13 +142,13 @@ export function WardrobeScreen() {
     setLooked(null);
     if (DRESSED.some((slot) => slot === look.slot)) rolled.current.dress = false;
     if (state === 'worn' && comesOff(look.slot)) {
-      if (Date.now() - putOnAt.current < DOUBLE_TAP_MS) return;
+      if (services.clock.now() - putOnAt.current < DOUBLE_TAP_MS) return;
       feel.off();
       putOn({ [look.slot]: null });
       return tell(t('wardrobe.off', { name: look.name }));
     }
     if (state === 'owned') {
-      putOnAt.current = Date.now();
+      putOnAt.current = services.clock.now();
       putOn({ [look.slot]: look.id });
     }
     cheer();

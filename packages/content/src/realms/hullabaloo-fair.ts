@@ -27,7 +27,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
       mischief: 'Rings its bell at parked cars, ducks and people who have already jumped aside.',
       gift: 'Rides ahead, looks around the corner, and comes back to tell you what is there.',
       askTogether: 'What do you think is waiting around the next corner?',
-      trick: ['float', 'No Hands!'], needs: { hearts: 4, when: 'walked1km' },
+      trick: ['float', 'Ring, Ring, Glide'], needs: { hearts: 4, when: 'walked1km' },
     },
   ]),
 
@@ -44,7 +44,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
     {
       id: 'robstacle', name: 'Robstacle', tint: ['#f2b53a', '#5cc6cb'], mood: 'grumpy',
       moment: 'Born at the school gate, when the robot wanted a goodbye hug and its arms did not bend.',
-      mischief: 'Stands in the hall with both arms out and lets nobody past without a hug.',
+      mischief: 'Stands in the hall with both arms out and lets nobody past without a hug, a wave or a bow.',
       gift: 'Hugs you with all eight corners.',
       askTogether: 'How does a robot hug? Can you show me?',
       trick: ['hearts', 'Square Hug'],

@@ -29,7 +29,7 @@ export const globe: GlobeText = {
   outro: [
     /* quiltimoth */ 'Ya me acuerdo. Este retazo es el primer día de escuela. Y este, el día que nevó.',
     /* hurry */ '¿Mi pijama azul? ¿Guardaste... mi pijama azul? Yo... ¡No hay tiempo! ¡Me voy, me voy, me fui!',
-    /* wick */ 'Se le olvidó un reloj. ¿Y qué hora marca? ¡La hora de la siesta!',
+    /* wick */ 'Se le olvidó un despertador. ¿Y qué hora marca? ¡La hora de la siesta!',
     /* nana */ 'Un globo vuelve a brillar. Y en el siguiente... creo que oigo un jardín.',
   ],
   stages: {
@@ -136,7 +136,7 @@ export const globe: GlobeText = {
       // pareja + paraíso
       name: 'Parejaíso',
       moment: 'Nació en el fondo de la canasta de la ropa, cuando un calcetín perdido encontró a su media naranja.',
-      mischief: 'Te ata un zapato con el otro para que nunca se separen.',
+      mischief: 'Ata entre sí todos los calcetines del cajón para que nunca se separen.',
       gift: 'Enrolla a dos personas en un solo ovillo, bien calentito.',
       askTogether: '¿A quién te alegra siempre volver a ver?',
       trick: '¡Por fin juntos!',
@@ -241,8 +241,8 @@ export const globe: GlobeText = {
       trick: 'Doble voltereta',
     },
     stackaroo: {
-      // canguro + panqueque
-      name: 'Canguqueque',
+      // panqueque + canguro
+      name: 'Pancanguro',
       moment: 'Nació un domingo de "uno más y ya", "uno más y ya", "uno más y ya"... Nadie llevaba la cuenta.',
       mischief: 'Se va a saltos, como un canguro, con el desayuno en el bolsillo.',
       gift: 'Guarda un panqueque en el bolsillo para emergencias exactamente como esta.',
@@ -335,6 +335,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ barefoot at night
     blockle: {
+      // tropezar + trapezoide
+      name: 'Tropezoide',
       moment: 'Nació en el suelo del cuarto, un segundo antes de que lo encontrara un pie descalzo.',
       mischief: 'Espera en la oscuridad. Siempre con la punta hacia arriba.',
       gift: 'Puede ser casa, barco o pastel de cumpleaños.',

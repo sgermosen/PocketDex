@@ -52,7 +52,7 @@ export const species = inRealm('cozy-hollow', 1, [
     {
       id: 'pairadise', name: 'Pairadise', tint: ['#e4574c', '#3c5fa8'],
       moment: 'Born when two lost socks met again at the bottom of the basket.',
-      mischief: 'Ties your shoelaces together so that nobody is ever apart.',
+      mischief: 'Ties all the socks in the drawer together so that nobody is ever apart.',
       gift: 'Rolls two people into one warm ball.',
       askTogether: 'Who are you always happy to see again?',
       trick: ['hearts', 'Together Again'], needs: { when: 'together' },
@@ -162,7 +162,7 @@ export const species = inRealm('cozy-hollow', 1, [
       trick: ['backflip', 'Double Flip'],
     },
     {
-      id: 'stackaroo', name: 'Stackaroo', tint: ['#e5a24c', '#a8522f'],
+      id: 'stackaroo', name: 'Pancaroo', tint: ['#e5a24c', '#a8522f'],
       moment: 'Born on a Sunday when everyone wanted "just one more" and nobody was counting.',
       mischief: 'Hops off with the breakfast in its pouch.',
       gift: 'Has a pancake in its pocket for exactly this kind of emergency.',
@@ -262,7 +262,7 @@ export const species = inRealm('cozy-hollow', 1, [
   // ------------------------------------------------------------ barefoot at night
   ...family({ element: 'play', mood: 'grumpy', seal: 'zigzag', treat: 'jam-sandwich', ring: 1, build: 'sturdy' }, [
     {
-      id: 'blockle', name: 'Blockle', tint: ['#f2c14e', '#3a78b5'],
+      id: 'blockle', name: 'Blockturnal', tint: ['#f2c14e', '#3a78b5'],
       moment: 'Born on the bedroom floor, one second before a bare foot found it.',
       mischief: 'Waits in the dark. Always with a corner pointing up.',
       gift: 'Can become a house, a boat or a birthday cake.',
@@ -410,7 +410,7 @@ export const realm: RealmDef = {
   outro: [
     { speaker: 'quiltimoth', face: 'happy', text: 'I remember. This patch is the first day of school. This one is the day it snowed.' },
     { speaker: 'hurry', face: 'surprised', text: 'My blue pyjamas? You... kept my blue pyjamas? I... No time! Must dash!' },
-    { speaker: 'wick', face: 'laughing', text: 'He forgot one of his watches. It says: nap time!' },
+    { speaker: 'wick', face: 'laughing', text: 'He forgot an alarm clock. It says: nap time!' },
     { speaker: 'nana', face: 'proud', text: 'One globe is bright again. I think I hear a garden in the next one.' },
   ],
   stages: [
