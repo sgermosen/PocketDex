@@ -62,6 +62,29 @@ export function firstTry(families: readonly Played[]): number {
   return all.filter(Boolean).length / all.length;
 }
 
+export interface Hardest {
+  stage: string;
+  value: number;
+}
+const hardest = (list: Iterable<readonly [string, number]>): Hardest =>
+  [...list].reduce<Hardest>((most, [stage, value]) => (value > most.value ? { stage, value } : most), {
+    stage: '-',
+    value: 0,
+  });
+
 /** The Cheer-Off that took somebody longest. */
-export const mostTries = (families: readonly Played[]): number =>
-  Math.max(0, ...families.flatMap(({ diary }) => Object.values(diary.tries)));
+export const mostTries = (families: readonly Played[]): Hardest =>
+  hardest(families.flatMap(({ diary }) => Object.entries(diary.tries)));
+
+/** The stage that keeps the middle child longest, in outings. A diary has them in the order in which they were done. */
+export function longestStage(families: readonly Played[]): Hardest {
+  const took = new Map<string, number[]>();
+  for (const { diary } of families) {
+    let before = 0;
+    for (const [stage, outing] of Object.entries(diary.stages)) {
+      took.set(stage, [...(took.get(stage) ?? []), outing - before]);
+      before = outing;
+    }
+  }
+  return hardest([...took].map(([stage, list]) => [stage, median(list)] as const));
+}

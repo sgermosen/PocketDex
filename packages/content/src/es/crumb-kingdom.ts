@@ -162,7 +162,7 @@ export const globe: GlobeText = {
     beaterix: {
       // batir + Beatriz
       name: 'Batitriz',
-      moment: 'Nació cuando dos personas se repartieron las varillas de la batidora, y cada una juraba que la otra tenía más chocolate.',
+      moment: 'Nació cuando dos personas se repartieron las varillas de la batidora, y cada una juraba que la otra tenía más masa.',
       mischief: 'Tiene dos cabezas, y las dos gritan al mismo tiempo: "¡No es justo!".',
       gift: 'Reparte por los dos lados a la vez, hasta que dos narices se encuentran en el medio.',
       askTogether: '¿Qué queremos siempre tú y yo al mismo tiempo?',

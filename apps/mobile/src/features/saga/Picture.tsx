@@ -36,17 +36,22 @@ export function Picture({ realm, def, progress }: PictureProps) {
 
   const { match } = def;
   const low = window < 640;
-  const height = low ? 116 : match ? 176 : 164;
+  /** Three and more stand below the two buttons in the corners. */
+  const crowd = (match?.foes.length ?? 0) > 2;
+  const height = match ? (low && crowd ? 140 : low ? 116 : 176) : low ? 116 : 164;
   // a tired guest has its colours back
   const look = wonMatch(def, progress) ? 'friend' : 'misted';
   const guests = (match?.foes ?? []).flatMap(({ speciesId }) => content.speciesById.get(speciesId) ?? []);
-  const guest = Math.min(low ? 74 : 100, (width - SPACE.normal * 2) / Math.max(1, guests.length) - 4);
+  const guest = Math.min(
+    crowd ? (low ? 62 : 78) : low ? 74 : 100,
+    (width - SPACE.normal * 2) / Math.max(1, guests.length) - 4,
+  );
   return (
     <View style={[styles.paper, { height }]}>
       <View style={styles.print} onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}>
         {width ? <Landscape theme={realm.theme} width={width} height={height} sky={height * 0.62} /> : null}
         {match ? (
-          <View style={styles.guests} testID="guests">
+          <View style={[styles.guests, crowd && styles.crowd]} testID="guests">
             {width
               ? guests.map((species, i) => (
                   <Portrait key={`${species.id} ${i}`} species={species} size={guest} look={look} />
@@ -96,6 +101,7 @@ const styles = StyleSheet.create({
   },
   print: { flex: 1, borderRadius: ROUND.medium, overflow: 'hidden', backgroundColor: '#dce8f5' },
   kind: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: SPACE.small },
+  crowd: { paddingBottom: 14 },
   shade: {
     position: 'absolute',
     bottom: 20,

@@ -16,6 +16,8 @@ import {
 import { describe, expect, it } from 'vitest';
 import type { Beat, View } from '../../src/features/match/beats.ts';
 import { beatsOf, guestKey, viewOf } from '../../src/features/match/beats.ts';
+import { heartsNow, outcomeOf } from '../../src/features/match/outcome.ts';
+import { friendsOf } from '../../src/features/match/people.ts';
 import type { Move, Solo } from '../../src/features/match/solo.ts';
 import { begin, byFit, fitOf, justRight, move, report, sitDown, whoWouldHelp } from '../../src/features/match/solo.ts';
 
@@ -148,6 +150,43 @@ describe('who sits down on the chairs', () => {
     expect(sitDown(['a'], 'b', ['b'])).toEqual(['a', 'b']);
     expect(sitDown(['a', 'b', 'c'], 'd', ['d', 'c', 'x'])).toEqual(['a', 'd', 'c']);
     expect(sitDown(['a', 'b'], 'a', ['a'])).toEqual(['a', 'b']);
+  });
+});
+
+describe('the last card', () => {
+  const ending = (stage: StageDef, friends: string[], level: number, skill: number, team = 3) => {
+    const player = at(stage, friends, level);
+    player.team = player.team.slice(0, team);
+    const round = {
+      team: friendsOf(player.team, player, content),
+      hearts: player.team.map((uid) => heartsNow(player, uid)),
+    };
+    const { events, state } = run(player, playOut(begin(player, stage, content)!, skill));
+    return outcomeOf(events, state, stage, round, content);
+  };
+
+  it('won: the presents of the stage, and love for everybody who was there', () => {
+    const end = ending(PYJAMA, ['snoozle', 'fortling', 'plumpo'], 12, 0.9);
+    expect(end.won).toBe(true);
+    expect(end.grants).toEqual(PYJAMA.rewards);
+    expect(end.team).toHaveLength(3);
+    for (const { before, after } of end.team) expect(after).toBeGreaterThan(before);
+    expect(end.helper).toBeNull();
+    expect(end.guardian).toBeNull();
+  });
+  it('won against a guardian: it waits outside, and the presents come when it has been helped', () => {
+    const end = ending(QUILT, ['snoozle', 'fortling', 'plumpo'], 30, 0.9);
+    expect(end.guardian?.id).toBe(QUILT.match!.foes.at(-1)!.speciesId);
+    expect(end.grants).toEqual([]);
+  });
+  it('not tired yet: somebody who was not there would love to help, and nothing is handed out', () => {
+    const end = ending(QUILT, ['snoozle', 'fortling', 'plumpo'], 3, 0, 1);
+    expect(end).toMatchObject({ won: false, grants: [], guardian: null });
+    expect(end.helper).not.toBeNull();
+    expect(end.team.map(({ uid }) => uid)).not.toContain(end.helper!.uid);
+  });
+  it('says nobody when the best ones have been there already', () => {
+    expect(ending(QUILT, ['snoozle'], 3, 0).helper).toBeNull();
   });
 });
 

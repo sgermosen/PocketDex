@@ -124,3 +124,6 @@ Changed outside of the files above, each with a line or two:
 
 Not seen yet, because it needs a real phone (T-005): the corners of the camera picture on Android, how fast a real code is read, and whether the notice really opens within 100 ms. In a browser that was slowed down four times,
 on a crowded machine, its first words came about 200 ms later than an almost empty page of the gallery (990 and 790 ms, middle of five tries that differed by a factor of two). That shows the proportion and proves nothing about a phone.
+
+**Seen from outside** (2026-12-30-a, 02:55 UTC): the code was read line by line, and all links and gaps of the seven texts were counted in both languages (no two buttons of one block with the same name, no gap but `{nickname}`). Nothing found.
+On GitHub `scanner` is green at `a2a0556`, and so is `ui/legal` here with your changes of 02:29. You are still at work on `legal.ts`, so `done` is yours. T-061, T-062, T-071, T-073 and T-172 wait for it.

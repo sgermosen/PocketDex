@@ -1,10 +1,11 @@
 /** The targets of docs/GAME_DESIGN.md, section 16, and whether they are met. */
-import { DRY_TWIN, FREE_TWIN } from '../../packages/content/test/family/index.ts';
+import { DRY_TWIN, FREE_TWIN, LONG_ROADS } from '../../packages/content/test/family/index.ts';
 import type { Played } from './family-worker.ts';
 import {
   buttonsLeft,
   dayOf,
   firstTry,
+  longestStage,
   median,
   metMore,
   mostTries,
@@ -39,6 +40,8 @@ export interface Report {
 const GENTLE_LONGER = 4 / 3;
 /** A child of four hears "not yet" twice at the same Cheer-Off, not more often. */
 const LITTLE_TRIES = 3;
+/** A wall is something that no average shows: a week at the same stage, or a guest that never listens. */
+const WALL = { outings: 3, tries: 5 } as const;
 
 const within = (n: number, low: number, high: number): boolean => n >= low && n <= high;
 
@@ -60,7 +63,7 @@ export function targets({ families, twins, roads, days, globes, lostPages }: Rep
     number,
     number,
   ];
-  const [littleTries, littleMost] = [firstTry(of('little')), mostTries(of('little'))];
+  const [littleTries, littleMost] = [firstTry(of('little')), mostTries(of('little')).value];
 
   const all = (habit: string): Played[] => twins.filter((f) => f.habit === habit);
   const payers = Object.entries(FREE_TWIN).map(([habit, twin]) => ({
@@ -72,6 +75,11 @@ export function targets({ families, twins, roads, days, globes, lostPages }: Rep
   const [mostMet, strongest] = [most('met'), most('strength')];
 
   const finished = roads.filter((f) => globes.every((g) => f.diary.globes[g]));
+  const longest = LONG_ROADS.map(({ id }) => longestStage(roads.filter((f) => f.habit === id))).reduce((a, b) =>
+    b.value > a.value ? b : a,
+  );
+  const stubborn = mostTries(roads);
+  const noWall = longest.value <= WALL.outings && stubborn.value <= WALL.tries;
   const lastDay = roads.map((f) => Math.max(...dayOf([f], globes.at(-1)!)));
 
   return [
@@ -123,6 +131,12 @@ export function targets({ families, twins, roads, days, globes, lostPages }: Rep
       target: 'yes',
       result: `${finished.length} of ${roads.length} children, last one on day ${show(Math.max(...lastDay))} of daily walks`,
       met: roads.length > 0 && finished.length === roads.length,
+    },
+    {
+      measure: 'No wall on the way: outings for a stage, tries for a guest',
+      target: `at most ${WALL.outings} for the middle child, never more than ${WALL.tries} tries`,
+      result: `${show(longest.value)} (${longest.stage}), ${stubborn.value} tries (${stubborn.stage})`,
+      met: noWall,
     },
     {
       measure: 'Album pages that need money',

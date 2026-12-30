@@ -383,8 +383,11 @@ export const BALANCE = {
      * are won at the first try, all other Cheer-Offs nearly always.
      */
     toughGlow: 0.5,
-    /** Every try leaves the others a little more moved, so that nobody is stuck at a Cheer-Off for ever. */
-    easierPerTry: 0.1,
+    /**
+     * Every try leaves the others a little more moved, so that nobody is stuck at a Cheer-Off for ever. It never touches
+     * a first try. With 0.1 one four-year-old in forty needed six tries at the last guardian, with 0.15 nobody needs five.
+     */
+    easierPerTry: 0.15,
     easiest: 0.5,
     whirlEvery: 3,
     whirlPower: 1.6,

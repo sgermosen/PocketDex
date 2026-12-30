@@ -9,7 +9,7 @@ import type { AssetSource } from '../../contracts/services.ts';
 import { burst } from '../effects/Effects.tsx';
 import { HEARTS, TRICK_EFFECTS } from '../effects/recipes.ts';
 import type { MaterialName } from '../look/materials.ts';
-import { useSpriteMaterial } from '../look/sprite-materials.ts';
+import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
 import { size, turn } from '../place.ts';
@@ -157,7 +157,8 @@ export function Body({
 
 /** Dark spot under the feet. It keeps figures on the ground where the shadow of the sun is weak or switched off. */
 export function SoftShadow({ width, strength = 0.55 }: { width: number; strength?: number }) {
-  const material = useSpriteMaterial('glow', '#2b1f45', 'cover');
+  const ready = useSprites(['glow']);
+  const material = ready && spriteMaterial('glow', '#2b1f45', 'cover');
   return material ? (
     <ViroQuad
       position={[0, 0.012, 0]}

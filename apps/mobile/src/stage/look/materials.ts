@@ -1,6 +1,7 @@
 /** All named materials of the 3D stage and the one place that changes their uniforms. */
 import { ViroMaterials } from '@reactvision/react-viro';
-import { lessons, useKnown } from './engine-knows.ts';
+import { Linking } from 'react-native';
+import { createHeard } from './heard.ts';
 import type { ShaderPieces } from './shaders.ts';
 import * as shaders from './shaders.ts';
 
@@ -85,10 +86,12 @@ const TABLE = {
 export type MaterialName = keyof typeof TABLE;
 const NAMES = Object.keys(TABLE) as MaterialName[];
 export const engineName = (name: MaterialName): string => `stage-${name}`;
-const ENGINE_NAMES = NAMES.map(engineName);
 
 /** Must be drawn after everything that is solid. */
 export const seeThrough = (name: MaterialName): boolean => 'writesToDepthBuffer' in TABLE[name][0] && name !== 'sky';
+
+/** Any question would do that goes to the phone the same way as a new material does. This one changes nothing. */
+export const heard = createHeard(() => Linking.getInitialURL());
 
 const uses = (name: MaterialName, uniform: Uniform): boolean =>
   Object.values(TABLE[name][1]).some((piece) => (piece as shaders.ShaderPiece).uniforms.includes(` ${uniform};`));
@@ -96,7 +99,7 @@ const values = {} as Record<MaterialName, Map<Uniform, Vec4>>;
 const users = {} as Record<MaterialName, number>;
 let registered = false;
 
-/** Must run before the first model is shown. */
+/** Must run before the first model is shown. The engine knows them when `heard` says so. */
 export function registerMaterials(): void {
   if (registered) return;
   registered = true;
@@ -112,10 +115,9 @@ export function registerMaterials(): void {
       materialUniforms: uniforms.map((uniform) => ({ name: uniform, type: 'vec4', value: FIRST[uniform] })),
     };
   }
-  lessons.teach(definitions);
+  ViroMaterials.createMaterials(definitions as Parameters<typeof ViroMaterials.createMaterials>[0]);
+  void heard.told(Object.keys(definitions));
 }
-/** No view of the engine may be created earlier. */
-export const useMaterialsKnown = (): boolean => useKnown(ENGINE_NAMES);
 
 const push = (name: MaterialName, uniform: Uniform, value: Vec4): void =>
   ViroMaterials.updateShaderUniform(engineName(name), uniform, 'vec4', value);

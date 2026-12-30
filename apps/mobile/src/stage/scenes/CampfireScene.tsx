@@ -16,7 +16,7 @@ import type { Layer } from '../effects/recipes.ts';
 import { Air } from '../look/Air.tsx';
 import { paint } from '../look/materials.ts';
 import { campNight } from '../look/moods.ts';
-import { useSpriteMaterial, useSprites } from '../look/sprite-materials.ts';
+import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
 import { Weather } from '../look/Weather.tsx';
 import { loop } from '../loop.ts';
 import { seeded } from '../math.ts';
@@ -59,7 +59,7 @@ function Fire() {
   const latest = useRef(nodes);
   const [glow, setGlow] = useState(1);
   const sprites = useSprites(['glow']);
-  const halo = useSpriteMaterial('glow', '#ff8a34', 'shine');
+  const halo = sprites && spriteMaterial('glow', '#ff8a34', 'shine');
   useEffect(() => {
     let next = 0;
     paint('lamp', 'stage_lamp', [1, 0.06, 0, 0]);

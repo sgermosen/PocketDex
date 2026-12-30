@@ -495,11 +495,13 @@ test('a Spanish family without network, and somebody who has everything', async 
   await game.do((g, last) => g.nav.push('photo', { uids: ['all-0', 'all-5', `all-${last}`] }), many - 1);
   await game.at('photo');
   await game.tap('Yo');
-  await game.picture('has-everything', { also: ['small', 'tablet'], languages: ['es'] });
+  // behind the shoulder of a friend: the face can be touched, and whoever touches the shoulder means the friend
+  const behind = [/^"Yo\. Otra pose" and ".*" lie on top/];
+  await game.picture('has-everything', { also: ['small', 'tablet'], languages: ['es'], fine: behind });
   await game.tap('Globo');
   await game.page.getByRole('radio').last().click();
   await game.tap('Otra pose');
-  await game.picture('has-everything-far-away', { languages: ['es'] });
+  await game.picture('has-everything-far-away', { languages: ['es'], fine: behind });
   await game.page.getByTestId('photo-take').click();
   await expect(game.page.getByTestId('photo-another')).toBeVisible({ timeout: 40_000 });
   await game.picture('has-everything-print', { languages: ['es'] });

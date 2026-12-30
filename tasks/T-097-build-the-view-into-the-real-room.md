@@ -123,17 +123,17 @@ to three friends for a photo), and everything that has to be asked before the ca
 
 ## Done when
 - [ ] Both `verify` commands are green, and `npm run e2e -- stage` shows the same encounters as before
-- [ ] Tests prove the order of the entrance, and that nothing opens without the safety sentences, also the second time
-- [ ] Looked at in both languages: searching, Mist, true colours, three friends, every sign, camera refused. Five times in and out without an error in the console, and the Mist still thins afterwards
+- [x] Tests prove the order of the entrance, and that nothing opens without the safety sentences, also the second time
+- [x] Looked at in both languages: searching, Mist, true colours, three friends, every sign, camera refused. Five times in and out without an error in the console, and the Mist still thins afterwards
 - [ ] `npm run status -- --details`: in `room` only `tabletop` is missing, and `ar` is no longer in the list of texts
-- [ ] `docs/ARCHITECTURE.md` (AR replaces the stage) and G10 in `docs/COMPLIANCE.md` are up to date. A push with `[native]` builds both apps; real phones are T-005
+- [x] `docs/ARCHITECTURE.md` (AR replaces the stage) and G10 in `docs/COMPLIANCE.md` are up to date. A push with `[native]` builds both apps; real phones are T-005
 
 ## Where it stands
-- Step 1, one engine at a time: written (`director.ts` `engine` and `switchTo`, `clock.ts`, `Stage.tsx`), 16 tests green. The error boundary stands inside of `RealRoom.tsx`, around the camera
-- Step 2, one encounter for both pictures: written (`EncounterCast.tsx`). The Mist, the ribbon and the ring follow the friend now, because it walks over the carpet
-- Step 3, `entrance.ts`, `floor.ts`, `room.ts`: written, 33 tests green (`test/stage/room.test.ts`)
-- Step 4 and 5, `RealRoom.tsx`, `RoomScene.tsx`, `useRealRoom.ts`, `RoomSigns.tsx`: written and seen in the browser: searching, Mist, true colours, three friends, every sign
-- Step 6, one picture at a time and `forgetPicture()`: written. Step 7, `PretendRoom.tsx` and `__game.room(change)`: written
-- Step 8, words in both languages and `Question.link`: written. Step 9, gallery page `room` and `e2e/room.spec.ts`: written, runs
-- The three documents are up to date. `npm run e2e -- stage globe`: 28 tests green before the 12 minutes were over, encounters look as before
-- Next: `npm run e2e -- room` as a whole, five times in and out
+- **All nine steps are written and seen in the browser.** One engine at a time (`director.ts`, `clock.ts`, `Stage.tsx`), one encounter for both pictures (`EncounterCast.tsx`), entrance, floor and visit without
+  React (`stage/ar/entrance.ts`, `floor.ts`, `room.ts`), the room itself (`RealRoom.tsx`, `RoomScene.tsx`), the hook with `RoomSigns`, `forgetPicture`, the pretend room, the words, the gallery page `room`
+- Tests: `stage/room` and `stage/director` green. `e2e/room.spec.ts` has nine tests, five times in and out among them. It takes six minutes on a quiet computer with four processors and more than twelve on a busy one: then with
+  `-g` in two halves
+- **What nobody has seen: a real phone (T-005).** Look there first at: the shadow on the floor (material `shade`), the invisible box around a friend (material `touch`: the engine of the browser draws nothing, a phone could draw a
+  sheet), the 250 ms between two engines, whether the camera is on the picture of `snapshot()`, and Google's service on Android
+- The second pair of eyes: `__game.room({ support: 'full' })`, then `__game.nav.push('gallery', { page: 'room' })`. What to attack: two quick touches on the button, leaving in the middle of a question, another page above it
+- The doors in the screens and the globe on the table are T-098. The list of texts in `npm run status` shows `ar` as begun until this task is `done`

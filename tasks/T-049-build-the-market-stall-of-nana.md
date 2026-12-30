@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 01:00
 by: 2026-12-30-a
 needs: [T-021]
-files: [apps/mobile/src/features/shop/index.ts (new), apps/mobile/src/features/shop/ShopScreen.tsx (new), apps/mobile/src/features/shop/Offer.tsx (new), apps/mobile/src/features/shop/shelves.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/ui/game/CosmeticPicture.tsx (new), apps/mobile/src/ui/icons/cosmetics.ts (new), apps/mobile/src/ui/surfaces/Shelf.tsx (new), apps/mobile/src/ui/index.ts, packages/i18n/src/en/shop.ts, packages/i18n/src/es/shop.ts, apps/mobile/test/features/shop.test.ts (new), e2e/shop.spec.ts (new)]
+files: [apps/mobile/src/features/shop/index.ts (new), apps/mobile/src/features/shop/ShopScreen.tsx (new), apps/mobile/src/features/shop/Offer.tsx (new), apps/mobile/src/features/shop/shelves.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/ui/game/CosmeticPicture.tsx (new), apps/mobile/src/ui/icons/cosmetics.ts (new), apps/mobile/src/ui/surfaces/Shelf.tsx (new), apps/mobile/src/ui/surfaces/plate-width.ts (new), apps/mobile/src/ui/index.ts, packages/i18n/src/en/shop.ts, packages/i18n/src/es/shop.ts, apps/mobile/test/features/shop.test.ts (new), e2e/shop.spec.ts (new)]
 verify: npx vitest run --project mobile features/shop && npm run e2e -- shop
 parts: [screens/shop, texts/shop]
 ---
@@ -72,12 +72,20 @@ buying anything.
 - [ ] Pictures of all states were looked at on `phone`, `small` and `tablet`; `npm run check` is green
 
 ## Where it stands
-Built. It waits for a fresh head who plays it, then `done`.
+Built, then played by somebody else.
 
-- **Works:** every step. `Shelf` and `Plate` in the UI kit (gallery page `surfaces`, row in the guide), `shelves.ts` with a unit test over the whole content, the screen, both languages, nine flows in `e2e/shop.spec.ts`, two of its pictures with the 3D view.
+- **Works:** every step. `Shelf` and `Plate` in the UI kit (gallery page `surfaces`, row in the guide), `shelves.ts` with a unit test over the whole content, the screen, both languages, fourteen flows in `e2e/shop.spec.ts`, two of its pictures with the 3D view.
   All pictures on `phone`, `small` and `tablet` were looked at. The jar in the HUD opens the stall.
-- **Different from the steps, on purpose** (reasons in the journal, 2026-12-30-a): the shelves are the *footer* of `OnStage`, and the chosen thing with its button lies above them, so nothing moves below the finger. Plates are 104 points with names in up to three
-  lines, and 88 without names on low phones (less than 700 points, or large letters). After buying a line stands for 1.8 seconds where the button was. Nana's lines are shorter than here, so that the keeper can be seen on the smallest phone. The Spanish shelf of the treats is called
+- **Different from the steps, on purpose** (reasons in the journal, 2026-12-30-a): the shelves are the *footer* of `OnStage`, and the chosen thing with its button lies above them, so nothing moves below the finger. Plates find their width by themselves, with names in up to three
+  lines, and without names on low phones (less than 700 points, or large letters). After buying a line stands for 1.8 seconds where the button was. Nana's lines are shorter than here, so that the keeper can be seen on the smallest phone. The Spanish shelf of the treats is called
   *Merienda* (words of the editor): "Golosinas" does not fit into a quarter of 320 points.
-- **Missing:** the whole `npm run check` was not run by the builder (several people worked in one folder), so its box is open. *To the garden* appears by itself with the garden screen (T-043). Nobody has tried it on a phone with very large letters: the browser does not know them.
-- **Look at first:** 320 x 568 with the 3D view (`podium-frog.small`): hat and face can be seen, the feet are behind the button. And whether the jar in the HUD, touched while the stall is open at another shelf (`{ shelf: 'wardrobe' }`), should do nothing: today it opens the stall a second time.
+
+**Looked at by 2026-12-30-a:** played as five people, and repaired:
+- The jar in the HUD opened the stall a second time when it had been opened at another shelf (`nav/stack.ts`, for every screen)
+- A child who drummed for longer than two seconds went on buying baskets. Now the button stays away until the finger rests. Two quick taps on *Buy* also put the hat on, unasked
+- On the most common phone exactly three plates ended at the edge of the paper: nobody could see that there are twenty-one more things to wear, and the three baskets could be pushed by six points. The next plate always peeks in now, and the three baskets fit on the smallest phone
+- Large letters on the smallest phone pushed the shelf out of the screen, and the face of the keeper lay full size behind the card (`OnStage`, for every screen)
+- Screen readers said "Buy, 70": it is "Buy, 70 buttons" now, and what a thing does and why it cannot be had is said when it is touched. Families with *Read aloud* hear it as well
+- The same hat lay on the screen four times, and the button showed another one. *"It suits you"* about the glass of a globe became *"Oh, how lovely."* Hats lie on a table in the round picture
+
+**Cannot be tried here:** real screen readers and the letter size of a real phone (tested by hand-made letters at 1.3 times). *To the garden* appears by itself with the garden screen (T-043), whose test should touch it once.

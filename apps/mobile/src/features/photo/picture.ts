@@ -127,6 +127,11 @@ const SPOTS: ReadonlyArray<readonly [across: number, down: number]> = [
 ];
 /** In a frame everything moves a little towards the middle: a heart on a heart in the corner would be nothing but red. */
 const FRAMED = 0.74;
+const spotsOf = (tall: number, framed: boolean): Array<{ x: number; y: number }> =>
+  SPOTS.map(([x, y]) => {
+    const share = framed ? FRAMED : 1;
+    return { x: 0.5 + (x - 0.5) * share, y: (0.5 + (y - 0.5) * share) * tall };
+  });
 
 /** Nothing of a sticker is ever cut off. */
 export function inside(sticker: Sticker, tall: number): Sticker {
@@ -140,23 +145,27 @@ export function inside(sticker: Sticker, tall: number): Sticker {
 export function stick(stickers: readonly Sticker[], icon: StickerIcon, tall: number, framed = false): Sticker[] {
   const number = 1 + Math.max(0, ...stickers.map(({ id }) => Number(id)));
   const kept = stickers.slice(-(MOST_STICKERS - 1));
-  const away = ([x, y]: readonly [number, number]): number =>
-    Math.min(9, ...kept.map((one) => Math.hypot(one.x - x, one.y - y * tall)));
-  const spots = SPOTS.map(([x, y]): readonly [number, number] => {
-    const share = framed ? FRAMED : 1;
-    return [0.5 + (x - 0.5) * share, 0.5 + (y - 0.5) * share];
-  });
+  const away = ({ x, y }: { x: number; y: number }): number =>
+    Math.min(9, ...kept.map((one) => Math.hypot(one.x - x, one.y - y)));
+  const spots = spotsOf(tall, framed);
   const spot =
     spots.find((one) => away(one) > 0.2) ?? spots.reduce((best, one) => (away(one) > away(best) ? one : best));
   const made: Sticker = {
     id: String(number),
     icon,
-    x: spot[0],
-    y: spot[1] * tall,
+    ...spot,
     size: SIZES[0],
     turn: TURNS[number % TURNS.length]!,
   };
   return [...kept, inside(made, tall)];
+}
+/** A frame comes or goes: what lies where it was glued makes room for it. What a child has moved stays where the child wants it. */
+export function reframe(stickers: readonly Sticker[], tall: number, framed: boolean): Sticker[] {
+  const [before, after] = [spotsOf(tall, !framed), spotsOf(tall, framed)];
+  return stickers.map((one) => {
+    const at = before.findIndex(({ x, y }) => Math.hypot(one.x - x, one.y - y) < 0.004);
+    return at < 0 ? one : inside({ ...one, ...after[at]! }, tall);
+  });
 }
 const change = (stickers: readonly Sticker[], id: string, how: (one: Sticker) => Sticker): Sticker[] =>
   stickers.map((one) => (one.id === id ? how(one) : one));

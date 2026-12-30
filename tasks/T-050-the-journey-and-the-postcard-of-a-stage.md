@@ -78,14 +78,19 @@ small reason, with an end that can be seen: twelve stops per globe.
 - With large letters titles need two lines. Left-handed: the big step stays in the middle. Grey is not enough for "locked": the cloth has a shape
 
 ## Done when
-- [ ] A new player sees one stop to go to, a finished globe and all eight globes finished look right and have a big step
+- [x] A new player sees one stop to go to, a finished globe and all eight globes finished look right and have a big step
 - [ ] Every value of `nextStep` was reached in the browser test, and the big button does what it says
 - [ ] A child who cannot read sees from the pictures what to do for each of the 14 kinds of goals
-- [ ] Pictures of all states were looked at in English and Spanish, and the look-over has no complaints
+- [x] Pictures of all states were looked at in English and Spanish, and the look-over has no complaints
 - [ ] `npm run check` is green
 
 ## Where it stands
-All steps are built and both screens are registered: the shelf, the way, the big step, the postcard, the key, all texts in both languages, the unit tests and `e2e/saga.spec.ts` with ten tests.
-- Works: `npx vitest run --project mobile features/saga` and the type-check.
-- Missing: the first whole run of `e2e/saga.spec.ts`, and a look at all of its pictures.
-- The very next step: `npm run e2e -- saga`, then `.shots/saga/`.
+All eleven steps are built, both screens are registered, and somebody else can play it now.
+- **Works:** the shelf, the way, the big step, the postcard, the presents, the Lantern Key, all in both languages. `e2e/saga.spec.ts`: 10 of 10. Unit tests, `biome` and the types of the app are green. The pictures were
+  looked at on phone, small phone and tablet.
+- **Missing, because of others:** the garden (T-044) and "Cheer together" (`coop`) do not exist yet. Until then a feeding goal says "Let's go!" and the second button is left out. The test looks with
+  `nav.has` and presses both buttons as soon as the screens are there. Then tick the second line.
+- **Not ticked:** the third line. The stages use 13 of the 14 kinds of goals (`hatch` is in none), and each has its own picture (`.shots/saga/goals-*.png`), but no child has looked at them. The spool of thread for "let a
+  Brumigo grow" is the hardest to guess; it belongs to `ui/game/Goal.tsx`. The whole `npm run check` was not run here.
+- **Look at first:** `Path.tsx` on a phone lower than 640 points, where only one stop fits between shelf and button; and how the way moves on when a stage is cleared while its postcard lies open, which no test shows.
+- Nobody has seen it on a real phone. The Mist is only drawn while nothing lies above the journey: in the browser its drawing board broke when a story was closed.

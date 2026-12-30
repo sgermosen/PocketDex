@@ -483,7 +483,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'bw-08', title: 'A Page Full of Leaves', kind: 'album',
-      goals: [{ kind: 'discover', count: 5 }],
+      goals: [{ kind: 'discover', count: 4 }],
       bonus: [{ kind: 'purify', count: 1, ring: 2 }, { kind: 'ribbon', count: 2, seal: 'heart' }],
       intro: [{ speaker: 'nana', face: 'calm', text: 'Leaves go into the heaviest book. Flowers without stems go into the egg cup. That is how we keep a summer.' }],
       rewards: [{ type: 'item', id: 'looking-glass', qty: 1 }, { type: 'thread', amount: 120 }],

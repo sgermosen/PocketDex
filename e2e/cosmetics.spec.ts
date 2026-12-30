@@ -73,14 +73,47 @@ test('every glass around the globe', async ({ game }) => {
     expect(answer, id).toBeTruthy();
     await overview(game);
     await game.page.waitForTimeout(3_000);
-    await game.picture(id, { languages: ['en'] });
+    await game.picture(id, { languages: ['en'], also: ['small'] });
   }
 });
 
-test('our own edge from close by', async ({ game }) => {
+test('glass that this version does not know is clear', async ({ game }) => {
   test.setTimeout(150_000);
   await game.open({ age: 'kid', stage: true });
-  await game.do((g) => g.give([{ type: 'cosmetic', id: 'globe-starry' }]));
+  await game.do((g) => {
+    g.give([{ type: 'cosmetic', id: 'globe-berry' }]);
+    g.run({ type: 'wardrobe.equip', slot: 'globe', id: 'globe-berry' });
+    // the server has sent a newer list
+    g.stores.game.setState(({ content }) => ({
+      content: {
+        ...content,
+        cosmetics: content.cosmetics.map((one) =>
+          one.id === 'globe-berry' ? { ...one, style: { fx: 'lava', colors: ['#ff3b1f', '#3a0d05'] } } : one,
+        ),
+      },
+    }));
+    g.scene({ kind: 'globe', view: 'overview' });
+  });
+  await overview(game);
+  // a small finger drums on the shelf, and the globe goes away in the middle of it
+  await game.do(async (g) => {
+    g.give([{ type: 'cosmetic', id: 'globe-starry' }]);
+    for (let i = 0; i < 24; i++) {
+      g.run({ type: 'wardrobe.equip', slot: 'globe', id: i % 2 ? 'globe-starry' : 'globe-berry' });
+      if (i === 11) g.scene({ kind: 'title', lit: true });
+      if (i === 17) g.scene({ kind: 'globe', view: 'overview' });
+      await new Promise((resolve) => setTimeout(resolve, 40));
+    }
+    g.run({ type: 'wardrobe.equip', slot: 'globe', id: 'globe-berry' });
+  });
+  await overview(game);
+  await game.picture('globe-unknown', { languages: ['en'] });
+});
+
+test('our own edge from close by', async ({ game }) => {
+  test.setTimeout(300_000);
+  await game.open({ age: 'kid', stage: true });
+  await game.do((g, ids) => g.give(ids.map((id) => ({ type: 'cosmetic', id }))), GLASSES);
   await game.do(async (g, edge) => {
     g.run({ type: 'outing.start', together: true });
     await g.place(edge);
@@ -88,7 +121,7 @@ test('our own edge from close by', async ({ game }) => {
     await g.strollTo(0, edge - 22);
   }, BALANCE.reach.defaultGlobeM);
   await game.do((g) => g.scene({ kind: 'globe', view: 'follow' }));
-  for (const id of ['globe-classic', 'globe-starry']) {
+  for (const id of GLASSES) {
     await game.do((g, id) => g.run({ type: 'wardrobe.equip', slot: 'globe', id }), id);
     expect(await game.do((g) => g.stage(40_000, true)), 'the scene should be ready').toBe(true);
     await game.picture(`edge-${id}`, { languages: ['en'] });
@@ -113,21 +146,23 @@ test('in calm motion the aurora stands still', async ({ game }) => {
   expect((await edge()).equals(before)).toBe(true);
 });
 
-test('on the keeper, from the front and from the side', async ({ game }) => {
+test('on the keeper, from the front, from the side and from behind', async ({ game }) => {
   test.setTimeout(150_000);
   await game.open({ age: 'kid', stage: true });
   await game.do((g) => {
-    const equipped = { hat: 'hat-bobble', pack: 'pack-leaf', lantern: 'lantern-quilt', ribbon: 'ribbon-hearts' };
+    const equipped = { hat: 'hat-bobble', pack: 'pack-leaf', lantern: 'lantern-quilt', ribbon: 'ribbon-rainbow' };
     const { avatar } = g.state().player.profile;
     g.scene({ kind: 'showcase', subject: { keeper: { avatar, equipped } }, realm: 'cozy-hollow' });
   });
   expect(await game.do((g) => g.stage(40_000, true)), 'the scene should be ready').toBe(true);
   await game.picture('worn-front', { languages: ['en'] });
   const { mouse } = game.page;
-  await mouse.move(60, 400);
-  await mouse.down();
-  await mouse.move(330, 400, { steps: 12 });
-  await mouse.up();
-  await game.page.waitForTimeout(1_500);
-  await game.picture('worn-side', { languages: ['en'] });
+  for (const view of ['side', 'back']) {
+    await mouse.move(60, 400);
+    await mouse.down();
+    await mouse.move(330, 400, { steps: 12 });
+    await mouse.up();
+    await game.page.waitForTimeout(1_500);
+    await game.picture(`worn-${view}`, { languages: ['en'] });
+  }
 });

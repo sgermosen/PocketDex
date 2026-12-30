@@ -1,0 +1,51 @@
+# The browser tests of one screen on a machine of GitHub, for somebody whose own computer is busy or has no browser: npm run look -- album -g "new"
+# The wish stands in the message of a pushed commit ("Look <name>: <files> | <titles>"), results and pictures come back in the log (tools/look.mjs).
+name: Look
+on:
+  push:
+    branches: ["claude/**"]
+permissions:
+  contents: read
+env:
+  EXPO_NO_TELEMETRY: 1
+  CI: 1
+
+jobs:
+  wishes:
+    name: Wishes
+    if: contains(join(github.event.commits.*.message), 'Look ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: { wishes: "${{ steps.read.outputs.wishes }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - id: read
+        env: { MESSAGES: "${{ toJSON(github.event.commits.*.message) }}" }
+        run: node tools/look.mjs --wishes >> "$GITHUB_OUTPUT"
+
+  look:
+    name: Look ${{ matrix.wish.name }}
+    needs: wishes
+    if: needs.wishes.outputs.wishes != '[]'
+    strategy:
+      fail-fast: false
+      matrix: { wish: "${{ fromJSON(needs.wishes.outputs.wishes) }}" }
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # the machine has everything that a browser needs, because it brings browsers of its own
+      - run: npx playwright install chromium
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: build/assets
+          key: assets-${{ hashFiles('packages/creature-factory/src/**', 'packages/sound-factory/src/**', 'packages/glb/src/**', 'packages/content/looks/**') }}
+          restore-keys: assets-
+      - run: test ! -f build/assets/manifest.json || node tools/bundle-assets.mjs
+      - env: { FILES: "${{ matrix.wish.files }}", TITLES: "${{ matrix.wish.titles }}" }
+        run: node tools/look.mjs --here "$FILES" "$TITLES"

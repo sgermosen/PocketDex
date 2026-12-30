@@ -14,6 +14,7 @@ import {
   move,
   nextPose,
   peel,
+  reframe,
   resize,
   SIZES,
   STICKERS,
@@ -126,6 +127,17 @@ describe('stickers', () => {
     for (const { x, y, size } of glue(2, true, 1)) {
       expect(Math.min(x, 1 - x) - size / 2).toBeGreaterThan(0.12);
       expect(y - size / 2).toBeGreaterThan(0.12);
+    }
+  });
+  it('make room for a frame and come back when it goes, but what a child has moved stays', () => {
+    const all = move(glue(3), '2', { x: -0.1, y: 0.2 }, TALL);
+    const framed = reframe(all, TALL, true);
+    expect(framed[0]!.x).toBeGreaterThan(all[0]!.x);
+    expect(framed[1]).toEqual(all[1]);
+    const back = reframe(framed, TALL, false);
+    for (const [i, one] of all.entries()) {
+      expect(back[i]!.x).toBeCloseTo(one.x);
+      expect(back[i]!.y).toBeCloseTo(one.y);
     }
   });
   it('a ninth makes the oldest one go, and takes its place', () => {

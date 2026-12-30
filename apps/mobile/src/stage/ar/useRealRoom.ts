@@ -148,7 +148,14 @@ export function useRealRoom(mode: ArMode | null): RealRoom {
   const enter = useCallback((): Promise<boolean> => {
     // small fingers touch twice
     asking.current ??= (async () => {
-      if (!latest.current.may || !(await entrance.enter())) return false;
+      if (!latest.current.may) return false;
+      try {
+        if (!(await entrance.enter())) return false;
+      } catch {
+        // a phone that does not answer is a phone that cannot do it now
+        noteWhy('broken');
+        return false;
+      }
       const { mode: now, may, alive } = latest.current;
       if (!may || !alive || !now) return false;
       setMine(true);

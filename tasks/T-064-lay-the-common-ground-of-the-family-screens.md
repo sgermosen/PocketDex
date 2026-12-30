@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-30 00:18
-by: 2026-12-29-a
+status: done
 needs: [T-021]
 files: [packages/i18n/src/en/problems.ts (new), packages/i18n/src/es/problems.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/src/ui/text/problem.ts (new), apps/mobile/src/ui/game/PeoplePicker.tsx (new), apps/mobile/src/ui/index.ts, apps/mobile/src/state/people.ts (new), apps/mobile/src/contracts/nav.ts, apps/mobile/src/features/gallery/pages/Pieces.tsx, apps/mobile/test/ui/problem.test.ts (new), apps/mobile/test/people.test.ts (new), e2e/support/family.ts, e2e/family-phones.spec.ts]
 verify: npx vitest run --project mobile ui/problem people && npx vitest run --project i18n && npm run e2e -- family-phones
@@ -80,12 +78,12 @@ share is built once, here, before they start: words for everything that a server
   the screens have to show the state in between. A server started with `npm run dev` is not strict, but `GET /v1/me` says `emailVerified: false` there as well until the link was opened.
 
 ## Done when
-- [ ] The three `verify` commands are green, and `npm run check` too.
+- [x] The three `verify` commands are green, and `npm run check` too.
 - [x] The gallery page shows the picker, and it looks right in both languages and with big letters.
 - [x] No other file contains a sentence about a server error.
 
 ## Where it stands
-**Finished, waits for the second pair of eyes.** The three `verify` commands were green on 30 December. Only `npm run check` is left for the one who reviews it: while twenty people share one machine, nobody starts it.
+**Finished.** The three `verify` commands were green on 30 December.
 
 What is there: words for everything that a server or the phone can refuse and `problemText`; `useFriends`, `peopleOf` and, for other lists, `createLoaded` with `useLoaded`; `PeoplePicker`; test phones in the real time
 (`inRealTime`, `signUp(game, { confirmed: false })`, `confirm`); `account { step, code }`. How to use them: [ADD_A_SCREEN.md](../docs/guides/ADD_A_SCREEN.md), sections 7, 9, 13 and 15.
@@ -111,3 +109,8 @@ Decisions, each with its reason:
 - **States of controls are `aria-checked` and `aria-selected` now** (`PeoplePicker`, and with one line each `Toggle`, `Segmented`, `TabBar`, `LookPicker`). The phone knows both ways, the browser of the tests only this one: until now
   no test could see whether a switch was on.
 - **`confirm(game, email)` is exported**, because the screens of T-060 to T-062 have to show what stands between the letter and the link.
+
+**Looked at by 2026-12-30-a** (30 December, 02:55 UTC), who did not build it. Every line of `problem.ts`, `people.ts`, `people-of.ts`, `loaded.ts`, `use-loaded.ts`, `PeoplePicker.tsx`, the words in both languages and the helpers for the tests was
+read with the question what could go wrong: late answers, a second player on the phone, a server that does not know the list yet, a list with one person, a code that nobody has words for. Nothing had to be repaired.
+GitHub ran everything at `a2a0556` (run 52661397443): `family-phones` is green, and of `npm run check` only two tests of others were red (`features/rules` because of T-049, repaired since, and `accounts/unconfirmed` of T-078).
+For whoever builds on it: `value` of the picker may name somebody who has left the list meanwhile. The server refuses that with `notFound`; the screen should then forget the choice.

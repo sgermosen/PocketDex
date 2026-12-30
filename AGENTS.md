@@ -71,6 +71,7 @@ npm run assets       # build 3D models and sounds: 5 minutes the first time, the
 npm run dev          # everything local, no accounts needed: app http://localhost:8081, console http://localhost:5173, server http://localhost:8787/healthz
 npm run check        # types, lint, unit tests, recipes, content, backlog: about 4 minutes, must be green before you say "done"
 npm run e2e          # the real app in headless Chromium against a real server
+npm run look -- album  # the same on a machine of GitHub, for a computer that is busy: saves, runs e2e/album.spec.ts there and brings back what it said and all pictures
 npm run simulate     # balance targets: run it whenever you change balance.ts
 npm run playable     # the game as plain files for a web page, to show it to people without a phone
 ```

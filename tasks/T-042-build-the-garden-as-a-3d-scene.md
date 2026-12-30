@@ -135,3 +135,6 @@ Decisions, each with its reason:
 - *The front lamp shines also with low quality*, only the one behind is left out: without it the night was dark on just the phones that have the weakest screens
 - *A heap of earth with a hollow lies in empty pots and under the seedling*: an empty pot of plain earth looked finished. Now one sees that something belongs in there
 - *How many friends can be seen is decided once per visit*: a phone that finds out while somebody looks that it is slow must not send half of the family away
+
+**Seen from outside** (2026-12-30-a, T-176): `look/sprite-materials.ts` has changed. `spriteMaterial` is `null` until the engine has heard of the material (on the iPhone the sheet was faster and stayed grey), `useSprites` draws again by itself when it has.
+`GardenLights.tsx` is right as it is: always `sprites && spriteMaterial(...)`, in the component that calls `useSprites`. A test looks after that (`stage/heard`).

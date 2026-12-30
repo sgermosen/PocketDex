@@ -194,10 +194,10 @@ describe('trying again', () => {
   };
 
   it('gets a little easier every time, but never too easy', () => {
-    const totals = [0, 1, 2, 3, 4, 5, 50].map((n) => after(n).reduce((sum, x) => sum + x, 0));
-    for (let i = 1; i < 6; i++) expect(totals[i]).toBeLessThan(totals[i - 1]!);
-    expect(totals[6]).toBe(totals[5]);
-    expect(totals[6]! / totals[0]!).toBeCloseTo(B.easiest, 1);
+    const totals = [0, 1, 2, 3, 4, 50].map((n) => after(n).reduce((sum, x) => sum + x, 0));
+    for (let i = 1; i < 5; i++) expect(totals[i]).toBeLessThan(totals[i - 1]!);
+    expect(totals[5]).toBe(totals[4]);
+    expect(totals[5]! / totals[0]!).toBeCloseTo(B.easiest, 1);
   });
 
   it('nobody has to train before the next try: a team that is far too small gets through one day', () => {

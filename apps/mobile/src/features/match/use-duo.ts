@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import type { StageCue } from '../../contracts/stage.ts';
 import { playFx } from '../../fx/index.ts';
@@ -21,13 +21,6 @@ export function useDuo() {
   const spin = useSharedValue(0);
   const next = useRef(1);
   const moves = useRef({ hop, push });
-  const waves = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (waves.current) clearTimeout(waves.current);
-    },
-    [],
-  );
 
   const play = useCallback(
     (cue: StageCue): void => {

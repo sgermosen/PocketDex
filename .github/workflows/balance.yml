@@ -23,7 +23,7 @@ env:
 
 jobs:
   simulate:
-    name: Twelve targets, two hundred families
+    name: Thirteen targets, two hundred families
     runs-on: ubuntu-latest
     # it takes about two minutes, most of them for the installation
     timeout-minutes: 30

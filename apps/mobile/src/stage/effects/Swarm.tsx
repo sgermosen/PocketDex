@@ -3,7 +3,7 @@ import { ViroNode, ViroQuad } from '@reactvision/react-viro';
 import type { RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { Blend } from '../look/sprite-materials.ts';
-import { useSpriteMaterials } from '../look/sprite-materials.ts';
+import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
 import type { SpriteName } from '../look/sprites.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
@@ -26,7 +26,7 @@ export interface SwarmProps {
 }
 const HIDDEN: V3 = [0.0001, 0.0001, 0.0001];
 
-function One({ i, material, move, turned }: Pick<SwarmProps, 'move' | 'turned'> & { i: number; material: string }) {
+function One({ i, color, sprite, blend, move, turned }: Omit<SwarmProps, 'colors'> & { i: number; color: string }) {
   const node = useRef<ViroNode>(null);
   const latest = useRef(move);
   useEffect(() => {
@@ -45,7 +45,9 @@ function One({ i, material, move, turned }: Pick<SwarmProps, 'move' | 'turned'> 
       }),
     [i],
   );
-  return (
+  const ready = useSprites([sprite]);
+  const material = ready && spriteMaterial(sprite, color, blend);
+  return material ? (
     <ViroNode
       ref={node as RefObject<ViroNode>}
       scale={HIDDEN}
@@ -60,11 +62,17 @@ function One({ i, material, move, turned }: Pick<SwarmProps, 'move' | 'turned'> 
         ignoreEventHandling
       />
     </ViroNode>
-  );
+  ) : null;
 }
 
-export function Swarm({ sprite, colors, blend, ...way }: SwarmProps) {
+export function Swarm({ colors, ...way }: SwarmProps) {
+  const ready = useSprites([way.sprite]);
   const [first] = useState(colors);
-  const materials = useSpriteMaterials(sprite, first, blend);
-  return materials?.map((material, i) => <One key={i} i={i} material={material} {...way} />);
+  return ready ? (
+    <>
+      {first.map((color, i) => (
+        <One key={i} i={i} color={color} {...way} />
+      ))}
+    </>
+  ) : null;
 }
