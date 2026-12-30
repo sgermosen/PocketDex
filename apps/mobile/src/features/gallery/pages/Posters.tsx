@@ -26,6 +26,8 @@ const PHONE = 360;
 const TOP = 1.5;
 const TABLET = 700;
 const GAP = SPACE.small;
+/** Room for the words beside the picture, and too little of it. */
+const TICKETS = [PHONE - 2 * SPACE.normal, 200] as const;
 const guests = friends.map(({ id }) => id);
 
 export function Posters({ first = '1' }: { first?: string | undefined }) {
@@ -79,7 +81,11 @@ export function Posters({ first = '1' }: { first?: string | undefined }) {
           <Smaller key={event.id} width={Math.max(gate, part(3))}>
             <View style={styles.paper}>
               <Guests ids={guests.slice(0, 3)} width={PHONE - 2 * SPACE.normal} inks={inks} />
-              <Ticket icon="thread" text="More thread these days" inks={inks} />
+              {TICKETS.map((width) => (
+                <View key={width} style={{ width }}>
+                  <Ticket icon="thread" text="More thread these days" width={width} inks={inks} />
+                </View>
+              ))}
             </View>
           </Smaller>
         ))}

@@ -191,6 +191,7 @@ test('while the moon covers the sun nobody at the door says "Eyes up", and when 
   await expect(game.text(/^Today the moon covers the sun/)).toBeVisible();
   await expect(game.text('Eyes up.')).toHaveCount(0);
   await expect(part(game, 'door-lets-go')).toHaveCount(0);
+  await expect(game.page.getByTestId('wings')).toHaveCount(0);
   await game.picture('7-eclipse', { also: ['small', 'tablet'] });
 
   // the door looks again as soon as somebody comes back to it

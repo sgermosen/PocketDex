@@ -9,6 +9,7 @@ import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useSession } from '../../state/index.ts';
 import {
+  both,
   IconButton,
   Page,
   READING_WIDTH,
@@ -20,6 +21,7 @@ import {
   sizeOf,
   useAskForSizes,
   useEdges,
+  useSamePlace,
   useText,
   useTheme,
   Words,
@@ -39,8 +41,12 @@ export function SettingsScreen() {
   const ar = useRealRoom();
   const { sound, comfort, read } = useMemo(() => rowsOf({ ar, reducedMotion, isKid }), [ar, reducedMotion, isKid]);
   const texts = LEGAL[languageOf(language)];
-  const { above, below, scrolls } = useEdges();
+  const { above, below, scrolls: edges } = useEdges();
   const place = useKeptPlace(language);
+  const scrolls = both(
+    edges,
+    useSamePlace((y) => place.list.current?.scrollTo({ y, animated: false })),
+  );
   const version = `${t('common.word.game')} ${services.device.version}`;
 
   return (

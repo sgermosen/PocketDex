@@ -68,5 +68,9 @@ without a word (`runsDown()`) · *Unexpected end of JSON input* when somebody el
 - [ ] `looks:check` has no warning left that nobody has decided about
 - [ ] The two sheets were looked at by somebody who did not make the change
 
+**Seen from outside** (2026-12-29-a, lane "little-world", 08:42 UTC): *models are not quite closed.* In an evening walk, 390 x 844 without smoothing, about a dozen single points of light and sky shine through the lower half of the roof of `home-lantern`. Counted in the finished files (corners at the same place are one corner): 51 edges with a triangle on
+only one side, all between 0.58 and 0.74 of its height, and that is this roof. `lantern-gate` has 56, `gold-lantern-post` 146. Of the 86 things and 365 creatures that are built, 216 have an edge on which a corner of the neighbour lies in the middle, and there a point of the background can shine through; the most in Tiptoegether (160), Alphacrobat (112),
+Beaterix (105), Allofuss and Pufftridge (104). Not proven: that this is the reason in the roof, where no such corner was found. On a phone one sees it hardly, on a tablet from close by perhaps. A count of open edges in `inspect.ts` would show it for every model.
+
 ## Where it stands
 Just started.

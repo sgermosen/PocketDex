@@ -36,7 +36,7 @@ export const placeGlobe = {
     settings: 'Allow it in the settings',
     field: 'The town, or a larger one close by',
     /** The list is inside of the app. */
-    quiet: 'The list is on this phone. Nobody hears what you look for.',
+    quiet: 'The list is on this phone. Nobody hears what\u00a0you\u00a0look\u00a0for.',
     near: '{country}, near {town}',
     nothing: 'It is not in our list',
     nothingText: 'Take the next larger town. From there you can move\u00a0the\u00a0map.',

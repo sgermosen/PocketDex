@@ -21,14 +21,16 @@ import {
 import { ChildrensPrivacy } from './ChildrensPrivacy.tsx';
 import { titleIn, unbroken } from './settings.ts';
 
-const openText = (text: LegalId): void => nav.push('legal', { text });
 const openLink = (url: string): void => void openOutside(url);
 
 /** One of the texts of docs/legal, for everybody. Whoever reads along may need another language than the child plays in. */
-export function LegalScreen({ params: { text: id } }: { params: Screens['legal'] }) {
+export function LegalScreen({ params }: { params: Screens['legal'] }) {
+  const { text: id } = params;
   const { language } = useTheme();
-  const [chosen, setChosen] = useState<Locale | null>(null);
+  const [chosen, setChosen] = useState(params.language);
   const shown = chosen ?? languageOf(language);
+  /** Whoever has chosen another language reads the next text in it, too. */
+  const openText = (text: LegalId): void => nav.push('legal', { text, language: chosen });
   const document: LegalDocument | undefined = LEGAL[shown][id];
   useEffect(() => {
     if (!document) nav.back();

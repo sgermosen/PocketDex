@@ -22,7 +22,9 @@ export function LanguageGroup() {
   const choose = (locale: 'auto' | Locale, name: string): void => {
     if (locale === chosen) return;
     useDevice.getState().change({ locale });
-    answer(name, undefined, useDevice.getState().locale);
+    const { locale: now } = useDevice.getState();
+    // the phone may speak another language than this page did until now, and its voice reads only its own
+    answer(locale === 'auto' ? createTranslator(now)('settings.language.auto') : name, undefined, now);
   };
   const plate = (id: 'auto' | Locale, name: string) => (
     <Plate

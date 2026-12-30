@@ -1,5 +1,6 @@
 /** All screens with their parameters. Features register a component per screen; nobody imports another feature. */
 import type { ItemId, OfferId, RealmId, SpeciesId, StageId } from '@game/core';
+import type { Locale } from '@game/i18n';
 import type { LegalId } from './legal.ts';
 
 export interface Screens {
@@ -52,8 +53,8 @@ export interface Screens {
   settings: undefined;
   /** Thanks, "© OpenStreetMap contributors", Google's sentence about its AR service, licences of other software. */
   credits: undefined;
-  /** One text of docs/legal: privacy notice, terms, refunds, rules, first walk. Open to everybody. */
-  legal: { text: LegalId };
+  /** One text of docs/legal: privacy notice, terms, refunds, rules, first walk. Open to everybody. language: when somebody reads another one than the game speaks. */
+  legal: { text: LegalId; language?: Locale | undefined };
   /** Every component and effect in all states. Only in development and harness builds. */
   gallery: { page?: string } | undefined;
 }

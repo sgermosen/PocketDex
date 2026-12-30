@@ -82,6 +82,8 @@ phone.** Whoever does not want to give a position finds the town in a list. Whoe
 **Looked at by 2026-12-29-a (30 December 2026), who has not built it.** Being played, attacked and repaired since 08:00 UTC. Repaired so far, each with a test:
 - **The map stays where the globe is put down.** With a finger still on it, or on a phone that takes its time to write, it went on moving: the page then said *"Your globe stands"* over a place where it does not stand. From the touch on *Place it here* on nothing moves any more (`busy`), and the map glides back to the
   place that is meant.
+- **The map is sharp in the end.** Whoever touched the bead at the end of its string and then where it had been saw blurred streets from then on, with signs twice as large: the picture for the large globe was still being painted, and was laid down last. When everything rests, the picture that will be there in
+  the end is compared with the window (`last()` in `use-streets.ts`), and not the one that is there just now.
 - **On a low phone the words on the map lay over the arrow to the south**, and whoever touched the words sent the map 200 m away. As long as they are there, there is no arrow below them.
 - **After a first "no" on Android** the page said *"This phone cannot tell where it is"*. `Here` tells three answers apart now: `refused` (the phone would ask again), `denied` (only its settings help, so only then there is a button), `lost`.
 - **Two quick touches on the way back** left the page without anything to show, and it fell over.

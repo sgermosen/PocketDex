@@ -39,6 +39,8 @@ import { NobodyYet } from './NobodyYet.tsx';
 import { OwnCard } from './OwnCard.tsx';
 
 const GLIDE = LinearTransition.duration(DURATION.normal);
+/** So high a window is at least, counted in the letters of its owner, when a question and the big button have room in it together. */
+const ROOM_FOR_BOTH = 400;
 
 /** Everybody from other families who sits at this player's table. There is no search and no list of strangers. */
 export function FriendsScreen() {
@@ -54,7 +56,7 @@ export function FriendsScreen() {
 
 function Table() {
   const t = useText();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const { friends, state, error, again } = useFriends();
   const code = useSession((s) => s.friendCode);
   const role = useSession((s) => s.role);
@@ -72,6 +74,20 @@ function Table() {
 
   const letters = [...waiting, ...asked];
   const somebody = asking.length + letters.length + close.length > 0;
+  const find = (
+    <Button
+      label={t('friends.find.button')}
+      icon="camera"
+      size="big"
+      // whoever asks comes first: a page has only one next step
+      kind={first ? 'secondary' : 'primary'}
+      wide
+      onPress={() => nav.tray(FindFriend, undefined, { tall: true })}
+      testID="find"
+    />
+  );
+  /** Very large letters on a small phone: at the bottom it would lie over the two answers. */
+  const findLast = first !== undefined && height / fontScale < ROOM_FOR_BOTH;
   return (
     <>
       <Page
@@ -80,18 +96,7 @@ function Table() {
         ground="paper"
         onBack={nav.back}
         scroll={false}
-        footer={
-          <Button
-            label={t('friends.find.button')}
-            icon="camera"
-            size="big"
-            // whoever asks comes first: a page has only one next step
-            kind={first ? 'secondary' : 'primary'}
-            wide
-            onPress={() => nav.tray(FindFriend, undefined, { tall: true })}
-            testID="find"
-          />
-        }
+        footer={findLast ? null : find}
       >
         <LongList
           data={rows}
@@ -129,7 +134,16 @@ function Table() {
               {somebody || state === 'problem' ? null : state === 'loading' ? <Loading size={56} /> : <NobodyYet />}
             </View>
           }
-          {...(kids.length ? { ListFooterComponent: <Children kids={kids} /> } : {})}
+          {...(kids.length || findLast
+            ? {
+                ListFooterComponent: (
+                  <View style={styles.below}>
+                    {kids.length ? <Children kids={kids} /> : null}
+                    {findLast ? find : null}
+                  </View>
+                ),
+              }
+            : {})}
         />
       </Page>
       {/* an answered question makes room for the next one, and a yes belongs to one person only */}
@@ -191,23 +205,21 @@ function Seat({ friend, width, face }: { friend: FriendInfo; width: number; face
 function Children({ kids }: { kids: MemberInfo[] }) {
   const t = useText();
   return (
-    <View style={styles.children}>
-      <Rows>
-        {kids.map(({ playerId, nickname, avatar }) => (
-          <Row
-            key={playerId}
-            picture={<MarkedFace avatar={avatar} size={52} sign="parents" />}
-            title={t('friends.child.title', { name: t.nickname(nickname) })}
-            onPress={() => {
-              void askOnce().then((yes) => {
-                if (yes) nav.tray(ChildFriends, { playerId, nickname }, { tall: true });
-              });
-            }}
-            testID={`child-${playerId}`}
-          />
-        ))}
-      </Rows>
-    </View>
+    <Rows>
+      {kids.map(({ playerId, nickname, avatar }) => (
+        <Row
+          key={playerId}
+          picture={<MarkedFace avatar={avatar} size={52} sign="parents" />}
+          title={t('friends.child.title', { name: t.nickname(nickname) })}
+          onPress={() => {
+            void askOnce().then((yes) => {
+              if (yes) nav.tray(ChildFriends, { playerId, nickname }, { tall: true });
+            });
+          }}
+          testID={`child-${playerId}`}
+        />
+      ))}
+    </Rows>
   );
 }
 
@@ -216,5 +228,5 @@ const styles = StyleSheet.create({
   above: { gap: SPACE.normal, paddingBottom: SPACE.tiny },
   row: { flexDirection: 'row', justifyContent: 'center', gap: BETWEEN_SEATS },
   seat: { alignItems: 'center', gap: SPACE.small, paddingVertical: SPACE.tiny },
-  children: { paddingTop: SPACE.medium },
+  below: { gap: SPACE.normal, paddingTop: SPACE.medium },
 });

@@ -172,7 +172,7 @@ export function Poster({
           <View style={[styles.column, styles.end, { width: column }]}>
             <Divider width={column} inks={inks} icon={icon} />
             <Guests ids={guests} width={column} inks={inks} />
-            {bonus ? <Ticket icon={bonus.icon} text={t(bonus.words)} inks={inks} /> : null}
+            {bonus ? <Ticket icon={bonus.icon} text={t(bonus.words)} width={column} inks={inks} /> : null}
           </View>
         </ThemeProvider>
       ) : (
