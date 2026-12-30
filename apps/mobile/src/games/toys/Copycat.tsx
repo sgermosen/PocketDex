@@ -17,6 +17,7 @@ import { colours, Drawn, glide, SHADOW, Toy, useText, useTheme, vinyl } from '..
 import type { DanceFloor } from '../dance-floor.ts';
 import { danceFloor, MAT } from '../dance-floor.ts';
 import { ARROW_COLOURS, ARROWS } from '../drawings/arrows.ts';
+import { under } from '../fingers.ts';
 import type { Row, RowInput } from '../models/row.ts';
 import { hint, MOVES, shown, swiped } from '../models/row.ts';
 import { ROW } from '../numbers.ts';
@@ -83,10 +84,16 @@ export function Copycat({ round, room }: ToysProps<Row, RowInput>) {
 
   const finger = useSharedValue<Spot | null>(null);
   const start = useSharedValue<Spot | null>(null);
+  /** The arrow under the finger. A swipe can begin there as well, so it only counts when the finger goes without one. -1 = none. */
+  const arrow = useSharedValue(-1);
+  const [pressed, setPressed] = useState(-1);
+  const { buttons, button, thick } = floor;
   const gesture = useFinger(room, {
     down: (at) => {
       'worklet';
       start.value = at;
+      arrow.value = under(at, buttons, button / 2 + thick);
+      if (arrow.value >= 0) scheduleOnRN(setPressed, arrow.value);
     },
     move: (at) => {
       'worklet';
@@ -96,11 +103,14 @@ export function Copycat({ round, room }: ToysProps<Row, RowInput>) {
       if (move === null) return;
       // one swipe is one step, however long it is
       start.value = null;
+      scheduleOnRN(setPressed, -1);
       scheduleOnRN(choose, move);
     },
     up: () => {
       'worklet';
       finger.value = null;
+      if (start.value && arrow.value >= 0) scheduleOnRN(choose, arrow.value);
+      scheduleOnRN(setPressed, -1);
     },
   });
 
@@ -127,7 +137,8 @@ export function Copycat({ round, room }: ToysProps<Row, RowInput>) {
           move={move}
           label={t(`games.copycat.${name}`)}
           floor={floor}
-          held={dancing === move}
+          held={dancing === move || pressed === move}
+          shown={dancing === move}
           wanted={wanted === move}
           onPress={() => choose(move)}
         />
@@ -211,21 +222,26 @@ interface ArrowButtonProps {
   move: number;
   label: string;
   floor: DanceFloor;
-  /** The game dances this one: the button goes down by itself. */
+  /** A finger lies on it, or the game dances it: then it goes down by itself. */
   held: boolean;
+  /** The game dances it. */
+  shown: boolean;
   /** It is the next one, and somebody needs help. */
   wanted: boolean;
   onPress(): void;
 }
-function ArrowButton({ move, label, floor: { button, thick, buttons }, held, wanted, onPress }: ArrowButtonProps) {
+/** The glass above it takes the finger, so its own `onPress` is only for screen readers and keys. */
+function ArrowButton({ move, label, floor, held, shown, wanted, onPress }: ArrowButtonProps) {
+  const { button, thick, buttons } = floor;
   const { x, y } = buttons[move]!;
-  const light = useShining(wanted ? 'calls' : held ? 'on' : 'off');
+  const light = useShining(wanted ? 'calls' : shown ? 'on' : 'off');
   return (
     <>
       <Shine at={{ x, y }} size={button * 1.7} light={light} />
       <View
         style={{ position: 'absolute', left: x - button / 2, top: y - button / 2 }}
-        testID={held ? `game-shows-${move}` : undefined}
+        pointerEvents="none"
+        testID={shown ? `game-shows-${move}` : undefined}
       >
         <Toy
           label={label}

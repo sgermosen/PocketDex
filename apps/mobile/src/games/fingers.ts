@@ -27,6 +27,20 @@ export function takesOver(plays: Finger | null, comes: Finger, all: readonly Fin
   return Math.hypot(comes.x - x, comes.y - y) < Math.hypot(plays.x - x, plays.y - y);
 }
 
+/** Which of several things lies under a finger: the nearest one, -1 = none is near enough. */
+export function under(finger: Spot, things: readonly Spot[], reach: number): number {
+  'worklet';
+  let found = -1;
+  let least = reach;
+  for (let i = 0; i < things.length; i++) {
+    const far = Math.hypot(finger.x - things[i]!.x, finger.y - things[i]!.y);
+    if (far > least) continue;
+    least = far;
+    found = i;
+  }
+  return found;
+}
+
 /** The finger that plays has gone. Another one on the same toy goes on, because a whole hand never lifts all its fingers at once. */
 export function goesOn(others: readonly Finger[], aim: Aim | null): Finger | null {
   'worklet';

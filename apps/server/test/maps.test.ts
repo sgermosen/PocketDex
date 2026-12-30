@@ -322,7 +322,7 @@ describe('the command', () => {
   const island = () => [join(folder, 'island.poly'), join(folder, 'island')];
   const LOOK = [
     'Is this the sea?',
-    '  https://www.openstreetmap.org/#map=13/54.751/-0.571',
+    '  https://www.openstreetmap.org/#map=13/54.750/-0.571',
     'Where there is land in the middle, the map service has not read all of this country. How to go on: docs/DEPLOYMENT.md, section 2.5',
     '',
   ];

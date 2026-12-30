@@ -11,8 +11,10 @@ import { colours, glide, Icon, mix, Page, READING_WIDTH, SPACE, useTheme, Words 
 const LOW = 700;
 /** More than this: a tablet, and nobody has to come close to it. */
 const HIGH = 1_000;
-export function useRoomFor(): { width: number; height: number; low: boolean; high: boolean } {
-  const { width, height } = useWindowDimensions();
+/** From here on somebody has asked for large letters, and a sentence takes twice as many lines. */
+const LARGE = 1.25;
+export function useRoomFor(): { width: number; height: number; low: boolean; high: boolean; largeLetters: boolean } {
+  const { width, height, fontScale } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
   return {
     width: Math.min(width, READING_WIDTH + 2 * SPACE.normal) - 2 * SPACE.normal,
@@ -20,6 +22,7 @@ export function useRoomFor(): { width: number; height: number; low: boolean; hig
     height: height - top - bottom,
     low: height < LOW,
     high: height >= HIGH && width > READING_WIDTH,
+    largeLetters: fontScale > LARGE,
   };
 }
 

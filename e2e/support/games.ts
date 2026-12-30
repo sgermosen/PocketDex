@@ -214,11 +214,11 @@ const HANDS: Record<MiniGameId, Hand> = {
     }
   },
 
-  /** Swipes over the picture, or presses the arrows. */
+  /** Swipes over the picture, every second time from the arrow on the other side. With big buttons it presses the arrows. */
   async *copycat(game, { big }) {
     const { mouse } = game.page;
     const order = yield* watch(game);
-    const { x, y } = await middleOf(seen(game, 'game-glass'));
+    const arrow = (move: number): Locator => seen(game, `game-${MOVES[move]!}`);
     const ways: readonly Vec2[] = [
       { x: 0, y: -1 },
       { x: 1, y: 0 },
@@ -226,8 +226,9 @@ const HANDS: Record<MiniGameId, Hand> = {
       { x: -1, y: 0 },
     ];
     for (const [i, move] of order.entries()) {
-      if (big) await seen(game, `game-${MOVES[move]!}`).click();
+      if (big) await touch(game, arrow(move));
       else {
+        const { x, y } = await middleOf(i % 2 ? arrow((move + 2) % 4) : seen(game, 'game-glass'));
         await mouse.move(x, y);
         await mouse.down();
         for (const far of [20, 45, 70]) await mouse.move(x + ways[move]!.x * far, y + ways[move]!.y * far);
@@ -250,7 +251,7 @@ const HANDS: Record<MiniGameId, Hand> = {
     for (let swing = 0; swing <= steps && (await plays(game)); swing++) {
       side = -side;
       if (big) {
-        await seen(game, swing % 2 ? 'game-star' : 'game-moon').click();
+        await touch(game, seen(game, swing % 2 ? 'game-star' : 'game-moon'));
         await pass(game, 0.6);
         if (swing === 2) yield 'plays';
         await pass(game, Math.max(slow, LULLABY.sways) - 0.55);
