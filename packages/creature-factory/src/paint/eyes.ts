@@ -257,24 +257,31 @@ function closedLine(c: Canvas2d, s: Shape, side: number, frame: 'happy' | 'close
 /** Shade around the eye, airbrushed in a deeper, more saturated tone of the skin itself, never in grey. */
 export interface Socket {
   color: Rgb;
-  /** Radius in half cells. */
-  radius: number;
+  /** Half width and half height in half cells. */
+  rx: number;
+  ry: number;
   stops: [number, number][];
 }
 
+/**
+ * It is part of the skin and stays when the eye closes. So it is a soft rim that leaves the place of the eye itself free: a full spot
+ * would look like a bruise behind closed lids.
+ */
 export function socketOf(art: EyeArt): Socket | null {
   const { rx, ry, shut } = moodShape(art.kind, art.shape, 'open');
   // the shade would show around lids that are always closed
   if (shut) return null;
-  const radius = ry * 1.4;
-  const from = (rx * 0.8) / radius;
+  const reach = 1.5;
+  const rim = 1 / reach;
   return {
-    color: art.skin.map((v) => 0.94 * v ** 2.8) as unknown as Rgb,
-    radius,
+    color: art.skin.map((v) => 0.94 * v ** 2.4) as unknown as Rgb,
+    rx: rx * reach,
+    ry: ry * reach,
     stops: [
-      [0, 0.6],
-      [from, 0.6],
-      [from + (1 - from) * 0.45, 0.22],
+      [0, 0],
+      [rim * 0.45, 0],
+      [rim * 0.95, 0.27],
+      [rim * 1.15, 0.2],
       [1, 0],
     ],
   };

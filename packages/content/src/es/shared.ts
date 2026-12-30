@@ -179,7 +179,7 @@ const offers: SharedText['offers'] = {
   'second-pot': { name: 'Segunda maceta de sueños', description: 'Cultiva dos sueños a la vez.' },
   'third-pot': { name: 'Tercera maceta de sueños', description: 'Por si con dos no basta.' },
   'keeper-pass-30': { name: 'Pase Guardafarol, 30 días', description: 'Durante 30 días con paseo caben 10 más de Luz en el farol y el álbum tiene páginas doradas. Los días en casa no cuentan. Nunca se renueva.' },
-  'cloud-rides-5': { name: 'Paquete para días de lluvia', description: 'Cinco viajes en nube y dos llaves del farol para los días en que no se puede salir. Dos viajes al día como máximo.' },
+  'cloud-rides-5': { name: 'Paquete para días de lluvia', description: 'Cinco viajes en nube para los días en que no se puede salir. Dos viajes al día como máximo.' },
   'supporter-pack': { name: 'Apoyo al proyecto', description: 'Gracias por mantener abierto el código de Mirabrilla. Con gorro tejido, lazo arcoíris y cristal de estrellas para el globo.' },
 };
 

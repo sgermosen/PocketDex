@@ -91,6 +91,7 @@ describe('the shelves', () => {
   it('sell for money only looks, more room in the lantern and a way through a rainy day', () => {
     const sold = content.offers.filter((o) => o.price.currency === 'real').flatMap((o) => o.grants);
     const kinds = new Set(sold.map((g) => (g.type === 'item' ? thing(g.id).effect.type : g.type)));
-    expect([...kinds].sort()).toEqual(['cosmetic', 'gate', 'pass', 'ride']);
+    // a ride replaces the rain. A key would open a gate on a dry day as well, so nobody can buy one
+    expect([...kinds].sort()).toEqual(['cosmetic', 'pass', 'ride']);
   });
 });

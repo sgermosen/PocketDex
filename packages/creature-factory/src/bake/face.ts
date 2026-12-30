@@ -217,9 +217,8 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
   const hosts = [...new Set([...eyeHosts, ...skinHosts])].flatMap((id) => assembly.piecesOf(id));
   const socket = socketOf(art);
   const brushes = (socket ? eyes : []).map(({ patch }) => {
-    const { radius, color: shadow, stops } = socket as Socket;
-    const reach = (radius * span) / 2;
-    return airbrush(patch, { hosts, rx: reach, ry: reach, color: shadow, stops });
+    const { rx, ry, color: shadow, stops } = socket as Socket;
+    return airbrush(patch, { hosts, rx: (rx * span) / 2, ry: (ry * span) / 2, color: shadow, stops });
   });
   const marks: Pending[] = [];
   if (face.blush !== false) {

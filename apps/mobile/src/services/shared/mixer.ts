@@ -65,6 +65,13 @@ interface Effect {
   source: AssetSource;
   usedAt: number;
 }
+interface Loop {
+  voice: Voice;
+  id: string;
+  volume: number;
+  /** 0-1: how far it has come back after a silence that was not its own. */
+  back: number;
+}
 
 export function createMixer(deps: MixerDeps): Mixer {
   const timers = deps.timers ?? realTimers;
@@ -77,7 +84,7 @@ export function createMixer(deps: MixerDeps): Mixer {
   let duck = 1;
   let frame: unknown = null;
   let effects: Effect[] = [];
-  const loops = new Set<{ voice: Voice; id: string; volume: number }>();
+  const loops = new Set<Loop>();
   const lastPlayed = new Map<string, { at: number; variation: number }>();
 
   const musicVolume = (d: Deck): number => clamp(d.level * volumes.music * duck);
@@ -114,6 +121,12 @@ export function createMixer(deps: MixerDeps): Mixer {
     const silent = decks.filter((d) => d.level === 0 && d.target === 0);
     for (const d of silent) close(d);
     if (silent.length) decks = decks.filter((d) => !silent.includes(d));
+    for (const l of loops) {
+      if (l.back === 1) continue;
+      l.back = toward(l.back, 1, FADE_MS);
+      applyLoop(l);
+      busy ||= l.back < 1;
+    }
     if (busy) run();
   }
   function close(d: Deck): void {
@@ -168,6 +181,20 @@ export function createMixer(deps: MixerDeps): Mixer {
     run();
   }
 
+  // ---------------------------------------------------------------- loops
+
+  const applyLoop = (l: Loop): void => l.voice.volume(clamp(l.volume * l.back * volumes.sounds * deps.gain(l.id)));
+  /** A loop that nobody can hear rests as well. After the first tap, a call or a change in the settings it comes back softly. */
+  function playLoop(l: Loop): void {
+    const on = unlocked && !paused && volumes.sounds > 0;
+    if (l.voice.playing() === on) return;
+    if (!on) return l.voice.pause();
+    l.back = 0;
+    applyLoop(l);
+    l.voice.play();
+    run();
+  }
+
   // ---------------------------------------------------------------- effects
 
   function pickVariation(id: string, count: number, step: number | undefined): number {
@@ -204,6 +231,7 @@ export function createMixer(deps: MixerDeps): Mixer {
     unlock() {
       if (unlocked) return;
       unlocked = true;
+      for (const l of loops) playLoop(l);
       arrange();
     },
     music(id, options) {
@@ -232,18 +260,17 @@ export function createMixer(deps: MixerDeps): Mixer {
     loop(id, options = {}) {
       const source = deps.sounds(id)[0];
       if (!source) return { set: () => undefined, stop: () => undefined };
-      const entry = { voice: deps.open(source, true), id, volume: options.volume ?? 1 };
-      const apply = (): void => entry.voice.volume(clamp(entry.volume * volumes.sounds * deps.gain(id)));
+      const entry: Loop = { voice: deps.open(source, true), id, volume: options.volume ?? 1, back: 1 };
       loops.add(entry);
-      apply();
+      applyLoop(entry);
       entry.voice.rate(options.rate ?? 1);
-      if (unlocked && !paused) entry.voice.play();
+      if (unlocked && !paused && volumes.sounds > 0) entry.voice.play();
       return {
         set(change) {
           if (!loops.has(entry)) return;
           if (change.volume !== undefined) {
             entry.volume = change.volume;
-            apply();
+            applyLoop(entry);
           }
           if (change.rate !== undefined) entry.voice.rate(change.rate);
         },
@@ -258,7 +285,10 @@ export function createMixer(deps: MixerDeps): Mixer {
         applyMusic(d);
         playMusic(d);
       }
-      for (const l of loops) l.voice.volume(clamp(l.volume * volumes.sounds * deps.gain(l.id)));
+      for (const l of loops) {
+        applyLoop(l);
+        playLoop(l);
+      }
     },
     pause() {
       if (paused) return;
@@ -266,13 +296,13 @@ export function createMixer(deps: MixerDeps): Mixer {
       if (frame !== null) timers.clear(frame);
       frame = null;
       for (const d of decks) playMusic(d);
-      for (const l of loops) l.voice.pause();
+      for (const l of loops) playLoop(l);
     },
     resume() {
       // also repairs music that the system has stopped, for example during a call
       paused = false;
       for (const d of decks) playMusic(d);
-      if (unlocked) for (const l of loops) if (!l.voice.playing()) l.voice.play();
+      for (const l of loops) playLoop(l);
       arrange();
     },
   };
