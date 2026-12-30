@@ -150,6 +150,7 @@ test('a phone that would ask again needs one touch, and nobody is asked behind t
   const asked = async (): Promise<string[]> => [...(await game.do((g) => g.diary())).asked];
   await expect(game.text('I cannot feel your steps.')).toBeVisible();
   expect(await asked()).toEqual(['steps']);
+  await expect(game.control('Settings of the phone')).toBeHidden();
   await game.picture('ask-again', { also: ['small'] });
 
   // the question of the phone sends the app to the background, and so does a message from grandma
@@ -178,9 +179,11 @@ test('the live map speaks of the place and not of steps, and asks again after on
     g.run({ type: 'flag', key: 'tip:map', value: 1 });
     await g.place();
     g.permit('location', 'unasked', 'unasked');
+    g.run({ type: 'safety.update', patch: { modes: { steps: true, stroll: true, gps: true } } }, { parent: true });
     g.run({ type: 'outing.start', together: false });
-    await g.move('gps');
   });
+  await game.tap('How shall we walk?');
+  await game.tap(/^Live map/);
   await expect(game.text('The map cannot see where we are.')).toBeVisible();
   await game.picture('ask-again-for-the-map', { also: ['small'] });
   await game.do((g) => g.permit('location', 'unasked', 'granted'));

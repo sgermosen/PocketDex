@@ -14,7 +14,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
       trick: ['dance', 'Big Wobble'],
     },
     {
-      id: 'letgorilla', name: 'Letgorilla', tint: ['#6c86b4', '#ff9a5c'],
+      id: 'letgorilla', name: 'Letgorilla', tint: ['#84a873', '#ff9a5c'],
       moment: 'Born from the words "Yes, I am still holding you!", shouted from the far end of the street.',
       mischief: 'Promises that it is holding on, and waves with both arms.',
       gift: 'Runs along behind you with open arms, long after you need it.',

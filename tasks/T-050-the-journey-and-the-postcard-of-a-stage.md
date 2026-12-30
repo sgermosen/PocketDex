@@ -88,7 +88,7 @@ small reason, with an end that can be seen: twelve stops per globe.
 All eleven steps are built, both screens are registered, and somebody who had not built them has played them.
 - **Works:** the shelf, the way, the big step, the postcard, the presents, the Lantern Key, all in both languages. `e2e/saga.spec.ts` (every state) and `e2e/saga-people.spec.ts` (five people) are the proof.
 - **Looked at by 2026-12-30-a:** played as somebody who drums, somebody in a hurry, a grandmother with large letters, somebody with a screen reader and a Spanish family without network. Repaired, each with a test:
-  - a second quick tap on a stop closed its postcard again (repaired for every sheet by T-040 in the same hour; the test is here)
+  - a second quick tap on a stop closed its postcard again (`ui/surfaces/Sheet.tsx`, for every sheet: together with T-040)
   - drumming on "Open the present" closed the card and landed on the tab bar; drumming on "To Backyard Wilds" opened a story there; two fingers opened two screens (`one-touch.ts`)
   - the reader of the screen heard the whole way first and the name of the globe near the end; now name, shelf, stop by stop with its friends, Mist, big step. It hears how many stars a card has
   - "Quiltimoth is waiting for you" stood over the button "To the Cheer-Off" when the guardian had gone away again

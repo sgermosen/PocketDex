@@ -101,10 +101,6 @@
           "nu": 20, "nv": 7
         }
       ]
-    },
-    {
-      "id": "bud", "bone": "body", "at": [0.3, 1.2, 0.12],
-      "parts": [{ "shape": "ball", "r": [0.13, 0.13, 0.12], "c": ["a-2", "a+7"], "nu": 18, "nv": 12 }]
     }
   ],
   "face": {
@@ -114,11 +110,5 @@
     "blushY": -0.13, "blushSize": 0.085
   },
   "pose": { "head": [2, 0, -6] },
-  "life": { "speed": 0.85, "hop": 0.26 },
-  "faces": [
-    {
-      "on": "bud", "x": 0.31, "y": 1.21, "eyes": 1, "eye": { "kind": "smiling", "size": 0.125, "ink": "#3a2018" },
-      "mouth": false, "blush": false
-    }
-  ]
+  "life": { "speed": 0.85, "hop": 0.26 }
 }

@@ -89,10 +89,17 @@ export interface PaidReceipt {
   /** Tell the store that the content was delivered. Only after the server has granted it. */
   finish(): Promise<void>;
 }
+export interface StorePrice {
+  /** Exactly as the store writes it: "MX$59.00". The only thing that is ever shown beside an offer. */
+  text: string;
+  /** The same as a number, and the ISO code of its money. Only to say about how much a limit is: payments.about. */
+  amount: number;
+  currency: string;
+}
 export interface StoreService {
   readonly provider: StoreProvider;
   /** Local prices as the store shows them, by offer id. Offers the store does not know are missing. */
-  prices(offers: OfferId[]): Promise<Record<OfferId, string>>;
+  prices(offers: OfferId[]): Promise<Record<OfferId, StorePrice>>;
   buy(
     order: CreateOrderResponse,
   ): Promise<

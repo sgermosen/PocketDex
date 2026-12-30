@@ -1,0 +1,83 @@
+/** What the family store knows without asking anybody: who may come in, what lies here, what was bought and what is left of the month. Pure. */
+import type { LiveConfig, OfferDef, OfferId, OrderInfo } from '@game/core';
+import { HOUR } from '@game/core';
+import type { StorePrice } from '../../contracts/services.ts';
+import type { SessionStore } from '../../contracts/state.ts';
+
+type Order = Pick<OrderInfo, 'id' | 'offerId' | 'forPlayerId' | 'price' | 'status' | 'createdAt'>;
+
+/** The server counts an order that nobody has paid yet for so long. */
+const OPEN_MS = HOUR;
+const isOpen = (order: Order, now: number): boolean => order.status === 'created' && now - order.createdAt < OPEN_MS;
+/** Paid, or perhaps about to be paid. */
+const counts = (order: Order, now: number): boolean =>
+  order.status === 'paid' || order.status === 'granted' || isOpen(order, now);
+
+const monthOf = (at: number): string => new Date(at).toISOString().slice(0, 7);
+const dayOf = (at: number): string => new Date(at).toISOString().slice(0, 10);
+
+/** In our cents. A month begins at its first midnight in UTC, like on the server. */
+export const spentThisMonth = (orders: readonly Order[], now: number): number =>
+  orders
+    .filter((order) => counts(order, now) && monthOf(order.createdAt) === monthOf(now))
+    .reduce((sum, { price }) => sum + (price.currency === 'real' ? price.cents : 0), 0);
+export const left = (cap: number, spent: number): number => Math.max(0, cap - spent);
+
+export type Kind = 'look' | 'pass' | 'ride';
+export const kindOf = (offer: OfferDef): Kind =>
+  offer.grants.some((grant) => grant.type === 'pass') ? 'pass' : offer.shortcut ? 'ride' : 'look';
+
+/** For whom something is bought. `owned` is only known of whoever holds this phone: the orders say it for everybody else. */
+export interface Buyer {
+  playerId: string;
+  owned?: readonly string[];
+}
+const boughtBy = (offer: OfferDef, buyer: Buyer, orders: readonly Order[], now: number): Order[] =>
+  orders.filter((one) => one.offerId === offer.id && one.forPlayerId === buyer.playerId && counts(one, now));
+
+/** There already, and a second one would be nothing. A pass and rides are never "there": they can be bought again. */
+export function mine(offer: OfferDef, buyer: Buyer, orders: readonly Order[], now: number): boolean {
+  const looks = offer.grants.filter((grant) => grant.type === 'cosmetic');
+  if (looks.length === offer.grants.length && looks.every(({ id }) => buyer.owned?.includes(id))) return true;
+  // an order that is still open may never be paid
+  const bought = boughtBy(offer, buyer, orders, now).filter(({ status }) => status !== 'created');
+  return offer.lifetimeCap !== undefined && bought.length >= offer.lifetimeCap;
+}
+/** Bought often enough today. The day of the server is the one in UTC. */
+export const enoughToday = (offer: OfferDef, buyer: Buyer, orders: readonly Order[], now: number): boolean =>
+  offer.dailyCap !== undefined &&
+  boughtBy(offer, buyer, orders, now).filter((one) => one.status !== 'created' && dayOf(one.createdAt) === dayOf(now))
+    .length >= offer.dailyCap;
+
+/** What lies here: in the order of the content, without a "most popular". The one that somebody came for lies on top. */
+export const shown = (
+  offers: readonly OfferDef[],
+  prices: Readonly<Record<OfferId, StorePrice>>,
+  flags: LiveConfig['flags'],
+  wanted?: OfferId,
+): OfferDef[] =>
+  forMoney(offers)
+    .filter((offer) => prices[offer.id] && (!offer.shortcut || flags.sellShortcuts === true))
+    .sort((a, b) => Number(b.id === wanted) - Number(a.id === wanted));
+export const forMoney = (offers: readonly OfferDef[]): OfferDef[] =>
+  offers.filter((offer) => offer.section === 'family' && offer.price.currency === 'real');
+
+/** Everything that was bought, the newest first. What nobody has paid is no purchase. */
+export const latest = <O extends Order>(orders: readonly O[], now: number): O[] =>
+  orders
+    .filter((order) => order.status !== 'expired' && (order.status !== 'created' || isOpen(order, now)))
+    .sort((a, b) => b.createdAt - a.createdAt);
+
+export type Door = 'account' | 'child' | 'letter' | 'off' | 'open';
+/** Which page the store shows. Only the last one has prices on it. */
+export function door({
+  status,
+  role,
+  emailVerified,
+  purchases,
+}: Pick<SessionStore, 'status' | 'role' | 'emailVerified'> & { purchases: 'on' | 'off' }): Door {
+  if (status === 'guest') return 'account';
+  if (role !== 'adult') return 'child';
+  if (!emailVerified) return 'letter';
+  return purchases === 'on' ? 'open' : 'off';
+}

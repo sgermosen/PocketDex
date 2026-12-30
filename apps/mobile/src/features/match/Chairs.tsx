@@ -31,7 +31,8 @@ export function Chairs({ match, guests, chosen, walks, content, onChoose, onStar
       fit: fitOf(one.species.id, match, content),
     }));
   }, [creatures, match, content]);
-  const [advice, setAdvice] = useState<string | null>(null);
+  /** What Wick has found: somebody who is just right, or only the strongest ones. The words are made when they are shown. */
+  const [advice, setAdvice] = useState<{ right: ReturnType<typeof justRight> } | null>(null);
   const toggle = (uid: string): void => {
     setAdvice(null);
     onChoose(chosen.includes(uid) ? chosen.filter((one) => one !== uid) : sitDown(chosen, uid, chosen));
@@ -40,20 +41,21 @@ export function Chairs({ match, guests, chosen, walks, content, onChoose, onStar
     const { player } = useGame.getState();
     const team = suggestTeam(player, match, content);
     onChoose(team);
-    const right = justRight(team, player, match, content);
-    const friend = right && friends.find(({ uid }) => uid === right.uid);
-    const guest = right && content.speciesById.get(right.guest);
-    setAdvice(
-      friend && guest ? t('match.team.right', { friend: friend.name, guest: guest.name }) : t('match.team.strong'),
-    );
+    setAdvice({ right: justRight(team, player, match, content) });
   };
+  const friend = friends.find(({ uid }) => uid === advice?.right?.uid);
+  const guest = content.speciesById.get(advice?.right?.guest ?? '');
+  const words =
+    friend && guest
+      ? t('match.team.right', { friend: friend.name, guest: guest.name })
+      : advice && t('match.team.strong');
   return (
     <TeamTable
       title={match.name}
       guests={guests}
       friends={friends}
       chosen={chosen}
-      advice={advice}
+      advice={words}
       onToggle={toggle}
       onAdvice={askWick}
       onBack={nav.back}

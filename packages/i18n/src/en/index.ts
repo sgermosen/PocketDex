@@ -7,6 +7,7 @@ import { common } from './common.ts';
 import { creature } from './creature.ts';
 import { encounter } from './encounter.ts';
 import { family } from './family.ts';
+import { familyStore } from './familyStore.ts';
 import { friends } from './friends.ts';
 import { games } from './games.ts';
 import { garden } from './garden.ts';
@@ -41,6 +42,7 @@ export const en = {
   creature,
   encounter,
   family,
+  familyStore,
   friends,
   games,
   garden,

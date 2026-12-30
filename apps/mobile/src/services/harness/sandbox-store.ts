@@ -5,7 +5,7 @@
 import { content } from '@game/content';
 import type { CreateOrderResponse } from '@game/core';
 import { storeProductId } from '@game/core';
-import type { LocalStorage, PaidReceipt, StoreService, Unsubscribe } from '../../contracts/services.ts';
+import type { LocalStorage, PaidReceipt, StorePrice, StoreService, Unsubscribe } from '../../contracts/services.ts';
 import { texts } from '../language.ts';
 import { createListeners } from '../shared/listeners.ts';
 
@@ -29,6 +29,8 @@ export interface SandboxTill {
 }
 
 const KEY = 'sandbox.payments';
+/** One of our dollars is one euro here. */
+const CURRENCY = 'EUR';
 interface Payment {
   orderId: string;
   state: 'waiting' | 'paid';
@@ -72,9 +74,10 @@ const receipt = (orderId: string, decision: 'approve' | 'decline'): PaidReceipt 
 
 export function createSandboxStore(local: LocalStorage): StoreService {
   storage = local;
-  const priceOf = (offerId: string): string | null => {
+  const priceOf = (offerId: string): StorePrice | null => {
     const price = content.offers.find((o) => o.id === offerId)?.price;
-    return price?.currency === 'real' ? texts().price(price.cents, 'EUR') : null;
+    if (price?.currency !== 'real') return null;
+    return { text: texts().price(price.cents, CURRENCY), amount: price.cents / 100, currency: CURRENCY };
   };
 
   function ask(order: CreateOrderResponse): Promise<Decision> {
@@ -82,7 +85,7 @@ export function createSandboxStore(local: LocalStorage): StoreService {
     open?.settle('cancel');
     const offer = content.offers.find((o) => storeProductId(o.id) === order.productId);
     return new Promise((settle) => {
-      open = { order, name: offer?.name ?? order.productId, price: (offer && priceOf(offer.id)) ?? '?', settle };
+      open = { order, name: offer?.name ?? order.productId, price: (offer && priceOf(offer.id)?.text) ?? '?', settle };
       changes.emit();
     });
   }
@@ -91,7 +94,7 @@ export function createSandboxStore(local: LocalStorage): StoreService {
     provider: 'sandbox',
     prices: async (offers) =>
       Object.fromEntries(
-        offers.map((id) => [id, priceOf(id)]).filter((entry): entry is [string, string] => entry[1] !== null),
+        offers.map((id) => [id, priceOf(id)]).filter((entry): entry is [string, StorePrice] => entry[1] !== null),
       ),
     async buy(order): Promise<Outcome> {
       switch (await ask(order)) {

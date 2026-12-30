@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 /** Children touch everything twice, and so does a hand that trembles. Whoever has read what is new needs longer than this. */
-const SECOND_TOUCH_MS = 400;
+export const SECOND_TOUCH_MS = 400;
 
 /**
  * Lies on top of what has just come up and catches the touches of the first moments: the second one of a quick finger was meant for

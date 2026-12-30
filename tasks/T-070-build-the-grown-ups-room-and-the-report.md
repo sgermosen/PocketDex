@@ -65,9 +65,9 @@ and explain second. Nothing here praises, warns or compares. The task also close
 - `closeParentArea()` inside `parents` closes the page by itself: do not call `nav.back()` as well.
 
 ## Done when
-- [ ] The door test is green: after the last grown-up page is left in any way, `parentUntil` is 0. Release checklist 3.1 can be ticked.
-- [ ] A grown-up sees within five seconds whether a child was outside and whether somebody asks something.
-- [ ] Guest, grown-up, phone of a child, offline and an account that ends were looked at in both languages.
+- [x] The door test is green: after the last grown-up page is left in any way, `parentUntil` is 0. Release checklist 3.1 can be ticked.
+- [x] A grown-up sees within five seconds whether a child was outside and whether somebody asks something.
+- [x] Guest, grown-up, phone of a child, offline and an account that ends were looked at in both languages.
 - [ ] `npm run check` is green.
 
 ## Where it stands
@@ -76,7 +76,14 @@ languages. `docs/COMPLIANCE.md` G29, `docs/UX_BLUEPRINT.md` section 11 and point
 
 **Where is what:** `use-days.ts` = whom the room shows and their days (one loaded list for both pages), `doors.ts` = doors and news without React, `report.ts` = numbers and their words, `News.tsx` = what waits for a grown-up and "no numbers".
 
+**Decided on the way:** a week in which nothing happened shows a cup of tea and one sentence, no zeros and no empty bars. A family without children, and a guest, see the card of whoever holds the phone.
+
 **Missing, and it comes by itself:** *Questions*, *Where the globe stands*, *Phones*, *Family store* and *Privacy* appear as soon as their screens exist (T-063, T-071, T-061, T-074, T-073). Until T-063 the note about a question can be read, but not
 touched.
 
-**Next:** the browser tests run on a machine of GitHub. Look at all pictures in `.shots/parents/`, then somebody else plays it.
+**Tests:** all seven of `npm run e2e -- parents` are green, and so are `account` and `shell` with the new door. Units, types and biome too. The pictures of every state were looked at in both languages, most of them on the small phone and the tablet as well.
+
+**For the second pair of eyes:** 1. Leave the rooms in every way you can think of (a link, the end of the five minutes, the app in the background) and look whether the next one is asked. 2. In `report-month.en.png` the slot of `Segmented`
+sometimes has a black shadow or half a ground: in another place in every run, with the same code. Probably the browser of the tests draws the inner shadow of
+`ui/controls/Segmented.tsx` wrongly; nobody has proved that yet, and nobody has seen this page on a real phone.
+3. Point 3.1 of the release checklist is for a person with a real phone and stays open there.

@@ -32,3 +32,14 @@ export function outcomeOf(
     helper: helper ? friendOf(helper, player, content) : null,
   };
 }
+
+/** The same with the names of today: somebody may change the language while the card is open. */
+export function spoken(outcome: Outcome, player: PlayerState, content: GameContent): Outcome {
+  const { team, guardian, helper } = outcome;
+  return {
+    ...outcome,
+    team: team.map((one) => ({ ...one, ...friendOf(one.uid, player, content) })),
+    guardian: (guardian && content.speciesById.get(guardian.id)) ?? null,
+    helper: helper && friendOf(helper.uid, player, content),
+  };
+}

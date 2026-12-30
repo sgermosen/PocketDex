@@ -54,7 +54,7 @@ export interface WaysOutProps {
   trouble: Trouble;
   /** How they want to walk. */
   mode: WalkMode;
-  /** The phone would show its question again. */
+  /** The phone would show its question again. Then nobody needs its settings, and three large buttons do not fit on a small phone. */
   askable: boolean;
   /** What the grown-up allows. */
   modes: Record<WalkMode, boolean>;
@@ -91,20 +91,21 @@ export function WaysOut({ trouble, mode, askable, modes, onMode }: WaysOutProps)
         <Button
           label={t('common.walkMode.stroll')}
           icon="sofa"
-          kind={askable ? 'secondary' : 'primary'}
-          size="big"
-          wide
+          // two large buttons would push the round ones under the ribbon on a small phone
+          {...(askable ? { kind: 'secondary' as const } : { size: 'big' as const, wide: true })}
           onPress={() => onMode('stroll')}
           testID="use-sofa"
         />
       ) : null}
-      <Button
-        label={t('home.trouble.phoneSettings')}
-        icon="settings"
-        kind="secondary"
-        onPress={() => services.device.openSettings()}
-        testID="phone-settings"
-      />
+      {askable ? null : (
+        <Button
+          label={t('home.trouble.phoneSettings')}
+          icon="settings"
+          kind="secondary"
+          onPress={() => services.device.openSettings()}
+          testID="phone-settings"
+        />
+      )}
     </>
   );
 }
