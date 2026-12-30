@@ -96,7 +96,6 @@ export function ChooseFriend({ name, face, away, onShow, onBack }: ChooseFriendP
       }
     >
       <LongList
-        key={across}
         data={free}
         numColumns={across}
         keyExtractor={(one) => one.uid}

@@ -193,10 +193,12 @@ function Dancer({
   });
   return (
     <Animated.View style={[styles.dancer, jump]} pointerEvents="none" aria-hidden>
-      <View style={{ position: 'absolute', left: size * 0.03, top: size * 0.07 }}>
+      <View style={{ left: size * 0.03, top: size * 0.07 }}>
         <Drawn drawing={ARROW_SHADES[move]!} size={size} />
       </View>
-      <Drawn drawing={ARROWS[move]!} size={size} />
+      <View style={StyleSheet.absoluteFill}>
+        <Drawn drawing={ARROWS[move]!} size={size} />
+      </View>
     </Animated.View>
   );
 }

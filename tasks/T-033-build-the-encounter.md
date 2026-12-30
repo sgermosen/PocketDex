@@ -178,5 +178,7 @@ T-053 (`check-privacy`: a function of `features/festival/use-fetching.ts` is cal
   friend's head, because it would lie on its face
 - **A second touch of the same finger decides nothing.** Children touch everything twice: on the Mist it would have named a feeling that nobody had seen, on an answer it would have chosen a charm, on the true colours it would have closed
   the card, and a treat or "Draw together" would have been taken back. Every beat begins with the first moments of the kit (0.4 seconds), only a game does not: it begins by itself, and a finger may lie on it already
+- **An answer can be tapped away only after 1.2 seconds** (`TOUCH_MS` in `pace.ts`). A game ends in the middle of its touches, and a child who pops bubbles goes on for a second or two: that would have tapped away the heart and the Mist that
+  gets thinner for it. The Mist at the beginning, the answer and the true colours have one button for whoever cannot wait (`Onward.tsx`). In the true colours the name stands beside it and not inside of it, where VoiceOver would not have said it
 - **With "read aloud" the card also says that it heard every word** after "We talked about it": who cannot read would only see that the button is gone
 - **The answer to "Later" is only "See you soon" / "Ahora vuelvo"**: with "Yes," before it the button had two lines

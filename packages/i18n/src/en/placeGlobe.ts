@@ -90,7 +90,7 @@ export const placeGlobe = {
   code: {
     title: 'For another phone',
     careful: 'This code knows where your globe is. Only let phones of your family scan it, and take no photo of it.',
-    how: 'The other phone opens the same page and touches “Copy from another phone”.',
+    how: 'The other phone opens the same page and touches “Copy from another\u00a0phone”.',
     /** For the ear. */
     label: 'Code with the place of your globe',
     covered: 'The code is covered, so that nobody scans it in\u00a0passing.',
