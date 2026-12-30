@@ -105,7 +105,7 @@ export function ReadCode({
   const seen = only !== 'hand' && sight === 'before' ? last?.code : undefined;
   const written = only !== 'camera' && isNew ? code : undefined;
   const ready = seen ?? written;
-  // not a big one: whoever comes back often looks for another way, and it stands right above this button
+  // not a big one: whoever comes back often looks for another way, and it stands right beside this button
   const next = ready ? (
     <Button label={t('common.button.next')} icon="sign-next" wide onPress={() => onCode(ready)} testID="next" />
   ) : null;
@@ -120,12 +120,13 @@ export function ReadCode({
         testID="pairing-type"
       />
     ) : null;
-  // below the window of a small phone nobody would find the other ways, and its lower edge has room for two of them.
-  // With large letters for one: they would fill the screen from below, and it is better to scroll
+  // the lower edge has room for two of them: below the window of a small phone nobody would find the other ways, and on a larger one
+  // the button for the code from before would hide half of the way that stands below the field.
+  // With large letters for one: they would fill the screen from below, and it is better to scroll. The same above a keyboard
   const first = next ?? type;
   const second = next && !children ? type : children;
   const third = next && children ? type : null;
-  const atEdge = only === 'camera' && !crowded;
+  const atEdge = first !== null && only !== 'hand' && !crowded;
   return (
     <Leaf
       title={t('pairing.join.title')}

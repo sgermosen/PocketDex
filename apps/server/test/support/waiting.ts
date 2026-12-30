@@ -1,22 +1,27 @@
 /** The very same moment on purpose: a transaction stays open until somebody really waits for it. No sleep, no luck. */
 import type { Db, Queryable } from '../../src/db/index.ts';
 
-/** The first one who comes to a locked row waits for the transaction that holds it, every other one for the row. */
-const WAITING = `SELECT count(*)::INT AS n FROM pg_locks WHERE NOT granted AND (transactionid = pg_current_xact_id()::xid
-  OR database = (SELECT oid FROM pg_database WHERE datname = current_database()))`;
+/**
+ * Everybody in this database who waits, no matter for whom: whoever stands behind somebody waits for that one, and not for us. Not
+ * from pg_stat_activity: inside of a transaction that list stands still, and whoever connects after the first look is missing.
+ */
+const WAITING = `SELECT count(DISTINCT pid)::INT AS n FROM pg_locks WHERE NOT granted AND pid IN
+  (SELECT pid FROM pg_locks WHERE database = (SELECT oid FROM pg_database WHERE datname = current_database()))`;
 
 /**
- * Comes back as soon as so many others wait for this transaction. The embedded database has one connection: there
- * nobody ever waits, because everything happens one after the other.
+ * Comes back as soon as so many others wait, for this transaction or behind somebody who waits for it. The embedded
+ * database has one connection: there nobody ever waits, because everything happens one after the other.
  */
 export async function untilOthersWait(db: Db, t: Queryable, count = 1): Promise<void> {
   if (db.kind === 'embedded') return;
+  let waiting = 0;
   for (let tries = 0; tries < 800; tries++) {
     const [row] = await t.query<{ n: number }>(WAITING);
-    if (row!.n >= count) return;
+    waiting = row!.n;
+    if (waiting >= count) return;
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
-  throw new Error('Nobody waits for this transaction');
+  throw new Error(`Of ${count} who should wait here only ${waiting} do`);
 }
 
 /**

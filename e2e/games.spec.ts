@@ -247,6 +247,10 @@ test('however large the letters are, what Wick says ends where the games expect 
   };
   for (const [width, height, letters] of [
     [320, 568, 1],
+    // the largest letters that still leave his words beside his face, as an iPhone has them
+    [320, 568, 1.118],
+    [390, 844, 1.353],
+    // and from here on they stand below it
     [320, 568, 1.15],
     [320, 568, 1.3],
     [360, 640, 1.3],

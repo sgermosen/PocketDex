@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:24
 by: 2026-12-29-a
 needs: [T-021, T-064, T-069]
-files: [apps/mobile/src/features/pairing/index.ts (new), apps/mobile/src/features/pairing/PairPhoneScreen.tsx (new), apps/mobile/src/features/pairing/Letter.tsx (new), apps/mobile/src/features/pairing/AddChild.tsx (new), apps/mobile/src/features/pairing/Answers.tsx (new), apps/mobile/src/features/pairing/WhoIsNext.tsx (new), apps/mobile/src/features/pairing/way-back.ts (new), apps/mobile/src/features/pairing/Consent.tsx (new), apps/mobile/src/features/pairing/CodePage.tsx (new), apps/mobile/src/features/pairing/JoinFamilyScreen.tsx (new), apps/mobile/src/features/pairing/ReadCode.tsx (new), apps/mobile/src/features/pairing/parts.tsx (new), apps/mobile/src/features/pairing/joining.tsx (new), apps/mobile/src/features/pairing/pairing.ts (new), apps/mobile/src/features/pairing/adding.ts (new), apps/mobile/src/features/pairing/arrival.ts (new), apps/mobile/src/ui/game/figures.ts (new), apps/mobile/src/ui/index.ts, apps/mobile/src/contracts/nav.ts, packages/core/src/api.ts, apps/mobile/src/features/index.ts, packages/i18n/src/en/pairing.ts (new), packages/i18n/src/es/pairing.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/pairing.test.ts (new), e2e/pairing.spec.ts (new)]
+files: [apps/mobile/src/features/pairing/index.ts (new), apps/mobile/src/features/pairing/PairPhoneScreen.tsx (new), apps/mobile/src/features/pairing/Letter.tsx (new), apps/mobile/src/features/pairing/AddChild.tsx (new), apps/mobile/src/features/pairing/Answers.tsx (new), apps/mobile/src/features/pairing/WhoIsNext.tsx (new), apps/mobile/src/features/pairing/way-back.ts (new), apps/mobile/src/features/pairing/Consent.tsx (new), apps/mobile/src/features/pairing/CodePage.tsx (new), apps/mobile/src/features/pairing/JoinFamilyScreen.tsx (new), apps/mobile/src/features/pairing/ReadCode.tsx (new), apps/mobile/src/features/pairing/parts.tsx (new), apps/mobile/src/features/pairing/joining.tsx (new), apps/mobile/src/features/pairing/pairing.ts (new), apps/mobile/src/features/pairing/adding.ts (new), apps/mobile/src/features/pairing/arrival.ts (new), apps/mobile/src/ui/game/figures.ts (new), apps/mobile/src/ui/index.ts, apps/mobile/src/contracts/nav.ts, packages/core/src/api.ts, apps/mobile/src/features/index.ts, packages/i18n/src/en/pairing.ts (new), packages/i18n/src/es/pairing.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/pairing.test.ts (new), e2e/pairing.spec.ts (new), apps/mobile/src/nav/reading.ts (new), apps/mobile/src/nav/door.ts, apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts, apps/mobile/src/nav/Screens.tsx, apps/mobile/src/ui/controls/TextField.tsx, apps/mobile/src/services/scanner/repeats.ts, apps/mobile/src/services/scanner/CodeScanner.tsx, apps/mobile/src/services/scanner/CodeScanner.native.tsx, apps/mobile/test/ui/door.test.ts, apps/mobile/test/scanner.test.ts, e2e/place-globe.spec.ts, e2e/support/game.ts, e2e/support/tremble.ts, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile features/pairing && npm run e2e -- pairing
 parts: [screens/pairPhone, screens/joinFamily]
 ---
@@ -74,6 +74,7 @@ A child gets its own chair at the table without an address, a password or a name
 
 ## Where it stands
 **Seen from outside** (2026-12-29-a, 10:25 UTC): `pairing.join.comes` says *"and this one waits"* now, *y esta espera*. Since T-068 (done) the game that does not go on stays on the phone (`game.left`) and comes back when nobody is signed in any more; before, it ended.
+→ Read and seen in both languages on all three sizes: it fits, and it is true.
 
 **Found by `everybody` (T-104, 30 December):** `joinFamily`, `pairPhone`: nothing is wrong, also with letters of 2.0 on 320 x 568 in both languages.
 
@@ -98,6 +99,11 @@ For the last box: 3.4 to 3.6 of the release checklist hold for the app, the test
 - **A full table says so before three pages are filled in**, also behind *Add a child* on the page of the account.
 - **Four-year-olds hear *Who do you want to be?***: it is the one page of this way that belongs to the child.
 - *Go on with the other phone?* asks grown-ups only: the server calls every child's address confirmed.
+- **"Back" is no trap while the camera still points at the code** (`LastCode` in `ReadCode.tsx`). A real camera reads a picture several times a second, the one of the tests only when it is told to: so nobody had seen that "back" and *Another code* led forward again at once.
+  A code leads on by itself the first time. After that the page says *This is the code from before*, and *Next* leads on. The same for a grown-up who comes back from the page of the account.
+- ***Not now* is an answer for the scanner as well** (`goOn` in `services/scanner/repeats.ts`). Whoever said it to *Put the same globe on this phone?* got the same question again as long as the camera saw the code, for ever: while a question lies above the camera it reads nothing, and
+  afterwards every code counted as a new one. The test is in `e2e/place-globe.spec.ts`.
+- **`settled()` in `e2e/support/game.ts` waits only for shields that somebody can see.** A page that sleeps below another one keeps its own, and a test waited for it until its time was over.
 
 **Decisions of the one who built it**
 - **Both phones ask the same question.** *Who will play on the other phone?* here, *Who will play on this phone?* there. So the list of children is a row of answers and not an administration.
@@ -108,7 +114,7 @@ For the last box: 3.4 to 3.6 of the release checklist hold for the app, the test
 - ***Not now, play without it* leads to the list with one sentence** that says what happens now: nothing was stored, and the other phone can play right away.
 - **A second grown-up reads the invitation on the same page as a child.** The task sends them to `account` without a code, and from there *Join a family with a code* leads back here: a circle in which nobody could ever type the code. *I have an account* leads to signing in.
 - **A code that was read is always shown once more**, also after a scan and after a link from outside: *Is this the code on the other phone?* That is the protection against a link that a stranger has sent.
-- **What ends is said before joining, not afterwards**: only when the child already has a game on another phone, that one goes on and the one of this phone ends. The note stands there only when a guest has something to lose.
+- **What ends is said before joining, not afterwards**: only when the child already has a game on another phone, that one goes on and the one of this phone waits (T-068). The note stands there only when a guest has something to lose.
 - **For a child of 4 to 6 joining switches on *Read to me***, because the welcome skips the question for the age that does it otherwise.
 - The figures for the ages are in `ui/game/figures.ts`, and the welcome (T-030, beat 2) takes them from there as well: people find themselves again.
 - **As long as nobody is at the table, both phones show the same picture and the same two cards** (`Answers.tsx`): a child, a grown-up. Whoever has seen them on the first phone knows them on the second one. With children at the table, their own pictures are the answers, and

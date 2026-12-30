@@ -4,10 +4,11 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDb } from '../src/db/client.ts';
 import { embeddedDriver } from '../src/db/embedded.ts';
-import type { Db } from '../src/db/index.ts';
+import type { Db, Tx } from '../src/db/index.ts';
 import { isUniqueViolation, json } from '../src/db/index.ts';
 import { migrate, readMigrations } from '../src/db/migrate.ts';
 import { testDb } from './support/db.ts';
+import { untilOthersWait } from './support/waiting.ts';
 
 let db: Db;
 beforeAll(async () => {
@@ -95,6 +96,87 @@ describe('the database interface', () => {
     await db.notify('test_channel', { n: 3 });
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(got).toHaveLength(2);
+  });
+});
+
+// The embedded database has one connection, where nobody ever meets: it would wait here for ever. Rules of our own are tested on both.
+describe.runIf(process.env.TEST_DATABASE_URL)('on a real PostgreSQL', () => {
+  /** What one of them does and another one waits for. */
+  const moment = () => {
+    let now = (): void => {};
+    const come = new Promise<void>((resolve) => {
+      now = resolve;
+    });
+    return { now, come };
+  };
+  const lock = (t: Tx, id: number) => t.query('SELECT 1 FROM things WHERE id = $1 FOR UPDATE', [id]);
+
+  it('lets two transactions be open at the same moment', async () => {
+    expect(db.kind).toBe('postgres');
+    const [begun, written, looked] = [moment(), moment(), moment()];
+    const [, meanwhile] = await Promise.all([
+      db.tx(async (t) => {
+        await begun.come;
+        await t.query('INSERT INTO things (id) VALUES (900)');
+        written.now();
+        await looked.come;
+      }),
+      db.tx(async (t) => {
+        await t.query('SELECT 1');
+        begun.now();
+        await written.come;
+        const found = await t.query('SELECT id FROM things WHERE id = 900');
+        looked.now();
+        return found;
+      }),
+    ]);
+    // the first one was not finished
+    expect(meanwhile).toEqual([]);
+    expect(await db.query('SELECT id FROM things WHERE id = 900')).toEqual([{ id: 900 }]);
+  });
+
+  it('gets out of a real deadlock', async () => {
+    await db.query('INSERT INTO things (id) VALUES (901), (902)');
+    const bothHoldOne = moment();
+    let [attempts, holding] = [0, 0];
+    const holdBoth = (first: number, second: number) =>
+      db.tx(async (t) => {
+        attempts++;
+        await lock(t, first);
+        if (++holding === 2) bothHoldOne.now();
+        await bothHoldOne.come;
+        await lock(t, second);
+        return first;
+      });
+    expect(await Promise.all([holdBoth(901, 902), holdBoth(902, 901)])).toEqual([901, 902]);
+    expect(attempts).toBeGreaterThan(2);
+  });
+
+  it('shows everybody who waits, also behind somebody else', async () => {
+    await db.query('INSERT INTO things (id) VALUES (903), (904)');
+    const [firstHolds, secondHolds] = [moment(), moment()];
+    const done: string[] = [];
+    await Promise.all([
+      db.tx(async (t) => {
+        await lock(t, 903);
+        firstHolds.now();
+        await untilOthersWait(db, t, 2);
+        done.push('first');
+      }),
+      db.tx(async (t) => {
+        await firstHolds.come;
+        await lock(t, 904);
+        secondHolds.now();
+        await lock(t, 903);
+        done.push('second');
+      }),
+      db.tx(async (t) => {
+        await secondHolds.come;
+        await lock(t, 904);
+        done.push('third');
+      }),
+    ]);
+    expect(done).toEqual(['first', 'second', 'third']);
   });
 });
 
