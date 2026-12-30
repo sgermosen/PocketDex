@@ -217,7 +217,8 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     width: '100%',
-    maxWidth: READING_WIDTH,
+    // as wide as the button of every other screen, also on a tablet
+    maxWidth: READING_WIDTH + 2 * SPACE.normal,
     alignSelf: 'center',
     marginHorizontal: 'auto',
     paddingHorizontal: SPACE.normal,

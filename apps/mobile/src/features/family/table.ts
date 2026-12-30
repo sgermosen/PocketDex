@@ -75,8 +75,6 @@ export const CHAIR_ABOVE = 9;
 export const NAME_OVER = 9;
 /** Air between two people, and between people and the jar. */
 const AIR = 4;
-/** How finely the way around the table is measured. */
-const STEPS = 720;
 
 const NO_NAME: Box = { width: 0, height: 0 };
 /** Everything that belongs to somebody: chair, face and name. */
@@ -86,93 +84,72 @@ const placeOf = (size: number, name: Box) => {
   return { width: Math.max(size, name.width), above, below, height: above + below };
 };
 
-interface Ellipse {
-  x: number;
-  y: number;
-  a: number;
-  b: number;
-}
-function ellipseFor(width: number, height: number, place: ReturnType<typeof placeOf>): Ellipse {
-  const [top, bottom] = [place.above, height - place.below];
-  return {
-    x: width / 2,
-    y: (top + bottom) / 2,
-    a: Math.max(0, (width - place.width) / 2),
-    b: Math.max(0, (bottom - top) / 2),
-  };
+/**
+ * How a table is laid: one at the front, pairs at the sides, and at the back one or two. Where three fit beside each other, the first
+ * and the last pair sit a little closer to the ends: that makes the ends round, and the table short enough for a small phone.
+ */
+function plan(count: number, width: number, place: ReturnType<typeof placeOf>) {
+  const others = Math.max(0, count - 1);
+  /** One at the back, or two beside each other. */
+  const back = others === 0 ? 0 : others % 2 ? 1 : 2;
+  const sides = (others - back) / 2;
+  const a = (width - place.width) / 2;
+  const row = place.height + AIR;
+  const bent = a >= place.width + AIR ? row * 0.34 : row;
+  const fromFront = bent;
+  const fromBack = back === 2 ? row : bent;
+  const jar = jarSize(width);
+  const span = Math.max(
+    place.height + jar.height + 2 * AIR,
+    sides ? fromFront + fromBack + (sides - 1) * row : 0,
+    // a single pair sits in the middle, and has to be free of both ends
+    sides === 1 ? 2 * Math.max(fromFront, fromBack) : 0,
+  );
+  return { back, sides, a, fromFront, fromBack, span };
 }
 
-/**
- * Places on an ellipse around the table, clockwise. The first one is at the front in the middle, and the others follow in steps
- * that feel equal for boxes: beside each other people need the width of a name, one above the other its height.
- */
+/** Places around the table, clockwise. The first one is at the front in the middle. */
 export function seats(count: number, width: number, height: number, name: Box = NO_NAME): Seat[] {
+  if (count < 1) return [];
   const size = faceSize(count, width);
   const place = placeOf(size, name);
-  const { x, y, a, b } = ellipseFor(width, height, place);
-  const at = (step: number) => {
-    const turn = (step / STEPS) * 2 * Math.PI;
-    return { x: x - Math.sin(turn) * a, y: y + Math.cos(turn) * b };
-  };
-  const way = [0];
-  for (let step = 1; step <= STEPS; step++) {
-    const [from, to] = [at(step - 1), at(step)];
-    way.push(way[step - 1]! + Math.max(Math.abs(to.x - from.x) / place.width, Math.abs(to.y - from.y) / place.height));
-  }
-  const all = way[STEPS]!;
-  return Array.from({ length: count }, (_, i) => {
-    const step = way.findIndex((gone) => gone >= (all * i) / count - 1e-9);
-    return { ...at(step), size };
-  });
+  const { back, sides, a, fromFront, fromBack } = plan(count, width, place);
+  const x = width / 2;
+  const [top, bottom] = [place.above, height - place.below];
+  const [first, last] = [bottom - fromFront, top + fromBack];
+  const left = Array.from(
+    { length: sides },
+    (_, i): Seat => ({
+      x: x - a,
+      y: sides === 1 ? (top + bottom) / 2 : first + ((last - first) * i) / (sides - 1),
+      size,
+    }),
+  );
+  const right = left.map((seat): Seat => ({ ...seat, x: x + a })).reverse();
+  const beside = back === 2 ? [-1, 1].map((side) => (side * (place.width + AIR)) / 2) : back ? [0] : [];
+  return [{ x, y: bottom, size }, ...left, ...beside.map((dx): Seat => ({ x: x + dx, y: top, size })), ...right];
 }
 
 export interface TableLayout {
   height: number;
   seats: Seat[];
-  /** Middle of the jar: half way between the name at the back and the head at the front. */
+  /** Middle of the jar: half way between the names at the back and the head at the front. */
   jar: { x: number; y: number };
-  top: Ellipse;
+  /** The table top: its ends are round. */
+  top: { x: number; y: number; width: number; height: number };
 }
 
 /** The lowest table at which nobody touches somebody else, a name or the jar. */
 export function layTable(count: number, width: number, name: Box): TableLayout {
-  const jar = jarSize(width);
   const place = placeOf(faceSize(count, width), name);
-  const lay = (height: number): TableLayout => {
-    const top = ellipseFor(width, height, place);
-    return {
-      height,
-      seats: seats(count, width, height, name),
-      jar: { x: top.x, y: top.y + (place.below - place.above) / 2 },
-      top,
-    };
+  const { a, span } = plan(count, width, place);
+  const height = Math.ceil(place.above + span + place.below);
+  return {
+    height,
+    seats: seats(count, width, height, name),
+    jar: { x: width / 2, y: place.above + span / 2 + (place.below - place.above) / 2 },
+    top: { x: width / 2 - a, y: place.above, width: 2 * a, height: span },
   };
-  const least = Math.ceil(2 * place.height + jar.height + 2 * AIR);
-  let table = lay(least);
-  for (let height = least; height < HIGHEST && !isRoomy(table, place, jar); height += 6) table = lay(height);
-  return table;
-}
-const HIGHEST = 2_400;
-
-function isRoomy({ seats: all, jar }: TableLayout, place: ReturnType<typeof placeOf>, size: Box): boolean {
-  const boxes = [
-    ...all.map((seat) => ({
-      x: seat.x,
-      y: seat.y + (place.below - place.above) / 2,
-      width: place.width,
-      height: place.height,
-    })),
-    { ...jar, ...size },
-  ];
-  return boxes.every((one, i) =>
-    boxes
-      .slice(i + 1)
-      .every(
-        (other) =>
-          Math.abs(one.x - other.x) >= (one.width + other.width) / 2 + AIR ||
-          Math.abs(one.y - other.y) >= (one.height + other.height) / 2 + AIR,
-      ),
-  );
 }
 
 // ---------------------------------------------------------------- names
@@ -192,7 +169,7 @@ const PADDING = { side: 7, edge: 2 } as const;
  */
 export function nameCards(names: readonly string[], count: number, width: number, fontScale: number): NameCards {
   const beside = (width - jarSize(width).width) / 2 - AIR;
-  const most = Math.floor(count > FEW ? Math.min(beside, (width - 2 * AIR) / 3) : Math.min(beside, 170));
+  const most = Math.floor(count > 4 ? Math.min(beside, (width - 2 * AIR) / 3) : Math.min(beside, 170));
   const room = most - 2 * PADDING.side;
   const longest = Math.max(1, ...names.flatMap((name) => name.split(/\s+/)).map((word) => word.length));
   const wished = LABEL.size * scaleOf(width) ** 0.5 * Math.min(LABEL.grow, Math.max(1, fontScale));

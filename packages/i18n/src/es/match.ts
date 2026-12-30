@@ -46,11 +46,11 @@ export const match = {
     snack: '¡Mmm! Qué rico, {name}.',
     grade: {
       nice: { a: '¡Qué bonito!', b: '¡Suena muy bien!', c: '¡Qué amable!' },
-      great: { a: '¡Precioso!', b: '¡Vaya ánimos!', c: '¡Qué calidez!' },
+      great: { a: '¡Precioso!', b: '¡Qué buen ánimo!', c: '¡Qué calidez!' },
       perfect: { a: '¡Cómo brilla!', b: '¡Todos se suman!', c: '¡Como una canción!' },
     },
     hug: {
-      nice: { a: '¡Un abrazo!', b: '¡Ya está!', c: '¡Un abracito!' },
+      nice: { a: '¡Un abrazo!', b: '¡Lo tienes!', c: '¡Un abracito!' },
       great: { a: '¡Qué abrazo!', b: '¡Bien fuerte!', c: '¡Un gran abrazo!' },
       perfect: { a: '¡El mejor abrazo!', b: '¡Ya es solo una brisa!', c: '¡Suave como una almohada!' },
     },

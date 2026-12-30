@@ -9,6 +9,7 @@ import {
   Button,
   Card,
   colours,
+  Heard,
   Icon,
   Portrait,
   ProgressRibbon,
@@ -16,6 +17,7 @@ import {
   SPACE,
   TOUCH,
   TOUCH_BIG,
+  toSay,
   useText,
   Words,
 } from '../../ui/index.ts';
@@ -80,25 +82,27 @@ export function Chosen({ thing, step, did, onUse, onDrum }: ChosenProps) {
   const aboutOf = useAbout();
   return (
     <>
-      <Card style={styles.card} testID="chosen">
-        <View style={styles.line}>
-          <View style={[styles.tray, low && styles.trayLow]}>
-            <Picture thing={thing} size={low ? 52 : 64} />
-          </View>
-          <View style={styles.words}>
-            <Words kind={low ? 'strong' : 'heading'} accessibilityRole="header">
-              {nameOf(thing)}
-            </Words>
-            <View style={styles.does}>
-              <PictureSentence thing={thing} />
-              {thing.item?.kind === 'light' ? <Lantern /> : null}
+      <Heard text={toSay(nameOf(thing), aboutOf(thing))}>
+        <Card style={styles.card} testID="chosen">
+          <View style={styles.line}>
+            <View style={[styles.tray, low && styles.trayLow]}>
+              <Picture thing={thing} size={low ? 52 : 64} />
+            </View>
+            <View style={styles.words}>
+              <Words kind={low ? 'strong' : 'heading'} accessibilityRole="header">
+                {nameOf(thing)}
+              </Words>
+              <View style={styles.does}>
+                <PictureSentence thing={thing} />
+                {thing.item?.kind === 'light' ? <Lantern low={low} /> : null}
+              </View>
             </View>
           </View>
-        </View>
-        <View style={low ? undefined : styles.about}>
-          <Words kind={low ? 'label' : 'body'}>{aboutOf(thing)}</Words>
-        </View>
-      </Card>
+          <View style={low ? undefined : styles.about}>
+            <Words kind={low ? 'label' : 'body'}>{aboutOf(thing)}</Words>
+          </View>
+        </Card>
+      </Heard>
       {did ? (
         // who drums on the button meets this line instead, and as long as somebody drums it stays
         <View
@@ -116,15 +120,22 @@ export function Chosen({ thing, step, did, onUse, onDrum }: ChosenProps) {
   );
 }
 
-/** How full the lantern is, right behind what would come into it. */
-function Lantern() {
+/** How full the lantern is, right behind what would come into it. A small phone has no room for the number: the ribbon says the same. */
+function Lantern({ low }: { low: boolean }) {
   const t = useText();
   const have = useGame((g) => g.player.light.current);
   const need = useGame((g) => lightCap(g.player));
   const text = t('common.progress', { have: t.number(have), need: t.number(need) });
   return (
     <View style={styles.lantern}>
-      <ProgressRibbon value={have / need} text={text} label={text} colour={colours.honey} />
+      <View style={styles.ribbon}>
+        <ProgressRibbon value={have / need} label={text} colour={colours.honey} />
+      </View>
+      {low ? null : (
+        <Words kind="label" lines={1} aria-hidden>
+          {text}
+        </Words>
+      )}
     </View>
   );
 }
@@ -178,7 +189,9 @@ function Next({ thing, step, onUse }: Pick<ChosenProps, 'thing' | 'step' | 'onUs
     case 'wait':
       return (
         <>
-          <Line icon={WHY[step.why]} text={why(step.why)} />
+          <Heard text={why(step.why)}>
+            <Line icon={WHY[step.why]} text={why(step.why)} />
+          </Heard>
           {GO.has(step.why) ? (
             <Button {...big} label={t('common.button.letsGo')} icon="walk" onPress={() => nav.reset('globe')} />
           ) : null}
@@ -223,7 +236,8 @@ const styles = StyleSheet.create({
   },
   trayLow: { width: 64, height: 64, borderRadius: 20 },
   does: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
-  lantern: { flex: 1 },
+  lantern: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: SPACE.small },
+  ribbon: { flex: 1 },
   kind: {
     flexDirection: 'row',
     alignItems: 'center',

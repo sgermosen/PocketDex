@@ -50,8 +50,8 @@ export function troubles(log) {
   return [...count].sort((a, b) => b[1] - a[1]).map(([said, times]) => `${times} × ${said}`);
 }
 
-const run = (command, args) =>
-  execFileSync(command, args, { stdio: 'inherit', env: { ...process.env, EXPO_NO_TELEMETRY: '1' } });
+const run = (command, args, options = {}) =>
+  execFileSync(command, args, { stdio: 'inherit', env: { ...process.env, EXPO_NO_TELEMETRY: '1' }, ...options });
 
 function pack(apk, wanted) {
   const mobile = join(ROOT, 'apps/mobile');
@@ -136,7 +136,7 @@ const FATE =
 /** Its own fault, and not the wish of the phone. */
 const CRASH = /FATAL EXCEPTION|Fatal signal|ANR in/;
 /** What the phone writes down when the engine itself has crashed: why, and in which function. */
-const DUMP = / F DEBUG +: +(signal \d.*|Abort message.*|#\d\d pc .*)$/;
+export const dumped = (line) => line.match(/ F DEBUG +: +(signal \d.*|Abort message.*|#\d\d pc .*)$/)?.[1] ?? null;
 export const fate = (line, app, pid) =>
   FATE.test(line) && (line.includes(app) || (!!pid && new RegExp(`\\b${pid}\\b`).test(line)) || /START u\d/.test(line))
     ? line.trim().slice(0, 300)
@@ -210,7 +210,7 @@ async function play(apk) {
     whole.push(line);
     const end = fate(line, app, pid);
     if (end) ends.push(end);
-    const where = line.match(DUMP)?.[1];
+    const where = dumped(line);
     if (where) dump.push(where);
     const news = heard(line);
     if (!news) continue;
@@ -239,9 +239,7 @@ async function play(apk) {
   const own = new Set(
     whole.map((line) => line.match(/ (\d+) +\d+ I ReactNativeJS: '?PARADE begins/)?.[1]).filter(Boolean),
   );
-  const lines = whole.filter(
-    (line) => own.has(line.match(/^\S+ \S+ +(\d+) /)?.[1]) || fate(line, app) || DUMP.test(line),
-  );
+  const lines = whole.filter((line) => own.has(line.match(/^\S+ \S+ +(\d+) /)?.[1]) || fate(line, app) || dumped(line));
   writeFileSync(
     join(SHOTS, 'log.txt'),
     `${lines

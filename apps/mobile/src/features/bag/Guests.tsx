@@ -1,6 +1,6 @@
 import type { ItemDef, SpeciesId } from '@game/core';
 import { FREE_RIDE_FLAG } from '@game/core';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
@@ -13,10 +13,13 @@ import {
   Portrait,
   ROUND,
   SPACE,
+  say,
   Tag,
   TOUCH_BIG,
   toast,
+  toSay,
   useText,
+  useTheme,
   Words,
 } from '../../ui/index.ts';
 import { stepFor } from './use.ts';
@@ -45,6 +48,18 @@ export function Guests({ params: { item } }: { params: { item: ItemDef } }) {
   const below = width < 360 || fontScale > 1.15 || guests.some(({ name }) => name.length > 12);
   const chosen = guests.find(({ id }) => id === wish);
   const sent = useRef(false);
+
+  /** Whoever cannot read hears the question, and then the name of the one that was touched. */
+  const { readAloud, language } = useTheme();
+  const hush = useRef<() => void>(undefined);
+  const speak = (...lines: string[]): void => {
+    if (readAloud) hush.current = say({ text: toSay(...lines), language });
+  };
+  const first = useRef(() => speak(t('bag.whoComes'), t('bag.guests.touch')));
+  useEffect(() => {
+    first.current();
+    return () => hush.current?.();
+  }, []);
 
   const invite = (guest: SpeciesId): void => {
     if (sent.current) return;
@@ -109,7 +124,10 @@ export function Guests({ params: { item } }: { params: { item: ItemDef } }) {
               selected={species.id === wish}
               round={ROUND.large}
               style={below ? styles.low : styles.high}
-              onPress={() => setWish(species.id)}
+              onPress={() => {
+                setWish(species.id);
+                speak(species.name, note);
+              }}
               testID={`guest-${species.id}`}
             >
               <Portrait species={species} size={!below ? 92 : height < LOW ? 56 : 70} element />

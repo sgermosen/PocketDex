@@ -222,7 +222,7 @@ export const species = inRealm('snowdrift-lane', 241, [
   // ------------------------------------------------------------ ice-cold feet
   ...family({ element: 'cozy', mood: 'silly', seal: 'moon', treat: 'warm-milk', ring: 0, daypart: 'night', build: 'balanced' }, [
     {
-      id: 'toesicle', name: 'Toesicle', tint: ['#e8527f', '#ffb545'],
+      id: 'toesicle', name: 'Toesicle', tint: ['#ffb545', '#2f9fa0'],
       moment: 'Born at the warm end of the bed, when two ice-cold feet came to visit somebody’s legs.',
       mischief: 'Walks up your back on tiptoe and asks whether you are asleep. Not any more.',
       gift: 'Thaws in one minute, once it has found its person.',

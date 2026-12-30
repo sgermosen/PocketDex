@@ -106,6 +106,19 @@ export function useRoomToType(): { covered: number; typing: Typing } {
   return { covered: mine ? points : 0, typing };
 }
 
+/** Scrolls the page or sheet around it just so far that this can be seen: what somebody has opened the page for. Ask when it has its place. */
+export function useIntoView(): (box: Box | null) => void {
+  const around = useTyping();
+  return useCallback(
+    (box) => {
+      if (!box) return;
+      around?.here(box);
+      around?.over(box);
+    },
+    [around],
+  );
+}
+
 /** Between the field and the edges of what can be seen: as wide as the soft edge of a long text. */
 const AIR = SPACE.large;
 export interface InView {

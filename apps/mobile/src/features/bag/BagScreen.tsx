@@ -75,13 +75,24 @@ export function BagScreen({ params }: { params: Screens['bag'] }) {
     AccessibilityInfo.announceForAccessibility(forReader);
     if (readAloud) hush.current = say({ text: aloud, language });
   };
+  /** What lies in the hand, in one go: name, what it does, and why it waits. */
+  const introduce = (one: Thing, quietly = false): void => {
+    const next = one.item ? stepFor(player, content, one.item, readClock()) : PLANT;
+    const rest = toSay(aboutOf(one), next.do === 'wait' ? why(next.why) : undefined);
+    if (quietly) {
+      if (readAloud) hush.current = say({ text: toSay(nameOf(one), rest), language });
+    } else tell(rest, toSay(nameOf(one), rest));
+  };
   const choose = (one: Thing): void => {
     setMoment(null);
     setChosen(one.key);
-    const next = one.item ? stepFor(player, content, one.item, readClock()) : PLANT;
-    const rest = toSay(aboutOf(one), next.do === 'wait' ? why(next.why) : undefined);
-    tell(rest, toSay(nameOf(one), rest));
+    introduce(one);
   };
+  /** The first thing lies there without a touch. A screen reader reads the title now, so only the voice of the game speaks. */
+  const first = useRef(() => {
+    if (inHand) introduce(inHand, true);
+  });
+  useEffect(() => first.current(), []);
 
   /** A question is open, or somebody is on the way already: two taps are one. */
   const busy = useRef(false);
@@ -150,7 +161,7 @@ export function BagScreen({ params }: { params: Screens['bag'] }) {
     >
       <Helpers running={running} />
       {pockets.length > 0 ? (
-        <Pockets pockets={pockets} chosen={thing?.key ?? null} onChoose={choose} />
+        <Pockets pockets={pockets} chosen={thing?.key ?? null} wish={params?.item} onChoose={choose} />
       ) : (
         <EmptyState
           icon="bag"

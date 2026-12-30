@@ -1,5 +1,7 @@
 /** The inside of the bag: helpers at work, and pockets of felt with round things in them. */
 import type { BoostStat, ItemDef } from '@game/core';
+import type { ComponentRef } from 'react';
+import { useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useGame } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
@@ -7,6 +9,7 @@ import {
   Card,
   colours,
   ELEMENT_COLOURS,
+  Heard,
   Icon,
   iconOr,
   Plate,
@@ -15,6 +18,7 @@ import {
   READING_WIDTH,
   SPACE,
   toSay,
+  useIntoView,
   useText,
   Words,
 } from '../../ui/index.ts';
@@ -66,10 +70,12 @@ export function Picture({ thing: { item, seed }, size }: { thing: Pick<Thing, 'i
 export interface PocketsProps {
   pockets: readonly Pocket[];
   chosen: string | null;
+  /** Somebody has opened the bag for this one: its plate shall be seen, however full the bag is. */
+  wish?: string | undefined;
   onChoose(thing: Thing): void;
 }
 /** Small pockets share a row, like patches on a quilt. */
-export function Pockets({ pockets, chosen, onChoose }: PocketsProps) {
+export function Pockets({ pockets, chosen, wish, onChoose }: PocketsProps) {
   const t = useText();
   const nameOf = useNameOf();
   const width = Math.min(READING_WIDTH, useWindowDimensions().width - 2 * SPACE.normal);
@@ -93,7 +99,7 @@ export function Pockets({ pockets, chosen, onChoose }: PocketsProps) {
           </View>
           <View style={styles.things} accessibilityRole="radiogroup" accessibilityLabel={t(`bag.pocket.${id}`)}>
             {things.map((thing) => (
-              <View key={thing.key}>
+              <InView key={thing.key} wanted={thing.key === wish}>
                 <Plate
                   label={t('common.timesItem', { count: thing.count, item: nameOf(thing) })}
                   selected={thing.key === chosen}
@@ -111,11 +117,31 @@ export function Pockets({ pockets, chosen, onChoose }: PocketsProps) {
                     </Words>
                   </View>
                 ) : null}
-              </View>
+              </InView>
             ))}
           </View>
         </Card>
       ))}
+    </View>
+  );
+}
+
+/** Once, when it lies in its place. Afterwards the bag scrolls only by hand. */
+function InView({ wanted, children }: { wanted: boolean; children: React.ReactNode }) {
+  const show = useIntoView();
+  const box = useRef<ComponentRef<typeof View>>(null);
+  const seen = useRef(!wanted);
+  return (
+    <View
+      ref={box}
+      collapsable={false}
+      onLayout={() => {
+        if (seen.current) return;
+        seen.current = true;
+        show(box.current);
+      }}
+    >
+      {children}
     </View>
   );
 }
@@ -132,29 +158,51 @@ const moreOf = ({ effect }: ItemDef): { icon: IconName; colour: string } =>
     ? MORE[effect.stat]
     : { icon: 'brumigo', colour: effect.type === 'finder' ? colours.sky : colours.teal };
 
+/** On a lower phone one row of helpers is enough: the pockets below them are what the bag is opened for. */
+const LOW = 640;
+
 /** Helpers at work. Never a number and never a word about the end: what runs out was fun, not a loss. */
 export function Helpers({ running }: { running: readonly Running[] }) {
   const t = useText();
+  const { height } = useWindowDimensions();
   if (running.length === 0) return null;
   // at the campfire all of them lie down together
   const resting = running.some((one) => one.resting);
+  /** Side by side like badges on a rucksack, or one long ribbon below the other while there are few. */
+  const beside = running.length > (height < LOW ? 1 : 2);
   return (
-    <Card style={styles.helpers} testID="helpers">
-      {running.map(({ key, item, share, resting: rests }) => (
-        <View key={key} style={[styles.helper, rests && styles.resting]} testID={`helper-${key}`}>
-          <Icon name={iconOr(item.icon, 'gift')} size={38} />
-          <View style={styles.words}>
-            <ProgressRibbon
-              value={share}
-              label={rests ? toSay(item.name, t('bag.running.rests')) : t('bag.running.helps', { name: item.name })}
-              height={20}
-              {...moreOf(item)}
-            />
+    <Card style={[styles.helpers, beside && styles.beside]} testID="helpers">
+      {running.map(({ key, item, share, resting: rests }) => {
+        const more = moreOf(item);
+        const words = rests ? toSay(item.name, t('bag.running.rests')) : t('bag.running.helps', { name: item.name });
+        const own = <Icon name={iconOr(item.icon, 'gift')} size={38} />;
+        return (
+          <View key={key} style={[beside && styles.badge, rests && styles.resting]} testID={`helper-${key}`}>
+            <Heard text={words}>
+              {beside ? (
+                <View style={styles.pair}>
+                  {own}
+                  <Icon name={more.icon} size={28} />
+                </View>
+              ) : null}
+              <View style={styles.helper}>
+                {beside ? null : own}
+                <View style={styles.words}>
+                  <ProgressRibbon
+                    value={share}
+                    label={words}
+                    height={beside ? 14 : 20}
+                    colour={more.colour}
+                    {...(beside ? {} : { icon: more.icon })}
+                  />
+                </View>
+              </View>
+            </Heard>
           </View>
-        </View>
-      ))}
+        );
+      })}
       {resting ? (
-        <Words kind="label" color="soft" align="center" aria-hidden>
+        <Words kind="label" color="soft" align="center" style={styles.rests} aria-hidden>
           {t('bag.running.rests')}
         </Words>
       ) : null}
@@ -188,5 +236,10 @@ const styles = StyleSheet.create({
   },
   helpers: { gap: 6, paddingVertical: SPACE.medium },
   helper: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  beside: { flexDirection: 'row', flexWrap: 'wrap', columnGap: SPACE.normal, rowGap: SPACE.small },
+  // three in a row, also on the smallest phone
+  badge: { flexGrow: 1, flexBasis: 72 },
+  pair: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2, marginBottom: 2 },
   resting: { opacity: 0.7 },
+  rests: { flexBasis: '100%' },
 });

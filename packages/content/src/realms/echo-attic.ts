@@ -232,7 +232,7 @@ export const species = inRealm('echo-attic', 201, [
     {
       id: 'toldyousocket', name: 'Toldyousocket', tint: ['#f5f2ea', '#ff6d33'], seal: 'circle', ring: 1, build: 'sturdy',
       moment: 'Born the day "one day" finally arrived. It was a Wednesday, and we needed exactly that cable.',
-      mischief: 'Says nothing. It just looks at you. For a very long time.',
+      mischief: 'Keeps a cap on every socket and says nothing. It just looks at you. For a very long time.',
       gift: 'Has the missing part and hands it over without one "I told you so".',
       askTogether: 'When were you right, and nobody believed you?',
       trick: ['sparks', 'It Fits. Of Course.'], needs: { hearts: 3, thread: 160 },

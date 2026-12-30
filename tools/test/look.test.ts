@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { asText, readLog, wish, wishesIn } from '../look.mjs';
-import { fate, heard, troubles } from '../parade.mjs';
+import { dumped, fate, heard, troubles } from '../parade.mjs';
 import { alone } from '../save.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -118,6 +118,17 @@ describe('a look at the real app on an emulator', () => {
       ),
     ).toBeNull();
     expect(fate(`12-30 03:33:44.466  2598  2598 I Choreographer: Skipped 30 frames!`, app, '2598')).toBeNull();
+  });
+
+  it('finds in the log where the engine has crashed', () => {
+    const from = '12-30 03:58:24.012  4711  4711 F DEBUG   : ';
+    const frame = '#00 pc 00000000004c1a2c  /data/app/base.apk!libviro_renderer.so (VROGeometry::render+88)';
+    expect(dumped(`${from}signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x75579d7b62ec`)).toContain(
+      'signal 11',
+    );
+    expect(dumped(`${from}      ${frame}`)).toBe(frame);
+    expect(dumped(`${from}    x0  0000000000000000  x1  00000075579d7b62`)).toBeNull();
+    expect(dumped('12-30 03:58:24.012  2435  2541 I ReactNativeJS: signal 11')).toBeNull();
   });
 });
 

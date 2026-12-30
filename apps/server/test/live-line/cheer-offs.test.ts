@@ -1,7 +1,7 @@
 /** A family cheers together: the match runs on the server, and everybody gets what belongs to them, once. */
 import type { ServerMessage } from '@game/core';
 import { goalMet, peekStage } from '@game/core';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { Phone } from '../support/phone.ts';
 import type { LineWorld, Talk } from './support.ts';
 import {
@@ -26,6 +26,11 @@ beforeAll(async () => {
   world = await startLineWorld();
 });
 afterAll(() => world?.close());
+/** Puts back what a test has broken on purpose, also when it fails: otherwise everybody after it fails, too. */
+const mend: Array<() => void> = [];
+afterEach(() => {
+  for (const back of mend.splice(0)) back();
+});
 
 interface Player {
   phone: Phone;
@@ -254,6 +259,9 @@ describe('a Cheer-Off', () => {
     const before = await Promise.all(players.map((p) => stateOf(world, p.phone)));
     const starts = await begin(players[0]!.talk, players);
     const save = book.save.bind(book);
+    mend.push(() => {
+      book.save = save;
+    });
     let tries = 0;
     book.save = async () => {
       tries++;
@@ -267,6 +275,9 @@ describe('a Cheer-Off', () => {
     book.save = save;
     // now it is written, but the answer of the database gets lost
     const tx = db.tx.bind(db);
+    mend.push(() => {
+      db.tx = tx;
+    });
     let written = 0;
     db.tx = async (work) => {
       const result = await tx(work);
@@ -287,6 +298,9 @@ describe('a Cheer-Off', () => {
     const [host] = players as [Player, Player];
     const { players: book } = world.services;
     const save = book.save.bind(book);
+    mend.push(() => {
+      book.save = save;
+    });
     const together = async () => (await stateOf(world, host.phone)).stats.together;
     const before = await together();
     const win = async (): Promise<void> => {
