@@ -33,7 +33,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 |---|---|---|
 | Position, way, speed. Only a grown-up who switched on the live map | Memory, `services/phone/location.ts` | Not kept |
 | Place, size and secret number of the globe | Keychain or Keystore. In no backup | Until the globe moves. An iPhone keeps it when the app is removed; a new installation deletes it first (`state/fresh-installation.ts`) |
-| Map around the globe | Folder without backup, `state/regions.ts`. Its drawn pieces: the cache folder, `stage/globe/work.ts`, and the copies that the 3D engine makes of them, `services/phone/leftovers.ts` | Until the globe moves to another region. The copies: at most until the app leaves the front the next time |
+| Map around the globe, with the names of its streets | Folder without backup, `state/regions.ts`. Its drawn pieces: the cache folder, `stage/globe/work.ts`, and the copies that the 3D engine makes of them, `services/phone/leftovers.ts` | Until the globe moves to another region. The copies: at most until the app leaves the front the next time |
 | Steps, compass | Memory | Not kept |
 | Picture of the camera, code of a second family phone | Memory | Not kept. A photo only after a tap on "Save" |
 | Game of a guest. With an account: a copy, and the moves that wait for the network | `game.db` | Until the app is removed. The moves: as long as there is no network |
