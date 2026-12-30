@@ -1,413 +1,204 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
-diff --git a/apps/mobile/src/features/festival/Announcement.tsx b/apps/mobile/src/features/festival/Announcement.tsx
-index a9acac35f0ff366bc768fc6765b10d0e404a32f0..22f6d8d0da13f54dc46b7712ccc61076fa2c3744 100644
---- a/apps/mobile/src/features/festival/Announcement.tsx
-+++ b/apps/mobile/src/features/festival/Announcement.tsx
-@@ -3,12 +3,13 @@ import Svg, { Path } from 'react-native-svg';
- import { arc, leaf, oval, poly } from '../../ui/icons/draw.ts';
- import type { IconName } from '../../ui/index.ts';
- import { Icon, mix, SPACE, Words } from '../../ui/index.ts';
-+import { useCrowded } from '../../ui/text/crowded.ts';
- import { readableUnder } from '../../ui/theme/colour-math.ts';
- import { PAPER } from './PosterPaper.tsx';
- import type { Inks } from './prints/print.ts';
+diff --git a/apps/mobile/src/features/welcome/Door.tsx b/apps/mobile/src/features/welcome/Door.tsx
+index df5f1b8d52736777f3f3f250c05ea41c2cabffde..af95c9a89c8e3f8068edd26910a2296bb140af35 100644
+--- a/apps/mobile/src/features/welcome/Door.tsx
++++ b/apps/mobile/src/features/welcome/Door.tsx
+@@ -42,6 +42,8 @@ const ASK_MS = FIRST_MS + EACH_MS * RULES.length;
+ const VOICE_MOST_MS = 9_000;
+ /** Points that the question and its buttons will need, so that nothing jumps when they come. */
+ const ANSWER = { walk: 188, late: 152, early: 152 } as const;
++/** Wick, when the line for the grown-up stands beside it. */
++const BESIDE = 56;
+ /** How often the door looks whether it has become late, or morning. */
+ const LOOK_MS = 30_000;
  
- /** The one sentence of a festival, on a printed ribbon below its picture. */
--export function Ribbon({ text, inks }: { text: string; inks: Inks }) {
-+export function Ribbon({ text, inks, large }: { text: string; inks: Inks; large: boolean }) {
-   const back = mix(inks.key, inks.second, 0.42);
-   return (
-     <View style={styles.ribbon}>
-@@ -16,7 +17,13 @@ export function Ribbon({ text, inks }: { text: string; inks: Inks }) {
-       <Tail colour={back} fold={mix(inks.key, '#000000', 0.45)} right />
-       <View style={[styles.face, { backgroundColor: inks.key }]}>
-         <View style={[styles.line, { borderColor: inks.second }]} />
--        <Words kind="strong" align="center" color="cream">
-+        <Words
-+          kind={large ? 'heading' : 'strong'}
-+          align="center"
-+          color="cream"
-+          accessibilityRole="text"
-+          style={large && styles.spoken}
-+        >
-           {text}
-         </Words>
-       </View>
-@@ -35,24 +42,55 @@ function Tail({ colour, fold, right = false }: { colour: string; fold: string; r
-   );
- }
- 
-+/** Letters of the dates, and the stamp beside them. */
-+const PRINTED = {
-+  narrow: { letters: { fontSize: 17, lineHeight: 23 }, stamp: 96 },
-+  normal: { letters: { fontSize: 20, lineHeight: 26 }, stamp: 112 },
-+  wide: { letters: { fontSize: 28, lineHeight: 35 }, stamp: 136 },
-+} as const;
-+/** The longest day of the year in its longest language may be smaller than the others. */
-+const LEAST = 0.72;
-+
-+export interface DatesProps {
-+  /** One line for each day. */
-+  text: string;
-+  /** What stands on the stamp. */
-+  again?: string;
-+  inks: Inks;
-+  room: keyof typeof PRINTED;
-+}
- /** When the festival is, between two rules, and beside it the stamp that takes the hurry out of it. */
--export function Dates({ text, again, inks, narrow }: { text: string; again?: string; inks: Inks; narrow: boolean }) {
-+export function Dates({ text, again, inks, room }: DatesProps) {
+@@ -63,6 +65,7 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
+   const inFront = useInFront();
+   const [question, setQuestion] = useState(questionNow);
+   const [asks, setAsks] = useState(false);
 +  const crowded = useCrowded();
-+  const { letters, stamp } = PRINTED[crowded ? 'normal' : room];
+ 
+   // whoever has read the text for grown-ups comes back later than they went
+   useEffect(() => {
+@@ -111,6 +114,17 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
+   };
+   const night = question === 'late';
+   const picture = height < 620 ? 40 : 54;
++  const read = nav.has('legal') ? (
++    <Pressable
++      accessibilityRole="button"
++      accessibilityLabel={t('onboarding.door.read')}
++      onPress={() => nav.push('legal', { text: 'before-the-first-walk' })}
++      style={styles.read}
++      testID="door-read"
++    >
++      <GrownUpLine text={t('onboarding.door.read')} />
++    </Pressable>
++  ) : null;
    return (
--    <View style={styles.dates}>
--      <View style={styles.when}>
-+    <View style={[styles.dates, crowded && styles.below]}>
-+      <View
-+        style={[styles.when, crowded && styles.whole]}
-+        accessible
-+        accessibilityRole="text"
-+        accessibilityLabel={text.replaceAll('\n', ' ')}
-+      >
-         <Rule colour={inks.key} />
--        <Words
--          kind={narrow ? 'strong' : 'heading'}
--          align="center"
--          color={inks.key}
--          accessibilityRole="text"
--          style={narrow ? undefined : styles.day}
--        >
--          {text}
--        </Words>
-+        <View>
-+          {text.split('\n').map((line) => (
-+            <Words
-+              key={line}
-+              kind="heading"
-+              align="center"
-+              color={inks.key}
-+              lines={1}
-+              minimumFontScale={LEAST}
-+              accessibilityRole="text"
-+              style={letters}
-+            >
-+              {line}
-+            </Words>
-+          ))}
-+        </View>
-         <Rule colour={inks.key} below />
-       </View>
--      {again ? <Stamp text={again} colour={readableUnder(inks.third, PAPER, 4.8)} size={narrow ? 104 : 112} /> : null}
-+      {again ? <Stamp text={again} colour={readableUnder(inks.third, PAPER, 4.8)} size={stamp} /> : null}
-     </View>
+     <>
+       {missing ? <Meadow light={night ? 'night' : 'day'} /> : null}
+@@ -128,42 +142,16 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
+         }
+         footer={
+           <>
+-            <Card style={styles.rules}>
+-              {RULES.map(({ icon, text }, i) => (
+-                <Animated.View
+-                  key={icon}
+-                  style={styles.rule}
+-                  entering={
+-                    calm
+-                      ? FadeIn.delay(i * EACH_MS).duration(300)
+-                      : ZoomIn.delay(FIRST_MS + i * EACH_MS)
+-                          .springify()
+-                          .damping(13)
+-                          .stiffness(240)
+-                  }
+-                >
+-                  <Icon name={icon} size={picture} />
+-                  <Words kind="button" style={styles.words}>
+-                    {t(text)}
+-                  </Words>
+-                </Animated.View>
+-              ))}
+-            </Card>
+-            {nav.has('legal') ? (
+-              <Pressable
+-                accessibilityRole="button"
+-                accessibilityLabel={t('onboarding.door.read')}
+-                onPress={() => nav.push('legal', { text: 'before-the-first-walk' })}
+-                style={styles.read}
+-                testID="door-read"
+-              >
+-                <GrownUpLine text={t('onboarding.door.read')} />
+-              </Pressable>
+-            ) : null}
+-            <View style={{ minHeight: ANSWER[question] }}>
++            <Rules picture={picture} />
++            {crowded ? null : read}
++            <View style={crowded ? null : { minHeight: ANSWER[question] }}>
+               {asks ? (
+                 <Animated.View entering={calm ? FadeIn.duration(200) : FadeInDown.duration(360)} style={styles.asks}>
+-                  <Speaker face={question === 'walk' ? 'happy' : 'calm'} text={t(`onboarding.door.${question}`)} />
++                  <Speaker
++                    face={question === 'walk' ? 'happy' : 'calm'}
++                    text={t(`onboarding.door.${question}`)}
++                    {...(crowded && read ? { title: read, size: BESIDE } : {})}
++                  />
+                   {question !== 'walk' ? (
+                     <Button
+                       label={t(night ? 'onboarding.door.goodNight' : 'home.asleep.garden')}
+@@ -204,11 +192,58 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
    );
  }
-@@ -153,6 +191,7 @@ const LOWER = 8;
+ 
++/** One after the other. With very large letters the card gives way to the question, and a finger pulls it. */
++function Rules({ picture }: { picture: number }) {
++  const t = useText();
++  const { calm } = useTheme();
++  const crowded = useCrowded();
++  const { above, below, scrolls } = useEdges();
++  const all = RULES.map(({ icon, text }, i) => (
++    <Animated.View
++      key={icon}
++      style={styles.rule}
++      entering={
++        calm
++          ? FadeIn.delay(i * EACH_MS).duration(300)
++          : ZoomIn.delay(FIRST_MS + i * EACH_MS)
++              .springify()
++              .damping(13)
++              .stiffness(240)
++      }
++    >
++      <Icon name={icon} size={picture} />
++      <Words kind="button" style={styles.words}>
++        {t(text)}
++      </Words>
++    </Animated.View>
++  ));
++  if (!crowded) return <Card style={styles.rules}>{all}</Card>;
++  return (
++    <Card style={styles.pulled}>
++      <View style={styles.window}>
++        <ScrollView
++          style={styles.window}
++          contentContainerStyle={styles.close}
++          alwaysBounceVertical={false}
++          showsVerticalScrollIndicator={false}
++          {...scrolls}
++        >
++          {all}
++        </ScrollView>
++        <SoftEdges above={above} below={below} />
++      </View>
++    </Card>
++  );
++}
++
  const styles = StyleSheet.create({
-   ribbon: { alignSelf: 'center', maxWidth: '100%', paddingHorizontal: OUT, paddingBottom: LOWER },
-   face: { paddingHorizontal: SPACE.normal, paddingVertical: SPACE.small + 1, borderRadius: 2 },
-+  spoken: { fontSize: 22, lineHeight: 29 },
-   line: {
-     position: 'absolute',
-     top: 3,
-@@ -175,9 +214,10 @@ const styles = StyleSheet.create({
-     borderLeftColor: 'transparent',
-   },
-   dates: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
-+  // large letters need the whole width
-+  below: { flexDirection: 'column', gap: SPACE.medium },
-   when: { flexShrink: 1, flexGrow: 1, maxWidth: 420, gap: 6 },
--  // two lines are enough for the longest day beside the stamp
--  day: { fontSize: 20, lineHeight: 26 },
-+  whole: { alignSelf: 'stretch' },
-   rule: { height: 6 },
-   over: { borderTopWidth: 3, borderBottomWidth: 1 },
-   under: { borderTopWidth: 1, borderBottomWidth: 3 },
-diff --git a/apps/mobile/src/features/festival/Gate.tsx b/apps/mobile/src/features/festival/Gate.tsx
-index 6418e8977679792dda1973a857a905956c36e23b..033ff07850e508d94dd9b0b6a1bc634c3f5cd8c1 100644
---- a/apps/mobile/src/features/festival/Gate.tsx
-+++ b/apps/mobile/src/features/festival/Gate.tsx
-@@ -17,7 +17,9 @@ import type { Inks } from './prints/print.ts';
- import { Trail } from './Trail.tsx';
- import { useStanding } from './use-standing.ts';
- 
--const VIEW = [0, 0, GATE.width, GATE.height] as const;
-+const VIEW = [0, GATE.top, GATE.width, GATE.height] as const;
-+/** Larger than this it would be higher than the window that shows it. */
-+const WIDEST = 480;
- 
- export interface GateProps {
-   poster: Poster;
-@@ -44,6 +46,7 @@ export function Gate({ poster, legend, closed = false, width, inks, accent, sky
-   const print = useMemo(() => gateOf({ inks, accent, sky, sign, open }), [inks, accent, sky, sign, open]);
-   const waits = useStanding({ glad: where === 'waiting' });
-   const swing = useSwing(open);
-+  const comes = useAnimatedStyle(() => ({ transform: [{ scale: INSIDE + swing.value * (1 - INSIDE) }] }));
-   if (!species) return null;
- 
-   const { name } = species;
-@@ -52,9 +55,9 @@ export function Gate({ poster, legend, closed = false, width, inks, accent, sky
-     : met
-       ? t('festival.gate.path', { name })
-       : t('festival.gate.somebody');
--  const scale = width / GATE.width;
--  const box = { width, height: GATE.height * scale };
--  const size = DOORWAY.size * scale;
-+  const scale = Math.min(width, WIDEST) / GATE.width;
-+  const box = { width: GATE.width * scale, height: GATE.height * scale };
-+  const size = DOORWAY.outside * scale;
-   const sheet = (drawing: Drawing) => (
-     <View style={styles.sheet}>
-       <Inked drawing={drawing} view={VIEW} {...box} />
-@@ -65,13 +68,20 @@ export function Gate({ poster, legend, closed = false, width, inks, accent, sky
-       <View style={box} aria-hidden>
-         {sheet(print.ground)}
-         <View style={styles.sheet}>
--          <Trail line={WAY} {...box} scale={scale} inks={inks} accent={accent} />
-+          <Trail line={WAY} {...box} top={GATE.top} scale={scale} inks={inks} accent={accent} />
-         </View>
-         {sheet(print.arch)}
-         <Animated.View
--          style={[styles.sheet, { left: DOORWAY.x * scale - size / 2, top: DOORWAY.y * scale - size / 2 }, waits]}
-+          style={[
-+            styles.sheet,
-+            styles.somebody,
-+            { left: DOORWAY.x * scale - size / 2, top: (DOORWAY.ground - GATE.top) * scale - size },
-+            comes,
-+          ]}
-         >
--          <Figure species={species} size={size} met={met} ink={inks.key} />
-+          <Animated.View style={waits}>
-+            <Figure species={species} size={size} met={met} ink={inks.key} />
-+          </Animated.View>
-         </Animated.View>
-         {print.doors.map((door, i) => (
-           <Door key={HINGES[i]} hinge={HINGES[i]! * scale} swing={swing}>
-@@ -120,6 +130,7 @@ function useSwing(open: boolean) {
-   return swing;
- }
- 
-+const INSIDE = DOORWAY.size / DOORWAY.outside;
- /** Seen from the front, a door that opens gets narrower. */
- const EDGE_ON = 0.24;
- function Door({ hinge, swing, children }: { hinge: number; swing: SharedValue<number>; children: React.ReactNode }) {
-@@ -134,4 +145,5 @@ function Door({ hinge, swing, children }: { hinge: number; swing: SharedValue<nu
- const styles = StyleSheet.create({
-   whole: { alignItems: 'center', gap: SPACE.small },
-   sheet: { position: 'absolute', left: 0, top: 0 },
-+  somebody: { transformOrigin: 'bottom' },
+   rules: { gap: SPACE.small, paddingVertical: SPACE.medium },
++  pulled: { flexShrink: 1, paddingVertical: SPACE.small },
++  window: { flexGrow: 0, flexShrink: 1 },
++  close: { gap: SPACE.tiny },
+   rule: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+   words: { flex: 1, color: colours.ink },
+-  read: { minHeight: 44, justifyContent: 'center' },
++  read: { minHeight: TOUCH, marginVertical: -SPACE.tiny, justifyContent: 'center' },
+   asks: { gap: SPACE.medium },
+   buttons: { flexDirection: 'row', gap: SPACE.small },
  });
-diff --git a/apps/mobile/src/features/festival/Guests.tsx b/apps/mobile/src/features/festival/Guests.tsx
-index 5aca07a385b71b826966ba7cd95eb158c9898f73..b554be11af36c87d89e0d44e5a550a92d76166bf 100644
---- a/apps/mobile/src/features/festival/Guests.tsx
-+++ b/apps/mobile/src/features/festival/Guests.tsx
-@@ -12,7 +12,7 @@ import { medalOf } from './prints/medal.ts';
- import type { Inks } from './prints/print.ts';
- import { useStanding } from './use-standing.ts';
+diff --git a/apps/mobile/src/features/welcome/FirstPage.tsx b/apps/mobile/src/features/welcome/FirstPage.tsx
+index 827634027abb31fc3d09a6877d81e35ed44b231b..21d39427432bbabb027f45e5b8c6f0c942b434de 100644
+--- a/apps/mobile/src/features/welcome/FirstPage.tsx
++++ b/apps/mobile/src/features/welcome/FirstPage.tsx
+@@ -17,6 +17,7 @@ import {
+   SPACE,
+   say,
+   Tag,
++  useCrowded,
+   useEdges,
+   useText,
+   useTheme,
+@@ -47,6 +48,7 @@ export function FirstPage({ species, onTalk }: FirstPageProps) {
+   const { above, below, scrolls } = useEdges();
+   const [talked, setTalked] = useState(false);
+   const narrow = width < NARROW;
++  const crowded = useCrowded();
+   const sticker = narrow ? 72 : 104;
+   const gap = narrow ? 6 : SPACE.medium;
  
--const SIZE = { most: 104, least: 72 } as const;
-+const SIZE = { most: 128, least: 72 } as const;
- const GAP = SPACE.small;
- 
- /** Who can be met on any walk while the festival is on. Whoever was not met yet is a shadow. */
-diff --git a/apps/mobile/src/features/festival/Poster.tsx b/apps/mobile/src/features/festival/Poster.tsx
-index f8dc0058c6301b68a932d2d76d19ac62f4cb2a69..bbb43687d19eaa0eaaa153a03576fc4a920f55df 100644
---- a/apps/mobile/src/features/festival/Poster.tsx
-+++ b/apps/mobile/src/features/festival/Poster.tsx
-@@ -21,8 +21,12 @@ import { Ticket } from './Ticket.tsx';
- import { useTelling } from './use-telling.ts';
- 
- /** Text and cards do not get wider, so that a line can be read in one go. */
--const COLUMN = 520;
-+const COLUMN = 600;
- const NARROW = 280;
-+/** From here on it is a sheet that a whole family stands around: everything is larger. */
-+const WIDE = 480;
-+/** On a narrow one the card is pinned over the edges, so that its words need fewer lines and its presents can be seen. */
-+const CARD_AIR = 6;
- 
- /** Places that the eye can be led to. */
- export const CARD = 'card';
-@@ -69,12 +73,11 @@ export function Poster({
-   const inner = width - 2 * (EDGE + air);
-   const column = Math.min(inner, COLUMN);
-   const narrow = inner < NARROW;
-+  const wide = inner >= WIDE;
-   const { from, to, yearly } = datesOf(event);
-   const icon: IconName = iconOr(event.theme.icon, 'sun');
-   const [extra] = Object.keys(event.bonus ?? {}) as (keyof NonNullable<EventDef['bonus']>)[];
-   const bonus = extra ? BONUS[extra] : undefined;
--  /** A number stays with the word beside it. */
--  const day = (date: string): string => t.date(date).replace(/(\d) /, '$1\u00a0').replace(/ (\d)/, '\u00a0$1');
-   const guests = useMemo(() => (poster ? guestsOf(poster) : []), [poster]);
- 
-   return (
-@@ -83,17 +86,19 @@ export function Poster({
-         <Headline name={event.name} print={print} width={inner} />
-         <PrintPicture print={print} width={inner} says={inSentences([event.name, event.tagline])} />
-         <View style={styles.ribbon}>
--          <Ribbon text={event.tagline} inks={inks} />
-+          <Ribbon text={event.tagline} inks={inks} large={wide} />
-         </View>
-       </View>
-       <View style={[styles.column, { width: column }]}>
-         <Dates
-           text={
--            poster ? t('festival.dates', { from: day(from), to: day(to) }) : t('festival.begins', { date: day(from) })
-+            poster
-+              ? t('festival.dates', { from: t.date(from), to: t.date(to) })
-+              : t('festival.begins', { date: t.date(from) })
-           }
-           {...(yearly ? { again: t('festival.yearly') } : {})}
-           inks={inks}
--          narrow={narrow}
-+          room={narrow ? 'narrow' : wide ? 'wide' : 'normal'}
-         />
-         <View style={styles.story}>
-           <Divider width={column} inks={inks}>
-@@ -104,7 +109,9 @@ export function Poster({
-               testID="listen"
-             />
-           </Divider>
--          <Words align="center">{event.description}</Words>
-+          <Words align="center" style={wide && styles.large}>
-+            {event.description}
-+          </Words>
-         </View>
-       </View>
-       {poster ? (
-@@ -119,9 +126,13 @@ export function Poster({
-                 inks={inks}
-                 accent={accent}
-               />
--              <View ref={place?.(CARD)} collapsable={false}>
-+              <View
-+                ref={place?.(CARD)}
-+                collapsable={false}
-+                style={narrow && { marginHorizontal: CARD_AIR - EDGE - air }}
-+              >
-                 {chosen ? (
--                  <TaskCard task={chosen} leaving={busy} onCollect={() => onCollect?.(chosen.quest.id)} />
-+                  <TaskCard task={chosen} wide={wide} leaving={busy} onCollect={() => onCollect?.(chosen.quest.id)} />
-                 ) : (
-                   <Speaker face="happy" text={t('festival.allDone')} />
-                 )}
-@@ -189,6 +200,7 @@ const styles = StyleSheet.create({
-   ribbon: { marginTop: -SPACE.large },
-   column: { alignSelf: 'center' },
-   story: { marginTop: SPACE.normal, gap: SPACE.small },
-+  large: { fontSize: 20, lineHeight: 30 },
-   path: { marginTop: SPACE.large },
-   end: { marginTop: SPACE.large, gap: SPACE.normal },
+@@ -81,13 +83,18 @@ export function FirstPage({ species, onTalk }: FirstPageProps) {
+             {...scrolls}
+           >
+             <View style={styles.middle}>
+-              <Tag icon="tab-album" label={t('encounter.card.newPage')} colour={colours.honey} />
++              <Tag
++                icon="tab-album"
++                label={t('encounter.card.newPage')}
++                colour={colours.honey}
++                lines={crowded ? 2 : 1}
++              />
+             </View>
+-            <View style={[styles.moment, { gap: gap + SPACE.hair }]}>
++            <View style={[styles.moment, crowded && styles.below, { gap: gap + SPACE.hair }]}>
+               <Stuck after={STICK_MS} size={sticker}>
+                 <Portrait species={species} size={sticker} element />
+               </Stuck>
+-              <Words kind={narrow ? 'strong' : 'story'} style={styles.words} onPress={read}>
++              <Words kind={narrow ? 'strong' : 'story'} style={crowded ? null : styles.words} onPress={read}>
+                 {species.moment}
+               </Words>
+             </View>
+@@ -127,6 +134,8 @@ const styles = StyleSheet.create({
+   page: { padding: SPACE.tiny, paddingTop: SPACE.small },
+   middle: { flexDirection: 'row', justifyContent: 'center' },
+   moment: { flexDirection: 'row', alignItems: 'center' },
++  // very large letters need the whole width
++  below: { flexDirection: 'column' },
+   words: { flex: 1 },
+   talk: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, padding: SPACE.medium },
  });
-diff --git a/apps/mobile/src/features/festival/TaskCard.tsx b/apps/mobile/src/features/festival/TaskCard.tsx
-index b148772b3d22be6fda4569a0f806b6c5f8cc1afe..9bb35dd1e35adf7ae16c45ab4784ba13b894be3c 100644
---- a/apps/mobile/src/features/festival/TaskCard.tsx
-+++ b/apps/mobile/src/features/festival/TaskCard.tsx
-@@ -7,13 +7,15 @@ import type { Task } from './poster.ts';
- 
- export interface TaskCardProps {
-   task: Task;
-+  /** The presents have room beside the words. */
-+  wide: boolean;
-   /** Its presents are on their way to the top. They leave their room behind, so that nothing moves under the finger. */
-   leaving: boolean;
-   onCollect: () => void;
- }
- 
- /** The task that was chosen on the path: what there is to do, how far it is, and what it brings. A full one is collected with a touch. */
--export function TaskCard({ task, leaving, onCollect }: TaskCardProps) {
-+export function TaskCard({ task, wide, leaving, onCollect }: TaskCardProps) {
-   const t = useText();
-   const content = useGame((g) => g.content);
-   const album = useGame((g) => g.player.album);
-@@ -28,17 +30,18 @@ export function TaskCard({ task, leaving, onCollect }: TaskCardProps) {
-       title={quest.title}
-       words={quest.text}
-       ringing={status === 'full'}
--      style={styles.goal}
-+      style={[styles.goal, wide && styles.beside]}
-     />
-   );
-   const rewards = <Presents grants={quest.rewards} met={met} />;
-+  const card = [styles.card, wide && styles.wide];
-   if (status === 'full')
-     return (
-       <Card
-         look="felt"
-         onPress={onCollect}
-         label={inSentences([quest.title, t('common.button.done'), ...presents, t('quests.collect')])}
--        style={styles.card}
-+        style={card}
-         testID={`card-${quest.id}`}
-       >
-         {goal}
-@@ -55,7 +58,7 @@ export function TaskCard({ task, leaving, onCollect }: TaskCardProps) {
-         done ? undefined : t.list(presents),
-       ])}
-     >
--      <Card style={styles.card} testID={`card-${quest.id}`}>
-+      <Card style={card} testID={`card-${quest.id}`}>
-         {goal}
-         {leaving ? <View style={styles.gone}>{rewards}</View> : done ? null : rewards}
-       </Card>
-@@ -65,6 +68,8 @@ export function TaskCard({ task, leaving, onCollect }: TaskCardProps) {
- 
- const styles = StyleSheet.create({
-   card: { padding: 14, gap: SPACE.medium },
-+  wide: { flexDirection: 'row', alignItems: 'center', gap: SPACE.normal },
-   goal: { alignItems: 'flex-start' },
-+  beside: { flex: 1 },
-   gone: { opacity: 0 },
- });
-diff --git a/apps/mobile/src/features/festival/TaskPath.tsx b/apps/mobile/src/features/festival/TaskPath.tsx
-index 506f9429ab9279249d837ad23c3582d1f8b9ab16..70b414a7b2898369955bce3c692c26d5fee36291 100644
---- a/apps/mobile/src/features/festival/TaskPath.tsx
-+++ b/apps/mobile/src/features/festival/TaskPath.tsx
-@@ -30,9 +30,12 @@ import type { Inks } from './prints/print.ts';
- import { Trail } from './Trail.tsx';
- import { useTelling } from './use-telling.ts';
- 
--/** A task with its ring. On the smallest phones three of them have to fit side by side. */
--const SIZE = { normal: 88, small: 78 } as const;
-+/** A task with its ring. On the smallest phones three of them have to fit side by side, on a tablet all of them, and as large as possible. */
-+const SIZE = { small: 78, normal: 88, large: 112 } as const;
- const NARROW = 280;
-+const AIR = 8;
-+const sizeFor = (width: number, count: number): number =>
-+  width < NARROW ? SIZE.small : Math.max(SIZE.normal, Math.min(SIZE.large, Math.floor((width + AIR) / count) - AIR));
- const RING = 9;
- 
- export interface TaskPathProps {
-@@ -47,7 +50,7 @@ export interface TaskPathProps {
- 
- /** All tasks on their path. Every one is open from the first day on: nothing is locked, and nobody has to begin with the first. */
- export function TaskPath({ tasks, chosen, onChoose, width, inks, accent }: TaskPathProps) {
--  const size = width < NARROW ? SIZE.small : SIZE.normal;
-+  const size = sizeFor(width, tasks.length);
-   const plan = useMemo(() => pathOf(tasks.length, { width, size }), [tasks.length, width, size]);
-   return (
-     <View style={{ width, height: plan.height }}>
-diff --git a/apps/mobile/src/features/festival/prints/gate.ts b/apps/mobile/src/features/festival/prints/gate.ts
-index beaa2dd41a256092bb2931defb38192937101e9b..b53d9a96836009f61ad63e84fdbf79d4d0cb1f73 100644
---- a/apps/mobile/src/features/festival/prints/gate.ts
-+++ b/apps/mobile/src/features/festival/prints/gate.ts
-@@ -5,11 +5,12 @@ import { mix } from '../../../ui/theme/colour-math.ts';
- import { grain, press, rays, screen } from './press.ts';
- import type { Inks } from './print.ts';
- 
--export const GATE = { width: 320, height: 204 } as const;
--/** Where somebody stands in it: the middle, and how large. */
--export const DOORWAY = { x: 160, y: 131, size: 94 } as const;
-+/** `top` = air above the sign, so that it does not hang from the card over it. */
-+export const GATE = { width: 320, height: 216, top: -12 } as const;
-+/** Where somebody stands: the middle, the ground, and how large behind the closed doors. When they open it steps out and gets larger. */
-+export const DOORWAY = { x: 160, ground: 179, size: 94, outside: 118 } as const;
- /** The path comes from above, passes on the left, and ends at the doorstep. */
--export const WAY = 'M160 -4C158 26 92 26 54 56C18 84 26 134 66 158C88 171 108 177 132 183';
-+export const WAY = 'M160 -16C160 22 92 24 54 56C18 84 26 134 66 158C88 171 108 177 132 183';
- /** Where the two doors hang on their posts. */
- export const HINGES = [114, 206] as const;
- 

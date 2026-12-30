@@ -12,7 +12,7 @@ import { medalOf } from './prints/medal.ts';
 import type { Inks } from './prints/print.ts';
 import { useStanding } from './use-standing.ts';
 
-const SIZE = { most: 104, least: 72 } as const;
+const SIZE = { most: 128, least: 72 } as const;
 const GAP = SPACE.small;
 
 /** Who can be met on any walk while the festival is on. Whoever was not met yet is a shadow. */

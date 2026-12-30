@@ -17,7 +17,9 @@ import type { Inks } from './prints/print.ts';
 import { Trail } from './Trail.tsx';
 import { useStanding } from './use-standing.ts';
 
-const VIEW = [0, 0, GATE.width, GATE.height] as const;
+const VIEW = [0, GATE.top, GATE.width, GATE.height] as const;
+/** Larger than this it would be higher than the window that shows it. */
+const WIDEST = 480;
 
 export interface GateProps {
   poster: Poster;
@@ -44,6 +46,7 @@ export function Gate({ poster, legend, closed = false, width, inks, accent, sky 
   const print = useMemo(() => gateOf({ inks, accent, sky, sign, open }), [inks, accent, sky, sign, open]);
   const waits = useStanding({ glad: where === 'waiting' });
   const swing = useSwing(open);
+  const comes = useAnimatedStyle(() => ({ transform: [{ scale: INSIDE + swing.value * (1 - INSIDE) }] }));
   if (!species) return null;
 
   const { name } = species;
@@ -52,9 +55,9 @@ export function Gate({ poster, legend, closed = false, width, inks, accent, sky 
     : met
       ? t('festival.gate.path', { name })
       : t('festival.gate.somebody');
-  const scale = width / GATE.width;
-  const box = { width, height: GATE.height * scale };
-  const size = DOORWAY.size * scale;
+  const scale = Math.min(width, WIDEST) / GATE.width;
+  const box = { width: GATE.width * scale, height: GATE.height * scale };
+  const size = DOORWAY.outside * scale;
   const sheet = (drawing: Drawing) => (
     <View style={styles.sheet}>
       <Inked drawing={drawing} view={VIEW} {...box} />
@@ -65,13 +68,20 @@ export function Gate({ poster, legend, closed = false, width, inks, accent, sky 
       <View style={box} aria-hidden>
         {sheet(print.ground)}
         <View style={styles.sheet}>
-          <Trail line={WAY} {...box} scale={scale} inks={inks} accent={accent} />
+          <Trail line={WAY} {...box} top={GATE.top} scale={scale} inks={inks} accent={accent} />
         </View>
         {sheet(print.arch)}
         <Animated.View
-          style={[styles.sheet, { left: DOORWAY.x * scale - size / 2, top: DOORWAY.y * scale - size / 2 }, waits]}
+          style={[
+            styles.sheet,
+            styles.somebody,
+            { left: DOORWAY.x * scale - size / 2, top: (DOORWAY.ground - GATE.top) * scale - size },
+            comes,
+          ]}
         >
-          <Figure species={species} size={size} met={met} ink={inks.key} />
+          <Animated.View style={waits}>
+            <Figure species={species} size={size} met={met} ink={inks.key} />
+          </Animated.View>
         </Animated.View>
         {print.doors.map((door, i) => (
           <Door key={HINGES[i]} hinge={HINGES[i]! * scale} swing={swing}>
@@ -120,6 +130,7 @@ function useSwing(open: boolean) {
   return swing;
 }
 
+const INSIDE = DOORWAY.size / DOORWAY.outside;
 /** Seen from the front, a door that opens gets narrower. */
 const EDGE_ON = 0.24;
 function Door({ hinge, swing, children }: { hinge: number; swing: SharedValue<number>; children: React.ReactNode }) {
@@ -127,11 +138,12 @@ function Door({ hinge, swing, children }: { hinge: number; swing: SharedValue<nu
     transform: [{ scaleX: 1 - swing.value * (1 - EDGE_ON) }, { scaleY: 1 + swing.value * 0.05 }],
   }));
   return (
-    <Animated.View style={[styles.sheet, { transformOrigin: [hinge, '92%', 0] }, style]}>{children}</Animated.View>
+    <Animated.View style={[styles.sheet, { transformOrigin: [hinge, '90%', 0] }, style]}>{children}</Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   whole: { alignItems: 'center', gap: SPACE.small },
   sheet: { position: 'absolute', left: 0, top: 0 },
+  somebody: { transformOrigin: 'bottom' },
 });

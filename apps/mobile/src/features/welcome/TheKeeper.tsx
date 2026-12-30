@@ -19,6 +19,8 @@ import {
   RibbonTitle,
   rollLook,
   SPACE,
+  TOUCH,
+  useCrowded,
   useText,
   useTheme,
 } from '../../ui/index.ts';
@@ -29,6 +31,8 @@ import { Talk } from './Talk.tsx';
 
 /** Points of the drawing, on a tablet without the 3D picture. */
 const MOST = 460;
+/** A smaller one says less than the row of choices below it. */
+const LEAST = 72;
 const NARROW = 340;
 /** The drawing ends at the shoulders, so all of it is smaller for somebody small. */
 const TALL: Record<BodySize, number> = { small: 0.74, medium: 0.87, tall: 1 };
@@ -49,6 +53,7 @@ export function TheKeeper({ draft, onChange, onDone, onFoot }: TheKeeperProps) {
   const look = lookOf(profile, draft);
   const name = draft.name ?? profile.nickname;
   const { width } = useWindowDimensions();
+  const crowded = useCrowded();
   const stage = useStageApi();
   /** Counts what the dice have done, so that the drawing can jump. */
   const [rolls, setRolls] = useState(0);
@@ -81,10 +86,23 @@ export function TheKeeper({ draft, onChange, onDone, onFoot }: TheKeeperProps) {
 
   const narrow = width < NARROW;
   const size = Math.min(MOST, room * 0.94, width * 0.76);
+  const surprise = (
+    <IconButton
+      icon="dice"
+      label={t('onboarding.keeper.surprise')}
+      colour={colours.honey}
+      feeling={null}
+      size={crowded ? TOUCH : 64}
+      onPress={roll}
+      testID="keeper-surprise"
+    />
+  );
   return (
     <OnStage
       scene={{ kind: 'showcase', subject: { keeper: { avatar: look, equipped: {} } } }}
-      under={<Talk back={guest} text={t('onboarding.keeper.ask')} face="happy" />}
+      under={
+        <Talk back={guest} text={t('onboarding.keeper.ask')} face="happy" beside={crowded ? surprise : undefined} />
+      }
       footer={
         <>
           <View style={styles.name} pointerEvents="box-none">
@@ -120,12 +138,14 @@ export function TheKeeper({ draft, onChange, onDone, onFoot }: TheKeeperProps) {
         </>
       }
       instead={
-        <Animated.View
-          key={rolls}
-          entering={rolls && !calm ? ZoomIn.springify().damping(11).stiffness(260) : FadeIn.duration(200)}
-        >
-          <DrawnKeeper look={look} size={size} />
-        </Animated.View>
+        size < LEAST ? null : (
+          <Animated.View
+            key={rolls}
+            entering={rolls && !calm ? ZoomIn.springify().damping(11).stiffness(260) : FadeIn.duration(200)}
+          >
+            <DrawnKeeper look={look} size={size} />
+          </Animated.View>
+        )
       }
     >
       <View
@@ -134,17 +154,11 @@ export function TheKeeper({ draft, onChange, onDone, onFoot }: TheKeeperProps) {
         onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
       >
         <Stands size={size} onFoot={onFoot} />
-        <View style={[styles.column, leftHanded && styles.mirrored]} pointerEvents="box-none">
-          <IconButton
-            icon="dice"
-            label={t('onboarding.keeper.surprise')}
-            colour={colours.honey}
-            feeling={null}
-            size={64}
-            onPress={roll}
-            testID="keeper-surprise"
-          />
-        </View>
+        {crowded ? null : (
+          <View style={[styles.column, leftHanded && styles.mirrored]} pointerEvents="box-none">
+            {surprise}
+          </View>
+        )}
       </View>
     </OnStage>
   );

@@ -107,3 +107,9 @@ const welcome = (g: GameControls): void => {
   from arm64, because the AR library exists for nothing else, its translator does not know three functions of ANGLE (`berberis: eglGetProcAddress("glMultiDraw...ANGLE") failed`), and so `GrDirectContexts::MakeGL failed`. ANGLE itself has to stay for the AR library
   (`native.yml`, `APP_DRIVER`). So these four can only be judged on the simulator of the iPhone (T-224) or on a real phone. A Skia picture that is grey or missing here needs no repair.
 - **The button "That is enough" was as high as everything above it together.** That is the habit of phones that `src/Root.tsx` has switched off since 06:24 UTC (T-099). Every button without `wide` in pictures from before is too high for the same reason.
+
+**Seen from outside** (2026-12-29-a, T-099, 06:37 UTC): in `phone-my9px4ur` a question for a grown-up lies over `screen-join` and over all eleven scenes after it. `g.grownUp('yes')` is heard only by the pretended phone of the browser (`services/harness/grown-up.ts`); in a finished
+app the real question comes up and stays. Its answer is known there: `const asked = grownUpGate.current(); if (asked) grownUpGate.answer(asked.factors[0] * asked.factors[1]);` (`services/grown-up/gate.ts`), a moment after the page has been opened. And one scene before it is worth its minute,
+because no other one shows a question: `'question-grown-up': async (g) => { void g.ask('Open the door'); await pause(2_000); }`, with `grownUpGate.cancel()` at the beginning of the next one.
+**That the card in these pictures goes from the upper to the lower edge, without title and reason, was a real fault of the app on both systems.** `src/Root.tsx` has repaired it since 06:24 UTC (T-099): phones lay out by the rules of the browser now. In all pictures from before, every
+button without `wide` in a page, a tray or a question that does not scroll is too high.

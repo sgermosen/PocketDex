@@ -125,9 +125,9 @@ describe('the name in wooden letters', () => {
 describe('the path', () => {
   it.each([1, 2, 3, 4, 5, 6, 7, 8])('has room for %i tasks, side by side and one below the other', (count) => {
     for (const [width, size] of [
-      [240, 78],
+      [246, 76],
       [298, 88],
-      [520, 88],
+      [600, 112],
     ] as const) {
       const { stops, line, height } = pathOf(count, { width, size });
       expect(stops).toHaveLength(count);
