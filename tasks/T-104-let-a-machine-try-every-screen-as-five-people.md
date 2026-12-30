@@ -104,13 +104,14 @@ all answer 0. A change of the length alone, long after the fold (same width, mor
 - `flashes.test.ts` reads every `withRepeat`, `gestures.test.ts` asks for the way without a gesture of every file that listens to one, `torn.test.ts` and `same-place.test.ts` check what is new in the kit
 - What was repaired stands in the journal, page 2026-12-30-a. All pictures of large letters, the grey ones and the ear texts were gone through; the 3D stage was read in calm mode (scenes, rig, effects)
 
+- `WAITS` in `everybody.spec.ts` is empty: what was found in screens that others were building is repaired. A new screen that is not ready yet gets its line there, with the number of its task
+
 **Missing**
-- `WAITS` in `everybody.spec.ts` names what was found in screens that somebody is building: T-030, T-033, T-063. The test is green with it. Whoever repairs one of them deletes its line
 - In calm mode the camera still glides and a creature still hops as quickly as without it, in `stage/scenes/use-shot.ts` and `stage/actors/Body.tsx`: the wish stands in T-042, whose files they are
 - No real phone has shown `ui/text/whole.native.ts` yet (a long word in large letters): look at *settings* and *credits* with the largest letters of the system (T-099)
 - `npm run check` as a whole
 
-**Next step:** `npm run e2e -- everybody`, then the list `WAITS`.
+**Next step:** a second pair of eyes: `npm run e2e -- everybody`, the sheets of `letters-es.*`, then *Missing* above.
 
 **Seen from outside** (2026-12-29-a, T-099, 07:53 UTC): **with large letters no switch and no button moves below the words on a real phone, only in the browser.** `Row` (`ui/surfaces/Row.tsx`, `wraps`) is right by all rules, but Yoga has a shortcut: when exactly one child of a row may both grow and shrink, it counts as nothing wide
 (`singleFlexChild` in `node_modules/react-native/ReactCommon/yoga/yoga/algorithm/CalculateLayout.cpp`), so the row always fits and never wraps. Calculated with Yoga and measured in Chromium, small phone, letters 2, a switch: words 208 points wide here, 128 there; a wide button on a phone of 390: 278 here, **20 there, one letter below the other**. Also with

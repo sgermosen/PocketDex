@@ -72,6 +72,16 @@ deleted the phone gets no new days any more, and after two days nobody appears i
 - **Played in the browser:** `e2e/play-on.spec.ts`, six tests with two real phones: deleted, third day offline, app closed and opened, a new chair with a new code; and what a grown-up corrects arrives on the phone of the child.
   All of `account`, `safety`, `family` and `globe` ran again on GitHub with it.
 
-**What is missing:** only `npm run check` and the second pair of eyes.
-**Look at this first:** a session that is over is not written down (nothing new is stored). After the app was closed, a phone without a network learns it only with its next answer from the server, and until then neither the buttons nor the thread are there. Whoever wants it
+**Known, and on purpose:** a session that is over is not written down (nothing new is stored). After the app was closed, a phone without a network learns it only with its next answer from the server, and until then neither the buttons nor the thread are there. Whoever wants it
 otherwise needs a line in the data map.
+
+**Looked at by 2026-12-30-a** (30 December, from 08:27 UTC). The route on the server held against everything: a child, a stranger, a grown-up of another family, three changes and a walk of the child in the same moment, a child that is deleted meanwhile, an older age that would loosen a rule. Those are tests now. What was wrong, and is repaired with a test each:
+1. **A deleted child that got a new chair at once lost everybody.** Only the way over *Play on* had been played. *Back to the table*, the large button above it, loaded the empty new player over the game, although the page says that everything is still there. Now the game moves in, unless its old player still sits at the same table (then the
+   server has it, and a brother does not get the friends of his sister). A grown-up who signs in with another address finds the game again after signing out. `onlyHere` in `state/game/store.ts`.
+2. **A phone that had played on for weeks and came back to its old chair lost those weeks without a word**, because `alreadyImported` was always read as "the answer got lost". Now the phone compares (`hasAll` in `replies.ts`), keeps its game (`game.left`) and says so, also when the answer comes long after signing in.
+3. **Two grown-ups at the same time:** whoever chose other hair took the new name back that the other one had just given. Only what was touched is sent now.
+4. The app closed in the last step of *Play on* left the name of the family on the phone. The next start clears it.
+5. Correcting a child to an **older** age said "the rules follow", and no rule changed. It has its own sentence now. The question shows which age was touched, and the card is chosen at once instead of after the answer.
+6. The test for "the third day" was green without *Play on*, because phones know nine days ahead since this morning. It plays the eleventh day now.
+
+**Seen from outside, and answered** (reviews of the app and of the rules, 07:30 and 08:08 UTC; both notes had got lost here): metres are written every two minutes instead of every 15 seconds; a move that is refused later in the background is told (`stayedOutside`); the clock that falls behind is **T-276**; the trails that `adoptGuest` leaves behind are **T-277**.
