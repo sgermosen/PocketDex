@@ -52,8 +52,6 @@ export interface PlayProps<State extends Timed, Input> extends SoothingGameProps
 
 /** Wick's face beside his sentence. */
 const WICK = 64;
-/** The last part of the joy, in which everything fades. */
-const FADE = 250;
 /** The Mist outside follows in steps, not sixty times a second. */
 const STEP = 0.04;
 /** A screen needs a third of this time to come in. */
@@ -97,9 +95,11 @@ export function Play<State extends Timed, Input>({
         told = share;
         latest.current.onProgress?.(share);
       }
-      if (now.phase === before.phase) return;
-      if (now.phase === 'over') latest.current.onDone(round.score());
-      if (now.phase !== 'rejoices') return;
+      if (now.phase === before.phase || now.phase === 'plays') return;
+      if (now.phase === 'over') return latest.current.onDone(round.score());
+      const joy = now.phase === 'rejoices' ? FRAME.joy - FRAME.fade : 0;
+      shown.value = withDelay(joy * 1000, withTiming(0, { duration: FRAME.fade * 1000 }));
+      if (!joy) return;
       nudge('soft');
       const { missing: drawn, room: place } = latest.current;
       if (!drawn) stage.cue({ cue: 'hearts', key: creature });
@@ -108,7 +108,6 @@ export function Play<State extends Timed, Input>({
           at: { x: place.origin.x + place.middle.x, y: place.origin.y + place.middle.y },
           tints: [...tint],
         });
-      shown.value = withDelay(FRAME.joy * 1000 - FADE, withTiming(0, { duration: FADE }));
     });
   }, [round, stage, creature, tint, shown]);
 
@@ -120,7 +119,7 @@ export function Play<State extends Timed, Input>({
         <Animated.View
           style={[StyleSheet.absoluteFill, fade]}
           entering={FadeIn.duration(260)}
-          pointerEvents={phase === 'rejoices' ? 'none' : 'box-none'}
+          pointerEvents={phase === 'waits' || phase === 'plays' ? 'box-none' : 'none'}
         >
           <Toys round={round} clock={clock} room={room} creature={creature} tint={tint} />
           <Head round={round} room={room} say={say} />

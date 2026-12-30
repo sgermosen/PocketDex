@@ -101,12 +101,12 @@ describe('a round', () => {
     expect(seen).toEqual(['waits', 'plays', 'rejoices', 'over']);
   });
 
-  it('is simply over when nobody has played', () => {
+  it('goes away softly and without any joy when nobody has played', () => {
     const spec = miniGameFor('grumpy', 'little', 'common');
     const round = startRound({ model: bigBreaths, spec, rng: new Rng(7), big: false });
     const seen = phases(round);
     wait(round, 40);
-    expect(seen).toEqual(['waits', 'plays', 'over']);
+    expect(seen).toEqual(['waits', 'plays', 'fades', 'over']);
     expect(round.score()).toBe(0);
   });
 });

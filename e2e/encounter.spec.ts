@@ -246,6 +246,22 @@ test('a face that does not fit lies down, and Wick says what the body does', asy
   expect((await game.do((g) => g.diary())).sounds.filter((one) => one === 'feeling-hint')).toHaveLength(2);
 });
 
+test('without the 3D picture the painted friend answers what a game asks of the stage', async ({ game }) => {
+  await meet(game);
+  await expect(part(game, 'feeling-question')).toBeVisible();
+  // the Mist around it is one picture, and what is blown away a second one
+  const pictures = (many: number) =>
+    game.page.waitForFunction(
+      (wanted) => document.querySelectorAll('[data-testid="painted-friend"] canvas').length === wanted,
+      many,
+    );
+  await pictures(1);
+  const blown = pictures(2);
+  await game.do((g) => g.cue({ cue: 'mistPuff' }));
+  await blown;
+  await pictures(1);
+});
+
 test('a charm that makes it grumble, and the next round has others', async ({ game }) => {
   await game.open({ age: 'kid' });
   await walk(game, 'explorer');

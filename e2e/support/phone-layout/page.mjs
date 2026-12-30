@@ -11,6 +11,7 @@ import { longestWord, ruler, twinOf } from './ruler.mjs';
 const TOLERANCE = 6;
 /** Pixels of the screen for one of our points, on the phone of tools/look.mjs. */
 const SHARPNESS = 2.625;
+const SIDES = ['Left', 'Right', 'Top', 'Bottom'];
 
 /** React keeps what it knows about an element on the element: two versions in turns, and its newest properties say which one counts. */
 function fibreOf(element) {
@@ -74,9 +75,13 @@ function build(element, above, rules, yoga, pieces) {
 
   const native = nativeOf(element);
   const box = yoga.Node.create(yoga.rules[mode]);
-  const piece = { element, box, above, kind: native?.kind, shrinks: native?.shrinks };
+  const piece = { element, box, above, ...native };
   pieces.push(piece);
-  if (native) dress(box, native.style);
+  if (native) {
+    dress(box, native.style);
+    // a border of 1.5 points is one pixel here. A phone keeps the half, and a name that needs it goes into the next line there: that is no mistake
+    for (const side of SIDES) box.setBorder(Edge[side], Number.parseFloat(css[`border${side}Width`]));
+  }
   if (native?.kind === 'Text') {
     piece.ask = twinOf(element);
     box.setMeasureFunc(ruler(piece.ask));
@@ -94,7 +99,7 @@ function build(element, above, rules, yoga, pieces) {
     return [box];
   }
   if (!native) {
-    for (const edge of ['Left', 'Right', 'Top', 'Bottom']) {
+    for (const edge of SIDES) {
       const place = length(element.style[edge.toLowerCase()]);
       if (place !== undefined) box.setPosition(Edge[edge], place);
     }
@@ -144,6 +149,12 @@ const inWords = ({ element }, off) =>
  * is no mistake, so everything is laid out once more, for this question alone.
  */
 function dotsIn(pieces, layOut) {
+  for (const { box, style } of pieces) {
+    if (!style) continue;
+    // here every half point counts
+    for (const side of SIDES) box.setBorder(Edge[side], undefined);
+    dress(box, style);
+  }
   const texts = pieces.filter(({ ask }) => ask);
   for (const piece of texts) {
     const line = Number.parseFloat(getComputedStyle(piece.element).lineHeight);

@@ -26,8 +26,8 @@ first moment of each screen, 38 of them. The browser tests photograph about 800 
 - With `{ toys: false }` it lays out as if the toys had no rules of their own (`Layout` in `ui/controls/Toy.tsx`): there you see how it looks when it finds something
 - Every row of the app that wraps was looked through on 30 December. Four of 47 never wrap on a phone: the bottom of an offer is repaired, `Row` stands in T-104, `Trouble` in T-062, the row `who` of the garden in T-268. `apps/mobile/test/ui/rows-that-wrap.test.ts` holds that, but it cannot see what a row gets from outside (`{children}`)
 
-- Since 09:24 UTC it also says where a line is higher than its box: on a phone such a word ends as a dot. The screens as they open are clean, but two such words lie behind a touch and were found only by reading the code: the word on the lantern of `big-breaths` (T-034) and the words in a ribbon, in the offer of the shop and in the trays of a creature (T-274).
-  When both are repaired, set one of them back for a moment: your first run has to find it
+- It also says where a line is higher than its box: on a phone such a word ends as a dot. The screens as they open are clean. Behind a touch three such words were found only by reading the code: on a parcel (T-062) and on the lantern of `big-breaths` (T-034), both repaired, and in a ribbon, in the offer of the shop and in the trays of a creature (T-274).
+  Set one of them back for a moment: your first run has to find it
 
 ## Steps
 1. **Look before anything can be red.** In `picture()`, right after `complaints(this.page)`, ask `unlikeOnAPhone(this.page)` as well and only write what it says into `.shots/<file>/unlike-on-a-phone.txt`, with the name of the picture. Play all files: here one after the other, or with `npm run look -- <files>` on the machines of GitHub,

@@ -5,8 +5,11 @@ import { createStore } from 'zustand/vanilla';
 import type { Model, Timed } from './models/model.ts';
 import { FRAME } from './numbers.ts';
 
-/** waits = for the first touch, plays = the clock of the game runs, rejoices = a small celebration, over = nothing to be seen any more. */
-export type Phase = 'waits' | 'plays' | 'rejoices' | 'over';
+/**
+ * waits = for the first touch, plays = the clock of the game runs, rejoices = a small celebration, fades = there is nothing to celebrate and it
+ * goes away softly, over = nothing to be seen any more.
+ */
+export type Phase = 'waits' | 'plays' | 'rejoices' | 'fades' | 'over';
 
 export interface Moment<State> {
   game: State;
@@ -51,10 +54,10 @@ export function startRound<State extends Timed, Input>({
   }));
   /** Seconds since the game was there, and since it was finished. */
   let seen = 0;
-  let joy = 0;
+  let ended = 0;
 
   const score = (): number => model.score(store.getState().game);
-  const end = (): void => store.setState({ phase: score() > 0 ? 'rejoices' : 'over' });
+  const end = (): void => store.setState({ phase: score() > 0 ? 'rejoices' : 'fades' });
 
   return {
     store,
@@ -76,9 +79,9 @@ export function startRound<State extends Timed, Input>({
       const { phase, game, enough } = store.getState();
       if (phase === 'over') return;
       seen += ms / 1000;
-      if (phase === 'rejoices') {
-        joy += ms / 1000;
-        if (joy >= FRAME.joy) store.setState({ phase: 'over' });
+      if (phase === 'rejoices' || phase === 'fades') {
+        ended += ms / 1000;
+        if (ended >= (phase === 'fades' ? FRAME.fade : FRAME.joy)) store.setState({ phase: 'over' });
         return;
       }
       if (!enough && seen >= FRAME.enough) store.setState({ enough: true });

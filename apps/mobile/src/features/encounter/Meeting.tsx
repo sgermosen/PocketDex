@@ -3,7 +3,7 @@ import { BALANCE, miniGameFor } from '@game/core';
 import type { MusicId } from '@game/sound-factory/ids';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import type { StageCreature, StageCue, StageScene } from '../../contracts/stage.ts';
+import type { StageCreature, StageScene } from '../../contracts/stage.ts';
 import { SoothingGame } from '../../games/index.ts';
 import type { Room } from '../../meet/index.ts';
 import { CharmTable, FeelingQuestion, Middle, Painted, RibbonBoard, usePainted } from '../../meet/index.ts';
@@ -36,16 +36,14 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
   const t = useText();
   const { readAloud } = useTheme();
   const inFront = useInFront();
-  const stage = useStageApi();
+  const { cue } = useStageApi();
   const missing = useStageMissing();
   const realm = useGame((g) => g.player.realm);
   const music = useGame((g) => (g.content.realmById.get(g.player.realm)?.theme.music ?? null) as MusicId | null);
   const { helper, ageBand } = useGame((g) => g.player.profile);
 
   const moves = usePainted();
-  const { play } = moves;
   const [room, setRoom] = useState<Room | null>(null);
-  const cue = useCallback((one: StageCue) => (missing ? play(one) : stage.cue(one)), [missing, play, stage]);
   const { scene, step, go, over, guess, found, soothe, seal, talk } = useMeeting(first, species, cue);
   const { beat, e } = scene;
   const mist = mistShown(scene);

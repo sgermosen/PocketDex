@@ -10,7 +10,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import { MistVeil } from '../fx/index.ts';
+import { MistPuffs, MistVeil } from '../fx/index.ts';
 import { glide, Portrait, usePicture, useTheme } from '../ui/index.ts';
 import { ACTING_S, poseOf } from './acting.ts';
 import { Halo } from './Halo.tsx';
@@ -45,7 +45,7 @@ export function Painted({ species, prismatic, mist, moves, still = false, room }
   const { width } = useWindowDimensions();
   const side = width < WIDE.from ? SIZE : WIDE.size;
   const { mood } = species;
-  const { jump, shiver, swell, spin, away, friend } = moves;
+  const { jump, shiver, swell, spin, away, wave, asleep, friend, puffs, settled } = moves;
   // without its pictures there are only drawings, and two drawn faces do not fit on each other
   const bright = usePicture(species.id);
   const dim = usePicture(`${species.id}.mist`);
@@ -83,15 +83,16 @@ export function Painted({ species, prismatic, mist, moves, still = false, room }
 
   const place = useAnimatedStyle(() => {
     const act = poseOf(mood, clock.value);
+    const acting = much.value * (1 - asleep.value);
     const breath = calm ? 0 : 0.012 * Math.sin((clock.value * Math.PI * 2) / BREATH_S);
     return {
       opacity: seen.value * (1 - away.value),
       transform: [
-        { translateX: away.value * width * 0.55 + shiver.value * 9 + act.x * side * much.value },
-        { translateY: middle.value - side / 2 + jump.value + act.y * side * much.value },
-        { rotate: `${spin.value * 360 + away.value * 14 + act.turn * much.value}deg` },
-        { scaleX: fit.value * swell.value * (1 + (act.wide - 1) * much.value - breath) },
-        { scaleY: fit.value * swell.value * (1 + (act.high - 1) * much.value + breath) },
+        { translateX: away.value * width * 0.55 + shiver.value * 9 + act.x * side * acting },
+        { translateY: middle.value - side / 2 + jump.value + (act.y * acting + 0.05 * asleep.value) * side },
+        { rotate: `${spin.value * 360 + (away.value + asleep.value) * 14 + wave.value * 8 + act.turn * acting}deg` },
+        { scaleX: fit.value * swell.value * (1 + (act.wide - 1) * acting - breath) },
+        { scaleY: fit.value * swell.value * (1 + (act.high - 1) * acting + breath) },
       ],
     };
   });
@@ -113,6 +114,8 @@ export function Painted({ species, prismatic, mist, moves, still = false, room }
         </Animated.View>
       </Animated.View>
       <MistVeil amount={friend ? 0 : mist * VEIL} />
+      {/* not with playFx: over the whole screen it would hide the toys of a game */}
+      {puffs ? <MistPuffs at={{ x: width / 2, y: to }} onDone={settled} /> : null}
     </View>
   );
 }

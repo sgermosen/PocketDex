@@ -10,6 +10,8 @@ export const FRAME = {
   enough: 8,
   /** A small celebration, then the game is over. */
   joy: 0.6,
+  /** The end of it, in which everything fades. A game that nobody has played only fades: night and Mist never go out like a lamp. */
+  fade: 0.25,
   /** From one touch in the hand to the next one at least. Milliseconds of the phone. */
   nudge: 80,
 } as const;
