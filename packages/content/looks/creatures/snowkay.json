@@ -170,7 +170,7 @@
   "face": {
     "on": ["leafeye", "white", "body"], "eyes": 1, "x": 0.29, "y": 1.055,
     "eye": { "kind": "round", "size": 0.19, "ink": "k", "glow": "#e08a3a" }, "mouth": "grin", "mouthX": -0.26,
-    "mouthY": -0.3, "mouthSize": 0.27, "happy": "open", "blush": false
+    "mouthY": -0.29, "mouthSize": 0.26, "happy": "open", "blush": false
   },
   "pose": { "head": [0, 0, 5] }
 }

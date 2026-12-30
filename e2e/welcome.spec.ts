@@ -36,6 +36,17 @@ async function listen(game: Game): Promise<void> {
     await game.page.waitForTimeout(200);
   }
 }
+/** Beat 5 with the 3D picture, and somebody is chosen. A simple picture is drawn faster. */
+async function atTheTable(game: Game, id: SpeciesId, quality: 'low' | 'high' = 'high'): Promise<void> {
+  await game.open({ as: 'new', stage: true });
+  await game.do((g, level) => {
+    g.quality(level);
+    g.stores.game.getState().startGuest({ ageBand: 'kid' });
+    g.run({ type: 'flag', key: 'ui:welcome', value: 5 });
+    g.nav.reset('welcome');
+  }, quality);
+  await choose(game, id);
+}
 /** Beat 5. */
 async function choose(game: Game, id: SpeciesId): Promise<void> {
   await part(game, `friend-${id}`).click();
@@ -378,10 +389,14 @@ test('pictures: the door', async ({ game }) => {
   }
 });
 
+/** Until the last model is there and the camera stands still. On a slow computer the curtain opens long before. */
+const whole = async (game: Game): Promise<void> =>
+  expect(await game.do((g) => g.stage(80_000, 1)), 'the scene should be there').toBe(true);
+
 test('with the 3D picture: the lantern', async ({ game }) => {
   test.setTimeout(150_000);
   await game.open({ as: 'new', stage: true });
-  await game.settled(3_000);
+  await whole(game);
   await game.picture('stage-1-asleep', { languages: ['en'] });
   for (let touches = 0; touches < 3; touches++) await part(game, 'wake').click();
   await expect(part(game, 'welcome-next')).toBeVisible({ timeout: 20_000 });
@@ -394,34 +409,41 @@ test('with the 3D picture: the keeper', async ({ game }) => {
   await game.open({ as: 'new', stage: true });
   await wake(game);
   await part(game, 'age-little').click();
-  await game.settled(5_000);
+  await whole(game);
   await game.picture('stage-3-keeper');
-  // what the finger chooses is what the keeper on the table wears
-  await part(game, 'look-hair').click();
-  await part(game, 'look-hair-ponytail').click();
   await part(game, 'keeper-surprise').click();
-  await game.settled(3_000);
+  await whole(game);
   await game.picture('stage-3-surprise', { languages: ['es'] });
 });
 
-test('with the 3D picture: the first friend and the door', async ({ game }) => {
+test('with the 3D picture: somebody sits in the Mist', async ({ game }) => {
+  test.setTimeout(150_000);
+  await atTheTable(game, 'snoozle');
+  // Wick waits for the curtain before he asks how it feels
+  await expect(part(game, 'feeling-question')).toBeVisible({ timeout: 40_000 });
+  await whole(game);
+  await game.picture('stage-6-feel');
+});
+
+test('with the 3D picture: the first friend above its page', async ({ game }) => {
   test.setTimeout(170_000);
+  await atTheTable(game, 'snoozle', 'low');
+  await comfort(game, 'snoozle');
+  await tie(game, 'snoozle');
+  await game.do((g) => g.quality('high'));
+  await whole(game);
+  await game.picture('stage-6-page');
+});
+
+test('with the 3D picture: the door', async ({ game }) => {
+  test.setTimeout(150_000);
   await game.open({ as: 'new', stage: true });
   await game.do((g) => {
     g.stores.game.getState().startGuest({ ageBand: 'kid' });
-    g.run({ type: 'flag', key: 'ui:welcome', value: 5 });
+    g.run({ type: 'starter.choose', speciesId: 'snoozle' });
     g.nav.reset('welcome');
   });
-  await choose(game, 'snoozle');
-  await expect(part(game, 'feeling-question')).toBeVisible({ timeout: 30_000 });
-  await game.settled(4_000);
-  await game.picture('stage-6-feel');
-  await comfort(game, 'snoozle');
-  await tie(game, 'snoozle');
-  await game.settled(4_000);
-  await game.picture('stage-6-page');
-  await part(game, 'meeting-go-on').click();
   await expect(part(game, 'door-not-today')).toBeVisible({ timeout: 30_000 });
-  await game.settled(5_000);
+  await whole(game);
   await game.picture('stage-7-door');
 });

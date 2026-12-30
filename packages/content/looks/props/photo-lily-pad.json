@@ -48,8 +48,9 @@
           ]
         },
         {
-          "id": "plate", "shape": "slab", "out": "rect", "radius": 0.04, "size": [0.82, 1.08], "depth": 0.05,
-          "bevel": 0.012, "at": [0, 0, -0.04], "c": "w+14", "mat": "wood", "half": false, "nu": 12
+          "id": "plate", "shape": "slab",
+          "out": [[-0.5, -0.5, 0.03], [0.5, -0.5, 0.03], [0.5, 0.5, 0.03], [-0.5, 0.5, 0.03]], "size": [0.82, 1.08],
+          "depth": 0.05, "bevel": 0.012, "at": [0, 0, -0.04], "c": "w+14", "mat": "wood", "half": false, "nu": 12
         },
         {
           "id": "frame", "shape": "loop", "out": "rect", "radius": 0.05, "size": [0.84, 1.1], "r": 0.058,

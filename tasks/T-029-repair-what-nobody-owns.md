@@ -31,8 +31,13 @@ The readers of the backlog found faults between the screens. Each is small, none
 - [ ] Each of the six has a test or, for 2, a picture before and after
 - [ ] `npm run check` is green
 
+## Seen on GitHub
+Run 52651515490 (commit `d0b84dd`, 30 December 00:58 UTC), where nobody else needs the machine: two pictures of `e2e/globe.spec.ts` are refused, "walking" (`:38`) and "somebody" (`:75`), both with
+`small, en: a text is cut: "Somebody is there"`. In Spanish and on the larger phones everything fits. The label needs a second line or a shorter English text.
+
 ## Where it stands
-- **1, speed:** done. `stage/Root.tsx` calls `useMeter` while the globe or the garden is open and in front. `quality.test.ts` (6).
+- **1, speed:** done. `stage/Root.tsx` calls `useMeter` while the globe or the garden is open and in front. `quality.test.ts` (6). Watched in the browser with the level set free: 124 frames of a globe that is still being built, none of them counted; when
+  the last file was there, every frame counted.
 - **2, things move:** done. `things.test.ts` (4). Seen in the browser with the wind chime of Puddle Harbor on its podium, two pictures 1.7 s apart: on quality `low` nothing of it changes, on `normal` the chimes and the star do. The other account has
   joined it with its models for the gate, the lantern of home and sleeping wells.
 - **3, dialogs speak:** done. `voice.test.ts` (1 new), `e2e/dialog.spec.ts` (1).

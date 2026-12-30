@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-29 23:03
 by: 2026-12-29-a
 needs: [T-021, T-047]
-files: [apps/mobile/src/features/encounter/* (new), apps/mobile/src/meet/* (new), apps/mobile/src/features/index.ts, apps/mobile/test/features/encounter.test.ts (new), apps/mobile/test/meet/* (new), packages/i18n/src/en/encounter.ts, packages/i18n/src/es/encounter.ts, apps/mobile/src/games/* (new), e2e/encounter.spec.ts (new), e2e/support/meet.ts (new)]
+files: [apps/mobile/src/features/encounter/* (new), apps/mobile/src/meet/* (new), apps/mobile/src/features/index.ts, apps/mobile/test/features/encounter.test.ts (new), apps/mobile/test/meet/* (new), packages/i18n/src/en/encounter.ts, packages/i18n/src/es/encounter.ts, apps/mobile/src/games/* (new), e2e/encounter.spec.ts (new), e2e/support/meet.ts (new), docs/legal/RELEASE_CHECKLIST.md, docs/COMPLIANCE.md]
 verify: npx vitest run --project mobile features/encounter test/meet && npm run e2e -- encounter
 parts: [screens/encounter, texts/encounter]
 ---
@@ -84,11 +84,19 @@ should talk while they do it. Nothing depends on luck, and nothing can be lost.
 - [ ] e2e, starting with `outing.start`, `const id = g.call('snoozle')`, `purify.start` with `{ from: { kind: 'personal', id }, mode: 'steps' }`, `g.nav.push('encounter')`: win; wrong face; prickly charm; slip (last round on the screen); later; reopened in each phase; duet; big buttons
 - [ ] `e2e/support/meet.ts` has `drawRibbon(game, seal)` (mouse along `SEAL_PATHS`) and `drawDuet(game, seal)` (two fingers with `Input.dispatchTouchEvent`, as `game.hold` in `e2e/support/game.ts` does it). T-030 and T-038 use them
 - [ ] Pictures of every beat, `little` and `explorer`, also `small` and `tablet`, in both languages; meet, colours and card with `stage: true`; looked at
+- [ ] The encounter asks people to stand still like the globe does (`calm` of the world store): then the mark (G24) goes from row 9.2 of `docs/legal/RELEASE_CHECKLIST.md`, and G24 in `docs/COMPLIANCE.md` is done
 - [ ] `npm run check` is green
 
 ## Seen from outside
 Looked at by somebody who builds nothing here (30 December, 00:05 UTC). Both are repaired: the label has its own row below the name, was tried with the longest names and texts in both languages on all sizes, and stays inside of the
 seam. The card has soft edges: when it has to scroll, its last line fades out. That only happens on 320 x 568 with the longest texts, and half of the button is still there to be touched.
+
+## Seen on GitHub
+Run 52651515490 (commit `d0b84dd`, 30 December 00:58 UTC), where nobody else needs the machine. Five of the fifteen tests in `e2e/encounter.spec.ts` are red there, ten are green. Look whether the newest run still says so before you repair anything:
+- `:114` and `:298`: the ribbon is drawn, but the encounter stays in `phase: 'ribbon'` (45 seconds). In `:298` the text "Go on from the light." never comes after the first half. A mouse there moves much faster than on this machine: a stroke may
+  arrive as three or four points, or before the board listens
+- `:276`: after the game was opened again, `feeling-sleepy` is never there. `:401`: `encounter-on` never comes after the picture of the true colours (eight minutes)
+- `:363`: `encounter(game)` is null one moment too early (`Cannot read properties of null (reading 'phase')`, line 371)
 
 ## Where it stands
 **Works:** the whole meeting can be played from the Mist to the card, with and without the 3D picture, and the globe opens it by itself. `src/meet/` with all its pieces (the welcome uses them too), all texts in both languages,

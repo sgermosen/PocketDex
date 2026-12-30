@@ -96,16 +96,24 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 - [ ] Pictures of all eight, normal, big and calm, at 320 and 390 points in both languages, looked at: a child who cannot read knows what to do
 - [ ] `npm run check` is green
 
+## Seen on GitHub
+Run 52651515490 (commit `d0b84dd`, 30 December 00:58 UTC), where nobody else needs the machine. Look whether the newest run still says so before you repair anything:
+- **A real mistake, also on the phone:** `<svg> attribute width: A negative value is not valid` with -16 (`night-lights`), -40 (`tickle-bubbles`), -56 and -26 (`lullaby`). A picture is drawn with "what is left" before the box around it has been measured (0 - 40).
+  Draw nothing until there is a size, or take the size from the plan of the game
+- `night-lights` by gesture ends with 0.5 instead of 0.8: on a fast machine the driver of the test is quicker than the game
+- `:87` "a game waits while something else lies over it": "Rest a finger here" is never found (`e2e/support/games.ts:88`), four and a half minutes
+
 ## Where it stands
 **Works:** all eight games can be played for real (`src/games/SoothingGame.tsx`, table `GAMES`), each of them with gestures and with big buttons. Rules in `models/` with their numbers in `numbers.ts`; layouts that a test can
 measure in `breathing.ts`, `strings.ts`, `dance-floor.ts`, `nursery.ts`, `sky.ts`; what all games share in `Play.tsx`, `round.ts`, `clock.ts`, `room.ts`, `parts/`; the gallery page `games/<id>/<helper>/<rarity>`; texts in both
 languages. `test/games/` plays every rule with a perfect hand, with nobody and with small mistakes, and measures the layouts on six screens (`rooms.ts`), each alone and inside of a meeting. Toys grow with the room on a tablet.
 All eight were looked at on 320, 390 and 820 points, normal, big and calm, in both languages, in a real meeting and over the 3D stage.
 
-**Missing:** `e2e/games.spec.ts`.
+`e2e/games.spec.ts` plays every game in the browser with a gesture, with big buttons and in calm motion, on three sizes, with the hands and the held time of `e2e/support/games.ts`.
 
-**Next step:** `e2e/support/games.ts` (time that passes only when the test says so, and a hand for every game), then `e2e/games.spec.ts` with all eight, normal and with big buttons, and their pictures.
-`e2e/zz-games-look.spec.ts` only takes pictures while the games are built; it is deleted at the end.
+**Missing:** the last full run of `e2e/games.spec.ts` with a look at every picture, then `npm run check`.
+
+**Next step:** `npm run e2e -- games`, look at `.shots/games/`, repair what is not beautiful. `e2e/zz-games-look.spec.ts` was only for pictures while the games were built: delete it.
 
 ### Decisions
 - **One clock for the picture and for the rules.** It runs on the UI thread, counts frames of at most 100 ms and tells the same milliseconds to the model. What moves is drawn as a function of this clock
@@ -145,3 +153,6 @@ All eight were looked at on 320, 390 and 820 points, normal, big and calm, in bo
 - **big-breaths:** where the room is low the word lies on the paper of the lantern instead of hanging below it, and the light flows behind the word
 - **Calm motion:** feet lift only a quarter, and what bursts lights up and fades instead of flying
 - **A sentence of Wick has at most two lines** on 320 points, in both languages, and no last word stands alone
+- **statue** hides behind a Mist of 1 instead of 0.9: with less the edge of the painted friend shone through, and the two eyes promise that nobody can be seen
+- **The browser test holds the time.** The games count drawn frames, and a busy computer draws few of them, so a hand that plays in real time would sometimes fail. `holdTime` stops the clock of the page, `pass` lets it run in exact
+  portions, and the real mouse plays in between. The hands watch what is shown (`game-shows-<n>`) and repeat it like a child, so they also work in a real meeting, where nobody knows the seed

@@ -1,7 +1,7 @@
 /** Every 3D scene without its screen: shows at once when the engine, a model or the light is broken. Look at the pictures in .shots/stage. */
 import type { StageCreature, StageScene, StageTap } from '../apps/mobile/src/contracts/stage.ts';
 import type { GameControls } from '../apps/mobile/src/debug/controls.ts';
-import type { Game } from './support/game.ts';
+import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, SIZES, test } from './support/game.ts';
 
 const friend = (speciesId: string): StageCreature => ({ key: speciesId, speciesId });
@@ -121,9 +121,11 @@ async function garden(game: Game, focus?: string): Promise<void> {
   );
   await everybody(game, true);
 }
+/** On a slow computer one size after the other: E2E_SIZES=tablet npm run e2e -- stage -g garden */
+const LOOKS = (process.env.E2E_SIZES?.split(',') ?? ['phone', 'small', 'tablet']) as Size[];
 /** A picture on every size, each when the camera stands still. */
 async function look(game: Game, name: string): Promise<void> {
-  for (const size of ['phone', 'small', 'tablet'] as const) {
+  for (const size of LOOKS) {
     await game.page.setViewportSize(SIZES[size]);
     await everybody(game);
     await game.picture(size === 'phone' ? name : `${name}.${size}`, { languages: ['en'] });

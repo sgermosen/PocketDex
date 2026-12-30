@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 01:14
 by: 2026-12-29-a
 needs: [T-080]
-files: [apps/server/src/db/migrations/012_trades.sql (new), apps/server/src/services/trades.ts (new), apps/server/src/services/index.ts, apps/server/src/services/live.ts, apps/server/src/routes/trades.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, packages/core/src/creature.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, packages/core/test/friends.test.ts, apps/mobile/test/privacy-gate.test.ts, apps/server/test/trades/* (new), docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md, docs/SECURITY.md]
+files: [apps/server/src/db/migrations/012_trades.sql (new), apps/server/src/services/trades.ts (new), apps/server/src/services/index.ts, apps/server/src/services/live.ts, apps/server/src/routes/trades.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, apps/server/src/mail/texts.ts, packages/core/src/creature.ts, packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, packages/core/test/friends.test.ts, apps/mobile/test/privacy-gate.test.ts, apps/server/test/trades/* (new), docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md, docs/SECURITY.md]
 verify: npx vitest run --project server trades/ friends/ && npx vitest run --project core friends && npx vitest run --project mobile privacy-gate
 parts: [routes/GET /v1/trades, routes/POST /v1/trades, routes/POST /v1/trades/:id/answer, routes/POST /v1/trades/:id/confirm, routes/DELETE /v1/trades/:id]
 ---
@@ -67,6 +67,8 @@ or be shown one and given another. The screens are T-063.
    - **never more, never fewer:** a few hundred random steps of three players. Afterwards the multiset of species, colour and size of all three together is the same, no `uid` twice, and `findMismatches(world.db)` from `src/cli/reconcile.ts` finds nothing
    - the names test of 6.2: "Zebra123" (`creature.rename`) and "Quagga456" (`PATCH /v1/family`) never appear in a reply, a mail or a line of the log that belongs to the other family
 10. **Documents:** DATA_MAP part E and section 6: built. SECURITY 2.6: a trade needs no idempotency key, because one creature lies on one table only and a nod names what it saw. SAFETY_CONCEPT 3, row "Push a child into a trade or a purchase", and COMPLIANCE 5, row "Families: contact": built.
+11. **Take the kind `purchase` away** from `ApprovalKind` (`packages/core/src/api.ts`), the check of the table `approvals` and the two texts in `apps/server/src/mail/texts.ts` ("would like something from the family store"). Nothing can make it, and it
+   says the opposite of charter E9: a child sees no store and cannot ask for one.
 
 ## Easy to get wrong
 - **Throwing inside `tx` takes everything back.** A trade that is cancelled because something changed must be committed: return it, do not throw
