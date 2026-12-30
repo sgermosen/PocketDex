@@ -1,0 +1,392 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/apps/mobile/src/features/album/AlbumScreen.tsx b/apps/mobile/src/features/album/AlbumScreen.tsx
+index a734b966648aa9204f460645dc783f803842145d..da889f76ca1570be390627953ec5d1fae1e4fa7f 100644
+--- a/apps/mobile/src/features/album/AlbumScreen.tsx
++++ b/apps/mobile/src/features/album/AlbumScreen.tsx
+@@ -1,6 +1,7 @@
+ import { activeEvents, FESTIVAL_REALM, hasPass } from '@game/core';
++import type { Translator } from '@game/i18n';
+ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+-import { StyleSheet, useWindowDimensions, View } from 'react-native';
++import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
+ import { GestureDetector } from 'react-native-gesture-handler';
+ import type { Screens } from '../../contracts/nav.ts';
+ import { nav, useArrived, useInFront, useMusic } from '../../nav/index.ts';
+@@ -28,16 +29,18 @@ import {
+   vinyl,
+   Words,
+ } from '../../ui/index.ts';
+-import type { Chapter, Side, Sticker } from './book.ts';
+-import { bookOf, openAt, packsOf, sidesOf } from './book.ts';
++import type { Chapter, Place, Side, Sticker } from './book.ts';
++import { bookOf, openAt, packsOf, placeIn, sidesOf } from './book.ts';
+ import { clueOf, tellClue } from './clues.ts';
+-import { Leaf } from './Leaf.tsx';
++import { asleepWords, Leaf } from './Leaf.tsx';
+ import { coveredGlobe, littleGlobe } from './little-globe.ts';
+ import { TurningLeaf } from './TurningLeaf.tsx';
+ import { useTurning } from './use-turning.ts';
+ 
+ /** When somebody has looked at the new stickers the last time. */
+ const LOOKED = 'ui:album';
++/** Nine beside each other on a tablet. On a phone they are pushed, and the next one looks in. */
++const BOOKMARK = { least: 54, most: 64 } as const;
+ /** Below this height a title above the book would make the stickers smaller than a thumb. */
+ const TIGHT = 640;
+ 
+@@ -50,16 +53,46 @@ export function AlbumScreen({ params }: { params: Screens['album'] }) {
+   const [since] = useState(() => useGame.getState().player.flags[LOOKED] ?? 0);
+   const book = useMemo(() => bookOf({ album, realms }, content, since), [album, realms, content, since]);
+   const sides = useMemo(() => sidesOf(book), [book]);
+-  const [first] = useState(() => openAt(sides, params?.realm ?? useGame.getState().player.realm, !!params?.realm));
++  const place = useRef<Place | null>(null);
++  const seen = useRef(new Set<string>());
++  // a globe has woken up meanwhile, on another phone of the family: its closed page has become five, and the book is bound again
++  return (
++    <Bound
++      key={sides.length}
++      book={book}
++      sides={sides}
++      first={placeIn(sides, place.current) ?? openAt(sides, params?.realm ?? realmNow(), !!params?.realm)}
++      place={place}
++      seen={seen}
++    />
++  );
++}
++const realmNow = (): string => useGame.getState().player.realm;
++
++interface BoundProps {
++  book: readonly Chapter[];
++  sides: readonly Side[];
++  first: number;
++  /** The page that is open, by its chapter. */
++  place: React.RefObject<Place | null>;
++  /** Pages on which new friends have pressed themselves in during this visit. */
++  seen: React.RefObject<Set<string>>;
++}
++
++function Bound({ book, sides, first, place, seen }: BoundProps) {
++  const content = useGame((g) => g.content);
+   const { width } = useWindowDimensions();
+   const turning = useTurning(first, sides.length, Math.min(width, 560));
+-  const chapter = (sides[turning.aim] ?? sides[0]!).chapter;
++  const { chapter, number } = sides[turning.aim] ?? sides[0]!;
++  useEffect(() => {
++    place.current = { id: chapter.id, number };
++  }, [place, chapter.id, number]);
+   const realm = content.realmById.get(chapter.id);
+   const theme = useMemo(() => realmColours(realm?.theme ?? FESTIVE), [realm]);
+   useMusic('album');
+   return (
+     <ThemeProvider realm={theme}>
+-      <Book book={book} sides={sides} chapter={chapter} turning={turning} />
++      <Book book={book} sides={sides} chapter={chapter} turning={turning} seen={seen} />
+     </ThemeProvider>
+   );
+ }
+@@ -68,14 +101,12 @@ const FESTIVE = { accent: '#ffbf3a', sky: ['#4d5aa8', '#ffc58f'], ground: '#e9b9
+   typeof realmColours
+ >[0];
+ 
+-interface BookProps {
+-  book: readonly Chapter[];
+-  sides: readonly Side[];
++interface BookProps extends Pick<BoundProps, 'book' | 'sides' | 'seen'> {
+   chapter: Chapter;
+   turning: ReturnType<typeof useTurning>;
+ }
+ 
+-function Book({ book, sides, chapter, turning }: BookProps) {
++function Book({ book, sides, chapter, turning, seen }: BookProps) {
+   const t = useText();
+   const { heading } = useRoom();
+   const { accent } = useTheme();
+@@ -88,14 +119,20 @@ function Book({ book, sides, chapter, turning }: BookProps) {
+   const { at, next, aim, turn, turnTo, drag, isTurning } = turning;
+   const side = sides[aim] ?? sides[0]!;
+ 
+-  const seen = useRef(new Set<number>());
+-  const told = useRef(false);
+-  const onSeen = useCallback((page: number): void => {
++  const onSeen = (page: string): void => {
+     seen.current.add(page);
+-    if (told.current) return;
+-    told.current = true;
+     useGame.getState().run({ type: 'flag', key: LOOKED, value: services.clock.now() });
+-  }, []);
++  };
++
++  // who cannot see the page hears which one it is, but not the first one: there the title is read
++  const words = side.leaf
++    ? `${side.chapter.name ?? t('album.festivals')}. ${pageWords(side, t)}`
++    : asleepWords(side.chapter, t);
++  const told = useRef(words);
++  useEffect(() => {
++    if (told.current !== words) AccessibilityInfo.announceForAccessibility(words);
++    told.current = words;
++  }, [words]);
+ 
+   const quiet = useRef(isTurning);
+   quiet.current = isTurning;
+@@ -132,7 +169,7 @@ function Book({ book, sides, chapter, turning }: BookProps) {
+           items={book}
+           keyOf={(one) => one.id}
+           chosen={chapter.id}
+-          plate={60}
++          plate={BOOKMARK}
+           role="tablist"
+           label={t('album.bookmarks')}
+           testID="bookmarks"
+@@ -162,6 +199,7 @@ function Book({ book, sides, chapter, turning }: BookProps) {
+                   page={page}
+                   turn={turn}
+                   beneath={page !== at}
++                  below={page === at ? next : null}
+                   // two festivals need every bit of a small page
+                   fold={!tight ? 34 : one.chapter.id === FESTIVAL_REALM ? 13 : 20}
+                   corners={{ back: page > 0, next: page < sides.length - 1 }}
+@@ -170,8 +208,8 @@ function Book({ book, sides, chapter, turning }: BookProps) {
+                     side={one}
+                     content={content}
+                     open={page === at && next === null && arrived && inFront}
+-                    wasSeen={() => seen.current.has(page)}
+-                    onSeen={() => onSeen(page)}
++                    wasSeen={() => seen.current.has(keyOf(one))}
++                    onSeen={() => onSeen(keyOf(one))}
+                     labelOf={labelOf}
+                     onOpen={open}
+                     golden={golden}
+@@ -231,7 +269,8 @@ function Bookmark({ chapter, chosen, onPress }: { chapter: Chapter; chosen: bool
+ }
+ 
+ /** Which page this is, and on a small phone also how many friends there are. While its colours are on their way, a ribbon; without a network one quiet line. */
+-function Below({ side: { chapter, number, leaf }, count }: { side: Side; count: React.ReactNode }) {
++function Below({ side, count }: { side: Side; count: React.ReactNode }) {
++  const { chapter, leaf } = side;
+   const t = useText();
+   const content = useGame((g) => g.content);
+   const wanted = useMemo(() => {
+@@ -260,7 +299,6 @@ function Below({ side: { chapter, number, leaf }, count }: { side: Side; count:
+   const asleep = here.some((id, i) => shares[i] === -1 && late.includes(id));
+ 
+   if (!leaf) return count;
+-  const page = t('album.page', { page: number + 1, pages: chapter.leaves.length });
+   if (asleep)
+     return (
+       <View style={styles.postman} testID="postman">
+@@ -280,13 +318,17 @@ function Below({ side: { chapter, number, leaf }, count }: { side: Side; count:
+     <>
+       {count}
+       <Words kind="label" color="soft" align="center" lines={1}>
+-        {page}
++        {pageWords(side, t)}
+       </Words>
+       {coming.length ? <ProgressRibbon value={Math.min(...coming)} label={t('album.loading')} height={14} /> : null}
+     </>
+   );
+ }
+ 
++const keyOf = ({ chapter, number }: Side): string => `${chapter.id}:${number}`;
++const pageWords = ({ chapter, number }: Side, t: Translator): string =>
++  t('album.page', { page: number + 1, pages: chapter.leaves.length });
++
+ /** How far the cover looks out around the pages. */
+ const COVER = 7;
+ 
+diff --git a/apps/mobile/src/features/album/TurningLeaf.tsx b/apps/mobile/src/features/album/TurningLeaf.tsx
+index 964f3f01368c50a3688019e9421d8e89957bb631..700c554c06dcbb862c98fb7dae0ed09cf829e6d4 100644
+--- a/apps/mobile/src/features/album/TurningLeaf.tsx
++++ b/apps/mobile/src/features/album/TurningLeaf.tsx
+@@ -9,6 +9,8 @@ export interface TurningLeafProps {
+   turn: Turn;
+   /** Lies below the one that is being turned. */
+   beneath: boolean;
++  /** The page below this one. When that one is turned already, this one has gone: whoever leafs quickly does not see it again. */
++  below: number | null;
+   /** Which corners are folded: only where there is another page. */
+   corners: { back: boolean; next: boolean };
+   /** Size of the folds. */
+@@ -20,11 +22,12 @@ export interface TurningLeafProps {
+  * Holds one leaf and turns it around the edge that is opposite to the finger, towards whoever is looking: a positive depth, so that it stays in
+  * front of the page beneath on both systems.
+  */
+-export function TurningLeaf({ page, turn, beneath, corners, fold, children }: TurningLeafProps) {
++export function TurningLeaf({ page, turn, beneath, below, corners, fold, children }: TurningLeafProps) {
+   const { calm } = useTheme();
+   const { page: turned, amount, way } = turn;
+   const sheet = useAnimatedStyle(() => {
+     const a = turned.value === page ? amount.value : 0;
++    if (below !== null && turned.value === below) return { opacity: 0 };
+     if (calm) return { opacity: 1 - a };
+     return {
+       opacity: a > 0.86 ? Math.max(0, (1 - a) / 0.14) : 1,
+diff --git a/apps/mobile/src/features/album/book.ts b/apps/mobile/src/features/album/book.ts
+index 9379a42f5eb6269b0db1343186263530664e4b91..25d379b52c7e5e9962ad53444ee509f01c1c294a 100644
+--- a/apps/mobile/src/features/album/book.ts
++++ b/apps/mobile/src/features/album/book.ts
+@@ -125,6 +125,18 @@ export function openAt(sides: readonly Side[], realm: RealmId, wished = false):
+   return places.find((at) => at >= 0) ?? 0;
+ }
+ 
++/** A page by its name: page numbers of the whole book change when a globe wakes up. */
++export interface Place {
++  id: RealmId;
++  number: number;
++}
++/** The same page in a book that was bound again. null = there is none. */
++export function placeIn(sides: readonly Side[], place: Place | null): number | null {
++  if (!place) return null;
++  const at = sides.findIndex(({ chapter, number }) => chapter.id === place.id && number === place.number);
++  return at >= 0 ? at : null;
++}
++
+ /** The models that this chapter needs. Of the festivals only those that were met or are on: the others would fill the phone for nothing. */
+ export function packsOf({ id, readable, leaves }: Chapter, running: readonly EventId[]): string[] {
+   if (!readable) return [];
+diff --git a/apps/mobile/src/features/album/use-turning.ts b/apps/mobile/src/features/album/use-turning.ts
+index f69022ae9c0239430832fc3ec396e198cc0d7948..b033bd55a353572d3b66b21dfeb703deea2d0d6f 100644
+--- a/apps/mobile/src/features/album/use-turning.ts
++++ b/apps/mobile/src/features/album/use-turning.ts
+@@ -18,8 +18,11 @@ interface Now {
+   at: number;
+   /** The page that is coming. */
+   next: number | null;
+-  by: 'hand' | 'arrow';
++  /** hand = a finger holds the page and may change its mind; over = it goes over by itself; arrow = the same, from the beginning. */
++  by: 'hand' | 'over' | 'arrow';
+ }
++/** The page that somebody will see in a moment. */
++const goalOf = ({ at, next, by }: Now): number => (next === null || by === 'hand' ? at : next);
+ export interface Turn {
+   /** The page that is being turned. All others lie flat, also in the moment when the next one takes over. */
+   page: SharedValue<number>;
+@@ -41,22 +44,38 @@ export function useTurning(first: number, count: number, width: number) {
+   const amount = useSharedValue(0);
+   const way = useSharedValue(1);
+ 
++  /** The page that the finger has begun to pull, and its direction: 0 = nothing that turns a page. */
++  const held = useSharedValue(first);
++  const pull = useSharedValue(0);
++
++  // in all of these a quicker finger or arrow may have begun another turn in the meantime
++  const isStill = (from: number, to: number): boolean => latest.current.at === from && latest.current.next === to;
+   const land = (from: number, to: number): void => {
+-    // a finger or an arrow was quicker and has begun another turn
+-    if (latest.current.at === from && latest.current.next === to) put({ at: to, next: null, by: 'arrow' });
++    if (isStill(from, to)) put({ at: to, next: null, by: 'arrow' });
++  };
++  const goOver = (from: number, to: number): void => {
++    if (!isStill(from, to) || latest.current.by !== 'hand') return;
++    feel.page();
++    put({ at: from, next: to, by: 'over' });
+   };
+   const fallBack = (from: number, to: number): void => {
+-    if (latest.current.at === from && latest.current.next === to) put({ at: from, next: null, by: 'arrow' });
++    if (isStill(from, to) && latest.current.by === 'hand') put({ at: from, next: null, by: 'arrow' });
++  };
++  const lift = (from: number, to: number): void => {
++    if (goalOf(latest.current) === from) put({ at: from, next: to, by: 'hand' });
++    else pull.value = 0;
+   };
+ 
+   /** To any page. Whoever drums on the arrow gets there just as fast as the finger. */
+   const turnTo = (to: number): void => {
+-    const from = latest.current.next ?? latest.current.at;
++    const from = goalOf(latest.current);
+     if (to === from || to < 0 || to >= count) return;
+     feel.page();
++    // a page that is half way there, in the hand or on its way back, goes on from where it is
++    if (latest.current.next !== to || latest.current.at !== from) amount.value = 0;
++    pull.value = 0;
+     page.value = from;
+     way.value = to > from ? 1 : -1;
+-    amount.value = 0;
+     put({ at: from, next: to, by: 'arrow' });
+   };
+   // only now the page beneath is there
+@@ -64,7 +83,7 @@ export function useTurning(first: number, count: number, width: number) {
+   finish.current = land;
+   useEffect(() => {
+     const { at, next, by } = now;
+-    if (next === null || by === 'hand') return;
++    if (next === null || by !== 'arrow') return;
+     const done = (): void => finish.current(at, next);
+     amount.value = withTiming(
+       1,
+@@ -77,23 +96,23 @@ export function useTurning(first: number, count: number, width: number) {
+   }, [now, calm, amount]);
+ 
+   const { at, next } = now;
+-  const lift = (to: number): void => put({ at, next: to, by: 'hand' });
+-  const goesOver = (): void => feel.page();
+-  /** What the finger is doing: 0 = nothing that turns a page. */
+-  const pull = useSharedValue(0);
++  const goal = goalOf(now);
++  /** Whoever leafs quickly does not wait for the last page: it lies down as soon as the next one is pulled. */
++  const free = next === null || now.by !== 'hand';
+   const drag = usePanGesture({
+     activeOffsetX: [-14, 14],
+     failOffsetY: [-20, 20],
+     onActivate: (event) => {
+       'worklet';
+       const step = event.translationX < 0 ? 1 : -1;
+-      const free = next === null && at + step >= 0 && at + step < count;
+-      pull.value = free ? step : 0;
+-      if (!free) return;
+-      page.value = at;
++      const there = goal + step >= 0 && goal + step < count;
++      pull.value = free && there ? step : 0;
++      if (!pull.value) return;
++      held.value = goal;
++      page.value = goal;
+       way.value = step;
+       amount.value = 0;
+-      scheduleOnRN(lift, at + step);
++      scheduleOnRN(lift, goal, goal + step);
+     },
+     onUpdate: (event) => {
+       'worklet';
+@@ -104,22 +123,25 @@ export function useTurning(first: number, count: number, width: number) {
+       const step = pull.value;
+       if (!step) return;
+       pull.value = 0;
+-      const to = at + step;
+-      if (amount.value < OVER && -event.velocityX * step < FLICK) {
++      const from = held.value;
++      const to = from + step;
++      // a flick back is a change of mind, however far the page has come
++      const flick = -event.velocityX * step;
++      if (flick < -FLICK || (amount.value < OVER && flick < FLICK)) {
+         amount.value = glide(0, calm, 'settle', () => {
+           'worklet';
+-          scheduleOnRN(fallBack, at, to);
++          scheduleOnRN(fallBack, from, to);
+         });
+         return;
+       }
+-      scheduleOnRN(goesOver);
++      scheduleOnRN(goOver, from, to);
+       const rest = Math.max(0.35, 1 - amount.value);
+       amount.value = withTiming(
+         1,
+         { duration: calm ? FADE_MS : TURN_MS * rest, easing: Easing.out(Easing.quad) },
+         (finished) => {
+           'worklet';
+-          if (finished) scheduleOnRN(land, at, to);
++          if (finished) scheduleOnRN(land, from, to);
+         },
+       );
+     },
+@@ -128,8 +150,8 @@ export function useTurning(first: number, count: number, width: number) {
+   return {
+     at,
+     next,
+-    /** Where the reader is, or is going to be in a moment. A finger may still change its mind. */
+-    aim: next !== null && now.by === 'arrow' ? next : at,
++    /** Where the reader is, or is going to be in a moment. */
++    aim: goal,
+     turnTo,
+     drag,
+     turn: { page, amount, way } satisfies Turn,

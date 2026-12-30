@@ -12,6 +12,7 @@ import type { ScreenId, ScreenTable } from '../contracts/nav.ts';
 import { screens as album } from './album/index.ts';
 import { screens as encounter } from './encounter/index.ts';
 import { screens as globe } from './globe/index.ts';
+import { screens as match } from './match/index.ts';
 import { screens as outing } from './outing/index.ts';
 import { screens as photo } from './photo/index.ts';
 import { screens as quests } from './quests/index.ts';
@@ -20,7 +21,19 @@ import { screens as shop } from './shop/index.ts';
 import { screens as story } from './story/index.ts';
 import { screens as welcome } from './welcome/index.ts';
 
-const FEATURES: readonly ScreenTable[] = [album, encounter, globe, outing, photo, quests, saga, shop, story, welcome];
+const FEATURES: readonly ScreenTable[] = [
+  album,
+  encounter,
+  globe,
+  match,
+  outing,
+  photo,
+  quests,
+  saga,
+  shop,
+  story,
+  welcome,
+];
 
 function merge(tables: readonly ScreenTable[]): ScreenTable {
   const all: ScreenTable = {};

@@ -96,4 +96,6 @@ uses the same table, ring and fan later, so keep them free of everything that is
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+All parts are there and type-correct: `solo.ts`, `beats.ts`, `use-show.ts` (with tests), the texts in both languages, `CheerOff.tsx` (the one that knows the stores), `Chairs.tsx` with `TeamTable.tsx`, `PlayTable.tsx` with
+`Plates.tsx`, `CheerTable.tsx`, `Toys.tsx`, `ClosingRing.tsx`, `PaperFan.tsx`, `SayLine.tsx`, `EndCard.tsx`, and `Duo.tsx` for phones without the 3D picture. The postcard of a stage opens the screen.
+Next: look at the pictures of `e2e/match.spec.ts` one state after the other, and write the rest of its tests (step 12).

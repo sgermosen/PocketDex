@@ -1,0 +1,93 @@
+import type { GameContent, MatchDef, Species } from '@game/core';
+import { suggestTeam } from '@game/core';
+import { useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { nav } from '../../nav/index.ts';
+import { useGame } from '../../state/index.ts';
+import { Button, Card, Icon, SPACE, useText, Words } from '../../ui/index.ts';
+import { friendsOf } from './people.ts';
+import { byFit, fitOf, justRight, sitDown } from './solo.ts';
+import { TeamTable } from './TeamTable.tsx';
+
+interface ChairsProps {
+  match: MatchDef;
+  guests: readonly Species[];
+  chosen: string[];
+  walks: boolean;
+  content: GameContent;
+  onChoose(uids: string[]): void;
+  onStart(): void;
+}
+
+/** Who sits on the three chairs of this family. The last team is there already, so one touch is enough. */
+export function Chairs({ match, guests, chosen, walks, content, onChoose, onStart }: ChairsProps) {
+  const t = useText();
+  // walking changes the player all the time, the friends only now and then
+  const creatures = useGame((g) => g.player.creatures);
+  const friends = useMemo(() => {
+    const player = { ...useGame.getState().player, creatures };
+    return friendsOf(byFit(player, match, content), player, content).map((one) => ({
+      ...one,
+      fit: fitOf(one.species.id, match, content),
+    }));
+  }, [creatures, match, content]);
+  const [advice, setAdvice] = useState<string | null>(null);
+  const toggle = (uid: string): void => {
+    setAdvice(null);
+    onChoose(chosen.includes(uid) ? chosen.filter((one) => one !== uid) : sitDown(chosen, uid, chosen));
+  };
+  const askWick = (): void => {
+    const { player } = useGame.getState();
+    const team = suggestTeam(player, match, content);
+    onChoose(team);
+    const right = justRight(team, player, match, content);
+    const friend = right && friends.find(({ uid }) => uid === right.uid);
+    const guest = right && content.speciesById.get(right.guest);
+    setAdvice(
+      friend && guest ? t('match.team.right', { friend: friend.name, guest: guest.name }) : t('match.team.strong'),
+    );
+  };
+  return (
+    <TeamTable
+      title={match.name}
+      guests={guests}
+      friends={friends}
+      chosen={chosen}
+      advice={advice}
+      onToggle={toggle}
+      onAdvice={askWick}
+      onBack={nav.back}
+      footer={
+        walks ? (
+          <Card style={styles.still} testID="match-still">
+            <Icon name="stand-still" size={44} />
+            <View style={styles.words}>
+              <Words kind="strong">{t('match.play.still')}</Words>
+            </View>
+          </Card>
+        ) : (
+          <Button
+            label={t('common.button.start')}
+            icon="stage-match"
+            size="big"
+            wide
+            disabled={!chosen.length}
+            onPress={onStart}
+            testID="match-start"
+          />
+        )
+      }
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  still: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACE.medium,
+    padding: SPACE.medium,
+  },
+  words: { flexShrink: 1 },
+});
