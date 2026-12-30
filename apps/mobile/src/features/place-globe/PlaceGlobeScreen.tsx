@@ -9,7 +9,7 @@ import { askGrownUp, useLeaveGuard } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { realTimers } from '../../services/shared/timing.ts';
 import { useDevice } from '../../state/index.ts';
-import { ask, problemText, tell, toast, useText } from '../../ui/index.ts';
+import { ask, FirstMoments, problemText, tell, toast, useText } from '../../ui/index.ts';
 import { ReadCode, ShowCode } from './CopyGlobe.tsx';
 import type { FindTownProps } from './FindTown.tsx';
 import { FindTown } from './FindTown.tsx';
@@ -123,45 +123,54 @@ export function PlaceGlobeScreen() {
   };
 
   const toTown = (because: FindTownProps['because']) => (): void => go({ on: 'town', because });
-  switch (here.on) {
-    case 'first':
-      return <First onHere={() => go({ on: 'here' })} onTown={toTown('asked')} onCopy={() => go({ on: 'read' })} />;
-    case 'here':
-      return (
-        <Here
-          onFound={(center) => instead(mapAt(center))}
-          onNothing={(because) => instead({ on: 'town', because })}
-          onTown={toTown('asked')}
-        />
-      );
-    case 'town':
-      return (
-        <FindTown
-          because={here.because}
-          onChosen={(center) => go(mapAt(center))}
-          onAllowed={() => instead({ on: 'here' })}
-        />
-      );
-    case 'show':
-      return <ShowCode />;
-    case 'read':
-      return <ReadCode onGlobe={place} onWithout={back} />;
-    case 'map':
-      return (
-        <MapPage
-          key={here.id}
-          center={here.center}
-          radiusM={here.radiusM}
-          stands={here.stands}
-          moved={here.moved}
-          squares={squares}
-          onPlace={place}
-          onLeave={() => setWay(start())}
-          onElsewhere={() => go({ on: 'first' })}
-          onShow={() => go({ on: 'show' })}
-          onCopy={() => go({ on: 'read' })}
-          onAway={() => void takeAway()}
-        />
-      );
-  }
+  const page = (): React.JSX.Element => {
+    switch (here.on) {
+      case 'first':
+        return <First onHere={() => go({ on: 'here' })} onTown={toTown('asked')} onCopy={() => go({ on: 'read' })} />;
+      case 'here':
+        return (
+          <Here
+            onFound={(center) => instead(mapAt(center))}
+            onNothing={(because) => instead({ on: 'town', because })}
+            onTown={toTown('asked')}
+          />
+        );
+      case 'town':
+        return (
+          <FindTown
+            because={here.because}
+            onChosen={(center) => go(mapAt(center))}
+            onAllowed={() => instead({ on: 'here' })}
+          />
+        );
+      case 'show':
+        return <ShowCode />;
+      case 'read':
+        return <ReadCode onGlobe={place} onWithout={back} />;
+      case 'map':
+        return (
+          <MapPage
+            key={here.id}
+            center={here.center}
+            radiusM={here.radiusM}
+            stands={here.stands}
+            moved={here.moved}
+            squares={squares}
+            onPlace={place}
+            onLeave={() => setWay(start())}
+            onElsewhere={() => go({ on: 'first' })}
+            onShow={() => go({ on: 'show' })}
+            onCopy={() => go({ on: 'read' })}
+            onAway={() => void takeAway()}
+          />
+        );
+    }
+  };
+  return (
+    <>
+      {page()}
+      {/* the pages of this screen take each other's place: on "Place it here" follows "To the globe" */}
+      <FirstMoments key={`${here.id} ${here.on === 'map' && here.stands}`} />
+    </>
+  );
 }

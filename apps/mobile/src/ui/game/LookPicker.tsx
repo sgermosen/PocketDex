@@ -53,8 +53,9 @@ export function LookPicker({ look, onChange }: LookPickerProps) {
           items={LOOK_PARTS}
           keyOf={(one) => one}
           chosen={part}
-          // side by side where there is room for six thumbs, otherwise the last ones are pushed into view
-          plate={{ least: TOUCH, most: TOUCH }}
+          // side by side where there is room for six thumbs, otherwise the last ones are pushed into view. A little less air than on
+          // other shelves, then a common phone has that room
+          plate={{ least: TOUCH - SPACE.tiny, most: TOUCH }}
           role="tablist"
           label={t('onboarding.look.all')}
           draw={(one) => (
@@ -153,7 +154,7 @@ const Face = memo(
 const styles = StyleSheet.create({
   // the tick of a chosen plate reaches over its edge
   tabs: { marginBottom: SPACE.tiny },
-  tab: { width: TOUCH, minWidth: TOUCH, height: TOUCH },
+  tab: { alignSelf: 'center', width: TOUCH, minWidth: TOUCH, height: TOUCH },
   patch: { alignItems: 'center', justifyContent: 'center', backgroundColor: colours.paperLight },
   face: { flex: 1, justifyContent: 'flex-end' },
 });
