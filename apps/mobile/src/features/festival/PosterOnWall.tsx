@@ -163,8 +163,10 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
               </Unrolled>
             </View>
           </Scroller>
-          <SoftEdges above={above} inset={sides} paper={skyAt(top)} />
-          <SoftEdges below={below} inset={sides} paper={skyAt(height - footer)} />
+          <View style={styles.edges} testID="edges">
+            <SoftEdges above={above} inset={sides} paper={skyAt(top)} />
+            <SoftEdges below={below} inset={sides} paper={skyAt(height - footer)} />
+          </View>
         </View>
         <View {...footView} style={[styles.footer, { paddingBottom: bottom }]}>
           <NextStep step={step} busy={collected !== null} onCollect={collect} />
@@ -186,6 +188,9 @@ function eyesOn(id: string): string | undefined {
 
 const styles = StyleSheet.create({
   window: { flex: 1 },
+  // a phone rounds where something begins and how high it is apart from each other. What ends together with its window can end one row of
+  // pixels too early then, and a bright line of paper lies above the button
+  edges: { position: 'absolute', top: 0, left: 0, right: 0, bottom: -1, pointerEvents: 'none' },
   content: { paddingTop: SPACE.small, paddingBottom: SPACE.large },
   footer: {
     width: '100%',

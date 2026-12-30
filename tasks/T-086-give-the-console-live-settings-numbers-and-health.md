@@ -89,10 +89,9 @@ An editor plans a festival, everybody on the team sees how the game is doing, an
 ## Where it stands
 Begun 30 December, 12:20 UTC, after everything named above was read. Order of work: the check in `packages/content` with its test, the console and its pretend server on top of it, then `LiveStore` with `liveSchema`, jobs and mails, numbers, the routes, the tests on both databases, the pages in a real browser, the documents.
 
-- Works and is tested in memory: the check for both sides (`packages/content/src/live-check.ts`, `live-gifts.ts`), the console and its pretend server on top of it (`check.test.ts` unchanged and green), `LiveStore` with `also`, `liveSchema` (`test/console/live-form.test.ts`), the routes for the live settings and the downloads (`test/console/game.test.ts`)
-- Written, not tested yet: what "late" means (`jobs/runner.ts`), the job `mail`, the sums of the day (`jobs/metrics.ts`), `AdminNumbers`, the routes for numbers and health
-- Missing: `test/console/numbers.test.ts`, `test/console/health.test.ts`, more in `test/jobs.test.ts`, both databases, the pages in a browser, the documents
-- Next step: `apps/server/test/console/numbers.test.ts`
+- Works, tested in memory and on PostgreSQL: the check for both sides (`packages/content/src/live-check.ts`, `live-gifts.ts`), the console and its pretend server on top of it (`check.test.ts` unchanged and green), `LiveStore` with `also`, `liveSchema`, all five routes, what "late" means, the job `mail`, the sums of the day, `AdminNumbers`
+- Missing: the pages in a browser in front of the real server, the documents, one run of `npm run check`
+- Next step: start the real server with the console (own ports) and look at Overview, Live and Assets
 
 Decided:
 - **`translations` moves into `packages/content/src/languages.ts`**, and `index.ts` hands it on. The check names the other languages of the app, and an import back into `index.ts` would go in a circle, which the bundler of the phones complains about. Nothing of the check may run while the package is loaded: a phone loads it, too, and has no `Intl.DisplayNames`.

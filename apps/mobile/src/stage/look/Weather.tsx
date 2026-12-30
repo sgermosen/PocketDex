@@ -2,6 +2,7 @@
 import { ViroDirectionalLight, ViroLightingEnvironment, ViroNode, ViroSphere } from '@reactvision/react-viro';
 import type { RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import type { AssetSource } from '../../contracts/services.ts';
 import { cameraNow } from '../camera/now.ts';
 import { useMade } from '../files/made.ts';
@@ -51,6 +52,25 @@ export interface WeatherProps {
   fogAt?: RefObject<readonly [from: number, to: number, thicker: number]>;
 }
 
+interface Light {
+  turn: number;
+  source: AssetSource;
+}
+/**
+ * The old light stays until the new one is there. A phone does that by itself when a light gets another source. A browser puts the light out as soon
+ * as one of them goes, and everything would stand in the dark for a moment: there all of them stay as long as the place does, and the last one shines.
+ */
+function useLights(wanted: AssetSource | null): readonly Light[] {
+  const [lights, setLights] = useState<readonly Light[]>([]);
+  useEffect(() => {
+    if (!wanted) return;
+    setLights((before) =>
+      Platform.OS === 'web' ? [...before, { turn: before.length, source: wanted }] : [{ turn: 0, source: wanted }],
+    );
+  }, [wanted]);
+  return lights;
+}
+
 export function Weather({
   mood,
   shadowAt = [0, 0, 0],
@@ -62,11 +82,7 @@ export function Weather({
   const sky = useRef<ViroNode>(null);
   const shown = useRef<Values | null>(null);
   const studio = useMade(`studio-${mood.name.replace(/[^a-z0-9-]/gi, '')}.hdr`, () => paintStudio(mood.studio));
-  // the old light stays until the new one is there
-  const [environment, setEnvironment] = useState<AssetSource | null>(null);
-  useEffect(() => {
-    if (studio) setEnvironment(studio);
-  }, [studio]);
+  const lights = useLights(studio);
 
   useEffect(() => {
     const [from, to] = [shown.current, valuesOf(mood)];
@@ -112,7 +128,9 @@ export function Weather({
   const from: V3 = [shadowAt[0] + key.from[0] * far, shadowAt[1] + key.from[1] * far, shadowAt[2] + key.from[2] * far];
   return (
     <>
-      {environment ? <ViroLightingEnvironment source={environment as { uri: string }} /> : null}
+      {lights.map(({ turn, source }) => (
+        <ViroLightingEnvironment key={turn} source={source as { uri: string }} />
+      ))}
       <ViroDirectionalLight
         color={key.color}
         intensity={key.intensity}

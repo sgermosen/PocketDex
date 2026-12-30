@@ -54,10 +54,10 @@ jobs:
       # the tests of the two factories draw a creature in a browser and listen to a sound with ffmpeg. The machine brings the packages that the browser needs
       - run: npx playwright install chromium
         if: ${{ !cancelled() }}
-      # 15 seconds are normal. On 30 December a server of Ubuntu took more than 40 minutes, and the checks of everybody waited behind this one. A second try
-      # keeps what has arrived, and without ffmpeg only the tests that listen are red
-      - run: for try in 1 2 3; do sudo timeout 80 apt-get install -y --no-install-recommends ffmpeg && break; done
+      # half a minute is normal. When no server of Ubuntu is quick, only the tests that listen are red, and nobody waits behind this machine
+      - uses: ./.github/actions/ffmpeg
         if: ${{ !cancelled() }}
+        timeout-minutes: 10
       - run: npm test
         if: ${{ !cancelled() }}
       - run: npm run looks:check

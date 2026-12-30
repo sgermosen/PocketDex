@@ -123,7 +123,10 @@ const WAYS: { [S in Exclude<ScreenId, 'gallery'>]: Way<S> } = {
   report: { home: 'family' },
   approvals: { home: 'family' },
   familyStore: { home: 'family' },
-  pairPhone: { home: 'family', more: { code: { params: { kid: 'p1' } }, add: { params: { add: true } } } },
+  pairPhone: {
+    home: 'family',
+    more: { code: { params: { kid: 'p1' } }, add: { params: { add: true } }, invite: { touch: 'pairing-invite' } },
+  },
 };
 
 type Screen = keyof typeof WAYS;

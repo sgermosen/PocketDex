@@ -66,6 +66,9 @@ const codeLimits = ({ deviceId, network }: Visitor): Counted[] => [
   [`pair:network:${network}`, LIMITS.pairNetwork],
 ];
 
+/** The key under which wrong guesses are counted of somebody who is signed in already. */
+const ownPassword = (playerId: string): string => `password:${playerId}`;
+
 /** The key under which the letters of one day are counted. */
 const lettersToday = (kind: 'verify' | 'deletion' | 'anybody', playerId: string): string =>
   `mail:${kind}:day:${playerId}`;
@@ -429,7 +432,7 @@ export class Accounts {
 
   /** Everybody who was logged in with the old password is out. Whoever can read the mail owns the address. */
   async reset(token: string, password: string): Promise<void> {
-    const { base, passwords, sessions } = this.p;
+    const { attempts, base, passwords, sessions } = this.p;
     const now = base.clock.now();
     const [row] = await base.db.query<{ player_id: string; email_enc: string }>(
       `SELECT a.player_id, a.email_enc FROM email_tokens e JOIN accounts a ON a.player_id = e.player_id
@@ -437,9 +440,13 @@ export class Accounts {
       [tokenHash(token), now],
     );
     if (!row) throw refuse('token');
-    const problem = passwordProblem(password, base.vault.open(row.email_enc, emailContext(row.player_id)));
+    const email = base.vault.open(row.email_enc, emailContext(row.player_id));
+    const problem = passwordProblem(password, email);
     if (problem) throw refuse('weakPassword', problem);
     const passwordHash = await passwords.hash(password);
+    // most people have tried a few old ones before they ask for this letter: the new one does not wait for those
+    await attempts.clear(ownPassword(row.player_id));
+    await attempts.clearEverywhere(`login:${this.addressHash(email)}`);
     await base.db.tx(async (t) => {
       // the account before its links, like in link(): otherwise the two wait for each other
       await t.query(
@@ -456,7 +463,7 @@ export class Accounts {
   /** Asked again before something that cannot be undone. */
   async needPassword(playerId: string, password: string): Promise<void> {
     const { base, attempts, passwords } = this.p;
-    const key = `password:${playerId}`;
+    const key = ownPassword(playerId);
     const right = await attempts.guess([[key, LIMITS.password]], async () => {
       const [row] = await base.db.query<{ password_hash: string }>(
         'SELECT password_hash FROM accounts WHERE player_id = $1',

@@ -61,7 +61,8 @@ export const pairing = {
   /** Before a code for a grown-up. Whoever comes in with it may do everything, so a phone that somebody has left on the table is not enough. */
   password: {
     title: 'First your password',
-    text: 'Another grown-up sees and decides everything about the children, just like you. So we make sure that it is you.',
+    /** On the smallest phones the field and the way to a new password have to fit below it. */
+    text: 'Another grown-up sees and decides everything about the children, just like you.',
     show: 'Show the code',
     /** The letter for whoever has forgotten it. A new password ends every session of this account. */
     sent: 'A letter is on its way to the address of your account. Its link works for one hour. Then sign in again on this phone with the new password.',

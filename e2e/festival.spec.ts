@@ -460,4 +460,9 @@ test('no word is too long for its line, and a phone lays everything out as this 
     await game.settled(700);
     expect(await unlikeOnAPhone(game.page), locale).toEqual([]);
   }
+  // but it rounds to whole pixels. The soft edge would end one row before the paper does on one phone in eight, so it goes a little further
+  const [paper, edges] = await Promise.all(
+    ['poster', 'edges'].map((id) => game.page.getByTestId(id).evaluate((one) => one.getBoundingClientRect().bottom)),
+  );
+  expect(edges!, 'a bright line of paper above the button').toBeGreaterThan(paper! + 0.9);
 });
