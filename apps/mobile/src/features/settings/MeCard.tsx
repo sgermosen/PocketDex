@@ -63,8 +63,8 @@ export function MeCard() {
     setOld(old ?? name);
     rename(otherThan(name));
   };
-  const goBack = (name: string): void => {
-    rename(name);
+  const goBack = (first: string): void => {
+    rename(first);
     setOld(null);
     setReturns(returns + 1);
   };

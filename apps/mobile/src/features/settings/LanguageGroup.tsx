@@ -24,7 +24,9 @@ export function LanguageGroup() {
     useDevice.getState().change({ locale });
     const { locale: now } = useDevice.getState();
     // the phone may speak another language than this page did until now, and its voice reads only its own
-    answer(locale === 'auto' ? createTranslator(now)('settings.language.auto') : name, undefined, now);
+    const words = locale === 'auto' ? createTranslator(now)('settings.language.auto') : name;
+    // one picture later: the page below has new words as well, and its Wick says them without being asked
+    requestAnimationFrame(() => answer(words, undefined, now));
   };
   const plate = (id: 'auto' | Locale, name: string) => (
     <Plate

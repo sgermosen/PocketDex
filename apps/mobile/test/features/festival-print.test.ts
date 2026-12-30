@@ -186,6 +186,11 @@ describe('the lines of a poster', () => {
       'se derrite igual. ¿Y\u00a0dónde? Por\u00a0allá, y\u00a0a\u00a0nadie le importa',
     );
   });
+  it('do not leave a short word alone at the end', () => {
+    expect(tied('Yes, over the costume. Yes, with a hat.')).toBe('Yes, over the costume. Yes, with\u00a0a\u00a0hat.');
+    expect(tied('¿Cuál es la más azul?')).toBe('¿Cuál es la más\u00a0azul?');
+    expect(tied('Big Shoes'), 'two words are free').toBe('Big Shoes');
+  });
   it('leave long words free, or all letters would have to become smaller for one pair of them', () => {
     for (const free of [
       'Los Guardafaroles aprenden más estos días',
@@ -196,8 +201,9 @@ describe('the lines of a poster', () => {
   });
   it('still say the same', () => {
     for (const language of ['en', 'es'] as const)
-      for (const { tagline, description } of rawContentIn(language).events)
-        for (const text of [tagline, description]) expect(tied(text).replaceAll('\u00a0', ' ')).toBe(text);
+      for (const { tagline, description, quests } of rawContentIn(language).events)
+        for (const words of [tagline, description, ...quests.flatMap(({ title, text }) => [title, text])])
+          expect(tied(words).replaceAll('\u00a0', ' ')).toBe(words);
   });
 });
 

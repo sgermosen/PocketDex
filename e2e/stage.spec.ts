@@ -335,16 +335,27 @@ test.describe('garden', () => {
     expect(await besideTheirPots()).toBeLessThan(24);
   });
 
-  test('garden in which somebody stays until the night, and the day after', async ({ game }) => {
+  /** The set looks at the clock every five seconds. */
+  const at = (game: Game, time: string, seconds = 6) =>
+    game.do(
+      async (g, [time, ms, seconds]) => {
+        await g.setTime(time);
+        await g.stage(ms, seconds);
+      },
+      [time, 60_000 * PATIENCE, seconds] as const,
+    );
+  /** Another set, and then the garden once more: as if somebody had opened it just now. */
+  const openAnew = (game: Game) =>
+    game.do(async (g, ms) => {
+      g.scene({ kind: 'showcase', subject: { creature: { key: 'one', speciesId: 'snoozle' } } });
+      await g.stage(ms);
+      g.scene({ kind: 'garden' }, { top: 20, bottom: 40 });
+      await g.stage(ms, 1);
+    }, 60_000 * PATIENCE);
+
+  test('garden in which somebody stays until the night', async ({ game }) => {
     await game.open({ age: 'kid', stage: true, at: '2026-05-25T19:30' });
-    await calmGarden(game, FAMILY);
-    const guests = () =>
-      game.do((g) =>
-        g
-          .touchables()
-          .flatMap(({ tap }) => (tap.on === 'creature' ? [tap.key] : []))
-          .sort(),
-      );
+    await calmGarden(game, ['snoozle']);
     /** Red, green and blue of the lawn in front of the pots. */
     const lawn = async (): Promise<number[]> => {
       const data = (await game.page.screenshot({ clip: { x: 90, y: 325, width: 60, height: 20 } })).toString('base64');
@@ -356,44 +367,47 @@ test.describe('garden', () => {
         return [...paint.getImageData(0, 0, 1, 1).data].slice(0, 3);
       }, data);
     };
-    /** The set looks at the clock every five seconds, and then the light needs a moment. */
-    const at = (time: string) =>
-      game.do(
-        async (g, [time, ms]) => {
-          await g.setTime(time);
-          await g.stage(ms, 9);
-        },
-        [time, 60_000 * PATIENCE] as const,
+    // the light needs a moment
+    await at(game, '2026-05-25T20:30', 9);
+    const grown = await lawn();
+    await openAnew(game);
+    // sand in the light of a blue moon looks like mud: the lawn wears blue as if it had been night from the beginning
+    for (const [i, colour] of (await lawn()).entries()) expect(Math.abs(colour - grown[i]!)).toBeLessThan(10);
+  });
+
+  test('garden on the day after: nobody is sent away in front of a child, the next visit brings others', async ({
+    game,
+  }) => {
+    await game.open({ age: 'kid', stage: true });
+    await game.do((g, friends) => {
+      g.give(friends.map((speciesId) => ({ type: 'creature', speciesId })));
+      // whoever belongs to the team is there every day, all others take turns
+      g.run({ type: 'creature.team', uids: [] });
+    }, FAMILY);
+    await calmGarden(game, []);
+    const guests = () =>
+      game.do((g) =>
+        g
+          .touchables()
+          .flatMap(({ tap }) => (tap.on === 'creature' ? [tap.key] : []))
+          .sort(),
       );
     const rests = async () => (await game.state()).stageRests;
 
-    // whoever belongs to the team is there every day, all others take turns
-    await game.do((g) => g.run({ type: 'creature.team', uids: [] }));
-    await at('2026-05-25T20:30');
     const here = await guests();
     expect(here.length).toBeLessThan(FAMILY.length);
-    const grown = await lawn();
-    // but nobody is sent away in front of a child
-    await at('2026-05-26T20:30');
+    await at(game, '2026-05-31T15:00');
     expect(await guests()).toEqual(here);
     // whoever looks into the album and comes back is there for another visit
     await game.do((g) => g.nav.reset('album'));
     await expect.poll(rests, { timeout: 20_000 * PATIENCE }).toBe(true);
     await game.do((g) => g.nav.reset('garden'));
     await expect.poll(rests, { timeout: 20_000 * PATIENCE }).toBe(false);
-    await game.everythingOnStage({ longer: 3 });
+    await game.everythingOnStage({ longer: 2 });
     const invited = await guests();
     expect(invited).toHaveLength(here.length);
-
-    await game.do(async (g, ms) => {
-      g.scene({ kind: 'showcase', subject: { creature: { key: 'one', speciesId: 'snoozle' } } });
-      await g.stage(ms);
-      g.scene({ kind: 'garden' }, { top: 20, bottom: 40 });
-      await g.stage(ms, 1);
-    }, 60_000 * PATIENCE);
+    await openAnew(game);
     expect(await guests()).toEqual(invited);
-    // sand in the light of a blue moon looks like mud: the lawn wears blue as if it had been night from the beginning
-    for (const [i, colour] of (await lawn()).entries()) expect(Math.abs(colour - grown[i]!)).toBeLessThan(10);
   });
 });
 

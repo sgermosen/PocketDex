@@ -4,6 +4,7 @@ import type { Met } from '../../ui/index.ts';
 import { Card, GoalRow, Heard, inSentences, progressOf, rewardOf, SPACE, useText } from '../../ui/index.ts';
 import { Presents } from './Presents.tsx';
 import type { Task } from './poster.ts';
+import { tied } from './tied.ts';
 
 export interface TaskCardProps {
   task: Task;
@@ -27,8 +28,8 @@ export function TaskCard({ task, wide, leaving, onCollect }: TaskCardProps) {
       goal={state.objective}
       have={have}
       content={content}
-      title={quest.title}
-      words={quest.text}
+      title={tied(quest.title)}
+      words={tied(quest.text)}
       ringing={status === 'full'}
       style={[styles.goal, wide && styles.beside]}
     />
