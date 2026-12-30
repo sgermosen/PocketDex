@@ -87,9 +87,14 @@ export class Game {
     await this.do((g, time) => g.setTime(time), at);
     if (as === 'guest') await this.do((g, ageBand) => g.guest({ ageBand }), age);
   }
-  /** The same phone after the app was closed and opened again. */
+  /** The same phone after the app was closed and opened again. Its clock goes on: a new page alone would begin today, long after this walk. */
   async reopen(): Promise<void> {
     await this.do((g) => g.save());
+    const ahead = await this.do((g) => g.now() - Date.now());
+    await this.page.addInitScript((ms) => {
+      const now = Date.now.bind(Date);
+      Date.now = () => now() + ms;
+    }, ahead);
     await this.page.reload();
     await this.ready();
   }

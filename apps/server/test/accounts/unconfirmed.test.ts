@@ -17,8 +17,8 @@ const OPERATOR = {
 
 let world: World;
 let db: Db;
-/** Happens once, right after the job has looked for accounts and before it erases the first one. */
-let meanwhile: (() => Promise<unknown>) | null = null;
+/** Happens once, right after the server has read something with these words in the query. */
+let meanwhile: { after: string; go: () => Promise<unknown> } | null = null;
 
 beforeAll(async () => {
   db = await testDb();
@@ -29,9 +29,9 @@ beforeAll(async () => {
       async query<T>(sql: string, params?: readonly unknown[]) {
         const rows = await db.query<T>(sql, params);
         const now = meanwhile;
-        if (now && sql.includes('LIMIT 200')) {
+        if (now && sql.includes(now.after)) {
           meanwhile = null;
-          await now();
+          await now.go();
         }
         return rows;
       },
@@ -182,7 +182,7 @@ describe('in the very second in which the 14 days are over', () => {
     world.clock.advance(14 * DAY - HOUR / 2);
     const choose = await passwordLink(saved);
     world.clock.advance(HOUR / 2);
-    meanwhile = async () => expect(await choose()).toMatchObject({ status: 200 });
+    meanwhile = { after: 'LIMIT 200', go: async () => expect(await choose()).toMatchObject({ status: 200 }) };
     expect(await job()).toMatch(/^1 families and 0 single accounts forgotten/);
     expect(meanwhile).toBeNull();
     expect(await account(saved)).toMatchObject({ verified_at: world.clock.now() });
@@ -218,6 +218,24 @@ describe('in the very second in which the 14 days are over', () => {
         expect(await account(parent)).toBeUndefined();
       }
     }
+  });
+
+  it('somebody who logs in hears the same as a stranger', async () => {
+    const parent = await world.parent();
+    world.clock.advance(14 * DAY);
+    const phone = world.phone();
+    const body = { email: parent.email, password: parent.password, work: await phone.work(), deviceId: phone.deviceId };
+    meanwhile = { after: 'SELECT player_id, password_hash FROM accounts', go: job };
+    expect(await phone.call('POST /v1/auth/login', { body })).toMatchObject({ status: 401, error: 'credentials' });
+    expect(meanwhile).toBeNull();
+  });
+
+  it('an export ends without half a family', async () => {
+    const parent = await world.parent();
+    world.clock.advance(14 * DAY);
+    meanwhile = { after: 'SELECT id, role FROM players', go: job };
+    expect(await parent.call('GET /v1/account/export')).toMatchObject({ status: 404, error: 'notFound' });
+    expect(meanwhile).toBeNull();
   });
 
   it('a new letter either gives 14 new days or is not sent', async () => {

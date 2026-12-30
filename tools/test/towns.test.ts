@@ -73,8 +73,10 @@ describe('reading the package', () => {
   it('understands numbers that do not fit into 32 bits', () => {
     expect(places(packed([{ id: 3_000_000_000 }]))[0]?.id).toBe(3_000_000_000);
   });
-  it('says so when the file ends too early, and does not go on for ever', () => {
-    expect(() => places(packed([{ name: 'Madrid' }]).slice(0, -1))).toThrow('ends in the middle of a place');
+  it('says so when the file ends too early, wherever that is', () => {
+    const whole = packed([{ name: 'Madrid', country: 'ES', people: 3_255_944, lat: 40.4165, lng: -3.70256 }]);
+    for (let length = 1; length < whole.length; length++)
+      expect(() => places(whole.slice(0, length)), `after ${length} bytes`).toThrow('ends in the middle of a place');
   });
 });
 

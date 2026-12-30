@@ -27,7 +27,7 @@ export const shell = {
     why: 'To read the code this phone looks through its camera. No picture is kept, and none leaves the phone.',
     open: 'Open the camera',
     /** After a while without a code. */
-    tip: 'Hold it a hand’s width away. Bright light helps.',
+    tip: 'Hold it a hand’s width away.\nBright light helps.',
     locked: 'The camera is locked for this app.',
     settings: 'Open the settings',
     stuck: 'The camera does not open right now.',

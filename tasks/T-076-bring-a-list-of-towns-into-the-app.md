@@ -73,17 +73,24 @@ JP Tokyo=Tokio · CN Beijing=Pekín, Peking · KR Seoul=Seúl · IL Jerusalem=Je
 - [ ] The first line of the file names GeoNames and the licence; `npm run check` is green.
 
 ## Where it stands
-**Works:** `npm run towns` writes 61,981 places, 1.66 MB; `search.ts` and `index.ts` are written. **Missing:** the two tests, the line in `TRANSLATE.md` and in `.gitattributes`. Next step: `tools/test/towns.test.ts`.
+**Works:** `npm run towns` writes 61,979 places, 1.66 MB (0.81 MB packed). `loadTowns()` is ready for the screen of T-071.
+**Missing in the data itself**, not in the search: El Alto, Luque, Maipú, Las Condes, Moreno, Banfield, Daule, Ciudad de la Costa, San Juan de Lurigancho, Petrer, Ballincollig and some boroughs of London have no entry with a number of people in the package. Whoever lives there takes the next town
+and moves the map, which T-071 has anyway. **Not seen yet:** the file on a phone or in the browser, because no screen loads it before T-071.
 
 What was decided, and why:
 - **More places than step 2 says** (54,600 before): at least the 300 largest of every country, otherwise Ireland, where the game starts, would only have 136 (no Dingle, no Kinsale) and San Marino none. In countries that speak Spanish also the seats of small districts
-  without a number of people (`PPLA3`): Tarapoto and half of Lima are only that. It costs 0.19 MB.
+  without a number of people (`PPLA3`): Tarapoto and half of Lima are only that. It costs 0.19 MB. The test stops at 1.7 MB: if a new language needs the room, take 200 instead of 300.
 - **Left out** are entries that are no towns (a prison, a hostel, a bank with 787,878 people, dioceses, homes of people), by their number at GeoNames and never by name, because this repository is public. The same name twice within 5 km is one town.
 - **The name that is shown is the local one** (*Ciudad de México*, *München*, *Limerick*), also behind "near": a Spanish-speaking family would otherwise read English names. In the table `>` stands before the name that is shown and `=` before the others. The name of GeoNames is always found as well.
-- **More names than step 4 has.** I typed the usual names of 1,500 towns in 27 countries and added what was not found: *Wexford* (GeoNames only knows *Loch Garman*), *Tuxpan*, *Roatán*, *Ñuñoa*. Without a table: every part of a name with ` / `, *Saint* and *St.*, and names with a mark also
-  without it (*kings lynn*, *taif*).
+  Who types *new yo* sees *New York City*, and *nueva yo* shows *Nueva York*.
+- **More names than step 4 has.** I typed the usual names of about 1,600 towns in 28 countries and added what was not found: *Wexford* (GeoNames only knows *Loch Garman*), *Tuxpan*, *Roatán*, *Ñuñoa*. Without a table: every part of a name with ` / `, *Saint* and *St.*, and names with a mark also
+  without it (*kings lynn*). Twelve names in Cyrillic or Arabic letters have a readable one now.
+- **Short words**: *cd juarez*, *Sta. Marta*, *pto vallarta* and *Ft. Worth* are what people type, and no name in the data is written like that. What stands behind a comma is not looked at (*Dublin, Ireland*).
 - **`near`** by the letter of step 3 gives hints up to 1,234 km away (*Lagoa, near Funchal*). So: the closest town with more than 50,000 people, but only within 100 km and only if it tells two of a name apart, otherwise the closest with 5,000. Quarters are no hint. A town that is five times as large
-  as all others of its name has none (*Puebla*).
-- **Whole names in the country of the reader come first**: 120 places share their name with more than seven larger ones and could never be shown otherwise. Eleven towns called Springfield are still more than eight rows.
-- **One long text is searched, not a list of names**: folding name by name takes three times as long in Hermes, and searching four times.
+  as all others of its name has none (*Puebla*). Now half of the 4,350 hints are closer than 22 km and 99 % closer than 124 km. 16 names have the same hint twice: five of them are in Mongolia, the others lie at most 42 km apart.
+- **Whole names in the country of the reader come first**: 120 places share their name with more than seven larger ones and could never be shown otherwise. Eleven towns called Springfield are still more than eight rows: the screen may ask for more with `max`.
+- **One long text is searched, not a list of names**: folding name by name takes three times as long in Hermes, and searching four times. With the finished file on this (very busy) machine Hermes needs 350 to 490 ms to read the list and at most 9 ms for a search.
 - **Spanish names of countries are the ones of Latin America** (`es-419`): *Arabia Saudita*, *Rumania*.
+
+**Checked on 30 December 2026:** two runs of `npm run towns` are the same byte for byte; all 231 names of step 4 are found by four kinds of readers; 21 tests of the tool and 31 of the app; types, lint of these files, `tools/documents.mjs`, and the tests that read the whole tree (words, documents, privacy, features).
+`npm run check` did not run as one piece, because about twenty others work in the same folder.

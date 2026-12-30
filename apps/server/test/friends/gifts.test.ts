@@ -184,6 +184,8 @@ describe('a gift', () => {
     await world.db.query("UPDATE gifts SET grants = jsonb_set(grants, '{0,id}', '\"forgotten-cake\"') WHERE id = $1", [
       parcel!.id,
     ]);
+    // and the list promises nothing that is not inside
+    expect(await waiting(ben)).toMatchObject([{ id: parcel!.id, grants: [] }]);
     expect(await open(ben, parcel!.id)).toMatchObject({ status: 200, body: { state: { stats: { gifts: 1 } } } });
     expect(await waiting(ben)).toEqual([]);
   });

@@ -160,7 +160,7 @@ export function places(bytes) {
   const number = () => {
     let value = 0;
     for (let unit = 1; ; unit *= 128) {
-      if (at === bytes.length) throw new Error('The file ends in the middle of a place.');
+      if (at >= bytes.length) throw new Error('The file ends in the middle of a place.');
       const byte = bytes[at++];
       value += (byte % 128) * unit; // Not shifted: some are larger than 32 bits.
       if (byte < 128) return value;

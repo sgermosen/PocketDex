@@ -6,8 +6,9 @@ import { useMemo } from 'react';
 import { Model } from '../actors/Model.tsx';
 import { useModel } from '../files/models.ts';
 import type { V3 } from '../math.ts';
+import { useStillThings } from '../use-quality.ts';
 import type { Layout } from './scenery.ts';
-import { arrange } from './scenery.ts';
+import { arrange, ownLife } from './scenery.ts';
 
 interface ThingProps {
   id: string;
@@ -17,12 +18,15 @@ interface ThingProps {
   height: number;
   /** false: may arrive later, the curtain does not wait for it. */
   waits?: boolean;
+  /** So far away that nobody would see it move. */
+  still?: boolean;
   /** Stands here, in real metres, as long as the model of the factory is not on the phone. */
   children?: ReactNode;
 }
 /** One thing that the asset factory has made. Most of them move a little: water, flags, lamps in the wind. */
-export function Thing({ id, at, yaw = 0, height, waits = true, children }: ThingProps) {
+export function Thing({ id, at, yaw = 0, height, waits = true, still = false, children }: ThingProps) {
   const found = useModel(id);
+  const allStill = useStillThings();
   if (!found && !children) return null;
   return (
     <ViroNode position={at} rotation={[0, yaw, 0]}>
@@ -33,7 +37,8 @@ export function Thing({ id, at, yaw = 0, height, waits = true, children }: Thing
             name={id}
             source={found.source}
             waits={waits}
-            {...('idle' in found.clips ? { clip: 'idle' } : {})}
+            {...ownLife(found.clips, at)}
+            still={still || allStill}
           />
         </ViroNode>
       ) : (

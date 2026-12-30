@@ -24,10 +24,17 @@ const notAfter = (words: string): string => `(?<!(${words}) )`;
 const notBefore = (words: string): string => `(?! (${words})(?!\\p{L}))`;
 /** The sentence ends here, or pauses. */
 const END = '(?=( )?([.,:;!?…]|$))';
+/** The sentence begins here, so nobody else does it: "Hurry!" is an order, "Count Hurry" is a person. */
+const START = '(?<=(^|[.:!?¡¿…"“])( )?)';
 
 const NUMBER = '(\\d+|\\{*\\})';
 const DAYS_EN = `(a|two|three|many|${NUMBER}) (day|week|month)s?`;
 const DAYS_ES = `(un|una|dos|tres|muchos|muchas|${NUMBER}) (días?|semanas?|mes(es)?)`;
+
+/** What a countdown counts: "2 hours", "a few more days", "{time}". A festival has a date instead. */
+const TIME_LEFT = '\\{(time|duration|seconds|minutes|hours|days|weeks)\\}';
+const LEFT_EN = oneOf(`(a|an|one|two|three|a few|${NUMBER})( more)? (second|minute|hour|day|week)s?`, TIME_LEFT);
+const LEFT_ES = oneOf(`(un|una|dos|tres|unos|unas|pocos|pocas|${NUMBER})( pocos| pocas)? (segundo|minuto|hora|día|semana)s?`, TIME_LEFT);
 
 /** "Nobody minds if you did not come" is what we want to say. */
 const NOT_KINDLY_EN = notAfter('(if|nobody|no one)( [^.!?]{0,60})?');
@@ -58,11 +65,13 @@ export const FORBIDDEN_WORDS: Record<string, Record<Why, readonly string[]>> = {
       '(?!*index)*dex', 'evol*', 'trainers?', 'gyms?', 'shiny', 'stardust', 'purif*',
     ],
     pressure: [
-      'hurry up', '(?<=(^|[.:!?…"“])( )?)hurry(?=( )?([,!…]|$))', 'last chances?', 'now or never', "before it('s| is) too late", 'time is running out',
+      'hurry up', `${START}hurry(?=( )?([,!…]|$))`, 'last chances?', 'now or never', "before it('s| is) too late", 'time is running out',
       "(don't|do not) (miss|wait any longer)", "you('ll|'re| will| are)? miss(ing)? out", `${NOT_KINDLY_EN}you('ve| have)? missed (yesterday|${DAYS_EN})`,
-      '(buy|claim|download)( it| this| them| yours?)? now', `${notAfter('in')}order now`, 'act now',
+      '(buy|claim|download)( it| this| them| yours?)? now', `${START}(get|grab) (it|one|this|them|yours?) (now|today)`, `${notAfter('in')}order now`, 'act now',
       'limited( |-)(time|offers?|editions?)', "only (today|tonight)(?!'s)", `(today|tonight|this week|this weekend|this month) only${END}`,
-      '(offer|sale|deal|discount)s? (ends?|expires?)', 'end(s|ing) soon', 'while (stocks?|supplies) lasts?',
+      '(offer|sale|deal|discount)s? (ends?|expires?)', "((daily|today's) (offer|deal)|(offer|deal) of the (day|week))s?", 'end(s|ing) soon', 'while (stocks?|supplies) lasts?',
+      `${LEFT_EN} (left|remaining|to go)`, `ends? in ${LEFT_EN}`, `${START}(last|final) (days?|hours?|minutes?|call)${END}`, `only ${NUMBER} left${END}`, `before (it is|it's|they are|they're) (all )?gone${END}`,
+      'come back (tomorrow|every day|each day|daily) (for|to (get|collect|claim))',
       'your( \\p{L}+)? streaks?', 'day streaks?', '(daily|log( |-|)in) (reward|bonus)*',
     ],
     guilt: [
@@ -99,9 +108,11 @@ export const FORBIDDEN_WORDS: Record<string, Record<Why, readonly string[]>> = {
     pressure: [
       '(date|dense|dese) prisa', '(ap[úu]r|apres[úu]r)[ae](te|nse|se)', 'últimas? oportunidad(es)?', 'ahora o nunca', 'antes de que sea demasiado tarde', 'se (te |nos )?(acaba|agota|termina) el tiempo',
       'no (te|se) l[ao]s? pierd(as|an?)', 'no te pierdas (est[aeo]s?|el|la|los|las|nuestr*|nada)', 'te l[ao]s? (vas a perder|estás perdiendo)', `${NOT_KINDLY_ES}te perdiste (ayer|${DAYS_ES})`,
-      `${notAfter('la|tu|su|una|esta|cada')}(compra|descarga) (ya|ahora)`, '(cómpra|descárga|recláma)l[ao]s? (ya|ahora)', `${notAfter('a|de|para|que|sin')}comprar (ya|ahora)`, 'no esper(es|en) más',
+      `${notAfter('la|tu|su|una|esta|cada')}(compra|descarga) (ya|ahora)`, '(cómpra|descárga|recláma|consígue|llévate)l[ao]s? (ya|ahora|hoy)', `${notAfter('a|de|para|que|sin')}comprar (ya|ahora)`, 'no esper(es|en) más',
       '(tiempo|ofertas?|edición|ediciones) limitad[ao]s?', 's[oó]lo (hoy|esta noche|esta semana|este fin de semana|este mes)', '¡s[oó]lo por hoy',
-      '(oferta|promoción|promocione|rebaja|descuento)s? (se )?(termina|acaba|vence|caduca)n?', 'hasta agotar (existencias|stock|unidades)',
+      '(oferta|promoción|promocione|rebaja|descuento)s? (se )?(termina|acaba|vence|caduca)n?', 'ofertas? del? (día|hoy|la semana)', 'aprovech(a|e|en) (la|las|esta|estas|nuestr*) (ofertas?|promoción|promociones|oportunidad)', 'hasta agotar (existencias|stock|unidades)',
+      `${notAfter('se')}quedan? (s[oó]lo |solamente |apenas )?${LEFT_ES}`, `(termina|acaba)n? en ${LEFT_ES}`, `${START}últim[ao]s? (días?|horas?|minutos?)${END}`, `s[oó]lo quedan? ${NUMBER}${END}`, `antes de que se (acaben?|agoten?)${END}`,
+      '(vuelve|regresa) (mañana|cada día|todos los días|a diario) (por|para)',
       'tus? rachas?', `rachas? de ${NUMBER} días`, '(recompensa|premio|bono)s? diari[ao]s?',
     ],
     guilt: [

@@ -629,12 +629,15 @@ npm does not know these, so they are listed by hand in `tools/licences/by-hand.j
 
 | Part | Licence | Comes with | Address |
 |---|---|---|---|
+| Android | Apache-2.0 | react-native | https://source.android.com |
 | AndroidX | Apache-2.0 | react-native | https://github.com/androidx/androidx |
+| bezier-easing | MIT | react-native | https://github.com/gre/bezier-easing |
 | Bolts | BSD-3-Clause | react-native | https://github.com/BoltsFramework/Bolts-Android |
 | Boost | BSL-1.0 | react-native | https://www.boost.org |
 | DoubleConversion | BSD-3-Clause | react-native | https://github.com/google/double-conversion |
 | Dragonbox | BSL-1.0 | react-native | https://github.com/jk-jeon/dragonbox |
 | dtoa | dtoa | react-native | https://netlib.org/fp/ |
+| Expression for web addresses | MIT | react-native | https://gist.github.com/dperini/729294 |
 | fast_float | MIT | react-native | https://github.com/fastfloat/fast_float |
 | fbjni | Apache-2.0 | react-native | https://github.com/facebookincubator/fbjni |
 | fmt | MIT | react-native | https://github.com/fmtlib/fmt |
@@ -653,15 +656,37 @@ npm does not know these, so they are listed by hand in `tools/licences/by-hand.j
 | OkHttp | Apache-2.0 | react-native | https://github.com/square/okhttp |
 | Okio | Apache-2.0 | react-native | https://github.com/square/okio |
 | Public Suffix List | MPL-2.0 | react-native | https://publicsuffix.org |
+| react-native-windows | MIT | react-native | https://github.com/microsoft/react-native-windows |
 | SocketRocket | BSD-3-Clause | react-native | https://github.com/facebookincubator/SocketRocket |
 | SoLoader | Apache-2.0 | react-native | https://github.com/facebook/SoLoader |
 | ThreeTenBP | BSD-3-Clause | react-native | https://github.com/ThreeTen/threetenbp |
+| xxhashct | MIT | react-native | https://github.com/ekpyron/xxhashct |
 | Yoga | MIT | react-native | https://github.com/facebook/yoga |
+| Node.js | MIT | @react-native/js-polyfills | https://github.com/nodejs/node |
 | Brotli | MIT | expo | https://github.com/google/brotli |
+| web-streams-polyfill | MIT | expo | https://github.com/MattiasBuelens/web-streams-polyfill |
 | Zstandard | BSD-3-Clause | expo | https://github.com/facebook/zstd |
 | zstd-kmp | Apache-2.0 | expo | https://github.com/square/zstd-kmp |
+| Expo Modules v2 | MIT | expo-modules-core | https://github.com/expo/expo-modules-v2-android |
+| Kolibri | MIT | expo-modules-core | https://github.com/expo/kolibri |
+| Pika | MIT | expo-modules-core | https://github.com/expo/pika |
+| react-native-device-info | MIT | expo-modules-core | https://github.com/react-native-device-info/react-native-device-info |
+| uuid | MIT | expo-modules-core | https://github.com/uuidjs/uuid |
+| Emscripten | MIT | canvaskit-wasm | https://emscripten.org |
+| musl | MIT | canvaskit-wasm | https://musl.libc.org |
+| Play Install Referrer | Android Software Development Kit License | expo-application | https://developer.android.com/google/play/installreferrer |
+| Error Prone annotations | Apache-2.0 | expo-audio | https://github.com/google/error-prone |
+| Guava | Apache-2.0 | expo-audio | https://github.com/google/guava |
+| J2ObjC annotations | Apache-2.0 | expo-audio | https://github.com/google/j2objc |
+| JSpecify | Apache-2.0 | expo-audio | https://github.com/jspecify/jspecify |
+| Media3 | Apache-2.0 | expo-audio | https://github.com/androidx/media |
+| Commons Codec | Apache-2.0 | expo-file-system | https://github.com/apache/commons-codec |
+| Commons IO | Apache-2.0 | expo-file-system | https://github.com/apache/commons-io |
+| Google Play Billing | Android Software Development Kit License | expo-iap | https://developer.android.com/google/play/billing |
+| OpenIAP | MIT | expo-iap | https://github.com/hyodotdev/openiap |
 | AndroidSVG | Apache-2.0 | expo-image | https://github.com/BigBadaboom/androidsvg |
 | APNG4Android | Apache-2.0 | expo-image | https://github.com/penfeizhou/APNG4Android |
+| BlurHash | MIT | expo-image | https://github.com/woltapp/blurhash |
 | dav1d | BSD-2-Clause | expo-image | https://code.videolan.org/videolan/dav1d |
 | Glide | BSD-2-Clause AND Apache-2.0 AND MIT | expo-image | https://github.com/bumptech/glide |
 | Glide Transformations | Apache-2.0 | expo-image | https://github.com/wasabeef/glide-transformations |
@@ -671,46 +696,33 @@ npm does not know these, so they are listed by hand in `tools/licences/by-hand.j
 | SDWebImageAVIFCoder | MIT | expo-image | https://github.com/SDWebImage/SDWebImageAVIFCoder |
 | SDWebImageSVGCoder | MIT | expo-image | https://github.com/SDWebImage/SDWebImageSVGCoder |
 | SDWebImageWebPCoder | MIT | expo-image | https://github.com/SDWebImage/SDWebImageWebPCoder |
-| Commons Codec | Apache-2.0 | expo-file-system | https://github.com/apache/commons-codec |
-| Commons IO | Apache-2.0 | expo-file-system | https://github.com/apache/commons-io |
+| ThumbHash | MIT | expo-image | https://github.com/evanw/thumbhash |
 | Firebase | Apache-2.0 | expo-notifications | https://github.com/firebase/firebase-android-sdk |
 | Google Play services | Android Software Development Kit License | expo-notifications | https://developers.google.com/android |
 | ShortcutBadger | Apache-2.0 | expo-notifications | https://github.com/leolin310148/ShortcutBadger |
-| Guava | Apache-2.0 | expo-audio | https://github.com/google/guava |
-| JSpecify | Apache-2.0 | expo-audio | https://github.com/jspecify/jspecify |
-| Media3 | Apache-2.0 | expo-audio | https://github.com/androidx/media |
-| Material Components for Android | Apache-2.0 | react-native-screens | https://github.com/material-components/material-components-android |
-| Gson | Apache-2.0 | @expo/log-box | https://github.com/google/gson |
-| Play Integrity API | Play Integrity API Terms of Service | @expo/app-integrity | https://developer.android.com/google/play/integrity |
-| Play Install Referrer | Android Software Development Kit License | expo-application | https://developer.android.com/google/play/installreferrer |
-| Google Play Billing | Android Software Development Kit License | expo-iap | https://developer.android.com/google/play/billing |
-| OpenIAP | MIT | expo-iap | https://github.com/hyodotdev/openiap |
 | SQLite | blessing | expo-sqlite | https://sqlite.org/copyright.html |
-| Android cpu-features | BSD-2-Clause | @shopify/react-native-skia | https://github.com/android/ndk |
-| DNG SDK | DNG SDK License Agreement | @shopify/react-native-skia | https://android.googlesource.com/platform/external/dng_sdk |
-| Expat | MIT | @shopify/react-native-skia | https://github.com/libexpat/libexpat |
-| FreeType | FTL | @shopify/react-native-skia | https://freetype.org |
-| HarfBuzz | MIT-Modern-Variant | @shopify/react-native-skia | https://github.com/harfbuzz/harfbuzz |
-| ICU | Unicode-3.0 | @shopify/react-native-skia | https://github.com/unicode-org/icu |
-| libgrapheme | ISC | @shopify/react-native-skia | https://github.com/FRIGN/libgrapheme |
-| libjpeg-turbo | IJG | @shopify/react-native-skia | https://github.com/libjpeg-turbo/libjpeg-turbo |
-| libpng | libpng-2.0 | @shopify/react-native-skia | https://github.com/pnggroup/libpng |
-| libwebp | BSD-3-Clause | @shopify/react-native-skia | https://chromium.googlesource.com/webm/libwebp |
-| PIEX | Apache-2.0 | @shopify/react-native-skia | https://android.googlesource.com/platform/external/piex |
-| skcms | BSD-3-Clause | @shopify/react-native-skia | https://skia.googlesource.com/skcms |
-| Skia | BSD-3-Clause | @shopify/react-native-skia | https://skia.org |
-| Wuffs | Apache-2.0 | @shopify/react-native-skia | https://github.com/google/wuffs |
-| zlib | Zlib | @shopify/react-native-skia | https://zlib.net |
+| Play Integrity API | Play Integrity API Terms of Service | @expo/app-integrity | https://developer.android.com/google/play/integrity |
+| Gson | Apache-2.0 | @expo/log-box | https://github.com/google/gson |
+| Flutter | BSD-3-Clause | react-native-gesture-handler | https://github.com/flutter/flutter |
+| culori | MIT | react-native-reanimated | https://github.com/Evercoder/culori |
+| react-native-redash | MIT | react-native-reanimated | https://github.com/wcandillon/react-native-redash |
+| Material Components for Android | Apache-2.0 | react-native-screens | https://github.com/material-components/material-components-android |
+| react-native-bottom-tabs | MIT | react-native-screens | https://github.com/callstackincubator/react-native-bottom-tabs |
+| Division of curves | BSD-3-Clause | react-native-svg | https://github.com/adamwulf/PerformanceBezier |
+| PerformanceBezier | CC-BY-3.0-US | react-native-svg | https://github.com/adamwulf/PerformanceBezier |
+| ThreadSafeQueue | BSD-2-Clause | react-native-worklets | https://github.com/juanchopanza/cppblog |
 | ARCore | ARCore Additional Terms of Service | @reactvision/react-viro | https://developers.google.com/ar |
 | base64 | Zlib | @reactvision/react-viro | https://github.com/ReneNyffenegger/cpp-base64 |
 | Bullet Physics | Zlib | @reactvision/react-viro | https://github.com/bulletphysics/bullet3 |
 | cnpy | MIT | @reactvision/react-viro | https://github.com/rogersce/cnpy |
+| DeviceUtil | MIT | @reactvision/react-viro | https://github.com/InderKumarRathore/DeviceUtil |
 | FTGL | MIT | @reactvision/react-viro | https://github.com/frankheckenbach/ftgl |
 | GIFLIB | MIT | @reactvision/react-viro | https://giflib.sourceforge.net |
 | GLM | MIT | @reactvision/react-viro | https://github.com/g-truc/glm |
 | Google VR SDK | Google APIs Terms of Service | @reactvision/react-viro | https://github.com/googlevr/gvr-android-sdk |
 | JSON for Modern C++ | MIT | @reactvision/react-viro | https://github.com/nlohmann/json |
 | Minikin | Apache-2.0 | @reactvision/react-viro | https://android.googlesource.com/platform/frameworks/minikin |
+| Open Dynamics Engine | BSD-3-Clause | @reactvision/react-viro | https://ode.org |
 | OpenXR loader | Apache-2.0 | @reactvision/react-viro | https://github.com/KhronosGroup/OpenXR-SDK |
 | optional.hpp | BSL-1.0 | @reactvision/react-viro | https://github.com/akrzemi1/Optional |
 | Poly2Tri | BSD-3-Clause | @reactvision/react-viro | https://github.com/jhasse/poly2tri |
@@ -721,7 +733,22 @@ npm does not know these, so they are listed by hand in `tools/licences/by-hand.j
 | tinyobjloader | MIT | @reactvision/react-viro | https://github.com/tinyobjloader/tinyobjloader |
 | ucdn | ISC | @reactvision/react-viro | https://github.com/grigorig/ucdn |
 | ViroCore | MIT | @reactvision/react-viro | https://github.com/ReactVision/virocore |
-| Emscripten | MIT | canvaskit-wasm | https://emscripten.org |
-| musl | MIT | canvaskit-wasm | https://musl.libc.org |
 | Roboto | Apache-2.0 | @reactvision/viro-web-renderer | https://github.com/googlefonts/roboto |
 | SDL | Zlib | @reactvision/viro-web-renderer | https://www.libsdl.org |
+| Android cpu-features | BSD-2-Clause | @shopify/react-native-skia | https://github.com/android/ndk |
+| CSS colour parser | MIT | @shopify/react-native-skia | https://github.com/kkaefer/css-color-parser-cpp |
+| DNG SDK | DNG SDK License Agreement | @shopify/react-native-skia | https://android.googlesource.com/platform/external/dng_sdk |
+| Expat | MIT | @shopify/react-native-skia | https://github.com/libexpat/libexpat |
+| FreeType | FTL | @shopify/react-native-skia | https://freetype.org |
+| HarfBuzz | MIT-Modern-Variant | @shopify/react-native-skia | https://github.com/harfbuzz/harfbuzz |
+| ICU | Unicode-3.0 | @shopify/react-native-skia | https://github.com/unicode-org/icu |
+| libgrapheme | ISC | @shopify/react-native-skia | https://github.com/FRIGN/libgrapheme |
+| libjpeg-turbo | IJG | @shopify/react-native-skia | https://github.com/libjpeg-turbo/libjpeg-turbo |
+| libpng | libpng-2.0 | @shopify/react-native-skia | https://github.com/pnggroup/libpng |
+| libwebp | BSD-3-Clause | @shopify/react-native-skia | https://chromium.googlesource.com/webm/libwebp |
+| PIEX | Apache-2.0 | @shopify/react-native-skia | https://android.googlesource.com/platform/external/piex |
+| react-native-vision-camera | MIT | @shopify/react-native-skia | https://github.com/mrousavy/react-native-vision-camera |
+| skcms | BSD-3-Clause | @shopify/react-native-skia | https://skia.googlesource.com/skcms |
+| Skia | BSD-3-Clause | @shopify/react-native-skia | https://skia.org |
+| Wuffs | Apache-2.0 | @shopify/react-native-skia | https://github.com/google/wuffs |
+| zlib | Zlib | @shopify/react-native-skia | https://zlib.net |

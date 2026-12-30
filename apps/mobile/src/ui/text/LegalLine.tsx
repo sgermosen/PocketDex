@@ -10,16 +10,20 @@ export interface LegalLineProps extends Omit<WordsProps, 'children'> {
   onFollow?: ((word: LegalWord) => void) | undefined;
 }
 
+/** Letters that are not heavy already. */
+const LIGHT: ReadonlySet<LegalLineProps['kind']> = new Set([undefined, 'body']);
+
 /** One line of a legal text. The words that lead somewhere are underlined; the way for thumbs and switches is the button below the block. */
 export const LegalLine = ({ words, onFollow, ...rest }: LegalLineProps) => (
   <Words {...rest}>
     {words.map((word, i) => {
       const leads = word.document !== undefined || word.link !== undefined;
-      if (!word.bold && !word.italic && !leads) return word.text;
+      const bold = word.bold && LIGHT.has(rest.kind);
+      if (!bold && !word.italic && !leads) return word.text;
       return (
         <Text
           key={i}
-          style={[word.bold && styles.bold, word.italic && styles.slanted, leads && styles.leads]}
+          style={[bold && styles.bold, word.italic && styles.slanted, leads && styles.leads]}
           {...(leads && onFollow ? { onPress: () => onFollow(word) } : {})}
         >
           {word.text}

@@ -73,6 +73,8 @@ Steps 1 to 4 are done. Runs so far:
 | Run | Commit | Android | iPhone |
 |---|---|---|---|
 | 52640766194 | `136fc81` | built in 10:41, stopped by the privacy check: ML Kit and the install referrer were inside. Repaired: the camera is built from source, the permission is blocked | nobody had a free machine for a quarter of an hour ("The job was not acquired by Runner") |
+| 52645278484 | `95a3202` | built in 11:52, **starts and shows the lantern of the welcome in 3D** (`3-later.png`; the first two pictures still show the opening). The privacy check stopped it: the camera *mentions* ML Kit without containing it. The check now counts only classes that are inside | built in 12:06 and green, **but the picture showed "I tripped", code DRW6X**: without a signature the system refuses the keychain. Repaired: a signature that names nobody, and a stumble now fails the first start of both apps |
 
-Since then every step after the build tells its own result, so the emulator runs even if the privacy check complains. Next: read the run of the next commit with `[native]`. If Apple machines stay booked, push again at
-another time of the day; the owner can also set the repository variable `IOS_RUNNER` to `macos-26-intel`.
+**What a code means:** `apps/mobile/src/nav/stumbles.ts` makes it from the message. The console of the phone has the line `Stumble DRW6X in start: …`, on GitHub it is in the log of "Start it once".
+
+Next: read the run of the next commit with `[native]`. If Apple machines stay booked, push again at another time of the day; the owner can also set the repository variable `IOS_RUNNER` to `macos-26-intel`.

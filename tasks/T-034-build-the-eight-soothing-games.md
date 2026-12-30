@@ -96,19 +96,15 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 - [ ] Pictures of all eight, normal, big and calm, at 320 and 390 points in both languages, looked at: a child who cannot read knows what to do
 - [ ] `npm run check` is green
 
-## Seen from outside
-Looked at by somebody who builds nothing here (30 December, 00:05 UTC). Repair it or say why not, then take the line out.
-- copycat on 320 x 568 (`dance-1-2`): the row of little squares lies half below the pad with the arrows, and the button "Show me again" touches the pad. Something has to give way on small phones: a smaller creature, or smaller arrows that are still 56 points
-- On a tablet (`lanterns-4-2`) the lanterns, the friend and the button are as small as on a phone, in the middle of a very large night. Toys and friend should grow with the room, for all eight games: a tablet is held by two people
-
 ## Where it stands
 **Works:** all eight games can be played for real (`src/games/SoothingGame.tsx`, table `GAMES`), each of them with gestures and with big buttons. Rules in `models/` with their numbers in `numbers.ts`; layouts that a test can
-measure in `strings.ts`, `dance-floor.ts`, `nursery.ts`, `sky.ts`; what all games share in `Play.tsx`, `round.ts`, `clock.ts`, `room.ts`, `parts/`; the gallery page `games/<id>/<helper>/<rarity>`; texts in both languages.
-`test/games/` plays every rule with a perfect hand, with nobody and with small mistakes.
+measure in `breathing.ts`, `strings.ts`, `dance-floor.ts`, `nursery.ts`, `sky.ts`; what all games share in `Play.tsx`, `round.ts`, `clock.ts`, `room.ts`, `parts/`; the gallery page `games/<id>/<helper>/<rarity>`; texts in both
+languages. `test/games/` plays every rule with a perfect hand, with nobody and with small mistakes, and measures the layouts on six screens (`rooms.ts`), each alone and inside of a meeting. Toys grow with the room on a tablet.
+All eight were looked at on 320, 390 and 820 points, normal, big and calm, in both languages, in a real meeting and over the 3D stage.
 
-**Missing:** toys and friend grow with the room on a tablet (see above), a last look at every game in calm motion and over the 3D stage, and `e2e/games.spec.ts`.
+**Missing:** `e2e/games.spec.ts`.
 
-**Next step:** `room.ts`: a larger `scale` on a tablet and what hangs on it (`strings.ts`, `dance-floor.ts`, `nursery.ts`, `sky.ts`, the pads), then pictures of all eight on the tablet.
+**Next step:** `e2e/support/games.ts` (time that passes only when the test says so, and a hand for every game), then `e2e/games.spec.ts` with all eight, normal and with big buttons, and their pictures.
 `e2e/zz-games-look.spec.ts` only takes pictures while the games are built; it is deleted at the end.
 
 ### Decisions
@@ -141,3 +137,11 @@ measure in `strings.ts`, `dance-floor.ts`, `nursery.ts`, `sky.ts`; what all game
   the nearest. Every bubble that pops sounds a little higher than the one before
 - **Screen readers** get the main toy of every game as one button with `activate`. There is no way to detect one in the browser, so this is always there and nothing else changes
 - **The gallery page** starts `games/<id>` at once, over the real scene of a meeting; mood, helper and rarity can be chosen after the first round
+- **The room knows the window.** The upper corners belong to the way out of the meeting (72 points), and they are counted from the edge of the window: in the meeting the game begins below the header, and counted twice they pushed
+  Wick 80 points down on the smallest phone. The night, the evening and the Mist cover the whole window and not only the place of the game, so there is no hard edge; the header of the meeting lies above them (`OnStage`)
+- **Nothing is measured on its way.** A screen glides in from 20 points below. Measured during that time everything lay 20 points too high, so a game waits with its clock until the screen stands still (`useArrived()` in `src/nav`)
+- **Tablets:** toys grow up to 1.8 times (measure: 390 x 690 points), the friend up to 300 points. Lanterns hang on two strings as soon as that makes them a quarter larger. Wick's bubble only grows as far as the UI kit has letters for it
+- **copycat on narrow phones:** the pad moves towards the thumb that plays, so "Show me again" has air on the other side. On the lowest screens the row of small squares reaches a little into the place of the friend, never under the pad
+- **big-breaths:** where the room is low the word lies on the paper of the lantern instead of hanging below it, and the light flows behind the word
+- **Calm motion:** feet lift only a quarter, and what bursts lights up and fades instead of flying
+- **A sentence of Wick has at most two lines** on 320 points, in both languages, and no last word stands alone

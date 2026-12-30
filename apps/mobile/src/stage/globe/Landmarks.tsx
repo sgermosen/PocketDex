@@ -20,6 +20,7 @@ import { Thing } from '../scenes/Scenery.tsx';
 import { createSpring } from '../spring.ts';
 import { useTarget } from '../targets.ts';
 import type { Walk } from './follow.ts';
+import { MOVES_M, nearby } from './nearby.ts';
 import { gatePlace, homePlace } from './places.ts';
 
 type Ground = (x: number, z: number) => number;
@@ -72,6 +73,22 @@ function useBounce(): { node: RefObject<ViroNode | null>; bounce(): void } {
   return { node, bounce: () => spring.push(3.4) };
 }
 
+/** Seconds until somebody looks again what stands around the player. */
+const LOOK_AGAIN_S = 0.7;
+/** Is the player so near that one can see something move here? */
+function useNear(walker: RefObject<Readonly<Walk>>, x: number, z: number): boolean {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    let next = 0;
+    return loop.onFrame(({ time }) => {
+      if (time < next) return;
+      next = time + LOOK_AGAIN_S;
+      setNear(Math.hypot(walker.current.x - x, walker.current.z - z) < MOVES_M);
+    });
+  }, [walker, x, z]);
+  return near;
+}
+
 /** Column of light that is seen from far away. */
 function Beam({ color, height, width, opacity }: { color: string; height: number; width: number; opacity: number }) {
   const ready = useSprites(['streak', 'glow']);
@@ -96,17 +113,20 @@ export function Well({
   realm,
   accent,
   ground,
+  walker,
 }: {
   well: WellPlace;
   realm: string;
   accent: string;
   ground: Ground;
+  walker: RefObject<Readonly<Walk>>;
 }) {
   const { key, pos, restsUntil } = well;
   const [x, z] = [pos.x, -pos.y];
   const y = ground(x, z);
   const awake = restsUntil === undefined;
   const own = useModel(`well-${realm}`);
+  const near = useNear(walker, x, z);
   const { node, bounce } = useBounce();
   const sprites = useSprites(['spark']);
   useTarget(() => ({ at: [x, y + WELL_M * 0.45, z], radius: WELL_M * 0.6, tap: { on: 'well', key }, onTap: bounce }));
@@ -118,6 +138,7 @@ export function Well({
           at={ORIGIN}
           height={WELL_M}
           waits={false}
+          still={!near}
         >
           <Made
             name={`well-${accent.slice(1)}`}
@@ -160,12 +181,14 @@ export function Home({
   accent,
   opened,
   dark,
+  walker,
 }: {
   map: GlobeMap;
   ground: Ground;
   accent: string;
   opened: number;
   dark: boolean;
+  walker: RefObject<Readonly<Walk>>;
 }) {
   const { home, gate } = useMemo(() => {
     const spot = homePlace(map);
@@ -173,6 +196,8 @@ export function Home({
   }, [map]);
   const y = ground(home.x, -home.y);
   const gateY = ground(gate.pos.x, -gate.pos.y);
+  const nearHome = useNear(walker, home.x, -home.y);
+  const nearGate = useNear(walker, gate.pos.x, -gate.pos.y);
   const lantern = useBounce();
   const arch = useBounce();
   const found = useModel('home-lantern');
@@ -197,7 +222,7 @@ export function Home({
     <>
       <ViroNode position={[home.x, y, -home.y]}>
         <ViroNode ref={lantern.node}>
-          <Thing id="home-lantern" at={ORIGIN} yaw={24} height={HOME_M} waits={false}>
+          <Thing id="home-lantern" at={ORIGIN} yaw={24} height={HOME_M} waits={false} still={!nearHome}>
             <Made name="home-lantern" build={() => writeGlb(homeLantern().document('home', SOLID))} waits={false} />
             <ViroNode position={[0, foot + 0.104 * scale, 0]} scale={[flame, flame, flame]}>
               <Made
@@ -227,7 +252,7 @@ export function Home({
       </ViroNode>
       <ViroNode position={[gate.pos.x, gateY, -gate.pos.y]} rotation={[0, gate.yaw, 0]}>
         <ViroNode ref={arch.node}>
-          <Thing id="lantern-gate" at={ORIGIN} height={GATE_M} waits={false}>
+          <Thing id="lantern-gate" at={ORIGIN} height={GATE_M} waits={false} still={!nearGate}>
             <Made
               name={`gate-${accent.slice(1)}`}
               build={() => writeGlb(lanternGate(accent).document('gate'))}
@@ -272,7 +297,6 @@ function Halo({ color, at, width, opacity }: { color: string; at: V3; width: num
   ) : null;
 }
 
-const SEEN_M = 125;
 /** Trees, lamps and cushions of the globe, only those around the player. */
 export function Props({
   props,
@@ -283,25 +307,22 @@ export function Props({
   walker: RefObject<Readonly<Walk>>;
   most: number;
 }) {
-  const [near, setNear] = useState<string>('');
+  const [seen, setSeen] = useState('');
+  const [moving, setMoving] = useState('');
   useEffect(() => {
     let next = 0;
     return loop.onFrame(({ time }) => {
       if (time < next) return;
-      next = time + 0.7;
-      const { x, z } = walker.current;
-      const around = props
-        .map((prop, i) => ({ i, away: Math.hypot(prop.pos.x - x, -prop.pos.y - z) }))
-        .filter(({ away }) => away < SEEN_M && away > 0)
-        .sort((a, b) => a.away - b.away)
-        .slice(0, most)
-        .map(({ i }) => i)
-        .sort((a, b) => a - b);
-      setNear(around.join());
+      next = time + LOOK_AGAIN_S;
+      const around = nearby(props, walker.current, most);
+      // as text: the same things again change nothing
+      setSeen(around.seen.join());
+      setMoving(around.moving.join());
     });
   }, [props, walker, most]);
-  return near
-    ? near.split(',').map((i) => {
+  const lively = new Set(moving.split(','));
+  return seen
+    ? seen.split(',').map((i) => {
         const prop = props[Number(i)];
         return prop ? (
           <Thing
@@ -311,6 +332,7 @@ export function Props({
             yaw={prop.yaw}
             height={prop.size}
             waits={false}
+            still={!lively.has(i)}
           />
         ) : null;
       })

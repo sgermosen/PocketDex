@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 00:08
 by: 2026-12-29-a
 needs: [T-019]
-files: [.github/workflows/containers.yml, .github/workflows/assets.yml, infra/packs.mjs (new), infra/smoke.mjs, infra/check.sh, tools/test/packs.test.ts (new), tools/test/packs-alarm.test.ts (new), apps/mobile/src/services/assets/service.ts, apps/mobile/test/asset-packs.test.ts, packages/creature-factory/README.md, docs/DEPLOYMENT.md, infra/README.md]
+files: [.github/workflows/containers.yml, .github/workflows/assets.yml, infra/packs.mjs (new), infra/smoke.mjs, infra/check.sh, tools/test/packs.test.ts (new), tools/test/packs-alarm.test.ts (new), apps/mobile/src/services/assets/service.ts, apps/mobile/test/asset-packs.test.ts, packages/creature-factory/README.md, apps/admin/src/pages/assets/texts.ts, docs/DEPLOYMENT.md, infra/README.md]
 verify: npx vitest run --project tools packs && node --check infra/smoke.mjs && sh -n infra/check.sh
 parts: []
 ---
@@ -81,7 +81,8 @@ A phone takes an older list when its version is the one that it knows (`service.
 Both documents are written: `docs/DEPLOYMENT.md` 1.1, 2.3, 3.5, 3.6, ways B and C, 6.2, 6.3 and 7; `infra/README.md` "New version, and the way back", "Keys", "Alarms", "More players", "When something is wrong".
 
 Seen on this machine: `npm run dev:server` with an empty `ASSETS_DIR` fails with `--packs` and passes without; the built server, with the folders of the image and all 19 packs at the default place, passes with `--packs`; 26 mistakes put into a copy
-on purpose (gate, smoke test, alarm, both workflows, app) are all noticed by the tests.
+on purpose (gate, smoke test, alarm, both workflows, app) are all noticed by the tests. Green on 30 December: all 266 tests of the project `tools`, those of the packs in the app and in the console, the linter on every file of this task, the types of
+`tools`, `apps/mobile` and `apps/admin`. `npm run check` as a whole was not run: twenty others were in the middle of their files.
 
 **Missing:** step 6. Nobody has seen the job `publish` run yet: there is no Docker here, and only the owner may push a tag.
 
@@ -123,3 +124,4 @@ on purpose (gate, smoke test, alarm, both workflows, app) are all noticed by the
 - *The registry is opened only after the trial*, and the page of the run ends with the two commands for production, with the key in them: nobody has to look for it at night.
 - *`check.sh` says nothing about models when the list does not arrive at all.* `/healthz` has complained already then, or somebody has closed the path on purpose (`CLOSED_PATHS`).
 - *`build/assets/audio` (at most 14 MB) travels along*, although the app brings its sounds itself. A filter would be one more thing that can lose files.
+- *The console no longer asks an operator to upload packs* (`apps/admin/src/pages/assets/texts.ts`, four sentences). There is no upload: whoever sees "No packs yet" there has to start a version that GitHub has published.

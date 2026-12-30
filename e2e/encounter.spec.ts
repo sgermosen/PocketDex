@@ -212,7 +212,10 @@ test('a charm that makes it grumble, and the next round has others', async ({ ga
   await game.picture('five-charms', { also: ['small', 'tablet'] });
   await soothe(game, who, 'prickly');
   await expect(part(game, 'answer-prickly')).toBeVisible();
+  await stopTime(game);
   await expect(game.page.getByRole('alert')).toHaveCount(0);
+  await game.picture('grumble', { also: ['small'] });
+  await goOn(game);
   await expect(part(game, 'encounter-rounds')).toHaveAttribute('aria-label', /2 of 4|2 of 3/, { timeout: 20_000 });
   expect(await encounter(game)).toMatchObject({ phase: 'soothe', round: 2 });
   await expect(game.text('What else does it need?')).toBeVisible();
@@ -231,6 +234,7 @@ test('it needs a little walk when the last round was not enough', async ({ game 
   await soothe(game, 'hushabye', charms.some((one) => charmEffect(one, 'dream') === 'plain') ? 'plain' : 'prickly');
   await part(game, 'encounter-on').click({ timeout: 30_000 });
   await expect(game.text(/It needs a little walk. 150 metres, and it will wait for you/)).toBeVisible();
+  await expect(part(game, 'walk-way')).toBeVisible();
   await game.picture('walk', { also: ['small', 'tablet'] });
   const { player } = await game.state();
   expect(player.encounter).toBeNull();
@@ -248,8 +252,14 @@ test('it waits for later, and somebody may change their mind', async ({ game }) 
   await expect(part(game, 'charm-table')).toBeHidden();
   await game.tap('Later');
   await expect(game.text('Shall it wait here for you?')).toBeVisible();
-  await game.picture('later', { also: ['small'] });
+  await game.picture('later', { also: ['small'], languages: ['en'] });
   await game.tap('I’ll stay');
+  // an open question keeps the language in which it was asked
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await game.tap('Más tarde');
+  await game.picture('later', { also: ['small'], languages: ['es'] });
+  await game.tap('Me quedo');
+  await game.do((g) => g.stores.device.getState().change({ locale: 'en' }));
   await part(game, 'game-enough').click({ timeout: 30_000 });
   await expect(part(game, 'answer-soft').or(part(game, 'answer-plain')).or(part(game, 'answer-prickly'))).toBeVisible();
 
