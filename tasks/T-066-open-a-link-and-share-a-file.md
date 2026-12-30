@@ -5,7 +5,9 @@ phase: 1
 tier: haiku
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-30 00:02
+by: 2026-12-29-a
 needs: [T-021]
 files: [apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/device.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/diary.ts, apps/mobile/src/nav/once.ts (new), apps/mobile/src/nav/outside.ts (new), apps/mobile/src/nav/nav.ts, apps/mobile/src/nav/index.ts, apps/mobile/src/features/globe/Edges.tsx, packages/i18n/src/en/shell.ts, packages/i18n/src/es/shell.ts, apps/mobile/test/ui/outside.test.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile ui/outside && npm run typecheck && npm run privacy:check
@@ -64,3 +66,6 @@ The same question stands in front of single buttons on pages for children: 15 mo
 - [ ] In the tests a link from a page that everybody can open asks each time, also twice in a row; from a page of the grown-ups it does not ask. After every `askOnce` outside of their rooms `parentUntil` is 0, also after a no.
 - [ ] "15 more minutes" still works, and `parents` asks again right after it (try it in `npm run dev`).
 - [ ] `npm run privacy:check` is green: no new permission and no new library.
+
+## Where it stands
+Just started.

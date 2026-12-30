@@ -12,7 +12,7 @@ export interface PlacedGlobe {
 
 /** One walkable cell of the map with its opaque slot number. */
 export interface Place {
-  /** 0-4095. The only thing about a place that may leave the phone. */
+  /** 0-4095. Of a place only the slot, its ring and "well or not" may leave the phone (ADR 003). */
   slot: number;
   pos: Vec2;
   ring: Ring;

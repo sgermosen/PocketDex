@@ -1,0 +1,445 @@
+import { content } from '@game/content';
+import type { Creature } from '@game/core';
+import { describe, expect, it } from 'vitest';
+import { createPilot } from '../../src/stage/actors/pilot.ts';
+import type { Pose, Screen } from '../../src/stage/camera/shots.ts';
+import { freeArea, poseOf, project } from '../../src/stage/camera/shots.ts';
+import {
+  blanket,
+  butterflyBody,
+  butterflyWing,
+  dreamStar,
+  dressingScreen,
+  mushrooms,
+  photoSpot,
+  seedling,
+  stall,
+} from '../../src/stage/clay/garden.ts';
+import { meadow } from '../../src/stage/clay/meadow.ts';
+import type { V3 } from '../../src/stage/math.ts';
+import { seeded } from '../../src/stage/math.ts';
+import { flight, perchesOf } from '../../src/stage/scenes/garden-butterflies.ts';
+import { atHome, changed, guestsOf, sleepsAt } from '../../src/stage/scenes/garden-guests.ts';
+import type { Dweller, Idea } from '../../src/stage/scenes/garden-life.ts';
+import { createLife, MOST_WALKERS } from '../../src/stage/scenes/garden-life.ts';
+import type { Garden } from '../../src/stage/scenes/garden-places.ts';
+import {
+  away,
+  closestPlaces,
+  DOORS,
+  FRONT,
+  gardenWith,
+  MOST_FRIENDS,
+  placesFor,
+} from '../../src/stage/scenes/garden-places.ts';
+import { cornersOf, freeView, wholeGarden } from '../../src/stage/scenes/garden-view.ts';
+import { gateFor, wayTo } from '../../src/stage/scenes/garden-ways.ts';
+import { agreement, trianglesOf, volume } from './solid.ts';
+
+const POTS = [1, 2, 3, 4];
+const family = (count: number, name = 'friend'): string[] => Array.from({ length: count }, (_, i) => `${name}-${i}`);
+const SCREENS: Record<string, Screen> = {
+  phone: { width: 390, height: 844 },
+  small: { width: 320, height: 568 },
+  wide: { width: 430, height: 932 },
+  tablet: { width: 820, height: 1180 },
+};
+/** The head of the screen, and the row of buttons with the tab bar. */
+const MARGINS = { top: 127, bottom: 196, left: 0, right: 0 };
+
+describe('places in the garden', () => {
+  it('gives everybody a spot of their own, and the same one every time', () => {
+    for (const pots of POTS)
+      for (let count = 1; count <= MOST_FRIENDS; count++) {
+        const places = placesFor(gardenWith(pots), family(count));
+        expect(new Set(places.values()).size, `${count} friends, ${pots} pots`).toBe(count);
+        expect(placesFor(gardenWith(pots), family(count))).toEqual(places);
+      }
+  });
+
+  it('leaves room between friends, pots, doors and things', () => {
+    for (const pots of POTS) {
+      const garden = gardenWith(pots);
+      for (const [i, spot] of garden.spots.entries()) {
+        const where = `spot ${i}, ${pots} pots`;
+        for (const other of garden.spots) if (other !== spot) expect(away(spot, other), where).toBeGreaterThan(0.7);
+        for (const pot of garden.pots) expect(away(spot, pot), where).toBeGreaterThan(0.7);
+        for (const door of Object.values(DOORS)) expect(away(spot, door), where).toBeGreaterThan(0.7);
+        for (const thing of garden.things) expect(away(spot, thing), where).toBeGreaterThan(thing.wide + 0.25);
+      }
+    }
+  });
+
+  it('lets everybody keep their place when somebody comes or goes', () => {
+    const garden = gardenWith(2);
+    const twelve = family(12);
+    const before = placesFor(garden, twelve);
+    const more = placesFor(garden, [...twelve, 'new-one'], null, before);
+    for (const uid of twelve) expect(more.get(uid)).toBe(before.get(uid));
+    const fewer = placesFor(garden, twelve.slice(3), null, more);
+    for (const uid of twelve.slice(3)) expect(fewer.get(uid)).toBe(before.get(uid));
+  });
+
+  it('puts the buddy in front, or the oldest friend', () => {
+    for (const pots of POTS) {
+      expect(placesFor(gardenWith(pots), family(9), 'friend-5').get('friend-5')).toBe(FRONT);
+      expect(placesFor(gardenWith(pots), family(9), 'somebody-else').get('friend-0')).toBe(FRONT);
+    }
+  });
+
+  it('moves everybody only a little when the family gets one more pot', () => {
+    for (const pots of [1, 2, 3]) {
+      const [old, next] = [gardenWith(pots), gardenWith(pots + 1)];
+      const stand = new Map([...placesFor(old, family(14))].map(([uid, spot]) => [uid, old.spots[spot]!]));
+      const places = closestPlaces(next, stand);
+      expect(new Set(places.values()).size).toBe(14);
+      const steps = [...places].map(([uid, spot]) => away(stand.get(uid)!, next.spots[spot]!));
+      expect(Math.max(...steps), `from ${pots} pots`).toBeLessThan(1.4);
+    }
+  });
+});
+
+describe('the picture of the garden', () => {
+  const framed = Object.entries(SCREENS).flatMap(([name, screen]) =>
+    POTS.map((pots) => {
+      const garden = gardenWith(pots);
+      const pose = poseOf(wholeGarden(garden, screen, MARGINS), screen, MARGINS);
+      return { name: `${name}, ${pots} pots`, screen, garden, pose };
+    }),
+  );
+
+  it('has everybody and everything in its free part, and fills it', () => {
+    for (const { name, screen, garden, pose } of framed) {
+      const free = freeArea(screen, MARGINS);
+      const seen = cornersOf(garden).map((corner) => project(corner, pose, screen)!);
+      const [xs, ys] = [seen.map(({ x }) => x), seen.map(({ y }) => y)];
+      expect(Math.min(...xs), name).toBeGreaterThan(0);
+      expect(Math.max(...xs), name).toBeLessThan(screen.width);
+      expect(Math.min(...ys), name).toBeGreaterThan(free.y);
+      // below the pots there is grass for one row of buttons
+      expect(Math.max(...ys), name).toBeLessThan(free.y + free.height - 55);
+      const fills = [(Math.max(...xs) - Math.min(...xs)) / free.width, (Math.max(...ys) - Math.min(...ys)) / 185];
+      expect(Math.max(...fills), name).toBeGreaterThan(0.94);
+    }
+  });
+
+  /** Box around something that stands on the ground, on the screen. */
+  const boxOf = (
+    { x, z }: { x: number; z: number },
+    [low, high]: [number, number],
+    half: number,
+    pose: Pose,
+    screen: Screen,
+  ) => {
+    const [a, b] = [project([x - half, low, z], pose, screen)!, project([x + half, high, z], pose, screen)!];
+    return { left: a.x, right: b.x, top: b.y, bottom: a.y, z };
+  };
+  it('shows the face of every one of twelve friends, also behind flowers', () => {
+    for (const { name, screen, garden, pose } of framed)
+      for (let i = 0; i < 12; i++) {
+        const spots = [...placesFor(garden, family(12, `family-${i}`)).values()].map((spot) => garden.spots[spot]!);
+        const inFront = [
+          ...spots.map((spot) => boxOf(spot, [0, 0.74], 0.37, pose, screen)),
+          ...garden.pots.flatMap((pot) => [
+            boxOf(pot, [0, 0.55], 0.29, pose, screen),
+            boxOf(pot, [0.66, 1.1], 0.23, pose, screen),
+          ]),
+        ];
+        for (const spot of spots) {
+          const face = boxOf(spot, [0.2, 0.64], 0.26, pose, screen);
+          const covering = inFront.filter(({ z }) => z > spot.z + 0.001);
+          let free = 0;
+          for (let row = 0; row < 8; row++)
+            for (let column = 0; column < 8; column++) {
+              const x = face.left + ((column + 0.5) / 8) * (face.right - face.left);
+              const y = face.top + ((row + 0.5) / 8) * (face.bottom - face.top);
+              if (!covering.some((box) => x > box.left && x < box.right && y > box.top && y < box.bottom)) free++;
+            }
+          expect(free / 64, `${name}, somebody at ${spot.x.toFixed(1)} ${spot.z.toFixed(1)}`).toBeGreaterThan(0.33);
+        }
+      }
+  });
+
+  it('walks around a friend until nobody stands in the way', () => {
+    const place = { x: 0, z: 0 };
+    expect(freeView(place, 0.7, [])).toMatchObject({ yaw: 0, pitch: 15 });
+    const { yaw } = freeView(place, 0.7, [{ x: 0.1, z: 0.9, height: 0.75, half: 0.34 }]);
+    expect(Math.abs(yaw)).toBeGreaterThan(20);
+    // whoever stands behind it does not matter
+    expect(freeView(place, 0.7, [{ x: 0, z: -0.9, height: 0.75, half: 0.34 }]).yaw).toBe(0);
+  });
+});
+
+describe('who is at home', () => {
+  const friend = (i: number, more: Partial<Creature> = {}): Creature =>
+    ({ uid: `c${i}`, speciesId: 'snoozle', metAt: i * 1_000, origin: 'walk', ...more }) as unknown as Creature;
+  const home = (list: Creature[], buddy: string | null = null, team: string[] = []) => ({
+    creatures: Object.fromEntries(list.map((one) => [one.uid, one])),
+    buddy,
+    team,
+  });
+  const DAY = '2026-05-30';
+
+  it('shows everybody of a small family, the oldest friend first', () => {
+    expect(guestsOf(home([]), 14, DAY)).toEqual([]);
+    expect(guestsOf(home([friend(7)]), 14, DAY)).toHaveLength(1);
+    expect(guestsOf(home([friend(3), friend(1), friend(2)]), 14, DAY).map(({ uid }) => uid)).toEqual([
+      'c1',
+      'c2',
+      'c3',
+    ]);
+  });
+
+  it('gives three hundred friends their turns, and never leaves out the dearest', () => {
+    const many = Array.from({ length: 300 }, (_, i) => friend(i, i === 77 ? { favourite: true } : {}));
+    const state = home(many, 'c40', ['c10', 'c11', 'c12']);
+    const seen = (day: string, focus?: string): string[] => guestsOf(state, 14, day, focus).map(({ uid }) => uid);
+    expect(seen(DAY)).toHaveLength(14);
+    expect(seen(DAY)).toEqual(seen(DAY));
+    for (const uid of ['c40', 'c10', 'c11', 'c12', 'c77', 'c299', 'c298', 'c297']) expect(seen(DAY)).toContain(uid);
+    expect(seen('2026-05-31')).not.toEqual(seen(DAY));
+    expect(seen(DAY, 'c150')).toContain('c150');
+    const month = new Set(Array.from({ length: 60 }, (_, i) => seen(`day-${i}`)).flat());
+    expect(month.size).toBeGreaterThan(180);
+  });
+
+  it('knows who climbed out of a pot, who came from the side, and who moves away', () => {
+    const before = atHome([friend(1), friend(2)]);
+    const next = changed(before, [friend(2), friend(3, { origin: 'seed' }), friend(4)], [7]);
+    expect(next.map(({ friend: { uid }, comes, leaves }) => [uid, comes, leaves])).toEqual([
+      ['c1', 'here', true],
+      ['c2', 'here', false],
+      ['c3', 7, false],
+      ['c4', 'aside', false],
+    ]);
+    expect(changed(next, [friend(1), friend(2), friend(3), friend(4)], []).every(({ leaves }) => !leaves)).toBe(true);
+  });
+
+  it('sends most of them to bed at night, and friends of the night by day', () => {
+    const uids = family(60);
+    const asleep = (part: 'day' | 'dusk' | 'night', daypart?: 'night') =>
+      uids.filter((uid) => sleepsAt(part, daypart ? { daypart } : {}, uid, DAY)).length;
+    expect(asleep('day')).toBe(0);
+    expect(asleep('dusk')).toBe(0);
+    expect(asleep('night')).toBeGreaterThan(40);
+    expect(asleep('night')).toBeLessThan(60);
+    expect(asleep('night', 'night')).toBe(0);
+    expect(asleep('day', 'night')).toBe(60);
+  });
+});
+
+describe('what they do all day', () => {
+  const STEP = 1 / 20;
+  interface Play {
+    garden: Garden;
+    people: Dweller[];
+    buddy?: string;
+    calm?: boolean;
+    seed?: string;
+  }
+  /** A garden with real walking, but without a picture. */
+  function open({ garden, people, buddy, calm = false, seed = 'test' }: Play) {
+    let time = 0;
+    const life = createLife(seeded(seed), () => garden);
+    const spots = placesFor(
+      garden,
+      people.map(({ uid }) => uid),
+      buddy,
+    );
+    life.people(people, spots, buddy ?? null);
+    life.quiet(calm);
+    const pilots = new Map(
+      people.map(({ uid, pace }) => [uid, createPilot(garden.spots[spots.get(uid)!]!, { speed: pace, turn: 320 })]),
+    );
+    const log: Array<Idea & { time: number }> = [];
+    return {
+      life,
+      pilots,
+      log,
+      /** `each` is called in every frame with those who are walking. */
+      play(seconds: number, each: (walking: string[]) => void = () => {}): void {
+        for (const end = time + seconds; time < end; time += STEP) {
+          for (const idea of life.step(STEP)) {
+            log.push({ ...idea, time });
+            if (idea.do === 'walk') pilots.get(idea.uid)!.go(idea.to);
+          }
+          each([...pilots].filter(([, pilot]) => pilot.step(STEP)).map(([uid]) => uid));
+        }
+      },
+    };
+  }
+  const awake = (count: number): Dweller[] => family(count).map((uid) => ({ uid, sleepy: false, pace: 0.67 }));
+
+  it('is never a crowd of statues, and nobody walks through anybody or anything', () => {
+    for (const [pots, count] of [
+      [1, 1],
+      [2, 5],
+      [3, 12],
+      [4, MOST_FRIENDS],
+    ] as const) {
+      const garden = gardenWith(pots);
+      const people = awake(count);
+      const { life, pilots, log, play } = open({ garden, people, buddy: 'friend-0', seed: `${count}` });
+      const name = `${count} friends, ${pots} pots`;
+      const at = (uid: string) => pilots.get(uid)!.at;
+      play(300, (walking) => {
+        expect(walking.length, name).toBeLessThanOrEqual(MOST_WALKERS);
+        for (const uid of walking) {
+          for (const other of pilots.keys())
+            if (other !== uid && away(at(uid), at(other)) < 0.4) throw new Error(`${name}: ${uid} runs into ${other}`);
+          for (const thing of garden.things)
+            if (away(at(uid), thing) < thing.wide + 0.2) throw new Error(`${name}: ${uid} walks through something`);
+        }
+        const spots = [...life.spots.values()];
+        if (new Set(spots).size < spots.length) throw new Error(`${name}: two want the same place`);
+      });
+      for (const { uid } of people) {
+        const mine = log.filter((idea) => idea.uid === uid).map(({ time }) => time);
+        const longest = Math.max(...[...mine, 300].map((time, i) => time - (mine[i - 1] ?? 0)));
+        expect(longest, `${name}: ${uid} does nothing`).toBeLessThan(90);
+      }
+      expect(new Set(log.map((idea) => idea.do)), name).toEqual(
+        new Set(['walk', 'look', 'play', 'hop', 'trick', 'doze', 'wake', ...(count > 1 ? ['hearts'] : [])]),
+      );
+    }
+  });
+
+  it('sends the buddy to the front to say hello, and home again', () => {
+    const garden = gardenWith(3);
+    const { pilots, play } = open({ garden, people: awake(8), buddy: 'friend-3' });
+    let hello = 0;
+    let home = 0;
+    play(120, () => {
+      const { at } = pilots.get('friend-3')!;
+      if (away(at, garden.greeting) < 0.1) hello++;
+      else if (hello > 0 && away(at, garden.spots[FRONT]!) < 0.1) home++;
+    });
+    expect(hello * STEP).toBeGreaterThan(3);
+    expect(home).toBeGreaterThan(0);
+  });
+
+  it('is quiet when somebody wants it calm: they look about and breathe', () => {
+    const { log, play } = open({ garden: gardenWith(2), people: awake(10), calm: true });
+    play(120);
+    expect(log.length).toBeGreaterThan(20);
+    expect(new Set(log.map((idea) => idea.do))).toEqual(new Set(['look']));
+  });
+
+  it('lets sleepers sleep', () => {
+    const people = awake(9).map((who, i) => ({ ...who, sleepy: i > 1 }));
+    const { life, log, play } = open({ garden: gardenWith(3), people });
+    expect(life.asleep).toHaveLength(7);
+    play(120);
+    expect(new Set(log.map(({ uid }) => uid))).toEqual(new Set(['friend-0', 'friend-1']));
+    expect(life.asleep).toEqual(expect.arrayContaining(people.slice(2).map(({ uid }) => uid)));
+  });
+
+  it('stays with us when we look at it, awake and glad, until we look away', () => {
+    const people = awake(9).map((who) => ({ ...who, sleepy: who.uid === 'friend-4' }));
+    const { life, pilots, log, play } = open({ garden: gardenWith(3), people });
+    play(20);
+    const { x, z } = pilots.get('friend-4')!.at;
+    life.watch('friend-4');
+    play(40);
+    const ideas = log.filter(({ uid }) => uid === 'friend-4');
+    expect(ideas.slice(0, 3)).toMatchObject([{ do: 'wake' }, { do: 'look', at: 'us' }, { do: 'play', clip: 'wave' }]);
+    expect(ideas.length).toBeGreaterThan(8);
+    expect(pilots.get('friend-4')!.at).toMatchObject({ x, z });
+    life.watch(null);
+    play(30);
+    expect(life.asleep).toContain('friend-4');
+  });
+
+  it('lets a new friend stand in its pot for a while, and out at once when the pot is needed', () => {
+    const garden = gardenWith(3);
+    const pot = garden.pots[1]!;
+    for (const needed of [false, true]) {
+      const people = awake(6);
+      const { life, pilots, play } = open({ garden, people });
+      play(5);
+      pilots.get('friend-5')!.jump(pot);
+      life.arrives('friend-5', 5, pot);
+      life.watch('friend-5');
+      play(12);
+      expect(away(pilots.get('friend-5')!.at, pot)).toBeLessThan(0.05);
+      if (needed) life.clear(pot);
+      else life.watch(null);
+      play(needed ? 6 : 25);
+      expect(away(pilots.get('friend-5')!.at, pot)).toBeGreaterThan(0.7);
+    }
+  });
+
+  it('finds a way around a friend, and a gate for everybody who visits or moves away', () => {
+    const garden = gardenWith(3);
+    const [from, to] = [garden.spots.find(({ x, z }) => x < -1.2 && z < -1 && z > -1.6)!, { x: 1.42, z: -1.3 }];
+    const others = garden.spots.filter((spot) => away(spot, { x: -0.48, z: -1.3 }) < 0.2);
+    expect(wayTo(from, to, garden, [])).toHaveLength(1);
+    expect(wayTo(from, to, garden, others)).toHaveLength(2);
+    expect(wayTo(from, to, garden, [to])).toBeNull();
+    for (const pots of POTS)
+      for (const spot of gardenWith(pots).spots) {
+        const gate = gateFor(spot, gardenWith(pots), []);
+        expect(Math.abs(gate.x)).toBeGreaterThan(3.3);
+        expect(wayTo(gate, spot, gardenWith(pots), []), `${spot.x} ${spot.z}`).toEqual([spot]);
+      }
+  });
+});
+
+describe('furniture of the garden', () => {
+  const THEME = content.realms[0]!.theme;
+  const PIECES = {
+    stall: [stall(THEME.accent, '#fff3df'), 4_000],
+    'photo spot': [photoSpot(THEME.accent), 4_000],
+    'dressing screen': [dressingScreen(THEME.accent), 4_000],
+    blanket: [blanket(THEME.accent), 2_000],
+    mushrooms: [mushrooms(), 1_500],
+    sprout: [seedling(false), 1_000],
+    bud: [seedling(true), 2_500],
+    star: [dreamStar(), 100],
+    'wing of a butterfly': [butterflyWing('#ffc94d'), 600],
+    butterfly: [butterflyBody(), 300],
+  } as const;
+  for (const [name, [kit, most]] of Object.entries(PIECES))
+    it(`${name}: closed, looks outwards, and small enough`, () => {
+      expect(volume(kit)).toBeGreaterThan(0);
+      expect(agreement(kit)).toBeGreaterThan(0.95);
+      expect(trianglesOf(kit).length).toBeLessThanOrEqual(most);
+    });
+
+  it('stands on a lawn that is green in every globe', () => {
+    for (const { id, theme } of content.realms) {
+      const part = meadow(theme).document('meadow').meshes[0]!.parts[0]!;
+      let inside = 0;
+      let green = 0;
+      for (let i = 0; i < part.positions.length / 3; i++) {
+        const [x, y, z] = [part.positions[i * 3]!, part.positions[i * 3 + 1]!, part.positions[i * 3 + 2]!];
+        // the bare lawn, without stones and flowers
+        if (Math.hypot(x, z - 0.2) > 2.5 || y > 0.012) continue;
+        const [r, g, b] = [part.colors![i * 4]!, part.colors![i * 4 + 1]!, part.colors![i * 4 + 2]!];
+        inside++;
+        if (g > r && g > b) green++;
+      }
+      expect(inside, id).toBeGreaterThan(200);
+      expect(green / inside, id).toBeGreaterThan(0.9);
+    }
+  });
+});
+
+describe('butterflies', () => {
+  it('fly from place to place without jumps, and stay over the grass', () => {
+    const perches = perchesOf(gardenWith(3));
+    for (const i of [0, 1, 2]) {
+      let before: V3 | null = null;
+      let highest = 0;
+      for (let time = 0; time < 90; time += 1 / 30) {
+        const { at } = flight(i, time, perches);
+        expect(at[1]).toBeGreaterThan(0.1);
+        if (before) expect(Math.hypot(at[0] - before[0], at[1] - before[1], at[2] - before[2])).toBeLessThan(0.12);
+        before = at;
+        highest = Math.max(highest, at[1]);
+      }
+      expect(highest).toBeGreaterThan(0.9);
+      expect(flight(i, 5, perches, true).at).toEqual(flight(i, 50, perches, true).at);
+    }
+  });
+});

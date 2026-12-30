@@ -29,7 +29,7 @@ This charter is a **release gate**: a change that breaks a rule is not merged, n
 | E6 | Nothing calls the child back. Notifications are off by default, for grown-ups only, never because of absence | Notification service test |
 | E7 | No streaks, no log-in rewards, no quests of the day: a new day gives nothing and takes nothing | Engine tests, charter test on the state's fields |
 | E8 | Prices in real money. Nothing that is earned (buttons, thread) can be bought | Content check |
-| E9 | Children never see real prices. The family store is behind the parent gate, off until a grown-up sets a monthly cap | Route and screen tests |
+| E9 | Children never see real prices. The family store is behind the parent gate, off until a grown-up switches it on and confirms the limit for a month in the same step (10 US dollars to begin with, never more than 30) | Route and screen tests |
 | E10 | No false urgency: no countdowns, no "last chance", no orders to buy | Word check on all texts |
 | E11 | No guilt: creatures are never sad about absence or money. "Mist" is a feeling that got too big, not suffering | Word check, art checklist |
 | E12 | No ranking between children, no reward for inviting | API review |

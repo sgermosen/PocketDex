@@ -8,7 +8,7 @@
 - **368 original creatures** in 8 magic globes and 12 yearly festivals, each with its own feeling, soft spots, ribbon and story.
 - **A globe is your neighbourhood**, at most 2 km around home. You have to walk. Slowly is fine.
 - **Better with someone you love:** handshake, duet ribbon, family quests, family Cheer-Offs, trades that a grown-up approves.
-- **Honest to parents:** no ads, no paid luck, no countdowns, no streaks, no strangers, and no position ever leaves the phone.
+- **Honest to parents:** no ads, no paid luck, no countdowns, no streaks, no strangers, and your position stays on the phone (for the map it asks for a square as big as a town, without a name).
 - **Native** for iOS and Android with ARKit and ARCore. Open source, MIT.
 
 **State:** in development, not in any store. `npm run status` counts what is there and what is missing.

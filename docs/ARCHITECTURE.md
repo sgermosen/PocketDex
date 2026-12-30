@@ -124,13 +124,13 @@ verified before use. A pack that is on the phone is compared with the list every
 |---|---|---|---|---|
 | dev | `npm run dev` | sandbox | dev proof | embedded, `.data/` |
 | test | `npm test`, `npm run e2e` | sandbox | dev proof | in memory |
-| staging | `docker compose -f infra/compose.staging.yml up` | sandbox or store sandbox | monitor | PostgreSQL |
+| staging | `sh infra/setup.sh staging`, then `sh infra/stack.sh staging up -d --build --wait` | sandbox or store sandbox | monitor | PostgreSQL |
 | production | see [`DEPLOYMENT.md`](DEPLOYMENT.md) | Apple, Google | enforced | PostgreSQL with backups |
 
 The server refuses to start in production mode with a dev secret, the sandbox payment provider or dev attestation.
 
 ## 9. Quality gates
 
-`npm run check` = types + lint + unit tests + content check. `npm run e2e` = the real app in the harness against a real server.
-`npm run simulate` = thousands of simulated families against the balance targets. CI also builds the Android app and the iOS app
-for the simulator. A change is done when all are green and the matching document is updated.
+`npm run check` = types + lint + unit tests + recipes + content check + backlog. `npm run e2e` = the real app in the harness against a real server.
+`npm run simulate` = a few hundred model families for 60 days against the balance targets. `.github/workflows/native.yml` builds both apps on
+the main branch, and on others when the message of the commit says `[native]`. A change is done when all are green and the matching document is updated.

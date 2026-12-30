@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: M
 area: tools
-status: open
+status: taken
+since: 2026-12-30 00:02
+by: 2026-12-29-a
 needs: []
 files: [packages/content/src/words.ts (new), packages/content/src/index.ts, packages/content/src/validate.ts, packages/content/test/words.test.ts (new), packages/i18n/test/texts.test.ts, docs/store/check.ts, tools/test/words.test.ts (new), tools/test/charter.test.ts (new), packages/core/test/charter.test.ts, apps/server/test/accounts/family.test.ts, docs/ENGAGEMENT.md, docs/STORY_BIBLE.md]
 verify: npx vitest run --project tools words charter && npx vitest run --project content && npx vitest run --project i18n && npx vitest run --project core charter && npm run store:check
@@ -57,3 +59,6 @@ and the reasons for permissions are checked by none of them. Many people and age
 - [ ] Rename one test that the charter names: the gate is red
 - [ ] `grep -rn "monsters" packages/i18n packages/content/src docs/store/check.ts` finds only `words.ts`
 - [ ] All 14 rows of the charter have a proof or an open task, `npm run check` is green
+
+## Where it stands
+Just started.

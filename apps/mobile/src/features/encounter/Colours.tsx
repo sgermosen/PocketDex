@@ -75,6 +75,7 @@ export function Colours({ species, friend, creature, music, cue, onEnd }: Colour
       {named ? (
         <Animated.View
           style={styles.name}
+          testID="encounter-name"
           entering={calm ? FadeIn.duration(300) : ZoomIn.springify().damping(12).stiffness(190)}
           accessibilityLiveRegion="assertive"
         >

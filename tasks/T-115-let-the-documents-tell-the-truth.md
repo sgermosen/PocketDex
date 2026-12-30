@@ -68,10 +68,22 @@ Everybody who continues here knows the project only from its documents. A comman
 - Read every file once and keep its headings for the next link, otherwise the test becomes slow
 
 ## Done when
-- [ ] Every row of the table is done or was right already
+- [x] Every row of the table is done or was right already
 - [ ] A broken link, a wrong anchor, a wrong script and a wrong path in any document make `npm test` red with file and line; take them out again
 - [ ] The test takes less than two seconds
-- [ ] `git grep -n "ASSET_PRIVATE_KEY\|Argon2\|--globe <\|--festival <"` finds nothing outside of `tasks/` and `docs/journal/`
+- [x] `git grep -n "ASSET_PRIVATE_KEY\|Argon2\|--globe <\|--festival <"` finds nothing outside of `tasks/` and `docs/journal/`
 
 ## Where it stands
-Just started.
+**Works:** every row of the table is written, after each fact was looked up in the code.
+
+**Missing:** `tools/documents.mjs`, its test, and what the test finds.
+
+**Next step:** `tools/documents.mjs` (step 2).
+
+**Decisions**
+- *ADR 003 also names the creature:* the part of the globe (`ring`) travels with a walk and with `purify.start` of a wild creature. "Anything more needs a new decision here" only works when the list is complete.
+- *`packages/globe/README.md` said the same thing twice.* The comment at `flavourOf` ("the only thing that leaves") was as wrong as the sentence in "Who is around", so both are repaired.
+- *ARCHITECTURE 9 also names the recipes:* `npm run looks:check` came into `npm run check` today (T-095). The workflow stands there with its whole path, so that the new test follows it.
+- *ADD_A_FESTIVAL says "every yearly festival" instead of "all festivals of 60 days".* Every family plays 60 days, but they begin on different days of the year. Counted: all 12 festivals are played.
+- *The last line of ADD_A_GLOBE* said that a pack comes when a globe is unlocked. Since T-024 it comes while the family is at the last stage of the globe before.
+- *STORY_BIBLE says "about 150 files" and leaves `tasks/` and the journal out of the command.* That is what the command counts today (148); a new name does not change what a page of the journal has said.

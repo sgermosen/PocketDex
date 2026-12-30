@@ -122,9 +122,10 @@ Full screen, creature in the middle, everything else at the edges. Music gets it
 
 ## 11. Grown-ups · `parents` and everything behind it
 
-Opened by the teacup in the corner of `family` and `settings`; asks for face, finger or code.
+Opened by the teacup in the corner of `family` and `settings`; asks for the face, finger or code of the phone; in the profile of a child, and on a phone
+without a lock, for the answer to a multiplication.
 
-- `parents`: one card per child (played today, metres, last conversation question), things to approve, and doors to the rest. On top: *"Your last walk together: Sunday."* No red numbers.
+- `parents`: one card per child (minutes and metres of today, number of talks, one question for tonight), things to approve, and doors to the rest. On top: *"Your last walk together: Sunday."* No red numbers.
 - `placeGlobe`: map with a dome. *Here, where we are* (one position, stays on this phone) or choose a town from a list that is inside the app. Drag the dome, radius slider 200-2000 m with walking time.
   Buttons: *Copy to another family phone* (code on the screen, scanned by the other phone).
 - `safety`: per child: minutes, quiet hours, radius, handshake, ways to move, trading, gentle mode, purchases. Every switch says in one sentence what it does.

@@ -33,7 +33,7 @@ export function stall(main: string, trim: string): Modeller {
       { at: [(i - 2) * 0.26, 0, 0.1], color: blend(WOOD, WOOD_DARK, [0.1, 0.55, 0.25, 0.65, 0.2][i]!), shade: 0.4 },
       1,
     );
-  kit.box([1.46, 0.07, 0.62], 0.032, { at: [0, 0.56, 0.12], color: '#e2ab72', finish: 'gloss', shade: 0.2 }, 2);
+  kit.box([1.46, 0.07, 0.62], 0.03, { at: [0, 0.56, 0.12], color: '#e2ab72', finish: 'gloss', shade: 0.2 }, 1);
   for (const side of [-1, 1])
     for (const [z, tall] of [
       [0.3, 1.24],
@@ -56,7 +56,7 @@ export function stall(main: string, trim: string): Modeller {
     const look = { color: i % 2 ? trim : main, finish: 'cloth' as const, shade: 0.12 };
     kit.box([wide * 1.01, 0.05, 0.5], 0.024, { ...look, at: [x, 1.43, -0.1], turn: [15, 0, 0] }, 1);
     kit.box([wide * 1.01, 0.05, 0.44], 0.024, { ...look, at: [x, 1.285, 0.31], turn: [31, 0, 0] }, 1);
-    kit.ball([wide * 0.505, 0.115, 0.03], { ...look, at: [x, 1.18, 0.505] }, 6);
+    kit.ball([wide * 0.505, 0.115, 0.03], { ...look, at: [x, 1.18, 0.505] }, 4);
   }
   button(kit, [0, 1.62, 0.16], 0.25, GOLD, main);
   jar(kit, [-0.42, 0.63, 0.16]);
@@ -65,12 +65,21 @@ export function stall(main: string, trim: string): Modeller {
     [0.45, 0.23, '#ff9fb0', GOLD],
   ] as const) {
     kit.box([size, size * 0.8, size], 0.03, { at: [x, 0.63, 0.15], color, finish: 'gloss' }, 1);
-    kit.box([size * 0.2, size * 0.81, size * 1.02], 0.01, { at: [x, 0.63, 0.15], color: ribbon, finish: 'gloss' }, 1);
+    // a lathe with four corners is a square lid
+    kit.lathe(
+      [
+        [size * 0.75, 0],
+        [size * 0.75, size * 0.16],
+        [0, size * 0.17],
+      ],
+      { at: [x, 0.63 + size * 0.68, 0.15], turn: [0, 45, 0], color: ribbon, finish: 'gloss', shade: 0 },
+      4,
+    );
     for (const side of [-1, 1])
       kit.ball(
         [size * 0.17, size * 0.1, size * 0.09],
         { at: [x + side * size * 0.14, 0.63 + size * 0.86, 0.15], turn: [0, 0, side * 24], color: ribbon },
-        5,
+        4,
       );
   }
   return kit;
@@ -89,7 +98,7 @@ function button(kit: Modeller, at: V3, radius: number, color: string, thread: st
       [0, 0.012],
     ],
     { at, turn: [90, 0, 0], color, finish: 'gloss', shade: 0 },
-    26,
+    19,
   );
   const hole = radius * 0.24;
   for (const [x, y] of [
@@ -101,7 +110,7 @@ function button(kit: Modeller, at: V3, radius: number, color: string, thread: st
     kit.ball(
       [radius * 0.12, radius * 0.12, 0.012],
       { at: [at[0] + x * hole, at[1] + y * hole, at[2] + 0.014], color: '#7a4a2c', shade: 0 },
-      4,
+      3,
     );
   for (const side of [-1, 1])
     kit.tube(
@@ -130,7 +139,7 @@ function jar(kit: Modeller, at: V3): void {
       1,
     ),
     { at, color: '#cfe9f2', finish: 'gloss', shade: 0.2 },
-    14,
+    12,
   );
   kit.lathe(
     [
@@ -155,7 +164,7 @@ function jar(kit: Modeller, at: V3): void {
         finish: 'gloss',
         shade: 0,
       },
-      4,
+      3,
     );
   }
 }
@@ -338,80 +347,88 @@ export function dreamStar(): Modeller {
 /** Three mushrooms that stand close together. Their caps shine in the evening: they are a file of their own (`glow`). */
 export function mushrooms(): Modeller {
   const kit = modeller();
-  for (const [x, z, size, color] of [
-    [0, 0, 1, '#ffb866'],
-    [0.13, 0.07, 0.62, '#ff9f8a'],
-    [-0.1, 0.09, 0.46, '#ffd27a'],
+  for (const [x, z, size, color, dots] of [
+    [0, 0, 1, '#ffb866', 6],
+    [0.13, 0.07, 0.62, '#ff9f8a', 4],
+    [-0.1, 0.09, 0.46, '#ffd27a', 3],
   ] as const) {
+    kit.lathe(
+      [
+        [0.05, -0.02],
+        [0.038, 0.07],
+        [0.032, 0.17],
+      ],
+      { at: [x, 0, z], scale: size, color: CREAM, shade: 0.3 },
+      9,
+    );
     kit.lathe(
       soften(
         [
-          [0, -0.02],
-          [0.05, -0.02],
-          [0.036, 0.09],
-          [0.03, 0.17],
-          [0, 0.17],
+          [0, 0.135],
+          [0.1, 0.13],
+          [0.132, 0.165],
+          [0.092, 0.23],
+          [0, 0.25],
         ],
         1,
       ),
-      { at: [x, 0, z], scale: size, color: CREAM, shade: 0.3 },
-      10,
-    );
-    kit.lathe(
-      soften([
-        [0, 0.135],
-        [0.1, 0.13],
-        [0.128, 0.165],
-        [0.09, 0.225],
-        [0, 0.25],
-      ]),
       { at: [x, 0, z], scale: size, color, finish: 'glow' },
-      16,
+      15,
     );
-    for (let dot = 0; dot < 6; dot++) {
-      const a = (dot / 6) * Math.PI * 2 + size * 3;
+    for (let dot = 0; dot < dots; dot++) {
+      const a = (dot / dots) * Math.PI * 2 + size * 3;
       kit.ball(
-        [0.02 * size, 0.014 * size, 0.02 * size],
+        [0.022, 0.014, 0.022],
         {
-          at: [x + Math.sin(a) * 0.082 * size, 0.224 * size, z + Math.cos(a) * 0.082 * size],
+          at: [x + Math.sin(a) * 0.08 * size, 0.222 * size, z + Math.cos(a) * 0.08 * size],
+          scale: size,
           color: '#fffaf0',
           shade: 0,
         },
-        4,
+        3,
       );
     }
   }
   return kit;
 }
 
-/** A checked blanket for a picnic, 1.15 m wide. Lies on the ground. */
+/** A checked quilt for a picnic, 1.2 m wide. Lies on the ground. */
 export function blanket(main: string): Modeller {
   const kit = modeller();
-  const [cells, wide, deep] = [8, 1.15, 0.92];
-  const [light, middle] = [blend('#ffffff', CREAM, 0.4), blend(main, CREAM, 0.5)];
-  const strong = blend(main, CREAM, 0.08);
-  for (let i = 0; i < cells; i++)
-    for (let k = 0; k < 6; k++) {
-      const color = i % 2 && k % 2 ? strong : i % 2 || k % 2 ? middle : light;
-      kit.box(
-        [wide / cells + 0.002, 0.026, deep / 6 + 0.002],
-        0.004,
+  const [columns, rows, cell] = [8, 6, 0.15];
+  const [light, middle, strong] = [blend('#ffffff', CREAM, 0.4), blend(main, CREAM, 0.5), blend(main, CREAM, 0.08)];
+  for (let i = 0; i < columns; i++)
+    for (let k = 0; k < rows; k++)
+      // four corners on the potter's wheel are a little pillow
+      kit.lathe(
+        [
+          [cell * 0.71, -0.01],
+          [cell * 0.69, 0.018],
+          [cell * 0.4, 0.027],
+          [0, 0.028],
+        ],
         {
-          at: [(i - (cells - 1) / 2) * (wide / cells), 0.004, (k - 2.5) * (deep / 6)],
-          color,
+          at: [(i - (columns - 1) / 2) * cell, 0, (k - (rows - 1) / 2) * cell],
+          turn: [0, 45, 0],
+          color: i % 2 && k % 2 ? strong : i % 2 || k % 2 ? middle : light,
           finish: 'cloth',
           shade: 0,
         },
-        1,
-      );
-    }
-  for (const side of [-1, 1])
-    for (let i = 0; i < 18; i++)
-      kit.ball(
-        [0.01, 0.009, 0.03],
-        { at: [((i + 0.5) / 18 - 0.5) * wide, 0.014, (side * deep) / 2 + side * 0.018], color: CREAM, finish: 'cloth' },
         4,
       );
+  for (const side of [-1, 1])
+    for (let i = 0; i < 20; i++) {
+      const [x, z] = [((i + 0.5) / 20 - 0.5) * columns * cell, (side * rows * cell) / 2];
+      kit.tube(
+        [
+          [x, 0.014, z - side * 0.01],
+          [x, 0.008, z + side * 0.05],
+        ],
+        (t) => 0.012 - t * 0.008,
+        { color: CREAM, finish: 'cloth', shade: 0 },
+        4,
+      );
+    }
   return kit;
 }
 
@@ -424,17 +441,17 @@ export function butterflyWing(color: string): Modeller {
     [[0.06, 0, -0.046], [0.056, 0.006, 0.046], 30],
   ] as Array<[V3, V3, number]>) {
     const flat = { at, turn: [0, turned, 0] as V3, finish: 'cloth' as const, shade: 0 };
-    kit.ball(size, { ...flat, color: edge }, 9);
-    kit.ball([size[0] * 0.8, size[1] * 1.3, size[2] * 0.76], { ...flat, color }, 9);
-    kit.ball([size[0] * 0.3, size[1] * 1.7, size[2] * 0.34], { ...flat, color: light }, 7);
+    kit.ball(size, { ...flat, color: edge }, 6);
+    kit.ball([size[0] * 0.8, size[1] * 1.3, size[2] * 0.76], { ...flat, color }, 6);
+    kit.ball([size[0] * 0.3, size[1] * 1.7, size[2] * 0.34], { ...flat, color: light }, 4);
   }
   return kit;
 }
 export function butterflyBody(): Modeller {
   const kit = modeller();
   const dark = { color: '#5b3b4f', finish: 'cloth' as const, shade: 0 };
-  kit.ball([0.013, 0.013, 0.07], { ...dark, at: [0, 0, 0] }, 7);
-  kit.ball([0.019, 0.019, 0.019], { ...dark, at: [0, 0.006, 0.075] }, 7);
+  kit.ball([0.013, 0.013, 0.07], { ...dark, at: [0, 0, 0] }, 5);
+  kit.ball([0.019, 0.019, 0.019], { ...dark, at: [0, 0.006, 0.075] }, 5);
   for (const side of [-1, 1])
     kit.tube(
       [

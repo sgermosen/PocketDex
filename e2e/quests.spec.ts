@@ -77,8 +77,7 @@ test('four small ideas wait, and whoever cannot read touches them and hears them
   await game.picture('open-below', { also: ['small'] });
 
   await game.page.getByTestId('back').click();
-  await game.at('globe');
-  expect((await spoken()).at(-1), 'the voice goes with the board').toBeNull();
+  await expect.poll(async () => (await spoken()).at(-1), { message: 'the voice goes with the board' }).toBeNull();
 });
 
 test('one touch collects one present, and every third button brings one more', async ({ game }) => {

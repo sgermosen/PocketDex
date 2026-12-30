@@ -96,6 +96,11 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 - [ ] Pictures of all eight, normal, big and calm, at 320 and 390 points in both languages, looked at: a child who cannot read knows what to do
 - [ ] `npm run check` is green
 
+## Seen from outside
+Looked at by somebody who builds nothing here (30 December, 00:05 UTC). Repair it or say why not, then take the line out.
+- copycat on 320 x 568 (`dance-1-2`): the row of little squares lies half below the pad with the arrows, and the button "Show me again" touches the pad. Something has to give way on small phones: a smaller creature, or smaller arrows that are still 56 points
+- On a tablet (`lanterns-4-2`) the lanterns, the friend and the button are as small as on a phone, in the middle of a very large night. Toys and friend should grow with the room, for all eight games: a tablet is held by two people
+
 ## Where it stands
 **Works:** the rules of all eight games (`src/games/models/`, numbers in `numbers.ts`), tested with a perfect hand, with nobody, and with small mistakes (`test/games/`; `robots.ts` plays every game). The frame that all of them
 share (`Play.tsx`, `round.ts`, `clock.ts`, `room.ts`, `parts/`), the texts, the gallery page `games/<id>`. **To be played for real:** big-breaths, warm-heart, tippy-tap.

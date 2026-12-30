@@ -34,7 +34,7 @@ Release: ________ Reviewer: ________ Date: ________
 
 ## 3. Grown-ups and consent
 
-- [ ] **3.1 A child does not get through the door.** Child's phone with the child's own code: the app asks the multiplication, not the face. Try it as a guest, too. (G2)
+- [ ] **3.1 A child does not get through the door.** Child's phone with the child's own code: the app asks the multiplication, not the face. Try it as a guest, too.
 - [ ] **3.2 The year of birth is not filled in.** Under 18: a kind no. After two tries the phone has to wait a day.
 - [ ] **3.3 The first email is the notice for parents.** It says what we want to store about a child, why, for how long, how to say no, and who we are. (G3)
 - [ ] **3.4 Without a confirmed address** nobody can add a child, a friend or a purchase.
@@ -58,7 +58,7 @@ Release: ________ Reviewer: ________ Date: ________
 ## 5. A child's profile
 
 - [ ] **5.1 No prices, no family store, no way into the internet.** Open every screen of `apps/mobile/src/contracts/nav.ts` with a child's profile.
-- [ ] **5.2 It ends.** After 25 minutes, after 60 minutes of the day, and at 20:00. Only a grown-up can add 15 minutes. (G8)
+- [ ] **5.2 It ends.** After 25 minutes, after 60 minutes of the day, and at 20:00. Only a grown-up can add 15 minutes.
 - [ ] **5.3 It does not call.** No notification can be switched on in a child's profile.
 - [ ] **5.4 The child knows who can see what.** "Your grown-ups can see how far you walked" stands on the child's own page, not only in the notice. (G27)
 - [ ] **5.5 The charter holds.** `npm test` (`packages/core/test/charter.test.ts`), `npm run content:check`.
@@ -78,7 +78,7 @@ Leave out while friends, gifts and trades are switched off.
 ## 7. Money
 
 - [ ] **7.1 Purchases are off** in a new family.
-- [ ] **7.2 Real price next to every product,** as the store says it. No countdown, no "only today". (G9)
+- [ ] **7.2 Real price next to every product,** as the store says it. No countdown, no "only today".
 - [ ] **7.3 The limit holds.** 10 at the start, never above 30, a higher one works after 24 hours.
 - [ ] **7.4 Every purchase asks a grown-up.** Face or code of the phone, on a child's phone the multiplication. Two purchases within five minutes: two questions. (G29)
 - [ ] **7.5 Money back works.** Buy and refund one product in each store: it disappears, everything earned stays.

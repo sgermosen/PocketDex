@@ -135,11 +135,11 @@ function flower(kit: Modeller, [x, y, z]: V3, size: number, tall: number, color:
         finish: 'cloth',
         shade: 0.1,
       },
-      5,
+      4,
     );
   }
   const heart = color === '#ffd166' ? '#ff9f5a' : '#ffd166';
-  kit.ball([size * 0.24, size * 0.18, size * 0.24], { at: [head[0], head[1] + size * 0.06, head[2]], color: heart }, 5);
+  kit.ball([size * 0.24, size * 0.18, size * 0.24], { at: [head[0], head[1] + size * 0.06, head[2]], color: heart }, 4);
 }
 
 /** Little daisies in the grass in front of the pots, where the buttons of the screen float. Flat, so that nobody stumbles. */

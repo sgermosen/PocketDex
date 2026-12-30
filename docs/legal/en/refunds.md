@@ -1,13 +1,13 @@
 ---
 document: refunds
-version: 2026-12-24
+version: 2026-12-30
 language: en
 status: DRAFT. A lawyer has not approved it. Do not publish.
 ---
 
 # Purchases and refunds
 
-Version 2026-12-24 · valid from {{EFFECTIVE_DATE}} · [Español](../es/refunds.md) · [Terms of use](terms-of-use.md)
+Version 2026-12-30 · valid from {{EFFECTIVE_DATE}} · [Español](../es/refunds.md) · [Terms of use](terms-of-use.md)
 
 ## In short
 
@@ -32,8 +32,9 @@ You find it in Family → Grown-ups → Family store. Children do not see prices
 ## Your limits
 
 - Switch purchases on or off: Family → Grown-ups → Rules.
-- The limit for one month is 10 at the start, and never more than 30, in the currency of the price. A higher limit starts after 24 hours. A lower one starts at once.
-- A child can ask for something. Only your yes buys it.
+- The limit for one month is 10 US dollars at the start, and never more than 30. We count in dollars because prices differ from country to country; the app shows about how much
+  that is in your money. A higher limit starts after 24 hours. A lower one starts at once.
+- Children see no store and no prices, and the game never tells them to ask you for something.
 
 ## Money back
 

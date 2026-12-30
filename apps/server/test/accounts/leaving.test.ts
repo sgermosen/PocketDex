@@ -1,6 +1,7 @@
 import { DAY } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
+import { ask, befriend, confirmAddress, family, seenBy, sign } from '../friends/support.ts';
 import { buy, pass } from '../shop/support.ts';
 import { duringChange } from '../support/during.ts';
 import type { Phone } from '../support/phone.ts';
@@ -27,7 +28,7 @@ describe('export', () => {
     await kid.play({ type: 'outing.start', together: true }, { type: 'tick', activeMs: 60_000 });
     world.services.exporter.exporters.set('pen friends', async (_, id) => [`friend of ${id}`]);
     const answer = await parent.call('GET /v1/account/export');
-    world.services.exporter.exporters.clear();
+    world.services.exporter.exporters.delete('pen friends');
     expect(answer.headers['content-disposition']).toContain('attachment');
     const data = answer.body as {
       account: Record<string, unknown>;
@@ -58,6 +59,132 @@ describe('export', () => {
     const text = JSON.stringify(data);
     for (const secret of [parent.session!.token, parent.session!.secret, kid.session!.token, partner.email])
       expect(text).not.toContain(secret);
+  });
+});
+
+describe('what was between families', () => {
+  const rowsOf = async (id: string) => {
+    const [row] = await world.db.query<Record<'friendships' | 'gifts' | 'questions', number>>(
+      `SELECT (SELECT count(*) FROM friendships WHERE a_id = $1 OR b_id = $1) AS friendships,
+              (SELECT count(*) FROM gifts WHERE from_id = $1 OR to_id = $1) AS gifts,
+              (SELECT count(*) FROM approvals WHERE kid_id = $1) AS questions`,
+      [id],
+    );
+    return row!;
+  };
+  /** Two children who are friends and have sent each other something, and a request that waits. */
+  const contacts = async () => {
+    const [one, two, three] = [await family(world), await family(world), await family(world)];
+    await befriend(world, one.kid, two.kid);
+    for (const [from, to] of [
+      [one.kid, two.kid],
+      [two.kid, one.kid],
+    ] as const)
+      await from.ok('POST /v1/gifts', { body: { to: to.id, emote: 'hug' } });
+    world.clock.advance(1_000);
+    await ask(one.kid, three.kid);
+    return { one, two, three };
+  };
+
+  it('is in the export: friends, gifts and questions of the own children', async () => {
+    const { one, two, three } = await contacts();
+    await three.parent.ok('PATCH /v1/family', { body: { name: 'Quagga456' } });
+    const [parcel] = await one.kid.ok('GET /v1/gifts');
+    await one.kid.ok('POST /v1/gifts/:id/open', { params: { id: parcel!.id } });
+    await confirmAddress(world, one.parent);
+    world.clock.advance(1_000);
+    await ask(one.kid, two.parent);
+    world.clock.advance(1_000);
+    // a request that the grown-ups over there have not agreed to is not there, also not here
+    await ask(three.parent, one.kid);
+    await ask(three.kid, one.parent);
+
+    const read = async (who: Phone) =>
+      (await who.ok('GET /v1/account/export')) as { players: Array<Record<string, unknown>> };
+    const data = await read(one.parent);
+    const [time, day] = [expect.stringMatching(/^\d{4}-\d\d-\d\dT/), '2027-03-10'];
+    const said = { saidYesAt: time, grownUpSaidYesAt: null, grownUp: null, since: null };
+    expect(data.players.find((p) => p.playerId === one.kid.id)).toMatchObject({
+      friends: [
+        { nickname: 'Brave Marmot', status: 'friend', since: day, saidYesAt: time, grownUp: one.parent.id },
+        { nickname: 'Brave Marmot', status: 'waitingParent', ...said },
+        { nickname: 'Sunny Otter', status: 'waitingParent', ...said },
+        { nickname: 'Sunny Otter', status: 'incoming', ...said, saidYesAt: null },
+      ],
+      gifts: expect.arrayContaining([
+        { to: 'Brave Marmot', day, emote: 'hug', grants: [], sentAt: time },
+        { from: 'Brave Marmot', day, emote: 'hug', grants: [], openedAt: time },
+      ]),
+      questions: [
+        { kind: 'friend', askedAt: time, answer: 'yes', answeredAt: time, answeredBy: one.parent.id },
+        { kind: 'friend', askedAt: time, answer: null, answeredAt: null, answeredBy: null },
+        { kind: 'friend', askedAt: time, answer: null, answeredAt: null, answeredBy: null },
+      ],
+      lastQuestionMail: null,
+    });
+    expect(data.players.find((p) => p.playerId === one.parent.id)).toMatchObject({
+      friends: [],
+      gifts: [],
+      questions: [],
+      lastQuestionMail: day,
+    });
+    // nobody reads here who the other family is, nor when the other child has opened something
+    const [mine, theirs] = [JSON.stringify(data), await read(two.parent)];
+    for (const secret of [two.kid.id, two.parent.id, three.kid.id, two.parent.email, 'Quagga456'])
+      expect(mine).not.toContain(secret);
+    const sent = (theirs.players.find((p) => p.playerId === two.kid.id)!.gifts as object[]).find((g) => 'to' in g);
+    expect(sent).toEqual({ to: 'Brave Marmot', day, emote: 'hug', grants: [], sentAt: time });
+  });
+
+  it('goes with a child, on both sides and without a word', async () => {
+    const { one, two, three } = await contacts();
+    await sign(world, one.kid);
+    expect(await seenBy(three.kid, one.kid)).toBe('incoming');
+    expect(await rowsOf(one.kid.id)).toEqual({ friendships: 2, gifts: 2, questions: 2 });
+    world.mails.length = 0;
+    await one.parent.ok('DELETE /v1/family/players/:id', {
+      params: { id: one.kid.id },
+      body: { password: one.parent.password },
+    });
+    expect(await rowsOf(one.kid.id)).toEqual({ friendships: 0, gifts: 0, questions: 0 });
+    expect(await two.kid.ok('GET /v1/gifts')).toEqual([]);
+    for (const { kid } of [two, three]) expect(await seenBy(kid, one.kid)).toBeNull();
+    await world.settled();
+    expect(world.mails.filter((mail) => mail.to !== one.parent.email)).toEqual([]);
+  });
+
+  it('goes with the whole family', async () => {
+    const { one, two } = await contacts();
+    await befriend(world, one.parent, two.parent);
+    await one.parent.ok('DELETE /v1/account', { body: { password: one.parent.password } });
+    // until then nothing changes for anybody
+    expect(await seenBy(two.kid, one.kid)).toBe('friend');
+    world.clock.advance(14 * DAY);
+    await world.services.farewell.deleteDue();
+    for (const { id } of [one.kid, one.parent])
+      expect(await rowsOf(id)).toEqual({ friendships: 0, gifts: 0, questions: 0 });
+    expect((await two.kid.ok('GET /v1/friends')).filter((f) => !f.family)).toEqual([]);
+  });
+
+  it('stays when one of two grown-ups leaves: the yes counts, but nobody knows any more whose it was', async () => {
+    const [one, two] = [await family(world), await family(world)];
+    const partner = await world.parent({ familyCode: (await one.parent.ok('POST /v1/family/invite')).code });
+    await ask(one.kid, two.kid);
+    const [question] = await partner.ok('GET /v1/approvals');
+    await partner.ok('POST /v1/approvals/:id', { params: { id: question!.id }, body: { approve: true } });
+    await two.kid.ok('POST /v1/friends/:id/accept', { params: { id: one.kid.id } });
+    await sign(world, two.kid);
+    await partner.ok('DELETE /v1/account', { body: { password: partner.password } });
+    world.clock.advance(14 * DAY);
+    await world.services.farewell.deleteDue();
+    expect(await exists('players', 'id', partner.id)).toBe(false);
+    expect(await seenBy(one.kid, two.kid)).toBe('friend');
+    const signs = await world.db.query<{ by: string | null }>(
+      `SELECT CASE WHEN a_id = $1 THEN a_ok_by ELSE b_ok_by END AS by FROM friendships WHERE $1 IN (a_id, b_id)
+       UNION ALL SELECT answered_by FROM approvals WHERE kid_id = $1`,
+      [one.kid.id],
+    );
+    expect(signs).toEqual([{ by: null }, { by: null }]);
   });
 });
 

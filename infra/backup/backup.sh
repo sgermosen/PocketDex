@@ -161,16 +161,22 @@ restore() {
   else
     die "$target is different from the backup"
   fi
+
+  # An address that nobody confirms is forgotten after 14 days, together with its family. Somebody may have confirmed it
+  # after this backup, and here nobody knows: these days begin again, unless `forget` can ask the live database.
+  sql --dbname="$target" --command="UPDATE accounts SET verify_sent_at = $(date +%s)000 WHERE verified_at IS NULL"
 }
 
-# A backup brings back people who have left since then. As long as the live database is there, it knows who is gone.
+# A backup brings back people who have left since then, and forgets who has confirmed the address. As long as the live
+# database is there, it knows better.
 forget() {
   local target=${1:?which restored database?} sure=${2:-}
   {
     echo 'BEGIN;'
-    echo 'CREATE TEMP TABLE here (player_id UUID PRIMARY KEY, delete_after BIGINT);'
+    echo 'CREATE TEMP TABLE here (player_id UUID PRIMARY KEY, delete_after BIGINT, verified_at BIGINT, verify_sent_at BIGINT);'
     echo 'COPY here FROM STDIN;'
-    sql --command='COPY (SELECT p.id, a.delete_after FROM players p LEFT JOIN accounts a ON a.player_id = p.id) TO STDOUT'
+    sql --command='COPY (SELECT p.id, a.delete_after, a.verified_at, a.verify_sent_at FROM players p
+                         LEFT JOIN accounts a ON a.player_id = p.id) TO STDOUT'
     echo '\.'
     cat "$SQL_DIR/forget.sql"
     if [[ $sure == yes ]]; then echo 'COMMIT;'; else echo 'ROLLBACK;'; fi

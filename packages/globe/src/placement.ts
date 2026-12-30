@@ -47,7 +47,8 @@ export function settle(globe: PlacedGlobe): PlacedGlobe {
 
 /**
  * 0-63: which species are more common in this 5 km cell. About 300,000 cells of the Earth share every number, so it
- * says nothing about the place. It is the only thing about the placement that leaves the phone.
+ * says nothing about the place. It is the only number made from the centre that leaves the phone with a command.
+ * All that leaves: ADR 003.
  */
 export function flavourOf(center: LatLng): number {
   const step = BALANCE.spawn.regionCellM / M_PER_DEG;

@@ -6,7 +6,10 @@ import { ROUND, SHADOW, SPACE, seam } from '../theme/tokens.ts';
 import { qrShape } from './qr-path.ts';
 
 export interface QrCodeProps {
-  /** An invitation link or a pairing code. Never put a name or a place in it. */
+  /**
+   * An invitation, a pairing code, the signs of a friend, or the place of a globe (`encodeShare`). A place is only shown
+   * in the rooms of the grown-ups and never saved as a picture. Never a name.
+   */
   value: string;
   size?: number;
   label: string;

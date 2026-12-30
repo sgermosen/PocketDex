@@ -3,7 +3,7 @@
  * and only the one in which somebody types: nothing may move because a keyboard from somewhere else is just closing.
  */
 import type { ComponentRef, RefObject } from 'react';
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, LayoutChangeEvent, ScrollView, View } from 'react-native';
 import { AppState, Keyboard, Platform } from 'react-native';
 import { create } from 'zustand';
@@ -18,6 +18,7 @@ interface Place {
   width: number;
 }
 const usePlace = create<Place>(() => ({ keyboard: null, floor: 0, width: 0 }));
+const pointsOf = ({ keyboard, floor, width }: Place): number => coveredBy(keyboard, { floor, width });
 
 /** onLayout of the root of the app: how far down we draw. */
 export const measureFloor = ({ nativeEvent: { layout } }: LayoutChangeEvent): void =>
@@ -27,15 +28,23 @@ let listening = false;
 function listen(): void {
   if (listening) return;
   listening = true;
-  const came = ({ endCoordinates }: KeyboardEvent): void => usePlace.setState({ keyboard: endCoordinates });
-  const went = (): void => usePlace.setState({ keyboard: null });
-  Keyboard.addListener('keyboardDidShow', came);
-  Keyboard.addListener('keyboardDidHide', went);
+  const came = (event: KeyboardEvent): void => {
+    // iOS tells how it moves, and what we make smaller moves along with it. Android comes when it is there and says 0
+    Keyboard.scheduleLayoutAnimation(event);
+    usePlace.setState({ keyboard: event.endCoordinates });
+  };
+  const went = (event?: KeyboardEvent): void => {
+    if (event) Keyboard.scheduleLayoutAnimation(event);
+    usePlace.setState({ keyboard: null });
+  };
   if (Platform.OS === 'ios') {
-    // iOS says it before the keyboard moves, so we are there at the same time
     Keyboard.addListener('keyboardWillShow', came);
     Keyboard.addListener('keyboardWillChangeFrame', came);
     Keyboard.addListener('keyboardWillHide', went);
+  } else {
+    // sent again when suggestions or pictures make it higher
+    Keyboard.addListener('keyboardDidShow', came);
+    Keyboard.addListener('keyboardDidHide', went);
   }
   // an app that was put away in the middle of a word does not always hear that the keyboard has gone
   AppState.addEventListener('change', (state) => {
@@ -43,10 +52,10 @@ function listen(): void {
   });
 }
 
-/** Points at the lower edge of the screen that the keyboard hides right now, safe edge included. 0 = there is none. */
+/** Points at the lower edge of the screen that the keyboard hides right now, the safe edge included. 0 = there is none. */
 export function useKeyboard(): number {
   useEffect(listen, []);
-  return usePlace(({ keyboard, floor, width }) => coveredBy(keyboard, { floor, width }));
+  return usePlace(pointsOf);
 }
 
 /** For tests in the browser, where no keyboard ever opens. */
@@ -55,55 +64,91 @@ export function pretendKeyboard(height: number): void {
   usePlace.setState({ keyboard: height > 0 ? { screenY: floor - height, width, height } : null });
 }
 
-type Field = ComponentRef<typeof View>;
+type Box = ComponentRef<typeof View>;
+/** What a frame is for the fields that lie in it. */
 export interface Typing {
-  /** Somebody types here: from now on the frame makes room. */
-  started: () => void;
-  /** Scrolls until the whole field can be seen. */
-  reveal: (field: Field) => void;
+  /** Somebody types in this field now: the frame makes room and keeps the whole field in view. */
+  here: (field: Box) => void;
+  over: (field: Box) => void;
 }
 const TypingContext = createContext<Typing | null>(null);
 export const TypingProvider = TypingContext.Provider;
 export const useTyping = (): Typing | null => useContext(TypingContext);
 
-/** For frames. covered = points to keep free at the lower edge, 0 while nobody types in this one. */
-export function useKeyboardRoom(): { covered: number; started: () => void } {
+/** For page, sheet and question: the points to keep free at the lower edge, 0 while nobody types in this one. */
+export function useRoomToType(): { covered: number; typing: Typing } {
   const around = useTyping();
   const points = useKeyboard();
   const [mine, setMine] = useState(false);
+  const field = useRef<Box | null>(null);
+  const typing = useMemo(
+    (): Typing => ({
+      here(box) {
+        field.current = box;
+        setMine(true);
+        around?.here(box);
+      },
+      over(box) {
+        if (field.current === box) field.current = null;
+        // the room stays until the keyboard has gone: the next field is often only a touch away
+        if (pointsOf(usePlace.getState()) === 0) setMine(false);
+        around?.over(box);
+      },
+    }),
+    [around],
+  );
+  // the back button of Android closes the keyboard and leaves the field awake: the next touch brings it back
   useEffect(() => {
-    if (points === 0) setMine(false);
+    if (points === 0 && !field.current) setMine(false);
   }, [points]);
-  const started = useCallback(() => {
-    setMine(true);
-    around?.started();
-  }, [around]);
-  return { covered: mine ? points : 0, started };
+  // a screen that falls asleep does not hear when the keyboard goes
+  useEffect(() => () => setMine(false), []);
+  return { covered: mine ? points : 0, typing };
 }
 
-/** Between the field and the edges of what can be seen. */
-const AIR = 12;
-interface ScrollPlace {
+/** Between the field and the edges of what can be seen: as wide as the soft edge of a long text. */
+const AIR = SPACE.large;
+export interface InView {
+  typing: Typing;
   /** A view of exactly the size of the ScrollView. */
-  window: RefObject<Field | null>;
+  frame: RefObject<Box | null>;
   list: RefObject<ComponentRef<typeof ScrollView> | null>;
-  /** How far it is scrolled now. */
-  at: () => number;
-  /** Points at the top of the window that belong to the clock of the phone or the HUD. */
-  hidden?: number;
+  /** The window or what lies in it has another size now: the field shall still be seen. */
+  keep: () => void;
 }
-/** For frames that scroll. */
-export function useReveal({ window, list, at, hidden = 0 }: ScrollPlace): (field: Field) => void {
+/** For what scrolls in a frame. at = how far it is scrolled now, hidden = points at the top that belong to the clock of the phone or to the HUD. */
+export function useFieldInView(at: () => number, hidden: number): InView {
   const { calm } = useTheme();
-  return useCallback(
-    (field) =>
-      window.current?.measureInWindow((_x, top, _width, height) =>
-        field.measureInWindow((_left, y, _wide, own) => {
-          const free = { top: top + hidden + AIR, bottom: top + height - AIR };
-          const points = scrollNeeded({ top: y, height: own }, free);
-          if (points !== 0) list.current?.scrollTo({ y: Math.max(0, at() + points), animated: !calm });
-        }),
-      ),
-    [window, list, at, hidden, calm],
+  const around = useTyping();
+  const field = useRef<Box | null>(null);
+  const frame = useRef<Box | null>(null);
+  const list = useRef<ComponentRef<typeof ScrollView> | null>(null);
+  const keep = useCallback((): void => {
+    const box = field.current;
+    if (!box) return;
+    frame.current?.measureInWindow((_x, top, _width, height) =>
+      box.measureInWindow((_left, y, _wide, own) => {
+        const free = { top: top + hidden + AIR, bottom: top + height - AIR };
+        const way = scrollNeeded({ top: y, height: own }, free);
+        if (way !== 0) list.current?.scrollTo({ y: Math.max(0, at() + way), animated: !calm });
+      }),
+    );
+  }, [at, hidden, calm]);
+  const latest = useRef(keep);
+  latest.current = keep;
+  const typing = useMemo(
+    (): Typing => ({
+      here(box) {
+        field.current = box;
+        around?.here(box);
+        latest.current();
+      },
+      over(box) {
+        if (field.current === box) field.current = null;
+        around?.over(box);
+      },
+    }),
+    [around],
   );
+  return { typing, frame, list, keep };
 }

@@ -107,4 +107,9 @@ fields today: on the map, behind every meeting and in every match. You write one
 - [ ] All files are tidy, have a `memory`, and are pushed
 
 ## Where it stands
-Just started.
+- **Backyard Wilds is finished** (grass-blade-tree, daisy-parasol, flowerpot-house): four looks passed, no warnings, tidy. Nothing left to repair.
+- *The ladybird walks up the longest blade towards the drop* instead of sitting at the root: red next to blue high up is what one sees when the tree is small, and it tells a story.
+- *The blades fade from #2f8055 to #d6f47e*, not in the greens of the brief: those are the colour of the ground, and the tree melted into it.
+- *`nu` and `nv` are used after all*, but only to take triangles **away** from small parts and long tubes. Everything shares 3,600 triangles; without this the factory builds at 40 % and big round things get corners.
+  Aim at a quality of 0.75 or more. Petals and biscuits: a `row` of `ball`s on a path of five points from u 0 to u 1 (with `closed` and four points it runs back and leaves a gap).
+- *A part that bends towards the viewer or away needs no `up`*: with one the blade folds where the path turns into its direction.

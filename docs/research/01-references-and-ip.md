@@ -137,7 +137,7 @@ Checked: web, trademark index sites, game stores, npm, PyPI. **Not checked:** of
 **Recommendation.** *Mirabrilla* is Spanish "mira, brilla" (look, it shines) and echoes "maravilla" and "brilliant". Reveal line: "Look… it shines!" / "¡Mira… brilla!". *Brumigos* is "bruma" (mist) + "amigos": friends from the mist.
 
 **DO**
-- Keep code names neutral (`@game/…`; the old `glimlings` names are gone) and the public names in one file, `brand.json`, so that a refused trademark costs one edit and not a search through item and quest texts.
+- Keep code names neutral (`@game/…`; the old `glimlings` names are gone) and the public names in `brand.json`. The texts spell them out as well: a new name is an afternoon of work today (see the [story bible](../STORY_BIBLE.md)) and a van full of paper later.
 - Before launch, a lawyer searches classes 9 (software), 28 (toys) and 41 (entertainment) in the US, EU, UK and Latin America, then registers.
 
 ## Sources

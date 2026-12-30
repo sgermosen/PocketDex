@@ -175,7 +175,7 @@ A turn-based contest where both teams cheer until the other side is so moved tha
 | Handshake, duet ribbon, talk prompts | On one phone | - |
 | Family quest | Everybody's metres and creatures add up, one after the other | No ranking between members |
 | Family Cheer-Off | Invite code | Only friends and family |
-| Gifts | One a day per friend: a treat and a picture message | No free text anywhere |
+| Gifts | One a day per friend and family member, five in all: a picture message and, if you like, a treat from your own bag | No free text anywhere. A gift waits until somebody opens it |
 | **Trades** | Both show, both confirm, a grown-up approves | Only friends approved by a grown-up. Starters, guest and shop creatures cannot be traded |
 | Friends | Friend code, both grown-ups approve | Nicknames are generated from word lists |
 

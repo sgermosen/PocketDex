@@ -1,13 +1,13 @@
 ---
 document: refunds
-version: 2026-12-24
+version: 2026-12-30
 language: es
 status: BORRADOR. No lo ha aprobado ningún abogado. No publicar.
 ---
 
 # Compras y devoluciones
 
-Versión 2026-12-24 · válida desde {{EFFECTIVE_DATE}} · [English](../en/refunds.md) · [Condiciones de uso](terms-of-use.md)
+Versión 2026-12-30 · válida desde {{EFFECTIVE_DATE}} · [English](../en/refunds.md) · [Condiciones de uso](terms-of-use.md)
 
 ## En pocas palabras
 
@@ -32,8 +32,9 @@ Está en Familia → Personas adultas → Tienda familiar. Los menores no ven pr
 ## Tus límites
 
 - Encender o apagar las compras: Familia → Personas adultas → Reglas.
-- El límite de un mes es 10 al principio y nunca más de 30, en la moneda del precio. Un límite más alto empieza a las 24 horas. Uno más bajo, enseguida.
-- Un menor puede pedir algo. Solo se compra con tu sí.
+- El límite de un mes es de 10 dólares estadounidenses al principio y nunca más de 30. Contamos en dólares porque los precios cambian de un país a otro; la aplicación te muestra
+  más o menos cuánto es en tu moneda. Un límite más alto empieza a las 24 horas. Uno más bajo, enseguida.
+- Los menores no ven la tienda ni los precios, y el juego nunca les dice que te pidan algo.
 
 ## Recuperar tu dinero
 

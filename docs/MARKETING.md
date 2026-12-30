@@ -121,7 +121,7 @@ ones of the game (`packages/content/src/es`): _Ouchitect_ is _Ayquitecto_ there.
 
 ### Before the first poster is printed
 
-- [ ] A lawyer has cleared the names ([T-001](../tasks/T-001-search-and-register-the-names.md)). A new name is one file today and a van full of paper later
+- [ ] A lawyer has cleared the names ([T-001](../tasks/T-001-search-and-register-the-names.md)). A new name is an afternoon of work today (see the [story bible](STORY_BIBLE.md)) and a van full of paper later
 - [ ] Every line of section 3 is true in the version that people download
 - [ ] Apple nomination sent by 15 February: Apple asks for two to three weeks at least, up to three months [M13]
 - [ ] Map packs of both countries come from our own server
@@ -326,7 +326,7 @@ complete.
 | **A parent tries the game at 21:00, when the children sleep** | "It does not work" in the first reviews | Solved: the quiet hours from 20:00 to 07:00 count for children only. Who says at the start that they are a grown-up may play in the evening                                           |
 | The charm of the new is gone                                  | Week 6 below half of week 2             | Talk to five families before writing one more post                                                                                                                                    |
 | The press calls us "X for children"                           | First headline                          | One sentence is ready: "Ours takes two players, and it knows when it is bedtime." No comparison from our side                                                                         |
-| Names collide with somebody's trademark                       | Letter from a lawyer                    | No printing before T-001. The name stands in one file, `brand.json`                                                                                                                   |
+| Names collide with somebody's trademark                       | Letter from a lawyer                    | No printing before T-001. A new name is an afternoon of work today (see the [story bible](STORY_BIBLE.md)) and a van full of paper later                                              |
 | **Somebody sells our creatures**                              | A shirt with our sock                   | Today the MIT licence covers everything in the repository, also the figures. Decide **before the repository becomes known**: figures and names under another licence, or accept it. ⚖ |
 | PEGI writes "Pressure to Play" next to our promise            | Result of the questionnaire             | [Decision 4 in AGE_RATING](store/AGE_RATING.md) before the form is filled in                                                                                                          |
 | The owner's home address stands in both stores                | The page of the store                   | Company or business address before anything is sold ([store/README](store/README.md#4-settings-of-the-store-pages))                                                                   |

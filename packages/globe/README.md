@@ -6,7 +6,7 @@ Everything about the map that must stay on the phone. Pure TypeScript, no React,
 // placement ------------------------------------------------------------------------------------------------
 interface PlacedGlobe { center: LatLng; radiusM: number; salt: string }      // salt = base64url of 16 random bytes
 newSalt(random: (n: number) => Uint8Array): string
-flavourOf(center: LatLng): number                                            // 0-63, from the 5 km cell; the only thing that leaves
+flavourOf(center: LatLng): number                                            // 0-63, from the 5 km cell; leaves the phone with a command
 encodeShare(globe: PlacedGlobe): string                                      // QR text "MB1:..." with a checksum, phone to phone only
 decodeShare(text: string): PlacedGlobe | null
 
@@ -63,7 +63,8 @@ World axes in 3D: `x = east`, `z = -north`, `y = up`, one unit = one metre.
 - `neighbours` and `wellsNear` remember where personal creatures stand, per `GlobeMap` object. Keep one object and do not copy it.
 - `Neighbour.hidden`: "snowfall" globes, draw a small heap of snow until the player is close. `Neighbour.windy`: it has drifted a
   few metres this half hour.
-- `WellPlace.at` and `Neighbour.from` go into the commands as they are. Nothing else about a place may leave the phone.
+- `WellPlace.at` and `Neighbour.from` go into the commands as they are. Of a place only the slot, its ring and "well or not" may leave the
+  phone ([ADR 003](../../docs/adr/003-position-stays-on-the-phone.md)).
 
 ### Walking
 

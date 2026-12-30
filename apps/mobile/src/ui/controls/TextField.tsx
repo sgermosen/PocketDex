@@ -1,8 +1,10 @@
-import { useId, useState } from 'react';
+import type { ComponentRef, Ref } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { TextInputProps } from 'react-native';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
+import { useTyping } from '../keyboard.ts';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
 import { SHADOW, SPACE, TOUCH } from '../theme/tokens.ts';
@@ -29,18 +31,30 @@ export interface TextFieldProps
   /** What is not right yet, as a friendly sentence. */
   problem?: string | undefined;
   icon?: IconName;
+  /** For the way to the next field: returnKeyType="next" on the first one, and its onSubmitEditing calls focus() on the second one. */
+  ref?: Ref<ComponentRef<typeof TextInput>>;
 }
 
 /**
  * Only for grown-ups. Children never type: names are chosen from lists, codes are pictures. That is why this field
  * looks like a form and not like a toy.
  */
-export function TextField({ label, hint, problem, icon, ...input }: TextFieldProps) {
+export function TextField({ label, hint, problem, icon, ref, ...input }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   const id = useId();
+  const typing = useTyping();
+  const field = useRef<ComponentRef<typeof View>>(null);
   const note = problem ?? hint;
+
+  useEffect(() => {
+    const box = field.current;
+    if (!focused || !box) return;
+    typing?.here(box);
+    return () => typing?.over(box);
+  }, [focused, typing]);
+
   return (
-    <View style={styles.field}>
+    <View ref={field} style={styles.field}>
       <Words kind="label" nativeID={id}>
         {label}
       </Words>
@@ -48,6 +62,9 @@ export function TextField({ label, hint, problem, icon, ...input }: TextFieldPro
         {icon ? <Icon name={icon} size={24} color={colours.inkSoft} /> : null}
         <TextInput
           {...input}
+          {...(ref ? { ref } : {})}
+          // the keyboard stays where it is on the way to the next field
+          submitBehavior={input.returnKeyType === 'next' ? 'submit' : 'blurAndSubmit'}
           accessibilityLabel={label}
           accessibilityLabelledBy={id}
           {...(note ? { accessibilityHint: note } : {})}
@@ -100,6 +117,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     paddingVertical: 0,
     outlineWidth: 0,
+    outlineColor: 'transparent',
   },
   note: { flexDirection: 'row', gap: 6, alignItems: 'center' },
   grow: { flex: 1 },

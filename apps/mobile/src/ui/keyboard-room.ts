@@ -8,6 +8,9 @@ export interface KeyboardFrame {
   height: number;
 }
 
+/** What may lie below a keyboard that is closed into the lower edge: the bar with the three buttons of Android. */
+const BAR = 64;
+
 /**
  * Points at the lower edge that the keyboard hides. `floor` is the lower edge of what we draw. Its height alone would be wrong: iOS
  * counts the safe edge and Android does not, some older Androids make the window smaller by themselves, and of the keyboard on a
@@ -16,8 +19,10 @@ export interface KeyboardFrame {
 export function coveredBy(keyboard: KeyboardFrame | null, { floor, width }: { floor: number; width: number }): number {
   // some phones say goodbye with a frame full of zeros
   if (!keyboard || keyboard.height <= 0) return 0;
-  // the small keyboard that floats over a tablet can be pushed aside
-  if (keyboard.width > 0 && keyboard.width < width * 0.9) return 0;
+  const narrow = keyboard.width > 0 && keyboard.width < width * 0.9;
+  const raised = floor - keyboard.screenY - keyboard.height > BAR;
+  // it floats over a tablet, where people push it aside themselves
+  if (narrow || raised) return 0;
   return Math.max(0, Math.round(floor - keyboard.screenY));
 }
 

@@ -75,7 +75,7 @@ What of this is not built yet stands in [`tasks/`](../tasks/README.md): trades (
 | **1 Complete game** | All worlds, creatures, screens, server, console, tests | A guest can go from "blow on the lantern" to a festival legend; families trade and cheer together |
 | **2 Hardening** | Security review, balance, accessibility, performance, store texts | No open critical finding; targets of GAME_DESIGN section 16 are met |
 | **3 Family playtest** | 8 families, 2 weeks, real phones | 70 % go out again without being asked; no safety incident |
-| **4 Soft launch** | One Spanish-speaking and one English-speaking country, own server and accounts | Crash-free 99.5 %, played-together share above 60 % |
+| **4 Soft launch** | One Spanish-speaking and one English-speaking country, own server and accounts | Crash-free 99.5 % (Android vitals in the Play Console and Crashes in App Store Connect; the app itself reports nothing), played-together share above 60 % |
 | **5 Launch and seasons** | A new globe every quarter, festivals every month | [ROADMAP.md](ROADMAP.md) |
 
 ## 8. What only the owner can do

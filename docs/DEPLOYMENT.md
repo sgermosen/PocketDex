@@ -239,7 +239,7 @@ docker run --rm --entrypoint age-keygen mirabrilla-backup > backup-private-key.t
 docker run --rm -i --entrypoint age-keygen mirabrilla-backup -y < backup-private-key.txt > backup_public_key
 ```
 
-Put the whole folder into the vault, then delete it from the computer. `ASSET_PRIVATE_KEY` is only for the machine that builds the models, never for the server.
+Put the whole folder into the vault, then delete it from the computer. `ASSET_SIGNING_KEY` is only for the machine that builds the models, never for the server.
 
 `sh infra/setup.sh production` makes the others on the server: database passwords, `data_keys`, `lookup_key`, `password_peppers`.
 **Put the last three into the vault on the same day.** No backup contains them, and without them nobody can ever log in again.
@@ -506,6 +506,7 @@ Everything in the console works within a minute, without a new app, and is writt
 | **One of the two stores**                               | `STORE_PROVIDERS=apple` (or `google`) in `production.env`, then `sh infra/deploy.sh`                                   | Phones of the other kind cannot buy                                                                               |
 | **Trading**                                             | `CLOSED_PATHS=/v1/trades /v1/trades/*`                                                                                 | "Try again later". No creature is lost, open offers wait                                                          |
 | **Gifts and picture messages**                          | `CLOSED_PATHS=/v1/gifts /v1/gifts/*`                                                                                   | Same                                                                                                              |
+| **Friends**: new ones, and the list                     | `CLOSED_PATHS=/v1/friends /v1/friends/*`                                                                               | Same. Who is friends stays friends: close gifts and trades as well to stop all contact                            |
 | **New accounts**                                        | `CLOSED_PATHS=/v1/auth/register`                                                                                       | "Try again later". Playing without an account goes on                                                             |
 | **A creature**                                          | Console → Live → Creatures → switch                                                                                    | It does not come any more. Who has it keeps it                                                                    |
 | **A festival**                                          | Console → Live → Festivals → switch                                                                                    | It ends. Finished quests still give their reward                                                                  |

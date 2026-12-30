@@ -39,14 +39,14 @@ Add it to `realmModules` in [`realms/index.ts`](../../packages/content/src/realm
 | 40 creatures | `looks/creatures/*.json`, see [ADD_A_CREATURE](ADD_A_CREATURE.md) | `haiku`, ten at a time |
 | 8 to 12 props (trees, houses, lamps of that world) | `looks/props/*.json` | `haiku` |
 | Music `<globe>` in four layers | `packages/sound-factory/src/music/` | `sonnet` |
-| Names and texts in other languages | `packages/i18n`, see [TRANSLATE](TRANSLATE.md) | `local` |
+| Names and texts in other languages | `packages/content/src/<language>/`, see [TRANSLATE](TRANSLATE.md) | `local` |
 
 ## 4. Prove it
 
 ```bash
 npm run content:check
-npm run simulate -- --globe <globe>     # days until finished, share of stages done at the first try
+npm run simulate                        # all habits, all globes: every target must stay green
 npm run assets && npm run dev           # then walk through it in the harness
 ```
 
-A pack with the same name is built automatically and downloads when a family unlocks the globe.
+A pack with the same name is built automatically and downloads while the family is at the last stage of the globe before.

@@ -64,7 +64,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | Figure | `profile.avatar` | Same. It can wear glasses or a hearing aid or use a wheelchair. That is a choice of a toy; we draw no conclusion from it | C / P | Profile | Family, friends, support |
 | Age group: 4-6, 7-9, 10-17, 18 and older | `profile.ageBand` | Protection, texts, walking goals | C / P | Profile | Family, support |
 | Language, how much help | `profile.locale`, `helper` | Texts, difficulty | C / P | Profile | Support |
-| Friend code | `players.friend_code` | Friends type it | C / P | Profile | Own family |
+| Friend code | `players.friend_code` | Friends type it. Whoever has it sees the invented name and the figure, nothing else | C / P | Profile | Own family |
 | First and last day in the game | `created_at`, `last_day` | Delete unused accounts, "last seen" for the family | C / P | Profile | Family, support |
 | Paused | `suspended` | Fair play | I | Profile | Own, support |
 
@@ -100,14 +100,14 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 
 ### E. Playing with others
 
-These tables did not exist on 24 December 2026. The rules below are the promise of the notice: build them like this.
+Friends, questions and gifts are built, trades and playing on several phones not yet. The rules below are the promise of the notice: build them like this.
 
 | Data | Why | Basis | Kept | Sees |
 |---|---|---|---|---|
-| Friends: which two players, state, who said yes | Only known families meet | C / P | Until somebody ends it | Both families |
-| Questions to parents and their answer | Consent for each friend and trade | C / P | 90 days after the answer | Parents |
+| Friends: which two players, who wants it, which grown-up said yes, when (`friendships`) | Only known families meet | C / P | Until somebody ends it. A request that nobody finishes: 90 days | Both families that they are friends. Who said yes and when: only the own family, in the export |
+| Questions to parents and their answer (`approvals`), day of the last mail about one (`accounts.asked_on`) | Consent for each friend and trade, at most one mail a day | C / P | 90 days after the answer. An open one goes with the request. The day: with the account | Parents |
 | Trades: two creatures without their names, state | Trade safely | C / P | 90 days after the end | Both sides, parents |
-| Gifts with one of twelve fixed pictures | Joy | C / P | 90 days | Both sides |
+| Gifts: one of twelve fixed pictures, perhaps a treat, the day (`gifts`) | Joy | C / P | 90 days after it was opened. What nobody has opened waits, at most until the friendship ends | Both sides. Never at what time the other one plays |
 | Playing on several phones, picture messages there | One Cheer-Off | C / P | Only in memory, until it ends | Members |
 
 ### F. Money
@@ -126,7 +126,7 @@ These tables did not exist on 24 December 2026. The rules below are the promise 
 | Random device number, made by the app. No serial number, no advertising number | `devices.id` | Stay logged in, list of phones, slow down misuse | I | With the login, then up to 60 days | Support. Parents see "a phone, iOS, last used on Sunday" |
 | iOS or Android, proof of the genuine app, failed proofs | `devices` | Keep out copies and robots | I | Same | Support, own export |
 | Login | `sessions`: hash of the key, days | Stay logged in | C / P, I | Logout, or 90 days after the last use, 12 months on a child's phone | Parents |
-| Counters against guessing | `attempts` and memory, by device or **shortened** address | Security | I | Minutes to 24 hours | Nobody |
+| Counters against guessing | `attempts` and memory, by device or **shortened** address | Security | I | Minutes to 24 hours. How often somebody has asked the same person to be friends: 7 days, only as a keyed hash of the two | Nobody |
 | Line in the log: kind of request, result, duration, shortened address. **Never** a body, a token, a map square | Output of the server | Find errors | I | 7 days, see section 6 | Operator |
 
 ### H. Without a person
@@ -180,9 +180,9 @@ above the 3 km² which [Google calls "approximate"](https://developer.android.co
 | Address never confirmed: 14 days | - | **No job** (G3) |
 | Signs of automatic play: 180 days | `SIGNAL_DAYS` | Yes |
 | Phones without a login: 60 days | `DEVICE_DAYS` | Yes |
-| Moves: 8 days, seeds: 30 days, codes: minutes to 72 hours | `removeExpired`, `removeOld` | Yes |
+| Moves: 8 days, seeds: 30 days, codes: minutes to 72 hours, counters: up to 7 days | `removeExpired`, `removeOld` | Yes |
 | Orders: 10 years | `settlement.forgetOld` | Yes, if the tax adviser agrees |
-| Friends, gifts, trades, questions: 90 days after the end | - | Not built yet |
+| Opened gifts, answered questions, requests that nobody has finished: 90 days | `CONTACT_DAYS` | Yes. Trades are not built yet |
 | Logs: 7 days | The weekly line in the `crontab`, [DEPLOYMENT 6.3](../DEPLOYMENT.md#63-the-first-start): fresh containers, so the old lines are gone | Only if somebody has added this line. The checklist asks for it |
 
 COPPA wants a written rule like this one [inside the notice for parents](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.10). It is section 2 of our privacy notice.

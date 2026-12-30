@@ -1,6 +1,6 @@
 import { createTranslator } from '@game/i18n';
 import { useEffect } from 'react';
-import { BackHandler, Linking, Platform } from 'react-native';
+import { BackHandler, Keyboard, Linking, Platform } from 'react-native';
 import { useStore } from 'zustand';
 import { grownUpGate } from '../services/grown-up/gate.ts';
 import { services } from '../services/index.ts';
@@ -31,6 +31,17 @@ export function useSystemBack(): void {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => dismissQuestion() || nav.systemBack());
     return () => listener.remove();
   }, []);
+}
+
+/** Whoever goes somewhere else has finished typing. A page under a sheet is still awake and would keep the keyboard. */
+export function useEndOfTyping(): void {
+  useEffect(
+    () =>
+      navStore.subscribe(({ stack }, before) => {
+        if (front(stack)?.key !== front(before.stack)?.key) Keyboard.dismiss();
+      }),
+    [],
+  );
 }
 
 /** Whoever walks does not touch the phone for a long time and is still there. App.tsx tells the touches. */

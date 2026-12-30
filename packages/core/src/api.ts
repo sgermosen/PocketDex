@@ -190,6 +190,8 @@ export interface MemberInfo {
   level: number;
   /** Local day of the last visit, never an exact time or place. */
   lastDay?: string;
+  /** Paused by the support team. Only grown-ups are told this about somebody. */
+  suspended?: true;
 }
 
 export interface FamilyInfo {
@@ -247,12 +249,19 @@ export interface MeResponse {
   me: MemberInfo;
   family: FamilyInfo;
   safety: SafetySettings;
+  /** false: whatever needs a confirmed address answers 'emailUnverified'. Children have none and get true. */
   emailVerified: boolean;
+  /** Own address, only for grown-ups. The phone shows it and never stores it. */
+  email?: string;
   /** Code that friends can type; approved by a grown-up. */
   friendCode: string;
   pendingApprovals: number;
+  /** A higher limit of the month that waits for its 24 hours. */
+  nextCap?: { cents: number; at: number };
   /** Set while the account waits for its deletion. 'POST /v1/account/keep' takes it back. */
   deleteAfter?: number;
+  /** Paused by the support team. Account, export and deletion still work, everything else is refused. */
+  suspended?: true;
 }
 
 // ---------------------------------------------------------------- game state
@@ -341,6 +350,7 @@ export interface GiftInfo {
   createdAt: number;
 }
 
+/** Nothing makes a `purchase`: children see no store and cannot ask for one (charter E9). */
 export type ApprovalKind = 'friend' | 'trade' | 'purchase';
 export interface ApprovalInfo {
   id: string;
@@ -356,6 +366,7 @@ export interface ApprovalInfo {
 }
 
 export interface FamilyQuestInfo {
+  /** Week in which this quest came. It has no end and waits until the jar is full: never show it. */
   weekKey: string;
   title: string;
   text: string;

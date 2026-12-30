@@ -159,6 +159,8 @@ export interface ApiRoutes {
   // ---------------------------------------------------------------- family store
   'GET /v1/shop/orders': { reply: OrderInfo[] };
   'POST /v1/shop/orders': { body: CreateOrderRequest; reply: CreateOrderResponse };
+  /** The payment sheet was closed: the limit of the month is free again. Never while the store still decides. */
+  'DELETE /v1/shop/orders/:id': { reply: Ok };
   'POST /v1/shop/orders/:id/confirm': {
     body: ConfirmOrderRequest;
     reply: { order: OrderInfo; player?: PlayerResponse };

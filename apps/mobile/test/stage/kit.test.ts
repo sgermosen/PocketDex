@@ -1,43 +1,8 @@
 import { readGlb, writeGlb } from '@game/glb';
 import { describe, expect, it } from 'vitest';
-import type { Modeller } from '../../src/stage/clay/kit.ts';
 import { curve, modeller, soften } from '../../src/stage/clay/kit.ts';
+import { agreement, volume } from './solid.ts';
 
-/** Volume enclosed by the triangles: positive only when they all look outwards. */
-function volume(kit: Modeller): number {
-  const part = kit.document('test').meshes[0]!.parts[0]!;
-  const p = (i: number) => [part.positions[i * 3]!, part.positions[i * 3 + 1]!, part.positions[i * 3 + 2]!] as const;
-  let sum = 0;
-  for (let i = 0; i < part.indices.length; i += 3) {
-    const [a, b, c] = [p(part.indices[i]!), p(part.indices[i + 1]!), p(part.indices[i + 2]!)];
-    sum +=
-      (a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0])) /
-      6;
-  }
-  return sum;
-}
-/** Share of the corners whose normal looks to the same side as their triangle. */
-function agreement(kit: Modeller): number {
-  const part = kit.document('test').meshes[0]!.parts[0]!;
-  const p = (i: number) => [part.positions[i * 3]!, part.positions[i * 3 + 1]!, part.positions[i * 3 + 2]!] as const;
-  const n = (i: number) => [part.normals![i * 3]!, part.normals![i * 3 + 1]!, part.normals![i * 3 + 2]!] as const;
-  let good = 0;
-  let all = 0;
-  for (let i = 0; i < part.indices.length; i += 3) {
-    const ids = [part.indices[i]!, part.indices[i + 1]!, part.indices[i + 2]!];
-    const [a, b, c] = ids.map(p) as [ReturnType<typeof p>, ReturnType<typeof p>, ReturnType<typeof p>];
-    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-    const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-    const face = [u[1]! * v[2]! - u[2]! * v[1]!, u[2]! * v[0]! - u[0]! * v[2]!, u[0]! * v[1]! - u[1]! * v[0]!];
-    if (Math.hypot(...face) < 1e-9) continue;
-    for (const id of ids) {
-      all++;
-      const m = n(id);
-      if (m[0] * face[0]! + m[1] * face[1]! + m[2] * face[2]! > 0) good++;
-    }
-  }
-  return good / all;
-}
 const look = { color: '#ffcc88' };
 
 describe('modelling kit', () => {

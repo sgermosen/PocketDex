@@ -1,7 +1,9 @@
 # Story bible
 
-Everything a writer or a creature designer needs. Public names live in [`brand.json`](../brand.json); if the brand
-changes, only that file and the locale files change.
+Everything a writer or a creature designer needs. Public names live in [`brand.json`](../brand.json), but the texts spell
+them out as well. A new name means `brand.json` **and** about 150 files:
+`git grep -il "mirabrilla\|brumigo" -- ':!tasks' ':!docs/journal'`. The name of the database, its user and the containers in
+`infra/` stay, families never see them.
 
 ## 1. The idea in one breath
 

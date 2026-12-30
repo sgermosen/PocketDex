@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { create } from 'zustand';
 import type { ButtonKind } from '../controls/Button.tsx';
@@ -8,6 +9,7 @@ import { Button } from '../controls/Button.tsx';
 import { feel } from '../feel.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
+import { TypingProvider, useRoomToType } from '../keyboard.ts';
 import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
 import { mix } from '../theme/colour-math.ts';
@@ -15,6 +17,7 @@ import { colours } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
 import { Ink, ThemeProvider, useTheme } from '../theme/theme.tsx';
 import { ROUND, SHADOW, SPACE, seam } from '../theme/tokens.ts';
+import { ScrollWindow } from './ScrollWindow.tsx';
 
 export interface Answer {
   label: string;
@@ -45,6 +48,8 @@ let nextId = 1;
 /** Asks something and waits for the answer. Touching the background means no. */
 export const ask = (question: Question): Promise<boolean> =>
   new Promise((settle) => {
+    // whoever was typing on the page behind it has stopped for now
+    if (useQuestions.getState().waiting.length === 0) Keyboard.dismiss();
     useQuestions.setState((state) => ({ waiting: [...state.waiting, { ...question, id: nextId++, settle }] }));
   });
 /** Says something that needs one touch. */
@@ -89,6 +94,8 @@ export function Dialogs() {
 function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGone: () => void }) {
   const { calm, grownUp, accent } = useTheme();
   const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const { covered, typing } = useRoomToType();
   const t = useText();
   const here = useSharedValue(0);
   useEffect(() => {
@@ -123,34 +130,42 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
           }}
         />
       </Animated.View>
-      <View style={styles.middle} pointerEvents="box-none">
+      <View
+        style={[
+          styles.middle,
+          covered > 0 && { paddingTop: insets.top + SPACE.small, paddingBottom: covered + SPACE.medium },
+        ]}
+        pointerEvents="box-none"
+      >
         <Animated.View style={[styles.card, { maxHeight: height * 0.86 }, card]}>
           {grownUp ? null : <View style={seam(colours.stitch, 7, ROUND.huge)} />}
           <Ink value={colours.ink}>
-            <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-              {asked.picture ??
-                (asked.icon ? (
-                  <View
-                    style={[
-                      styles.patch,
-                      {
-                        backgroundColor: mix(accent.face, colours.paperLight, 0.76),
-                        borderColor: mix(accent.face, colours.paper, 0.4),
-                      },
-                    ]}
-                  >
-                    <Icon name={asked.icon} size={grownUp ? 44 : 72} />
-                  </View>
-                ) : null)}
-              <Words kind="title" align="center">
-                {asked.title}
-              </Words>
-              {asked.text ? (
-                <Words kind="body" align="center" color="soft">
-                  {asked.text}
+            <TypingProvider value={typing}>
+              <ScrollWindow style={styles.window} contentStyle={styles.content} soft={{ above: true, below: true }}>
+                {asked.picture ??
+                  (asked.icon ? (
+                    <View
+                      style={[
+                        styles.patch,
+                        {
+                          backgroundColor: mix(accent.face, colours.paperLight, 0.76),
+                          borderColor: mix(accent.face, colours.paper, 0.4),
+                        },
+                      ]}
+                    >
+                      <Icon name={asked.icon} size={grownUp ? 44 : 72} />
+                    </View>
+                  ) : null)}
+                <Words kind="title" align="center">
+                  {asked.title}
                 </Words>
-              ) : null}
-            </ScrollView>
+                {asked.text ? (
+                  <Words kind="body" align="center" color="soft">
+                    {asked.text}
+                  </Words>
+                ) : null}
+              </ScrollWindow>
+            </TypingProvider>
             <View style={styles.answers}>
               <Button
                 label={yes.label}
@@ -184,6 +199,7 @@ const styles = StyleSheet.create({
   veil: { backgroundColor: colours.veil },
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: SPACE.large },
   card: {
+    flexShrink: 1,
     width: '100%',
     maxWidth: 420,
     backgroundColor: colours.paper,
@@ -195,6 +211,7 @@ const styles = StyleSheet.create({
     padding: SPACE.large,
     gap: SPACE.normal,
   },
+  window: { flexShrink: 1 },
   content: { alignItems: 'center', gap: SPACE.medium },
   patch: {
     width: 112,

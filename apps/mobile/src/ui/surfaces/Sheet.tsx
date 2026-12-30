@@ -5,6 +5,7 @@ import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { feel } from '../feel.ts';
+import { TypingProvider, useRoomToType } from '../keyboard.ts';
 import { useText } from '../text/useText.ts';
 import { colours } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
@@ -31,7 +32,8 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
   const closeLabel = useText()('common.button.close');
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const most = height - insets.top - SPACE.large;
+  const { covered, typing } = useRoomToType();
+  const most = height - insets.top - SPACE.large - covered;
   /** Distance of the upper edge from its open place. */
   const away = useSharedValue(height);
   const own = useSharedValue(most);
@@ -84,7 +86,12 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
         />
       </Animated.View>
       <Animated.View
-        style={[styles.panel, { maxHeight: most, paddingBottom: insets.bottom }, tall && { height: most }, panel]}
+        style={[
+          styles.panel,
+          { bottom: covered, maxHeight: most, paddingBottom: covered ? 0 : insets.bottom },
+          tall && { height: most },
+          panel,
+        ]}
         onLayout={(event) => {
           own.value = event.nativeEvent.layout.height;
         }}
@@ -103,9 +110,11 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
             </View>
           </View>
         </GestureDetector>
-        <Ink value={colours.ink}>{children}</Ink>
-        {/* paper below the edge, so that a springy sheet never shows a gap */}
-        <View style={styles.below} />
+        <TypingProvider value={typing}>
+          <Ink value={colours.ink}>{children}</Ink>
+        </TypingProvider>
+        {/* paper below the edge, so that a springy sheet never shows a gap, and behind the round corners of a keyboard */}
+        <View style={[styles.below, { height: 84 + covered }]} />
       </Animated.View>
     </View>
   );
@@ -115,7 +124,6 @@ const styles = StyleSheet.create({
   veil: { backgroundColor: colours.veil },
   panel: {
     position: 'absolute',
-    bottom: 0,
     width: '100%',
     maxWidth: 640,
     alignSelf: 'center',
@@ -147,7 +155,6 @@ const styles = StyleSheet.create({
     marginTop: -4,
     left: 0,
     right: 0,
-    height: 84,
     backgroundColor: colours.paper,
   },
 });

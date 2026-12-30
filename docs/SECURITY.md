@@ -11,7 +11,7 @@ fake their GPS position. It hurts nobody, and fighting it would need the locatio
 | Purchases | Fake receipts, replayed receipts, a child buying | Server checks the signed receipt with Apple/Google, unique transaction ids, order binding, grown-up gate, monthly cap |
 | Creatures, items, buttons | Bots or modified apps create or sell them | Server replays every command; spawns come from server seeds; nothing is transferable for money; trade limits |
 | 3D models, music, code | Repackaged clone with ads | Attestation: the API serves the genuine app only; signed packs; trademark and licence |
-| Accounts | Password guessing, stolen sessions | Argon2id-class hashing, rate limits, work challenge, signed requests, session list, revoke |
+| Accounts | Password guessing, stolen sessions | scrypt with a salt and a secret pepper, rate limits, work challenge, signed requests, session list, revoke |
 | Admin console | One stolen password | Separate accounts, mandatory one-time codes, roles, audit log, four-eyes rule for large grants |
 
 ## 2. Anti-automation, in layers
@@ -27,7 +27,7 @@ fake their GPS position. It hurts nobody, and fighting it would need the locatio
 5. **Rate limits** by session, device, account and network, plus a **work challenge** (proof of work) for registration and login from
    devices that are not verified.
 6. **Atomic transfers.** Trades lock both rows in a fixed order, re-check ownership and approvals inside the transaction and write both sides or
-   none. Every order, trade and gift has an idempotency key.
+   none. Every order and trade has an idempotency key. A gift is harmless when it comes twice, because there is one row per pair and day.
 7. **Append-only ledger** of every coin, item and creature that enters or leaves an account, with the reason. It can be reconciled with the
    state (`npm run cli -w @game/server -- reconcile`).
 8. **Risk score** (0-100) from rules such as: perfect timing for hundreds of rounds, play for 20 hours, impossible luck, many accounts per
@@ -64,7 +64,7 @@ Apple Server Notifications v2 / Google real-time notifications ─► refunds an
 | Data | Stored | How | Kept |
 |---|---|---|---|
 | Grown-up's email | server | AES-256-GCM, plus a keyed hash (HMAC) for look-up | until deletion |
-| Password | server | scrypt/Argon2id with a unique salt and a pepper from the environment | until deletion |
+| Password | server | scrypt with a unique salt and a pepper from the environment (`apps/server/src/lib/passwords.ts`) | until deletion |
 | Child | server | generated nickname, age band, figure, progress | until deletion; inactive families 12 months |
 | Position, route, home | **device only**, secure storage, excluded from backups | never sent, blocked by schema and test | until the globe is moved |
 | Camera, photos, microphone | device only | AR frames are never saved unless a grown-up taps "save" | - |
@@ -75,7 +75,8 @@ Apple Server Notifications v2 / Google real-time notifications ─► refunds an
   `lat`, `lng`, `coords`; a test sends them on purpose.
 - **No third-party analytics, ads or crash SDK.** ViroReact's own telemetry is switched off at build time and checked in CI.
 - **Rights:** export and delete from the app, by the grown-up, without writing to anybody. Deletion runs within 30 days including backups.
-- **Consent:** children play offline as guests without any data leaving the phone. An account needs a verified grown-up and a consent version is stored.
+- **Consent:** children play as guests, and nothing about them or their game leaves the phone: it only asks for models, map squares and the
+  news of the day, without a name. An account needs a verified grown-up and a consent version is stored.
 - **Encryption keys** come from the environment (`DATA_KEYS`, newest first) and can be rotated without downtime.
 
 ## 5. Secrets
@@ -89,8 +90,10 @@ the secret store of your platform. Generate all own keys with `npm run cli -w @g
 ## 6. Children online
 
 No chat, no free text to others, no search for people, no profile pages, no photos, no map of other players, no contact upload. Friends need two
-grown-ups. A child's phone shows a small sign whenever location mode is on and when a grown-up looks at the report.
+grown-ups. The live map never works in the profile of a child. What grown-ups can see is no secret: the page `family` on a child's phone says
+it all the time, in one sentence, not only while somebody looks.
 
 ## 7. Reporting a problem
 
-Write to the address in [`brand.json`](../brand.json) (`supportEmail`). Please do not open public issues for vulnerabilities.
+Use the private form named in [`SECURITY.md`](../SECURITY.md) at the root, or write to the address in [`brand.json`](../brand.json)
+(`supportEmail`). Please do not open public issues for vulnerabilities.

@@ -99,7 +99,7 @@ export const BALANCE = {
     maxTrails: 12,
     /** Trails, stage gifts and called visitors stay this long. In plain words: resting costs nothing. */
     waitDays: 3650,
-    /** Way to the legend of a free globe, a gift of the weekly family quest. */
+    /** Way to the legend of a free globe, a gift of a finished family quest. */
     legendTrailM: 800,
   },
 

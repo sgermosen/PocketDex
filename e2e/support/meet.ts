@@ -1,8 +1,9 @@
 /**
- * Hands that draw a ribbon. For every screen with a <RibbonBoard>: the encounter, the welcome, the Glow-Up.
+ * Hands that draw a ribbon, for every screen with a <RibbonBoard>: the encounter, the welcome, the Glow-Up. And time for pictures.
  *
  *   await drawRibbon(game, 'circle');
  *   await drawDuet(game, 'heart');
+ *   await takeTime(game, 10);
  */
 import type { SealId, Vec2 } from '@game/core';
 import { SEAL_PATHS } from '@game/core';
@@ -54,3 +55,18 @@ export async function drawDuet(game: Game, seal: SealId): Promise<void> {
   await hand.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await hand.detach();
 }
+
+/**
+ * Beats that end by themselves last so many times longer from now on, so that there is time for a picture in both languages. What moves
+ * keeps its speed. 1 = as in the game.
+ */
+export const takeTime = (game: Game, times: number): Promise<void> =>
+  game.page.evaluate((factor) => {
+    const page = window as unknown as { longer?: number };
+    if (page.longer === undefined) {
+      const real = window.setTimeout.bind(window);
+      const longer = (then: () => void, ms = 0, ...rest: unknown[]) => real(then, ms * (page.longer ?? 1), ...rest);
+      window.setTimeout = longer as typeof window.setTimeout;
+    }
+    page.longer = factor;
+  }, times);

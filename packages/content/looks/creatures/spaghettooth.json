@@ -1,0 +1,118 @@
+{
+  "id": "spaghettooth",
+  "name": "Spaghettooth",
+  "memory": "The new gap in front turned out to be exactly one spaghetti wide, and dinner took until bedtime.",
+  "pal": {
+    "a": "#f08aa2",
+    "b": "#ffdc8c",
+    "t": "#fff6e4",
+    "d": "#8c2440",
+    "s": "#e4472f",
+    "r": "#e6515c"
+  },
+  "mat": "gloss",
+  "yaw": -14,
+  "spine": [
+    0.35,
+    0.8
+  ],
+  "life": {
+    "speed": 1.15,
+    "hop": 0.36
+  },
+  "parts": [
+    {
+      "id": "body",
+      "shape": "slab",
+      "out": [
+        [
+          -0.5,
+          0.42,
+          0.09
+        ],
+        [
+          -0.49,
+          0.084,
+          0.3
+        ],
+        [
+          -0.31,
+          -0.336,
+          0.4
+        ],
+        [
+          0,
+          -0.47,
+          0.5
+        ],
+        [
+          0.31,
+          -0.336,
+          0.4
+        ],
+        [
+          0.49,
+          0.084,
+          0.3
+        ],
+        [
+          0.5,
+          0.42,
+          0.09
+        ],
+        [
+          0.25,
+          0.322,
+          0.4
+        ],
+        [
+          0,
+          0.28,
+          0.4
+        ],
+        [
+          -0.25,
+          0.322,
+          0.4
+        ]
+      ],
+      "size": [
+        1.24,
+        0.78
+      ],
+      "at": [
+        0,
+        0.68,
+        0
+      ],
+      "depth": 0.5,
+      "bevel": 0.2,
+      "puff": 0.03,
+      "c": "a",
+      "nu": 60
+    },
+    {
+      "id": "leg",
+      "use": "leg",
+      "at": [
+        0.2,
+        0.3,
+        0.02
+      ],
+      "h": 0.3,
+      "mirror": true,
+      "c": "a"
+    }
+  ],
+  "face": {
+    "x": 0,
+    "y": 1.05,
+    "gap": 0.5,
+    "eye": {
+      "kind": "bean",
+      "size": 0.18
+    },
+    "mouth": false,
+    "blush": "#ff6f7f"
+  }
+}

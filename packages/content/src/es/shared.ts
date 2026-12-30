@@ -223,7 +223,7 @@ const quests: SharedText['quests'] = {
   'together-twice': { title: 'Buen equipo', text: 'Haz 2 cosas con alguien que quieres.' },
   'together-three': { title: '¡Equipazo!', text: 'Haz 3 cosas con alguien que quieres.' },
 
-  // One per week, for the whole family
+  // One jar for the whole family, however long it takes
   'family-ten-hellos': { title: 'Una calle llena de holas', text: 'En familia, ayuden a 20 Brumigos.' },
   'family-six-k': { title: 'Huellas grandes y pequeñas', text: 'En familia, caminen 6 kilómetros.' },
   'family-wells': { title: 'Pidan un deseo', text: 'En familia, visiten 10 pozos de los deseos.' },

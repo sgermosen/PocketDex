@@ -25,8 +25,11 @@ describe('what the keyboard hides', () => {
     expect(coveredBy({ screenY: 844, width: 390, height: 336 }, phone)).toBe(0);
   });
 
-  it('is nothing when a small keyboard floats over a tablet: people push it aside', () => {
-    expect(coveredBy({ screenY: 700, width: 320, height: 254 }, { floor: 1180, width: 820 })).toBe(0);
+  it('is nothing when a keyboard floats over a tablet, small or pulled up: people push it aside', () => {
+    const tablet = { floor: 1180, width: 820 };
+    expect(coveredBy({ screenY: 926, width: 320, height: 254 }, tablet)).toBe(0);
+    expect(coveredBy({ screenY: 500, width: 820, height: 320 }, tablet)).toBe(0);
+    expect(coveredBy({ screenY: 860, width: 820, height: 320 }, tablet)).toBe(320);
   });
 });
 

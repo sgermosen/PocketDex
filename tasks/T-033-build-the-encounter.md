@@ -86,6 +86,11 @@ should talk while they do it. Nothing depends on luck, and nothing can be lost.
 - [ ] Pictures of every beat, `little` and `explorer`, also `small` and `tablet`, in both languages; meet, colours and card with `stage: true`; looked at
 - [ ] `npm run check` is green
 
+## Seen from outside
+Looked at by somebody who builds nothing here (30 December, 00:05 UTC). Repair it or say why not, then take the line out.
+- The card at the end, 390 points, English: the label *"A new page in your album"* runs over the seam and out of the card (`q8-card`). Look at every language and size with the longest name of a Brumigo
+- Same card: below the question the upper edge of the next thing peeks out right above the seam and looks like a leftover. Either enough of it is visible to say "there is more", or nothing
+
 ## Where it stands
 **Works:** `src/meet/` with its three pieces (types and unit tests; not looked at in the app yet), `e2e/support/meet.ts`, all texts in both languages, `beats.ts` and `pace.ts` with tests that play by the real rules.
 

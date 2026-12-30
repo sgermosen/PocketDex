@@ -24,6 +24,7 @@ import { services } from './services/index.ts';
 import { useDevice, useGame } from './state/index.ts';
 import { startStores } from './state/start.ts';
 import { connectUi } from './ui/bridge.ts';
+import { measureFloor } from './ui/keyboard.ts';
 import { HUD_HEIGHT } from './ui/shell/Hud.tsx';
 import { RewardFlights } from './ui/shell/RewardFlight.tsx';
 import { Toasts } from './ui/shell/Toasts.tsx';
@@ -44,7 +45,7 @@ export function App() {
   const tripped = useStart();
   const ready = (loaded || problem !== null) && phase !== 'loading';
   return (
-    <GestureHandlerRootView style={styles.app} onTouchStart={awake.touched}>
+    <GestureHandlerRootView style={styles.app} onTouchStart={awake.touched} onLayout={measureFloor}>
       <Look>
         <Careful where="app">
           <Backdrop />

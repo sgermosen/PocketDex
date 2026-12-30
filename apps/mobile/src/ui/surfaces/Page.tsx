@@ -1,14 +1,15 @@
 import { useMemo } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { IconName } from '../icons/names.ts';
+import { TypingProvider, useRoomToType } from '../keyboard.ts';
 import { colours } from '../theme/colours.ts';
 import { Ink } from '../theme/theme.tsx';
 import { READING_WIDTH, SPACE } from '../theme/tokens.ts';
 import { AroundListProvider, useCoversStage, useRoom } from './room.ts';
 import type { ScreenHeaderProps } from './ScreenHeader.tsx';
 import { ScreenHeader } from './ScreenHeader.tsx';
-import { SoftEdges, useEdges } from './SoftEdges.tsx';
+import { ScrollWindow } from './ScrollWindow.tsx';
 
 export interface PageProps extends Partial<Omit<ScreenHeaderProps, 'icon'>> {
   icon?: IconName;
@@ -34,8 +35,11 @@ export function Page({ title, icon, ground = 'clear', scroll = true, footer, tes
   /** Fills the height that is there. A sheet is only as high as what lies on it. */
   const grows = !sheet || room.tall === true;
   useCoversStage(ground === 'paper');
+  const type = useRoomToType();
+  /** A sheet stands on the keyboard as a whole. Under a page there is neither tab bar nor safe edge then. */
+  const covered = sheet ? 0 : type.covered;
   const top = sheet ? 0 : insets.top + room.top + SPACE.small;
-  const bottom = (sheet ? 0 : room.bottom || insets.bottom) + SPACE.normal;
+  const bottom = (sheet || covered ? 0 : room.bottom || insets.bottom) + SPACE.normal;
   const body = (
     <View style={[styles.column, scroll ? styles.grow : grows ? styles.fill : styles.shrink]}>
       {title ? <ScreenHeader title={title} {...(icon ? { icon } : {})} {...header} /> : null}
@@ -43,7 +47,6 @@ export function Page({ title, icon, ground = 'clear', scroll = true, footer, tes
     </View>
   );
   const paper = sheet || ground === 'paper';
-  const { above, below, scrolls } = useEdges();
   const air = footer ? SPACE.small : bottom;
   const around = useMemo(
     () => ({ below: sheet && !footer ? air + insets.bottom : air, paper }),
@@ -51,33 +54,28 @@ export function Page({ title, icon, ground = 'clear', scroll = true, footer, tes
   );
   const height = grows ? styles.fill : styles.shrink;
   const content = scroll ? (
-    <View style={height}>
-      <ScrollView
-        style={height}
-        contentContainerStyle={[
-          styles.content,
-          styles.grow,
-          { paddingTop: top, paddingBottom: footer ? SPACE.large : bottom },
-        ]}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        {...scrolls}
-      >
-        {body}
-      </ScrollView>
-      {paper ? <SoftEdges above={above} below={below && (sheet || !!footer)} clock={sheet ? 0 : insets.top} /> : null}
-    </View>
+    <ScrollWindow
+      style={height}
+      contentStyle={[styles.content, styles.grow, { paddingTop: top, paddingBottom: footer ? SPACE.large : bottom }]}
+      {...(paper ? { soft: { above: true, below: sheet || !!footer || covered > 0 } } : {})}
+      clock={sheet ? 0 : insets.top}
+      hidden={sheet ? 0 : insets.top + room.top}
+    >
+      {body}
+    </ScrollWindow>
   ) : (
     <View style={[height, styles.content, { paddingTop: top, paddingBottom: air }]}>
       <AroundListProvider value={around}>{body}</AroundListProvider>
     </View>
   );
   return (
-    <View testID={testID} style={[height, ground === 'paper' && !sheet && styles.paper]}>
-      <Ink value={colours.ink}>
-        {content}
-        {footer ? <View style={[styles.footer, { paddingBottom: bottom }]}>{footer}</View> : null}
-      </Ink>
+    <View testID={testID} style={[height, ground === 'paper' && !sheet && styles.paper, { paddingBottom: covered }]}>
+      <TypingProvider value={type.typing}>
+        <Ink value={colours.ink}>
+          {content}
+          {footer ? <View style={[styles.footer, { paddingBottom: bottom }]}>{footer}</View> : null}
+        </Ink>
+      </TypingProvider>
     </View>
   );
 }

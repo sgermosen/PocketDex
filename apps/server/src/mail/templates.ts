@@ -1,5 +1,5 @@
 /**
- * Builds our four mails: plain text for every mail program and a simple HTML version. No pictures, no trackers, no
+ * Builds our mails: plain text for every mail program and a simple HTML version. No pictures, no trackers, no
  * remote content, so opening a mail tells nobody anything.
  */
 import type { ApprovalKind } from '@game/core';

@@ -69,4 +69,10 @@ confirmed, and that a payment was cancelled. Without this the screens of T-061, 
 - [ ] `npm run check` is green.
 
 ## Where it stands
-Just started.
+**Works:** nothing yet. **Next step:** the contract (`api.ts`, `routes.ts`), then `families.ts` and `GET /v1/me`.
+
+**Decisions** (each with its reason):
+- `families.info(db, familyId, reader = 'kid')`: who asks decides whether `MemberInfo.suspended` is filled. The default is the careful one, so that a forgotten argument never tells a child about somebody else.
+- `families.read(db, id)` is `lock` without the lock: both share the one place that knows when a raise is due. `safety` in `GET /v1/me` takes the money from there as well: otherwise the same reply would say "nothing waits any more" and
+  still show the old limit, until the job of the next five minutes has run.
+- `DELETE /v1/shop/orders/:id` needs no proof of the genuine app: the worst that a forged call can do is to give back an order that nobody has paid, and a late receipt is honoured all the same.
