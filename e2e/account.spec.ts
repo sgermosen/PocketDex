@@ -104,7 +104,9 @@ test('registering asks one thing after the other and says first what is stored',
   await game.page.getByText('Privacy notice', { exact: true }).filter({ visible: true }).click();
   await game.picture('read-privacy', { also: ['small'] });
   await isSeen(game, 'Your position never leaves your phone.');
+  await game.at('legal');
   await game.do((g) => g.nav.back());
+  await game.at('account');
   await box.click();
   await expect(at(game, 'account-create')).toBeEnabled();
 
@@ -327,6 +329,17 @@ test('a grown-up looks after the family: names, phones, what we know, and a chil
   await expect(at(mum, `account-child-${added.id}`)).toBeVisible();
   await expect(at(mum, `account-out-${added.id}`)).toBeVisible();
   await mum.picture('manage', { also: ['small', 'tablet'] });
+
+  // one more child begins at its first question, and a second phone of this one with its code
+  await touch(mum, 'account-add-child');
+  await expect(at(mum, 'pairing-age')).toBeVisible();
+  await mum.do((g) => g.nav.back());
+  await mum.at('account');
+  await touch(mum, `account-child-${added.id}`);
+  await touch(mum, 'account-child-code');
+  await expect(at(mum, 'pairing-code')).toBeVisible();
+  await mum.do((g) => g.nav.back());
+  await mum.do((g) => g.nav.back());
 
   await touch(mum, 'account-name');
   await write(mum, 'account-name-field', '<b>');
