@@ -3,13 +3,27 @@ import { describe, expect, it } from 'vitest';
 import { clientOf, compareVersions, isOlder, isVersion } from '../src/index.ts';
 
 /** What a build for tests calls itself, and everything that nobody can read. */
-const NO_VERSION = ['0.0.0', '', '1', '1.2', '1.2.3.4', 'v1.2.3', '1.2.3-beta', '1.02.3', '-1.2.3', '1.2.x', ' 1.2.3', '1.2.1234567'];
+const NO_VERSION = [
+  '0.0.0',
+  '',
+  '1',
+  '1.2',
+  '1.2.3.4',
+  'v1.2.3',
+  '1.2.3-beta',
+  '1.02.3',
+  '-1.2.3',
+  '1.2.x',
+  ' 1.2.3',
+  '1.2.1234567',
+];
 
 describe('two versions', () => {
   it('are compared number by number, not letter by letter', () => {
     const inOrder = ['0.0.1', '0.1.0', '0.9.9', '1.0.0', '1.0.1', '1.9.2', '1.10.0', '1.10.10', '2.0.0', '10.0.0'];
     for (const [i, a] of inOrder.entries())
-      for (const [j, b] of inOrder.entries()) expect(Math.sign(compareVersions(a, b)), `${a} ${b}`).toBe(Math.sign(i - j));
+      for (const [j, b] of inOrder.entries())
+        expect(Math.sign(compareVersions(a, b)), `${a} ${b}`).toBe(Math.sign(i - j));
     expect(compareVersions('1.10.0', '1.9.2')).toBeGreaterThan(0);
     expect([...inOrder].reverse().sort(compareVersions)).toEqual(inOrder);
   });

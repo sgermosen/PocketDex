@@ -30,6 +30,7 @@ export * from './routes.ts';
 export { isForgotten, withClockPutBack } from './rules/calendar-roll.ts';
 export { claimsIn, facesOf } from './rules/encounters.ts';
 export { withoutOldTimes } from './rules/old-times.ts';
+export { isRealOuting } from './rules/outings.ts';
 export * from './saga.ts';
 export * from './spawn.ts';
 export * from './state.ts';

@@ -1,681 +1,6 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
-diff --git a/apps/admin/test/fake/metrics.ts b/apps/admin/test/fake/metrics.ts
-index e69d4211c779a0ebe79e7c1fe3a093a1604f5765..a42528666bbbd9829246a551e77a3d50da0f6481 100644
---- a/apps/admin/test/fake/metrics.ts
-+++ b/apps/admin/test/fake/metrics.ts
-@@ -6,14 +6,48 @@ import { DAY, dayKey, RARITIES, Rng } from '@game/core';
- 
- type Day = AdminMetrics['days'][number];
- const HISTORY_DAYS = 200;
-+const CHARTER_DAYS = 28;
- 
- export interface FakeMetrics {
-   history: Day[];
-   of: (days: number) => AdminMetrics;
- }
- 
-+/** Families learn: they look at the screen for less time and come home to the campfire more often. */
-+function outingsOf(i: number, players: number, rng: Rng) {
-+  const learned = i / HISTORY_DAYS;
-+  const ended = Math.round(players * rng.range(0.9, 1.04));
-+  return {
-+    screenMinutes: Math.round(players * (32 - 5 * learned) * rng.range(0.96, 1.04)),
-+    ended,
-+    campfires: Math.round(ended * (0.55 + 0.11 * learned) * rng.range(0.96, 1.04)),
-+    outingsTogether: Math.round(ended * (0.71 - 0.03 * learned) * rng.range(0.96, 1.04)),
-+  };
-+}
-+
-+const sum = (days: readonly Day[], of: (day: Day) => number | null): number =>
-+  days.reduce((total, day) => total + (of(day) ?? 0), 0);
-+
-+function charterOf(history: readonly Day[]): AdminMetrics['charter'] {
-+  // the last day is not over yet
-+  const full = history.slice(0, -1);
-+  const [now, before] = [full.slice(-CHARTER_DAYS), full.slice(-2 * CHARTER_DAYS, -CHARTER_DAYS)];
-+  const pace = (days: readonly Day[]): number =>
-+    (sum(days, (d) => d.kilometres) * 1000) / sum(days, (d) => d.screenMinutes);
-+  const ended = sum(now, (d) => d.ended);
-+  return {
-+    together: sum(now, (d) => d.outingsTogether) / ended,
-+    campfire: sum(now, (d) => d.campfires) / ended,
-+    metersPerMinute: pace(now),
-+    metersPerMinuteBefore: pace(before),
-+    weekSix: { share: 0.574, families: sum(full.slice(-84, -42), (d) => d.newFamilies) },
-+  };
-+}
-+
- export function makeMetrics(now: number, seed = 7): FakeMetrics {
-   const rng = new Rng(seed);
-+  // a second one, so that the older numbers stay what they are
-+  const outings = new Rng(seed + 1);
-   const history = Array.from({ length: HISTORY_DAYS }, (_, i): Day => {
-     const at = now - (HISTORY_DAYS - 1 - i) * DAY;
-     const weekday = new Date(at).getUTCDay();
-@@ -33,6 +67,7 @@ export function makeMetrics(now: number, seed = 7): FakeMetrics {
-       activeFamilies,
-       newFamilies: Math.round((9 + growth / 48) * weekend * outage * part * rng.range(0.7, 1.3)),
-       kilometres: Math.round(kilometres * 10) / 10,
-+      ...outingsOf(i, activePlayers, outings),
-       purified,
-       talks: Math.round(activePlayers * rng.range(1.3, 1.9)),
-       trades: Math.round(activeFamilies * rng.range(0.03, 0.07)),
-@@ -42,9 +77,8 @@ export function makeMetrics(now: number, seed = 7): FakeMetrics {
-       ),
-     };
-   });
--  const total = (pick: (d: Day) => number): number => history.reduce((n, d) => n + pick(d), 0);
--  const families = total((d) => d.newFamilies);
--  const purified = total((d) => d.purified);
-+  const families = sum(history, (d) => d.newFamilies);
-+  const purified = sum(history, (d) => d.purified);
- 
-   const share: Record<Rarity, number> = { common: 0.585, uncommon: 0.271, rare: 0.113, epic: 0.028, legendary: 0.003 };
-   const rarity = Object.fromEntries(RARITIES.map((r) => [r, Math.round(purified * share[r])])) as Record<
-@@ -65,11 +99,12 @@ export function makeMetrics(now: number, seed = 7): FakeMetrics {
-       totals: {
-         players: Math.round(families * 2.4),
-         families,
--        kilometres: Math.round(total((d) => d.kilometres)),
-+        kilometres: Math.round(sum(history, (d) => d.kilometres)),
-         purified,
--        revenueCents: total((d) => d.revenueCents),
-+        revenueCents: sum(history, (d) => d.revenueCents),
-       },
-       playedTogetherShare: 0.683,
-+      charter: charterOf(history),
-       topSpecies,
-       rarity,
-     }),
-diff --git a/apps/server/src/jobs/metrics.ts b/apps/server/src/jobs/metrics.ts
-index e1b734f28eb695bee99d43d1efe5491802790f66..bfb890e52c18ffc9c1ac7dd1bb63aba5a3986888 100644
---- a/apps/server/src/jobs/metrics.ts
-+++ b/apps/server/src/jobs/metrics.ts
-@@ -1,32 +1,41 @@
- /**
-- * Adds up the numbers of all players per day. The sums contain no reference to anybody and stay for ever. A family that
-- * leaves takes its own days along, but what has been added up once does not become less: a day of last week was what it
-- * was. Only money can go down again, when a store pays it back.
-+ * Adds up the numbers of all players per day, and of all families per week since they began. The sums contain no reference
-+ * to anybody and stay for ever. A family that leaves takes its own days along, but what has been added up once does not
-+ * become less: a day of last week was what it was. Only money can go down again, when a store pays it back. So every
-+ * statement here may run twice, or stop and begin again.
-  */
-+import type { MemberRole } from '@game/core';
- import { DAY } from '@game/core';
- import { addDays, utcDay } from '../lib/clock.ts';
- import type { Base } from '../services/base.ts';
-+import { COUNTED_ROLES, HAS_PLAYED } from '../services/numbers.ts';
- import { REPORT_DAYS } from './cleaning.ts';
- 
--const ROLL_UP = `
--WITH played AS (
--  SELECT d.*, p.family_id, p.role FROM player_days d JOIN players p ON p.id = d.player_id WHERE d.day = $1
-+const ROLL_UP_DAY = `
-+WITH days AS (
-+  SELECT d.*, p.family_id, p.role, ${HAS_PLAYED} AS played
-+  FROM player_days d JOIN players p ON p.id = d.player_id WHERE d.day = $1 AND p.role = ANY($6)
- ), families_of_day AS (
--  SELECT family_id, bool_or(role = 'adult') AND bool_or(role = 'kid') AS together FROM played GROUP BY family_id
-+  SELECT family_id, bool_or(role = 'adult') AND bool_or(role = 'kid') AS together FROM days WHERE played GROUP BY family_id
- ), met AS (
--  SELECT s.key, sum(s.value::BIGINT) AS n FROM played, jsonb_each_text(played.species) AS s GROUP BY s.key
-+  SELECT s.key, sum(s.value::BIGINT) AS n FROM days, jsonb_each_text(days.species) AS s GROUP BY s.key
- )
--INSERT INTO metrics_days AS m (day, active_players, active_families, together_families, new_families, meters, purified, talks, trades, revenue_cents, species, updated_at)
-+INSERT INTO metrics_days AS m (day, active_players, active_families, together_families, new_families, meters, active_ms, ended, campfires, together, purified, talks, trades, revenue_cents, species, updated_at)
- SELECT $1::DATE,
--  (SELECT count(*) FROM played),
-+  (SELECT count(*) FROM days WHERE played),
-   (SELECT count(*) FROM families_of_day),
-   (SELECT count(*) FROM families_of_day WHERE together),
-   (SELECT count(*) FROM families WHERE created_at >= $2 AND created_at < $3),
--  (SELECT COALESCE(sum(meters), 0) FROM played),
--  (SELECT COALESCE(sum(purified), 0) FROM played),
--  (SELECT COALESCE(sum(talks), 0) FROM played),
-+  (SELECT COALESCE(sum(meters), 0) FROM days),
-+  (SELECT COALESCE(sum(active_ms), 0) FROM days),
-+  (SELECT COALESCE(sum(ended), 0) FROM days),
-+  (SELECT COALESCE(sum(campfires), 0) FROM days),
-+  (SELECT COALESCE(sum(together), 0) FROM days),
-+  (SELECT COALESCE(sum(purified), 0) FROM days),
-+  (SELECT COALESCE(sum(talks), 0) FROM days),
-   -- not from player_days: people also trade on days on which they do not play
--  (SELECT count(*) FROM trades WHERE status = 'done' AND ended_at >= $2 AND ended_at < $3),
-+  (SELECT count(*) FROM trades t WHERE status = 'done' AND ended_at >= $2 AND ended_at < $3
-+     AND NOT EXISTS (SELECT 1 FROM players p WHERE p.id IN (t.from_id, t.to_id) AND p.role <> ALL($6))),
-   (SELECT COALESCE(sum(price_cents), 0) FROM orders WHERE status IN ('paid', 'granted') AND paid_at >= $2 AND paid_at < $3 AND ($4 OR environment IS DISTINCT FROM 'sandbox')),
-   (SELECT COALESCE(jsonb_object_agg(key, n), '{}') FROM met),
-   $5
-@@ -36,6 +45,10 @@ ON CONFLICT (day) DO UPDATE SET
-   together_families = GREATEST(m.together_families, EXCLUDED.together_families),
-   new_families = GREATEST(m.new_families, EXCLUDED.new_families),
-   meters = GREATEST(m.meters, EXCLUDED.meters),
-+  active_ms = GREATEST(m.active_ms, EXCLUDED.active_ms),
-+  ended = GREATEST(m.ended, EXCLUDED.ended),
-+  campfires = GREATEST(m.campfires, EXCLUDED.campfires),
-+  together = GREATEST(m.together, EXCLUDED.together),
-   purified = GREATEST(m.purified, EXCLUDED.purified),
-   talks = GREATEST(m.talks, EXCLUDED.talks),
-   trades = GREATEST(m.trades, EXCLUDED.trades),
-@@ -46,6 +59,40 @@ ON CONFLICT (day) DO UPDATE SET
-     GROUP BY key) AS most),
-   updated_at = EXCLUDED.updated_at`;
- 
-+/** So long we look at how a family walks after it has begun. */
-+const WEEKS = 12;
-+/**
-+ * $1 to $2 are the days that may have changed. A week is another one for each family of a group: the one that began on
-+ * Monday is the first to reach it, the one of Sunday leaves it twelve days later.
-+ */
-+const ROLL_UP_WEEKS = `
-+WITH groups AS (
-+  -- from the sums and not from the families: who has left since then has begun as well
-+  SELECT date_trunc('week', day::TIMESTAMP)::DATE AS monday, sum(new_families) AS families
-+  FROM metrics_days GROUP BY 1 HAVING sum(new_families) > 0
-+), weeks AS (
-+  SELECT monday, families, week FROM groups CROSS JOIN generate_series(1, ${WEEKS}) AS week
-+  WHERE monday + 7 * week - 7 <= $2::DATE AND monday + 7 * week + 5 >= $1::DATE
-+    -- of a week that has partly been deleted the sum would be too small
-+    AND monday + 7 * week - 7 >= $3::DATE
-+), walks AS (
-+  SELECT date_trunc('week', f.born::TIMESTAMP)::DATE AS monday,
-+    -- in the west it may still be the day before
-+    GREATEST(d.day - f.born, 0) / 7 + 1 AS week, f.id, sum(d.meters) AS meters
-+  FROM player_days d JOIN players p ON p.id = d.player_id
-+    JOIN (SELECT id, DATE '1970-01-01' + (created_at / ${DAY})::INTEGER AS born FROM families) AS f ON f.id = p.family_id
-+  WHERE d.day >= $1::DATE - 12 AND p.role = ANY($4)
-+  GROUP BY 1, 2, 3 HAVING sum(d.meters) > 0
-+)
-+INSERT INTO metrics_weeks AS m (began, week, families, walked, meters, updated_at)
-+SELECT monday, week, families, count(id), COALESCE(sum(meters), 0), $5
-+FROM weeks LEFT JOIN walks USING (monday, week) GROUP BY monday, week, families
-+ON CONFLICT (began, week) DO UPDATE SET
-+  families = GREATEST(m.families, EXCLUDED.families),
-+  walked = GREATEST(m.walked, EXCLUDED.walked),
-+  meters = GREATEST(m.meters, EXCLUDED.meters),
-+  updated_at = EXCLUDED.updated_at`;
-+
- /** Local days run ahead of and behind UTC, and most phones without a network find one within a week. */
- const OPEN_DAYS = { from: -8, to: 1 };
- /**
-@@ -54,19 +101,31 @@ const OPEN_DAYS = { from: -8, to: 1 };
-  */
- const OLD_DAYS = { from: -REPORT_DAYS, to: OPEN_DAYS.from - 1 };
- 
--async function addUp({ db, clock, config }: Base, days: { from: number; to: number }): Promise<string> {
-+async function addUp(
-+  { db, clock, config }: Base,
-+  { from, to }: { from: number; to: number },
-+  roles: readonly MemberRole[],
-+): Promise<string> {
-   const now = clock.now();
-   const today = utcDay(now);
--  for (let n = days.to; n >= days.from; n--) {
-+  for (let n = to; n >= from; n--) {
-     const day = addDays(today, n);
-     const start = Date.parse(`${day}T00:00:00Z`);
--    await db.query(ROLL_UP, [day, start, start + DAY, config.env !== 'production', now]);
-+    await db.query(ROLL_UP_DAY, [day, start, start + DAY, config.env !== 'production', now, roles]);
-   }
--  return `${days.to - days.from + 1} days added up`;
-+  // after the days: they know how many families began
-+  const { count } = await db.query(ROLL_UP_WEEKS, [
-+    addDays(today, from),
-+    addDays(today, to),
-+    addDays(today, -REPORT_DAYS),
-+    roles,
-+    now,
-+  ]);
-+  return `${to - from + 1} days and ${count} weeks added up`;
- }
- 
- /** Every few minutes: the days that still change all the time. */
--export const rollUpMetrics = (base: Base): Promise<string> => addUp(base, OPEN_DAYS);
-+export const rollUpMetrics = (base: Base, roles = COUNTED_ROLES): Promise<string> => addUp(base, OPEN_DAYS, roles);
- 
- /** Once a day: all others that somebody can still bring something for. */
--export const rollUpOldDays = (base: Base): Promise<string> => addUp(base, OLD_DAYS);
-+export const rollUpOldDays = (base: Base, roles = COUNTED_ROLES): Promise<string> => addUp(base, OLD_DAYS, roles);
-diff --git a/apps/server/src/services/day-book.ts b/apps/server/src/services/day-book.ts
-index 353af227317a00305e70dddd48f4e6ecc0c2b232..3f88b2be5429553ecc4af2188f4b267dc13dcfa6 100644
---- a/apps/server/src/services/day-book.ts
-+++ b/apps/server/src/services/day-book.ts
-@@ -1,5 +1,6 @@
- /** Numbers per player and local day, for the family report and the metrics. Taken from the state and the events. */
- import type { GameEvent, PlayerState } from '@game/core';
-+import { isRealOuting } from '@game/core';
- import type { Queryable } from '../db/index.ts';
- import { json } from '../db/index.ts';
- 
-@@ -8,9 +9,12 @@ interface Day {
-   activeMs: number;
-   purified: number;
-   talks: number;
-+  /** Starts. A tap on the button is one. */
-   outings: number;
--  /** Added to what is already stored; the others replace it. */
--  trades: number;
-+  // these are added to what is already stored, the others replace it
-+  ended: number;
-+  campfires: number;
-+  together: number;
-   species: Record<string, number>;
- }
- 
-@@ -19,22 +23,21 @@ export class DayBook {
- 
-   record(before: PlayerState, after: PlayerState, events: readonly GameEvent[]): void {
-     const { dayKey, meters, activeMs, purified, talks, outings } = after.day;
--    const counts = events.some((e) => e.type === 'purified' || e.type === 'trade.done');
--    // presents and news reach people who are away, too: numbers of their last day that were deleted must not come back
--    if (!dayKey || (after.day === before.day && !counts)) return;
--    const known = this.days.get(dayKey);
--    const day: Day = {
--      meters,
--      activeMs,
--      purified,
--      talks,
--      outings,
--      trades: known?.trades ?? 0,
--      species: known?.species ?? {},
--    };
--    for (const e of events) {
-+    const counted = events.filter(
-+      (e) => e.type === 'purified' || (e.type === 'outing.ended' && isRealOuting(e.outing)),
-+    );
-+    // presents, trades and news reach people who are away, too: numbers of their last day that were deleted must not come back
-+    if (!dayKey || (after.day === before.day && !counted.length)) return;
-+    const known: Partial<Day> = this.days.get(dayKey) ?? {};
-+    const { ended = 0, campfires = 0, together = 0, species = {} } = known;
-+    const day: Day = { meters, activeMs, purified, talks, outings, ended, campfires, together, species };
-+    for (const e of counted) {
-       if (e.type === 'purified') day.species[e.speciesId] = (day.species[e.speciesId] ?? 0) + 1;
--      else if (e.type === 'trade.done') day.trades++;
-+      else if (e.type === 'outing.ended') {
-+        day.ended++;
-+        if (!e.forgotten) day.campfires++;
-+        if (e.outing.together) day.together++;
-+      }
-     }
-     this.days.set(dayKey, day);
-   }
-@@ -44,13 +47,14 @@ export class DayBook {
-     const days = [...this.days];
-     this.days.clear();
-     for (const [day, d] of days) {
--      if (!d.meters && !d.activeMs && !d.purified && !d.talks && !d.outings && !d.trades) continue;
-+      if (!d.meters && !d.activeMs && !d.purified && !d.talks && !d.outings && !d.ended) continue;
-       await t.query(
--        `INSERT INTO player_days AS p (player_id, day, meters, active_ms, purified, talks, outings, trades, species)
--         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-+        `INSERT INTO player_days AS p (player_id, day, meters, active_ms, purified, talks, outings, ended, campfires, together, species)
-+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-          ON CONFLICT (player_id, day) DO UPDATE SET
-            meters = EXCLUDED.meters, active_ms = EXCLUDED.active_ms, purified = EXCLUDED.purified,
--           talks = EXCLUDED.talks, outings = EXCLUDED.outings, trades = p.trades + EXCLUDED.trades,
-+           talks = EXCLUDED.talks, outings = EXCLUDED.outings, ended = p.ended + EXCLUDED.ended,
-+           campfires = p.campfires + EXCLUDED.campfires, together = p.together + EXCLUDED.together,
-            species = add_counts(p.species, EXCLUDED.species)`,
-         [
-           playerId,
-@@ -60,7 +64,9 @@ export class DayBook {
-           d.purified,
-           d.talks,
-           d.outings,
--          d.trades,
-+          d.ended,
-+          d.campfires,
-+          d.together,
-           json(d.species),
-         ],
-       );
-diff --git a/apps/server/src/services/numbers.ts b/apps/server/src/services/numbers.ts
-index 27761722a3ae4212154c25007200182d088e0bf1..121d6c42a11eedbf3019d651dcdfa68902116b2a 100644
---- a/apps/server/src/services/numbers.ts
-+++ b/apps/server/src/services/numbers.ts
-@@ -2,36 +2,61 @@
-  * The numbers on the overview of the console, which every role may see. They are sums over everybody: nothing here is
-  * about one family, and nobody is compared with anybody else. The job `metrics` adds them up every ten minutes.
-  */
--import type { AdminMetrics, Rarity } from '@game/core';
--import { RARITIES } from '@game/core';
-+import type { AdminMetrics, MemberRole, Rarity } from '@game/core';
-+import { BALANCE, MINUTE, RARITIES } from '@game/core';
- import { addDays, utcDay } from '../lib/clock.ts';
- import type { Base } from './base.ts';
- import type { LiveStore } from './live.ts';
- 
- type Day = AdminMetrics['days'][number];
-+type Charter = AdminMetrics['charter'];
-+
-+/**
-+ * Whose days are added up, here and in jobs/metrics.ts. Should our lawyer say that children may not even be counted (question
-+ * L3 in docs/COMPLIANCE.md), 'kid' goes from this line and from no other. What has been added up until then stays.
-+ */
-+export const COUNTED_ROLES: readonly MemberRole[] = ['adult', 'kid'];
-+
-+/**
-+ * Did this player (`d` is a row of player_days) do anything on that day? A walk that nobody has ended does so by itself when
-+ * the game is opened the next time, perhaps days later. That alone is no day of play.
-+ */
-+export const HAS_PLAYED = 'd.meters + d.active_ms + d.purified + d.talks + d.outings > 0';
- 
- /** For the question whether big and small go out together. */
- const TOGETHER_DAYS = 7;
-+/** For what the charter steers by: as many days again lie before them, to compare. */
-+const CHARTER_DAYS = 28;
-+/** Families are asked how they walk in their sixth week, and what of the second is left. */
-+const [EARLY, LATE, OLDEST] = [2, 6, 12];
- const TOP_SPECIES = 10;
- 
- const kilometres = (meters: number): number => Math.round(meters / 100) / 10;
- 
-+/** Of fewer families nobody learns anything about the game, only something about people whom we know. */
-+const isGroup = (families: number): boolean => families >= BALANCE.limits.smallGroup;
-+const ratio = (part: number, whole: number, families: number): number | null =>
-+  isGroup(families) && whole > 0 ? part / whole : null;
-+
- export class AdminNumbers {
-   private readonly base: Base;
-   private readonly live: LiveStore;
-+  private readonly roles: readonly MemberRole[];
- 
--  constructor(base: Base, live: LiveStore) {
-+  constructor(base: Base, live: LiveStore, roles = COUNTED_ROLES) {
-     this.base = base;
-     this.live = live;
-+    this.roles = roles;
-   }
- 
-   /** `days`: so many up to today, in UTC. */
-   async of(days: number): Promise<AdminMetrics> {
-     const today = utcDay(this.base.clock.now());
--    const [byDay, totals, playedTogetherShare, met] = await Promise.all([
-+    const [byDay, totals, playedTogetherShare, charter, met] = await Promise.all([
-       this.byDay(addDays(today, 1 - days), today),
-       this.totals(),
-       this.togetherShare(addDays(today, 1 - TOGETHER_DAYS), today),
-+      this.charter(today),
-       this.met(),
-     ]);
-     const rarity = Object.fromEntries(RARITIES.map((r) => [r, 0])) as Record<Rarity, number>;
-@@ -40,6 +65,7 @@ export class AdminNumbers {
-       days: byDay,
-       totals,
-       playedTogetherShare,
-+      charter,
-       topSpecies: met.slice(0, TOP_SPECIES).map(({ species, count }) => ({ speciesId: species.id, count })),
-       rarity,
-     };
-@@ -61,12 +87,17 @@ export class AdminNumbers {
-       active_families: number;
-       new_families: number;
-       meters: number;
-+      active_ms: number;
-+      ended: number;
-+      campfires: number;
-+      together: number;
-       purified: number;
-       talks: number;
-       trades: number;
-       revenue_cents: number;
-     }>(
--      `SELECT day, active_players, active_families, new_families, meters, purified, talks, trades, revenue_cents
-+      `SELECT day, active_players, active_families, new_families, meters, active_ms, ended, campfires, together, purified,
-+         talks, trades, revenue_cents
-        FROM metrics_days WHERE day BETWEEN $1 AND $2`,
-       [start, today],
-     );
-@@ -74,12 +105,18 @@ export class AdminNumbers {
-     const days: Day[] = [];
-     for (let day = start; day <= today; day = addDays(day, 1)) {
-       const row = known.get(day);
-+      // a day on which nobody was out is no secret
-+      const isOpen = !row || isGroup(row.active_families) || !(row.active_ms || row.ended);
-       days.push({
-         dayKey: day,
-         activePlayers: row?.active_players ?? 0,
-         activeFamilies: row?.active_families ?? 0,
-         newFamilies: row?.new_families ?? 0,
-         kilometres: kilometres(row?.meters ?? 0),
-+        screenMinutes: isOpen ? Math.round((row?.active_ms ?? 0) / MINUTE) : null,
-+        ended: isOpen ? (row?.ended ?? 0) : null,
-+        campfires: isOpen ? (row?.campfires ?? 0) : null,
-+        outingsTogether: isOpen ? (row?.together ?? 0) : null,
-         purified: row?.purified ?? 0,
-         talks: row?.talks ?? 0,
-         trades: row?.trades ?? 0,
-@@ -98,10 +135,11 @@ export class AdminNumbers {
-       purified: number;
-       revenue: number;
-     }>(
--      `SELECT (SELECT count(*) FROM players) AS players, (SELECT count(*) FROM families) AS families,
-+      `SELECT (SELECT count(*) FROM players WHERE role = ANY($1)) AS players, (SELECT count(*) FROM families) AS families,
-          COALESCE(sum(meters), 0) AS meters, COALESCE(sum(purified), 0) AS purified,
-          COALESCE(sum(revenue_cents), 0) AS revenue
-        FROM metrics_days`,
-+      [this.roles],
-     );
-     const { players, families, meters, purified, revenue } = row!;
-     return { players, families, kilometres: kilometres(meters), purified, revenueCents: revenue };
-@@ -114,14 +152,74 @@ export class AdminNumbers {
-        FROM (
-          SELECT p.family_id, bool_or(p.role = 'adult') AND bool_or(p.role = 'kid') AS together
-          FROM player_days d JOIN players p ON p.id = d.player_id
--         WHERE d.day BETWEEN $1 AND $2 GROUP BY p.family_id, d.day
-+         WHERE d.day BETWEEN $1 AND $2 AND p.role = ANY($3) AND ${HAS_PLAYED} GROUP BY p.family_id, d.day
-        ) AS days`,
--      [from, to],
-+      [from, to, this.roles],
-     );
-     const { families, together } = row!;
-     return families ? together / families : 0;
-   }
- 
-+  /** What our charter steers by. Today is not over yet, so it does not count. */
-+  private async charter(today: string): Promise<Charter> {
-+    const [now, before, weekSix] = await Promise.all([
-+      this.outings(addDays(today, -CHARTER_DAYS), addDays(today, -1)),
-+      this.outings(addDays(today, -2 * CHARTER_DAYS), addDays(today, -CHARTER_DAYS - 1)),
-+      this.weekSix(today),
-+    ]);
-+    const { together, campfire, metersPerMinute } = now;
-+    return { together, campfire, metersPerMinute, metersPerMinuteBefore: before.metersPerMinute, weekSix };
-+  }
-+
-+  private async outings(
-+    from: string,
-+    to: string,
-+  ): Promise<Pick<Charter, 'together' | 'campfire' | 'metersPerMinute'>> {
-+    const { db } = this.base;
-+    const [sums] = await db.query<{
-+      ended: number;
-+      campfires: number;
-+      together: number;
-+      meters: number;
-+      active_ms: number;
-+    }>(
-+      // the minutes were not added up from the first day on, and metres without them would make the number too good
-+      `SELECT COALESCE(sum(ended), 0) AS ended, COALESCE(sum(campfires), 0) AS campfires,
-+         COALESCE(sum(together), 0) AS together, COALESCE(sum(meters) FILTER (WHERE active_ms > 0), 0) AS meters,
-+         COALESCE(sum(active_ms), 0) AS active_ms
-+       FROM metrics_days WHERE day BETWEEN $1 AND $2`,
-+      [from, to],
-+    );
-+    const [families] = await db.query<{ out: number; playing: number }>(
-+      `SELECT count(DISTINCT p.family_id) FILTER (WHERE d.ended > 0) AS out,
-+         count(DISTINCT p.family_id) FILTER (WHERE d.active_ms > 0) AS playing
-+       FROM player_days d JOIN players p ON p.id = d.player_id WHERE d.day BETWEEN $1 AND $2 AND p.role = ANY($3)`,
-+      [from, to, this.roles],
-+    );
-+    const { ended, campfires, together, meters, active_ms } = sums!;
-+    const { out, playing } = families!;
-+    return {
-+      together: ratio(together, ended, out),
-+      campfire: ratio(campfires, ended, out),
-+      metersPerMinute: ratio(meters, active_ms / MINUTE, playing),
-+    };
-+  }
-+
-+  /** Only groups in which week 6 is over for everybody, also for whoever began on the Sunday. */
-+  private async weekSix(today: string): Promise<Charter['weekSix']> {
-+    const [row] = await this.base.db.query<{ families: number; walked: number; early: number; late: number }>(
-+      `SELECT COALESCE(sum(early.families), 0) AS families, COALESCE(sum(early.walked), 0) AS walked,
-+         COALESCE(sum(early.meters), 0) AS early, COALESCE(sum(late.meters), 0) AS late
-+       FROM metrics_weeks early JOIN metrics_weeks late ON late.began = early.began AND late.week = $2
-+       WHERE early.week = $1 AND early.began BETWEEN $3 AND $4`,
-+      [EARLY, LATE, addDays(today, -7 * OLDEST), addDays(today, -7 * LATE - 6)],
-+    );
-+    const { families, walked, early, late } = row!;
-+    // of those who walked, not of those who began: when four of five stay at home, it is the number of the fifth
-+    const share = ratio(late, early, walked);
-+    return share === null ? null : { share, families };
-+  }
-+
-   /** The creatures that were helped so far, the most frequent ones first. An id that this version does not know is left out. */
-   private async met() {
-     const rows = await this.base.db.query<{ id: string; count: number }>(
-diff --git a/packages/core/src/api.ts b/packages/core/src/api.ts
-index c8e479c260c596c2d6deccae03ff1cc242a8c771..6597bb7b784ed65a62f843585d7ebd094317c791 100644
---- a/packages/core/src/api.ts
-+++ b/packages/core/src/api.ts
-@@ -594,6 +594,10 @@ export interface AdminSession {
-   /** true until the one-time password from the owner was replaced with an own one. */
-   needsPasswordChange?: boolean;
- }
-+/**
-+ * Sums over everybody. Whatever is `null` would be about fewer than BALANCE.limits.smallGroup families: that says nothing
-+ * about the game, only something about people whom we know.
-+ */
- export interface AdminMetrics {
-   days: Array<{
-     dayKey: string;
-@@ -601,6 +605,12 @@ export interface AdminMetrics {
-     activeFamilies: number;
-     newFamilies: number;
-     kilometres: number;
-+    /** With the game in front, on an outing. More of them and the same metres is a bad day. */
-+    screenMinutes: number | null;
-+    /** Real outings (isRealOuting) that ended on this day, and how many of them at the campfire and begun by two. */
-+    ended: number | null;
-+    campfires: number | null;
-+    outingsTogether: number | null;
-     purified: number;
-     talks: number;
-     trades: number;
-@@ -609,6 +619,18 @@ export interface AdminMetrics {
-   totals: { players: number; families: number; kilometres: number; purified: number; revenueCents: number };
-   /** Families where a grown-up and a kid were both active the same day, last 7 days. */
-   playedTogetherShare: number;
-+  /** What docs/ENGAGEMENT.md steers by, over the last 28 full days. Shares are 0-1. */
-+  charter: {
-+    /** Outings that began with two thumbs. */
-+    together: number | null;
-+    /** Outings that ended at the campfire, and not by themselves hours later. */
-+    campfire: number | null;
-+    /** Metres for each minute with the game in front, and the same for the 28 days before. */
-+    metersPerMinute: number | null;
-+    metersPerMinuteBefore: number | null;
-+    /** Metres in week 6 divided by metres in week 2, of all families that began 6 to 12 weeks ago. Who has left walks 0. */
-+    weekSix: { share: number; families: number } | null;
-+  };
-   topSpecies: Array<{ speciesId: SpeciesId; count: number }>;
-   rarity: Record<Rarity, number>;
- }
-diff --git a/packages/core/src/balance.ts b/packages/core/src/balance.ts
-index 269e241726349f6af51d3d135c45ee47ab068edf..99d796567ce0481fee3e755736d5f06862fc808c 100644
---- a/packages/core/src/balance.ts
-+++ b/packages/core/src/balance.ts
-@@ -328,6 +328,8 @@ export const BALANCE = {
-     /** Default family cap once a grown-up turns purchases on, and the hard ceiling for everyone. */
-     monthlyCapCents: 1000,
-     monthlyCeilingCents: 3000,
-+    /** Numbers for our own team are about so many families at least: with fewer they tell about somebody whom we know, not about the game. */
-+    smallGroup: 5,
-   },
- 
-   /** What the server believes when a phone sends its commands. Honest players never notice these numbers. */
-diff --git a/packages/core/src/index.ts b/packages/core/src/index.ts
-index 232813158630d60487831e50d40eb906b6736bed..26a001fc2385fbada05c74bd09ad8c4abbaca201 100644
---- a/packages/core/src/index.ts
-+++ b/packages/core/src/index.ts
-@@ -30,6 +30,7 @@ export * from './routes.ts';
- export { isForgotten, withClockPutBack } from './rules/calendar-roll.ts';
- export { claimsIn, facesOf } from './rules/encounters.ts';
- export { withoutOldTimes } from './rules/old-times.ts';
-+export { isRealOuting } from './rules/outings.ts';
- export * from './saga.ts';
- export * from './spawn.ts';
- export * from './state.ts';
-diff --git a/packages/core/src/rules/outings.ts b/packages/core/src/rules/outings.ts
-index 9fc1ae84fc60624d10739fa6f2dc18984c194f25..798b0fc8067687cf4f4f5be13d5bfd1688130c35 100644
---- a/packages/core/src/rules/outings.ts
-+++ b/packages/core/src/rules/outings.ts
-@@ -8,6 +8,7 @@ import { fail, need } from '../errors.ts';
- import { FRESH_QUESTS_FLAG } from '../flags.ts';
- import { MINUTE } from '../time.ts';
- import { leaveEncounter } from './encounters.ts';
-+import type { Outing } from '../state.ts';
- import { finite, minutesUsedUp, quietNow, sunCovered } from './guards.ts';
- import { putUpQuests } from './quest-board.ts';
- 
-@@ -80,6 +81,10 @@ export function outingStart(g: Engine, cmd: CommandOf<'outing.start'>): void {
-   g.emit({ type: 'together', what: 'handshake' });
- }
- 
-+/** They were really out, and not only at the button: from here on an outing counts, for the rules and for the numbers of our team. */
-+export const isRealOuting = ({ meters, purified }: Pick<Outing, 'meters' | 'purified'>): boolean =>
-+  meters >= BALANCE.limits.campfireMinMeters || purified.length > 0;
-+
- /** The campfire. Also for an outing that was simply forgotten: closing the app never costs anything. */
- export function finishOuting(g: Engine, forgotten = false): void {
-   const s = g.s;
-@@ -94,7 +99,7 @@ export function finishOuting(g: Engine, forgotten = false): void {
-   }
-   const grants: Grant[] = [];
-   const { campfireMinMeters, campfiresPerDay } = BALANCE.limits;
--  if (o.meters >= campfireMinMeters || o.purified.length > 0) {
-+  if (isRealOuting(o)) {
-     delete s.flags[FRESH_QUESTS_FLAG];
-     s.stats.outings++;
-     s.trail.outings++;
-diff --git a/packages/core/test/version.test.ts b/packages/core/test/version.test.ts
-index b1683e172d1a657c3416b1a846a8664c4bb87c0c..d698d208cc86c222e667f4940ffe3266e1b839d6 100644
---- a/packages/core/test/version.test.ts
-+++ b/packages/core/test/version.test.ts
-@@ -3,13 +3,27 @@ import { describe, expect, it } from 'vitest';
- import { clientOf, compareVersions, isOlder, isVersion } from '../src/index.ts';
- 
- /** What a build for tests calls itself, and everything that nobody can read. */
--const NO_VERSION = ['0.0.0', '', '1', '1.2', '1.2.3.4', 'v1.2.3', '1.2.3-beta', '1.02.3', '-1.2.3', '1.2.x', ' 1.2.3', '1.2.1234567'];
-+const NO_VERSION = [
-+  '0.0.0',
-+  '',
-+  '1',
-+  '1.2',
-+  '1.2.3.4',
-+  'v1.2.3',
-+  '1.2.3-beta',
-+  '1.02.3',
-+  '-1.2.3',
-+  '1.2.x',
-+  ' 1.2.3',
-+  '1.2.1234567',
-+];
- 
- describe('two versions', () => {
-   it('are compared number by number, not letter by letter', () => {
-     const inOrder = ['0.0.1', '0.1.0', '0.9.9', '1.0.0', '1.0.1', '1.9.2', '1.10.0', '1.10.10', '2.0.0', '10.0.0'];
-     for (const [i, a] of inOrder.entries())
--      for (const [j, b] of inOrder.entries()) expect(Math.sign(compareVersions(a, b)), `${a} ${b}`).toBe(Math.sign(i - j));
-+      for (const [j, b] of inOrder.entries())
-+        expect(Math.sign(compareVersions(a, b)), `${a} ${b}`).toBe(Math.sign(i - j));
-     expect(compareVersions('1.10.0', '1.9.2')).toBeGreaterThan(0);
-     expect([...inOrder].reverse().sort(compareVersions)).toEqual(inOrder);
-   });
 diff --git a/packages/creature-factory/src/assemble.ts b/packages/creature-factory/src/assemble.ts
 index 2b8d3f3d151dee8fc1b617ed21f72f7b25ddac81..3d476421a8a3fbea47a5873bc5173dd946402039 100644
 --- a/packages/creature-factory/src/assemble.ts
@@ -712,3 +37,357 @@ index 2b8d3f3d151dee8fc1b617ed21f72f7b25ddac81..3d476421a8a3fbea47a5873bc5173dd9
   */
  export function assembleWithin(look: Look, wanted: number): Assembly {
    const budget = wanted - TRIANGLES_OF_A_FACE * (look.faces?.length ?? 0);
+diff --git a/packages/creature-factory/src/bake/face.ts b/packages/creature-factory/src/bake/face.ts
+index bc1dcf7e626c5227d5193cb3078104e9634ba84f..b6bdd152ed4263ac93536f8dfe007b7cf993d0c7 100644
+--- a/packages/creature-factory/src/bake/face.ts
++++ b/packages/creature-factory/src/bake/face.ts
+@@ -315,15 +315,23 @@ function planShine(glass: readonly Piece[], sheet: Sheet): Pending[] {
+   });
+ }
+ 
+-/** Where eyes and mouths lie, without painting them: for the checker. */
+-export function facePatches(assembly: Assembly, color: ColorLookup): { role: string; patch: Patch }[] {
++/** An eye or a mouth, and the part on which it lies. */
++export interface Feature {
++  role: 'eye' | 'mouth';
++  patch: Patch;
++  host: Piece;
++}
++
++/** Where eyes and mouths lie and where the skin is sprayed around them, without painting anything: for the checker. */
++export function planFaces(assembly: Assembly, color: ColorLookup): { features: Feature[]; brushes: Airbrush[] } {
+   const { face, faces = [] } = assembly.look;
+-  return [...(face ? [face] : []), ...faces].flatMap((f) =>
+-    (planFace(assembly, f, color, new Sheet(), ['open']).faces.get('open') ?? []).map(({ role = '', patch }) => ({
+-      role,
+-      patch,
+-    })),
+-  );
++  const plans = [...(face ? [face] : []), ...faces].map((f) => planFace(assembly, f, color, new Sheet(), ['open']));
++  return {
++    features: plans.flatMap((plan) =>
++      (plan.faces.get('open') ?? []).flatMap(({ role, patch, host }) => (role ? [{ role, patch, host }] : [])),
++    ),
++    brushes: plans.flatMap((plan) => plan.brushes),
++  };
+ }
+ 
+ export function bakeFace(
+diff --git a/packages/creature-factory/src/check/face.ts b/packages/creature-factory/src/check/face.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..0840ac3b9656c891f26feed3009ec2889a9a33d6
+--- /dev/null
++++ b/packages/creature-factory/src/check/face.ts
+@@ -0,0 +1,68 @@
++import type { Piece } from '../assemble.ts';
++import type { Feature } from '../bake/face.ts';
++import { nameOf } from './parts.ts';
++import { type Problem, percent, warning } from './problem.ts';
++import { lookAt } from './raster.ts';
++
++/** So much of a drawing may be behind something: a tuft of hair, the rim of a pair of glasses. */
++const SEEN_ENOUGH = 0.14;
++
++/** What lies in front of an eye or a mouth. */
++export interface Cover {
++  role: Feature['role'];
++  by: string;
++  share: number;
++}
++
++/** How much of each eye and mouth is behind something, from the angle of the picture in the album; nothing where a face is seen well enough. */
++export function covers(solid: readonly Piece[], features: readonly Feature[], yaw: number): (Cover | undefined)[] {
++  if (!features.length || !solid.length) return [];
++  const patches = solid.map((p) => p.patch);
++  const view = lookAt(patches, 260, yaw);
++  patches.forEach((patch, i) => view.add(patch, i));
++  return features.map(({ role, patch }) => {
++    const { uvs } = patch;
++    // the drawing fills the middle of its patch
++    const inside = (i: number) => Math.abs(uvs[i * 2] - 0.5) < 0.34 && Math.abs(uvs[i * 2 + 1] - 0.5) < 0.34;
++    let all = 0;
++    const by = new Map<string, number>();
++    view.scan(
++      patch,
++      (pixel, depth) => {
++        all++;
++        if (view.depth[pixel] < depth + 0.03) return;
++        const name = nameOf(solid[view.nearest[pixel]]);
++        by.set(name, (by.get(name) ?? 0) + 1);
++      },
++      inside,
++    );
++    const behind = [...by.values()].reduce((a, b) => a + b, 0);
++    if (behind <= all * SEEN_ENOUGH) return undefined;
++    const [most] = [...by].sort((a, b) => b[1] - a[1]);
++    return { role, by: most[0], share: behind / all };
++  });
++}
++
++/** Eyes behind a beard, mouths that hang over the edge of their head. */
++export function faces(solid: readonly Piece[], features: readonly Feature[], yaw: number): Problem[] {
++  return [
++    ...covers(solid, features, yaw).flatMap((cover) =>
++      cover ? [warning(`"${cover.by}" covers ${percent(cover.share)} of the ${cover.role}`)] : [],
++    ),
++    ...features.flatMap(overTheEdge),
++  ];
++}
++
++function overTheEdge({ role, patch: { alpha, uvs } }: Feature): Problem[] {
++  if (!alpha) return [];
++  let [all, on] = [0, 0];
++  alpha.forEach((a, i) => {
++    if (Math.abs(uvs[i * 2] - 0.5) > 0.42 || Math.abs(uvs[i * 2 + 1] - 0.5) > 0.42) return;
++    all++;
++    on += a;
++  });
++  if (on >= all * 0.9) return [];
++  return [
++    warning(`the ${role} hangs over the edge of its host (${percent(on / all)} on the skin): smaller "gap" or "size"`),
++  ];
++}
+diff --git a/packages/creature-factory/src/check/inspect.ts b/packages/creature-factory/src/check/inspect.ts
+index 2f02dfc4f57a80d265290060a9388a0c005a630a..4f8116e08d9f76b0eb9a9075e08cd1a8841881d6 100644
+--- a/packages/creature-factory/src/check/inspect.ts
++++ b/packages/creature-factory/src/check/inspect.ts
+@@ -1,33 +1,16 @@
+ import type { Assembly, Piece } from '../assemble.ts';
+-
+-import { boundsOf, type Patch } from '../geometry/patch.ts';
++import type { Patch } from '../geometry/patch.ts';
++import { nameOf } from './parts.ts';
+ import { type Problem, warning } from './problem.ts';
+-import { DepthView } from './raster.ts';
++import { lookAt } from './raster.ts';
+ 
+ /**
+- * Finds the mistakes people make when they place parts by numbers: parts nobody can see, parts that float,
+- * eyes behind a beard, limbs that turn around the wrong point.
++ * Finds the mistakes people make when they place parts by numbers: parts nobody can see, parts that float, limbs that turn
++ * around the wrong point.
+  */
+-export function inspect(assembly: Assembly, face: readonly { role: string; patch: Patch }[]): Problem[] {
++export function inspect(assembly: Assembly, onWater: boolean): Problem[] {
+   const solid = assembly.pieces.filter((p) => p.finish.alpha === undefined);
+-  return [
+-    ...hidden(solid),
+-    ...covered(solid, face, assembly.look.yaw ?? -18),
+-    ...overTheEdge(face),
+-    ...floating(solid),
+-    ...pivots(assembly),
+-    ...ground(assembly),
+-  ];
+-}
+-
+-const percent = (share: number): string => `${Math.round(share * 100)} %`;
+-const nameOf = (p: Piece): string =>
+-  p.name && p.group && p.group !== p.name ? `${p.group}/${p.name}` : p.name || p.group || p.spec.shape || 'a part';
+-
+-function camera(patches: readonly Patch[], size: number, yaw: number, pitch = 0): DepthView {
+-  const { centre, low, high } = boundsOf(patches);
+-  const extent = Math.max(high[1] - low[1], Math.hypot(high[0] - low[0], high[2] - low[2])) * 1.04;
+-  return new DepthView(size, centre, extent, yaw, pitch);
++  return [...hidden(solid), ...floating(solid), ...pivots(assembly), ...ground(assembly, onWater)];
+ }
+ 
+ /** Parts that are swallowed by others from every side. */
+@@ -37,7 +20,7 @@ function hidden(solid: readonly Piece[]): Problem[] {
+   const around = Array.from({ length: 6 }, (_, i): [number, number] => [i * 60, 0]);
+   // from above one can look into cups and wells
+   for (const [yaw, pitch] of [...around, [0, 50], [180, 50]]) {
+-    const view = camera(patches, 180, yaw, pitch);
++    const view = lookAt(patches, 180, yaw, pitch);
+     patches.forEach((patch, i) => view.add(patch, i));
+     for (const i of view.nearest) if (i >= 0) seen.set(nameOf(solid[i]), (seen.get(nameOf(solid[i])) ?? 0) + 1);
+   }
+@@ -46,60 +29,6 @@ function hidden(solid: readonly Piece[]): Problem[] {
+     .map(([name]) => warning(`"${name}" is swallowed by other parts: nobody can see it`));
+ }
+ 
+-/** How much of the eyes and the mouth is behind something, from the angle of the portrait. */
+-function covered(solid: readonly Piece[], face: readonly { role: string; patch: Patch }[], yaw: number): Problem[] {
+-  if (!face.length || !solid.length) return [];
+-  const view = camera(
+-    solid.map((p) => p.patch),
+-    260,
+-    yaw,
+-  );
+-  solid.forEach((p, i) => view.add(p.patch, i));
+-  const problems: Problem[] = [];
+-  for (const { role, patch } of face) {
+-    const { uvs } = patch;
+-    // the drawing fills the middle of its patch
+-    const inside = (i: number) => Math.abs(uvs[i * 2] - 0.5) < 0.34 && Math.abs(uvs[i * 2 + 1] - 0.5) < 0.34;
+-    let all = 0;
+-    const by = new Map<string, number>();
+-    view.scan(
+-      patch,
+-      (pixel, depth) => {
+-        all++;
+-        if (view.depth[pixel] < depth + 0.03) return;
+-        const name = nameOf(solid[view.nearest[pixel]]);
+-        by.set(name, (by.get(name) ?? 0) + 1);
+-      },
+-      inside,
+-    );
+-    const behind = [...by.values()].reduce((a, b) => a + b, 0);
+-    if (behind <= all * 0.14) continue;
+-    const [name] = [...by].sort((a, b) => b[1] - a[1])[0];
+-    problems.push(warning(`"${name}" covers ${percent(behind / all)} of the ${role}`));
+-  }
+-  return problems;
+-}
+-
+-function overTheEdge(face: readonly { role: string; patch: Patch }[]): Problem[] {
+-  return face.flatMap(({ role, patch }) => {
+-    const { alpha, uvs } = patch;
+-    if (!alpha) return [];
+-    let [all, on] = [0, 0];
+-    alpha.forEach((a, i) => {
+-      if (Math.abs(uvs[i * 2] - 0.5) > 0.42 || Math.abs(uvs[i * 2 + 1] - 0.5) > 0.42) return;
+-      all++;
+-      on += a;
+-    });
+-    return on < all * 0.9
+-      ? [
+-          warning(
+-            `the ${role} hangs over the edge of its host (${percent(on / all)} on the skin): smaller "gap" or "size"`,
+-          ),
+-        ]
+-      : [];
+-  });
+-}
+-
+ const CELL = 0.035;
+ 
+ /** Points on the surface, no farther apart than a cell. */
+@@ -193,12 +122,14 @@ function pivots({ bones, pieces }: Assembly): Problem[] {
+   });
+ }
+ 
+-function ground({ base, look, pieces }: Assembly): Problem[] {
++/** Boats lie in the water, and its surface is their zero. */
++function ground({ base, look, pieces }: Assembly, onWater: boolean): Problem[] {
+   if (look.life?.float) return [];
+-  if (base > 0.05) {
+-    return [warning(`the model hovers ${base.toFixed(2)} above the ground: lower it, add feet or set life.float`)];
++  const [place, highest] = onWater ? ['water', 0] : ['ground', 0.05];
++  if (base > highest) {
++    return [warning(`the model hovers ${base.toFixed(2)} above the ${place}: lower it, add feet or set life.float`)];
+   }
+-  if (base > -0.04) return [];
++  if (onWater || base > -0.04) return [];
+   const lowest = pieces.reduce((a, b) => (b.patch.bounds()[1] < a.patch.bounds()[1] ? b : a));
+   return [warning(`"${nameOf(lowest)}" reaches ${(-base).toFixed(2)} below the ground: everything else will hover`)];
+ }
+diff --git a/packages/creature-factory/src/check/moving.ts b/packages/creature-factory/src/check/moving.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e19f97ecec607f7a7f1d865658b0a249aa68c1f3
+--- /dev/null
++++ b/packages/creature-factory/src/check/moving.ts
+@@ -0,0 +1,92 @@
++import type { Assembly, Piece } from '../assemble.ts';
++import type { Feature } from '../bake/face.ts';
++import { applyPoint, type Frame, lerp, type Vec3 } from '../geometry/math.ts';
++import type { Patch } from '../geometry/patch.ts';
++import { portraitOf } from '../look/portrait.ts';
++import { type Nature, perform } from '../rig/perform.ts';
++import { carry, lowestOn, skinOf } from '../rig/reach.ts';
++import type { SampledClip } from '../rig/sample.ts';
++import { buildSkeleton, type Skeleton, weightsOf } from '../rig/skeleton.ts';
++import { FRAMES } from '../rig/timing.ts';
++import { covers } from './face.ts';
++import { partOf } from './parts.ts';
++import { type Problem, percent, warning } from './problem.ts';
++
++/** Deeper than this below the ground one sees it. */
++const DEEP = 0.05;
++/** A hand in front of the face is only worth a word when it hides so much more than there is hidden anyway. */
++const MORE = 0.1;
++
++/** What nobody sees in the resting figure: who gets below the ground in a movement, and whose hand covers the face in the album. */
++export function moving(assembly: Assembly, features: readonly Feature[], nature: Nature): Problem[] {
++  const skeleton = buildSkeleton(assembly);
++  if (!nature.alive && !skeleton.joints.some(({ bone }) => bone.move)) return [];
++  const clips = perform(assembly, skeleton, nature);
++  return [...sinking(assembly, skeleton, clips), ...inTheAlbum(assembly, skeleton, clips, features)];
++}
++
++function sinking(assembly: Assembly, skeleton: Skeleton, clips: Record<string, SampledClip>): Problem[] {
++  const skin = skinOf(assembly, skeleton);
++  const deepest = new Map<string, { deep: number; clips: Set<string> }>();
++  for (const [name, { poses }] of Object.entries(clips)) {
++    for (const pose of poses) {
++      const frames = carry(skeleton, pose);
++      skeleton.joints.forEach(({ bone }, joint) => {
++        const low = bone.name === 'ground' ? undefined : lowestOn(skin, joint, frames);
++        const deep = low ? assembly.ground - low[1] : 0;
++        if (deep <= DEEP) return;
++        const part = partOf(assembly, bone.name);
++        const known = deepest.get(part) ?? { deep: 0, clips: new Set() };
++        known.clips.add(name);
++        deepest.set(part, { ...known, deep: Math.max(deep, known.deep) });
++      });
++    }
++  }
++  return [...deepest].map(([part, { deep, clips: its }]) =>
++    warning(`"${part}" gets ${deep.toFixed(2)} below the ground in ${[...its].join(', ')}`),
++  );
++}
++
++/** Every piece where its joints have carried it. */
++function carried(pieces: readonly Piece[], { spine }: Assembly, skeleton: Skeleton, frames: readonly Frame[]): Piece[] {
++  return pieces.map((piece) => {
++    const patch = piece.patch.clone();
++    const { columns, vs } = patch;
++    const weights = weightsOf(piece, skeleton, spine);
++    let i = 0;
++    patch.eachPoint((x, y, z, out) => {
++      const [a, , b, second] = weights(y, vs[Math.floor(i++ / columns)]);
++      const [here, there] = [applyPoint(frames[a], x, y, z), applyPoint(frames[b], x, y, z)];
++      here.forEach((v, axis) => {
++        out[axis] = lerp(v, there[axis], second / 255);
++      });
++    });
++    return { ...piece, patch };
++  });
++}
++
++const stiff = (patch: Patch, frame: Frame): Patch =>
++  patch.clone().eachPoint((x, y, z, out) => out.splice(0, 3, ...(applyPoint(frame, x, y, z) as Vec3)));
++
++function inTheAlbum(
++  assembly: Assembly,
++  skeleton: Skeleton,
++  clips: Record<string, SampledClip>,
++  features: readonly Feature[],
++): Problem[] {
++  const { clip, at, yaw } = portraitOf(assembly.look);
++  const poses = clips[clip]?.poses;
++  if (!poses) return [];
++  const frames = carry(skeleton, poses[Math.min(poses.length - 1, Math.round(at * FRAMES))]);
++  const solid = assembly.pieces.filter((p) => p.finish.alpha === undefined);
++  const resting = covers(solid, features, yaw);
++  const now = covers(
++    carried(solid, assembly, skeleton, frames),
++    features.map((f) => ({ ...f, patch: stiff(f.patch, frames[skeleton.indexOf(f.host.bone ?? 'head')]) })),
++    yaw,
++  );
++  return now.flatMap((cover, i) => {
++    if (!cover || cover.share < (resting[i]?.share ?? 0) + MORE) return [];
++    return [warning(`in the album "${cover.by}" covers ${percent(cover.share)} of the ${cover.role}`)];
++  });
++}
+diff --git a/packages/creature-factory/src/check/problem.ts b/packages/creature-factory/src/check/problem.ts
+index d85421d014f11bb876418caaf687ae7eb5ddc1c3..ed343b7d49f9ed0d2135dd12c64ccdf3720ceda8 100644
+--- a/packages/creature-factory/src/check/problem.ts
++++ b/packages/creature-factory/src/check/problem.ts
+@@ -6,6 +6,7 @@ export interface Problem {
+ 
+ export const error = (message: string): Problem => ({ level: 'error', message });
+ export const warning = (message: string): Problem => ({ level: 'warning', message });
++export const percent = (share: number): string => `${Math.round(share * 100)} %`;
+ 
+ function distance(a: string, b: string): number {
+   let row = Array.from({ length: b.length + 1 }, (_, j) => j);

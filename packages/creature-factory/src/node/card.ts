@@ -1,3 +1,4 @@
+import { portraitOf } from '../look/portrait.ts';
 import type { Look } from '../look/types.ts';
 import type { Cell } from '../page/sheet.ts';
 import type { SpeciesFacts, World } from './species.ts';
@@ -28,19 +29,10 @@ const MOMENTS: [clip: string, at: number][] = [
   ['talk', 0.15],
 ];
 
-/** The pose in which a creature stands in the album. */
-export const sticker = ({ yaw, portrait }: Subject['look']): Cell['shot'] => ({
-  clip: 'wave',
-  at: 0.62,
-  face: 'open',
-  yaw: yaw ?? -18,
-  ...portrait,
-});
-
 /** One card with all that has to be judged: from all sides, every face, the movements, small and in the Mist. */
 export function card(subject: Subject): Cell[] {
   const { id, glb, look, thing, ground, note, warnings } = subject;
-  const front = sticker(look);
+  const front = portraitOf(look);
   if (thing) {
     return [
       { glb, title: id, shot: front, note, warnings },

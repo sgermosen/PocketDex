@@ -594,6 +594,10 @@ export interface AdminSession {
   /** true until the one-time password from the owner was replaced with an own one. */
   needsPasswordChange?: boolean;
 }
+/**
+ * Sums over everybody. Whatever is `null` would be about fewer than BALANCE.limits.smallGroup families: that says nothing
+ * about the game, only something about people whom we know.
+ */
 export interface AdminMetrics {
   days: Array<{
     dayKey: string;
@@ -601,6 +605,12 @@ export interface AdminMetrics {
     activeFamilies: number;
     newFamilies: number;
     kilometres: number;
+    /** With the game in front, on an outing. More of them and the same metres is a bad day. */
+    screenMinutes: number | null;
+    /** Real outings (isRealOuting) that ended on this day, and how many of them at the campfire and begun by two. */
+    ended: number | null;
+    campfires: number | null;
+    outingsTogether: number | null;
     purified: number;
     talks: number;
     trades: number;
@@ -609,6 +619,18 @@ export interface AdminMetrics {
   totals: { players: number; families: number; kilometres: number; purified: number; revenueCents: number };
   /** Families where a grown-up and a kid were both active the same day, last 7 days. */
   playedTogetherShare: number;
+  /** What docs/ENGAGEMENT.md steers by, over the last 28 full days. Shares are 0-1. */
+  charter: {
+    /** Outings that began with two thumbs. */
+    together: number | null;
+    /** Outings that ended at the campfire, and not by themselves hours later. */
+    campfire: number | null;
+    /** Metres for each minute with the game in front, and the same for the 28 days before. */
+    metersPerMinute: number | null;
+    metersPerMinuteBefore: number | null;
+    /** Metres in week 6 divided by metres in week 2, of all families that began 6 to 12 weeks ago. Who has left walks 0. */
+    weekSix: { share: number; families: number } | null;
+  };
   topSpecies: Array<{ speciesId: SpeciesId; count: number }>;
   rarity: Record<Rarity, number>;
 }

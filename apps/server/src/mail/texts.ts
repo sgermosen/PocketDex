@@ -88,9 +88,9 @@ const en: MailWords = {
     facts: [
       [
         'What we would like to store',
-        'an invented name, a figure, the age group, the language, the saved game, metres walked and minutes played. Gifts and trades inside your family. Friends outside your family only if you say yes to each one.',
+        'an invented name, a figure, the age group, the language, a friend code, the saved game, metres walked, minutes played and how often you talked together. A random number for the phone of your child. Gifts and trades inside your family. Friends outside your family only if you say yes to each one.',
       ],
-      ['What for', 'to run the game and to keep it safe. For nothing else.'],
+      ['What for', 'to run the game, to keep it safe and to count how all families together play. For nothing else.'],
       ['Who gets it', 'nobody, except the companies that run our server and send our emails for us.'],
       ['Never', 'the real name, the birthday, photos, contacts, or where your child is.'],
     ],
@@ -230,9 +230,12 @@ const es: MailWords = {
     facts: [
       [
         'Qué nos gustaría guardar',
-        'un nombre inventado, una figura, el grupo de edad, el idioma, la partida, los metros caminados y los minutos de juego. Regalos e intercambios dentro de tu familia. Amistades de fuera solo si dices que sí a cada una.',
+        'un nombre inventado, una figura, el grupo de edad, el idioma, un código de amistad, la partida, los metros caminados, los minutos de juego y cuántas veces conversaron. Un número al azar para el teléfono de tu hijo o hija. Regalos e intercambios dentro de tu familia. Amistades de fuera solo si dices que sí a cada una.',
       ],
-      ['Para qué', 'para que el juego funcione y sea seguro. Para nada más.'],
+      [
+        'Para qué',
+        'para que el juego funcione, para que sea seguro y para contar cómo juegan todas las familias juntas. Para nada más.',
+      ],
       [
         'Quién lo recibe',
         'nadie, salvo las empresas que hacen funcionar nuestro servidor y envían nuestros correos por encargo nuestro.',

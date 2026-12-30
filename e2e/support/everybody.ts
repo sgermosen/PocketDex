@@ -221,7 +221,8 @@ function answers(now: number): Answers {
     'POST /v1/family/players/:id/pair-code': { code: 'ABCD2345', expiresAt: now + 600_000 },
   };
 }
-const FRIEND = { nickname: 'Whispering Marmalade', avatar: LOOKS[3]!, level: 15, family: false };
+/** Nobody has a longer name, in either language: it is made of two words of the lists. */
+const FRIEND = { nickname: 'Whistling Ladybird', avatar: LOOKS[3]!, level: 15, family: false };
 
 /** Somebody who has played for some weeks: friends, a full bag, a globe that waits for its Cheer-Off, and one friend that may glow up. */
 async function furnish(game: Game): Promise<void> {

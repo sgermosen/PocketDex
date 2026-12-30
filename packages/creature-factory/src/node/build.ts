@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { MOST_BYTES } from '../budget.ts';
 import { error, type Problem } from '../check/problem.ts';
+import { portraitOf } from '../look/portrait.ts';
 import type { Kind, Look } from '../look/types.ts';
 import { Examiner } from './examine.ts';
 import { sha256, stable } from './hash.ts';
@@ -118,7 +119,7 @@ async function makeOne(recipe: Recipe, shop: Workshop, found: readonly Problem[]
 async function withPictures(entry: AssetEntry, look: Look, pool: PagePool): Promise<AssetEntry> {
   const { id, kind, file } = entry;
   const glb = readFileSync(OUTPUT + file).toString('base64');
-  const shot = { clip: 'wave', at: 0.62, face: 'open', yaw: look.yaw ?? -18, ...look.portrait, size: PORTRAIT };
+  const shot = { ...portraitOf(look), size: PORTRAIT };
   const { picture, mist } = await pool.run('portrait', glb, shot, kind === 'creatures');
   return {
     ...entry,

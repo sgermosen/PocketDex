@@ -1,4 +1,4 @@
-import type { Patch } from '../geometry/patch.ts';
+import { boundsOf, type Patch } from '../geometry/patch.ts';
 
 /** A tiny depth camera without perspective, for questions like "can anybody see this part?". */
 export class DepthView {
@@ -70,4 +70,11 @@ export class DepthView {
       this.nearest[pixel] = index;
     });
   }
+}
+
+/** Looks at the middle of some patches from far enough away to see all of them. */
+export function lookAt(patches: readonly Patch[], size: number, yaw: number, pitch = 0): DepthView {
+  const { centre, low, high } = boundsOf(patches);
+  const extent = Math.max(high[1] - low[1], Math.hypot(high[0] - low[0], high[2] - low[2])) * 1.04;
+  return new DepthView(size, centre, extent, yaw, pitch);
 }

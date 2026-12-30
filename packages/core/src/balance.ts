@@ -328,6 +328,8 @@ export const BALANCE = {
     /** Default family cap once a grown-up turns purchases on, and the hard ceiling for everyone. */
     monthlyCapCents: 1000,
     monthlyCeilingCents: 3000,
+    /** Numbers for our own team are about so many families at least: with fewer they tell about somebody whom we know, not about the game. */
+    smallGroup: 5,
   },
 
   /** What the server believes when a phone sends its commands. Honest players never notice these numbers. */

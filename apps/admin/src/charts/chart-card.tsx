@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { IconButton } from '../ui/button.tsx';
 import { t } from '../ui/texts.ts';
 import type { DayChartProps } from './day-chart.tsx';
-import { DayChart } from './day-chart.tsx';
+import { DayChart, written } from './day-chart.tsx';
 
 export function ChartCard({
   title,
@@ -61,8 +61,10 @@ export function DayTable({
   series,
   places,
   format,
+  empty,
   first,
-}: Pick<DayChartProps, 'label' | 'series' | 'places' | 'format'> & { first: string }) {
+}: Pick<DayChartProps, 'label' | 'series' | 'places' | 'format' | 'empty'> & { first: string }) {
+  const write = written(format, empty);
   return (
     <table className="table table-small">
       <caption className="visually-hidden">{label}</caption>
@@ -83,7 +85,7 @@ export function DayTable({
               <td>{place.long}</td>
               {series.map((s) => (
                 <td key={s.label} className="cell-number">
-                  {format(s.values[i]!)}
+                  {write(s.values[i])}
                 </td>
               ))}
             </tr>
@@ -119,6 +121,7 @@ export function DayChartCard({
           series={chart.series}
           places={chart.places}
           format={chart.format}
+          {...(chart.empty ? { empty: chart.empty } : {})}
           first={firstColumn}
         />
       }

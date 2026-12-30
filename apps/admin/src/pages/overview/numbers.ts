@@ -5,7 +5,11 @@ import { change, groupDays, sum } from '../../charts/scale.ts';
 import { dayOfShort, dayOfWeek } from '../../lib/format.ts';
 
 export type Day = AdminMetrics['days'][number];
-export type DayNumber = Exclude<keyof Day, 'dayKey'>;
+/** `null` on a day on which only a few families were out. */
+type GuardedNumber = 'screenMinutes' | 'ended' | 'campfires' | 'outingsTogether';
+export type DayNumber = Exclude<keyof Day, 'dayKey' | GuardedNumber>;
+/** What a chart takes from a day. */
+export type Reading = (day: Day) => number | null;
 
 export interface Period {
   /** Complete days of the chosen period, oldest first. */
@@ -39,6 +43,12 @@ export function figureOf(period: Period, key: DayNumber, how: 'sum' | 'average')
   return { value: of(values), before: old.length ? of(old) : undefined, change: change(of(values), of(old)), values };
 }
 
+/** For a day, over the days that we may see. */
+export function average(days: readonly Day[], read: Reading): number | null {
+  const seen = days.map(read).filter((value) => value !== null);
+  return seen.length ? sum(seen) / seen.length : null;
+}
+
 export interface Place {
   short: string;
   long: string;
@@ -50,10 +60,10 @@ export const dayPlaces = (days: readonly Day[]): Place[] =>
 /** Columns for single days, or for whole weeks when there would be too many of them. */
 export function columnsOf(
   days: readonly Day[],
-  key: DayNumber,
+  read: DayNumber | Reading,
   weekText: (from: string, to: string) => string,
-): { places: Place[]; values: number[]; weekly: boolean } {
-  const values = days.map((d) => d[key]);
+): { places: Place[]; values: Array<number | null>; weekly: boolean } {
+  const values = days.map((d) => (typeof read === 'string' ? d[read] : read(d)));
   if (days.length <= 45) return { places: dayPlaces(days), values, weekly: false };
   const keys = days.map((d) => d.dayKey);
   const groups: DayValues[] = groupDays(keys, values, 7);

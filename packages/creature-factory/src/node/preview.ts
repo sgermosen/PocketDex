@@ -1,10 +1,11 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { error, type Problem } from '../check/problem.ts';
+import { portraitOf } from '../look/portrait.ts';
 import { KINDS, type Kind, type Look } from '../look/types.ts';
 import type { BuiltFile } from '../page/main.ts';
 import type { Cell } from '../page/sheet.ts';
-import { CARD_COLUMNS, CARD_SIZE, card, everyoneOf, groundOf, near, sticker } from './card.ts';
+import { CARD_COLUMNS, CARD_SIZE, card, everyoneOf, groundOf, near } from './card.ts';
 import { Examiner } from './examine.ts';
 import { completeLook, optionsFor } from './make.ts';
 import { readIndex } from './output.ts';
@@ -76,7 +77,7 @@ const JUMPS: ReadonlySet<string> = new Set(['happy', 'misted', 'trick']);
 function plan(made: readonly Made[], { angles, clips }: PreviewOptions): { cells: Cell[]; columns: number } {
   const cells: Cell[] = [];
   for (const { id, file, look, problems } of made) {
-    const yaw = look.yaw ?? -18;
+    const { yaw } = portraitOf(look);
     if (!file) {
       cells.push({ title: id, shot: {}, errors: messages(problems, 'error') });
       continue;
@@ -130,7 +131,7 @@ function amongOthers(ids: readonly string[], made: readonly Made[]): Cell[] {
       const errors = messages(mine.problems, 'error');
       return {
         title: id,
-        shot: sticker(mine.look),
+        shot: portraitOf(mine.look),
         ground: '#fff4c9',
         ...(mine.file ? { glb: mine.file.glb } : { errors }),
       };

@@ -8,6 +8,7 @@ import { fail, need } from '../errors.ts';
 import { FRESH_QUESTS_FLAG } from '../flags.ts';
 import { MINUTE } from '../time.ts';
 import { leaveEncounter } from './encounters.ts';
+import type { Outing } from '../state.ts';
 import { finite, minutesUsedUp, quietNow, sunCovered } from './guards.ts';
 import { putUpQuests } from './quest-board.ts';
 
@@ -80,6 +81,10 @@ export function outingStart(g: Engine, cmd: CommandOf<'outing.start'>): void {
   g.emit({ type: 'together', what: 'handshake' });
 }
 
+/** They were really out, and not only at the button: from here on an outing counts, for the rules and for the numbers of our team. */
+export const isRealOuting = ({ meters, purified }: Pick<Outing, 'meters' | 'purified'>): boolean =>
+  meters >= BALANCE.limits.campfireMinMeters || purified.length > 0;
+
 /** The campfire. Also for an outing that was simply forgotten: closing the app never costs anything. */
 export function finishOuting(g: Engine, forgotten = false): void {
   const s = g.s;
@@ -94,7 +99,7 @@ export function finishOuting(g: Engine, forgotten = false): void {
   }
   const grants: Grant[] = [];
   const { campfireMinMeters, campfiresPerDay } = BALANCE.limits;
-  if (o.meters >= campfireMinMeters || o.purified.length > 0) {
+  if (isRealOuting(o)) {
     delete s.flags[FRESH_QUESTS_FLAG];
     s.stats.outings++;
     s.trail.outings++;

@@ -2,19 +2,21 @@
 import type { PointerEvent } from 'react';
 import { useState } from 'react';
 import { t } from '../ui/texts.ts';
-import { labelledPlaces, niceTicks } from './scale.ts';
+import { labelledPlaces, niceTicks, sum } from './scale.ts';
 import { useWidth } from './use-width.ts';
 
 export interface Series {
   label: string;
   /** CSS colour, one of the chart tokens. */
   color: string;
-  values: readonly number[];
+  /** `null` leaves the place empty. */
+  values: ReadonlyArray<number | null>;
 }
 
 export interface DayChartProps {
   /** Read by screen readers together with the active value. */
   label: string;
+  /** Columns of several series stand on each other, the first one at the bottom. */
   kind: 'lines' | 'columns';
   series: readonly Series[];
   /** Text below the axis and in the tooltip, one per place. */
@@ -22,6 +24,8 @@ export interface DayChartProps {
   format: (value: number) => string;
   /** Shorter form for the axis. */
   formatAxis?: (value: number) => string;
+  /** Said instead of a number where a place is empty. */
+  empty?: string;
   height?: number;
 }
 
@@ -30,11 +34,27 @@ const BOTTOM = 26;
 /** Room for half of the last label. */
 const RIGHT = 22;
 
-export function DayChart({ label, kind, series, places, format, formatAxis = format, height = 220 }: DayChartProps) {
+/** What is written for a value, also for one that is not there. */
+export const written =
+  (format: (value: number) => string, empty = '–') =>
+  (value: number | null | undefined): string =>
+    value === null || value === undefined ? empty : format(value);
+
+export function DayChart({
+  label,
+  kind,
+  series,
+  places,
+  format,
+  formatAxis = format,
+  empty,
+  height = 220,
+}: DayChartProps) {
   const [ref, width] = useWidth();
   const [active, setActive] = useState<number | null>(null);
   const count = places.length;
-  const max = Math.max(0, ...series.flatMap((s) => s.values));
+  const at = (i: number): number[] => series.map((s) => s.values[i] ?? 0);
+  const max = Math.max(0, ...places.map((_, i) => (kind === 'columns' ? sum(at(i)) : Math.max(...at(i)))));
   const ticks = niceTicks(max, height > 180 ? 5 : 4);
   const left = 10 + Math.max(...ticks.map((v) => formatAxis(v).length)) * 7;
   const plotWidth = Math.max(0, width - left - RIGHT);
@@ -50,8 +70,10 @@ export function DayChart({ label, kind, series, places, format, formatAxis = for
     const i = kind === 'columns' ? Math.floor(at / band) : Math.round((at / plotWidth) * (count - 1));
     setActive(i >= 0 && i < count && at >= -8 ? i : null);
   };
+  const write = written(format, empty);
+  const isEmpty = (i: number): boolean => series.every((s) => s.values[i] === null);
   const reading = (i: number): string =>
-    `${places[i]!.long}: ${series.map((s) => `${format(s.values[i]!)} ${s.label}`).join(', ')}`;
+    `${places[i]!.long}: ${isEmpty(i) ? write(null) : series.map((s) => `${write(s.values[i])} ${s.label}`).join(', ')}`;
 
   return (
     <div
@@ -86,7 +108,7 @@ export function DayChart({ label, kind, series, places, format, formatAxis = for
               </text>
             ))}
             {kind === 'columns' ? (
-              <Columns series={series[0]!} x={x} y={y} band={band} active={shown} />
+              <Columns series={series} x={x} y={y} band={band} active={shown} />
             ) : (
               <Lines series={series} x={x} y={y} active={shown} top={TOP} base={TOP + plotHeight} />
             )}
@@ -106,9 +128,8 @@ export function DayChart({ label, kind, series, places, format, formatAxis = for
           {shown !== null && (
             <Tooltip
               place={places[shown]!.long}
-              series={series}
-              index={shown}
-              format={format}
+              rows={isEmpty(shown) ? [] : series.map((s) => ({ ...s, text: write(s.values[shown]) }))}
+              empty={write(null)}
               x={x(shown)}
               width={width}
             />
@@ -125,24 +146,32 @@ interface Plot {
   active: number | null;
 }
 
-function Columns({ series, x, y, band, active }: Plot & { series: Series; band: number }) {
+/** Between two parts of one column. */
+const SEAM = 2;
+
+function Columns({ series, x, y, band, active }: Plot & { series: readonly Series[]; band: number }) {
   const thick = Math.max(1, Math.min(24, band - 2, band * 0.72 + 1));
   const round = Math.min(4, thick / 2);
-  const base = y(0);
-  return series.values.map((v, i) => {
-    if (v <= 0) return null;
-    const top = Math.min(y(v), base - 1);
-    const r = Math.min(round, base - top);
+  return series[0]!.values.map((_, i) => {
+    const parts = series.map((s) => ({ color: s.color, value: s.values[i] ?? 0 })).filter((part) => part.value > 0);
     const start = x(i) - thick / 2;
-    return (
-      <path
-        key={i}
-        className="chart-column"
-        data-dim={active !== null && active !== i}
-        style={{ fill: series.color }}
-        d={`M${start} ${base}V${top + r}q0 ${-r} ${r} ${-r}h${thick - 2 * r}q${r} 0 ${r} ${r}V${base}z`}
-      />
-    );
+    let below = 0;
+    return parts.map(({ color, value }, n) => {
+      const base = y(below) - (n ? SEAM : 0);
+      below += value;
+      const top = Math.min(y(below), base - 1);
+      // only the end of the column is round
+      const r = n === parts.length - 1 ? Math.min(round, base - top) : 0;
+      return (
+        <path
+          key={`${i}-${n}`}
+          className="chart-column"
+          data-dim={active !== null && active !== i}
+          style={{ fill: color }}
+          d={`M${start} ${base}V${top + r}q0 ${-r} ${r} ${-r}h${thick - 2 * r}q${r} 0 ${r} ${r}V${base}z`}
+        />
+      );
+    });
   });
 }
 
@@ -153,13 +182,25 @@ function Lines({ series, x, y, active, top, base }: Plot & { series: readonly Se
       {active !== null && <line className="chart-cross" x1={x(active)} x2={x(active)} y1={top} y2={base} />}
       {series.map((s) => {
         const last = s.values.length - 1;
-        const line = s.values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+        const line = s.values
+          .map((v, i) => {
+            if (v === null) return '';
+            // a day between two empty ones is a dot
+            const alone = (s.values[i - 1] ?? null) === null && (s.values[i + 1] ?? null) === null ? 'h0' : '';
+            return `${(s.values[i - 1] ?? null) === null ? 'M' : 'L'}${x(i).toFixed(1)} ${y(v).toFixed(1)}${alone}`;
+          })
+          .join('');
         const dot = active ?? last;
+        const value = s.values[dot] ?? null;
         return (
           <g key={s.label}>
-            {only && <path d={`${line}L${x(last)} ${base}L${x(0)} ${base}z`} style={{ fill: s.color }} opacity={0.1} />}
+            {only && !s.values.includes(null) && (
+              <path d={`${line}L${x(last)} ${base}L${x(0)} ${base}z`} style={{ fill: s.color }} opacity={0.1} />
+            )}
             <path className="chart-line" d={line} style={{ stroke: s.color }} />
-            <circle className="chart-dot" cx={x(dot)} cy={y(s.values[dot]!)} r={4.5} style={{ fill: s.color }} />
+            {value !== null && (
+              <circle className="chart-dot" cx={x(dot)} cy={y(value)} r={4.5} style={{ fill: s.color }} />
+            )}
           </g>
         );
       })}
@@ -169,16 +210,14 @@ function Lines({ series, x, y, active, top, base }: Plot & { series: readonly Se
 
 function Tooltip({
   place,
-  series,
-  index,
-  format,
+  rows,
+  empty,
   x,
   width,
 }: {
   place: string;
-  series: readonly Series[];
-  index: number;
-  format: (value: number) => string;
+  rows: ReadonlyArray<{ label: string; color: string; text: string }>;
+  empty: string;
   x: number;
   width: number;
 }) {
@@ -189,11 +228,12 @@ function Tooltip({
       style={{ left: x, transform: `translateX(${leftSide ? 'calc(-100% - 12px)' : '12px'})` }}
     >
       <p className="chart-tip-place">{place}</p>
-      {series.map((s) => (
-        <p key={s.label} className="chart-tip-row">
-          <span className="chart-key" style={{ background: s.color }} />
-          <strong>{format(s.values[index]!)}</strong>
-          <span className="muted">{s.label}</span>
+      {!rows.length && <p>{empty}</p>}
+      {rows.map((row) => (
+        <p key={row.label} className="chart-tip-row">
+          <span className="chart-key" style={{ background: row.color }} />
+          <strong>{row.text}</strong>
+          <span className="muted">{row.label}</span>
         </p>
       ))}
     </div>

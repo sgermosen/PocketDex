@@ -1,33 +1,13 @@
 import type { Piece } from '../assemble.ts';
 import { clamp, smooth } from '../geometry/math.ts';
-import type { ColorSpec } from '../look/types.ts';
 import { type ColorLookup, css, mix, type Rgb, shade } from '../paint/color.ts';
 import { paintLayers } from '../paint/patterns.ts';
 import { type Canvas2d, Pen } from '../paint/pen.ts';
 import { reliefs } from '../paint/relief.ts';
-import { type Airbrush, spray, touches } from './airbrush.ts';
+import { type Airbrush, spray } from './airbrush.ts';
+import { type Cell, cellsOf, EDGE, glowOf, hasRelief, isFade, roughnessOf } from './cells.ts';
 import { makeCanvas } from './image.ts';
 import { PADDING, type Packing, type Placed, pack } from './packing.ts';
-
-/**
- * One texture for the whole creature. Plain parts share a few pixels of their colour, airbrushed and banded
- * parts get a narrow strip, painted and knitted ones a picture of their own. The same layout is used by the
- * metallic-roughness, the normal and the glow texture.
- */
-interface Cell {
-  kind: 'plain' | 'strip' | 'picture';
-  w: number;
-  h: number;
-  piece: Piece;
-  girth: number;
-  length: number;
-  /** Soft paint that lies on this part. */
-  sprays: Airbrush[];
-  /** Flat parts show the same picture on both sides, unless the front has a blush: then there are two pictures. */
-  split: boolean;
-  /** Flat parts may have an edge in another colour: a narrow strip beside the picture. */
-  edge: boolean;
-}
 
 /** Rows of a flat part that take their pixels from another place than the front. */
 export interface Zone {
@@ -36,6 +16,7 @@ export interface Zone {
 }
 const FRONT: Zone[] = [{ from: 0, area: 'front' }];
 
+/** One texture for the whole creature, see `cells.ts`. */
 export interface Skin {
   color: Canvas2d;
   /** Roughness in green, metal in blue; a quarter of the size. */
@@ -45,18 +26,9 @@ export interface Skin {
   /** Texture coordinates of a point of a piece, glTF convention (v grows downwards). */
   uv(piece: Piece, column: number, row: number, area?: Zone['area']): [number, number];
   zones(piece: Piece): readonly Zone[];
-  /** How much smaller than wanted the pictures are. */
-  scale: number;
 }
 
-const PIXELS_PER_UNIT = 230;
-/** Enough for a soft blush on an otherwise plain part. */
-const SPRAYED_PIXELS_PER_UNIT = 112;
-const STRIP = 64;
 const SURFACE_SHARE = 4;
-const EDGE = 8;
-
-const isFade = (c: ColorSpec): c is [string, string, number?, number?] => Array.isArray(c);
 
 /** Colour along a part: one tone or an airbrushed fade, crossed by crisp rings. */
 export function colourAlong(piece: Piece, color: ColorLookup): (t: number) => Rgb {
@@ -71,37 +43,6 @@ export function colourAlong(piece: Piece, color: ColorLookup): (t: number) => Rg
     base = (t) => mix(tone(low), tone(high), smooth(from, to, t));
   } else base = () => tone(c);
   return (t) => bands.find((b) => t >= b.from && t <= b.to)?.c ?? base(t);
-}
-
-const roughnessOf = (p: Piece): number => clamp(p.spec.rough ?? p.finish.rough);
-const glowOf = (p: Piece): number => clamp(p.spec.glow ?? p.finish.glow ?? 0);
-const hasRelief = (p: Piece): boolean => !!p.finish.relief && (p.spec.relief ?? 1) > 0;
-
-/** Two parts with the same key look the same and share their pixels. */
-function keyOf(p: Piece): string {
-  const { c, bands, side, paint, relief } = p.spec;
-  const surface = [roughnessOf(p), p.finish.metal ?? 0, glowOf(p), p.spec.glowAt, hasRelief(p) && p.finish.relief];
-  const own = paint || hasRelief(p) ? { ...p.spec, id: 0, on: 0, at: 0, rot: 0, bone: 0, move: 0 } : 0;
-  return JSON.stringify([c ?? 'a', bands, side, relief, surface, own]);
-}
-
-function cellOf(piece: Piece, sprays: Airbrush[]): Cell {
-  const { spec, patch } = piece;
-  const drawn = spec.paint || hasRelief(piece);
-  const edge = spec.side !== undefined && patch.edge !== undefined;
-  const extra = edge ? EDGE + PADDING * 2 : 0;
-  if (!drawn && !sprays.length) {
-    const strip = isFade(spec.c ?? 'a') || spec.bands || spec.glowAt;
-    const h = strip ? STRIP : 8;
-    return { kind: strip ? 'strip' : 'plain', w: 8 + extra, h, piece, girth: 1, length: 1, sprays, split: false, edge };
-  }
-  const { girth, length } = patch.size();
-  const density = (spec.density ?? 1) * (drawn ? PIXELS_PER_UNIT : SPRAYED_PIXELS_PER_UNIT);
-  const fit = (size: number, most: number) => clamp(Math.round(size * density), 40, most);
-  const split = sprays.length > 0 && patch.backFrom !== undefined;
-  const w = fit(girth, 720);
-  const width = (split ? w * 2 + PADDING * 2 : w) + extra;
-  return { kind: 'picture', w: width, h: fit(length, 560), piece, girth, length, sprays, split, edge };
 }
 
 /** The part of a place that holds the front (or only) picture, the one of the back or the colour of the edge. */
@@ -221,20 +162,7 @@ export function bakeSkin(
   largest: readonly [width: number, height: number],
   brushes: readonly Airbrush[] = [],
 ): Skin {
-  const cells: Cell[] = [];
-  const cellIndex = new Map<Piece, number>();
-  const known = new Map<string, number>();
-  for (const [i, piece] of pieces.entries()) {
-    const sprays = brushes.filter((brush) => touches(piece, brush));
-    const key = sprays.length ? `sprayed ${i}` : keyOf(piece);
-    let index = known.get(key);
-    if (index === undefined) {
-      index = cells.length;
-      known.set(key, index);
-      cells.push(cellOf(piece, sprays));
-    }
-    cellIndex.set(piece, index);
-  }
+  const { cells, of } = cellsOf(pieces, brushes);
   const packing = pack(cells, largest);
   const { width, height, places } = packing;
 
@@ -280,15 +208,14 @@ export function bakeSkin(
     surface,
     relief,
     glow,
-    scale: packing.scale,
     zones(piece) {
-      const { split, edge } = cells[cellIndex.get(piece) as number];
+      const { split, edge } = cells[of.get(piece) as number];
       const { backFrom, edge: rim } = piece.patch;
       if (edge && rim) return [...FRONT, { from: rim[0], area: 'edge' }, { from: rim[1], area: 'back' }];
       return split && backFrom ? [...FRONT, { from: backFrom, area: 'back' }] : FRONT;
     },
     uv(piece, column, row, area) {
-      const index = cellIndex.get(piece) as number;
+      const index = of.get(piece) as number;
       const cell = cells[index];
       const at = areaOf(cell, places[index], area);
       const { patch, spec } = piece;

@@ -6,14 +6,48 @@ import { DAY, dayKey, RARITIES, Rng } from '@game/core';
 
 type Day = AdminMetrics['days'][number];
 const HISTORY_DAYS = 200;
+const CHARTER_DAYS = 28;
 
 export interface FakeMetrics {
   history: Day[];
   of: (days: number) => AdminMetrics;
 }
 
+/** Families learn: they look at the screen for less time and come home to the campfire more often. */
+function outingsOf(i: number, players: number, rng: Rng) {
+  const learned = i / HISTORY_DAYS;
+  const ended = Math.round(players * rng.range(0.9, 1.04));
+  return {
+    screenMinutes: Math.round(players * (32 - 5 * learned) * rng.range(0.96, 1.04)),
+    ended,
+    campfires: Math.round(ended * (0.55 + 0.11 * learned) * rng.range(0.96, 1.04)),
+    outingsTogether: Math.round(ended * (0.71 - 0.03 * learned) * rng.range(0.96, 1.04)),
+  };
+}
+
+const sum = (days: readonly Day[], of: (day: Day) => number | null): number =>
+  days.reduce((total, day) => total + (of(day) ?? 0), 0);
+
+function charterOf(history: readonly Day[]): AdminMetrics['charter'] {
+  // the last day is not over yet
+  const full = history.slice(0, -1);
+  const [now, before] = [full.slice(-CHARTER_DAYS), full.slice(-2 * CHARTER_DAYS, -CHARTER_DAYS)];
+  const pace = (days: readonly Day[]): number =>
+    (sum(days, (d) => d.kilometres) * 1000) / sum(days, (d) => d.screenMinutes);
+  const ended = sum(now, (d) => d.ended);
+  return {
+    together: sum(now, (d) => d.outingsTogether) / ended,
+    campfire: sum(now, (d) => d.campfires) / ended,
+    metersPerMinute: pace(now),
+    metersPerMinuteBefore: pace(before),
+    weekSix: { share: 0.574, families: sum(full.slice(-84, -42), (d) => d.newFamilies) },
+  };
+}
+
 export function makeMetrics(now: number, seed = 7): FakeMetrics {
   const rng = new Rng(seed);
+  // a second one, so that the older numbers stay what they are
+  const outings = new Rng(seed + 1);
   const history = Array.from({ length: HISTORY_DAYS }, (_, i): Day => {
     const at = now - (HISTORY_DAYS - 1 - i) * DAY;
     const weekday = new Date(at).getUTCDay();
@@ -33,6 +67,7 @@ export function makeMetrics(now: number, seed = 7): FakeMetrics {
       activeFamilies,
       newFamilies: Math.round((9 + growth / 48) * weekend * outage * part * rng.range(0.7, 1.3)),
       kilometres: Math.round(kilometres * 10) / 10,
+      ...outingsOf(i, activePlayers, outings),
       purified,
       talks: Math.round(activePlayers * rng.range(1.3, 1.9)),
       trades: Math.round(activeFamilies * rng.range(0.03, 0.07)),
@@ -42,9 +77,8 @@ export function makeMetrics(now: number, seed = 7): FakeMetrics {
       ),
     };
   });
-  const total = (pick: (d: Day) => number): number => history.reduce((n, d) => n + pick(d), 0);
-  const families = total((d) => d.newFamilies);
-  const purified = total((d) => d.purified);
+  const families = sum(history, (d) => d.newFamilies);
+  const purified = sum(history, (d) => d.purified);
 
   const share: Record<Rarity, number> = { common: 0.585, uncommon: 0.271, rare: 0.113, epic: 0.028, legendary: 0.003 };
   const rarity = Object.fromEntries(RARITIES.map((r) => [r, Math.round(purified * share[r])])) as Record<
@@ -65,11 +99,12 @@ export function makeMetrics(now: number, seed = 7): FakeMetrics {
       totals: {
         players: Math.round(families * 2.4),
         families,
-        kilometres: Math.round(total((d) => d.kilometres)),
+        kilometres: Math.round(sum(history, (d) => d.kilometres)),
         purified,
-        revenueCents: total((d) => d.revenueCents),
+        revenueCents: sum(history, (d) => d.revenueCents),
       },
       playedTogetherShare: 0.683,
+      charter: charterOf(history),
       topSpecies,
       rarity,
     }),
