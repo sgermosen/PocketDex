@@ -73,7 +73,7 @@ export function First({ onHere, onTown, onCopy }: FirstProps) {
       {low ? (
         <>
           <View style={styles.beside}>
-            <OverTheStreets width={126} />
+            <OverTheStreets width={100} />
             <Words kind="heading" style={styles.grow}>
               {t('placeGlobe.first.title')}
             </Words>

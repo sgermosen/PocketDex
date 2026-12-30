@@ -16,6 +16,7 @@ import { boundsOf, tileAt } from '../src/atlas/tile.ts';
 import { runCli } from '../src/cli/index.ts';
 import { makeSquares } from '../src/cli/maps.ts';
 import { loadConfig } from '../src/config.ts';
+import { PlainError } from '../src/lib/plain-error.ts';
 import { Village } from './adapters/osm-village.ts';
 import { startWorld } from './support/world.ts';
 
@@ -52,6 +53,18 @@ describe('the outline of a country', () => {
 
   it('may come from Windows', () => {
     expect(readOutline(islands.replaceAll('\n', '\r\n'))).toEqual(readOutline(islands));
+  });
+
+  it('loses no corner of the country when a name is missing', () => {
+    const corners = [' -10 51', ' -5 51', ' -5 56', ' -10 56', 'END'];
+    const whole = readOutline(['ireland', '1', ...corners, 'END'].join('\n'));
+    expect(whole[0]!.points).toHaveLength(4);
+    for (const names of [['', '1'], ['', '', 'ireland', '1'], ['1'], ['ireland']])
+      expect(readOutline([...names, ...corners, 'END'].join('\n'))).toEqual(whole);
+    const second = ['ireland', '1', ...corners, ...corners, 'END'].join('\n');
+    expect(() => readOutline(second)).toThrow(
+      'Line 8 of the outline: "-10 51" is a point. Expected is the name of a ring',
+    );
   });
 
   it('leaves out a square when it ends right behind it: the question for a square reaches a little further', () => {
@@ -93,12 +106,14 @@ describe('the outline of a country', () => {
 const street = (tile: Tile) => new Village(tile).way({ highway: 'residential' }, [10, 10], [900, 10]).elements;
 
 describe('making squares', () => {
-  const HOUR = 3_600_000;
+  const MINUTE = 60_000;
+  const HOUR = 60 * MINUTE;
   const row = (length: number, y = 1300): Tile[] => Array.from({ length }, (_, i) => tileAt(1000 + i, y));
   let now: number;
   let shelf: Map<string, AtlasPack>;
   let asked: string[];
   let said: string[];
+  let rests: number;
   /** What the map service does, by the number of the square in the row. */
   let answer: (index: number) => 'streets' | 'sea' | 'silence';
 
@@ -119,15 +134,22 @@ describe('making squares', () => {
   });
   const make = async (tile: Tile): Promise<AtlasPack> => {
     asked.push(tile.id);
-    now += 10_000;
     const kind = answer(tile.x - 1000);
+    // where nobody is, a question takes no time at all
     if (kind === 'silence') throw new Error('nobody is there');
+    now += 10_000;
     return pack(tile, kind === 'streets');
   };
-  const run = (tiles: readonly Tile[], days?: number) => {
-    asked = [];
+  const rest = async (): Promise<void> => {
+    rests++;
+    now += 30_000;
+  };
+  const run = async (tiles: readonly Tile[], days?: number) => {
+    [asked, rests] = [[], 0];
     const keepMs = days === undefined ? {} : { keepMs: days * DAY };
-    return makeSquares(tiles, { make, store, now: () => now, ...keepMs }, (text) => said.push(text));
+    const workshop = { make, store, now: () => now, rest, ...keepMs };
+    const { empty, lost, ...numbers } = await makeSquares(tiles, workshop, (text) => said.push(text));
+    return { ...numbers, empty: empty.length, lost: lost.length };
   };
 
   beforeEach(() => {
@@ -139,10 +161,11 @@ describe('making squares', () => {
 
   it('makes everything once. The second run makes nothing, and another one goes on where the first was stopped', async () => {
     answer = (i) => (i === 3 ? 'sea' : 'streets');
-    expect(await run(row(6))).toEqual({ made: 5, kept: 0, empty: 1, failed: 0 });
-    expect(await run(row(6))).toEqual({ made: 0, kept: 6, empty: 0, failed: 0 });
+    expect(await run(row(6))).toEqual({ made: 5, kept: 0, empty: 1, failed: 0, lost: 0 });
+    // the empty one is counted again: nobody would ever look at it otherwise
+    expect(await run(row(6))).toEqual({ made: 0, kept: 5, empty: 1, failed: 0, lost: 0 });
     expect(asked).toEqual([]);
-    expect(await run(row(8))).toEqual({ made: 2, kept: 6, empty: 0, failed: 0 });
+    expect(await run(row(8))).toEqual({ made: 2, kept: 5, empty: 1, failed: 0, lost: 0 });
     // families at the coast need the square on the sea as well
     expect(shelf.get('12/1003/1300')).toMatchObject({ roads: [] });
   });
@@ -156,24 +179,39 @@ describe('making squares', () => {
     expect(await run(row(4), 150)).toMatchObject({ made: 2, kept: 2 });
     expect(asked).toEqual(['12/1000/1300', '12/1001/1300']);
     expect(await run(row(4), 0)).toMatchObject({ made: 4, kept: 0 });
+    // they come from a machine with a wrong clock
+    now -= 200 * DAY;
+    expect(await run(row(4))).toMatchObject({ made: 0, kept: 4 });
+    expect(await run(row(4), 150)).toMatchObject({ made: 4, kept: 0 });
   });
 
   it('never replaces streets by nothing', async () => {
     await run(row(3));
     now += 200 * DAY;
     answer = (i) => (i === 1 ? 'sea' : 'streets');
-    expect(await run(row(3), 150)).toEqual({ made: 2, kept: 0, empty: 0, failed: 1 });
+    expect(await run(row(3), 150)).toEqual({ made: 2, kept: 0, empty: 0, failed: 0, lost: 1 });
     expect(shelf.get('12/1001/1300')!.roads).toHaveLength(1);
     expect(said).toEqual(['12/1001/1300 had streets before and has none now. The old map stays']);
   });
 
   it('goes on after a failure and names the square, but stops after ten in a row', async () => {
     answer = (i) => (i < 9 ? 'silence' : 'streets');
-    expect(await run(row(12))).toEqual({ made: 3, kept: 0, empty: 0, failed: 9 });
+    expect(await run(row(12))).toEqual({ made: 3, kept: 0, empty: 0, failed: 9, lost: 0 });
     expect(said[0]).toBe('12/1000/1300 could not be made: nobody is there');
     answer = () => 'silence';
     await expect(run(row(50, 1301))).rejects.toThrow('The map service does not answer');
     expect(asked).toHaveLength(10);
+  });
+
+  it('does not give up a whole night because the map service starts again', async () => {
+    const back = now + 3 * MINUTE;
+    answer = () => (now < back ? 'silence' : 'streets');
+    expect(await run(row(60))).toMatchObject({ made: 53, failed: 7 });
+    expect(rests).toBe(6);
+    // one square that cannot be made is no reason to wait
+    answer = (i) => (i % 2 ? 'silence' : 'streets');
+    expect(await run(row(20, 1301))).toMatchObject({ made: 10, failed: 10 });
+    expect(rests).toBe(0);
   });
 
   it.each([150, 30])('saves nothing when there is not one street in %i squares: that is another country', async (n) => {
@@ -197,29 +235,35 @@ describe('making squares', () => {
 
   it('saves the sea as soon as there is a street', async () => {
     answer = (i) => (i === 80 ? 'streets' : 'sea');
-    expect(await run(row(300))).toEqual({ made: 1, kept: 0, empty: 299, failed: 0 });
+    expect(await run(row(300))).toEqual({ made: 1, kept: 0, empty: 299, failed: 0, lost: 0 });
     expect(shelf.size).toBe(300);
   });
 
   it('asks for a square with streets once more when only the sea is left to make', async () => {
     await run(row(1));
     answer = (i) => (i === 0 ? 'streets' : 'sea');
-    expect(await run(row(150))).toEqual({ made: 0, kept: 1, empty: 149, failed: 0 });
+    expect(await run(row(150))).toEqual({ made: 0, kept: 1, empty: 149, failed: 0, lost: 0 });
     expect(asked.filter((id) => id === '12/1000/1300')).toHaveLength(1);
     expect(shelf.size).toBe(150);
     // the map service has another country now
     shelf.delete('12/1005/1300');
     answer = () => 'sea';
     await expect(run(row(150))).rejects.toThrow('Has it read the right extract?');
+    // or it goes away at this moment
+    answer = (i) => (i === 0 ? 'silence' : 'sea');
+    const failure = await run(row(150)).catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(PlainError);
+    expect(failure).toHaveProperty('message', expect.stringContaining('The map service does not answer'));
     expect(shelf.has('12/1005/1300')).toBe(false);
   });
 
   it('says once a minute how long it still takes', async () => {
     await run(row(1_200));
-    expect(said[0]).toBe('6 made, 1,194 left, about 3 hours to go');
-    expect(said[1]).toBe('12 made, 1,188 left, about 3 hours to go');
+    expect(said[0]).toBe('6 done, 1,194 left, about 3 hours to go');
+    expect(said[1]).toBe('12 done, 1,188 left, about 3 hours to go');
     expect(said).toHaveLength(200);
-    expect(said.at(-7)).toBe('1,164 made, 36 left, about 6 minutes to go');
+    expect(said.at(-7)).toBe('1,164 done, 36 left, about 6 minutes to go');
+    expect(said.at(-2)).toBe('1,194 done, 6 left, about 1 minute to go');
     expect(now - Date.UTC(2027, 1, 1)).toBeLessThan(4 * HOUR);
   });
 });
@@ -231,6 +275,9 @@ describe('the command', () => {
   let asked: string[];
   let sea: Tile;
   let status: number;
+  /** For the first questions, before `status` counts. */
+  let busy: number[];
+  let waited: number[];
   let address: string;
   const service = createServer(async (request, response) => {
     let form = '';
@@ -244,7 +291,7 @@ describe('the command', () => {
           .join() === box,
     )!;
     asked.push(tile.id);
-    response.writeHead(status, { 'content-type': 'application/json' });
+    response.writeHead(busy.shift() ?? status, { 'content-type': 'application/json' });
     response.end(JSON.stringify({ elements: tile.id === sea.id ? [] : street(tile) }));
   });
 
@@ -255,7 +302,7 @@ describe('the command', () => {
   afterAll(() => void service.close());
   beforeEach(() => {
     folder = mkdtempSync(join(tmpdir(), 'game-maps-'));
-    asked = [];
+    [asked, busy, waited] = [[], [], []];
     sea = tileAt(X + 1, Y);
     status = 200;
     writeFileSync(join(folder, 'island.poly'), outlineOf(ring('1', [X, Y], [X + 2, Y + 1])));
@@ -268,10 +315,17 @@ describe('the command', () => {
       config: () => loadConfig({ APP_ENV: 'development', ATLAS_OVERPASS_URL: url }),
       say: (text) => void (out += `${text}\n`),
       complain: (text) => void (err += `${text}\n`),
+      wait: async (ms) => void waited.push(ms),
     });
     return { code, out, err };
   };
   const island = () => [join(folder, 'island.poly'), join(folder, 'island')];
+  const LOOK = [
+    'Is this the sea?',
+    '  https://www.openstreetmap.org/#map=13/54.751/-0.571',
+    'Where there is land in the middle, the map service has not read all of this country. How to go on: docs/DEPLOYMENT.md, section 2.5',
+    '',
+  ];
 
   it('makes the squares of a small country, and a server hands them out', { timeout: 60_000 }, async () => {
     expect(await game(island())).toEqual({
@@ -281,7 +335,7 @@ describe('the command', () => {
         '36 more at the edge are left out: a map service that ends there would give a family half a town.',
         'If it knows what lies behind the edge, because this is an island or its extract is larger, add --edge.',
         '5 made, 0 kept, 1 without anything in them: right on the open sea only',
-        '',
+        ...LOOK,
       ].join('\n'),
       err: '',
     });
@@ -291,7 +345,13 @@ describe('the command', () => {
         .sort(),
     );
     asked = [];
-    expect(await game(island())).toMatchObject({ code: 0, out: expect.stringContaining('0 made, 6 kept, 0 without') });
+    // whoever has not looked the first time gets the same to look at
+    expect(await game(island())).toMatchObject({
+      code: 0,
+      out: expect.stringContaining(
+        `0 made, 5 kept, 1 without anything in them: right on the open sea only\n${LOOK.join('\n')}`,
+      ),
+    });
     expect(asked).toEqual([]);
 
     const world = await startWorld({ env: { ATLAS_PROVIDER: 'files', ATLAS_FILES_DIR: join(folder, 'island') } });
@@ -317,7 +377,7 @@ describe('the command', () => {
     expect(asked).toEqual([]);
     expect(await game([...island(), '--edge'])).toMatchObject({
       code: 0,
-      out: 'island.poly: 9 squares\n8 made, 0 kept, 1 without anything in them: right on the open sea only\n',
+      out: `island.poly: 9 squares\n8 made, 0 kept, 1 without anything in them: right on the open sea only\n${LOOK.join('\n')}`,
     });
   });
 
@@ -327,8 +387,37 @@ describe('the command', () => {
     expect(code).toBe(1);
     expect(out).toContain(`12/${X}/${Y} could not be made`);
     expect(err).toBe('6 could not be made. Start again: it makes only these.\n');
+    expect(waited).toEqual(Array(4).fill(30_000));
     status = 200;
     expect(await game(island())).toMatchObject({ code: 0, err: '' });
+  });
+
+  it('tells whoever watches why nothing happens', async () => {
+    busy = [504, 503];
+    const { code, out } = await game(island());
+    expect(code).toBe(0);
+    expect(out).toMatch(
+      /\nThe map service is busy. The next question in 1 minute\nThe map service is busy. The next question in 3 minutes\n5 made/,
+    );
+    expect(waited).toHaveLength(2);
+  });
+
+  it('shows where streets have gone, and does not ask for the same line again and again', async () => {
+    sea = tileAt(0, 0);
+    await game(island());
+    sea = tileAt(X + 1, Y);
+    const { code, out, err } = await game([...island(), '--older', '0']);
+    expect({ code, err }).toEqual({
+      code: 1,
+      err: [
+        '1 had streets before and have none now. The old maps stay. Is there really nothing any more?',
+        LOOK[1],
+        'How to go on: docs/DEPLOYMENT.md, section 2.5',
+        '',
+      ].join('\n'),
+    });
+    expect(out).toContain('5 made, 0 kept, 0 without');
+    expect((await packFolder(join(folder, 'island')).read(`12/${X + 1}/${Y}`))!.roads).toHaveLength(1);
   });
 
   it('never asks a public server', async () => {
@@ -356,7 +445,7 @@ describe('the command', () => {
     asked = [];
     expect(await game([...island(), '--older', '150'])).toMatchObject({
       code: 0,
-      out: expect.stringContaining('1 made, 5 kept'),
+      out: expect.stringContaining('1 made, 4 kept, 1 without'),
     });
     expect(asked).toEqual([`12/${X}/${Y}`]);
   });
