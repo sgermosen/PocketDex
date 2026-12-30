@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 import { cpSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/game.ts';
 import { root } from './support/ports.mjs';
 
 const WAYS = {
@@ -27,3 +27,20 @@ for (const [name, args] of Object.entries(WAYS))
     cpSync(join(root, '.data/store'), join(root, '.shots/store'), { recursive: true });
     expect(status).toBe(0);
   });
+
+test('missing model', async ({ game }) => {
+  test.setTimeout(200_000);
+  await game.page.route(/soxolo.*\.glb/, (route) => route.abort());
+  await game.open({ at: '2026-05-30T17:30' });
+  await game.do(async (g) => {
+    g.sandbox(true);
+    g.run({ type: 'outing.start', together: true });
+    await g.move('steps');
+    g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call('soxolo') }, mode: 'steps' });
+  });
+  await game.at('encounter');
+  await game.reopen({ stage: true });
+  const there = await game.do((g) => g.stage(90_000, 0.5));
+  console.log('THERE', there, await game.do((g) => g.awaited()), game.trouble);
+  await game.page.screenshot({ path: join(root, '.shots/try-store-pictures/missing.png') });
+});

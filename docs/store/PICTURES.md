@@ -8,11 +8,27 @@ People decide in about three pictures. So the order is: laugh (1), understand (2
 ```bash
 npm run store:pictures                             # everything in this document but the video and picture 6. Half an hour and more without a graphics card
 npm run store:pictures -- --project=iphone -g 3    # one of them, in both languages. Projects: iphone ipad play fold-square fold-book fold-closed rest
-STORE_DRAFT=1 npm run store:pictures -- -g 3       # small and quick, to look at a state
+STORE_DRAFT=1 npm run store:pictures -- -g 3       # small and quick, to look at a state: they go into .data/store/draft
 ```
 
-They lie in `.data/store/<version>/<language>/<store>/1.png`, never in git: they show one version, and the next one makes them again. The states are in
-[`e2e/store/eight.pictures.ts`](../../e2e/store/eight.pictures.ts), the frame and all sizes in `frame.ts` beside it.
+It needs the models of the game: `npm ci`, `npm run assets` and `npx playwright install chromium` once before. **Nothing on this computer?** GitHub makes them, too: _Actions_,
+_Release to test tracks_, _Run workflow_, mode _rehearse_. An hour later four parcels called `store-pictures-…` lie at the end of the page of this run. Unpack them into one folder.
+
+They lie in `.data/store/<version>/`, never in git: they show one version, and the next one makes them again. A second run writes over the first one, and a picture that could not be made
+is **missing**, never an old one. The states are in [`e2e/store/eight.pictures.ts`](../../e2e/store/eight.pictures.ts), the frame and all sizes in `frame.ts` beside it.
+
+**What goes where.** `en` belongs to every English page, `es` to every Spanish one ([which ones](LISTING_ES.md)).
+
+| In `.data/store/<version>/`                       | App Store Connect                                                                | Google Play Console, _Store listing_                            |
+| ------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `en/iphone/1.png` to `8.png`, `es/iphone/…`       | The version, _Previews and Screenshots_, _iPhone_, **6.9" display**, in this order | -                                                                    |
+| `en/ipad/1.png` to `8.png`, `es/ipad/…`           | The same page, _iPad_, **13" display**                                             | -                                                                    |
+| `en/play/1.png` to `8.png`, `es/play/…`           | -                                                                                | _Phone screenshots_, in this order                                   |
+| `en/fold-square/2.png`, `en/fold-book/4.png`, `en/fold-closed/3.png`, and `es` | -                                                   | From April 2027, the place for foldable phones                       |
+| `graphic/graphic.png`, `graphic/icon.png`         | - (Apple takes the icon from the app)                                            | _Feature graphic_, _App icon_                                        |
+| `apple-review/<product id>.png`                   | The product, _Review Information_, _Screenshot_. **Nowhere else: it shows prices** | -                                                                    |
+
+A file with `missing` in its name is not a picture. It says what a person still has to do.
 
 **What a person still does:** the photo for picture 6, the video, and once per release a real phone beside the eight pictures: does it look the same?
 
@@ -36,7 +52,7 @@ They lie in `.data/store/<version>/<language>/<store>/1.png`, never in git: they
 | 4   | `encounter`, step _Feel_      | Quiltimoth, its patchwork wings out of the Mist, above three big faces. Its shape is readable as a thumbnail; Creakle was a grey box                                                                                | How does it feel? Ask each other.           | What the two of you do                                   |
 | 5   | `encounter`, ribbon as a duet | Blankito inside a heart. Two lines of light that meet, one big point, one small point                                                    | One ribbon, two fingers: one big, one small | Together, in one look                                    |
 | 6   | `encounter` in the real room  | Flipjack, a pancake that escaped, on a real kitchen table. Real phone, daylight, tidy room, nothing private or branded in view | In your real kitchen, if you like           | Augmented reality, and not a duty                        |
-| 7   | `festival`                    | The poster of Home Lights. The dates and "Comes back every year" stand below it                                            | Twelve festivals. They all come back.       | Reason to stay, without pressure                         |
+| 7   | `festival`                    | The poster of Home Lights. Below it stand the dates and "Comes back every year": on a phone one scrolls to them                                            | Twelve festivals. They all come back.       | Reason to stay, without pressure                         |
 | 8   | `safety`                      | The rules of one child: age and minutes. Quiet hours and purchases (**off**) are further down on the same page                                                                          | You set the minutes, not the game           | Last doubt gone                                          |
 
 If only three pictures are seen: 1, 2, 3. For a Christmas or summer campaign, move picture 7 to place 2.
@@ -54,8 +70,9 @@ If only three pictures are seen: 1, 2, 3. For a Christmas or summer campaign, mo
 pictures are pictures of the app. That needs no Mac, runs everywhere and speaks both languages. A simulator has neither our lights nor our speed either.
 
 **Picture 6 is a photo of a real kitchen**, because augmented reality without a real room would be a lie. Take it with a real phone, daylight, tidy table, nothing private
-or branded in view, and put it into `.data/store/kitchen.png` (or `kitchen.es.png` for the Spanish set: words of the app are part of it). The command puts the line
-above it. Until then it writes `6-is-missing.png` and says so.
+or branded in view, take the screenshot upright with the phone itself, **cut the strip with clock and battery away**, and put it into `.data/store/kitchen.png` (or `kitchen.es.png` for the
+Spanish set: words of the app are part of it; `.jpg` is as good). `npm run store:pictures -- -g 6` puts the line above it, and shows it whole in every shape. Until then it writes
+`6-is-missing.png` and says so.
 
 ### For the testers of Apple
 
@@ -90,8 +107,8 @@ Drawn by [`apps/mobile/assets/draw/store.mjs`](../../apps/mobile/assets/draw/sto
 
 1024 × 500, JPG or 24-bit PNG, no transparency [P2]. Without it the page cannot go live.
 
-> A snow globe stands on a doormat in the evening. Inside: a small street with warm windows. From the left, out of silver-blue Mist, looks Soxolo, already in full
-> colour where the light of the globe touches it. On the right a big and a small pair of rubber boots, side by side. Sky from dark blue to orange.
+> The globe of the icon stands on a doormat in the evening, and Wick, the small flame, shines in it. Behind it a street with warm windows. From the left, out of silver-blue Mist,
+> looks Soxolo, already in full colour where the light of the globe touches it. On the right a big and a small pair of rubber boots, side by side. Sky from dark blue to orange.
 
 - The middle stays calm: when there is a video, a play button covers it.
 - Nothing important within 60 pixels of the edge. No text except the word _Mirabrilla_, or no text at all.
