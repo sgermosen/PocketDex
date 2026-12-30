@@ -3,7 +3,7 @@
 import { largeLetters } from './support/evening.ts';
 import { lowWindows } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 
 /** Who lives around a player is chosen by chance. Those have been met already: only the one that the test has called is there. */
 async function onlyWhoWasCalled(game: Game): Promise<void> {
@@ -77,4 +77,35 @@ test('somebody beside a well: one thing while they walk, both when they stand, a
 
   await largeLetters(game);
   await game.picture('friend-large-letters', { languages: ['en'] });
+});
+
+test('what was earned shows up beside the keeper, and never lies on the way to the campfire', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await game.do((g) => {
+    g.run({ type: 'flag', key: 'tip:map', value: 1 });
+    g.run({ type: 'outing.start', together: true });
+  });
+  const thread = game.page.getByTestId('hud-thread');
+  const fire = game.page.getByTestId('to-campfire');
+  const sidesOf = async (thing: typeof fire) => {
+    const { x, y, width, height } = (await thing.boundingBox())!;
+    return { left: x, top: y, right: x + width, bottom: y + height };
+  };
+  for (const size of ['phone', 'small'] as const)
+    for (const leftHanded of [false, true]) {
+      await game.page.setViewportSize(SIZES[size]);
+      await game.do((g, left) => g.stores.device.getState().change({ leftHanded: left }), leftHanded);
+      await expect(thread).toHaveCount(0);
+      await game.do((g) => g.give([{ type: 'thread', amount: 45 }]));
+      await expect(thread).toBeVisible();
+      await game.page.waitForTimeout(300);
+      const [pill, button] = [await sidesOf(thread), await sidesOf(fire)];
+      const apart =
+        pill.right <= button.left ||
+        pill.left >= button.right ||
+        pill.bottom <= button.top ||
+        pill.top >= button.bottom;
+      await game.page.screenshot({ path: `.shots/globe-near/earned${leftHanded ? '-left' : ''}.${size}.en.png` });
+      expect(apart, `${size}${leftHanded ? ', left hand' : ''}: ${JSON.stringify({ pill, button })}`).toBe(true);
+    }
 });

@@ -60,7 +60,9 @@ export function DayChart({
   const at = (i: number): number[] => series.map((s) => s.values[i] ?? 0);
   const max = Math.max(0, ...places.map((_, i) => (kind === 'columns' ? sum(at(i)) : Math.max(...at(i)))));
   const ticks = niceTicks(max, height > 180 ? 5 : 4);
-  const left = 10 + Math.max(...ticks.map((v) => formatAxis(v).length)) * 7;
+  // where nothing happened there is nothing to measure: a line above the floor would only say "one cent"
+  const lines = max > 0 ? ticks : ticks.slice(0, 1);
+  const left = 10 + Math.max(...lines.map((v) => formatAxis(v).length)) * 7;
   const plotWidth = Math.max(0, width - left - RIGHT);
   const plotHeight = height - TOP - BOTTOM;
   const band = count ? plotWidth / count : 0;
@@ -91,7 +93,7 @@ export function DayChart({
       {width > 0 && count > 0 && (
         <>
           <svg width={width} height={height} aria-hidden="true">
-            {ticks.map((v) => (
+            {lines.map((v) => (
               <g key={v}>
                 <line
                   className={v === 0 ? 'chart-base' : 'chart-grid'}

@@ -296,6 +296,12 @@ describe('a chart of several parts', () => {
     expect(chart('columns', [null, null, 4], [null, null, 2])).toContain('aria-valuetext="Wed: 4 part 0, 2 part 1"');
   });
 
+  it('has nothing but its floor when nothing happened on any day', () => {
+    const lines = (markup: string) => [...markup.matchAll(/class="chart-(base|grid)"/g)].map(([, kind]) => kind);
+    expect(lines(chart('columns', [0, null, 0]))).toEqual(['base']);
+    expect(lines(chart('columns', [0, null, 1]))).toEqual(['base', 'grid']);
+  });
+
   it('a line stops before an empty place and begins again behind it', () => {
     const line = /<path class="chart-line" d="([^"]*)"/.exec(chart('lines', [5, null, 5]))![1]!;
     expect(line.match(/[ML]/g)).toEqual(['M', 'M']);
