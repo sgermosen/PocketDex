@@ -29,8 +29,12 @@ The report for grown-ups shows four numbers about a child: metres, minutes, help
 - The text is a draft for a lawyer: it stays `DRAFT`.
 
 ## Done when
-- [ ] Table, settings and the pictures name the same four things in both languages.
-- [ ] `npm run check` is green.
+- [x] Table, settings and the pictures name the same four things in both languages.
+- [x] `npm run check` is green (GitHub).
 
 ## Where it stands
-Just started.
+Finished (30 December, 10:15 UTC), by the lead of the page 2026-12-29-a. The four things have the words of `family.seen`, in singular: *how far and how long you walked, how many Brumigos you helped and how often you talked together*.
+- **"How long" are the minutes with the app open on a walk** (`day.activeMs`, only `tick` of an outing adds to it): so "walked", not "played"
+- **The version stays 2026-12-30.** The date is the version, the text got it today, and nobody outside has read it: it is a draft. Whoever changes it from tomorrow on gives it a new date
+- `test/ui/legal.test.ts` holds the three sentences together in both languages: the fifth picture = the row in the settings = the beginning of the line on the family table
+- Looked at on 320, 390 and 820 points in both languages: the sentence needs five lines in the bubble and six in the row of a small phone, and the arrows are still below it on the first screen
