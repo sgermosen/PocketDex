@@ -90,7 +90,7 @@ describe('moving a guest into a family account', () => {
       s.bag = { ride: 500, key: 500, apple: 1e9, fake: 5, __proto: 1 };
       s.wardrobe.owned = ['lantern-gold', 'hat-level', 'hat-shop', 'fake'];
       s.wardrobe.equipped = { lantern: 'lantern-gold', hat: 'hat-shop' };
-      s.passUntil = p.now + 1e12;
+      s.passDays = 900;
       s.realms['harbor'] = { unlocked: true, cleared: true, stage: 99, stages: {}, introSeen: true };
       s.creatures['x'] = { ...Object.values(s.creatures)[0]!, uid: 'x', speciesId: 'fake' };
       s.creatures['y'] = {
@@ -129,7 +129,7 @@ describe('moving a guest into a family account', () => {
     expect(next.wallet).toEqual({ buttons: LIMIT.buttons, thread: LIMIT.thread });
     expect(next.bag).toEqual({ ride: LIMIT.shortcutsEach, key: LIMIT.shortcutsEach, apple: LIMIT.itemEach });
     expect(next.wardrobe).toEqual({ owned: ['hat-first', 'hat-shop', 'hat-level'], equipped: { hat: 'hat-shop' } });
-    expect(next.passUntil).toBe(0);
+    expect(next.passDays).toBe(0);
     expect(next.realms['harbor']).toMatchObject({ unlocked: false, stage: 0, cleared: false });
     expect(Object.values(next.creatures).map((c) => c.speciesId)).not.toContain('fake');
     expect(Object.values(next.creatures).every((c) => !c.nickname?.includes('www'))).toBe(true);

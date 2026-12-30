@@ -211,7 +211,7 @@ export class Engine {
   }
 
   light(amount: number, reason: Extract<GameEvent, { type: 'light' }>['reason']): void {
-    const cap = lightCap(this.s, this.now);
+    const cap = lightCap(this.s);
     const before = this.s.light.current;
     const after = Math.max(0, amount > 0 ? Math.max(before, Math.min(cap, before + amount)) : before + amount);
     if (after === before) return;
@@ -312,7 +312,7 @@ export class Engine {
           else this.wallet('buttons', BALANCE.reward.potOverflowButtons, reason);
           break;
         case 'pass':
-          this.s.passUntil = Math.max(this.s.passUntil, this.now) + g.days * DAY;
+          this.s.passDays += g.days;
           break;
       }
     }

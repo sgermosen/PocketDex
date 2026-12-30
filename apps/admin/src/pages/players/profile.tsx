@@ -2,6 +2,7 @@
 
 import { content, rawContent } from '@game/content';
 import type { AdminPlayerDetail, AdminPlayerRow, PlayerState } from '@game/core';
+import { hasPass } from '@game/core';
 import type { ReactNode } from 'react';
 import { useClient } from '../../api/context.tsx';
 import { Meter } from '../../charts/small.tsx';
@@ -55,7 +56,7 @@ function Belongings({ state }: { state: PlayerState }) {
           [t.buttons, number(state.wallet.buttons)],
           [t.thread, number(state.wallet.thread)],
           [t.light, number(Math.floor(state.light.current))],
-          [t.pass, state.passUntil > Date.now() ? t.passUntil(date(state.passUntil)) : t.noPass],
+          [t.pass, hasPass(state) ? t.passDays(state.passDays) : t.noPass],
         ]}
       />
       <h3 className="card-section">{t.bag}</h3>

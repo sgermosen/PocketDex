@@ -14,7 +14,7 @@ describe('the bag', () => {
     p.set((s) => void (s.light.current = 0));
     p.run(use('fireflies'));
     expect(p.state.light.current).toBe(5);
-    p.set((s) => void (s.light.current = lightCap(s, p.now)));
+    p.set((s) => void (s.light.current = lightCap(s)));
     expect(p.refused(use('fireflies'))).toBe('notReady');
     p.set((s) => void (s.light.current = 0));
     p.run(use('fireflies'));
@@ -224,12 +224,13 @@ describe('the family store', () => {
 
   it('a pass adds up and gives room for ten more Light, nothing else', () => {
     const p = new Play();
-    const cap = lightCap(p.state, p.now);
+    const cap = lightCap(p.state);
     p.run({ type: 'sys.purchase', offer: 'pass', orderId: 'a' });
     p.run({ type: 'sys.purchase', offer: 'pass', orderId: 'b' });
-    expect(p.state.passUntil).toBe(p.now + 60 * DAY);
-    expect(lightCap(p.state, p.now)).toBe(cap + BALANCE.light.passCapBonus);
-    expect(lightCap(p.state, p.now + 60 * DAY)).toBe(cap);
+    expect(p.state.passDays).toBe(60);
+    expect(lightCap(p.state)).toBe(cap + BALANCE.light.passCapBonus);
+    p.set((s) => void (s.passDays = 0));
+    expect(lightCap(p.state)).toBe(cap);
   });
 
   it('a refund takes back what is still there and never more', () => {
@@ -246,14 +247,14 @@ describe('the family store', () => {
     expect(p.state.bag).toEqual({});
     expect(p.state.wardrobe.owned).not.toContain('lantern-gold');
     expect(p.state.wardrobe.equipped).toEqual({});
-    expect(p.state.passUntil).toBe(p.now);
+    expect(p.state.passDays).toBe(0);
     expect(p.state.seedBox).toEqual([]);
     p.run({
       type: 'sys.revoke',
       grants: [...grants, { type: 'item', id: 'unknown', qty: Number.NaN }, { type: 'pass', days: 1e9 }],
       reason: 'again',
     });
-    expect(p.state.passUntil).toBe(0);
+    expect(p.state.passDays).toBe(0);
   });
 });
 

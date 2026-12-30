@@ -58,7 +58,7 @@ describe('walking', () => {
     p.walk(4000);
     expect(p.state.light.current).toBe(BALANCE.light.cap);
     expect(p.state.light.carryMeters).toBeLessThan(BALANCE.light.metersPerLight);
-    p.set((s) => void (s.passUntil = p.now + 1e9));
+    p.set((s) => void (s.passDays = 1));
     p.walk(1000);
     expect(p.state.light.current).toBe(BALANCE.light.cap + BALANCE.light.passCapBonus);
   });

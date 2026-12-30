@@ -18,7 +18,7 @@ import type {
 } from './ids.ts';
 import type { AvatarLook } from './look.ts';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export type SpawnKind =
   /** World spawn, the same for everyone nearby. */
@@ -270,6 +270,8 @@ export interface DayCounters {
   strollPurified: number;
   talks: number;
   outings: number;
+  /** A walk of today has used up a day of the Keeper Pass. The pass is there until the day ends, also when that was its last one. */
+  pass: boolean;
   /** Uses of capped items, offers and rewards today. */
   uses: Record<string, number>;
 }
@@ -383,7 +385,8 @@ export interface PlayerState {
   walkWell: null | { id: string; placeSeed: number; bornAt: number; expiresAt: number };
   chime: Chime | null;
   boosts: Boost[];
-  passUntil: number;
+  /** Days of the Keeper Pass that are left. A day with a walk uses one up, a day at home none. */
+  passDays: number;
   day: DayCounters;
   /** Spawns ('s:slot:window') and wells ('w:slot') already used -> expiry time. */
   claims: Record<string, number>;

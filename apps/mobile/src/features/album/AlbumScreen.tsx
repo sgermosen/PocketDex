@@ -115,7 +115,7 @@ function Book({ book, sides, chapter, turning, seen }: BookProps) {
   const { accent } = useTheme();
   const { height } = useWindowDimensions();
   const content = useGame((g) => g.content);
-  const golden = useGame((g) => hasPass(g.player, services.clock.now()));
+  const golden = useGame((g) => hasPass(g.player));
   const tight = height < TIGHT;
   const arrived = useArrived();
   const inFront = useInFront();

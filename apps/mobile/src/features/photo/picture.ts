@@ -121,9 +121,9 @@ const SPOTS: ReadonlyArray<readonly [across: number, down: number]> = [
   [0.5, 0.11],
   [0.13, 0.43],
   [0.87, 0.43],
+  [0.5, 0.89],
   [0.86, 0.87],
   [0.14, 0.87],
-  [0.5, 0.89],
 ];
 /** In a frame everything moves a little towards the middle: a heart on a heart in the corner would be nothing but red. */
 const FRAMED = 0.74;

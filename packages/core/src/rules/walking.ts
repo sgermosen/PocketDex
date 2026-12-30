@@ -58,7 +58,7 @@ function step(g: Engine, m: number, mode: WalkMode, ring: Ring): void {
     light.carryMeters -= units * metersPerLight;
     g.light(units, 'walk');
   }
-  if (light.current >= lightCap(s, g.now)) light.carryMeters = Math.min(light.carryMeters, metersPerLight - 1);
+  if (light.current >= lightCap(s)) light.carryMeters = Math.min(light.carryMeters, metersPerLight - 1);
 
   g.xp(hundreds(before, s.stats.meters) * BALANCE.xp.per100m);
 

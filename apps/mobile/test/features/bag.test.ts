@@ -97,7 +97,7 @@ describe('what a thing can do now', () => {
         walking,
       ),
     ],
-    ['on a walk with a full lantern', { ...walking, light: { ...walking.light, current: lightCap(walking, MAY.now) } }],
+    ['on a walk with a full lantern', { ...walking, light: { ...walking.light, current: lightCap(walking) } }],
   ];
 
   it.each(states)('%s, nothing is refused that was offered', (_, state) => {

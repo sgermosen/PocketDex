@@ -118,7 +118,7 @@ describe('a receipt', () => {
       error: 'receiptRefused',
     });
     expect((await confirm(parent, cheap.body.orderId, receipt)).status).toBe(200);
-    expect((await stateOf(parent)).passUntil).toBe(0);
+    expect((await stateOf(parent)).passDays).toBe(0);
     expect(await world.db.query('SELECT rule, detail FROM signals WHERE player_id = $1', [parent.id])).toEqual([
       { rule: 'receipt', detail: 'receipt of another order' },
     ]);
