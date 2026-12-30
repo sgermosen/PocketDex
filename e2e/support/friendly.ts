@@ -160,7 +160,7 @@ export const torn = (layer: Locator): Promise<string[]> =>
         if (box.width && (box.left < -2 || box.right > innerWidth + 2))
           found.add(`a text sticks out of the screen: "${text.trim().slice(0, 50)}"`);
       }
-      if (textOverflow === 'ellipsis' && getComputedStyle(element).whiteSpaceCollapse !== 'collapse' && box.width) {
+      if (textOverflow === 'ellipsis' && box.width) {
         part.selectNodeContents(element);
         // the browser says that everything is there when only a hundredth of a point is missing, and draws three dots
         if (part.getClientRects().length === 1 && part.getBoundingClientRect().width > box.width + 0.01)

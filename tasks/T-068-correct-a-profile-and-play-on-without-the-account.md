@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 06:43
+by: 2026-12-30-a
 needs: [T-030, T-060, T-072, T-075]
 files: [packages/core/src/guest.ts, packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/test/saves.test.ts, apps/server/src/services/players.ts, apps/server/src/services/families.ts, apps/server/src/routes/family.ts, apps/server/test/accounts/family.test.ts, apps/server/README.md, apps/mobile/src/contracts/state.ts, apps/mobile/src/state/game/types.ts, apps/mobile/src/state/game/store.ts, apps/mobile/src/state/session/store.ts, apps/mobile/src/features/safety/*, apps/mobile/src/features/account/*, apps/mobile/src/features/family/*, apps/mobile/src/features/globe/*, packages/i18n/src/en/*, packages/i18n/src/es/*, apps/mobile/test/session.test.ts, apps/mobile/test/game-players.test.ts, apps/mobile/test/privacy-gate.test.ts, e2e/play-on.spec.ts (new)]
 verify: npx vitest run --project core saves && npx vitest run --project server accounts/ && npx vitest run --project mobile session game-players privacy-gate && npm run e2e -- play-on
@@ -61,3 +63,6 @@ deleted the phone gets no new days any more, and after two days nobody appears i
 - [ ] A phone without its account still has somebody in the globe on the third day, also offline.
 - [ ] `docs/legal/DATA_MAP.md` needs no new line: nothing new is stored. `apps/server/README.md`, "What the app has to know", says that a grown-up may correct name, figure and age of a child.
 - [ ] `npm run check` is green.
+
+## Where it stands
+Just started.
