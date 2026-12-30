@@ -319,6 +319,8 @@ export function createGame(deps: GameDeps): Game {
       const now = look();
       if (greeted) putRight(now);
       const batch = greeted ? queue.take(size) : [];
+      // so that the phone still knows what it has sent when the answer gets lost and the app is closed
+      if (batch.length) saver.within(0);
       let reply: SyncResponse;
       try {
         reply = await deps.net().call('POST /v1/player/sync', { body: { rev, commands: batch } });

@@ -3,9 +3,9 @@
  * What is repaired, and how: repair-sound.gradle. iPhones are not affected.
  */
 import { join, relative, sep } from 'node:path';
-import sound from 'expo-audio/package.json';
 import type { ConfigPlugin } from 'expo/config-plugins';
 import { withProjectBuildGradle } from 'expo/config-plugins';
+import sound from 'expo-audio/package.json';
 
 /** The repair was written for this one. The next one may open its sessions somewhere else, and nobody would notice. */
 const SICK = '58.0.12';

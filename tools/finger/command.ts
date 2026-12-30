@@ -11,6 +11,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { dumped, fate, obituary, pack, revive, switchedOn, troubles } from '../parade.mjs';
 import { hand } from './hand.ts';
+import { ear, verdict } from './headphones.ts';
 import { legs } from './legs.ts';
 import { phone } from './phone.ts';
 import { play } from './play.ts';
@@ -42,12 +43,15 @@ async function day(apk: string, shots: string): Promise<boolean> {
   const listens = spawn('adb', ['logcat', '-v', 'threadtime', '-T', '1'], { stdio: ['ignore', 'pipe', 'inherit'] });
   createInterface({ input: listens.stdout }).on('line', (line) => log.push(line));
   const player = new Player(there, shots, await hand(), await legs());
+  const listener = ear(there.app);
   const well = await play(player);
+  const headphones = verdict(await listener.end(log));
   player.hand.end();
   player.legs.end();
   listens.kill();
   const { all, old } = there.copies();
   console.log(`${old === 0 ? '  ·' : '✘'} the 3D engine has left ${all} copies of models, ${old} of them for too long`);
+  console.log(`${headphones.well ? '  ·' : '✘'} ${headphones.words}`);
 
   for (const [what, where] of player.mute) player.say(`✘ ${what} has no name for a screen reader: ${where.join(', ')}`);
   const ends = log.filter((line) => fate(line, there.app, '') || dumped(line));
@@ -56,7 +60,7 @@ async function day(apk: string, shots: string): Promise<boolean> {
     console.log(`\nWhat the app and the engine complained about:\n${complaints.slice(0, 40).join('\n')}`);
   const own = log.filter((line) => /ReactNative|AndroidRuntime| E /.test(line) || ends.includes(line));
   writeFileSync(join(shots, 'log.txt'), `${own.map((line) => line.slice(0, 300)).join('\n')}\n`.slice(-1_500_000));
-  return well && player.mute.size === 0 && old === 0;
+  return well && player.mute.size === 0 && old === 0 && headphones.well;
 }
 
 const [what, file] = process.argv.slice(2);

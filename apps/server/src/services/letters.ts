@@ -176,11 +176,11 @@ const WHY: Record<'en' | 'es', Record<Exclude<ToldReason, 'takenOver'>, string>>
   },
   es: {
     robot:
-      'Por qué: se jugó de una manera que solo conocemos de los programas, por ejemplo muchas horas sin descanso o más rápido de lo que pueden dos pulgares (condiciones de uso, punto 5).',
-    app: 'Por qué: a nuestro servidor llegaron mensajes que nuestra aplicación nunca escribe. Eso pasa cuando alguien cambia la aplicación (condiciones de uso, punto 5).',
-    receipt: 'Por qué: aquí se usó un recibo de la tienda que es de otra compra (condiciones de uso, punto 5).',
+      'El motivo: se jugó de una manera que solo conocemos de los programas automáticos, por ejemplo muchas horas sin descanso o más rápido de lo que pueden dos pulgares (condiciones de uso, punto 5).',
+    app: 'El motivo: a nuestro servidor llegaron mensajes que nuestra aplicación nunca envía. Eso pasa cuando alguien modifica la aplicación (condiciones de uso, punto 5).',
+    receipt: 'El motivo: aquí se usó un recibo de la tienda que es de otra compra (condiciones de uso, punto 5).',
     contact:
-      'Por qué: tenemos una pregunta sobre un contacto con otra familia. Hasta que se aclare, ese contacto tiene que descansar (condiciones de uso, punto 5).',
+      'El motivo: tenemos una pregunta sobre un contacto con otra familia. Hasta que se aclare, ese contacto queda en pausa (condiciones de uso, punto 5).',
   },
 };
 /** The button in the game is called "New password", packages/i18n, account.login.forgot. */
@@ -189,7 +189,7 @@ const GOT_IN: Record<'en' | 'es', Record<PausedWho, (nickname: string) => string
     adult: () =>
       'Why: it looks as if somebody else was using this account. To protect you, we have logged out its phones, and the old password does not work any more. Choose "New password" in the game to set a new one, then answer this letter.',
     otherAdult: (nickname) =>
-      `Why: it looks as if somebody else was using this account. To protect it, we have logged out its phones, and the old password does not work any more. ${nickname} got a letter, too, and can choose a new password. Please answer this letter if you know more about it.`,
+      `Why: it looks as if somebody else was using this account. To protect it, we have logged out its phones, and the old password does not work any more. ${nickname} can choose a new one with "New password" in the game. Please answer this letter if you know more about it.`,
     kid: (nickname) =>
       `Why: it looks as if somebody else was using this account. To protect you, we have logged out its phones. Please answer this letter; after that you connect the phone of ${nickname} again with a new code.`,
     family: () =>
@@ -197,22 +197,22 @@ const GOT_IN: Record<'en' | 'es', Record<PausedWho, (nickname: string) => string
   },
   es: {
     adult: () =>
-      'Por qué: parece que otra persona usaba esta cuenta. Para protegerte cerramos la sesión en sus teléfonos, y la contraseña antigua ya no funciona. Elige “Nueva contraseña” en el juego para poner otra y después contesta a esta carta.',
+      'El motivo: parece que otra persona usaba esta cuenta. Para protegerte cerramos la sesión en sus teléfonos, y la contraseña antigua ya no funciona. Elige “Nueva contraseña” en el juego para poner otra y después contesta a esta carta.',
     otherAdult: (nickname) =>
-      `Por qué: parece que otra persona usaba esta cuenta. Para protegerla cerramos la sesión en sus teléfonos, y la contraseña antigua ya no funciona. ${nickname} también recibe una carta y puede poner una contraseña nueva. Si sabes algo más, contesta a esta carta, por favor.`,
+      `El motivo: parece que otra persona usaba esta cuenta. Para protegerla cerramos la sesión en sus teléfonos, y la contraseña antigua ya no funciona. ${nickname} puede poner otra con “Nueva contraseña” en el juego. Si sabes algo más, contesta a esta carta, por favor.`,
     kid: (nickname) =>
-      `Por qué: parece que otra persona usaba esta cuenta. Para protegerte cerramos la sesión en sus teléfonos. Contesta a esta carta, por favor; después conectas otra vez el teléfono de ${nickname} con un código nuevo.`,
+      `El motivo: parece que otra persona usaba esta cuenta. Para protegerte cerramos la sesión en sus teléfonos. Contesta a esta carta, por favor; después conectas otra vez el teléfono de ${nickname} con un código nuevo.`,
     family: () =>
-      'Por qué: parece que otra persona usaba las cuentas de tu familia. Para protegerte cerramos la sesión en todos los teléfonos, y las contraseñas antiguas ya no funcionan. Elige “Nueva contraseña” en el juego para poner otra y después contesta a esta carta. Luego conectas otra vez los teléfonos de los niños con un código nuevo.',
+      'El motivo: parece que otra persona usaba las cuentas de tu familia. Para protegerte cerramos la sesión en todos los teléfonos, y las contraseñas antiguas ya no funcionan. Elige “Nueva contraseña” en el juego para poner otra y después contesta a esta carta. Luego conectas otra vez los teléfonos de los niños con un código nuevo.',
   },
 };
 const MEANWHILE = {
   en: 'Until this is cleared up, nothing is saved on our server, and gifts, trades, friends and purchases have to wait. You can still log in, download your data and delete the account.',
-  es: 'Hasta que se aclare no se guarda nada en nuestro servidor, y los regalos, los intercambios, las amistades y las compras tienen que esperar. Puedes entrar, descargar tus datos y borrar la cuenta.',
+  es: 'Hasta que se aclare no se guarda nada en nuestro servidor, y los regalos, los intercambios, las amistades y las compras tienen que esperar. Mientras tanto puedes entrar, descargar tus datos y borrar la cuenta.',
 };
 const YOUR_TURN = {
   en: 'A person has decided this, not a machine, and people can be wrong. You see it differently? Just answer this letter. Somebody looks at it again, and you get an answer within 14 days.',
-  es: 'Lo decidió una persona, no una máquina, y las personas se equivocan. ¿Lo ves de otra manera? Contesta a esta carta. Alguien lo mira otra vez y te respondemos en 14 días.',
+  es: 'Lo decidió una persona, no una máquina, y las personas pueden equivocarse. ¿Lo ves de otra manera? Solo tienes que contestar a esta carta. Alguien lo mirará otra vez, y tendrás una respuesta en un plazo de 14 días.',
 };
 
 /**
@@ -220,26 +220,34 @@ const YOUR_TURN = {
  * has told us something, about another family, a sign or a colleague, and never what the colleague has written for the log.
  * `nickname` as nameFor() gives it to this reader.
  */
-export const pausedMail = letter<{ nickname: string; why: ToldReason; who: PausedWho }>({
-  en: ({ nickname, why, who }) => ({
+export const pausedMail = letter<{
+  nickname: string;
+  why: ToldReason;
+  who: PausedWho;
+  /** Somebody else of the family is not paused. */
+  othersPlay?: boolean;
+}>({
+  en: ({ nickname, why, who, othersPlay }) => ({
     subject:
       who === 'family' ? `We have paused your ${brand.game} family` : `We have paused the account of ${nickname}`,
     body: [
       who === 'family'
         ? 'We have paused the accounts of everybody in your family. Nothing is deleted: creatures, albums and everything that you bought are still there.'
-        : `We have paused the account of ${nickname}. Nothing is deleted: creatures, album and everything that you bought are still there. The rest of the family plays on.`,
+        : `We have paused the account of ${nickname}. Nothing is deleted: creatures, album and everything that you bought are still there.${othersPlay ? ' The rest of the family plays on.' : ''}`,
       why === 'takenOver' ? GOT_IN.en[who](nickname) : WHY.en[why],
       MEANWHILE.en,
       YOUR_TURN.en,
     ],
   }),
-  es: ({ nickname, why, who }) => ({
+  es: ({ nickname, why, who, othersPlay }) => ({
     subject:
-      who === 'family' ? `Pusimos en pausa a tu familia de ${brand.game}` : `Pusimos en pausa la cuenta de ${nickname}`,
+      who === 'family'
+        ? `Pusimos en pausa las cuentas de tu familia de ${brand.game}`
+        : `Pusimos en pausa la cuenta de ${nickname}`,
     body: [
       who === 'family'
         ? 'Pusimos en pausa las cuentas de toda tu familia. No se borra nada: las criaturas, los álbumes y todo lo que compraste siguen ahí.'
-        : `Pusimos en pausa la cuenta de ${nickname}. No se borra nada: las criaturas, el álbum y todo lo que compraste siguen ahí. El resto de la familia sigue jugando.`,
+        : `Pusimos en pausa la cuenta de ${nickname}. No se borra nada: las criaturas, el álbum y todo lo que compraste siguen ahí.${othersPlay ? ' El resto de la familia sigue jugando.' : ''}`,
       why === 'takenOver' ? GOT_IN.es[who](nickname) : WHY.es[why],
       MEANWHILE.es,
       YOUR_TURN.es,
@@ -247,23 +255,30 @@ export const pausedMail = letter<{ nickname: string; why: ToldReason; who: Pause
   }),
 });
 
-/** Only for whoever has read the first letter. Without a name it is for the whole family. */
-export const playsAgainMail = letter<{ nickname?: string }>({
-  en: ({ nickname }) => ({
+/**
+ * Only for whoever has read the first letter. Without a name it is for the whole family, and `stillPaused` names whoever has
+ * a pause of the own that goes on.
+ */
+export const playsAgainMail = letter<{ nickname?: string; stillPaused?: readonly string[] }>({
+  en: ({ nickname, stillPaused = [] }) => ({
     subject: nickname === undefined ? `Your ${brand.game} family can play again` : `${nickname} can play again`,
     body: [
       nickname === undefined
-        ? 'The pause of your family is over: the accounts work as before, with everything that was there. Thank you for your patience. If it was our mistake, we are sorry.'
-        : 'The pause is over: the account works as before, with everything that was there. Thank you for your patience. If it was our mistake, we are sorry.',
+        ? 'The pause of your family is over: the accounts work as before, with everything that was there.'
+        : 'The pause is over: the account works as before, with everything that was there.',
+      ...stillPaused.map((name) => `Only the account of ${name} stays paused, for the reason in our letter about it.`),
+      'Thank you for your patience. If it was our mistake, we are sorry.',
     ],
   }),
-  es: ({ nickname }) => ({
+  es: ({ nickname, stillPaused = [] }) => ({
     subject:
       nickname === undefined ? `Tu familia de ${brand.game} puede volver a jugar` : `${nickname} puede volver a jugar`,
     body: [
       nickname === undefined
-        ? 'La pausa de tu familia terminó: las cuentas funcionan como antes, con todo lo que había. Gracias por tu paciencia. Si fue un error nuestro, lo sentimos.'
-        : 'La pausa terminó: la cuenta funciona como antes, con todo lo que había. Gracias por tu paciencia. Si fue un error nuestro, lo sentimos.',
+        ? 'La pausa de tu familia terminó: las cuentas funcionan como antes, con todo lo que había.'
+        : 'La pausa terminó: la cuenta funciona como antes, con todo lo que había.',
+      ...stillPaused.map((name) => `La cuenta de ${name} sigue en pausa, por el motivo que explicamos en su carta.`),
+      'Gracias por tu paciencia. Si fue un error nuestro, lo sentimos.',
     ],
   }),
 });

@@ -156,13 +156,18 @@ export class Families {
 
   // ---------------------------------------------------------------- members and codes
 
-  /** Is there another grown-up in the family who is not paused, and can do all of it instead? */
+  /**
+   * Is there another grown-up in the family who has a say about the children? Somebody who is paused as well does not count,
+   * except when this one is paused because somebody could be in danger: then a pause for the whole family must not give more
+   * to exactly the grown-up whom it is about.
+   */
   async hasOtherGrownUp(
     db: Queryable,
     { playerId, familyId }: { playerId: string; familyId: string },
   ): Promise<boolean> {
     const rows = await db.query(
-      "SELECT 1 FROM players WHERE family_id = $1 AND id <> $2 AND role = 'adult' AND NOT suspended LIMIT 1",
+      `SELECT 1 FROM players o WHERE o.family_id = $1 AND o.id <> $2 AND o.role = 'adult' AND (NOT o.suspended
+         OR EXISTS (SELECT 1 FROM players me WHERE me.id = $2 AND me.suspended AND me.paused_why = 'danger')) LIMIT 1`,
       [familyId, playerId],
     );
     return rows.length > 0;
@@ -182,7 +187,10 @@ export class Families {
     if (!(await this.isVerified(db, playerId))) throw refuse('emailUnverified');
   }
 
-  /** The session is as old as the request. A pause of this very moment has deleted all codes, and none may come after it. */
+  /**
+   * The session is as old as the request. A pause of this very moment has deleted all codes and counted
+   * who is there: no code and nobody new may come after it.
+   */
   private async needAwake(t: Tx, playerId: string): Promise<void> {
     const [row] = await t.query<{ suspended: boolean }>('SELECT suspended FROM players WHERE id = $1', [playerId]);
     if (!row) throw refuse('session');
@@ -202,6 +210,7 @@ export class Families {
     if (!isNickname(kid.nickname)) throw refuse('invalid', 'nickname: choose one of the offered names');
     return this.base.db.tx(async (t) => {
       const family = await this.lock(t, session.familyId);
+      await this.needAwake(t, session.playerId);
       await this.needVerified(t, session.playerId);
       await this.needRoom(t, session.familyId, 'kid');
       const [parent] = await t.query<{ locale: string }>(

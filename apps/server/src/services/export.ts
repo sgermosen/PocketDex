@@ -10,7 +10,7 @@ import type { PlayerSession, Sessions } from './sessions.ts';
 
 /** For a grown-up who is paused and not the only one. */
 const ONLY_YOU =
-  'This account is paused, so this file has only your own part. Another grown-up of the family can export what belongs to the children.';
+  'This account is paused, so this file has only your own part. Another grown-up of the family can export what belongs to the children. Write to us if you need more.';
 
 /** Another area adds what it stores about a player: `farewell` deletes it, `export` has to show it. */
 export type Exporter = (db: Queryable, playerId: string) => Promise<unknown>;
@@ -18,10 +18,13 @@ export type Exporter = (db: Queryable, playerId: string) => Promise<unknown>;
 /** How times look in the file. */
 export const iso = (at: number | null): string | null => (at === null ? null : new Date(at).toISOString());
 
-/** Has somebody of this family been paused because a letter could put somebody in danger? */
+/**
+ * Has somebody of this family been paused because a letter could put somebody in danger? The line in the log says so, for as
+ * long as it is kept (pauses.ts): also when that player has left the family since.
+ */
 export async function dangerIn(db: Queryable, playerId: string): Promise<boolean> {
   const rows = await db.query(
-    `SELECT 1 FROM players p JOIN players q ON q.family_id = p.family_id JOIN audit a ON a.target = q.id::TEXT
+    `SELECT 1 FROM players p JOIN audit a ON a.detail ->> 'family' = p.family_id::TEXT
      WHERE p.id = $1 AND a.detail ->> 'why' = 'danger' LIMIT 1`,
     [playerId],
   );
