@@ -1,4 +1,5 @@
 /** The poster of a festival. It makes everybody look forward to a walk, and it never says how long there is time. */
+import type { EventDef } from '@game/core';
 import { nameless, whereabouts } from '../tools/finger/reading.ts';
 import { bodyOf } from './support/finger.ts';
 import type { Game } from './support/game.ts';
@@ -419,6 +420,69 @@ test('operators may fill in their form as they like: one day, white, a long name
   await game.page.setViewportSize({ width: 820, height: 1_180 });
   const title = game.page.getByTestId('card-np-1').getByText('Bring a Chair');
   await expect.poll(async () => (await title.boundingBox())!.height, { message: 'one line' }).toBeLessThan(40);
+});
+
+test('a newer server may send a festival that this app knows only in parts: nothing stumbles, and every present can be taken', async ({
+  game,
+}) => {
+  await game.open({ age: 'kid' });
+  await game.do((g) => {
+    const day = g.state().player.day.dayKey;
+    const task = (id: string, title: string, objective: object, rewards: object[]) => ({
+      id,
+      tier: 'event',
+      eventId: 'dragon-boats',
+      title,
+      text: 'Everybody rows, and somebody has to drum.',
+      objective,
+      rewards,
+    });
+    const quests = [
+      task('db-1', 'One, Two, Splash', { kind: 'row', count: 3 }, [
+        { type: 'stardust', amount: 5 },
+        { type: 'item', id: 'paddle', qty: 2 },
+      ]),
+      task('db-2', 'All in One Boat', { kind: 'purify', count: 1, eventId: 'dragon-boats' }, [
+        { type: 'cosmetic', id: 'hat-of-tomorrow' },
+        { type: 'meet', speciesId: 'dragon-of-tomorrow' },
+      ]),
+    ];
+    const boats = {
+      id: 'dragon-boats',
+      name: 'Dragon Boats',
+      tagline: 'Everybody has a paddle',
+      description: 'You can hear the drum from far away.',
+      window: { from: day, to: day },
+      theme: { icon: 'boat-of-tomorrow', particles: 'splashes' },
+      species: ['azulolly', 'dragon-of-tomorrow'],
+      spawnShare: 0.2,
+      quests,
+      bonus: { paddles: 2 },
+      // what a newer version of the game writes fits into no type of this one
+    } as unknown as EventDef;
+    g.stores.game.setState(({ content }) => ({
+      content: {
+        ...content,
+        events: [boats],
+        eventById: new Map([[boats.id, boats]]),
+        questById: new Map([...content.questById, ...boats.quests.map((quest) => [quest.id, quest] as const)]),
+      },
+    }));
+    g.run({ type: 'tick', activeMs: 0 });
+  });
+  await seenBefore(game, 'dragon-boats');
+  await open(game);
+  await expect(game.page.getByTestId('card-db-1')).toBeVisible();
+  await expect(game.page.getByTestId(/^guest-/)).toHaveCount(1);
+  await game.page.setViewportSize({ width: 390, height: 1_700 });
+  await game.picture('from-tomorrow', { languages: ['en'] });
+  await walked(game, ['full', 'full']);
+  await game.control(COLLECT).click();
+  await inSight(game, 'card-db-2');
+  await game.control(COLLECT).click();
+  await expect(game.control(GO)).toBeVisible();
+  const { bag, personal } = await player(game);
+  expect([bag['paddle'], personal.map(({ speciesId }) => speciesId)]).toEqual([2, ['dragon-of-tomorrow']]);
 });
 
 test('a shadow is as dark as the ink, also that of somebody made of jelly', async ({ game }) => {
