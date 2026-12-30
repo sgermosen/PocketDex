@@ -23,7 +23,8 @@ function Line({ picture, title, text, other }: LineProps) {
     <View style={styles.line}>
       {picture}
       <View style={styles.words} accessible accessibilityLiveRegion="polite">
-        <Words kind="heading" lines={1}>
+        {/* one line on most phones; beside the picture and one more thing the smallest one needs two */}
+        <Words kind="heading" lines={2}>
           {title}
         </Words>
         <Words kind="body">{text}</Words>

@@ -52,6 +52,7 @@ About 55,000 Spanish words and as many English ones were written by people and m
 
 ## Easy to get wrong
 - *"Para jugar, nos paramos"* (`onboarding.ts`, `home.ts`, `docs/legal/SAFETY_CONCEPT.md`, `docs/legal/es/before-the-first-walk.md`): in half of America "pararse" is to stand up. Ask the reader from Latin America; *nos detenemos* is clear everywhere. All places change at once
+- *"Juega con una persona mayor"* (`ar.safety.words`, word for word in `docs/legal/STORE_FORMS.md` 6): an elderly person in most countries, and *"quédate quieto"* speaks to boys only. Better: *"Juega con tu adulto. [...] Después, no te muevas."* Both places change at once, and so does the test "calls a grown-up" in `packages/i18n/test/texts.test.ts`
 - Spain has 47 million people, Latin America more than 400: when both disagree, take the word that both understand, not the word of the stronger reader. Two sets of Spanish texts mean twice the work for ever. Only if the reader from Spain names more than twenty places that hurt, open a task for it
 - The Spanish texts avoid "he or she" by turning the sentence. A reader will find one or the other line stiff: turn it again, do not add an ending
 - The readers are not our employees and not in the repository: no names, no addresses, not in commits either. A thank-you by name stands in the credits only if they want it (T-073)

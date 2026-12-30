@@ -89,3 +89,11 @@ test('a well that fills up says when, also at one o’clock', async ({ game }) =
   await expect(game.text(/Próximo deseo: 13:\d\d/)).toBeVisible({ timeout: 30_000 });
   await game.picture('well-rests', { also: ['small'], languages: ['es'] });
 });
+
+test('every shelf of the stall has its whole word', async ({ game }) => {
+  await game.open({ age: 'kid', at: '2026-05-30T15:00' });
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await game.do((g) => g.nav.push('shop'));
+  await expect(game.control('Merienda')).toBeVisible();
+  await game.picture('shelves', { also: ['small'], languages: ['es'] });
+});
