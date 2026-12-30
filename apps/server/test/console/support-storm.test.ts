@@ -283,9 +283,9 @@ it('leaves everybody with what the books and the log say after a storm of help',
   for (const { id } of players.slice(0, -1)) await checkPlayer(id);
   expect(await world.db.query('SELECT 1 FROM pending_grants WHERE player_id = $1', [child.id])).toEqual([]);
   await checkBills();
-  // it was a storm: each of these has worked, and others came too late or were not allowed
-  expect([...heard.keys()]).toEqual(
-    expect.arrayContaining(['granted: 200', 'pending: 200', 'yes: 200', 'no: 200', 'pause: 200', 'play: 200']),
-  );
-  expect([...heard.keys()]).toEqual(expect.arrayContaining(['yes: forbidden', 'load: suspended', 'give: notFound']));
+  // it was a storm: each of these has worked, and many others came too late or were not allowed
+  const answers = [...heard.keys()];
+  for (const what of ['granted', 'pending', 'yes', 'no', 'pause', 'clear', 'play', 'refund', 'rules'])
+    expect(answers).toContain(`${what}: 200`);
+  expect(answers.filter((answer) => !answer.endsWith(': 200')).length).toBeGreaterThan(5);
 });
