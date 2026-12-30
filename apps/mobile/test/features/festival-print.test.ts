@@ -117,6 +117,8 @@ describe('the name in wooden letters', () => {
   });
   it('leaves names to the phone that have letters which nobody has cut', () => {
     expect(canBeSet('お祭り')).toBe(false);
+    expect(canBeSet(' ')).toBe(false);
+    expect(canBeSet("Grandma's Fair"), 'typed on a keyboard').toBe(true);
   });
 });
 

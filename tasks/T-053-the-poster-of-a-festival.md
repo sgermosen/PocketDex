@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:48
 by: 2026-12-29-a
 needs: [T-021, T-054]
-files: [apps/mobile/src/features/festival/index.ts (new), apps/mobile/src/features/festival/FestivalScreen.tsx (new), apps/mobile/src/features/festival/Poster.tsx (new), apps/mobile/src/features/festival/poster.ts (new), apps/mobile/src/features/festival/* (new), apps/mobile/src/features/festival/prints/* (new), apps/mobile/src/features/festival/type/* (new), tools/letters.mjs (new), apps/mobile/src/features/index.ts, apps/mobile/src/fx/reactions.ts, packages/i18n/src/en/festival.ts (new), packages/i18n/src/es/festival.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/festival.test.ts (new), apps/mobile/test/ui/reactions.test.ts, e2e/festival.spec.ts (new)]
+files: [apps/mobile/src/features/festival/index.ts (new), apps/mobile/src/features/festival/FestivalScreen.tsx (new), apps/mobile/src/features/festival/Poster.tsx (new), apps/mobile/src/features/festival/poster.ts (new), apps/mobile/src/features/festival/* (new), apps/mobile/src/features/festival/prints/* (new), apps/mobile/src/features/festival/type/* (new), tools/letters.mjs (new), apps/mobile/src/features/index.ts, apps/mobile/src/fx/reactions.ts, packages/i18n/src/en/festival.ts (new), packages/i18n/src/es/festival.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/festival.test.ts (new), apps/mobile/test/features/festival-print.test.ts (new), apps/mobile/test/ui/reactions.test.ts, apps/mobile/src/ui/surfaces/use-guide.ts (new), apps/mobile/src/features/quests/QuestsScreen.tsx, e2e/festival.spec.ts (new), e2e/quests.spec.ts, docs/guides/ADD_A_FESTIVAL.md]
 verify: npx vitest run --project mobile features/festival ui/reactions && npx vitest run --project i18n && npm run e2e -- festival
 parts: [screens/festival]
 ---
@@ -80,20 +80,31 @@ people look forward and never afraid to miss something: whatever is not done com
 ## Where it stands
 A builder works on it since 03:48 UTC (30 December), then somebody else plays it.
 
-**Works:** the model `poster.ts` with its tests; all words in both languages; the note of a finished festival task leads to the poster (`reactions.ts`, tested); the twelve pictures are drawn as data in `features/festival/prints/`
-(one file per festival, `prints/index.ts` hands them out lazily); the names of the festivals are set in wood type (`type/headline.ts`, letters made by `node tools/letters.mjs`).
+**Works:** the whole screen: wall, sheet, name, moving picture, ribbon, dates with the stamp, story by ear, path, card, gate, guests, ticket, footer, the first visit, two festivals at once, the poster between two festivals. Tested by
+`festival.test.ts` (model) and `festival-print.test.ts` (prints, names, movement, path). `e2e/festival.spec.ts` is written.
 
-**Missing:** `FestivalScreen.tsx` is a stub (paper, name, story, "Let's go!"). The sheet itself, the path of patches, the card, the gate, the cast, the footer, the first visit, `e2e/festival.spec.ts`.
+**Missing:** the first complete run of `e2e/festival.spec.ts` and of `everybody -g festival` with a look at all pictures; the test for T-035; `docs/guides/ADD_A_FESTIVAL.md` has to say how a festival gets its print.
 
-**Next step:** `prints/Print.tsx` (layers that live), then the sheet around it.
+**Next step:** read what the machine of GitHub says about both files, repair, look at every picture.
+
+**How it is made:** `FestivalScreen.tsx` (which festival, footer, leading the eye) > `Wall.tsx` + `Unrolled.tsx` > `Poster.tsx` on `PosterPaper.tsx`: `Headline`, `PrintPicture`, `Announcement` (ribbon, dates, stamp), `TaskPath`, `TaskCard`,
+`Gate`, `Guests`, `Ticket`. The pictures are data in `prints/` (one file per festival), `life.ts` says how their parts move.
 
 **Decided, and why**
 - *Every festival has its own print* instead of one large icon: few flat inks a hair beside dark lines, rays, screen dots and gouge marks. A child has to say from across the room what the festival is about, and the owner asked for posters
   that look printed for exactly this one. A festival made by the operators gets a general print out of its icon and its colours.
 - *The name is made of outlines of our own typeface*, bent and stretched so that each line fills the measure. That needs no new font, looks the same on each phone, and cannot be cut. A letter that is missing falls back to `Words`.
-- *The word for fetching is "Collect"* (`quests.collect`), because the board says so for the same act.
-- *The legend stays a shape until it was met.* Its name is told when the path is done, not before: the surprise belongs to the walk.
+- *A frame of its own instead of `Page`:* a `Page` is 560 points wide at most, and on a tablet the poster would be a phone lost in a field. It is up to 700 wide; what is read stays 520 wide.
+- *The way back stays where it is and does not scroll away,* because the eye is led to a present as soon as the screen is open: the same as on the board of quests.
+- *The card lies in one place below the path,* not at the patch that was touched: nothing moves, and the path leads on from it to the gate. Whoever wants another one touches another patch.
+- *The word for fetching is "Collect"* (`quests.collect`), because the board says so for the same act. The button takes the present of the open card first, then the first full one: one touch, one present, and a second touch within 0.4 s belongs to the first.
+- *A collected card keeps the room of its presents for a second,* so that nothing jumps under the finger; then the next one opens. After the last one the gate stays closed until the eye has arrived there: the doors open while everybody looks.
+- *Whoever was not met is a shadow* in the ink of the poster, at the gate and among the guests, not the silver-blue sticker of the album: it is printed like everything else, and a child recognises the shape later. In colours = met.
+- *The legend stays a shadow until it was met.* Its name is told when the path is done, not before: the surprise belongs to the walk.
+- *The stamp "Comes back every year" is as large as the dates.* It is the sentence that takes the hurry out of a festival (E10). It is missing only for a festival of a single year.
+- *The poster unrolls once in every year,* then a flag with the year is set: one flag for each festival, and not one more every year. In calm mode it simply hangs there, without confetti.
 - *Several festivals at once:* the screen opens with the first one that has a present waiting. `festival` has no parameters on purpose, a note cannot name one.
+- *`use-guide.ts` has moved from the board of quests into the kit* (`useGuide`): both screens lead the eye in the same way.
 
 **Seen from outside** (2026-12-30-a, 05:56 UTC): `check-privacy` is red because of a name: `useFetching()` gives back a function called `fetch`, and `fetch(id)` in `FestivalScreen.tsx:109` and `use-fetching.ts:38` looks like a call of the network past `services.net`. Another name, for example `bring`, and
 `npx vitest run --project mobile check-privacy` is green. It is one of two red tests of the whole app (the other one is ours), and five finished tasks wait for a green check.

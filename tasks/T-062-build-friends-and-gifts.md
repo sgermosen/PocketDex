@@ -72,7 +72,7 @@ strangers, and nobody ever has to answer. Every sentence here is written for som
 
 ## Done when
 - [ ] A child who cannot read opens a parcel and sends one without help.
-- [ ] Release checklist 6.1 to 6.4 can be played with two phones.
+- [x] Release checklist 6.1 to 6.4 can be played with two phones.
 - [x] Ending a friendship takes three touches at most and never needs the network of the other side.
 - [ ] All states were looked at in both languages; `npm run check` is green.
 
@@ -82,14 +82,17 @@ strangers, and nobody ever has to answer. Every sentence here is written for som
     that is high and has nothing else on it.
 
 ## Where it stands
-2026-12-30, 05:35 UTC (page 2026-12-29-a, lane "friends"). Both screens are complete.
+2026-12-30, 05:55 UTC (page 2026-12-29-a, lane "friends"). Both screens are complete.
 
-**Works and was looked at** in both languages, on a small phone, a phone and a tablet (scratch test `e2e/zz-friends-look.spec.ts` with made-up answers): the page of the friends with nobody, few and many; letters and their trays; a friend, and the end of it; guest and unconfirmed address; the rules; the scanner and
-its refusals; the code by hand; a parcel that arrives, is shaken, opened and read; the big box; giving in three pages with every refusal. Unit tests are green (`features/friends`).
-**Played with real families:** all six tests of `e2e/friends.spec.ts` have passed (in parts, 04:42 to 05:31). `e2e/gifts.spec.ts` is being played right now.
+**Works and was looked at** in both languages, on a small phone, a phone and a tablet: the page of the friends with nobody, few and many; letters and their trays; a friend, and the end of it; guest and unconfirmed address; the rules; the scanner and its refusals; the code by hand; a parcel that arrives, is
+shaken, opened and read; the big box; giving in three pages with every refusal. Unit tests are green (`features/friends`).
+**Played with real families:** all six tests of `e2e/friends.spec.ts` and all five of `e2e/gifts.spec.ts` have passed, in parts, 04:42 to 05:46. Release checklist: 6.1 and 6.4 are played there with two and three phones, 6.3 is what the page offers (twelve pictures and a treat, nothing to type), 6.2 is
+proved by the server tests of T-080 (`test/friends/gifts.test.ts`, "Zebra123" and "Quagga456").
 **The documents** say that friends and gifts exist: `STORE_FORMS.md`, `SAFETY_CONCEPT.md` section 3, `docs/store/README.md`, `docs/UX_BLUEPRINT.md` section 10; the new shared parts stand in `docs/guides/ADD_A_SCREEN.md`.
 
-**Next step:** read the run of `e2e/gifts.spec.ts` (port 32500), look once more at the last repairs of the parcels, delete `e2e/zz-friends-look.spec.ts`.
+**Repaired after that and not seen yet:** the paper of a parcel is one piece until it tears (two halves that touch let a fine line shine through), the showing hand is smaller so that it never lies on *Shake it!*, and the letter for guests fits on a small phone in Spanish (shorter words, smaller picture).
+
+**Next step:** look at these three once more (`e2e/gifts.spec.ts`, "a parcel is packed" and "without an account"), delete `e2e/zz-friends-look.spec.ts`. Then somebody else plays it and says "done".
 
 **Decisions** (each with its reason):
 - Who is asking stands **above** the own card, not below it: it is the only thing on the page that needs an answer, and on a small phone it would lie below the edge.

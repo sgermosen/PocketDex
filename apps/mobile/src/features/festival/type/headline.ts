@@ -43,8 +43,11 @@ interface Piece {
   big: string;
 }
 
+/** Capitals only, and the apostrophe of a printer, also when an operator has typed the one of a keyboard. */
+const wordsOf = (name: string): string[] => name.toUpperCase().replaceAll("'", '’').split(/\s+/).filter(Boolean);
+
 function piecesOf(name: string): Piece[] {
-  const words = name.toUpperCase().split(/\s+/).filter(Boolean);
+  const words = wordsOf(name);
   const pieces: Piece[] = [];
   let small: string[] = [];
   for (const word of words) {
@@ -79,8 +82,10 @@ const bent = (d: string, move: (x: number, y: number) => Point): string =>
 
 const known = (word: string): string[] => [...word].filter((letter) => LETTERS[letter]);
 /** Can this name be set in wood? Letters of other alphabets were never cut. */
-export const canBeSet = (name: string): boolean =>
-  /\S/.test(name) && [...name.toUpperCase().replace(/\s/g, '')].every((letter) => LETTERS[letter]);
+export const canBeSet = (name: string): boolean => {
+  const letters = wordsOf(name).join('');
+  return letters !== '' && [...letters].every((letter) => LETTERS[letter]);
+};
 
 interface Line {
   letters: string[];
