@@ -1,5 +1,5 @@
 /** Sixteen hats. Numbers are radii of the head, the origin sits where a brim would rest. */
-import type { Modeller, Placed } from '../clay/kit.ts';
+import type { Modeller, Placed, Tint } from '../clay/kit.ts';
 import { blend, soften } from '../clay/kit.ts';
 import type { V3 } from '../math.ts';
 import { seeded } from '../math.ts';
@@ -12,8 +12,14 @@ export interface HatStand {
   tube(path: V3[], radius: number | ((t: number) => number), look: Placed, segments?: number): void;
 }
 export function hatStand(kit: Modeller, middle: V3, radius: number, joint: number): HatStand {
+  // a pattern goes around its own thing, wherever that is worn
+  const tint = ({ color }: Placed): Tint =>
+    typeof color === 'function'
+      ? ([x, y, z], normal) => color([x - middle[0], y - middle[1], z - middle[2]], normal)
+      : color;
   const place = (look: Placed): Placed => ({
     ...look,
+    color: tint(look),
     joint,
     at: [
       middle[0] + (look.at?.[0] ?? 0) * radius,
@@ -39,7 +45,7 @@ export function hatStand(kit: Modeller, middle: V3, radius: number, joint: numbe
       void kit.tube(
         path.map((p): V3 => [middle[0] + p[0] * radius, middle[1] + p[1] * radius, middle[2] + p[2] * radius]),
         typeof thick === 'number' ? thick * radius : (t) => thick(t) * radius,
-        { ...look, joint },
+        { ...look, color: tint(look), joint },
         segments,
       ),
   };
@@ -76,7 +82,7 @@ const onFace = (x: number, y: number, out: number): V3 => [
 function knitted(hat: HatStand, main: string, stripe: string, bobble: string): void {
   hat.lathe(soften(DOME.map(([r, y]) => [r * 1.08, y * 1.32 - 0.12] as const)), {
     color: ([x, y, z]) =>
-      blend(main, stripe, Math.abs(Math.sin(y * 34)) < 0.3 ? 1 : 0.06 + 0.06 * Math.sin(Math.atan2(x, z) * 34)),
+      blend(main, stripe, Math.abs(Math.sin(y * 34 + 1.5)) < 0.3 ? 1 : 0.06 + 0.06 * Math.sin(Math.atan2(x, z) * 34)),
     finish: 'cloth',
   });
   hat.tube(circle(1.13, -0.1), 0.17, { color: stripe, finish: 'cloth', shade: 0.4 }, 10);

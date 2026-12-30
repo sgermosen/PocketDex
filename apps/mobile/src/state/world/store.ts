@@ -45,6 +45,8 @@ const sameNear = (a: Neighbour[], b: Neighbour[]): boolean =>
 const sameWells = (a: WellPlace[], b: WellPlace[]): boolean =>
   a.length === b.length &&
   a.every((x, i) => x.key === b[i]!.key && x.restsUntil === b[i]!.restsUntil && x.pos === b[i]!.pos);
+/** The invented meadow has no source. Real feet must never follow its paths, because they lead across real streets. */
+const hasStreets = (map: GlobeMap | null): boolean => Boolean(map?.attribution);
 /** Everything in the player that decides who can be met and where water is. */
 const sameSurroundings = (a: PlayerState, b: PlayerState): boolean =>
   a.claims === b.claims &&
@@ -213,7 +215,8 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
       set({ mode, moving: false, tooFast: false, calm: true, outside: false, route: [], sensors: 'idle' });
       const { safety } = game.getState().player;
       if (!safety.modes[mode]) return set({ sensors: 'denied' });
-      if (mode === 'gps' && device.getState().region !== 'ready') return set({ sensors: 'noMap' });
+      if (mode === 'gps' && !(device.getState().region === 'ready' && hasStreets(get().map)))
+        return set({ sensors: 'noMap' });
       if (mode !== 'stroll') {
         const sensor = mode === 'gps' ? services.location : services.steps;
         let permission = await sensor.status();
@@ -257,7 +260,10 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
       if (running) end();
       const elsewhere = old?.globe.salt !== map.globe.salt;
       show({ map, near: [], wells: [], ...(elsewhere ? { pos: { x: 0, y: 0 } } : {}) });
-      if (running) begin(running);
+      // a globe at another place: its streets are still on their way, and useSensors begins again when they are here
+      const lost = running === 'gps' && elsewhere && !hasStreets(map);
+      if (lost) show({ sensors: 'noMap', moving: false, route: [] });
+      if (running && !lost) begin(running);
       else look();
     },
     pause() {

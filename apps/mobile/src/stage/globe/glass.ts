@@ -1,0 +1,50 @@
+/** What the glass of the wardrobe looks like around the globe. Pure. */
+import type { CosmeticDef } from '@game/core';
+import { toRgb } from '../../ui/theme/colour-math.ts';
+import type { V3 } from '../math.ts';
+import { mix3 } from '../math.ts';
+
+export interface GlassLook {
+  /** Light, 0 to 1. */
+  rgb: V3;
+  /** 1 = clear glass. Everything stays readable through it. */
+  dense: number;
+  /** What floats in it, in shares of the usual amount. */
+  inside: { kind: 'leaves' | 'stars' | 'snow'; amount: number } | null;
+  /** The glass swings slowly between its colour and this one. */
+  second: V3 | null;
+}
+
+export const CLEAR_GLASS: GlassLook = { rgb: [0.85, 0.93, 1], dense: 1, inside: null, second: null };
+/** Seconds from one colour to the other and back. */
+export const SWING_S = 9;
+
+const light = (hex: string): V3 => {
+  const [r, g, b] = toRgb(hex);
+  return [r / 255, g / 255, b / 255];
+};
+
+type Make = (first: V3, second: V3) => Partial<GlassLook>;
+const GLASSES: Record<string, Make | undefined> = {
+  clear: () => CLEAR_GLASS,
+  tint: (first, second) => ({ rgb: mix3(first, second, 0.5), dense: 1.7 }),
+  leaves: (first, second) => ({ rgb: mix3(first, second, 0.4), dense: 1.4, inside: { kind: 'leaves', amount: 1 } }),
+  frost: (first, second) => ({ rgb: mix3(first, second, 0.2), dense: 1.6, inside: { kind: 'snow', amount: 0.35 } }),
+  aurora: (first, second) => ({ rgb: first, dense: 1.6, second }),
+  stars: (first) => ({ rgb: first, dense: 1.8, inside: { kind: 'stars', amount: 1 } }),
+};
+
+/** Whatever this version of the app does not know is clear. */
+export function glassLook(style: CosmeticDef['style'] | undefined): GlassLook {
+  const make = GLASSES[style?.fx ?? ''];
+  if (!make || !style?.colors?.length) return CLEAR_GLASS;
+  const first = light(style.colors[0]!);
+  return { ...CLEAR_GLASS, ...make(first, light(style.colors[1] ?? style.colors[0]!)) };
+}
+
+/** The colour at a moment. Without time it stands still in the middle. */
+export function glassColour({ rgb, second }: GlassLook, seconds: number | null): V3 {
+  if (!second) return rgb;
+  return mix3(rgb, second, seconds === null ? 0.5 : 0.5 - 0.5 * Math.cos((seconds / SWING_S) * Math.PI * 2));
+}
+export const KNOWN_GLASSES: readonly string[] = Object.keys(GLASSES);

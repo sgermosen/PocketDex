@@ -21,7 +21,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: build/assets
-          key: assets-${{ hashFiles('packages/creature-factory/src/**', 'packages/sound-factory/src/**', 'packages/glb/src/**', 'packages/content/looks/**') }}
+          key: assets-${{ hashFiles('packages/creature-factory/src/**', 'packages/sound-factory/src/**', 'packages/glb/src/**', 'packages/content/looks/**', 'packages/content/src/cosmetics.ts', 'apps/mobile/src/stage/keeper/**', 'apps/mobile/src/stage/clay/**', 'tools/cosmetic-pictures.ts') }}
           restore-keys: assets-
       # Phones refuse a list that is older than the newest one they have seen. A look that was changed, released and taken back
       # would get the old list with its old time from the cache, so the list of a real release is always a new one.

@@ -1,4 +1,4 @@
-import type { AgeBand, LatLng } from '@game/core';
+import type { AgeBand, AtlasPack, LatLng } from '@game/core';
 import { BALANCE, M_PER_DEG, MINUTE } from '@game/core';
 import type { PlacedGlobe } from '@game/globe';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -14,6 +14,23 @@ import { Phone } from './support/phone.ts';
 
 const HOME: LatLng = { lat: 48.2, lng: 11.6 };
 const GLOBE: PlacedGlobe = { center: HOME, radiusM: 600, salt: 'c2FsdHNhbHRzYWx0c2FsdA' };
+/** Streets every eighty metres around the middle of the globe, or a region that has none. */
+const region = (lines: number[]): AtlasPack => ({
+  id: 'here',
+  origin: HOME,
+  roads: lines.flatMap((at) => [
+    { c: 'street' as const, p: [-600, at, 600, at] },
+    { c: 'street' as const, p: [at, -600, at, 600] },
+  ]),
+  parks: [],
+  water: [],
+  buildings: [],
+  spots: [],
+  attribution: '© OpenStreetMap contributors',
+  fetchedAt: 0,
+});
+const STREETS = [region([-440, -360, -280, -200, -120, -40, 40, 120, 200, 280, 360, 440])];
+const DESERT = [region([])];
 const STRIDE = BALANCE.movement.strideM;
 
 /** Sensors that report exactly what a test says. */
@@ -193,7 +210,7 @@ describe('the walk through the globe', () => {
     };
     beforeEach(async () => {
       device.setState({ globe: GLOBE, region: 'ready' });
-      world.setMap(GLOBE, []);
+      world.setMap(GLOBE, STREETS);
       await now().start('gps');
     });
 
@@ -218,6 +235,35 @@ describe('the walk through the globe', () => {
       device.setState({ region: 'ready' });
       await now().start('gps');
       expect(now().sensors).toBe('ok');
+    });
+
+    it('never sends real feet over an invented meadow, and steps work there', async () => {
+      now().stop();
+      world.setMap(GLOBE, DESERT);
+      expect(now().map!.attribution).toBe('');
+      expect(device.getState().region).toBe('ready');
+      await now().start('gps');
+      expect(now().sensors).toBe('noMap');
+      expect([sensors.fixes.size, sensors.asked.length]).toEqual([0, 0]);
+      await now().start('steps');
+      expect(now().sensors).toBe('ok');
+      await stroll(20);
+      now().stop();
+      expect(metres()).toBeGreaterThan(20);
+    });
+
+    it('stops when the globe is placed somewhere else, until the streets of that place are there', async () => {
+      const elsewhere = { ...GLOBE, salt: 'b3RoZXJzYWx0b3RoZXJzYQ' };
+      world.setMap(elsewhere, []);
+      expect(now().sensors).toBe('noMap');
+      expect(sensors.fixes.size).toBe(0);
+      world.setMap(elsewhere, STREETS);
+      await now().start('gps');
+      expect(now().sensors).toBe('ok');
+      // the same globe that is drawn again does not end a walk
+      world.setMap(elsewhere, []);
+      expect(now().sensors).toBe('ok');
+      expect(sensors.fixes.size).toBe(1);
     });
 
     it('nobody can be met while walking, and a moment later they can', async () => {
@@ -298,6 +344,7 @@ describe('the walk through the globe', () => {
     });
     it('accepts a no', async () => {
       device.setState({ region: 'ready' });
+      world.setMap(GLOBE, STREETS);
       sensors.allowed.location = 'unasked';
       sensors.answer = 'denied';
       await now().start('gps');
@@ -316,7 +363,9 @@ describe('the walk through the globe', () => {
     });
     it('leaves no sensor running', async () => {
       device.setState({ region: 'ready' });
+      world.setMap(GLOBE, STREETS);
       await now().start('gps');
+      expect(sensors.fixes.size).toBe(1);
       await now().start('steps');
       now().stop();
       expect([sensors.steps.size, sensors.fixes.size, sensors.compass.size]).toEqual([0, 0, 0]);

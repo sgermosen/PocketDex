@@ -202,7 +202,7 @@ export const species = inRealm('dreamlight-library', 281, [
   // ------------------------------------------------------------ carried to bed
   ...family({ element: 'dream', mood: 'sleepy', seal: 'circle', treat: 'marshmallow', ring: 0, daypart: 'dusk', build: 'sturdy' }, [
     {
-      id: 'winkatato', name: 'Winkatato', tint: ['#c79a5f', '#5a78b8'],
+      id: 'winkatato', name: 'Winkatato', tint: ['#c79a5f', '#4f9d8a'],
       moment: 'Born on the back seat, right outside our door, when somebody was suddenly much too asleep to walk.',
       mischief: 'Has nine eyes. Eight of them are closed.',
       gift: 'Gets heavier and heavier until you have to hold it with both arms.',

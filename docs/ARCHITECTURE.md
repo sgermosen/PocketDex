@@ -114,6 +114,10 @@ apps/mobile/
 | `<id>.mist.webp` | Silhouette for creatures not met yet |
 | `manifest.json` + signature | Packs `core`, one per globe, one per festival; SHA-256 per file; Ed25519 signature |
 
+`npm run assets:cosmetics` (the first part of `npm run assets`, `tools/cosmetic-pictures.ts`) puts every hat, outfit, backpack and lantern into the same studio and writes
+`build/assets/cosmetics/<id>.webp`, 256 px. The app builds these things out of code (`apps/mobile/src/stage/keeper`), so they have no recipe and are in no pack: their pictures always ship inside the app.
+Ribbons, footprints and glass are effects. They are drawn from their colours by `apps/mobile/src/ui/icons/cosmetics.ts`, which also stands in for every picture that is not there.
+
 Globe 1 and the core pack ship inside the app. All others come by themselves before they are needed (`apps/mobile/src/state/packs.ts`), for guests too:
 the next globe while the last stage of the one before is open, a festival three days before it begins, the homes of all friends at once. Every file is
 verified before use. A pack that is on the phone is compared with the list every six hours, so a repaired model arrives without an update of the app.

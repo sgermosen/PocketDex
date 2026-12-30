@@ -3,16 +3,14 @@ import { WALK_MODES } from '@game/core';
 import { useCallback, useEffect } from 'react';
 import { AppState } from 'react-native';
 import { useDevice, useGame, useWorld } from '../../state/index.ts';
-
-const MODE = 'ui:mode';
+import { WAY_FLAG, wayOf } from '../../state/way.ts';
 
 /** How this family walks: what was chosen last, as long as the grown-up still allows it. */
 export function useWay(): { mode: WalkMode; modes: Record<WalkMode, boolean>; choose(mode: WalkMode): void } {
   const modes = useGame((g) => g.player.safety.modes);
-  const chosen = useGame((g) => WALK_MODES[g.player.flags[MODE] ?? WALK_MODES.indexOf('steps')] ?? 'steps');
-  const mode = modes[chosen] ? chosen : (WALK_MODES.find((one) => one !== 'gps' && modes[one]) ?? 'steps');
+  const mode = useGame((g) => wayOf(g.player));
   const choose = useCallback((next: WalkMode): void => {
-    useGame.getState().run({ type: 'flag', key: MODE, value: WALK_MODES.indexOf(next) });
+    useGame.getState().run({ type: 'flag', key: WAY_FLAG, value: WALK_MODES.indexOf(next) });
     void useWorld.getState().start(next);
   }, []);
   return { mode, modes, choose };

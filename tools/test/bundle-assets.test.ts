@@ -80,6 +80,14 @@ describe('bundle-assets', () => {
     expect(text).not.toContain('pop.glb');
   });
 
+  it('takes the pictures of everything to wear along, when they have been made', () => {
+    build();
+    write('cosmetics/hat-sun.webp', 'hat');
+    write('cosmetics/index.json', '{}');
+    expect(bundleAssets({ assets, app })).toEqual({ models: 2, images: 4, sounds: 3 });
+    expect(listing()).toContain("'hat-sun': require('../../assets/generated/images/hat-sun.webp')");
+  });
+
   it('removes what is not needed any more and leaves the same files alone', () => {
     build();
     bundleAssets({ assets, app });

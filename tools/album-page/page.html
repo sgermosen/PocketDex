@@ -87,10 +87,28 @@ const el = (tag, props = {}, ...children) => {
   node.append(...children.filter((c) => c !== null));
   return node;
 };
-const picture = (c, size) => (c.picture ? el('img', { src: `stickers/${c.id}.webp`, alt: '', loading: 'lazy', width: size, height: size }) : el('span', { textContent: '?' }));
+// a packed album has one file of stickers for each chapter, and fetches it when somebody comes near
+let packed = false;
+const packs = new Map();
+const unpack = (all) => new Map(Object.entries(all).map(([id, base64]) => [id, URL.createObjectURL(new Blob([Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0))], { type: 'image/webp' }))]));
+const pack = (chapter) => packs.get(chapter) ?? packs.set(chapter, fetch(`stickers/${chapter}.json`).then((r) => r.json()).then(unpack)).get(chapter);
+const near = new IntersectionObserver((seen) => {
+  for (const { target, isIntersecting } of seen) if (isIntersecting) {
+    near.unobserve(target);
+    pack(target.creature.chapter.id).then((all) => { target.src = all.get(target.creature.id); });
+  }
+}, { rootMargin: '800px' });
+const picture = (c, size) => {
+  if (!c.picture) return el('span', { textContent: '?' });
+  if (!packed) return el('img', { src: `stickers/${c.id}.webp`, alt: '', loading: 'lazy', width: size, height: size });
+  const img = el('img', { alt: '', width: size, height: size, creature: c });
+  near.observe(img);
+  return img;
+};
 
 fetch('album.json').then((r) => r.json()).then((album) => {
   const w = album.words;
+  packed = album.packed;
   const everyone = album.chapters.flatMap((chapter) => chapter.creatures.map((c) => Object.assign(c, { chapter })));
   const byId = new Map(everyone.map((c) => [c.id, c]));
   let shown = everyone;

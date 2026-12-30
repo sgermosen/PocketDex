@@ -21,6 +21,7 @@ import { EncounterScene } from './scenes/EncounterScene.tsx';
 import { GardenScene } from './scenes/GardenScene.tsx';
 import { GlowupScene } from './scenes/GlowupScene.tsx';
 import { MatchScene } from './scenes/MatchScene.tsx';
+import { PhotoScene } from './scenes/PhotoScene.tsx';
 import { ShowcaseScene } from './scenes/ShowcaseScene.tsx';
 import { TitleScene } from './scenes/TitleScene.tsx';
 import { useMeter } from './use-quality.ts';
@@ -43,6 +44,8 @@ function StageSet({ scene }: { scene: StageScene }) {
       return <CampfireScene scene={scene} />;
     case 'garden':
       return <GardenScene scene={scene} />;
+    case 'photo':
+      return <PhotoScene scene={scene} />;
     default:
       return null;
   }

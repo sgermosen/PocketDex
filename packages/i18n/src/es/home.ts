@@ -50,9 +50,10 @@ export const home = {
     asking: 'El teléfono pregunta si puedo sentir tus pasos.',
     denied: 'No puedo sentir tus pasos.',
     phoneSettings: 'Ajustes del teléfono',
-    noMap: 'Las calles todavía vienen en camino. Mientras tanto contamos pasos.',
+    noMap: 'Todavía no tenemos calles aquí en el mapa. Así que contamos pasos.',
     countSteps: 'Contar pasos',
     weak: 'No veo bien el cielo.',
+    dusk: 'Pronto será de noche. ¿Volvemos a casa?',
   },
   sunset: {
     home: 'Hora de volver a casa. La luz viene con nosotros.',

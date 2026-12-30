@@ -14,6 +14,11 @@ export const outing = {
     alone: 'I walk alone today',
     /** Once a week, for the grown-up. Sentence 5 of docs/legal/SAFETY_CONCEPT.md. */
     weather: 'How is the weather? Too hot, icy or stormy: today we play at home.',
+    /** In the place of the weather, when the real sun would go down before everybody is home. Sentences 10 and 11. */
+    evening: {
+      soon: 'The sun goes down soon. A short round today?',
+      dark: 'It is dark outside. Only where the street is bright, and with something that shines.',
+    },
   },
 
   campfire: {

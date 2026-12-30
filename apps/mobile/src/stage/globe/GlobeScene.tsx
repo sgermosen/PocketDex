@@ -22,7 +22,7 @@ import { themeOf } from '../scenes/colours.ts';
 import { useFrameSize } from '../scenes/use-shot.ts';
 import { useGround } from '../targets.ts';
 import { useCalm, useQuality } from '../use-quality.ts';
-import { Edge, SnowGlobe } from './Around.tsx';
+import { Edge, SnowGlobe, useGlass } from './Around.tsx';
 import type { Walk } from './follow.ts';
 import { cameraOfHeading, cameraTowards, createFollower, createLazyTurn, headingOfYaw } from './follow.ts';
 import { Home, Props, Well } from './Landmarks.tsx';
@@ -75,6 +75,7 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
   const props = useStore(mapWork.store, (state) => state.props);
   const started = useStore(mapWork.store, (state) => state.near);
   const daylight = useDaylight();
+  const glass = useGlass();
   const dark = daylight === null || daylight < 0.3;
 
   // the curtain waits until the streets around the player are there
@@ -192,7 +193,7 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
       />
       <ViroNode ref={world}>
         {look ? <KeeperOutside look={look} follower={follower} ground={ground} /> : null}
-        <SnowGlobe radiusM={map.radiusM} accent={theme.accent} />
+        <SnowGlobe radiusM={map.radiusM} accent={theme.accent} look={glass} />
         <ViroNode visible={!wide}>
           {buddy ? <Buddy key={buddy.key} creature={buddy} walker={walker} ground={ground} /> : null}
           <Trail walker={walker} ground={ground} steps={mixHex(theme.groundAlt, '#4a3a5c', 0.55)} />

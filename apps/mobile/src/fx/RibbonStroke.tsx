@@ -10,13 +10,16 @@ import { highlight, mix, shadow } from '../ui/theme/colour-math.ts';
 import { useTheme } from '../ui/theme/theme.tsx';
 import type { RibbonPoint, RibbonRun } from './ribbon.ts';
 import { band, evenly, partOf, smooth } from './ribbon.ts';
-import { star } from './star.ts';
+import type { RibbonLook } from './ribbon-look.ts';
+import { ember, heart, note, star } from './star.ts';
 
 export interface RibbonStrokeProps {
   /** Points of the finger, newest last: fill it with addPoint() from a gesture. */
   points: SharedValue<RibbonPoint[]>;
   /** Satin colour, for example the main colour of the element. */
   colour?: string;
+  /** How a ribbon of the wardrobe looks: ribbonLook(style). Its colour comes before `colour`. */
+  look?: RibbonLook | undefined;
   width?: number;
   /** 0-1, for example to let it fade after the drawing. */
   opacity?: SharedValue<number> | number;
@@ -41,10 +44,13 @@ interface Drawing {
   shine: SkPath;
   middle: SkPath;
   sparks: SkPath;
+  /** Strips of a ribbon with several colours, on both of its sides. */
+  strips: SkPath[];
 }
+const MOST_STRIPS = 5;
 const EMPTY = (): Drawing => {
   const none = Skia.PathBuilder.Make().build();
-  return { front: none, back: none, shade: none, shine: none, middle: none, sparks: none };
+  return { front: none, back: none, shade: none, shine: none, middle: none, sparks: none, strips: [] };
 };
 
 /** A strip of a run between two shares of its width: 0 = left edge, 1 = right edge. */
@@ -75,7 +81,8 @@ const GLOW = [
 /** A glowing satin ribbon with real turns. Drawn completely on the UI thread. */
 export function RibbonStroke({
   points,
-  colour = '#ffb02e',
+  colour: plain = '#ffb02e',
+  look: own,
   width = 26,
   opacity = 1,
   sparkles = true,
@@ -88,6 +95,11 @@ export function RibbonStroke({
     if (points.value.length > 1) time.value += (timeSincePreviousFrame ?? 0) / 1000;
   });
   const glitter = sparkles && !calm;
+  const colour = own?.colour ?? plain;
+  const tints = own?.tints;
+  const lanes = Math.min(MOST_STRIPS, tints?.length ?? 0);
+  const spark = own?.spark ?? 'star';
+  const many = Math.round(SPARKS * (own?.many ?? 1));
   const nothing = useMemo(EMPTY, []);
 
   const drawing = useDerivedValue((): Drawing => {
@@ -100,8 +112,10 @@ export function RibbonStroke({
     const shine = Skia.PathBuilder.Make();
     const middle = Skia.PathBuilder.Make();
     const sparks = Skia.PathBuilder.Make();
+    const strips = Array.from({ length: lanes }, () => Skia.PathBuilder.Make());
     for (const run of band(line, STEP, { width, turnEvery: width * 5, phase: calm ? 0 : now * 0.8 })) {
       strip(run.front ? front : back, run, 0, 1);
+      for (let i = 0; i < lanes; i++) strip(strips[i]!, run, i / lanes, (i + 1) / lanes);
       if (run.front) {
         strip(shine, run, 0.1, 0.27);
         strip(shade, run, 0.8, 1);
@@ -112,7 +126,7 @@ export function RibbonStroke({
       else middle.lineTo(p.x, p.y);
     });
     if (glitter) {
-      for (let i = 0; i < SPARKS; i++) {
+      for (let i = 0; i < many; i++) {
         const clock = now * (0.7 + chance(i) * 0.6) + chance(i + 40);
         const beat = clock - Math.floor(clock);
         // most of them follow the finger, some stay behind
@@ -120,12 +134,15 @@ export function RibbonStroke({
         const p = line[line.length - 1 - behind]!;
         const angle = chance(i + 7) * 6.283;
         const far = width * (0.5 + beat * 1.1);
-        star(
-          sparks,
-          p.x + Math.cos(angle) * far,
-          p.y + Math.sin(angle) * far,
-          (4 + chance(i + 3) * 5.5) * Math.sin(beat * Math.PI),
-        );
+        const x = p.x + Math.cos(angle) * far;
+        const y = p.y + Math.sin(angle) * far;
+        const r = (4 + chance(i + 3) * 5.5) * Math.sin(beat * Math.PI);
+        // signs need more room than a light to be recognised
+        if (spark === 'note') note(sparks, x, y, r * 1.25);
+        else if (spark === 'heart') heart(sparks, x, y, r * 1.05);
+        else if (spark === 'ember')
+          ember(sparks, p.x + Math.cos(angle) * width * 0.75, p.y - width * beat * 2.4, r * 0.85);
+        else star(sparks, x, y, r);
       }
     }
     return {
@@ -135,6 +152,7 @@ export function RibbonStroke({
       shine: shine.build(),
       middle: middle.build(),
       sparks: sparks.build(),
+      strips: strips.map((one) => one.build()),
     };
   });
   const front = useDerivedValue(() => drawing.value.front);
@@ -148,9 +166,9 @@ export function RibbonStroke({
       glow: mix(colour, '#ffe9b0', 0.5),
       back: shadow(colour, 0.2),
       shade: shadow(colour, 0.1),
-      shine: highlight(colour, 0.62),
+      shine: own?.shine ?? highlight(colour, 0.62),
     }),
-    [colour],
+    [colour, own?.shine],
   );
 
   return (
@@ -171,13 +189,21 @@ export function RibbonStroke({
           ))}
           <Path path={back} color={look.back} />
           <Path path={front} color={colour} />
-          <Path path={shade} color={look.shade} />
-          <Path path={shine} color={look.shine} />
-          <Path path={sparks} color="#fffdf2" />
+          {tints?.slice(0, MOST_STRIPS).map((tint, i) => (
+            <Strip key={tint} drawing={drawing} index={i} colour={tint} />
+          ))}
+          {tints ? null : <Path path={shade} color={look.shade} />}
+          <Path path={shine} color={look.shine} opacity={tints ? 0.35 : 1} />
+          <Path path={sparks} color={own?.sparkColour ?? '#fffdf2'} />
         </Group>
       </Canvas>
     </View>
   );
+}
+
+function Strip({ drawing, index, colour }: { drawing: SharedValue<Drawing>; index: number; colour: string }) {
+  const path = useDerivedValue(() => drawing.value.strips[index] ?? drawing.value.back);
+  return <Path path={path} color={colour} />;
 }
 
 export interface RibbonPathProps extends Omit<RibbonStrokeProps, 'points'> {

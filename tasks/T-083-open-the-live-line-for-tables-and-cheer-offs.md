@@ -5,7 +5,9 @@ phase: 1
 tier: opus
 size: L
 area: server
-status: open
+status: taken
+since: 2026-12-30 01:06
+by: 2026-12-30-a
 needs: []
 files: [apps/server/src/routes/line.ts (new), apps/server/src/services/lines.ts (new), apps/server/src/services/parties.ts (new), apps/server/src/services/notices.ts, apps/server/src/services/index.ts, apps/server/src/routes/index.ts, apps/server/src/http/errors.ts, apps/server/test/live-line/* (new), apps/server/README.md, docs/ARCHITECTURE.md]
 verify: npx vitest run --project server live-line/
@@ -81,3 +83,6 @@ same moment for everybody. Without the line nothing is lost, everything only arr
 - [ ] A phone that comes back in every phase (no table, table, open Cheer-Off, match, after the end) hears the truth within one second
 - [ ] A second agent has read the queue, the booking of a win and `familiesMayMeet`
 - [ ] The table in T-052 and the code say the same; `npm run status -- --details` no longer names `/v1/ws`; `npm run check` is green
+
+## Where it stands
+Just started.
