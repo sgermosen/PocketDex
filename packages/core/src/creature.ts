@@ -4,7 +4,7 @@ import { BALANCE } from './balance.ts';
 import type { GameContent, GlowUp, Species } from './content-types.ts';
 import type { ElementId, SpeciesId } from './ids.ts';
 import { hash32 } from './rng.ts';
-import type { Creature, OfferedCreature, PlayerState, SizeClass, SpawnKind } from './state.ts';
+import type { Creature, OfferedCreature, PlayerState, SafetySettings, SizeClass, SpawnKind } from './state.ts';
 import type { Clock } from './time.ts';
 import { daypart } from './time.ts';
 
@@ -177,6 +177,10 @@ export function canTrade(state: PlayerState, creature: Creature): boolean {
     !state.team.includes(creature.uid)
   );
 }
+
+/** Whom a player may trade with: somebody of the own family, or a friend whom a grown-up has approved. */
+export const tradesWith = ({ trading }: Pick<SafetySettings, 'trading'>, relation: 'family' | 'friend'): boolean =>
+  trading === 'approved' || (trading === 'family' && relation === 'family');
 
 export const isSpawnKind = (origin: Creature['origin']): origin is SpawnKind =>
   origin === 'wild' || origin === 'walkby' || origin === 'trail' || origin === 'called' || origin === 'stage';

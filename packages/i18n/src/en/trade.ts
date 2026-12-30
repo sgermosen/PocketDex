@@ -8,6 +8,8 @@ export const trade = {
   /** One line for each table on the list. The faces stand beside it. */
   line: {
     answer: '{name} shows you somebody.',
+    /** This player has just answered. */
+    look: 'Do you both like it?',
     nod: '{name} has answered. Look who is there.',
     nodToo: '{name} has nodded.',
     waitAnswer: '{name} is choosing.',
@@ -18,6 +20,9 @@ export const trade = {
     expired: 'The trade has gone to sleep. Nobody has lost anything.',
   },
   before: 'Before',
+  /** For the ear, after the name of whoever sits there. */
+  empty: 'The hand is still empty.',
+  nodded: 'Has nodded.',
 
   whom: 'With whom?',
   choose: 'Who may move?',

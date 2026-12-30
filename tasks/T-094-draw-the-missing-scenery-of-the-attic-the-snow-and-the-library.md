@@ -152,4 +152,12 @@ colours and one clear shape.
   `gold-window-house`, `open-book-bench`, `hatbox-tower`, `well-snowdrift-lane`). Everything that is painted or has a texture (`cloth`, `knit`, `paper`, `stone`, `wood`) shares one picture of 1024 x 512 pixels, 230 for every unit, and what does
   not fit is shrunk together. So plain cloth, covers, pages and stones have a `density` of 0.35 to 0.6 now, and spines, windows, straps and snowflakes keep theirs: 78 to 100 % everywhere. A board made with `lathe` spends 60 % of its picture on
   its two ends, unless the profile is written narrow and stretched more (0.15 wide, see `book-canyon-wall`). A fade over a large smooth part shows fine hatching, so the glass of the inkwell and the two feathers have one colour.
-- **Next step:** run the `verify` command above (it was not run here, because twelve agents shared this computer and the pictures came from `npm run preview`), then look at one of the three globes in the app.
+- **Seen in the game (30 December):** all 25 in the real app, on their globes in front of the keeper (roofs, water and edge as well), and what stands behind a creature in the three worlds. Three things were repaired because only
+  the game shows it: the lost feather of the duster was a carrot, the two mittens on the snowball were eyes, and the moon lay grey on its roof. One side of everything lies in the shade there, so the moon shines by itself now: `glow` 0.7
+  over a fade from pale yellow to amber, like every other lamp (0.42, the strength of `ember`, is only a seventh of real light and does nothing on cream).
+  To see it again in a test of `e2e/`: set `world.setState({ pos })` **before** `g.move('steps')`, because the walker writes its own position back, and show another scene before the globe, because its camera turns only lazily. The places come from
+  `propPlacements(map, realm.props)`.
+- **Not repaired, because it is not in these files:** things at the edge stand 2.5 to 6.5 metres behind the line of the globe, whatever their size, so the front of a thing of 7 metres (rug of the suitcases, light of the book wall, steps of the
+  house) comes through the misty wall (`edge()` in `packages/globe/src/models/props.ts`). Roofs that carry something are rare (0 to 3 of 422 things), and 1 to 1.8 metres are little for a moon up there. In an encounter `arrange()` calls only
+  suitcases and duster `big` in the attic (limit 0.45 of the tallest = 3.15 metres; the armchair has 3.0), so one sees the suitcases four times and the armchair 0.4 metres high.
+- **Next step:** none. All boxes are true.

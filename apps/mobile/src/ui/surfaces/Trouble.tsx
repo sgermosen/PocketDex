@@ -1,0 +1,34 @@
+import { StyleSheet } from 'react-native';
+import { Button } from '../controls/Button.tsx';
+import { Icon } from '../icons/Icon.tsx';
+import { problemText } from '../text/problem.ts';
+import { useText } from '../text/useText.ts';
+import { Words } from '../text/Words.tsx';
+import { colours } from '../theme/colours.ts';
+import { SPACE } from '../theme/tokens.ts';
+import { Card } from './Card.tsx';
+
+/** The newest question to the server found no answer. It lies above what was known before, which stays where it is. */
+export function Trouble({ error, again }: { error: unknown; again(): void }) {
+  const t = useText();
+  return (
+    <Card look="felt" colour={colours.sky} style={styles.trouble} testID="trouble">
+      <Icon name="postman" size={56} />
+      <Words kind="strong" style={styles.words}>
+        {problemText(t, error)}
+      </Words>
+      <Button label={t('common.button.tryAgain')} icon="sign-again" kind="secondary" onPress={again} />
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  trouble: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACE.medium,
+  },
+  words: { flexGrow: 1, flexShrink: 1, flexBasis: 180 },
+});

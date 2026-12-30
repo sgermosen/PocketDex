@@ -1,0 +1,50 @@
+/** Where everything lies on the table, in points. The other one sits above, this player below. Nothing here knows React. */
+import { STANDS } from './hand-art.ts';
+
+export interface Table {
+  /** Height of one side of the table. */
+  row: number;
+  hand: number;
+  /** The free place above a hand, so that it lies in the middle of its side. */
+  above: number;
+  /** Both Brumigos are always the same size: no side looks as if it were worth more. */
+  sticker: number;
+  /** Where the sticker of this player lies beside its hand. On the other side it is the same, seen in a mirror. */
+  at: { x: number; y: number };
+  face: number;
+  /** Width for the words beside a hand. */
+  words: number;
+}
+
+/** From the head of the Brumigo down to the back of the hand, as a share of the hand. */
+const HIGH = 0.93;
+const LARGEST = 360;
+/** Lower than this, nobody would see who stands there: then the page scrolls. */
+export const LOWEST = 208;
+
+export function tableIn(width: number, height: number): Table {
+  const row = Math.max(LOWEST, height) / 2;
+  const hand = Math.round(Math.min((row - 8) / HIGH, width * 0.5, LARGEST));
+  const sticker = Math.round(hand * 0.72);
+  const above = Math.round((row - hand * HIGH) / 2);
+  return {
+    row,
+    hand,
+    above,
+    sticker,
+    at: { x: Math.round(hand * STANDS.x - sticker / 2), y: above + Math.round(hand * STANDS.y - sticker) },
+    face: Math.round(Math.max(36, Math.min(row * 0.3, 88))),
+    words: width - hand,
+  };
+}
+
+/** The way of a Brumigo to the other hand, at the moment t from 0 to 1. The two pass each other without touching. */
+export function hopAt(t: number, table: Pick<Table, 'row' | 'hand' | 'sticker'>, width: number, up: boolean) {
+  'worklet';
+  const way = up ? 1 : -1;
+  const aside = Math.sin(Math.PI * t) * table.sticker * 0.6;
+  return {
+    x: way * ((width - table.hand) * t - aside),
+    y: way * (-table.row * t - aside),
+  };
+}

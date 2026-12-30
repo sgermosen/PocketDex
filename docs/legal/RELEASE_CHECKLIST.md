@@ -21,6 +21,8 @@ Release: ________ Reviewer: ________ Date: ________
 - [ ] **1.4 Google's code scanner is out, or declared.** `tools/native-privacy.mjs` searches the finished Android app for `com.google.mlkit`. It found it in the first one, although the settings were right.
 - [ ] **1.5 No version for programmers.** `EXPO_PUBLIC_HARNESS` was empty: no test panel, no pretend store, no pretend sensors.
 - [ ] **1.6 The build with `LOCATION=off`** asks for no location, and the game is complete.
+- [ ] **1.7 The server has every model.** `node infra/smoke.mjs https://ADDRESS --packs KEY` names all packs and finds our signature under the list. `KEY` is the public key of this build, `ASSET_PUBLIC_KEY`.
+      Then a new phone without the game's memory: at the first meeting stands a Brumigo, not the soft stand-in for one that never came.
 
 ## 2. First start as a guest
 

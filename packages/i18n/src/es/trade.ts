@@ -7,6 +7,7 @@ export const trade = {
   begin: 'Intercambiar',
   line: {
     answer: '{name} te muestra a alguien.',
+    look: '¿Les gusta a los dos?',
     nod: '{name} respondió. Mira quién está.',
     nodToo: '{name} ya dijo que sí.',
     waitAnswer: '{name} está eligiendo.',
@@ -17,6 +18,8 @@ export const trade = {
     expired: 'El intercambio se quedó dormido. Nadie perdió nada.',
   },
   before: 'Antes',
+  empty: 'La mano todavía está vacía.',
+  nodded: 'Ya dijo que sí.',
 
   whom: '¿Con quién?',
   choose: '¿Quién puede mudarse?',

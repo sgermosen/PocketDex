@@ -274,6 +274,10 @@ export const BALANCE = {
     strollLightShare: 0.5,
     togetherPerDay: 5,
     tradesPerDay: 5,
+    /** Own offers that still wait for somebody. */
+    tradesOpen: 5,
+    /** So long an offer lies on the table, and once more so long a question for the grown-ups about it. */
+    tradeDays: 7,
     /** One of them to the same person. */
     giftsPerDay: 5,
     /** Friends of one player. Requests to which this player has said yes count as well. */

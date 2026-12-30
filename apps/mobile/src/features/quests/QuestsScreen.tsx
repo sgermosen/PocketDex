@@ -20,6 +20,7 @@ import {
   Speaker,
   TOUCH_BIG,
   useEdges,
+  useGuide,
   useText,
   useTheme,
   Words,
@@ -29,7 +30,6 @@ import type { Entry } from './board.ts';
 import { boardOf } from './board.ts';
 import { QuestCard } from './QuestCard.tsx';
 import { useCollecting } from './use-collecting.tsx';
-import { useGuide } from './use-guide.ts';
 
 /** The sheet has slid in, now the eye can be led. */
 const ARRIVED_MS = 450;

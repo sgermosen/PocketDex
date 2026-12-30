@@ -93,7 +93,7 @@ export function seedAndSpark(): Print {
           { d: worn(4, 4, 312, 262, 90, 61), fill: CREAM, opacity: 0.6 },
         ],
       },
-      { life: 'fall', after: 0, marks: [...drop(202, 146, 5), ...drop(190, 132, 4)] },
+      { life: 'pass', by: [-3, 26], marks: [...drop(202, 146, 5), ...drop(190, 132, 4)] },
       {
         life: 'sway',
         about: [156, 172],

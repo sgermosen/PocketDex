@@ -68,3 +68,9 @@ Decisions, each with its reason:
   `water` = on the pond, `roof` = on the roof of the house. A globe with much water in its streets gets a bigger pond with two boats
 - *The house is the same one everywhere*, of our own clay in the colours of the globe: home is what comes along. It is also there without a network
 - *Every thing has a place with a radius* (`room`) and becomes smaller when it is wider than that (`heightOf`, with the box that the factory measures): so a test can say that nothing touches anything, also for models that nobody has drawn yet
+
+## Seen from outside (04:40 UTC, by somebody who builds nothing here)
+The eight little worlds are lovely, and one recognises each of them at once. Two things to look at before this is finished:
+- **The window that is mirrored in the glass lies exactly on the front of the house** wherever the house stands on the left (backyard, crumb, echo, snowdrift). Together with its lit windows it looks like an explosion in the pictures of the night, and hides the door by day. Beside
+  the house, as in cozy and dreamlight, it is beautiful: let the mirrored plan mirror the reflection too, or put it where only trees are
+- In the pictures `flight-03` to `flight-25` nothing moves any more: on a slow machine the way into the walk is over before the second picture. If you want to judge it, let time stand still (`holdTime`, `pass` in `e2e/support/games.ts`)

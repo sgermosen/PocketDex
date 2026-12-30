@@ -21,17 +21,23 @@ const STREET = 'M-10 222C70 212 250 212 330 222V280H-10Z';
 const DOME =
   'M34 128C36 62 92 30 160 30C228 30 284 62 286 128C272 116 252 116 244 128C234 114 212 113 202 126C192 112 170 112 160 126C150 112 128 112 118 126C108 113 86 114 76 128C68 116 48 116 34 128Z';
 
+/** After so many points down, and a third of that to the left, the rain looks as before. */
+const RAIN = { down: 168, left: 50.4 } as const;
+
 /** Rain falls in lines, all of them leaning the same way. */
-function rain(from: number, to: number, seed: number): string {
+function rain(seed: number): string {
   const random = seeded(seed);
+  const n = (v: number): number => Math.round(v * 10) / 10;
+  const drops = Array.from({ length: 16 }, (_, i) => ({
+    x: (i % 2) * (RAIN.left / 2) + random() * 18,
+    y: Math.floor(i / 2) * (RAIN.down / 8) + random() * 15,
+    long: 7 + random() * 8,
+  }));
   let d = '';
-  for (let y = from; y < to; y += 21)
-    for (let x = -10; x < 340; x += 24) {
-      const px = Math.round((x + random() * 18) * 10) / 10;
-      const py = Math.round((y + random() * 16) * 10) / 10;
-      const long = 7 + random() * 8;
-      d += `M${px} ${py}l${Math.round(-long * 3) / 10} ${Math.round(long * 10) / 10}`;
-    }
+  for (let row = -1; row <= 1; row++)
+    for (let column = -1; column <= 9; column++)
+      for (const { x, y, long } of drops)
+        d += `M${n(x + column * RAIN.left - row * RAIN.left)} ${n(y + row * RAIN.down)}l${n(-long * 0.3)} ${n(long)}`;
   return d;
 }
 
@@ -68,7 +74,7 @@ export function kindnessWeek(): Print {
           ]),
         ],
       },
-      { life: 'fall', marks: [{ d: rain(20, 250, 5), stroke: WATER, width: 2, clip: SKY }] },
+      { life: 'stream', by: [-RAIN.left, RAIN.down], marks: [{ d: rain(5), stroke: WATER, width: 2 }] },
       {
         marks: [
           ...inside(SKY, [
