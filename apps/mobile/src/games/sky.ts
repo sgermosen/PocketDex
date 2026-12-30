@@ -2,12 +2,13 @@
 import type { Line } from './hanging.ts';
 import type { Bubble } from './models/tickle-bubbles.ts';
 import type { Room, Spot } from './room.ts';
+import { HEAD } from './room.ts';
 
 export interface Sky {
   /** Width of a bubble, and how near a finger has to come to its middle. */
   size: number;
   reach: number;
-  /** Rising bubbles: from below the lower edge up to Wick, with a small sway. */
+  /** Rising bubbles: from below the lower edge up to Wick, with a small sway. None flies behind "That is enough": whoever chases it would end the game. */
   left: number;
   wide: number;
   from: number;
@@ -47,7 +48,7 @@ export function sky(steps: number, fixed: boolean, { width, height, top, hands, 
     left,
     wide: width - left * 2,
     from: height + size * 0.5,
-    to: top + size * 0.5,
+    to: Math.min(top + HEAD + size * 0.5, hands.top),
     sway,
     places: null,
     line,

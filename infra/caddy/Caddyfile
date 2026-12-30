@@ -8,7 +8,8 @@
 	skip_install_trust
 
 	# There is no access log: the server writes its own, with shortened addresses. Lines about problems are kept,
-	# without anything that could lead to a family.
+	# without anything that could lead to a family: no square of the map, and nothing behind the question mark. There
+	# stands what our support team is looking for, for example the address of a parent. infra/test.sh looks.
 	log {
 		output stdout
 		exclude admin.api
@@ -18,7 +19,7 @@
 			request>remote_port delete
 			request>headers delete
 			request>tls delete
-			request>uri regexp "^/v1/atlas/.*" "/v1/atlas/hidden"
+			request>uri regexp "(/v1/atlas/).*|[?].*" "$1"
 		}
 	}
 }

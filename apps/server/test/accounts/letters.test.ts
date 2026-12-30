@@ -601,28 +601,22 @@ describe('leaving with nothing but a mail program', () => {
     ['leave', 'POST /v1/auth/leave-link'],
     ['reset', 'POST /v1/auth/forgot'],
   ] as const)(
-    'two letters that are asked for in the same moment leave one link that works: %s',
+    'works only with the newest letter, also when two are written in the same moment: %s',
     async (kind, route) => {
       const parent = await reader();
-      await whileChanging(
-        world.db,
-        ['SELECT 1 FROM accounts WHERE player_id = $1 FOR UPDATE', [parent.id]],
-        async () => {
-          for (let i = 0; i < 2; i++) await world.phone().ok(route, { body: { email: parent.email } });
-          await world.settled();
+      let older = '';
+      await inTheMiddleOf(
+        async (t) => {
+          older = (await world.services.accounts.link(t, kind, parent.id, HOUR)).split('#')[1]!;
         },
-        2,
+        async () => {},
+        () => world.phone().ok(route, { body: { email: parent.email } }),
       );
-      const links = letters(parent)
-        .slice(-2)
-        .map((mail) => new RegExp(`/link/${kind}#([\\w-]{40,})`).exec(mail.text)![1]!);
-      expect(new Set(links).size).toBe(2);
       const password = 'a new pair of boots';
       const use = (token: string): Promise<Answer<unknown>> =>
         kind === 'leave' ? leave(token) : world.phone().call('POST /v1/auth/reset', { body: { token, password } });
-      const answers = [await use(links[0]!), await use(links[1]!)];
-      expect(answers.map(({ status }) => status).sort()).toEqual([200, 400]);
-      expect(answers.find(({ status }) => status === 400)).toMatchObject(DEAD);
+      expect(await use(older)).toMatchObject(DEAD);
+      expect(await use(world.token(kind, parent.email))).toMatchObject({ status: 200 });
     },
   );
 

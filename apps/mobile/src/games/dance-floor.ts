@@ -1,5 +1,6 @@
 /** Where everything of copycat lies. No React: a test looks at every row in every room. */
 import type { Room, Spot } from './room.ts';
+import { WORDS } from './room.ts';
 
 export interface DanceFloor {
   /** Width of one arrow button, and the height of its moulded edge. */
@@ -25,8 +26,6 @@ export const MAT = 7;
 const LEAST = 56;
 const REACH = 520;
 const DANCER = 96;
-/** Two lines of Wick need so much below the corners. No arrow dances behind his words. */
-export const WORDS = 88;
 
 export function danceFloor(
   steps: number,
@@ -56,6 +55,7 @@ export function danceFloor(
 
   const far = { x: Math.min(width * 0.35, 190 * scale), y: Math.min(height * 0.165, 190 * scale) };
   const dancer = DANCER * scale;
+  // no arrow dances behind what Wick says
   const highest = top + WORDS + dancer / 2;
   return {
     button,

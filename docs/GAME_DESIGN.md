@@ -179,7 +179,7 @@ A turn-based contest where both teams cheer until the other side is so moved tha
 | Family quest | Everybody's metres and creatures add up, one after the other | No ranking between members |
 | Family Cheer-Off | Invite code | Only friends and family |
 | Gifts | One a day per friend and family member, five in all: a picture message and, if you like, a treat from your own bag | No free text anywhere. A gift waits until somebody opens it |
-| **Trades** | Both show, both confirm, a grown-up approves | Only friends approved by a grown-up. Starters, guest and shop creatures cannot be traded |
+| **Trades** | Both show, both confirm, a grown-up approves. It arrives without its name, with one heart at most and with no higher level than its new keeper can lead; that level is shown before anybody nods | Only friends approved by a grown-up. Starters, guest and shop creatures cannot be traded |
 | Friends | Friend code, both grown-ups approve | Nicknames are generated from word lists |
 
 ## 12. Quests

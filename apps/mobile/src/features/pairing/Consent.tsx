@@ -72,7 +72,7 @@ export function Consent({ child, add, back, onAdded, onNotNow }: ConsentProps) {
       back={busy ? wait : back}
       picture={
         <View style={styles.child}>
-          <KeeperMedallion avatar={child.avatar} size={low ? 72 : 96} label={name} />
+          <KeeperMedallion avatar={child.avatar} size={low ? 72 : 96} label="" />
           {draft ? (
             <View>
               <Tag label={t('settings.legal.draft')} icon="sign-edit" />

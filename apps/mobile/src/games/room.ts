@@ -31,15 +31,20 @@ export interface Room {
 
 const CORNER = 72;
 const EDGE = 12;
+/** Hands need so much, also in a window that is lower than a phone. While a window gets smaller, the box still has its old size for a moment. */
+const LEAST = 144;
 /** The room that all measures of the games are made for. */
 const USUAL = { width: 390, height: 690 };
+/** Two lines of Wick need so much below the corners, and so much together with "That is enough" under them. Both lie above everything that plays. */
+export const WORDS = 88;
+export const HEAD = 156;
 
 export const clamp = (value: number, least: number, most: number): number => Math.min(most, Math.max(least, value));
 
 export function roomOf({ origin, width, height, window }: Box): Room {
-  const top = Math.round((height * 2) / 3);
   // a parent that keeps its own distance from the edges needs no second one
   const bottom = Math.round(Math.min(height, window.height - window.below - EDGE - origin.y));
+  const top = clamp(bottom - LEAST, 0, Math.round((height * 2) / 3));
   return {
     origin,
     screen: { left: 0 - origin.x, top: 0 - origin.y, width: window.width, height: window.height },

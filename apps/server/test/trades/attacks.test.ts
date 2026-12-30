@@ -112,7 +112,10 @@ it('a no stays a no for a while: nobody lays one table after the other before th
 
 // ---------------------------------------------------------------- between two statements
 
-/** From the n-th thing on that a transaction does, this happens first. The function that comes back ends it, and says whether it came to that. */
+/**
+ * Before everything that a transaction does from the n-th statement on, this happens. The function that comes back
+ * ends it, and says whether it came to that.
+ */
 function from(n: number, happens: () => void): () => boolean {
   const { tx } = world.db;
   let done = 0;

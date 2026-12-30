@@ -193,7 +193,7 @@ function WhoAreYou({ mine, theirs, onChosen }: { mine: Face; theirs: Face; onCho
         style={crowded ? styles.line : styles.face}
         testID={testID}
       >
-        <KeeperMedallion avatar={face.avatar} size={size} label={name} />
+        <KeeperMedallion avatar={face.avatar} size={size} label="" />
         <View style={[styles.names, crowded && styles.rest]}>
           <Words kind="heading" align={align}>
             {name}
@@ -229,7 +229,7 @@ function Seated() {
     <Leaf
       title={t('pairing.join.title')}
       back={null}
-      picture={<KeeperMedallion avatar={me.avatar} size={low ? 124 : high ? 220 : 164} label={name} />}
+      picture={<KeeperMedallion avatar={me.avatar} size={low ? 124 : high ? 220 : 164} label="" />}
       heading={t('pairing.join.hello', { name })}
       text={t(session.problem === 'importRefused' ? 'pairing.join.helloAgain' : 'pairing.join.helloText')}
       footer={

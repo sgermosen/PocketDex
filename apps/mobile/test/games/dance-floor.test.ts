@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { danceFloor, MAT, WORDS } from '../../src/games/dance-floor.ts';
+import { danceFloor, MAT } from '../../src/games/dance-floor.ts';
 import { MOVES, swiped } from '../../src/games/models/row.ts';
+import { WORDS } from '../../src/games/room.ts';
 import { ROOMS } from './rooms.ts';
 
 interface Area {

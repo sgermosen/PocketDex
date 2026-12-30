@@ -132,7 +132,7 @@ Friends, questions, gifts and trades are built, playing on several phones not ye
 | iOS or Android, proof of the genuine app, failed proofs | `devices` | Keep out copies and robots | I | Same | Support, own export |
 | Login | `sessions`: hash of the key, days | Stay logged in | C / P, I | Logout, or 90 days after the last use, 12 months on a child's phone | Parents |
 | Counters against guessing | `attempts` and memory, by player, device, email address (only as a keyed hash) or **shortened** network address | Security | I | Minutes to 24 hours. How often somebody has asked the same person to be friends: 7 days, only as a keyed hash of the two | Nobody |
-| Line in the log: kind of request, result, duration, shortened address. **Never** a body, a token, a map square | Output of the server | Find errors | I | 7 days, see section 6 | Operator |
+| Line in the log: kind of request, result, duration, shortened address. **Never** a body, a token, a map square or what somebody was looking for, neither in the server nor at the front door | Output of the server | Find errors | I | 7 days, see section 6 | Operator |
 
 ### H. Without a person
 
@@ -203,7 +203,7 @@ COPPA wants a written rule like this one [inside the notice for parents](https:/
 
 | Deleted | Goes at once or after 14 days | Stays |
 |---|---|---|
-| One child, in the app or with the link of the second letter | Profile, saved game, days, list of things, consent, logins | Orders, without the child. After a deletion in the app: a letter to the parent who had said yes |
+| One child, in the app or with the link of the second letter | Profile, saved game, days, list of things, consent, logins | Orders, without the child. The parent who had said yes gets a letter about it, or the grown-ups who are left when that one has gone. Not the one who did it with the link: there the page says it |
 | One of two grown-ups | Only the own part, and the receipts of what this one has paid | The family and the children. **Who is now the parent who agreed?** L17. If the other one has never confirmed the address, they go when those 14 days are over |
 | The last grown-up | The whole family | Order, price, dates, payment number, without a link to a person |
 
