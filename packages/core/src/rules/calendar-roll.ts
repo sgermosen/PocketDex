@@ -22,6 +22,9 @@ const keep = <T>(list: T[], stays: (x: T) => boolean): T[] => (list.every(stays)
 const lasts = (x: { until: number; left?: number }, now: number): boolean => x.left !== undefined || x.until > now;
 const forgotten = (o: PlayerState['outing'], now: number): boolean =>
   !!o && now - (o.seenAt ?? o.startedAt) > BALANCE.limits.forgottenOutingHours * HOUR;
+/** When the silence ended. A phone in the pocket tells of the whole walk afterwards, and nobody was silent while walking. */
+const silentUntil = (now: number, walkedMs: number): number =>
+  now - Math.min(BALANCE.trust.pocketMs, Math.max(0, Number(walkedMs) || 0));
 /**
  * Flying west brings yesterday back (across the date line even two days): the day lasts longer, it does not start
  * again. A bigger step back means that the clock was wrong before and has been put right.
@@ -55,9 +58,9 @@ const isMissing =
  * Is there anything to roll? Asked before every command and nearly always answered with no. It reads the plain state,
  * because looking for the answer in a draft costs more than most rules, and a phone in a pocket feels that.
  */
-function due(s: PlayerState, ctx: Ctx): boolean {
+function due(s: PlayerState, ctx: Ctx, walkedMs: number): boolean {
   const { now, content } = ctx;
-  if (wasAhead(s, now) || forgotten(s.outing, now) || isNewDay(s, dayKey(ctx))) return true;
+  if (wasAhead(s, now) || forgotten(s.outing, silentUntil(now, walkedMs)) || isNewDay(s, dayKey(ctx))) return true;
   if (content.realms.some((realm) => isMet(s, realm)) || content.cosmetics.some(isMissing(s))) return true;
   if (s.guest && seedDays(ctx).some((d) => s.seeds[d] === undefined)) return true;
   const week = weekOf(s.day.dayKey);
@@ -72,13 +75,14 @@ function due(s: PlayerState, ctx: Ctx): boolean {
   );
 }
 
-export function rollCalendar(g: Engine): void {
-  if (!due(original(g.s)!, g.ctx)) {
+/** walkedMs: this command brings the news of so much walking. */
+export function rollCalendar(g: Engine, walkedMs = 0): void {
+  if (!due(original(g.s)!, g.ctx, walkedMs)) {
     if (g.s.outing) g.s.outing.seenAt = g.now;
     return;
   }
   putClockRight(g);
-  endForgottenOuting(g);
+  endForgottenOuting(g, walkedMs);
   rollDay(g);
   issueGuestSeeds(g);
   rollWeek(g);
@@ -102,9 +106,9 @@ function putClockRight(g: Engine): void {
   for (const key of Object.keys(s.claims)) if (key.startsWith('w:')) s.claims[key]! -= ahead;
 }
 
-function endForgottenOuting(g: Engine): void {
+function endForgottenOuting(g: Engine, walkedMs: number): void {
   const o = g.s.outing;
-  if (forgotten(o, g.now)) finishOuting(g, true);
+  if (forgotten(o, silentUntil(g.now, walkedMs))) finishOuting(g, true);
   else if (o) o.seenAt = g.now;
 }
 

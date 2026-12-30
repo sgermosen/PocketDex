@@ -1,5 +1,5 @@
 import type { AgeBand, AtlasPack, LatLng } from '@game/core';
-import { BALANCE, M_PER_DEG, MINUTE } from '@game/core';
+import { BALANCE, HOUR, M_PER_DEG, MINUTE } from '@game/core';
 import type { PlacedGlobe } from '@game/globe';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { StoreApi } from 'zustand/vanilla';
@@ -179,7 +179,7 @@ describe('the walk through the globe', () => {
       expect(now().tooFast).toBe(false);
     });
 
-    it.each([60, 95, 120, 175])('counts every metre of %i minutes in the pocket', async (minutes) => {
+    it.each([60, 95, 120, 200, 260])('counts every metre of %i minutes in the pocket', async (minutes) => {
       await now().start('steps');
       await stroll(10);
       const [before, sent] = [metres(), walks.length];
@@ -194,6 +194,20 @@ describe('the walk through the globe', () => {
       // the server refuses the whole walk when it claims more time than this
       const claimed = walks.slice(sent).reduce((sum, w) => sum + w.ms, 0);
       expect(claimed).toBeLessThanOrEqual(BALANCE.trust.pocketMs + BALANCE.trust.toleranceMs);
+    });
+
+    it('ends an outing that was really forgotten, as soon as the step counter could have answered', async () => {
+      await now().start('steps');
+      await stroll(150);
+      world.pause();
+      phone.time.now += 5 * HOUR;
+      phone.game.beat(false);
+      world.resume();
+      expect(phone.player.outing).not.toBeNull();
+      await phone.time.pass(30_000);
+      phone.game.beat(true);
+      expect(phone.player.outing).toBeNull();
+      expect(phone.player.trail.outings).toBe(1);
     });
 
     it('is silent in the background', async () => {

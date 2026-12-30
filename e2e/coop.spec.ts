@@ -74,17 +74,17 @@ const touchNow = (game: Game, id: string): Promise<boolean> =>
     if (toy) (toy as HTMLElement).click();
     return !!toy;
   });
+/** What a finger does next: hug, the special when it glows, otherwise cheer. */
+async function touchSomething(game: Game): Promise<boolean> {
+  for (const id of ['match-guard', 'match-special', 'match-cheer']) if (await touchNow(game, id)) return true;
+  return false;
+}
 /** Everybody touches what glows, until everybody has the last card. */
 async function playToTheEnd(...games: Game[]): Promise<Array<string | null>> {
   for (let step = 0; step < 600; step++) {
     const ends = await Promise.all(games.map(over));
     if (ends.every(Boolean)) return ends;
-    await Promise.all(
-      games.map(async (game, i) => {
-        if (ends[i]) return;
-        for (const id of ['match-guard', 'match-special', 'match-cheer']) if (await touchNow(game, id)) return;
-      }),
-    );
+    await Promise.all(games.map((game, i) => (ends[i] ? null : touchSomething(game))));
     await games[0]!.page.waitForTimeout(80);
   }
   throw new Error('The Cheer-Off does not end');
@@ -133,7 +133,7 @@ test('two phones find each other by four pictures, win, and each gets what belon
   await mark(kid, 'change-team').click();
   await expect(mark(kid, 'match-team')).toBeVisible();
   await kid.picture('team', { also: ['small'] });
-  await mark(kid, 'match-friend-soxolo').click();
+  await mark(kid, 'match-seat-soxolo').click();
   await mark(kid, 'team-chosen').click();
   await expect(mark(kid, 'coop-ready')).toBeVisible();
 
@@ -181,7 +181,7 @@ test('a closed app, a tunnel and somebody who gets up do not end it', async ({ g
   await big(mum);
   await big(kid);
   await everybodyReady(mum, kid);
-  await expect.poll(() => touchNow(kid, 'match-cheer'), { timeout: 20_000 }).toBe(true);
+  await expect.poll(() => touchSomething(kid), { timeout: 20_000 }).toBe(true);
 
   await kid.reopen();
   await expect.poll(() => kid.do((g) => g.stores.party.getState().code)).toBe(code);
@@ -193,7 +193,7 @@ test('a closed app, a tunnel and somebody who gets up do not end it', async ({ g
   await kid.picture('tunnel', { also: ['small'], languages: ['en'] });
   await kid.do((g) => g.offline(false));
   await expect(mark(kid, 'coop-play')).toBeVisible();
-  await expect.poll(() => touchNow(kid, 'match-cheer').then((yes) => yes), { timeout: 30_000 }).toBe(true);
+  await expect.poll(() => touchSomething(kid), { timeout: 30_000 }).toBe(true);
   expect(await over(mum)).toBeNull();
 
   // the child has to go: the guests are as happy with one table neighbour less

@@ -8,6 +8,7 @@ import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import type { ScreenId, Screens } from '../contracts/nav.ts';
 import type { KeeperLook, StageCreature, StageScene } from '../contracts/stage.ts';
 import { navStore } from '../nav/nav.ts';
+import { grownUpGate } from '../services/grown-up/gate.ts';
 import type { GameControls } from './controls.ts';
 
 type Step = (g: GameControls) => unknown;
@@ -138,14 +139,8 @@ export const PARADE: Record<string, Step> = {
     return screen('placeGlobe')(g);
   },
   // how a second phone comes into the family: for a guest, so nobody needs a server
-  'screen-join': (g) => {
-    g.grownUp('yes');
-    return screen('joinFamily')(g);
-  },
-  'screen-pair': (g) => {
-    g.grownUp('yes');
-    return screen('pairPhone')(g);
-  },
+  'screen-join': screen('joinFamily'),
+  'screen-pair': screen('pairPhone'),
   // the first five minutes, as far as they can be reached without a finger
   'welcome-keeper': welcome,
   'welcome-friends': (g) => {
@@ -198,6 +193,11 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
   while (!g.ready()) await pause(200);
   g.guest({ ageBand: 'kid' });
   g.sandbox(true);
+  // a phone without a lock asks for the product of two numbers. Nobody is here to say it, and the question would lie over every screen after it
+  grownUpGate.onChange(() => {
+    const asked = grownUpGate.current();
+    if (asked) grownUpGate.answer(asked.factors[0] * asked.factors[1]);
+  });
   g.quality('high');
   await g.setTime('2026-05-30T15:00');
   say(`begins ${chosen.map(([name]) => name).join(' ')}`);
@@ -209,6 +209,7 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
       await nobodyLeaves();
       const ready = await g.stage(PATIENCE, 1);
       if (!ready) say(`waits ${name} ${g.awaited().slice(0, 8).join(' ')}`);
+      if (g.question()) say(`stumbles ${name} the question for grown-ups lies over it`);
     } catch (error) {
       say(`stumbles ${name} ${error instanceof Error ? error.message : String(error)}`);
     }

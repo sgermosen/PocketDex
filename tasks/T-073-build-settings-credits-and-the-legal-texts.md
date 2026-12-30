@@ -67,7 +67,7 @@ of `docs/legal`, one of them made for children, and `credits` says thank you and
 - [ ] All pages were looked at in both languages, at 320 and 390 points, on a tablet and with letters of 200 %. `npm run check` is green.
 
 ## Where it stands
-**Found by `everybody` (T-104, 30 December):** `settings`, `credits`, `legal`: nothing is cut any more with letters of 2.0 on 320 x 568: `Row` gives its words the whole width, and `Words` lets a long word shrink before it is torn (*OpenStreetMap*, *Colaboradores*). On `legal` the button *Read it to me* lies on the end of the name of the keeper (en, es).
+**Found by `everybody` (T-104, 30 December):** `settings`, `credits`, `legal`: nothing is cut any more with letters of 2.0 on 320 x 568 in both languages: `Row` gives its words the whole width, and `Words` lets a long word shrink before it is torn (*OpenStreetMap*, *Colaboradores*).
 
 **In work** since 03:24 UTC, 30 December (page 2026-12-29-a, lane "settings"). All three screens, their words, `settings.ts` and `mishaps.ts` with their tests, `e2e/settings.spec.ts` and the documents are written. Every state was looked at twice in pictures, and what was wrong there is repaired.
 **Seen working:** all 14 tests of `e2e/settings.spec.ts` in one run on GitHub (06:07 UTC, 7.5 minutes), and the neighbours that lead here: welcome, globe (two), account, quests. `settings` and `credits` in the real Android app (06:06) look as they do in the browser.

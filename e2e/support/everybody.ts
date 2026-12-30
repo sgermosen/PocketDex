@@ -300,6 +300,8 @@ export async function everywhere(
         g.permit('camera', 'granted');
       });
       await furnish(game);
+      // the HUD shows for a moment how much thread has come
+      await game.page.waitForTimeout(3_000);
       home = 'guest';
     }
     if (way.home === 'family' && home === 'guest') {
