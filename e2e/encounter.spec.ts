@@ -784,6 +784,7 @@ test.describe('with the 3D picture', () => {
     await game.page.unroute(packs);
     await game.do((g) => g.services.assets.ensure('ice-pop-parade'));
     expect(await game.do((g) => g.services.assets.model('azulolly') !== null)).toBe(true);
+    await game.picture('stage-painted-colours', { languages: ['en'] });
     await expect(painted).toBeVisible();
     await goOn(game);
     await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 60_000 * PATIENCE });

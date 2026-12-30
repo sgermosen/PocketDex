@@ -2,7 +2,7 @@
 import { content, rawContentIn } from '@game/content';
 import { describe, expect, it } from 'vitest';
 import { LOOP_MS, stateOf } from '../../src/features/festival/life.ts';
-import { colourOf } from '../../src/features/festival/on-paper.ts';
+import { colourOf, signsOn } from '../../src/features/festival/on-paper.ts';
 import { pathOf } from '../../src/features/festival/path.ts';
 import { stripOf } from '../../src/features/festival/prints/edge.ts';
 import { PRINTED, printFor, printOf } from '../../src/features/festival/prints/index.ts';
@@ -84,6 +84,15 @@ describe('the prints', () => {
     }
     const { accent } = content.eventById.get('home-lights')!.theme;
     expect(colourOf(accent!, printOf('home-lights')!.inks), 'and it is that of the festival').toBe(accent);
+  });
+
+  it('clock and battery of the phone can be read above every poster', () => {
+    for (const { id, theme } of content.events) {
+      const [top] = theme.sky!;
+      expect(contrast(top!, signsOn(top!) === 'light' ? '#ffffff' : '#000000'), id).toBeGreaterThan(5);
+    }
+    expect(signsOn(content.eventById.get('home-lights')!.theme.sky![0]!), 'a winter night').toBe('light');
+    expect(signsOn(content.eventById.get('together-days')!.theme.sky![0]!), 'a warm afternoon').toBe('dark');
   });
 
   it.each([...PRINTED, 'street-fair'])(
