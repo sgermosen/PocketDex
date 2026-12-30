@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 05:47
 by: 2026-12-30-a
 needs: []
-files: [e2e/album.spec.ts, e2e/cosmetics.spec.ts, e2e/garden.spec.ts, e2e/photo.spec.ts, e2e/shell.spec.ts, e2e/store.spec.ts, e2e/support/game.ts, e2e/support/family.ts, apps/mobile/src/features/store/Doors.tsx, apps/mobile/src/features/album/use-turning.ts, apps/mobile/src/features/album/turning.ts (new), apps/mobile/src/features/garden/use-arrival.ts, apps/mobile/src/features/garden/GardenScreen.tsx, apps/mobile/src/state/session/store.ts, apps/mobile/test/session.test.ts, apps/mobile/test/features/album.test.ts]
+files: [e2e/album.spec.ts, e2e/cosmetics.spec.ts, e2e/garden.spec.ts, e2e/photo.spec.ts, e2e/shell.spec.ts, e2e/store.spec.ts, e2e/support/game.ts, e2e/support/family.ts, apps/mobile/src/features/store/Doors.tsx, apps/mobile/src/features/album/use-turning.ts, apps/mobile/src/features/album/turning.ts (new), apps/mobile/src/features/garden/use-arrival.ts, apps/mobile/src/features/garden/GardenScreen.tsx, apps/mobile/src/state/session/store.ts, apps/mobile/test/session.test.ts, apps/mobile/test/features/album.test.ts, apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts]
 verify: npm run look -- album cosmetics garden photo shell store
 parts: []
 ---
@@ -24,6 +24,8 @@ All of the 23 are green on a quicker computer. A phone of 100 euros is as slow a
 | `album:138` leafs with quick fingers | Three quick touches on "next", page 4 never came | Is a touch lost while the page before still turns? Then it is the app |
 | `cosmetics:66, 79, 111, 138` | The globe was there, `g.stage(40_000, true)` said no | A whole globe takes longer than 40 s to draw there. `PATIENCE` in `e2e/support` knows how slow a machine is |
 | `garden:159, 225` | "Hello, Grandoze!" of the newcomer stands there and stays | Did the pot open with a finger that came too early, or did the touch on "Hello" get lost? |
+| `garden:196` | **My own first repair of the line above**, on every phone from 06:01 to about 07:00 UTC: it took the tray of a pot for a way out of the garden, so whoever opened a pot from its tray saw no celebration. The whole file on GitHub found it | `useLeft()` in `src/nav/hooks.ts` knows only full screens. `garden:225` now also lays the settings over the celebration |
+| `garden:225`, once more | The test: two questions to the page before the finger that must not count, and on a busy machine the 0.7 s were over | All fingers come in one breath |
 | `garden:440`, with the 3D picture | 12 minutes, then the end. *Open the pot* is still there | The finger did not find the pot, or the picture was not ready |
 | `photo:526` three friends and a heart | "Your picture" is there, the name “Wandering Noodle” is not | Belongs to one of the first questions of the test, see line 315 |
 | `shell:51` the second touch of a quick finger | The sheet of the bag is there; its ground was read before it had a colour | Most likely the test looks one frame too early |
