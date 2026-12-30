@@ -19,7 +19,7 @@ export const approvals = {
   saidNo: 'Cuéntale a {kid} por qué. De ti suena\u00a0mejor.',
   answered: 'Alguien ya respondió.',
 
-  nobody: 'No espera ninguna pregunta.',
+  nobody: 'No hay preguntas\u00a0pendientes.',
   nobodyText: 'Cuando los niños piden algo, aparece\u00a0aquí.',
   onPhone: 'Esto funciona en el teléfono de\u00a0un\u00a0adulto.',
 } as const satisfies Translation<typeof source>;
