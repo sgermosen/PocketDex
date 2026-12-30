@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: S
 area: ops
-status: open
+status: taken
+since: 2026-12-30 03:55
+by: 2026-12-29-a
 needs: []
 files: [packages/creature-factory/README.md]
 verify: npx vitest run --project creature-factory packs
@@ -38,3 +40,6 @@ happen with such a version of the server, although nobody has changed a model: f
 
 ## Done when
 - [ ] The README of the factory says for which machines the same bytes were seen, or a task for the repair exists
+
+## Where it stands
+Just started.

@@ -48,6 +48,10 @@ const HOUR = 60 * 60_000;
 const REMEMBERED = 6;
 /** Counts up when the conversion changes, so that old packs are made again. */
 const CACHE_VERSION = 'v1';
+/** Right on the open sea. Everywhere else it is the answer of a map service that has not read this region. */
+export const isEmpty = ({ roads, parks, water, buildings, spots }: AtlasPack): boolean =>
+  [roads, parks, water, buildings, spots].every((things) => things.length === 0);
+
 /** Their operators ask commercial and automated users to run their own server. */
 const PUBLIC_SERVERS = /(^|\.)(overpass-api\.de|kumi\.systems|private\.coffee|openstreetmap\.(ru|fr)|osm\.(ch|jp))$/i;
 
@@ -110,7 +114,7 @@ class Keeper {
   async pack(tile: Tile): Promise<AtlasPack> {
     const { now, refreshMs } = this.options;
     const stored = await this.store.read(tile.id);
-    if (stored && now() - stored.fetchedAt < refreshMs) return stored;
+    if (stored && now() - stored.fetchedAt < (isEmpty(stored) ? DAY : refreshMs)) return stored;
     const rest = (this.restUntil.get(tile.id) ?? 0) - now();
     if (stored) {
       // an old map is much better than none, so nobody waits for the new one and nobody notices when it fails
@@ -134,6 +138,12 @@ class Keeper {
     const { now, report } = this.options;
     try {
       const pack = await this.fetchPack(tile);
+      const old = isEmpty(pack) ? await this.store.read(tile.id) : null;
+      if (old && !isEmpty(old)) {
+        report('warning', 'The map service knows nothing where there were streets. Has it read the right extract?');
+        this.restUntil.set(tile.id, now() + DAY);
+        return old;
+      }
       this.restUntil.delete(tile.id);
       await this.store.write(pack).catch(() => report('error', 'A map could not be saved. Is the disk full?'));
       return pack;
