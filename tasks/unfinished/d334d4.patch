@@ -3,10 +3,10 @@ To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unf
 
 diff --git a/apps/mobile/test/secure.test.ts b/apps/mobile/test/secure.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..17f285e74b17681ae746d48b17f73146ed1bd65d
+index 0000000000000000000000000000000000000000..212c311bc73a53f43926e6e65482c06b8c1ef8db
 --- /dev/null
 +++ b/apps/mobile/test/secure.test.ts
-@@ -0,0 +1,181 @@
+@@ -0,0 +1,188 @@
 +/**
 + * The vault of the phone has bad moments: a keystore that is busy, a Keychain behind a screen that is just being locked. Whoever takes such a moment
 + * for "there is nothing" signs a family out and lets somebody wait again where a parent wants nobody to wait.
@@ -40,7 +40,10 @@ index 0000000000000000000000000000000000000000..17f285e74b17681ae746d48b17f73146
 +}));
 +// the rest of an iPhone, as far as the device number and the proofs need it
 +vi.mock('react-native', () => ({ Platform: { OS: 'ios', Version: '18.0' }, Linking: {} }));
-+vi.mock('@expo/app-integrity', () => ({ isSupported: true, generateAssertionAsync: async () => 'signed by the phone' }));
++vi.mock('@expo/app-integrity', () => ({
++  isSupported: true,
++  generateAssertionAsync: async () => 'signed by the phone',
++}));
 +vi.mock('expo-crypto', () => ({ randomUUID: () => 'a new number' }));
 +vi.mock('@reactvision/react-viro', () => ({ isARSupportedOnDevice: vi.fn() }));
 +vi.mock('expo-application', () => ({ nativeApplicationVersion: '1.0.0' }));
@@ -174,7 +177,11 @@ index 0000000000000000000000000000000000000000..17f285e74b17681ae746d48b17f73146
 +  it('a phone that does not tell the name of its proof key asks without a proof, and registers another one when the server wants it', async () => {
 +    const { prove } = createIntegrity(secure);
 +    await secure.set(SECURE.proofKey, 'key');
-+    expect(await prove(new Uint8Array(32))).toEqual({ kind: 'appattest', keyId: 'key', assertion: 'signed by the phone' });
++    expect(await prove(new Uint8Array(32))).toEqual({
++      kind: 'appattest',
++      keyId: 'key',
++      assertion: 'signed by the phone',
++    });
 +    refuse(SECURE.proofKey);
 +    expect(await patiently(prove(new Uint8Array(32)))).toBeNull();
 +  });

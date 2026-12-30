@@ -65,4 +65,6 @@ deleted the phone gets no new days any more, and after two days nobody appears i
 - [ ] `npm run check` is green.
 
 ## Where it stands
-Not begun. **Changed by the lead (30 December, 06:45 UTC):** this task waited for T-030 (the welcome) because of `LookPicker`. That has been there since the morning, and T-030 is only being looked at, so everything here can begin; nobody may change its files from here.
+**Built, 30 December, from 06:46 UTC.** Every step is there: route and service with tests, `leaveAccount`, `Game.playOn`, `SessionStore.playOn`, the age on the rules page (`safety/Age.tsx`), name and figure (`account/NameAndFigure.tsx`), the button on both pages
+(one way for both: `apps/mobile/src/state/play-on.ts`), the sentence about the thread on the globe, the sentence after a refused sign-in, English and Spanish, `e2e/play-on.spec.ts`.
+**What comes next:** the first run of `e2e/play-on.spec.ts` on GitHub, a look at its pictures, then `account`, `safety`, `family` and `globe` again, because their pages have one thing more now.
