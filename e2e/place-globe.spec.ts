@@ -101,7 +101,7 @@ const difference = (game: Game, one: string, other: string): Promise<number> =>
   );
 /** The same streets at the same place, and as sharp. A busy machine takes a while to paint them. */
 const showsAgain = (game: Game, before: string): Promise<void> =>
-  expect.poll(async () => difference(game, before, await corner(game)), { timeout: 20_000 }).toBeLessThan(5);
+  expect.poll(async () => difference(game, before, await corner(game))).toBeLessThan(5);
 async function place(game: Game): Promise<PlacedGlobe> {
   await touchTwice(game, 'place-it');
   await expect(at(game, 'place-go')).toBeVisible();
