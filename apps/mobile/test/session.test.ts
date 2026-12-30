@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { NetError } from '../src/contracts/services.ts';
 import type { Attestation } from '../src/services/net/attestation.ts';
 import { createSessionVault } from '../src/services/session-vault.ts';
-import { SECURE } from '../src/services/shared/keys.ts';
+import { HELD_PARCEL, SECURE } from '../src/services/shared/keys.ts';
 import type { Session } from '../src/state/session/store.ts';
 import { createSession } from '../src/state/session/store.ts';
 import { MemorySecure } from './support/memory.ts';
@@ -173,6 +173,7 @@ describe('the family account', () => {
   it('sends everything and then leaves nothing behind when somebody signs out', async () => {
     await session.store.getState().login({ email: 'parent@example.com', password: 'a long password' });
     phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+    await phone.local.set(HELD_PARCEL, { owner: 'player-1', parcel: { from: { nickname: 'Kind Kite' } } });
     await session.store.getState().logout();
     expect(phone.server.state.flags.onboarded).toBe(1);
     expect(session.store.getState()).toMatchObject({ status: 'guest', family: null, playerId: null });
@@ -339,6 +340,7 @@ describe('the family account', () => {
 
     it('leaves no name of the family behind, also when the app was closed right before the last step', async () => {
       await goneAfterAWalk();
+      await phone.local.set(HELD_PARCEL, { owner: 'player-1', parcel: { from: { nickname: 'Kind Kite' } } });
       phone.local.remove = async () => {
         throw new Error('The app was closed');
       };
@@ -347,7 +349,7 @@ describe('the family account', () => {
       expect(phone.local.items.get('me')).toContain('Our family');
       await open();
       expect(session.store.getState().status).toBe('guest');
-      expect(phone.local.items.has('me')).toBe(false);
+      for (const key of ['me', HELD_PARCEL]) expect(phone.local.items.has(key), key).toBe(false);
     });
 
     it('stays possible when the phone could not write it down', async () => {

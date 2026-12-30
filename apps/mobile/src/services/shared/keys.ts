@@ -11,6 +11,9 @@ export const isPlaceKey = (key: string): boolean => key.startsWith(REGION);
 /** In the database since the first start of this installation. */
 export const INSTALLED = 'installed';
 
+/** The parcel that somebody has begun to open. The name of a friend stands on it, so it goes with the family when somebody signs out. */
+export const HELD_PARCEL = 'gifts.held';
+
 /**
  * Everything in the Keychain or Keystore. The Keychain of an iPhone survives when the app is deleted, so a fresh
  * installation empties these first: the phone may have a new owner.

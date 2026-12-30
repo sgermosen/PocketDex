@@ -80,3 +80,65 @@ In the job `ios`, between *Archive for real devices* and *Send to TestFlight*:
           node tools/native-privacy.mjs --app="$(ls -d "$RUNNER_TEMP"/app.xcarchive/Products/Applications/*.app | head -1)" \
             --entitlements="$(ls apps/mobile/ios/*/*.entitlements)"
 ```
+
+**Seen from outside** (2026-12-29-a, 14:30 UTC). This task was handed to us as well, and `take` said no. So none of your three files was touched; we attacked the gate instead, in copies and by reading GitHub. **It holds.** All three rehearsals say what stands here. The four browsers need 6 to 18 of their 45 minutes.
+The two variables that only a real *send* has (`API_URL`, `GOOGLE_CLOUD_PROJECT`) change none of the 3,176 unit tests of the app, and the browser tests put their own address over them. Four things are left:
+
+1. **`charter.test.ts` stays green for seven changes that open the gate.** T-299 works in `release.yml` since 14:20, so this one is urgent. `always()` or `!cancelled()` in the `if` of *Google Play* or *App Store* starts the job although the charter is red: in our own run 52745828544 `check` was red at 12:07:46, and the jobs that need it began
+   at 12:07:53, because of that word. Behind `npm run e2e -- ${{ matrix.part }}` nobody notices `|| true`, `-g "hello"`, `--list` and `--shard=1/4`. And a row of the table with a file in a folder below `e2e` is never asked for. The patch at the end (it fits the file of 14:25) makes all seven red, also a pipe behind the command and an `if` over several lines. Today's `release.yml` stays green.
+2. **Checklist 5.5 says more than *CI* does.** Since 06:01 UTC *CI* plays the browser tests every two hours only. All nine green runs that this branch has ever had left them out (the newest: 52737370700), so whoever ticks the line as it stands ticks tests that nobody has played. Proposed: *"… and runs all of them but those in the browser. Those are asked for by
+   every send: in the run of _Release to test tracks_ that has sent this app, _Store texts and charter_ and all parts of _Charter in a browser_ are green. Was it built on a computer of ours, or by EAS? Then nobody has asked yet: `npm test && npm run e2e -- encounter globe outing store`, on exactly this commit."*
+3. **A version of the server leaves without a single test.** A tag `v*` publishes it after `needs: [rehearse, assets]` (`containers.yml`, line 96). On commit `defdf8b2c` *Containers* was green, and *a restored backup keeps every door closed that was closed since then* was red. A change is ready with us and tried in a copy: a job *Every test* before *Publish*, with its own test.
+   It waits for a word of the one who coordinates, because the trial of T-220 tags the shared branch, where some test is nearly always red. Please do not build it a second time.
+4. **Before the fourth rehearsal:** it would end at `npm test`. `apps/mobile/test/ui/gestures.test.ts` wants `stage/flat/FlatGlobe.tsx` in its list (T-037, still red at 14:23 UTC).
+
+```diff
+--- a/tools/test/charter.test.ts
++++ b/tools/test/charter.test.ts
+@@ -238,3 +238,6 @@
+     );
+-  const needsOf = (job: string): string[] => /^ {4}needs: \[(.+)\]$/m.exec(job)?.[1]?.split(', ') ?? [];
++  /** With one of these words before its steps a job begins although one that it needs is red, so it waits for nobody. */
++  const ANYWAY = /\b(?:always|cancelled|failure)\(\)/;
++  const needsOf = (job: string): string[] =>
++    ANYWAY.test(job.split(/^ {4}steps:\n/m)[0]!) ? [] : (/^ {4}needs: \[(.+)\]$/m.exec(job)?.[1]?.split(', ') ?? []);
+   /** What a job runs when something is really sent. Several machines can share the work, each with a "part" of its own. */
+@@ -251,6 +254,9 @@
+     const senders = Object.keys(jobs).filter((name) => jobs[name]!.includes('- name: Send to '));
+-    const inBrowsers = new Set([...charter.matchAll(/`e2e\/([\w-]+)\.spec\.ts`/g)].map(([, name]) => name!));
++    const inBrowsers = new Set([...charter.matchAll(/`e2e\/([^`]+)\.spec\.ts`/g)].map(([, name]) => name!));
+     return senders.flatMap((sender) => {
+       const before = needsOf(jobs[sender]!).flatMap((name) => commandsOf(jobs[name] ?? ''));
+-      const played = before.flatMap((command) => /^npm run e2e -- (.+)$/.exec(command)?.[1]?.split(' ') ?? []);
++      // names of files and nothing behind them: "-g" and "--shard" play a part of a file, "|| true" makes a red one green
++      const played = before.flatMap(
++        (command) => /^npm run e2e -- (\w[\w/-]*(?: \w[\w/-]*)*)$/.exec(command)?.[1]?.split(' ') ?? [],
++      );
+       return [
+@@ -295,6 +301,21 @@
+     ).toEqual(expect.arrayContaining(without('globe')));
+-    expect(faultsOfRelease(release, `${charter}\n| E15 | Be kind | \`e2e/nap.spec.ts\`: "sleeps" |`)).toEqual([
+-      'android is sent without "npm run e2e -- nap"',
+-      'ios is sent without "npm run e2e -- nap"',
+-    ]);
++    for (const file of ['nap', 'street/nap'])
++      expect(faultsOfRelease(release, `${charter}\n| E15 | Be kind | \`e2e/${file}.spec.ts\`: "sleeps" |`)).toEqual(
++        without(file),
++      );
++    // a red answer that stops nobody, and a part of a file instead of the whole one
++    for (const word of ['always()', '!cancelled()'])
++      expect(
++        faultsOfRelease(
++          release.replace("if: inputs.platforms != 'ios'", `if: ${word} && inputs.platforms != 'ios'`),
++          charter,
++        ),
++      ).toContain(android);
++    for (const more of [' || true', ' -g "hello"', ' --list', ' --shard=1/4'])
++      expect(
++        faultsOfRelease(
++          release.replace(/npm run e2e -- .+/, (command) => command + more),
++          charter,
++        ),
++      ).toEqual(expect.arrayContaining(without('globe')));
+   });
+```

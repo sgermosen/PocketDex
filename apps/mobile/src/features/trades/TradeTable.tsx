@@ -26,6 +26,7 @@ import { Moves } from './Moves.tsx';
 import { refusal } from './refusal.ts';
 import { useFacts } from './Somebody.tsx';
 import { HOPS_MS, TwoHands } from './TwoHands.tsx';
+import type { Turn } from './trades.ts';
 import { beginsAt, lineOf, movedIn, myTurn, sidesOf } from './trades.ts';
 import { trading } from './use-trades.ts';
 
@@ -59,7 +60,7 @@ export function TradeTable({ trade, me, kids, face, keeper, onChoose, onBack }: 
   const ours = useFacts(mine.offer);
   const turn = myTurn(trade, me, kids);
   const feast = useFeast(trade, me);
-  const [note, setNote] = useNote(trade, me);
+  const [note, setNote] = useNote(trade, me, turn);
   const [doing, setDoing] = useState<'nod' | 'leave' | null>(null);
   useAwake(turn === 'answer' || turn === 'nod' || turn === 'wait');
 
@@ -261,20 +262,21 @@ function Arrived({ uid, onBack }: { uid: string | null; onBack(): void }) {
 }
 
 /** A note belongs to the table as it was. Whoever is exchanged for somebody else while this player looks is never exchanged in silence. */
-function useNote(trade: TradeInfo, me: string) {
+function useNote(trade: TradeInfo, me: string, turn: Turn) {
   const t = useText();
   const [note, setNote] = useState<string | null>(null);
+  const { status } = trade;
   const there = sidesOf(trade, me).other.offer?.uid;
   const changed = t('trade.changed');
-  const last = useRef({ status: trade.status, there });
+  const last = useRef({ status, turn, there });
   useEffect(() => {
     const before = last.current;
-    last.current = { status: trade.status, there };
+    last.current = { status, turn, there };
     if (before.there && there && before.there !== there) {
       feel.softNo();
       setNote(changed);
-    } else if (before.status !== trade.status) setNote(null);
-  }, [trade.status, there, changed]);
+    } else if (before.status !== status || before.turn !== turn) setNote(null);
+  }, [status, turn, there, changed]);
   return [note, setNote] as const;
 }
 

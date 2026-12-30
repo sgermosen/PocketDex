@@ -4,6 +4,7 @@ import { useStore } from 'zustand';
 import type { Screens } from '../../contracts/nav.ts';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
+import { HELD_PARCEL } from '../../services/shared/keys.ts';
 import { useGame, useSession } from '../../state/index.ts';
 import { createLoaded } from '../../state/loaded.ts';
 import { peopleOf, useFriends } from '../../state/people.ts';
@@ -16,14 +17,12 @@ import { createHands, handsOf } from './hands.ts';
 import { OpenParcel } from './OpenParcel.tsx';
 
 const parcels = createLoaded<readonly GiftInfo[]>([], () => services.net.call('GET /v1/gifts'));
-/** The name of the drawer in which the phone keeps what somebody has begun to open. */
-const HELD = 'gifts.held';
 const hands = createHands(
   (id) => useGame.getState().onServer(() => services.net.call('POST /v1/gifts/:id/open', { params: { id } })),
   {
-    get: () => services.local.get(HELD),
-    set: (kept) => services.local.set(HELD, kept),
-    remove: () => services.local.remove(HELD),
+    get: () => services.local.get(HELD_PARCEL),
+    set: (kept) => services.local.set(HELD_PARCEL, kept),
+    remove: () => services.local.remove(HELD_PARCEL),
   },
 );
 
@@ -68,7 +67,11 @@ function Post({ me, to }: { me: string; to: string | undefined }) {
 
   // seen and closed without a word: it does not come a second time
   const seen = mine.state === 'open' ? mine.parcel?.id : undefined;
-  useEffect(() => () => void (seen && hands.putAway(seen)), [seen]);
+  useEffect(() => {
+    if (!seen) return;
+    hands.seen();
+    return () => hands.putAway(seen);
+  }, [seen]);
 
   if (giving)
     return (

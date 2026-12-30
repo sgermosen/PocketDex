@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-30 03:48
-by: 2026-12-29-a
+status: done
 needs: [T-021, T-054]
 files: [apps/mobile/src/features/festival/index.ts (new), apps/mobile/src/features/festival/FestivalScreen.tsx (new), apps/mobile/src/features/festival/Poster.tsx (new), apps/mobile/src/features/festival/poster.ts (new), apps/mobile/src/features/festival/* (new), apps/mobile/src/features/festival/prints/* (new), apps/mobile/src/features/festival/type/* (new), tools/letters.mjs (new), apps/mobile/src/features/index.ts, apps/mobile/src/fx/reactions.ts, packages/i18n/src/en/festival.ts (new), packages/i18n/src/es/festival.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/festival.test.ts (new), apps/mobile/test/features/festival-print.test.ts (new), apps/mobile/test/ui/reactions.test.ts, apps/mobile/src/ui/surfaces/use-guide.ts (new), apps/mobile/src/features/quests/QuestsScreen.tsx, e2e/festival.spec.ts (new), e2e/quests.spec.ts, apps/mobile/src/debug/parade.ts, apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Posters.tsx (new), apps/mobile/plugins/repair-engine.ts, apps/mobile/test/repair-engine.test.ts (new), apps/mobile/src/ui/game/goal.ts, apps/mobile/src/ui/shell/Hud.tsx, apps/mobile/src/ui/theme/colour-math.ts, apps/mobile/test/ui/goal.test.ts, apps/mobile/test/ui/colours.test.ts, packages/core/src/engine.ts, packages/core/src/rules/quest-board.ts, packages/core/test/calendar.test.ts, docs/guides/ADD_A_FESTIVAL.md, docs/guides/ADD_A_SCREEN.md, docs/UX_BLUEPRINT.md]
 verify: npx vitest run --project mobile features/festival ui/reactions && npx vitest run --project i18n && npm run e2e -- festival
@@ -75,7 +73,7 @@ people look forward and never afraid to miss something: whatever is not done com
 - [x] All twelve festivals were opened in the test, in both languages, without a complaint of the look-over
 - [x] A child who cannot read finds what to do next, and fetches a reward alone
 - [x] A note of a festival task leads to the poster, all other notes still lead to `quests`
-- [ ] Every state above has a picture that was looked at; `npm run check` is green
+- [x] Every state above has a picture that was looked at; `npm run check` is green (but for one test of the unfinished T-037, see *Missing*)
 
 ## Where it stands
 **Found by `everybody` (T-104, 30 December):** `festival`: with letters of 2.0 on 320 x 568 the poster, its name and *Let's go!* can be reached (en, es); nothing is cut. Its confetti still falls for three seconds over the next screen when somebody leaves at once.
@@ -88,16 +86,16 @@ twelve after it under *Decided*. The last of them is the gravest: it stopped the
 
 **Works:** the whole screen: wall, sheet, name, moving picture, ribbon, dates with the stamp, story by ear, path, card with its presents, gate, guests, ticket, footer, the first visit, two festivals at once, the poster between two
 festivals. The row of a festival on the board of quests leads here (T-035). `festival.test.ts` (model) and `festival-print.test.ts` (prints, names, movement, path, lines) are green, 138 tests together.
-**Played on GitHub** (12:49 UTC, the code of now): all 16 stories of `e2e/festival.spec.ts` and all 16 of `quests`, among them the twelve posters in both languages and the way from the board to the poster: 32 of 32, and every picture of that run was looked at. At 10:55 UTC all twelve posters laid out as phones do it, with letters 1, 1.3 and 2 in both languages: no difference. At
+**Played on GitHub** (14:21 UTC, the code of now): all 20 stories of `e2e/festival.spec.ts` and all 16 of `quests`, 36 of 36, among them the twelve posters in both languages and the way from the board to the poster. Every picture was looked at, side by side. At 10:55 UTC all twelve posters laid out as phones do it, with letters 1, 1.3 and 2 in both languages: no difference. At
 10:09 UTC everybody's visit (large letters, calm, left hand, ears, grey, a quick finger, a folded phone), 12 of 12; since then the visit has become stricter and is red for the folded phone, and that is the test (T-104, *Seen from outside*, 11:26 UTC). Every poster was also taken twice, as it is and with nothing cut: only the road under
 its card differs, and that is meant.
 **Seen in the real Android app** (08:42 and 10:21 UTC): the wall of the year with gates, guests and both shapes of the ticket, the board of quests with a present, the poster of an evening, the poster with a present waiting. All as they were drawn. Whoever played it looked four times more (12:52, 13:10, 13:26 and 14:09 UTC), found two things there that no browser shows, the bright line above the button and the dark clock on the dark sky, and saw both gone.
 **Seen in the real iPhone app** (08:49 and 11:03 UTC): the wall (`posters-1`, `posters-3`, `posters-4`), `screen-festival` and `screen-festival-present`, the same pictures as in the browser, and once more at 13:40 UTC with everything that was repaired. With the app of before the last one had stopped in the 3D engine behind the poster; the cure is in the app since run 52723400509 (T-099, *Seen from
 outside*). Only the words in Baloo sit three points too high there, on this screen as on all others: T-104 has the reason and the repair.
 
-**Missing:** the last run of the whole `verify` with the repair of 14:11 UTC is on its way (`web-festival-mya7tsz4`).
+**Missing:** nothing of this task. The complete check with this code (run 52768310981, 14:26 UTC) is green in types, lint, recipes, content, backlog, privacy and licences, and in 7,212 of 7,213 tests. The red one, `ui/gestures.test.ts`, waits for the flat globe of T-037, which is still being built: its *Seen from outside* says what is missing.
 
-**Next step:** read what it says, tick the last box, `done`.
+**Next step:** T-284 builds on it: the festival outside its poster. When T-274 has moved the soft edge itself (`SoftEdges.tsx`, *Seen from outside* there), the frame `edges` in `PosterOnWall.tsx` can go.
 
 **How it is made:** `FestivalScreen.tsx` (which festival, its music) > `PosterOnWall.tsx` (way back, the list, leading the eye; `NextStep.tsx` is the footer, `use-welcome.ts` the first visit, `use-collecting.ts` one touch and one present) >
 `Wall.tsx` + `Unrolled.tsx` > `Poster.tsx` on `PosterPaper.tsx`: `Headline`, `PrintPicture`, `Announcement` (ribbon, dates, stamp), `TaskPath`, `TaskCard` with `Presents`, `Gate`, `Guests`, `Ticket`. The pictures are data in `prints/` (one

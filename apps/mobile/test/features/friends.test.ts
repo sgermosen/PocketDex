@@ -359,6 +359,19 @@ describe('the parcel in the hands', () => {
     expect(drawer.kept, 'it was seen, so nothing of it stays on the phone').toBeNull();
   });
 
+  it('does not come back once its picture was on the screen, even when the app is closed in that moment', async () => {
+    const drawer = createDrawer();
+    const { hands, waiting, settle, now } = withServer(drawer);
+    hands.shake('me', parcel);
+    hands.shake('me', parcel);
+    waiting[0]!.answer();
+    await settle();
+    expect(now().state).toBe('open');
+    expect(drawer.kept, 'the sheet may have been closed in the meantime').not.toBeNull();
+    hands.seen();
+    expect(drawer.kept).toBeNull();
+  });
+
   it('does not come back to somebody else, and does not stay on the phone then', async () => {
     const drawer = createDrawer();
     withServer(drawer).hands.shake('me', parcel);

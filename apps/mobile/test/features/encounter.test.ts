@@ -8,7 +8,9 @@ import { begin, canWait, FACE_MIST, helpFor, LAST_MIST, mistShown, next } from '
 import { pauseOf, TOUCH_MS } from '../../src/features/encounter/pace.ts';
 import type { Listeners } from '../../src/features/encounter/wick.ts';
 import { wickSays } from '../../src/features/encounter/wick.ts';
+import { mistIn } from '../../src/features/welcome/meeting.ts';
 import { pauseFor } from '../../src/meet/pace.ts';
+import { veilOf } from '../../src/stage/effects/veil.ts';
 import { stayFor } from '../../src/ui/shell/toasts.ts';
 
 const WEDNESDAY = Date.parse('2026-10-14T14:00:00Z');
@@ -127,6 +129,13 @@ describe('a meeting that goes well', () => {
     meeting.step({ step: 'go' });
     expect(meeting.mist.at(-1)).toBe(0);
     expect(meeting.mist).toEqual([...meeting.mist].sort((a, b) => b - a));
+  });
+
+  it('leaves a face that can be read when somebody asks how it feels, in the very first meeting too', () => {
+    // the veil in front of a face, looked at on the stage: with 0.4 of it a streak of Mist still hides the eyes for seconds
+    expect(veilOf(1)).toBe(1);
+    for (const asked of [FACE_MIST, mistIn('feel')]) expect(veilOf(asked)).toBeLessThan(0.3);
+    expect(veilOf(LAST_MIST)).toBeGreaterThan(0.1);
   });
 
   it('does not bring the Mist back when a round has helped less than its game has shown', () => {

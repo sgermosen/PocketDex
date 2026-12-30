@@ -170,7 +170,7 @@ more. While the moon covers the sun, the sky at the door without the 3D picture 
 - `LookPicker` has no card of its own and uses `Shelf` and `Plate` of the UI kit, so that the wardrobe (T-045) can lay it on its panel.
 - The four figures of beat 2 live in `ui/game/figures.ts` since 30 December: the two phones of a family (T-061) ask for an age or for a person with the same ones.
 - **Nobody is asked about somebody who has not come yet:** the first question of beat 6 waits until the curtain of the 3D picture is open, at most 9 seconds: the stage itself opens after 8, whatever is missing (`use-curtain.ts`).
-- The Mist in front of the first friend is thinner (0.5) than in a real encounter (0.62): it is the first face that a small child has to read in this game.
+- The Mist in front of the first friend is thin (0.5): it is the first face that a small child has to read in this game. Since 30 December a real encounter asks with as much (it was 0.62, see T-033).
 - **The first page takes the room that it needs.** It had to leave 150 points to the friend, so on a small phone its question was cut. The camera never gives a friend less than a quarter of the screen: now it stands above the page, or looks
   out from behind it, and the sticker shows it anyway. What is still too long runs out softly.
 - Beat 1: **the whole dark reacts to a touch**, not only the lantern: a child of four does not have to aim. The sentence below the lantern is placed with the numbers of the camera (`FOOT` in `Lantern.tsx`), because the stage tells nobody

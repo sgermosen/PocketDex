@@ -66,7 +66,7 @@ Built from 03:33 UTC on, 30 December. **Looked at by 2026-12-29-a** (somebody wh
 - *The way through the glass*: `globe/flight.ts` (pure), `rising.ts`, `use-globe-view.ts`, for calm eyes `Veil.tsx`
 - Tests: `stage/miniature*.test.ts`, `stage/rig.test.ts`, and everything with "globe" in `e2e/stage.spec.ts`. Pictures of all eight: `E2E_GLOBES=cozy-hollow,backyard-wilds,puddle-harbor,crumb-kingdom,hullabaloo-fair,echo-attic,snowdrift-lane,dreamlight-library npm run e2e -- stage -g "little world"`
 
-**Looked at**: all eight globes in the evening from three sides and by day; every glass of the wardrobe; the globe screen on 320x568, 360x780, 390x844, 400x640, 820x1180, 840x840, 840x1120 and 1024x1366 in both languages, with and without a friend, with the largest letters, big buttons, left hand, calm and read aloud, at night; twelve quick
+**Looked at**: all eight globes in the evening from three sides and by day; three later globes on a new phone without any of their files; every glass of the wardrobe; the globe screen on 320x568, 360x780, 390x844, 400x640, 820x1180, 840x840, 840x1120 and 1024x1366 in both languages, with and without a friend, with the largest letters, big buttons, left hand, calm and read aloud, at night; twelve quick
 touches; a walk through the real door that is closed in the middle of the flight and goes on, home again, midnight and the next morning; every single picture of the flight in both directions, for calm eyes too; the real Android app and the real iPhone app (`screen-globe` in both).
 **Only a real phone in somebody's hand can prove** how fluent it is: nothing here has a graphics card (T-005). `npm run look -- iphone -g screen-globe` brings the right picture and is red all the same, because that simulator paints one picture a minute and the flight takes four seconds (T-224).
 
@@ -99,6 +99,8 @@ phone yet.
 - *Dark glass of the wardrobe tinted the picture until deep inside and then went out*: the glass fades with the mist (`stage_mist` in `glassFragment`)
 - *For calm eyes lamps, letters, rings and lit windows shone through the mist and went out at once*, because their camera does not fly past them: a veil lies before the eye (`Veil.tsx`). The engine keeps all glow in a picture of its own, and only a thing that glows itself covers anything there, so the veil glows in black
 - *In the browser everything stood in the dark for a blink at the end of every walk and at every eighth of the day*, in all scenes: its engine puts the light out as soon as one goes, and needs three more pictures for the next one. There all lights of a place stay until the place goes (`useLights` in `Weather.tsx`). The phones never did that: looked up in the source of the engine
+- *On a new phone a flat white spot lay in front of the door*, when the friend comes from a later globe whose files are still on their way: the egg of `Creature.tsx` has its swirls in metres of the streets, and here it is smaller than one of them. Now the friend sleeps in the house, and the house snores as for a family
+  that has no friend yet. As soon as the files are there it lies in front of the door
 
 **Decisions of the one who built it**, each with its reason:
 - *One plan for all globes, every other one mirrored*, instead of eight arrangements: the way from the door through the gate is always found at once, and a new globe gets its little world without a line of code

@@ -5,7 +5,7 @@ export type Step = 'cloud' | 'feel' | 'need' | 'game' | 'because' | 'ribbon' | '
 /** The Mist in each step, 0-1. It only ever gets less. */
 const MIST: Record<Step, number> = {
   cloud: 1,
-  // thinner than in any later meeting: it is the first face that somebody has to read here
+  // thin enough for the first face that somebody has to read here
   feel: 0.5,
   need: 0.46,
   game: 0.46,

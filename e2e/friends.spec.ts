@@ -1,4 +1,7 @@
 /** Friends in other families: a code is the only way to each other, and a grown-up on each side says yes. */
+
+import type { FriendInfo } from '@game/core';
+import { DEFAULT_AVATAR } from '@game/core';
 import { belowTheEdge } from './support/bars.ts';
 import { addKid, becomeFriends, invite, joinAsGrownUp, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
@@ -56,6 +59,8 @@ test('one phone looks at the other, a grown-up on each side says yes, and then t
 
   await openFriends(kid);
   await expect(at(kid, 'own-code')).toHaveText((await codeOf(kid)).replace(/^.{4}/, '$& '));
+  const awake = await kid.do((g) => g.diary().awake);
+  expect(awake.at(-1), 'nobody touches it while the other phone looks for the picture').toBe(true);
   await kid.picture('nobody-yet', all);
   await at(kid, 'find').click();
   await expect(at(kid, 'rules')).toBeVisible();
@@ -300,6 +305,38 @@ test('a grown-up looks after the friends of a child, and ends one of them', asyn
   await expect(at(mum, `friend-${auntId}`), 'her own friend stays').toBeVisible();
 });
 
+test('a finger that trembles answers one question, and never the next one as well', async ({ game }) => {
+  await game.open();
+  await signUp(game);
+  // a family for each of them would take minutes, so whoever asks is made up
+  let asking = ['kite', 'ladybird', 'otter'].map(
+    (playerId): FriendInfo => ({
+      playerId,
+      nickname: 'Kind Kite',
+      avatar: DEFAULT_AVATAR,
+      level: 0,
+      family: false,
+      status: 'incoming',
+    }),
+  );
+  const answered: string[] = [];
+  await game.page.route(/\/v1\/friends(\/|$)/, async (route) => {
+    const [, , , id] = new URL(route.request().url()).pathname.split('/');
+    if (id) answered.push(id);
+    asking = asking.filter(({ playerId }) => playerId !== id);
+    await route.fulfill({ json: id ? { ok: true } : asking });
+  });
+  await openFriends(game);
+  // without one card the page is shorter: it slides down, and the "No" of the first one comes to lie below the finger
+  await tremble(at(game, 'no-ladybird'), { gone: 'asks-ladybird' });
+  await game.settled();
+  expect(answered).toEqual(['ladybird']);
+  await expect(at(game, 'asks-kite')).toBeVisible();
+  // after a moment every answer counts again
+  await at(game, 'no-kite').click();
+  await expect(at(game, 'asks-kite')).toHaveCount(0);
+});
+
 test('without an account there is one letter for the grown-up, and one without a confirmed address goes back to it', async ({
   game,
 }) => {
@@ -338,14 +375,17 @@ test('whoever cannot read hears who asks, and both grown-ups of a family may hav
   const aunt = await anotherPhone();
   await signUp(aunt);
   const auntId = await playerOf(aunt);
-  for (const phone of [mum, granddad])
-    await aunt.do((g, code) => g.services.net.call('POST /v1/friends', { body: { code } }), await codeOf(phone));
+  const hears = (words: RegExp) => expect.poll(async () => (await said()).at(-1)).toMatch(words);
 
   await openFriends(mum);
+  await expect(at(mum, 'own-card')).toBeVisible();
+  await hears(/^Friends are people we\sknow\./);
+  await mum.text('Show this to').click();
+  await hears(/^Show this to somebody you\sknow\.$/);
+  for (const phone of [mum, granddad])
+    await aunt.do((g, code) => g.services.net.call('POST /v1/friends', { body: { code } }), await codeOf(phone));
   await expect(at(mum, `asks-${auntId}`)).toBeVisible();
-  await expect
-    .poll(async () => (await said()).at(-1))
-    .toMatch(/Would like to be friends\.\sDo you know each\sother\?$/);
+  await hears(/Would like to be friends\.\sDo you know each\sother\?$/);
   await mum.do((g) => g.grownUp('yes'));
   await at(mum, `yes-${auntId}`).click();
   await expect(at(mum, `friend-${auntId}`)).toBeVisible();

@@ -53,14 +53,18 @@ export function createHands(open: (id: string) => Promise<unknown>, drawer: Draw
     }
   }
 
+  /** Its picture is on the screen: from now on it may be lost with the app. */
+  const seen = (): void => quietly(drawer.remove());
+
   function putAway(id: string): void {
     if (store.getState().parcel?.id !== id) return;
     store.setState(({ away }) => ({ parcel: null, state: 'closed', error: null, away: new Set(away).add(id) }));
-    quietly(drawer.remove());
+    seen();
   }
 
   return {
     store,
+    seen,
     putAway,
     /**
      * Before the first look at the post: what this player had begun to open when the app was closed. The bow is tied again, because to ask the

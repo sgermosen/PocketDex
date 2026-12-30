@@ -8,6 +8,7 @@ import { NetError } from '../../contracts/services.ts';
 import type { SessionStore } from '../../contracts/state.ts';
 import type { Attestation } from '../../services/net/attestation.ts';
 import type { SessionVault } from '../../services/session-vault.ts';
+import { HELD_PARCEL } from '../../services/shared/keys.ts';
 import type { Game } from '../game/types.ts';
 
 const ME = 'me';
@@ -50,6 +51,11 @@ const NOBODY: Omit<SessionStore, 'register' | 'login' | 'pair' | 'refresh' | 'lo
 };
 
 export function createSession({ net, local, deviceId, vault, attestation, game, locale }: SessionDeps): Session {
+  /** No name of a family or of its friends stays behind on a phone that has left it. */
+  async function forgetNames(): Promise<void> {
+    for (const key of [ME, HELD_PARCEL]) await local().remove(key);
+  }
+
   function show({ role, playerId }: SessionInfo): void {
     // on this phone somebody else may have been signed in before
     store.setState({ status: 'signedIn', problem: null, role, playerId, email: null, nextCap: null });
@@ -147,7 +153,7 @@ export function createSession({ net, local, deviceId, vault, attestation, game, 
         .call('POST /v1/auth/logout')
         .catch(() => undefined);
       await vault.clear();
-      await local().remove(ME);
+      await forgetNames();
       store.setState(NOBODY);
       await game.store.getState().forget();
     },
@@ -156,7 +162,7 @@ export function createSession({ net, local, deviceId, vault, attestation, game, 
       if (store.getState().problem !== 'expired') throw new Error('This phone still belongs to an account');
       await game.playOn(async () => {
         await vault.clear();
-        await local().remove(ME);
+        await forgetNames();
         store.setState(NOBODY);
       });
     },
@@ -167,8 +173,8 @@ export function createSession({ net, local, deviceId, vault, attestation, game, 
     refreshApprovals,
     async open() {
       const info = vault.current();
-      // the app may have been closed between the two halves of signing out, and no name of a family stays behind
-      if (!info) return local().remove(ME);
+      // the app may have been closed between the two halves of signing out
+      if (!info) return forgetNames();
       show(info);
       const known = await local().get<Known>(ME);
       if (known) store.setState(known);

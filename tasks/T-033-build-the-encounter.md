@@ -162,7 +162,7 @@ trick, which is the best moment of this screen. The finished change with its pro
   each half is a loop, and begins at its far end
 - **Big buttons and a duet go together:** two buttons, one for each hand. A screen reader can let the ribbon draw itself
 - **The pause after a round follows its sentence** (at least 1.8 s, longer for long ones and when it is read aloud). With 1.8 s for all of them a child that cannot read would only hear the beginning
-- **The Mist that is seen never grows, and it is whole only in the first beat.** Then it parts to 0.62: with more of it the stage shows a grey cloud, and nobody can tell the feeling of a cloud. From there it goes down to 0.35 with
+- **The Mist that is seen never grows, and it is whole only in the first beat.** Then it parts to 0.5: with more of it the stage shows a grey cloud, and nobody can tell the feeling of a cloud. From there it goes down to 0.35 with
   every round, also with a weak one. The plain share `mist / mistMax` would have brought Mist back in the ribbon, where 0.35 are shown, and after a round that helped less than its game had promised
 - **The painted friend is its true portrait below a grey one.** The picture in the Mist (`<id>.mist`) has no face. It acts its feeling with the whole sticker (`acting.ts`), with the same moves that the hints talk about.
   Before the ribbon it has what it needed, so it sits still: nobody can draw around somebody who stomps

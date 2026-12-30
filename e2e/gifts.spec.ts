@@ -8,7 +8,7 @@ import { unreachable } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { tremble } from './support/tremble.ts';
-import { listen } from './support/voice.ts';
+import { doubleTap, listen } from './support/voice.ts';
 
 const all: Parameters<Game['picture']>[1] = { also: ['small', 'tablet'] };
 const at = (game: Game, id: string) => game.page.getByTestId(id).filter({ visible: true }).last();
@@ -135,6 +135,13 @@ test('a closed sheet keeps the loose paper, and a lost connection closes it agai
   await kid.at('globe');
   await openGifts(kid);
   await expect(kid.text('Once more!'), 'the server has handed it over, so it has to be seen').toBeVisible();
+  // the same after an empty battery. Only the bow is tied again
+  await kid.reopen();
+  expect(await waiting(kid), 'the server does not tell of it any more').toEqual([]);
+  await openGifts(kid);
+  await expect(kid.text('Shake it!')).toBeVisible();
+  await at(kid, 'parcel').click();
+  await expect(kid.text('Once more!')).toBeVisible();
   await at(kid, 'parcel').click();
   await expect(kid.text('Let’s dance!')).toBeVisible();
   // closed without a word: it does not come a second time
@@ -230,20 +237,79 @@ test('friends of other families: whom, what, and what happens when a friendship 
   ).toBe(false);
 });
 
+test('a parcel whose answer was lost is on its way, and nobody hears a no to it', async ({
+  game: mum,
+  anotherPhone,
+}) => {
+  await mum.open();
+  const kid = await mumAndKid(mum, anotherPhone);
+  await openGifts(mum);
+  await at(mum, 'emote-hi').click();
+  await at(mum, 'next').click();
+  // the server has it, and only the way back is broken
+  const post = '**/v1/gifts';
+  await mum.page.route(post, async (route) => {
+    await route.fetch();
+    await route.abort('connectionreset');
+  });
+  await at(mum, 'send').click();
+  await expect(at(mum, 'note')).toContainText('The postman is asleep');
+  await mum.page.unroute(post);
+  await expect(at(mum, 'send')).toBeEnabled();
+  await at(mum, 'send').click();
+  await expect(at(mum, 'gift-sent')).toContainText('On its way to Brave Lantern.');
+  expect(await waiting(kid)).toHaveLength(1);
+  // this one was really the second one of the day
+  await at(mum, 'lovely').click();
+  await openGifts(mum);
+  await expect(at(mum, 'note')).toContainText('One parcel a day for each person');
+});
+
 test('big buttons need no shaking, and a voice says what the picture means', async ({ game: mum, anotherPhone }) => {
   await mum.open();
   const kid = await mumAndKid(mum, anotherPhone);
   await give(mum, await playerOf(kid), 'snack');
   const said = await listen(kid);
+  const hears = (words: string | RegExp) => expect.poll(async () => (await said()).at(-1)).toMatch(words);
   await kid.reopen();
   await kid.do((g) => g.stores.device.getState().change({ bigButtons: true, readAloud: true, calmMotion: true }));
   await openGifts(kid);
+  await hears(/^A parcel from .+\. Shake it!$/);
   await kid.picture('big-buttons', all);
   await at(kid, 'shake').click();
   await expect(kid.text('Once more!')).toBeVisible();
+  await hears('Once more!');
   await at(kid, 'shake').click();
   await expect(at(kid, 'lovely')).toBeVisible();
-  await expect.poll(async () => (await said()).at(-1)).toBe('Snack time!');
+  await hears('Snack time!');
+
+  // the app was closed while the picture was there: it was seen, and here is a place to pack one
+  await kid.reopen();
+  await openGifts(kid);
+  await expect(at(kid, 'give-picture')).toBeVisible();
+  await hears('Which picture?');
+  await at(kid, 'emote-hug').click();
+  await hears('A big hug');
+  await at(kid, 'next').click();
+  await expect(at(kid, 'give-treat')).toBeVisible();
+  await hears(/^There is no treat in your bag/);
+  await at(kid, 'send').click();
+  await expect(at(kid, 'gift-sent')).toBeVisible();
+  await at(kid, 'lovely').click();
+  await openGifts(kid);
+  await expect(at(kid, 'note')).toBeVisible();
+  await hears(/^One parcel a day for each person/);
+});
+
+test('the double tap of a screen reader opens a parcel', async ({ game: mum, anotherPhone }) => {
+  await mum.open();
+  const kid = await mumAndKid(mum, anotherPhone);
+  await give(mum, await playerOf(kid), 'cheer');
+  await openGifts(kid);
+  await doubleTap(at(kid, 'parcel'));
+  await expect(kid.text('Once more!')).toBeVisible();
+  await doubleTap(at(kid, 'parcel'));
+  await expect(kid.text('Hooray!')).toBeVisible();
 });
 
 test('without an account there is one letter for the grown-up', async ({ game }) => {

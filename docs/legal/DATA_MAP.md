@@ -38,6 +38,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | Picture of the camera, code of a second family phone | Memory | Not kept. A photo only after a tap on "Save" |
 | Game of a guest. With an account: a copy, and the moves that wait for the network | `game.db` | Until the app is removed. The moves: as long as there is no network |
 | Game of a guest that an account did not take, because it has a game of its own. There is no other copy of it | `game.db` (`game.left`), `state/game/saved.ts` | Until somebody signs out, who gets it back, or until the account is deleted |
+| A parcel that somebody has begun to open: the picture, the treat and the invented name of the friend who sent it. The server hands it over once and does not tell of it again | `game.db` (`gifts.held`), `features/friends/hands.ts` | Until its picture was on the screen, or until somebody signs out |
 | How wrong the clock of this phone is, in milliseconds, how far it has fallen behind after an empty battery, and whether the server has just put it back | `game.db` (`clock.wrongBy`, `clock.behind`, `clock.wasAhead`), `services/shared/clock.ts` | Overwritten all the time |
 | Login, random device number | Keychain or Keystore | Until logout. The number: until a new installation |
 | Purchases that are not finished: number of the order, *pending* or *paid*. Only on the phone that began them | `game.db`, `state/payments.ts` | Until they are finished, at most 3 days, looked at when the family store opens |

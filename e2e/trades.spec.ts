@@ -7,6 +7,7 @@ import { addKid, becomeFriends, befriendOnServer, pair, signUp } from './support
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { tremble } from './support/tremble.ts';
+import { listen } from './support/voice.ts';
 
 type Pictures = NonNullable<Parameters<Game['picture']>[1]>;
 const ALL: Pictures = { also: ['small', 'tablet'] };
@@ -19,6 +20,34 @@ const livesWith = async (game: Game, uid: string): Promise<boolean> => uid in (a
 /** Everybody who came to this player by a trade. */
 const moved = async (game: Game) =>
   Object.values((await game.state()).player.creatures).filter(({ origin }) => origin === 'trade');
+
+/** What only a week, months of play or two families at one moment would bring is made up. */
+const friend = (playerId: string, nickname: string): FriendInfo => ({
+  playerId,
+  nickname,
+  avatar: DEFAULT_AVATAR,
+  level: 2,
+  family: false,
+  status: 'friend',
+});
+const KITE = { playerId: 'kite', nickname: 'Kind Kite' };
+const offer = (uid: string, speciesId: string, level = 3): OfferedCreature => ({
+  uid,
+  speciesId,
+  level,
+  prismatic: false,
+  size: 'normal',
+  metRealm: 'cozy-hollow',
+});
+/** Both have shown somebody, and nobody has nodded yet. */
+const answered = (me: string, mine: OfferedCreature, theirs: OfferedCreature): TradeInfo => ({
+  id: 'far',
+  from: { playerId: me, nickname: 'Merry Otter', offer: mine, confirmed: false },
+  to: { ...KITE, offer: theirs, confirmed: false },
+  status: 'answered',
+  createdAt: Date.now(),
+  expiresAt: Date.now() + 86_400_000,
+});
 
 async function openTrades(game: Game): Promise<void> {
   await game.do((g) => g.nav.push('trades'));
@@ -264,22 +293,20 @@ test('two children ask, and each of them gets an own answer', async ({ game: mum
 });
 
 test('whoever leaves while a Brumigo is chosen is not replaced without a word', async ({ game }) => {
+  const said = await listen(game);
+  const hears = (words: RegExp) => expect.poll(async () => (await said()).at(-1)).toMatch(words);
   await game.open();
   await signUp(game);
-  const friend = (playerId: string, nickname: string): FriendInfo => ({
-    playerId,
-    nickname,
-    avatar: DEFAULT_AVATAR,
-    level: 3,
-    family: false,
-    status: 'friend',
-  });
+  await game.do((g) => g.stores.device.getState().change({ readAloud: true }));
   let friends = [friend('kite', 'Kind Kite'), friend('ladybird', 'Lucky Ladybird')];
   await game.page.route(/\/v1\/friends$/, (route) => route.fulfill({ json: friends }));
   await openTrades(game);
+  await hears(/^With whom\?$/);
   await at(game, 'whom-kite').click();
+  await hears(/^Kind Kite$/);
   await at(game, 'next').click();
   await expect(at(game, 'choose-friend')).toBeVisible();
+  await hears(/^Everybody stays with\syou\. Your team/);
   // the phone was in a pocket for a moment, and the first one has gone
   friends = friends.slice(1);
   for (const state of ['hidden', 'visible'])
@@ -298,24 +325,8 @@ test('whoever has a lower level in the new home is shown with it, before anybody
   await signUp(game);
   const kid = await addKid(game, { name: 'Brave Lantern' });
   const me = (await game.state()).session.playerId!;
-  const kite = { playerId: 'kite', nickname: 'Kind Kite', avatar: DEFAULT_AVATAR, level: 2 };
-  const offer = (uid: string, speciesId: string, level: number): OfferedCreature => ({
-    uid,
-    speciesId,
-    level,
-    prismatic: false,
-    size: 'normal',
-    metRealm: 'cozy-hollow',
-  });
-  // nobody plays for weeks in a test, so what the server knows is made up
-  const table = (mine: number, theirs: number): TradeInfo => ({
-    id: 'far',
-    from: { playerId: me, nickname: 'Merry Otter', offer: offer('mine', 'soxolo', mine), confirmed: false },
-    to: { ...kite, offer: offer('theirs', 'snoozle', theirs), confirmed: false },
-    status: 'answered',
-    createdAt: Date.now(),
-    expiresAt: Date.now() + 86_400_000,
-  });
+  const table = (mine: number, theirs: number): TradeInfo =>
+    answered(me, offer('mine', 'soxolo', mine), offer('theirs', 'snoozle', theirs));
   const question: ApprovalInfo = {
     id: 'far',
     kind: 'trade',
@@ -323,13 +334,11 @@ test('whoever has a lower level in the new home is shown with it, before anybody
     title: '',
     detail: '',
     createdAt: Date.now(),
-    other: kite,
+    other: { ...KITE, avatar: DEFAULT_AVATAR },
     trade: { give: offer('mine', 'soxolo', 3), get: offer('theirs', 'snoozle', 12) },
   };
   let now = table(3, 12);
-  await game.page.route(/\/v1\/friends$/, (route) =>
-    route.fulfill({ json: [{ ...kite, family: false, status: 'friend' } satisfies FriendInfo] }),
-  );
+  await game.page.route(/\/v1\/friends$/, (route) => route.fulfill({ json: [friend('kite', 'Kind Kite')] }));
   await game.page.route(/\/v1\/trades$/, (route) => route.fulfill({ json: [now] }));
   await game.page.route(/\/v1\/approvals$/, (route) => route.fulfill({ json: [question] }));
   await game.page.route(/\/v1\/me$/, async (route) => {
@@ -365,32 +374,81 @@ test('whoever has a lower level in the new home is shown with it, before anybody
   expect(await belowTheEdge(game), 'also with everything that a question can have').toEqual([]);
 });
 
+test('whoever nods too late sees what has become of the table, and no word is wrong there', async ({ game }) => {
+  const said = await listen(game);
+  await game.open({ size: 'small' });
+  await signUp(game);
+  await game.do((g) => g.stores.device.getState().change({ readAloud: true }));
+  const me = (await game.state()).session.playerId!;
+  const before = answered(me, offer('mine', 'soxolo'), offer('theirs', 'snoozle'));
+  let now = before;
+  let after = before;
+  let refuse = true;
+  await game.page.route(/\/v1\/friends$/, (route) => route.fulfill({ json: [friend('kite', 'Kind Kite')] }));
+  await game.page.route(/\/v1\/trades$/, (route) => route.fulfill({ json: [now] }));
+  await game.page.route(/\/v1\/trades\/far\/confirm$/, (route) => {
+    now = after;
+    return refuse
+      ? route.fulfill({ status: 409, json: { error: 'conflict', message: 'made up' } })
+      : route.abort('connectionreset');
+  });
+  const nodAt = async (next: TradeInfo): Promise<void> => {
+    [now, after] = [before, next];
+    await game.do((g) => {
+      g.nav.reset('globe');
+      g.nav.push('trades', { id: 'far' });
+    });
+    await nod(game);
+  };
+
+  // the other one had enough while the question was open
+  await nodAt({ ...before, status: 'cancelled' });
+  await expect(at(game, 'table-over')).toBeVisible();
+  await expect(at(game, 'sentence')).toHaveText('Not this time. Everybody stayed at home.');
+  await game.settled();
+  await expect(at(game, 'note')).toHaveCount(0);
+
+  // or shows somebody else now. It is said, because the sticker alone may not be noticed
+  await nodAt({ ...before, to: { ...before.to, offer: offer('other', 'plumpo') } });
+  await expect(at(game, 'note')).toHaveText('Look, there is somebody else on the table now.');
+  await expect.poll(async () => (await said()).at(-1)).toMatch(/^Look, there is somebody else on the table\snow\.$/);
+  await game.picture('somebody-else', PHONES);
+
+  // the nod has arrived, and only the answer to it was lost: what the postman has to say is over then
+  refuse = false;
+  await nodAt({ ...before, from: { ...before.from, confirmed: true } });
+  await expect(at(game, 'table-wait')).toBeVisible({ timeout: 15_000 });
+  await game.settled();
+  await expect(at(game, 'note')).toHaveCount(0);
+
+  // nobody agrees to a surprise: whoever is not in this version of the game cannot be nodded at
+  now = { ...before, to: { ...before.to, offer: offer('new', 'somebody-of-tomorrow') } };
+  await game.do((g) => {
+    g.nav.reset('globe');
+    g.nav.push('trades', { id: 'far' });
+  });
+  await expect(at(game, 'newer')).toBeVisible();
+  await expect(at(game, 'nod')).toBeDisabled();
+  await expect.poll(async () => (await said()).at(-1)).toMatch(/Somebody from a newer game lies here\./);
+  await game.picture('newer', ALL);
+  expect(await belowTheEdge(game)).toEqual([]);
+});
+
 test('what has gone to sleep is one quiet line, and a rule that forbids it says who can change it', async ({
   game,
 }) => {
+  const said = await listen(game);
   await game.open();
   await signUp(game);
   const me = (await game.state()).session.playerId!;
-  const offer: OfferedCreature = {
-    uid: 'c1',
-    speciesId: 'soxolo',
-    level: 3,
-    prismatic: false,
-    size: 'normal',
-    metRealm: 'cozy-hollow',
-  };
-  const asleep: TradeInfo = {
-    id: 'asleep',
-    from: { playerId: me, nickname: 'Brave Lantern', offer, confirmed: false },
-    to: { playerId: 'somebody', nickname: 'Kind Kite', offer: null, confirmed: false },
-    status: 'expired',
-    createdAt: Date.now(),
-    expiresAt: Date.now(),
-  };
-  // a week does not pass in a test, so this one answer is made up
+  const { from, to, ...table } = answered(me, offer('mine', 'soxolo'), offer('theirs', 'snoozle'));
+  const asleep: TradeInfo = { ...table, id: 'asleep', from, to: { ...to, offer: null }, status: 'expired' };
   await game.page.route(/\/v1\/trades$/, (route) => route.fulfill({ json: [asleep] }));
   await openTrades(game);
   await expect(at(game, 'over-asleep')).toContainText('The trade has gone to sleep. Nobody has lost anything.');
+  await game.do((g) => g.stores.device.getState().change({ readAloud: true }));
+  await at(game, 'over-asleep').click();
+  await expect.poll(async () => (await said()).at(-1)).toMatch(/^Kind Kite\. The trade has gone to sleep\./);
   await expect(at(game, 'begin')).toBeVisible();
   await game.picture('asleep', ALL);
 
