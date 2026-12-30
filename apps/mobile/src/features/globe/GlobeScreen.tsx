@@ -115,6 +115,8 @@ export function GlobeScreen() {
     if (saidBattery.current && !sleepyBattery) batterySaid();
     saidBattery.current = saysBattery;
   }, [saysBattery, sleepyBattery, batterySaid]);
+  /** It can wait as long as somebody is there, and on a small phone it would push their button off the screen. */
+  const hushed = trouble === 'thread' && focus !== null;
   /** Nobody can walk like this: the panel offers a way out. */
   const stuck = trouble === 'denied' || trouble === 'noMap' || trouble === 'asking';
   const species = creature ? content.speciesById.get(creature.item.spawn.speciesId) : undefined;
@@ -280,7 +282,7 @@ export function GlobeScreen() {
                 sleepyBattery={sleepyBattery && !(forCalling.waits && moment === 'walking')}
                 onHome={goHome}
               />
-              {moment !== 'walking' || stuck || trouble === 'tooFast' ? null : trouble ? (
+              {moment !== 'walking' || stuck || trouble === 'tooFast' ? null : trouble && !hushed ? (
                 <TroubleNote
                   trouble={trouble}
                   mode={mode}

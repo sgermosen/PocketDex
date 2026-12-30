@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useStore } from 'zustand';
 import type { ScreenDef } from '../contracts/nav.ts';
+import { roomStore } from '../stage/ar/room.ts';
 import { useGame, useSession } from '../state/index.ts';
 import { setHudThere } from '../ui/shell/flights.ts';
 import { HUD_HEIGHT, Hud } from '../ui/shell/Hud.tsx';
@@ -41,6 +42,10 @@ function useSlide(shown: boolean, away: number) {
   }));
 }
 
+/** The globe stands on the table of the family: nothing but the room is on the screen then. */
+const useOnTable = (): boolean =>
+  useStore(roomStore, ({ state, mode }) => state !== 'closed' && mode?.mode === 'tabletop');
+
 /** An open sheet has the attention. Screen readers must not find the bars behind it. */
 const useBehindSheet = (): boolean => useStore(navStore, (state) => front(state.stack)?.sheet ?? false);
 
@@ -70,7 +75,8 @@ function useTellFlights(): void {
 /** Keeper, Light and buttons, connected to the player. */
 export function HudBar() {
   const def = useStore(navStore, floorOf);
-  const shown = showsHud(def);
+  const onTable = useOnTable();
+  const shown = showsHud(def) && !onTable;
   const style = useSlide(shown, -150);
   const behind = useBehindSheet();
   useTellFlights();
@@ -121,7 +127,9 @@ function useNews(): Partial<Record<TabId, boolean>> {
 
 export function Tabs() {
   const tab = useStore(navStore, (state) => floorOf(state)?.tab);
-  const style = useSlide(tab !== undefined, 170);
+  const onTable = useOnTable();
+  const shown = tab !== undefined && !onTable;
+  const style = useSlide(shown, 170);
   const behind = useBehindSheet();
   const [last, setLast] = useState<TabId>('globe');
   // while it slides away the toy that was chosen stays where it is
@@ -130,8 +138,8 @@ export function Tabs() {
   return (
     <Animated.View
       style={[StyleSheet.absoluteFill, style]}
-      pointerEvents={tab ? 'box-none' : 'none'}
-      aria-hidden={!tab || behind}
+      pointerEvents={shown ? 'box-none' : 'none'}
+      aria-hidden={!shown || behind}
     >
       <TabBar current={tab ?? last} onSelect={(next) => nav.reset(next)} news={news} />
     </Animated.View>

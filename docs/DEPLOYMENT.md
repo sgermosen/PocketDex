@@ -407,7 +407,9 @@ The models of the later globes and of the festivals need no place of their own: 
 ### Way A: GitHub
 
 1. Fill the environment `stores` (3.2, 3.3, 3.6).
-2. Rehearse without any account: _Actions → Release to test tracks → Run workflow → rehearse_. It builds both apps and sends nothing.
+2. Rehearse without any account: _Actions → Release to test tracks → Run workflow → rehearse_. It builds both apps, looks into them like a store does, makes all pictures for
+   their pages (download `store-pictures-0` to `-3` at the end of the run) and sends nothing. The tests of the charter are played by every _send_; a rehearsal plays them, too,
+   when it is started by a commit with `[rehearse-release] [whole charter]` in its message.
 3. The same with _send_. GitHub asks you for a "yes", then the apps go to TestFlight and to Google's internal track.
    Your own team may see drafts of the legal texts. For every other track, and for people outside in TestFlight, they have to be approved (6.4).
 4. **The very first Android upload** may have to be made by hand: download `android-bundle` from the run and drop it into

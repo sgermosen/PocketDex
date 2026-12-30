@@ -333,10 +333,10 @@ export const common = {
     full: 'Parece que este teléfono está lleno. Con un poco más de sitio podré recordar tu día.',
     keepsNothing:
       'Para tu adulto: ahora este teléfono no guarda nada. Quizá esté lleno. Haz un poco de sitio y prueba otra vez.',
-    shut: 'Para tu adulto: ahora este teléfono no abre su caja fuerte. Apágalo, enciéndelo y prueba otra vez. Si no basta, prepara el juego de nuevo.',
+    shut: 'Para tu adulto: ahora este teléfono no abre su caja fuerte. Apágalo, enciéndelo y prueba otra vez.',
     setUp: 'Preparar el juego de nuevo',
     setUpWhy:
-      '¿Preparar el juego de nuevo en este teléfono? Después pones otra vez el globo y tus lugares tranquilos y, si tienes una cuenta, entras en ella. Todos los que conociste se quedan.',
+      'Si no basta, prepara el juego de nuevo. Después pones otra vez el globo y tus lugares tranquilos y, si tienes una cuenta, entras en ella. Todos los que conociste se quedan.',
   },
 
   network: {

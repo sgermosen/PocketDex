@@ -104,6 +104,7 @@ test.describe('in Spanish', () => {
     await page.reload();
     // nobody has come as far as the settings: the phone knows its language all the same
     await expect(game.text('no abre su caja fuerte')).toBeVisible();
+    await expect(game.text('Todos los que conociste se quedan')).toBeVisible();
     await game.picture('vault-shut', { also: ['small', 'tablet'], languages: ['es'] });
     expect(complaints(game)).toEqual([expect.stringMatching(/Stumble \w{5} in start: Error: Could not decrypt/)]);
 

@@ -329,11 +329,11 @@ export const common = {
     /** On the page after a start that did not work, above the code. */
     keepsNothing:
       'For your grown-up: this phone keeps nothing right now. Perhaps it is full. Make a little room, then try again.',
-    shut: 'For your grown-up: this phone does not open its safe right now. Switch it off and on, then try again. If that does not help, set up the game again.',
+    shut: 'For your grown-up: this phone does not open its safe right now. Switch it off and on, then try again.',
+    /** For a phone that never opens it again. A button, and what is being asked when a grown-up has to agree. */
     setUp: 'Set up the game again',
-    /** Above the question that only a grown-up can answer. */
     setUpWhy:
-      'Set up the game again on this phone? Then you place the globe and your quiet places once more, and sign in if you have an account. Everybody you have met stays.',
+      'If that does not help, set up the game again. Then you place the globe and your quiet places once more, and sign in if you have an account. Everybody you have met stays.',
   },
 
   network: {
