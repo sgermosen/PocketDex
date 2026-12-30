@@ -15,6 +15,8 @@ export function currencyName(currency: string): string {
       return title(kind);
     case 'pot':
       return 'Dream pot';
+    case 'pass':
+      return 'Days of the Keeper Pass';
     case 'item':
       return itemName(id);
     case 'cosmetic':

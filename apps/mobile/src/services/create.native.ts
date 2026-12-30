@@ -14,6 +14,7 @@ import { createIntegrity } from './phone/integrity.ts';
 import { keepSwept } from './phone/leftovers.ts';
 import { local } from './phone/local.ts';
 import { location } from './phone/location.ts';
+import { network } from './phone/network.ts';
 import { notifications } from './phone/notifications.ts';
 import { secure } from './phone/secure.ts';
 import { steps } from './phone/steps.ts';
@@ -65,7 +66,7 @@ export function createServices(): { services: Services; backstage: Backstage } {
     packFiles,
     temporary,
     discard,
-    fetch: (url, init) => fetch(url, init),
+    fetch: network,
     socket: (url) => new WebSocket(url) as unknown as Socket,
     random: getRandomBytes,
     ...(HARNESS ? simulated() : {}),
