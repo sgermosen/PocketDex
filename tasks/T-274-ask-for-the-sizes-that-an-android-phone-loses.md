@@ -100,4 +100,4 @@ rounded up, no longer fits and becomes a dot (T-104, last remarks). `squeezedBy`
 
 **Seen by the lead (30 December, 10:52 UTC): the photos of the real Android app with your work are good.** Eleven screens with the usual letters (`phone-my9z…`, app of 10:16, JavaScript of 10:28): full shelves, both beads in their place with colour to their left, the tile below the chosen tab, the postcard way, the ribbons, the bars. Nine with the largest
 letters: readable and whole, except for the number of the level beside the face. That was no fault of yours: on Android `maxFontSizeMultiplier` limits the letters and not the height of their line, so `Words` enlarges its letters itself there since 10:55 UTC (`ui/text/letters.android.ts`, the reason stands in the journal under *Decided*). For the words in
-your ribbon that means: 1.4 is enough now on Android as well.
+your ribbon that means: 1.4 is enough now on Android as well. Eight more photos with the largest letters (11:13 UTC, `phone-mya0q2v8`) show the level as a number and every shelf full.

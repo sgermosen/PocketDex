@@ -46,13 +46,21 @@ The last column is what is allowed: the two that the element needs anyway, its g
 - Whoever finishes the last one of the eight tasks (T-286 to T-293) makes the warning in `packages/content/src/validate.ts` ("have no soft spot of their own yet") an error, with its line in `mistakes.test.ts`
 
 ## Done when
-- [ ] `npm run content:check` no longer names globe dreamlight-library, and has no errors in both languages
-- [ ] Each sentence was read aloud and fits only this one
-- [ ] No charm is the own soft spot of more than five
-- [ ] No later form has the feeling and the ribbon of the form before it
+- [x] `npm run content:check` no longer names globe dreamlight-library, and has no errors in both languages
+- [x] Each sentence was read aloud and fits only this one
+- [x] No charm is the own soft spot of more than five
+- [x] No later form has the feeling and the ribbon of the form before it
 - [ ] The page of three of them in the album was looked at (`npm run dev`, or the picture `friend-middle` of `npm run e2e -- album` as the example)
 
 **Seen from outside** (2026-12-30-a, T-279, 11:10 UTC): a sentence has **at most 60 letters, in English and in Spanish**, and `npm run content:check` refuses a longer one. On the smallest phone it stands between the friend and five charms, and each line more takes away a piece of the face.
 
 ## Where it stands
-Just started.
+**Written** (2026-12-30-a, 11:20 UTC): all forty in English and in Spanish, each at most 60 letters. All twelve charms are used: cozy and splash 5 each; frost, tune and sweet 4 each; bloom, breeze, dream, shine and play 3 each; pebble 2; zap 1. No family has a charm twice.
+Ribbons of the seven later forms: Pageturnip `spiral` (it grows round and round), Shineanigan `moon` (an eye that is shut), Somebodear `circle` (the wheel of the bus), Whatiffin `triangle` (a wing), Idunnocorn `wave` (shoulders that shrug), Vocabulorry `zigzag` (the tour of a delivery), Elephands `spiral` (the trunk).
+
+**What the editor looks at first:**
+- Spanish goes its own way where it has the better joke: Leerábano ("hojas" are leaves and pages), Hipocóptero (a glass of water against hiccups), Prometalvez ("consultarlo con la almohada"), Matriokoala ("tallas" are sizes of clothes), Lejosleo (reads the word "postre" without a long arm)
+- Vocabulorry is the only one who needs `zap`, and its sentence names a battery
+- Idunnocorn, Shineanigan and Everybodear are the quietest of the forty
+
+**Next step:** look at the page of three of them in the album (the open box), then `done`.

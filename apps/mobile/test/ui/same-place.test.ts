@@ -57,3 +57,13 @@ it('leaves the list alone when a card opens in it long after the fold, also when
   for (const at of [120, 160, 220]) expect(place.look(at, longer, 11_050)).toBeNull();
   expect(place.look(220, CLOSED, 12_000)).toBe(550);
 });
+
+it('finds its place again however long the phone lay open, and bent, in between', () => {
+  const place = createSamePlace();
+  place.look(500, CLOSED, 0);
+  expect(place.look(500, BOOK, LATER)).toBe(0);
+  place.look(0, BOOK, 5_000);
+  expect(place.look(0, SQUARE, 9_000)).toBe(100);
+  place.look(100, SQUARE, 9_016);
+  expect(place.look(100, CLOSED, 20_000)).toBe(500);
+});

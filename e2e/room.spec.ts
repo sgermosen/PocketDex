@@ -795,12 +795,12 @@ test('drumming, a call, a dark room and the largest letters around the globe on 
     g.room({ support: 'full', light: 90 });
     g.quality('low');
     g.stores.device.getState().change({ locale: 'es', leftHanded: true, bigButtons: true, calmMotion: true });
+    g.letters(2);
   });
   await game.do((g) => g.place());
   await globeAgain(game);
   await expect(onTable(game)).toBeVisible();
   await game.page.waitForTimeout(1_000);
-  await largeLetters(game);
   await game.page.screenshot({ path: '.shots/room/table-door-large.es.png' });
   // two fingers on the button, and one that does not wait for the answer
   await onTable(game).dblclick();
@@ -818,7 +818,6 @@ test('drumming, a call, a dark room and the largest letters around the globe on 
   await game.at('globe');
   await expect(signs(game).getByText('Toca el cristal')).toBeVisible({ timeout: 40_000 * PATIENCE });
   expect(await game.do((g, ms) => g.stage(ms, 2), 60_000 * PATIENCE)).toBe(true);
-  await largeLetters(game);
   await game.page.screenshot({ path: '.shots/room/table-large-dark.es.png' });
   const button = (await closeTable(game).boundingBox())!;
   for (let i = 0; i < 15; i++) await game.page.mouse.click(width / 2, height * 0.42, { delay: 20 });
@@ -837,7 +836,6 @@ test('drumming, a call, a dark room and the largest letters around the globe on 
   await onTable(game).click();
   await yes(game).click();
   await expect(signs(game).getByText('No encuentro un buen lugar')).toBeVisible({ timeout: 40_000 * PATIENCE });
-  await largeLetters(game);
   await game.page.screenshot({ path: '.shots/room/table-none-large.es.png' });
   await closeTable(game).click();
   await expect(game.page.getByTestId('start-walk')).toBeVisible();

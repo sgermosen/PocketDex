@@ -382,6 +382,7 @@ const styles = StyleSheet.create({
   trail: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: SPACE.small, padding: 6 },
   trailWords: { flexShrink: 1, paddingRight: SPACE.small },
   credit: {
+    maxWidth: '94%',
     position: 'absolute',
     bottom: 2,
     fontSize: 12,

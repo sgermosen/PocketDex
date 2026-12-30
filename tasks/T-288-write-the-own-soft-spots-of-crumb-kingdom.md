@@ -45,12 +45,20 @@ The last column is what is allowed: the two that the element needs anyway, its g
 - Whoever finishes the last one of the eight tasks (T-286 to T-293) makes the warning in `packages/content/src/validate.ts` ("have no soft spot of their own yet") an error, with its line in `mistakes.test.ts`
 
 ## Done when
-- [ ] `npm run content:check` no longer names globe crumb-kingdom, and has no errors in both languages
-- [ ] Each sentence was read aloud and fits only this one
-- [ ] No charm is the own soft spot of more than five
+- [x] `npm run content:check` no longer names globe crumb-kingdom, and has no errors in both languages
+- [x] Each sentence was read aloud and fits only this one
+- [x] No charm is the own soft spot of more than five
 - [ ] The page of three of them in the album was looked at (`npm run dev`, or the picture `friend-middle` of `npm run e2e -- album` as the example)
 
 **Seen from outside** (2026-12-30-a, T-279, 11:10 UTC): a sentence has **at most 60 letters, in English and in Spanish**, and `npm run content:check` refuses a longer one. On the smallest phone it stands between the friend and five charms, and each line more takes away a piece of the face.
 
 ## Where it stands
-Just started.
+**Written** (2026-12-30-a, 11:14 UTC): all forty in English and in Spanish, each at most 60 letters. All twelve charms are used: bloom, play and dream 5 each; breeze, splash and tune 4 each; cozy, shine and pebble 3 each; sweet 2; zap and frost 1 each. No family has a charm twice. No later form had the feeling and the ribbon of the form before it, so nothing changed there.
+
+**What the editor looks at first:**
+- Spanish goes its own way where it has the better joke: Leftoverlord (yesterday's rice enters with trumpets), Refillippa (the hummingbird of its mischief), Picnicolas (the name of its trick), Slicely
+- Three of them need the voice of whoever reads: Insomnibat (cold and warmer, as in hide and seek), Grumpresso (from "Mmh" to "Mmmmm"), Falsalarma
+- Tiltoria smiles at a famous leaning tower without its name
+- Grumpresso gets a biscuit and Unlabella hopes for a cake. Neither has the gloomy feeling; keep it that way
+
+**Next step:** look at the page of three of them in the album (the open box), then `done`.

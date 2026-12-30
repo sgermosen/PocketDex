@@ -146,6 +146,8 @@ export async function quickFinger(game: Game, screen: ScreenId, place: Place): P
     const once = await touch(1);
     // the switch between two languages: whoever touches it twice is where he was, and reads on
     if (/^(English|Español)$/.test(name)) continue;
+    // the painted garden: a second touch on the same friend opens its page, and e2e/garden.spec.ts wants it like that
+    if (key.startsWith('button painted-') && twice.other === name) continue;
     if (once && once.now !== twice.now) wrong.push(`the second touch of "${name}" lands on "${twice.other}"`);
   }
   await again();

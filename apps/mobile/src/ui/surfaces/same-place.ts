@@ -39,8 +39,10 @@ export function createSamePlace(): SamePlace {
       const same = before !== null && alike(before, sizes);
       const turned = before !== null && !sameShape(before, sizes);
       if (turned) folded = true;
-      // long after the fold a card has opened, or a present is gone from the list: that is no reason to pull it anywhere
-      else if (!same && now - changedAt >= HANDS_BUSY_MS) folded = false;
+      // Long after the fold a card has opened, or a present is gone from the list: that is no reason to pull it anywhere.
+      // Another height of the window is part of the folding: an open phone that is bent keeps its width.
+      else if (before && !same && Math.abs(before.room - sizes.room) < NEAR && now - changedAt >= HANDS_BUSY_MS)
+        folded = false;
       if (folded) {
         const there = share * way;
         if (!same) {
