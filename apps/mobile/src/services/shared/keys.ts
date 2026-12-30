@@ -8,6 +8,9 @@ export const regionListKey = `${REGION}list`;
 export const regionNewsKey = `${REGION}news`;
 export const isPlaceKey = (key: string): boolean => key.startsWith(REGION);
 
+/** In the database since the first start of this installation. */
+export const INSTALLED = 'installed';
+
 /**
  * Everything in the Keychain or Keystore. The Keychain of an iPhone survives when the app is deleted, so a fresh
  * installation empties these first: the phone may have a new owner.

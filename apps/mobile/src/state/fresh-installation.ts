@@ -1,7 +1,5 @@
 import type { LocalStorage, SecureStorage } from '../contracts/services.ts';
-import { SECURE } from '../services/shared/keys.ts';
-
-const INSTALLED = 'installed';
+import { INSTALLED, SECURE } from '../services/shared/keys.ts';
 
 /**
  * The Keychain of an iPhone survives when the app is deleted, the database does not. Without a database this is a new
