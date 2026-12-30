@@ -92,7 +92,7 @@ test('a sheet stays when it is pushed up, and closes when it is pulled down, als
   // not even a third of the way: only the quick finger closes it
   for (const path of [QUICK, [0, 50, 92, 112, 118, 119, 119.3, 119.6]]) {
     await slide(handle, 'y', path);
-    await expect(tray).toHaveCount(0);
+    await expect(tray, `a finger that pulls ${path.join()} closes it`).toHaveCount(0);
     await game.tap('A tray, always tall');
     await expect(tray).toBeVisible();
     await game.settled();

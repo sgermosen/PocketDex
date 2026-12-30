@@ -49,6 +49,8 @@ describe('the walk through the globe', () => {
   let phone: Phone;
   let sensors: Sensors;
   let world: World;
+  /** One more, on the same phone, that has no map yet. */
+  let make: () => typeof world;
   let device: StoreApi<Pick<DeviceStore, 'globe' | 'region' | 'settings'>>;
   let walks: Array<{ meters: number; ms: number; mode: string; ring: number; at: number }>;
 
@@ -84,22 +86,24 @@ describe('the walk through the globe', () => {
         return sensors.answer;
       },
     });
-    world = createWorld({
-      services: {
-        clock: { now: () => phone.time.now, tz: () => 0 },
-        steps: { ...sensor('steps'), watch: (on) => sensors.steps.add(on) },
-        location: {
-          ...sensor('location'),
-          supported: true,
-          watch: (on) => sensors.fixes.add(on),
-          once: async () => HOME,
+    make = () =>
+      createWorld({
+        services: {
+          clock: { now: () => phone.time.now, tz: () => 0 },
+          steps: { ...sensor('steps'), watch: (on) => sensors.steps.add(on) },
+          location: {
+            ...sensor('location'),
+            supported: true,
+            watch: (on) => sensors.fixes.add(on),
+            once: async () => HOME,
+          },
+          compass: { watch: (on) => sensors.compass.add(on) },
         },
-        compass: { watch: (on) => sensors.compass.add(on) },
-      },
-      game: phone.game.store,
-      device: device as never,
-      timers: phone.time,
-    });
+        game: phone.game.store,
+        device: device as never,
+        timers: phone.time,
+      });
+    world = make();
     world.setMap(null, []);
   };
   const now = () => world.store.getState();
@@ -507,6 +511,23 @@ describe('the walk through the globe', () => {
       expect(now().map!.radiusM).toBe(Math.min(2_000, phone.player.safety.radiusM));
       expect(now().map!.attribution).not.toBe('');
       expect(now().sensors).toBe('ok');
+    });
+
+    it('lets everybody who begins to walk meanwhile wait until the walk has really begun', async () => {
+      const fresh = make();
+      void fresh.drawMap(null, []);
+      const states: string[] = [];
+      const begun = [1, 2].map(async () => {
+        await fresh.store.getState().start('steps');
+        states.push(fresh.store.getState().sensors);
+      });
+      await phone.time.pass(60_000);
+      await Promise.all(begun);
+      expect(states).toEqual(['ok', 'ok']);
+      const stopped = fresh.store.getState().start('steps');
+      fresh.store.getState().stop();
+      await stopped;
+      expect(fresh.store.getState().sensors).toBe('idle');
     });
 
     it('is only the newest one when two are ordered, and none that nobody wants any more', async () => {

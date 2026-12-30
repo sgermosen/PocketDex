@@ -55,8 +55,8 @@ something was ready although it was not. An owner who stumbles here loses days, 
 
 ## Done when
 - [ ] Somebody who did not write it follows `docs/DEPLOYMENT.md` on a fresh clone, up to the first place that needs a real account, and stops nowhere
-- [ ] `infra/test.sh` starts production, changes the version and comes back from a broken one, green on GitHub
-- [ ] Every sentence about a store or GitHub in 3, 10, 14, 16 and 20 has its source beside it, or says that nobody has tried it
+- [x] `infra/test.sh` starts production, changes the version and comes back from a broken one, green on GitHub
+- [x] Every sentence about a store or GitHub in 3, 10, 14, 16 and 20 has its source beside it, or says that nobody has tried it
 
 ## Where it stands
 Part A is done since 30 December, 13:55 UTC. `tools/test/first-start.test.ts` plays `setup.sh production` and `deploy.sh` with stand-ins for Docker, `play-upload.test.ts` a Google that takes only drafts, `promises.test.ts` counts the products in the notes for the testers.
@@ -65,6 +65,7 @@ In `eas.json` the number is a sentence now: whoever forgets to replace it is sto
 **Part B, 30 December, 14:35 UTC: everything is built that could be built without two files of T-106** (`infra/README.md`, `.env.example`). What belongs into them stands below, ready to paste.
 - **Step 8** needed no paste: the server's `build` moved from `compose.base.yml` to `compose.staging.yml`, so production has nothing to build. `build: !reset null` in `x-server` does nothing in Compose 2.40 (tried).
 - **Step 19:** `infra/test-production.sh`, called by `infra/test.sh`: `setup.sh` names what is missing, a version that does not exist stops the start, first start, `check.sh` misses models and maps, a new version, one that cannot change the database, one that does not start. Meanwhile somebody asks all the time.
+  Green on Intel and ARM: [run of 14:28 UTC](https://github.com/sgermosen/PocketDex/actions/runs/52770154100).
 - **Step 20:** `release.yml` archives without a signature and signs on the way out (`IOS_SIGNING` = `archive` is the old way). `tools/release/ios-rights.sh` gives the archive its entitlements back and looks for them again in the finished `.ipa` before anything is uploaded. The rehearsal does both halves that need no account.
   **Not seen on a Mac yet:** look at the step *The archive remembers …* in the next rehearsal.
 - **Steps 7, 9 to 15, 21** are in `docs/DEPLOYMENT.md`, `docs/store/README.md`, `release.yml` and T-119. The first families are 6.5 and not 4a: they need production, and an owner reads from above to below. Prices of machines, mail and alarm: *ask for an offer*, because none of these pages opened here.
@@ -130,7 +131,7 @@ Into your calendar on the day on which you make it, and once more a month before
 | Agreement for paid apps | With each new version of it, and after a gap in the membership ([Apple](https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements)) | Nobody can buy until the Account Holder accepts it |
 | A build in TestFlight | After 90 days ([Apple](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview)) | Test families need a new one |
 | Target API level at Google | Every year in August. Level 36 since 31 August 2026, 37 from August 2027 ([Google](https://developer.android.com/google/play/requirements/target-sdk), [2027](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards)) | Google takes no new version |
-| Token with which the server fetches its image | On the day that you chose when you made it. A public package needs none | `deploy.sh` says "denied", the old version goes on |
+| Token with which the server fetches its image | On the day that you chose when you made it. A public package needs none (not tried by us) | `deploy.sh` says "denied", the old version goes on |
 | Domain | Every year, at your registrar: let it renew by itself | Everything stands still, and somebody else may buy the name |
 | Restore drill | Every three months, by a different person | You do not know whether you have backups |
 | Maps | Every half year | New streets are missing |

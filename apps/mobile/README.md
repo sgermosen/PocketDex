@@ -149,7 +149,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 
 | | Do this | Right is | iPhone | Good | Cheap |
 |---|---|---|---|---|---|
-| V1 | Welcome, globe (also while you walk), a meeting, garden, album, wardrobe, photo spot: look at every edge | No black or pale holes at the edge of the picture or in the ground of the globe, no grey or white sheets, nobody without colours | – | – | – |
+| V1 | Welcome, globe (also while you walk), a meeting, garden, album, wardrobe, photo spot: look at every edge | No black or pale holes at the edge of the picture or in the ground of the globe, the way lies whole on the quilt, no grey or white sheets, nobody without colours | – | – | – |
 | V2 | A minute in front of the lamps and wells of the globe | They sway without a stop, and one that was far away goes on where it was | – | – | – |
 | V3 | Leaves, stars and snow around clothes, the Mist, the glass of the wardrobe | Small and soft, in the same size as in the browser | – | – | – |
 | V4 | Album: turn pages with a finger from the edge | The page follows, and the gesture "back" of the system never gets in between | – | – | – |
@@ -192,6 +192,6 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | H13 | `plugins/repair-sound.gradle`: the build changes one library so that no sound of ours opens a media session. `npm run look -- finger` counts them, `adb shell dumpsys media_session` names them |
 | S2 | A card as tall as the phone, without its words: `Layout` in `src/ui/controls/Toy.tsx`. The same for any button that is much too tall |
 | S3 | `src/ui/keyboard-room.ts` and `src/ui/keyboard.ts` |
-| V1 | `src/stage/look/sprite-materials.ts` for sheets. Holes: the simulator of iPhones leaves out large triangles that reach far beyond the picture, one piece of the sky or every other one of the ground of the globe ([T-224](../../tasks/T-224-see-every-scene-in-the-real-iphone-app.md)). A real graphics chip cuts them. If it does not: `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces |
+| V1 | `src/stage/look/sprite-materials.ts` for sheets. Holes: the simulator of iPhones leaves out large triangles that reach far beyond the picture, one piece of the sky or every other one of the ground of the globe ([T-224](../../tasks/T-224-see-every-scene-in-the-real-iphone-app.md)). A real graphics chip cuts them. If it does not: `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces. The way in stripes, with the quilt above it: the depth of the picture is too coarse, see *Real apps* in [T-280](../../tasks/T-280-put-the-world-of-the-globe-beside-the-path.md); `TRAIL` in `packages/globe/src/map/relief.ts` has its height |
 | V9 | `src/ui/surfaces/FirstMoments.tsx`: a gesture on Android looks for its goal without asking what lies above it |
 | V10 | `src/features/place-globe/use-moving.ts` for the fingers, `use-streets.ts` beside it for a map that stays blurred |

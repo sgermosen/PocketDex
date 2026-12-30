@@ -95,3 +95,5 @@ Steps 1 to 9 and 11 are built. Step 10 needs a person with three phones: that is
 - **Numbers (1, 2, 8, 9):** ARCHITECTURE 5 and 9, `stage/speed.ts`, the page `speed` of the gallery, `.github/scripts/package-size.sh`
 
 Look at this first: nothing here was seen on a real phone.
+
+**Seen from outside** (2026-12-30-a, 14:35 UTC): your new `packages/globe/test/steps.test.ts` was written over a file of that name with eleven tests of `StepWalker` (T-295 and older: the steps of a family, houses, the river, the compass). They are back as `packages/globe/test/walk-steps.test.ts`, yours stays where it is. Both are green together. Before a new file: `ls` first.
