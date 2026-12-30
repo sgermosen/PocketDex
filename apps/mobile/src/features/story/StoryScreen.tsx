@@ -49,6 +49,8 @@ export function StoryScreen({ params }: { params: Screens['story'] }) {
   const top = insets.top + SPACE.small + head;
   const bottom = insets.bottom + talk;
   const portrait = Math.min(PORTRAIT.most, width * 0.72, (height - top - bottom) * 0.86);
+  /** Very large letters leave no room for a drawing: then the stage shows whatever it has. */
+  const drawn = (missing || noModel) && portrait >= PORTRAIT.least;
   // one picture for the whole story: a curtain in the middle of a sentence would be the loudest thing in it
   useStage(
     place && told
@@ -57,7 +59,7 @@ export function StoryScreen({ params }: { params: Screens['story'] }) {
           realm: place.realm.id,
           creature: { key: GUARDIAN, speciesId: place.realm.guardian },
           mist: free ? 0 : 1,
-          painted: noModel,
+          painted: drawn,
         }
       : null,
     { covers: { top, bottom } },
@@ -89,7 +91,7 @@ export function StoryScreen({ params }: { params: Screens['story'] }) {
           </View>
         </View>
         <View style={styles.told}>
-          {(missing || noModel) && guardian && portrait >= PORTRAIT.least ? (
+          {drawn && guardian ? (
             <Animated.View
               style={[styles.picture, { bottom: talk }]}
               {...(missing ? {} : { entering: FadeIn.duration(260), exiting: FadeOut.duration(320) })}
