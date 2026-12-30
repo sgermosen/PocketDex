@@ -27,9 +27,9 @@ import {
 import { Below } from './Below.tsx';
 import { OfferCard, OfferPicture } from './OfferCard.tsx';
 import type { Buyer } from './store.ts';
-import { enoughToday, fits, kindOf, mine, onItsWay, shown, spentThisMonth, wayBack } from './store.ts';
+import { enoughToday, fits, isComing, kindOf, mine, onItsWay, shown, spentThisMonth, wayBack } from './store.ts';
 import type { Books, Till } from './use-till.ts';
-import { booksNow, usePrices } from './use-till.ts';
+import { booksNow, problemNow, usePrices } from './use-till.ts';
 import { Who } from './Who.tsx';
 
 type Refusal = { offer: OfferId; is: 'limit' | 'notOnSale' } | { offer: OfferId; is: 'problem'; error: unknown };
@@ -61,7 +61,9 @@ export function Open({ books, till, wanted }: { books: Books; till: Till; wanted
     if (!person) return null;
     const name = t.nickname(person.nickname);
     if (mine(offer, buyer(person.playerId), orders, now))
-      return t(onItsWay(offer, person.playerId, orders, now) ? 'familyStore.coming' : 'familyStore.has', { name });
+      return t(isComing(offer, buyer(person.playerId), orders, now) ? 'familyStore.coming' : 'familyStore.has', {
+        name,
+      });
     if (enoughToday(offer, buyer(person.playerId), orders, now)) return t('familyStore.enough', { name });
     return null;
   }
@@ -77,15 +79,18 @@ export function Open({ books, till, wanted }: { books: Books; till: Till; wanted
     const price = prices[offer.id];
     if (!one || !price || paying.current) return;
     setRefusal(null);
-    const { orders } = booksNow() ?? books;
-    const [who, at] = [buyer(forId), services.clock.now()];
-    if (mine(offer, who, orders, at) || enoughToday(offer, who, orders, at)) return;
     paying.current = true;
     setBusy(offer.id);
     const name = t.nickname(one.nickname);
     try {
-      // another grown-up may have changed the limit a moment ago, or money came back: only a no with new numbers is a no
-      if (!hasRoom(offer, forId)) await till.look();
+      // another grown-up may have bought the same a moment ago, or chosen to pay it with cash, and this page knows nothing of it
+      await till.look();
+      const problem = problemNow();
+      if (problem) throw problem;
+      const { orders, purchases } = booksNow() ?? books;
+      const [who, at] = [buyer(forId), services.clock.now()];
+      // the page says it by itself
+      if (purchases === 'off' || mine(offer, who, orders, at) || enoughToday(offer, who, orders, at)) return;
       if (!hasRoom(offer, forId)) {
         feel.softNo();
         return setRefusal({ offer: offer.id, is: 'limit' });

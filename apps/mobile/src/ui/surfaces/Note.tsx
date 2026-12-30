@@ -1,6 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
+import { Live } from '../text/Live.tsx';
 import { Words } from '../text/Words.tsx';
 import { mix } from '../theme/colour-math.ts';
 import { colours } from '../theme/colours.ts';
@@ -22,12 +23,12 @@ const GROWS_ON_LOW = 1.25;
 export function Note({ text, icon = 'postman', testID = 'note' }: NoteProps) {
   const low = useFreeWindow().height < 640;
   return (
-    <View style={styles.note} accessibilityLiveRegion="polite" testID={testID}>
+    <Live style={styles.note} says={text} testID={testID}>
       <Icon name={icon} size={40} />
       <Words kind="strong" maxFontSizeMultiplier={low ? GROWS_ON_LOW : TYPE.strong.grow} style={styles.words}>
         {text}
       </Words>
-    </View>
+    </Live>
   );
 }
 

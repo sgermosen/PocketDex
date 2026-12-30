@@ -97,6 +97,8 @@ Apple Server Notifications v2 / Google real-time notifications ─► a paid ord
 - Family cap per calendar month, default 10 US dollars, ceiling 30. Raising it takes effect after 24 hours. An order that nobody has paid counts for
   an hour, or until the payment sheet is closed. One that waits for cash or for the yes of somebody else counts for three days: the phone says so
   (`POST /v1/shop/orders/:id/waits`), and as long as it may still cost money the limit knows it.
+  Every grown-up of the family sees that it waits (`waits` in `GET /v1/shop/orders`), and the app looks there before every payment: nobody pays for the
+  same thing a second time without having been asked.
 - Paid twice, or paid for somebody who is gone: what somebody has already is never delivered a second time. The order stays *paid* with a note for the
   support team, the phone hears `receiptUsed` and never finishes that payment, so Google gives the money back by itself after three days. Apple does
   not: the app names our address, and we help the family to ask Apple.

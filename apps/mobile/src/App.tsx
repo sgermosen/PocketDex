@@ -35,6 +35,7 @@ import { useDevice, useGame } from './state/index.ts';
 import { startStores } from './state/start.ts';
 import { connectUi } from './ui/bridge.ts';
 import { useFloor } from './ui/keyboard.ts';
+import { useReader } from './ui/reader.ts';
 import { fingerAt } from './ui/shell/flights.ts';
 import { RewardFlights } from './ui/shell/RewardFlight.tsx';
 import { Dialogs, useAsking } from './ui/surfaces/Dialog.tsx';
@@ -97,6 +98,7 @@ function Look({ children }: { children: React.ReactNode }) {
   const realm = useMemo(() => realmColours(theme), [theme]);
   const language = useDevice((d) => d.locale);
   const { calmMotion, leftHanded, bigButtons, readAloud } = useDevice((d) => d.settings);
+  const reader = useReader();
   return (
     <ThemeProvider
       realm={realm}
@@ -104,7 +106,8 @@ function Look({ children }: { children: React.ReactNode }) {
       calmMotion={calmMotion}
       leftHanded={leftHanded}
       bigButtons={bigButtons}
-      readAloud={readAloud}
+      // two voices at once are none: whoever has a reader on hears that one, and ours only after a touch
+      readAloud={readAloud && !reader}
     >
       {children}
     </ThemeProvider>

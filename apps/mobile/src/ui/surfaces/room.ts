@@ -13,6 +13,8 @@ export interface Room {
   bottom: number;
   /** Asked in the moment of a touch: the glass shows a screen a little longer than it is open, and a quick finger reaches it again. */
   inFront?: () => boolean;
+  /** The screen has come in, and the reader of the phone has found its title: what appears from now on is news (ui/text/live.ts). */
+  stands?: () => boolean;
   /** The title. Screen readers start there when the screen has come in. */
   heading?: RefObject<ComponentRef<typeof Text> | null>;
   /** The screen hides the 3D picture completely, so the stage may rest. */

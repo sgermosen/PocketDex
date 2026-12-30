@@ -7,6 +7,7 @@ import type { IconName } from '../icons/names.ts';
 import { useTyping } from '../keyboard.ts';
 // a phone has another file for this, so the import has no ending
 import { useLetters } from '../text/letters';
+import { Live } from '../text/Live.tsx';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
 import { SHADOW, SPACE, TOUCH } from '../theme/tokens.ts';
@@ -88,29 +89,34 @@ export function TextField({ label, hint, problem, icon, end, ref, ...input }: Te
         />
         {end}
       </View>
-      {note ? (
-        <View style={styles.note}>
-          {problem ? <Icon name="sign-careful" size={20} color={colours.careful} /> : null}
-          <Words
-            kind="label"
-            color={problem ? 'ink' : 'soft'}
-            style={styles.grow}
-            accessibilityLiveRegion={problem ? 'polite' : 'none'}
-          >
-            {note}
-          </Words>
-        </View>
+      {/* it is there before there is a problem: Android is silent about a place that appears together with its words */}
+      <Live says={problem ?? null} style={problem ? styles.note : styles.nothing}>
+        {problem ? (
+          <>
+            <Icon name="sign-careful" size={20} color={colours.careful} />
+            <Words kind="label" color="ink" style={styles.grow}>
+              {problem}
+            </Words>
+          </>
+        ) : null}
+      </Live>
+      {hint && !problem ? (
+        <Words kind="label" color="soft">
+          {hint}
+        </Words>
       ) : null}
     </View>
   );
 }
 
+/** Points between the name, the box and what stands below it. */
+const BETWEEN = 6;
 const LETTERS = 18;
 const GROWS = 1.5;
 /** A browser would draw a ring of its own into our box. */
 const NO_RING = Platform.OS === 'web' ? { outlineStyle: 'none' as 'solid' } : null;
 const styles = StyleSheet.create({
-  field: { gap: 6, alignSelf: 'stretch' },
+  field: { gap: BETWEEN, alignSelf: 'stretch' },
   box: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -136,5 +142,6 @@ const styles = StyleSheet.create({
     outlineWidth: 0,
   },
   note: { flexDirection: 'row', gap: 6, alignItems: 'center' },
+  nothing: { marginTop: -BETWEEN },
   grow: { flex: 1 },
 });

@@ -19,6 +19,7 @@ import { feel } from '../../ui/feel.ts';
 import { Icon } from '../../ui/icons/Icon.tsx';
 import { FirstMoments } from '../../ui/surfaces/FirstMoments.tsx';
 import { ScrollWindow } from '../../ui/surfaces/ScrollWindow.tsx';
+import { Live } from '../../ui/text/Live.tsx';
 import { useText } from '../../ui/text/useText.ts';
 import { Words } from '../../ui/text/Words.tsx';
 import { colours, vinyl } from '../../ui/theme/colours.ts';
@@ -143,7 +144,11 @@ function Sheet({ question }: { question: OpenQuestion }) {
               <Words kind={tight ? 'heading' : 'title'} align="center" testID="grown-up-sum" {...line}>
                 {sum}
               </Words>
-              <View style={[styles.answer, cramped && styles.answerCramped]} accessibilityLiveRegion="polite">
+              <Live
+                style={[styles.answer, cramped && styles.answerCramped]}
+                says={typed || (again ? t('common.button.tryAgain') : null)}
+                how="assertive"
+              >
                 {again ? (
                   <Words align="center" color="soft" testID="grown-up-again">
                     {t('common.button.tryAgain')}
@@ -153,7 +158,7 @@ function Sheet({ question }: { question: OpenQuestion }) {
                     {typed || ' '}
                   </Words>
                 )}
-              </View>
+              </Live>
             </View>
             <View
               style={[styles.keys, cramped && styles.keysCramped, resting && styles.resting]}

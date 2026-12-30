@@ -435,6 +435,8 @@ export interface OrderInfo {
   status: 'created' | 'paid' | 'granted' | 'refunded' | 'failed' | 'expired';
   /** Paid, and it can never arrive: it is there already, or the player has left. The money goes back. */
   needless?: true;
+  /** Cash, or the yes of somebody else: it may still cost money. Whoever pays for the same thing now pays twice. */
+  waits?: true;
   createdAt: number;
   provider: StoreProvider;
 }

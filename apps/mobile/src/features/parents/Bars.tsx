@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { services } from '../../services/index.ts';
-import { colours, glide, mix, SPACE, useSize, useText, useTheme, Words } from '../../ui/index.ts';
+import { Live, colours, glide, mix, SPACE, useSize, useText, useTheme, Words } from '../../ui/index.ts';
 import type { Measure } from './report.ts';
 import { bars, dayName, dayText, measureText } from './report.ts';
 
@@ -62,15 +62,17 @@ export function Bars({ days, now, measure }: BarsProps) {
     setDay(days[at]!.dayKey);
   };
 
+  const spoken = t('parents.report.day', { day: name, numbers: said[chosen]! });
   return (
     <View style={styles.all}>
       {/* as high as the longest day needs, so that the bars stay where they are while a finger slides over them */}
-      <View
+      <Live
         testID="day-line"
         accessible
         accessibilityRole="text"
-        accessibilityLabel={t('parents.report.day', { day: name, numbers: said[chosen]! })}
-        accessibilityLiveRegion="polite"
+        accessibilityLabel={spoken}
+        says={spoken}
+        how="assertive"
       >
         <Words kind="label" align="center" color="soft" lines={1}>
           {name}
@@ -85,7 +87,7 @@ export function Bars({ days, now, measure }: BarsProps) {
             </Words>
           </View>
         </View>
-      </View>
+      </Live>
       {/* one place to touch for all days: thirty of them are too thin for a thumb, but a finger can slide over them */}
       <View
         {...glass}

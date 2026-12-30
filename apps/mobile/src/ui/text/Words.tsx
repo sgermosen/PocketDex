@@ -9,6 +9,7 @@ import { TYPE } from '../theme/type.ts';
 import { plainText } from './hyphens.ts';
 // a phone has other files for these four, so the imports have no ending
 import { useLetters } from './letters';
+import { useLive, wordsOf } from './live.ts';
 import { useShrink } from './shrink';
 import { together } from './together';
 import { useWhole } from './whole';
@@ -62,6 +63,9 @@ export const Words = memo(function Words({
   const joined = several && !rest.selectable ? together(children) : children;
   const hyphens = joined !== children;
   const said = plainText(children);
+  const region = rest.accessibilityLiveRegion;
+  const isLive = region === 'polite' || region === 'assertive';
+  const live = useLive(isLive ? (rest.accessibilityLabel ?? said ?? wordsOf(children)) : null, isLive ? region : 'polite');
   // several pieces are a new list with every picture, and a new text begins with large letters again
   const whole = useWhole(said ?? children, most, asked, several, hyphens);
   const by = ours ? Math.min(asked, whole.most) : 1;
@@ -89,6 +93,7 @@ export const Words = memo(function Words({
       // the sign that keeps a word together is for the eyes, and not every voice knows it
       {...(hyphens && said && Platform.OS !== 'web' ? { accessibilityLabel: said } : {})}
       {...rest}
+      {...(isLive ? { accessibilityLiveRegion: live } : {})}
       allowFontScaling={!ours}
       maxFontSizeMultiplier={whole.most}
       {...(whole.onTextLayout ? { onTextLayout: whole.onTextLayout } : {})}

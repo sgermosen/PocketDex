@@ -6,8 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, ZoomIn } from 'react-native-reanimated';
 import { services } from '../../services/index.ts';
-import {
-  alpha,
+import { doubleTap, alpha,
   colours,
   Drawn,
   feel,
@@ -18,8 +17,7 @@ import {
   TOUCH,
   useSize,
   useText,
-  useTheme,
-} from '../../ui/index.ts';
+  useTheme } from '../../ui/index.ts';
 import type { FrameId } from './frames.ts';
 import { frameMarks } from './frames.ts';
 import { Marks } from './Marks.tsx';
@@ -299,8 +297,7 @@ function Glued({ sticker, width, tall, chosen, onChoose, onMove }: GluedProps) {
           place: t(`photo.place.${cornerOf(sticker, tall)}`),
         })}
         aria-selected={chosen}
-        accessibilityActions={[{ name: 'activate' }]}
-        onAccessibilityAction={choose}
+        {...doubleTap(choose)}
         testID={`sticker-${id}`}
       >
         {chosen ? <View style={[styles.chosen, { borderRadius: touch }]} /> : null}

@@ -6,6 +6,7 @@ import { ProgressRibbon } from '../game/ProgressRibbon.tsx';
 import { Wick } from '../game/Wick.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
+import { Live } from '../text/Live.tsx';
 import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
 import { mix } from '../theme/colour-math.ts';
@@ -27,13 +28,7 @@ export function Loading({ text, share, size = 96 }: LoadingProps) {
   const t = useText();
   const words = text ?? t('common.network.loading');
   return (
-    <View
-      style={styles.middle}
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityLabel={words}
-      accessibilityLiveRegion="polite"
-    >
+    <Live style={styles.middle} says={words} accessible accessibilityRole="progressbar" accessibilityLabel={words}>
       <Wick size={size} />
       <Words kind="strong" align="center">
         {words}
@@ -43,7 +38,7 @@ export function Loading({ text, share, size = 96 }: LoadingProps) {
           <ProgressRibbon value={share} label={words} />
         </View>
       )}
-    </View>
+    </Live>
   );
 }
 

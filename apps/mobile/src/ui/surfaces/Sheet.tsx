@@ -4,6 +4,7 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
+import { doubleTap } from '../double-tap.ts';
 import { feel } from '../feel.ts';
 import { TypingProvider, useRoomToType } from '../keyboard.ts';
 import { useText } from '../text/useText.ts';
@@ -108,7 +109,7 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
             accessibilityLabel={closeLabel}
             accessibilityRole="button"
             accessible
-            onAccessibilityTap={close}
+            {...doubleTap(close)}
           >
             <View style={styles.toggle}>
               <View style={styles.hole} />

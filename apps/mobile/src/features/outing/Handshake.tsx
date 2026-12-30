@@ -12,8 +12,7 @@ import { useSleepyBattery } from '../../state/battery.ts';
 import { useDusk } from '../../state/dusk.ts';
 import { useGame } from '../../state/index.ts';
 import { wayOf } from '../../state/way.ts';
-import {
-  Button,
+import { Live, Button,
   ECLIPSE_SIGN,
   FirstMoments,
   GrownUpLine,
@@ -28,8 +27,7 @@ import {
   useCrowded,
   useSize,
   useText,
-  useTheme,
-} from '../../ui/index.ts';
+  useTheme } from '../../ui/index.ts';
 import type { Spot } from './LightRun.tsx';
 import { LightRun } from './LightRun.tsx';
 
@@ -242,11 +240,12 @@ export function HandshakeScreen() {
           <Animated.View exiting={FadeOut.duration(260)} style={styles.play}>
             {/* large letters on a low screen: Wick's first sentence needs the room, and hearts fill up only while somebody holds */}
             {roomy < 0.7 && !held.big && !held.small ? null : (
-              <View
+              <Live
                 style={styles.beats}
                 accessible
-                accessibilityLiveRegion="polite"
                 accessibilityLabel={t('outing.handshake.beats', { have: beats, need: BEATS })}
+                says={t('outing.handshake.beats', { have: beats, need: BEATS })}
+                how="assertive"
               >
                 {Array.from({ length: BEATS }, (_, i) => (
                   <View key={i} style={styles.beat}>
@@ -261,7 +260,7 @@ export function HandshakeScreen() {
                     ) : null}
                   </View>
                 ))}
-              </View>
+              </Live>
             )}
             <View style={styles.pads}>
               {pads.map((thumb, i) => (

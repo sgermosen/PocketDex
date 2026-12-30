@@ -39,9 +39,10 @@ export interface OrderRow {
   transaction_id: string | null;
   created_at: number;
   finished_at: number | null;
+  waits_until: number | null;
 }
 export const ORDER_COLUMNS =
-  'id, family_id, player_id, offer_id, offer, price_cents, provider, status, transaction_id, created_at, finished_at';
+  'id, family_id, player_id, offer_id, offer, price_cents, provider, status, transaction_id, created_at, finished_at, waits_until';
 
 export const orderInfo = (r: OrderRow): OrderInfo => ({
   id: r.id,
@@ -88,7 +89,9 @@ export class Orders {
     this.stores = stores;
   }
 
+  /** For every grown-up of the family the same: no phone may know less about money than another one. */
   async list(session: PlayerSession): Promise<OrderInfo[]> {
+    const now = this.base.clock.now();
     const rows = await this.base.db.query<OrderRow>(
       `SELECT ${ORDER_COLUMNS} FROM orders WHERE family_id = $1 ORDER BY created_at DESC, id LIMIT 200`,
       [session.familyId],
@@ -96,6 +99,9 @@ export class Orders {
     return Promise.all(
       rows.map(async (row) => {
         const order = orderInfo(row);
+        // the job calls it expired after an hour, and it can be paid all the same
+        if ((order.status === 'created' || order.status === 'expired') && (row.waits_until ?? 0) > now)
+          return { ...order, waits: true };
         // "on its way" would never come true
         return order.status === 'paid' && (await this.isInVain(order, row.offer))
           ? { ...order, needless: true }

@@ -7,6 +7,7 @@ import { CAST_COLOURS } from '../icons/cast.ts';
 import type { Face } from '../icons/expression.ts';
 import { useRoom } from '../surfaces/room.ts';
 import { useCrowded } from '../text/crowded.ts';
+import { Live } from '../text/Live.tsx';
 import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
@@ -106,11 +107,14 @@ export function Speaker({
     />
   );
   const words = (
-    <Animated.View key={text} entering={FadeIn.duration(calm ? 0 : 220)}>
-      <Words kind="strong" accessibilityLabel={`${name}. ${text}`} accessibilityLiveRegion="polite">
-        {text}
-      </Words>
-    </Animated.View>
+    // around the words and not on them: those are new ones every time, and Android is silent about whatever is new itself
+    <Live says={silent ? null : `${name}. ${text}`}>
+      <Animated.View key={text} entering={FadeIn.duration(calm ? 0 : 220)}>
+        <Words kind="strong" accessibilityLabel={`${name}. ${text}`}>
+          {text}
+        </Words>
+      </Animated.View>
+    </Live>
   );
   const bubble = (
     <View style={(!below || crowded) && styles.shrinks}>

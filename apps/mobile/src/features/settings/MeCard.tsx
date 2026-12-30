@@ -5,8 +5,7 @@ import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
-import {
-  Button,
+import { Live, Button,
   FirstMoments,
   Heard,
   Icon,
@@ -18,8 +17,7 @@ import {
   TOUCH,
   useText,
   useTheme,
-  Words,
-} from '../../ui/index.ts';
+  Words } from '../../ui/index.ts';
 import { TYPE } from '../../ui/theme/type.ts';
 import { HelpPicture, HelpTray } from './HelpTray.tsx';
 import { useAnswer } from './voice.ts';
@@ -85,17 +83,18 @@ export function MeCard() {
                   label={levelText}
                 />
                 <View style={below ? undefined : styles.names}>
+                  <Live says={t.nickname(name)}>
                   <Animated.View
                     key={name}
                     entering={
                       old === null || calm ? FadeIn.duration(200) : ZoomIn.springify().damping(12).stiffness(260)
                     }
-                    accessibilityLiveRegion="polite"
                   >
                     <Words kind="heading" accessibilityRole="text" testID="my-name">
                       {t.nickname(name)}
                     </Words>
                   </Animated.View>
+                  </Live>
                   <Words kind="label" color="soft" aria-hidden>
                     {levelText}
                   </Words>

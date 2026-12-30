@@ -27,6 +27,8 @@ const books = createLoaded<Books | null>(null, async () => {
 });
 /** As they are at this moment. A page that somebody left open over night remembers the ones from yesterday. */
 export const booksNow = (): Books | null => books.shelf.getState().seen.value;
+/** Why the newest look did not get an answer. Whoever cannot see what the others have bought must not pay. */
+export const problemNow = (): unknown => books.shelf.getState().seen.error;
 const prices = createLoaded<Readonly<Record<string, StorePrice>>>({}, () =>
   payments.prices(forMoney(useGame.getState().content.offers).map(({ id }) => id)),
 );

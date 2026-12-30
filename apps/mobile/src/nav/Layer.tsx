@@ -75,10 +75,17 @@ export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
     here.value = shown && !sheet ? withDelay(70, way) : way;
   }, [shown, leaving, sheet, key, here]);
 
+  const isRead = useRef(false);
   useEffect(() => {
     if (!front) return;
-    const timer = setTimeout(() => readFrom(heading.current ?? box.current), 380);
-    return () => clearTimeout(timer);
+    const timer = setTimeout(() => {
+      readFrom(heading.current ?? box.current);
+      isRead.current = true;
+    }, 380);
+    return () => {
+      clearTimeout(timer);
+      isRead.current = false;
+    };
   }, [front]);
 
   const style = useAnimatedStyle(() => ({
@@ -91,6 +98,7 @@ export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
   const tab = def?.tab !== undefined;
   const onCover = useCallback((covers: boolean) => moves.cover(key, covers), [key]);
   const inFront = useCallback(() => frontOf(navStore.getState().stack)?.key === key, [key]);
+  const stands = useCallback(() => isRead.current, []);
   const room = useMemo(
     (): Room => ({
       kind: sheet ? 'sheet' : 'full',
@@ -98,10 +106,11 @@ export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
       top: hud && !sheet ? HUD_HEIGHT : 0,
       bottom: tab && !sheet ? TAB_BAR_HEIGHT + insets.bottom : 0,
       inFront,
+      stands,
       heading,
       onCover,
     }),
-    [sheet, tall, hud, tab, insets.bottom, inFront, onCover],
+    [sheet, tall, hud, tab, insets.bottom, inFront, stands, onCover],
   );
   const around = useMemo(() => ({ key, front }), [key, front]);
   const onGone = useCallback(() => moves.gone(key), [key]);

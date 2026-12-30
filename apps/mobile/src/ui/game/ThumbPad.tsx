@@ -11,6 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
+import { doubleTap } from '../double-tap.ts';
 import { Words } from '../text/Words.tsx';
 import { mix } from '../theme/colour-math.ts';
 import { colours } from '../theme/colours.ts';
@@ -148,8 +149,7 @@ export function ThumbPad({ label, size, held, onHold, onPlace, toggles, turn, te
             accessibilityLabel={label}
             aria-checked={held}
             // a screen reader cannot hold two places: its double tap puts the thumb down and lifts it again
-            accessibilityActions={[{ name: 'activate' }]}
-            onAccessibilityAction={() => hold(!held)}
+            {...doubleTap(() => hold(!held))}
             testID={testID}
           >
             {pad}

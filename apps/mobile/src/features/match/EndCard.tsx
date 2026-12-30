@@ -2,8 +2,7 @@ import type { GameContent, Grant, Species } from '@game/core';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
-import {
-  Button,
+import { tellListener, Button,
   Card,
   Hearts,
   Portrait,
@@ -14,10 +13,8 @@ import {
   toSay,
   useText,
   useTheme,
-  Words,
-} from '../../ui/index.ts';
+  Words } from '../../ui/index.ts';
 import type { Friend } from './people.ts';
-import { tellListener } from './use-ease.ts';
 
 export interface Outcome {
   won: boolean;

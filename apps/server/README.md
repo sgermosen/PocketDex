@@ -247,6 +247,7 @@ without a restart. Without a folder the list is empty and the app plays with wha
   payment sheet was closed, never while the store still decides. A late receipt is honoured all the same.
 - An order that waits for cash or for the yes of somebody else counts for three days: `POST /v1/shop/orders/:id/waits`, as soon as the store says so.
   Google gives up a payment in cash after three days, Apple a question to the family after one.
+  For so long `GET /v1/shop/orders` says `waits: true` to every grown-up of the family, whatever the status. Ask it right before each payment.
 - An order is delivered and finished by whatever comes first, the receipt of the phone or Google's own message, and the job `orders` repeats
   what fails. So the phone may hear from Google that its purchase is finished already: once our server says `granted`, that is no error.
   After `receiptUsed` never finish the purchase: somebody may have paid twice, and Google gives only the money of an unfinished one back.

@@ -66,11 +66,14 @@ export const familyStore = {
     google: 'Google sends the money back by itself after three days.',
     apple: 'Ask Apple for the money: reportaproblem.apple.com',
   },
-  /** The same thing for the same person is not finished yet, and somebody touches the price once more. */
+  /**
+   * The same thing for the same person is not finished yet, and somebody touches the price once more. Perhaps it was the other grown-up who has
+   * chosen it, and whoever reads this has not paid anything: every sentence has to be true for both.
+   */
   again: {
-    title: 'The first one is still on its way',
-    text: 'It comes to {name} by itself as soon as it is paid. If you pay again, you pay for it twice.',
-    yes: 'Pay again',
+    title: 'It is already on its way',
+    text: 'Somebody in your family has chosen it. It comes to {name} by itself as soon as it is paid. If you pay now as well, your family pays twice.',
+    yes: 'Pay anyway',
     no: 'I will wait',
   },
   /** Below every reason why nothing was bought. */
