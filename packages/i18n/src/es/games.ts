@@ -18,7 +18,7 @@ export const games = {
     heart: 'Un corazoncito con frío. Frótalo para darle calor.',
   },
   statue: {
-    say: 'Apoya un dedo aquí.\nMuy, muy quieto...',
+    say: 'Apoya un dedo\u00a0aquí.\nMuy, muy quieto...',
     look: 'Sin tocar... ¿Quién\u00a0se\u00a0asoma?',
     hand: 'Apoya un dedo aquí sin moverlo',
   },

@@ -94,129 +94,36 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 - [x] Tests run every model over all three helpers and five rarities: perfect play = 1, no touch = 0 (except statue with B), each one ends after at most `seconds + 1` s, small mistakes cost a little and never everything
 - [x] e2e plays each game once from the gallery with the mouse, normal and with big buttons, and reads a score of at least 0.8
 - [x] Pictures of all eight, normal, big and calm, at 320 and 390 points in both languages, looked at: a child who cannot read knows what to do
-- [x] `npm run check` is green: run 52705679083 of `ci.yml` on GitHub, commit `77f04f2`, 30 December 07:45 UTC, with everything of the games
-
-## Seen on GitHub
-Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: seven games are green, also the pictures with a negative size are gone. Still red: "a game waits while something else lies over it" (`e2e/games.spec.ts:110`): "Rest a finger here" is never found (`e2e/support/games.ts:87`), four and a
-half minutes.
-Repaired: the test laid the settings over the game, and that screen (T-073) does not exist yet, so its "back" closed the game itself. It takes a page of the gallery now and looks whether the game is really covered. Then it
-found a real fault, see *A screen that wakes up* below.
-Run 52661397443 (commit `a2a0556`, 02:16 UTC) was red at the same place, but it still had the old test. All other games are green there.
+- [x] `npm run check` is green: run 52705679083 of `ci.yml` on GitHub, commit `77f04f2`, 30 December 07:45 UTC
 
 ## Where it stands
-**Works:** all eight games can be played for real (`src/games/SoothingGame.tsx`, table `GAMES`), each of them with gestures and with big buttons. Rules in `models/` with their numbers in `numbers.ts`; layouts that a test can
-measure in `breathing.ts`, `strings.ts`, `dance-floor.ts`, `nursery.ts`, `sky.ts`; what all games share in `Play.tsx`, `round.ts`, `clock.ts`, `room.ts`, `parts/`; the gallery page `games/<id>/<helper>/<rarity>`; texts in both
-languages. `test/games/` plays every rule with a perfect hand, with nobody and with small mistakes, and measures the layouts on six screens (`rooms.ts`), each alone and inside of a meeting. Toys grow with the room on a tablet.
-All eight were looked at on 320, 390 and 820 points, normal, big and calm, in both languages and in a real meeting, and on 30 December each of them once over the real 3D stage, in the middle of the game: the friend can be seen through the Mist
-behind every toy, and only a bubble on its way up passes in front of its face.
+All eight games are built, and somebody who had not built them has played them. A meeting (T-033) and the welcome (T-030) play them, and the gallery opens each of them: `games/<id>/<helper>/<rarity>`.
 
-`e2e/games.spec.ts` plays every game in the browser with a gesture, with big buttons and in calm motion, on three sizes, with the hands and the held time of `e2e/support/games.ts`. All of it was played once more on 30 December,
-after the games had learned to follow the finger that plays (`parts/finger.ts`), and all eight with a gesture and everything special once more at 09:00 to 09:17 UTC, after T-274 had given the frame its new way to ask for its size (`useRoomOfGame` in `Play.tsx`).
+**Where to look.** `SoothingGame.tsx` has the table of all eight. `Play.tsx`, `round.ts`, `clock.ts` and `parts/` are what they share. Rules are in `models/`, all numbers in `numbers.ts`, layouts that a test can measure in `room.ts`, `breathing.ts`, `strings.ts`, `dance-floor.ts`, `nursery.ts` and `sky.ts`, and `toys/` only draws.
+`test/games/` plays every rule with a perfect hand, with nobody and with small mistakes, and measures the layouts on six screens. `e2e/games.spec.ts` plays all of them in the browser, where time only passes when the test says so (`e2e/support/games.ts`): a busy computer draws few pictures, and a hand in real time would sometimes fail.
 
-**The real Android app has shown all eight** (run `phone-my9ohntx` of T-261, 30 December, 05:31 to 05:46 UTC, on an emulator of GitHub, pictures and log were read). No crash. Lanterns, string, moon, cradle, stars, arrows, cushions, mat, small lights, Wick,
-letters, the night and the warm light are the same as in the browser. A message of the emulator covered the middle of every picture. Two things were different, and neither is a fault of a game:
-- **"That is enough" was 131 points high instead of 56**, as high as Wick and the button together. Phones stretch a button that is only as wide as its word. Since 07:12 UTC the box of every toy asks them to lay out like a browser (`ui/controls/Toy.tsx`, T-099). Calculated with the
-  layout engine of React Native itself (`node_modules/react-native/ReactCommon/yoga`) for exactly this place: 131 before, 56 now. The run `phone-my9uc0v9` (08:00 to 08:30 UTC) has shown it: 56 in *Tickle Bubbles* and *Lullaby*, and the friend stands where it should, since
-  the camera listens (T-261). *Tippy Tap* and *Copycat* were over before the picture was taken, that emulator is slow
-- **Nothing that Skia paints is there:** the felt heart, the Mist of the statue, sparks and the trail of the finger. The emulator translates the app from arm64, because the AR library exists for nothing else, and its translator does not know three functions of
-  the driver ANGLE (`berberis: eglGetProcAddress("glMultiDraw...ANGLE") failed`, then `GrDirectContexts::MakeGL failed`). A real phone translates nothing. The simulator of the iPhone can show them: `npm run look -- iphone -g game`
+**Decided, and why.** What concerns one line of code stands beside it. The long list, with every small thing: `git show 7e96167:tasks/T-034-build-the-eight-soothing-games.md`
+- **One clock for the picture and for the rules.** It runs on the UI thread, a frame counts 100 ms at most, and whatever moves is a function of it: the ring that a child sees is the ring that is judged, on a slow phone, too. There is no timer, so a game that is taken away calls nothing
+- **Slower than planned.** *Warm Heart*: 1.5 steps a second at most, with three it was full after two seconds and wild hands won. *Lullaby*: a swing takes 0.8 s instead of 0.6. *Big Breaths* with big buttons: a touch shortly before the change belongs to the change, because whoever sees it coming is not late
+- **Calm motion** plays *Tippy Tap* and *Tickle Bubbles* like with big buttons (`calmIsBig`): nothing closes in and nothing flies. The other six differ only in what moves
+- **The score is never shown.** A small light is lit for every step that was worth anything, hearts come when something has worked, and otherwise the game only fades. *Show me again* costs no time
+- **The finger that plays, not the first one** (`fingers.ts`, `parts/finger.ts`): people tap with two thumbs in turn, or hold the phone with one on the glass. The gesture never becomes active, because Android switches off all ordinary buttons as long as an active one lasts
+- **For a screen reader** every toy is one button below the glass (`parts/Handle.tsx`), never inside of `pointerEvents="none"`: Android passes nothing on to such a view. The double tap goes through `doubleTap()` of the UI kit, because the two systems tell it differently
+- **The room is asked for, not told,** and only when the screen stands still (`useRoomOfGame`): on Android the report of a size gets lost when something moves (T-274). The upper corners belong to the way out. Night and Mist cover the whole window, so they have no edge
+- **What Wick says, "That is enough" and the toys have their own places** (`head` in `room.ts`, from the size of the letters): a finger that chased a bubble behind the button ended the game. With large letters on a narrow phone the button lies beside his face, below his words it hid nearly the whole lantern
+- **Gentle for eyes, hands and ears:** all lanterns together never flash more than three times in a second (`ROW.flashes`, [safety concept](../docs/legal/SAFETY_CONCEPT.md)), the hand feels one touch every 80 ms at most (`parts/nudge.ts`), and Wick ends every sentence (`LULLABY.whispers`)
+- **Canvases that fall asleep forget their picture** (`src/fx/forget-pictures.ts`): a screen that woke up drew one that was thrown away, and stumbled. That helps every screen with Mist on it
 
-**`npm run check` is green on GitHub** (run 52705679083, commit `77f04f2`, 07:45 UTC, all steps). After it only the effects have learned to ask for their size (see *Nobody has to tell the Mist*): run 52714221894, commit `61d415e`, 08:43 UTC, 6,122 tests passed, and
-what was red there belongs to others (the console, a document, the pictures for the stores). On the tree that everybody works on it was never green as a whole, because somebody is always in the middle of a file.
+**The second pair of eyes** (30 December, 08:30 to 11:10 UTC) played all eight in real meetings: as a little helper, left-handed, in calm motion with big buttons, with letters from 1.15 to 2 times, read aloud, on 320, 360, 390 and 820 points, folded, square and lying, in both languages, and once each over the real 3D stage. In the gallery it played calm motion to the end as well. The
+app was closed in the middle, somebody walked on, said *Later* and came back, touched everything twice, and played without network over midnight and while the globe fell asleep: all of this was well. Repaired, with a test unless it says something else:
+- the glove pointed at the bubble with a cold for a sixth of the time; the last step and the joy were two touches in the hand at once; bubbles and the arrow that dances up went behind "That is enough"
+- lanterns and cradle had a size below nothing for one picture when a window changed; the word on the lantern was a dot on phones with the largest letters; night and Mist went out like a lamp when nobody had played
+- whoever rocked too fast heard only halves of sentences; a wild hand saw six flashes a second. Filmed since then with six touches a second: no place of the screen has more than three, in all eight games
+- with a switch or a screen reader the feet did not hop and the pads did not go down, only the rules knew about it (no test)
 
-**Missing:** a second pair of eyes. In calm motion the browser plays each game only to its middle: the rules are the same as in the other two ways, and the unit tests play them to the end.
-Nobody has held a game in the hand on a real phone yet: whether the frames are smooth there and how the touches feel is not known.
+**In the real Android app** all eight were seen on an emulator (T-261, 30 December, before these repairs): the same as in the browser, without what Skia paints (the felt heart, the Mist of the statue, sparks). That emulator cannot draw it.
 
-**Next step:** somebody else plays all eight from the gallery (`games/<id>/<helper>/<rarity>`), best on an old phone, and looks at the pictures of the iPhone (`npm run look -- iphone -g "game-warm-heart|game-statue|game-tippy-tap|game-copycat"`, then the
-other four).
+**Checks.** The verify command is green, in parts because the machine is shared. `npm run check` on GitHub, run 52734677194 (commit `cdf1668`, 10:51 UTC, with everything of the games): 6,508 tests are green, one of the stage was red and is repaired.
 
-### The second pair of eyes (30 December, from 08:30 UTC)
-Plays all eight in a real meeting, in the ways of the task and at the worst moments. Repaired so far, each with a test:
-- **tickle-bubbles with big buttons:** the glove pointed at the bubble with a cold for a sixth of the time, and jumped with every bubble. It points at one that laughs, for the whole life of this bubble (`asks` in the model)
-- **One touch in the hand every 80 ms at most** (`parts/nudge.ts`): the last step and the joy came in the same moment in seven games, and two fingers in the bubbles as well
-- **Nothing flies or dances behind "That is enough"** (`HEAD` in `room.ts`): a finger that chased a bubble there ended the game, and the arrow that dances up could not be seen on the smallest phone
-- **A window that changes in the middle of a game** gave lanterns and cradle a size below nothing for one picture: hands always keep 144 points (`roomOf`)
-- **big-breaths with the largest letters:** the word on the lantern was a dot on a phone, its line was higher than its tag (`WORD` in `breathing.ts`)
-- **lullaby read aloud:** whoever rocked too fast heard only halves of sentences, one every three seconds. Now Wick says the same in two ways, in turn, at most every five seconds and never into his first sentence
-- **The end without a score fades** (phase `fades`, a quarter of a second). Night and Mist went out like a lamp when nobody had played
-- **With large letters on a narrow phone "That is enough" lies beside Wick's face.** Below his words it hid the lantern of the breaths nearly completely on 320 points. The games know how far down his words reach (`head` in `room.ts`, from the letters of the phone), so bubbles, arrows and the shy eyes stay below them
-- **night-lights:** wrong lanterns flash twice in one second at most, all of them together (`ROW.flashes`), and the right one blinks once. A wild hand saw six flashes a second on one lantern and more on several, and the safety concept allows three. Filmed in the browser: with six touches a second no place of the screen has more than three, in all eight games
-- **With a switch or a screen reader** the feet hop and the pads go down as well. Before only the rules knew that something had happened
-
-### Decisions
-- **One clock for the picture and for the rules.** It runs on the UI thread, counts frames of at most 100 ms and tells the same milliseconds to the model. What moves is drawn as a function of this clock
-  (`breathAt`, `ringAt` are worklets that model and picture share), so the ring that a child sees is exactly the ring that is judged, on a slow phone, too. React only renders when something happens, never per frame
-- **big-breaths, B:** a touch up to 0.35 s before the change belongs to the change. Whoever sees it coming is not late, but a whole phase wrong otherwise. The better of the two ways to play counts, for each breath
-- **warm-heart:** at most 1.5 steps a second count, rubbed or touched (the plan said three touches). With three a second the heart of a little helper was full after 2 seconds: no time to wake up, and wild hands won
-- **lullaby:** a swing takes `0.8 / tolerance` s instead of 0.6, and a cushion can be touched once a second. With 0.6 the whole lullaby of a little helper lasted 1.7 s. A swing counts as soon as it is long and slow enough,
-  while the finger is still moving, so the cradle answers at once
-- **statue:** after ducking the same peek goes on where it stopped. With hands off (B) a touch makes it duck, but a finger that then rests still is forgiven: a hand that holds the phone must not end the game
-- **tippy-tap:** while it is in the air (0.35 s) it cannot hop again, and of several touches at one ring the best one counts. A touch without any ring is a hop for fun and costs nothing
-- **night-lights, B:** never the same lantern twice in a row, nobody could see that it was two. **copycat:** never three times the same move
-- **Show me again** takes no time from the game and shows only what is left
-- **tickle-bubbles:** exactly one of every five has a cold, never the first of them: so no game begins with a sneeze and no two come in a row
-- **The joy at the end** is timed by the same ticks and only comes when something has worked (score above 0). There is no timer anywhere, so a game that is taken away early calls nothing
-- **A small light for every step** is lit as soon as the step was worth anything. How bright would show the score, and that is never shown
-- **big-breaths:** arrow and word hang on the lantern, not on the pad: a thumb covers the pad. **"That is enough"** sits under Wick's bubble on the side of the thumb, far away from everything that is played with
-- **warm-heart:** the level line climbs faster at first than the warmth (the tip of a heart is thin), otherwise the first five seconds of rubbing showed nothing
-- **tippy-tap and tickle-bubbles** play their big-button way in calm motion as well (`calmIsBig`): nothing closes in and nothing flies. Normal, big and calm of the other six differ only in what moves
-- **tippy-tap:** the small lights are sewn on the mat. Around it they were a second ring next to the rope that closes
-- **night-lights and copycat:** Wick says two short sentences, each in its moment: "Watch..." and then "Now you!". The eye at the bottom, which says "look", becomes the button "Show me again". A touch while something is
-  shown means nothing and keeps the glove; the glove points at the first right one when it is the child's turn
-- **night-lights:** a lantern that is dark sleeps, one that is lit laughs, so the light is never told by colour alone. Its bell is its place on the string, rising from left to right: ears can remember the row, too. With big
-  buttons a longer row than four gets its own small lights around the button, because four lanterns cannot show how many are left
-- **copycat:** creatures have no movement to the left or right, so four plush arrows dance around the creature, and the button of the same direction goes down by itself. A wrong move only says "not now"
-  (`ui-soft-no`) and the right one begins to shine. "Show me again" lies on the side away from the thumb that plays
-- **lullaby:** the cradle hangs from the cord of the small stars, one of them lights up for every swing, and the evening gets darker. The song plays with every second swing only and gets quieter: every swing was too much
-- **statue:** two shy eyes blink in the Mist while it hides, so nobody thinks that the picture is broken, and it waves at each peek. With big buttons an eye lies where the hand print was, and no glove comes: doing nothing is right
-- **tickle-bubbles:** the first bubble laughs already, it hovers and waits for a finger; before that the picture was empty for up to four seconds. A finger only has to come near (two thirds of a bubble), and when two are near it means
-  the nearest. Every bubble that pops sounds a little higher than the one before
-- **Screen readers** get the main toy of every game as one button with `activate` (`parts/Handle.tsx`); what is held with a finger is a switch that says whether it is held. There is no way to detect a reader in the browser, so this is
-  always there and nothing else changes
-- **warm-heart:** the golden dust has a canvas only as high as it needs. Every canvas as large as the screen costs a weak phone, and the Mist is one already
-- **The gallery page** starts `games/<id>` at once, over the real scene of a meeting; mood, helper and rarity can be chosen after the first round
-- **The room knows the window.** The upper corners belong to the way out of the meeting (72 points), and they are counted from the edge of the window: in the meeting the game begins below the header, and counted twice they pushed
-  Wick 80 points down on the smallest phone. The night, the evening and the Mist cover the whole window and not only the place of the game, so there is no hard edge; the header of the meeting lies above them (`OnStage`)
-- **Nothing is measured on its way.** A screen glides in from 20 points below. Measured during that time everything lay 20 points too high, so a game waits with its clock until the screen stands still (`useArrived()` in `src/nav`),
-  at most 1.2 seconds: nobody may ever sit in front of an empty picture because a message got lost
-- **Tablets:** toys grow up to 1.8 times (measure: 390 x 690 points), the friend up to 300 points. Lanterns hang on two strings as soon as that makes them a quarter larger. Wick's bubble only grows as far as the UI kit has letters for it
-- **copycat on narrow phones:** the pad moves towards the thumb that plays, so "Show me again" has air on the other side. On the lowest screens the row of small squares reaches a little into the place of the friend, never under the pad
-- **copycat:** the arrow that dances up stays below two lines of Wick (`WORDS`), on the smallest phone it danced behind his bubble
-- **copycat:** the shadow of the dancing arrow is drawn (`ARROW_SHADES`). `filter: drop-shadow` was the only one in the app: the iPhone does not draw it, Android only from version 12 on, and there it costs a layer for every frame
-- **tippy-tap:** the mat lies a fifth of its width above the edge, so the golden ring can be seen as a whole before it fits and not only its upper half
-- **big-breaths:** where the room is low the word lies on the paper of the lantern instead of hanging below it, and the light flows behind the word
-- **Calm motion:** feet lift only a quarter, and what bursts lights up and fades instead of flying
-- **A sentence of Wick has at most two lines** on 320 points, in both languages, and no last word stands alone
-- **statue** hides behind a Mist of 1 instead of 0.9: with less the edge of the painted friend shone through, and the two eyes promise that nobody can be seen
-- **The glove is seen with its whole hand** (`glove.ts`): at the lower edge its finger points up to a quarter of its size higher, which is still at the same thing. The edge of the screen cut its wrist off in three games
-- **The finger that plays, not the first one** (`fingers.ts`, `parts/finger.ts`): a pan only tells when the first finger comes down. Whoever taps with two thumbs in turn, or holds the phone with a thumb on the glass, touched
-  in vain. A mouse in the browser never shows that. Where things are touched, every finger that comes down counts. Where something is held or moved, the one nearest to it plays, and a thumb that brushes the edge takes nothing out of
-  the hand. It is a manual gesture that never becomes active, as for the ribbons of the meeting: an active one switches off all ordinary buttons on Android as long as the finger rests (read in the library, not tried on a phone)
-- **copycat and lullaby:** the glass lies above the arrows and cushions and finds them as it finds the lanterns. So a swipe can begin on the arrows, where the thumb lies anyway (the button swallowed it), and two thumbs can press in
-  turn, which ordinary buttons cannot. An arrow counts when the finger leaves it without a swipe, a cushion at once. The buttons are still there for screen readers and keys
-- **What a screen reader needs lies below the glass, never with `pointerEvents="none"`.** Android passes nothing on to such a view, not even the finger that looks for something to be read out (`dispatchGenericMotionEvent` in
-  `ReactViewGroup.kt`), so a blind child would only have found the toys by swiping through all of them
-- **`doubleTap` in the UI kit.** The iPhone tells the double tap of a screen reader as `onAccessibilityTap` and never as the action `activate` (`accessibilityActivate` in `RCTViewComponentView.mm`), so nobody could have laid the hand down
-  on the pad of the breaths or on the statue. The games, `meet/HoldButton.tsx` and `meet/Board.tsx` use it now. Read in the source of React Native, not tried with a voice.
-  Four places outside of the games still tell it to one of the two systems only, and somebody has each of these files in work: `ui/game/ThumbPad.tsx:148`, `features/friends/Parcel.tsx:99` and `features/photo/Window.tsx:302` (an iPhone hears nothing),
-  `ui/surfaces/Sheet.tsx:111` (Android hears nothing). Each is one line, `{...doubleTap(what it does)}`; `test/ui/gestures.test.ts` then has to look for that word
-- **tickle-bubbles:** a finger that slides from one bubble to the next pops what laughs, as small hands do. The one with a cold is spared then: only a finger that comes down on it means it
-- **night-lights:** a lantern that is lit flickers when it is touched once more, and then it shines on. It went dark, although it still counted
-- **lullaby:** the glove takes hold of the moon itself, not of the air beside it
-- **A screen that wakes up drew a picture that was thrown away.** When something lies over a screen, it sleeps (React's `Activity`), and Skia deletes the pictures of its canvases. In the browser Skia then draws the old one once more, and
-  the whole screen stumbled. It was found by "a game waits while something else lies over it", but it concerned every screen with Mist or stars on it. `src/fx/forget-pictures.ts`, called in `boot.ts`, lets each canvas forget its
-  picture when it falls asleep: one place for all canvases, also for those that are still to come. On phones
-  the picture belongs to the view and stays with it (`Container.native.ts` of Skia; read, not tried on a phone)
-- **Nobody has to tell the Mist how large it is.** On Android the report of a size gets lost when something moves in the same moment (T-274, seen twice in the real app). Tried in the browser with nobody telling anything: all eight games lie right, because a game
-  asks for its room (`measureInWindow` in `Play.tsx`), but the statue stood in the open with two painted eyes on it: its Mist was waiting. `useSize` in the UI kit asks, and `src/fx` uses it, so hearts and puffs come as well. `e2e/games.spec.ts` has a test
-  for it. T-274 does the same for all other screens and has the hook now
-- **The browser test holds the time.** The games count drawn frames, and a busy computer draws few of them, so a hand that plays in real time would sometimes fail. `holdTime` stops the clock of the page, `pass` lets it run in exact
-  portions, and the real mouse plays in between. The hands watch what is shown (`game-shows-<n>`) and repeat it like a child, so they also work in a real meeting, where nobody knows the seed
-
-**Seen from outside** (2026-12-29-a, T-099, 09:22 UTC): **with the largest letters the word on the lantern of `big-breaths` is a dot on a phone.** `games/toys/BigBreaths.tsx:156`, *Breathe in* and *Breathe out*: its line grows to 23 × 1.7 = 39 points, its tag stays 42 high (`TAG`) and has room for 37. A phone makes a text with `lines={1}` smaller until it
-fits, also into its height, but a line with a `lineHeight` never gets lower, so its letters end at 4 points (T-104, last remarks). It begins at 1.6 times the usual letters. `maxFontSizeMultiplier={1.5}` on that `<Words>` is enough (34.5 points), or let the tag grow with it.
-
-**Seen from outside** (2026-12-29-a, second pair of eyes for T-030, 09:36 UTC), about `Play.tsx`: **when a phone is folded or turned in the middle of the lullaby, the cradle has a negative size for one picture** (-56 from 844 to 568 points, -346 from a tablet), and the browser complains
-(`<svg> attribute width: A negative value is not valid`), so every test that folds a phone there is red. `useRoomOfGame` calculates with the new window at once, but with its own old size until it has measured again, and `hands.bottom` lies above `hands.top` then. It helps to
-keep the window that was there when it was measured: `setSize({ origin, width, height, window })`. Proven with `nursery(4, roomOf(...))` and in the browser with the welcome and `snoozle`, whose pictures are taken in three sizes.
-Your hint about `FirstMeeting.tsx` was right and is repaired: the game lies in the free middle of `OnStage` now, and the test for the way back plays it with the shy one.
+**Not known yet:** nobody has held a game in the hand on a real phone (V6, H6 and H7 of the sheet in `apps/mobile/README.md`), heard it with a real screen reader or seen it in the iPhone app (`npm run look -- iphone -g "game-warm-heart|game-statue|game-tippy-tap|game-copycat"`, then the other four). Four places outside of the games
+still tell the double tap to one of the two systems only: T-278 has them.

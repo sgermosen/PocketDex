@@ -29,9 +29,14 @@ export interface ReadCodeProps {
   children?: React.ReactNode;
 }
 
+/** So much height do the window, the field and the button for the code from before need. Below the edge nobody would look for any of them. */
+const BOTH = 804;
+/** The same with the way of somebody who has an account already. */
+const ALL = 880;
+
 /**
  * The code of the other phone, by camera or by hand. Both ways are on one page: whoever has no camera sees at once that it works without.
- * A small phone has room for one of them, and a button leads to the other one.
+ * Most phones have room for one of them, and a button leads to the other one.
  */
 export function ReadCode({
   again = false,
@@ -45,7 +50,7 @@ export function ReadCode({
   children,
 }: ReadCodeProps) {
   const t = useText();
-  const { low, high, crowded } = useRoomFor();
+  const { free, high, crowded } = useRoomFor();
   const way = wayToPhones(t);
   /** The camera has read something that does not lead on: the code of a friend or the one on a box of cereals, or the last one once more. */
   const [sight, setSight] = useState<'different' | 'refused' | 'before' | null>(null);
@@ -98,7 +103,7 @@ export function ReadCode({
     else setIsAll(true);
   };
 
-  const only = low ? (byHand ? 'hand' : 'camera') : null;
+  const only = high || free >= (children ? ALL : BOTH) ? null : byHand ? 'hand' : 'camera';
   // beside the window of the camera one sentence says both, so that the window has room
   const where = only === 'camera' ? 'pairing.join.whereInShort' : 'pairing.join.where';
   // a whole code is there. The first time it has led on by itself, and whoever comes back goes on with one touch
@@ -120,13 +125,11 @@ export function ReadCode({
         testID="pairing-type"
       />
     ) : null;
-  // the lower edge has room for two of them: below the window of a small phone nobody would find the other ways, and on a larger one
-  // the button for the code from before would hide half of the way that stands below the field.
-  // With large letters for one: they would fill the screen from below, and it is better to scroll. The same above a keyboard
+  // the lower edge has room for two of them. With large letters for one: they would fill the screen from below, and it is better to scroll
   const first = next ?? type;
   const second = next && !children ? type : children;
   const third = next && children ? type : null;
-  const atEdge = first !== null && only !== 'hand' && !crowded;
+  const atEdge = only === 'camera' && !crowded;
   return (
     <Leaf
       title={t('pairing.join.title')}

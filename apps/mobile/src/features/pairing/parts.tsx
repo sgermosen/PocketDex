@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { nav, useLeaveGuard } from '../../nav/index.ts';
 import type { IconName } from '../../ui/index.ts';
 import {
@@ -29,6 +30,8 @@ const HIGH = 1_000;
 export interface Room {
   width: number;
   height: number;
+  /** What the bars at both ends of a phone leave of the height, measured in letters of the usual size: with larger ones it is less. */
+  free: number;
   low: boolean;
   high: boolean;
   /** Large letters on a narrow phone: what stands side by side elsewhere stands below each other. */
@@ -36,12 +39,15 @@ export interface Room {
 }
 export function useRoomFor(): Room {
   const { width, height, fontScale } = useWindowDimensions();
+  const { top, bottom } = useSafeAreaInsets();
   const high = height >= HIGH && width > READING_WIDTH;
+  // with large letters every phone is a small one
+  const letters = Math.min(1.5, Math.max(1, fontScale));
   return {
     width: Math.min(width, READING_WIDTH + 2 * SPACE.normal) - 2 * SPACE.normal,
     height,
-    // with large letters every phone is a small one
-    low: !high && height < LOW * Math.min(1.5, Math.max(1, fontScale)),
+    free: (height - top - bottom) / letters,
+    low: !high && height < LOW * letters,
     high,
     crowded: useCrowded(),
   };
