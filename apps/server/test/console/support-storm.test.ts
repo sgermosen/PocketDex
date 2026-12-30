@@ -108,11 +108,13 @@ async function play(): Promise<void> {
   const player = one(players);
   const treat = world.services.live.content.offers.find((o) => o.price.currency === 'buttons' && !o.minLevel)!;
   const loaded = await player.call('GET /v1/player');
-  // the child who has left
-  if (loaded.error === 'session' && player === players.at(-1)) return;
-  if (note('load', loaded).status === 200)
-    note('play', await player.sync(loaded.body.rev, player.queue([{ type: 'shop.buy', offer: treat.id }])));
+  if (hasLeft(player, loaded) || note('load', loaded).status !== 200) return;
+  const played = await player.sync(loaded.body.rev, player.queue([{ type: 'shop.buy', offer: treat.id }]));
+  if (!hasLeft(player, played)) note('play', played);
 }
+/** The last child, from the moment on when it says goodbye. */
+const hasLeft = (player: Phone, { error }: { error: string | undefined }): boolean =>
+  error === 'session' && player === players.at(-1);
 
 const bought: Array<Required<Pick<StoreNotice, 'transactionId' | 'orderId' | 'productId'>>> = [];
 async function buy(home = one(homes), { id } = one(home.everybody)): Promise<void> {
