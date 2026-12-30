@@ -27,6 +27,8 @@ export interface Spot extends Vec2 {
 const CELL_M: Record<Site, number> = { green: 10, pavement: 15, garden: 15 };
 /** Creatures, wells and children need room. */
 const PLACE_FREE_M = 4.5;
+/** From the kerb to whatever stands beside a street. */
+export const KERB_M = 1.3;
 /** Nothing stands on the raised edge of the island. */
 const RIM_FREE_M = 11;
 /** Open meadow and loose groves take turns about every so many metres. */
@@ -47,10 +49,10 @@ export function* spotsIn(ground: Ground, x0: number, y0: number, size: number, s
       if (site === 'pavement') {
         if (!road) continue;
         const side = (x - road.x) * -road.uy + (y - road.y) * road.ux < 0 ? -1 : 1;
-        const off = (ROAD_HALF_M[road.c] + 1.3) * side;
+        const off = (ROAD_HALF_M[road.c] + KERB_M) * side;
         [x, y] = [road.x - road.uy * off, road.y + road.ux * off];
       }
-      if (x < x0 || x >= x0 + size || y < y0 || y >= y0 + size || !isFree(ground, x, y, site)) continue;
+      if (x < x0 || x >= x0 + size || y < y0 || y >= y0 + size || !mayStand(ground, x, y, site)) continue;
       const thin = openLand && site === 'green' && !ground.parks.inside(x, y);
       if (thin && rng.next() > 0.4 + 0.45 * groves.at(x, y)) continue;
       yield { x, y, site, roll, seed: rng.int(0, 2 ** 31), ...(road ? { street: { x: road.x, y: road.y } } : {}) };
@@ -58,7 +60,8 @@ export function* spotsIn(ground: Ground, x0: number, y0: number, size: number, s
   }
 }
 
-function isFree(ground: Ground, x: number, y: number, site: Site): boolean {
+/** Is this ground for trees and things? Nobody stands in a house, on a way, in the water or where a creature may wait. */
+export function mayStand(ground: Ground, x: number, y: number, site: Site): boolean {
   if (hypot(x, y) > ground.radiusM - RIM_FREE_M || ground.water.inside(x, y)) return false;
   const inPark = ground.parks.inside(x, y);
   if (site === 'green' ? !inPark && !ground.openLand : inPark) return false;

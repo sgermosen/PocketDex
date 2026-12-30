@@ -23,6 +23,21 @@ const HOUSES_PER_STEP: Record<Detail, number> = { 0: 6, 1: 16, 2: 40 };
 /** Garden sheds are not worth their triangles in the far distance. */
 const SMALLEST_M2: Record<Detail, number> = { 0: 8, 1: 16, 2: 34 };
 
+/** Everything about a building that does not depend on the chunk in which it stands. `middle` = the centre of its real outline. */
+export function siteOf(ground: Ground, p: number[], h: number, { x, y }: Vec2, far = false): HouseSite {
+  const road = far ? null : ground.nearestRoad(x, y, 60);
+  const box = orientedBox(p);
+  return {
+    p,
+    h,
+    z: far ? 0 : Math.max(0, heightOn(ground, x, y)),
+    seed: hash32(ground.map.globe.salt, 'house', Math.round(x), Math.round(y)),
+    box,
+    cottage: isCottage(box, Math.abs(signedArea(p))),
+    toStreet: road ? [road.x - x, road.y - y] : [0, -1],
+  };
+}
+
 /** Buildings whose centre lies in the chunk. */
 export function* sitesIn(ground: Ground, c: ChunkPlan, l: Layers): Generator<void, HouseSite[]> {
   const found = new Set<number>();
@@ -40,17 +55,7 @@ export function* sitesIn(ground: Ground, c: ChunkPlan, l: Layers): Generator<voi
     if (x < c.x0 || x >= c.x0 + CHUNK_M || y < c.y0 || y >= c.y0 + CHUNK_M) continue;
     const clear = c.detail === 2 ? (l.grid.sample(l.street, x, y) < 0 ? p : null) : clearOfStreets(p, x, y, l);
     if (!clear) continue;
-    const road = c.detail === 2 ? null : ground.nearestRoad(x, y, 60);
-    const box = orientedBox(clear);
-    sites.push({
-      p: clear,
-      h,
-      z: c.detail === 2 ? 0 : Math.max(0, heightOn(ground, x, y)),
-      seed: hash32(ground.map.globe.salt, 'house', Math.round(x), Math.round(y)),
-      box,
-      cottage: isCottage(box, Math.abs(signedArea(clear))),
-      toStreet: road ? [road.x - x, road.y - y] : [0, -1],
-    });
+    sites.push(siteOf(ground, clear, h, { x, y }, c.detail === 2));
   }
   return sites;
 }

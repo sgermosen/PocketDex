@@ -150,9 +150,10 @@ export function createPayments({
 
   /** Cash, or the yes of somebody else, takes days. The server hears it as soon as there is a network: the other grown-ups see it only there. */
   async function tellWhatWaits(): Promise<void> {
-    const notes = (await local()
-      .get<Notes>(ON_ITS_WAY)
-      .catch(() => null)) ?? {};
+    const notes =
+      (await local()
+        .get<Notes>(ON_ITS_WAY)
+        .catch(() => null)) ?? {};
     for (const [id, { is, told }] of Object.entries(notes)) {
       if (is !== 'pending' || told) continue;
       try {

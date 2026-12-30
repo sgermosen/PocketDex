@@ -30,7 +30,7 @@ for (const size of ['phone', 'small', 'tablet'] as const)
     expect(Math.round(box.y + box.height)).toBe(height);
     // rows are made while somebody scrolls, and the list grows with them: its end is where it stays the same for a while
     await list.evaluate(async (one) => {
-      for (let i = 0, calm = 0; i < 500 && calm < 10; i++) {
+      for (let i = 0, calm = 0; i < 2_000 && calm < 10; i++) {
         const end = one.scrollHeight;
         one.scrollTop = end;
         await new Promise((done) => setTimeout(done, 30));
@@ -170,17 +170,13 @@ for (const [size, letters] of [
     const stays = async (why: string): Promise<void> => {
       await game.settled();
       await game.page.waitForTimeout(400);
-      expect.soft(await tray.count(), why).toBe(1);
-      if (!(await tray.count())) {
-        await game.tap('A tray, always tall');
-        return game.settled();
-      }
+      expect(await tray.count(), why).toBe(1);
       expect((await handle.boundingBox())!.y, why).toBeCloseTo(y, 0);
     };
     await slide(
       handle,
       'y',
-      BACK_AGAIN.map((away) => away * 1.4),
+      BACK_AGAIN.map((away) => away * 2),
     );
     await stays('a finger that comes back quickly wants to keep it');
     await slide(handle, 'y', [0, 20, 50, 90, 50, 10, -30, 10, 50, 80, 40, 0]);
@@ -226,16 +222,9 @@ test('a note stays with whoever changes their mind or only pulls at it, and a mo
   await expect(note).toBeVisible();
   const stays = async (why: string): Promise<void> => {
     await game.page.waitForTimeout(400);
-    expect.soft(await note.count(), why).toBe(1);
-    if (await note.count()) return;
-    await game.do((g) => g.give([{ type: 'creature', speciesId: 'drippopotamus' }]));
-    await expect(note).toBeVisible();
+    expect(await note.count(), why).toBe(1);
   };
-  await slide(
-    note,
-    'y',
-    back(BACK_AGAIN).map((away) => away / 2),
-  );
+  await slide(note, 'y', back(BACK_AGAIN));
   await stays('a finger that comes back quickly wants to read it');
   await slide(note, 'y', [0, -4, -9, -13, -16], { rest: 700 });
   await stays('a finger that has rested is not quick any more');

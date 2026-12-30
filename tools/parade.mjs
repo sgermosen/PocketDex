@@ -4,6 +4,7 @@
  *   node tools/parade.mjs --pack app.apk "garden|encounter"    puts a new JavaScript bundle into a finished app and signs it again
  *   node tools/parade.mjs --play app.apk                       installs it on the emulator that is running, and takes the pictures
  * What the app shows and in which order: apps/mobile/src/debug/parade.ts
+ * With "unfold" behind --play the phone opens and folds at the end, and gets larger letters (npm run look -- phone -g "unfold: globe-calm").
  */
 import { execFileSync, spawn } from 'node:child_process';
 import {
@@ -41,6 +42,21 @@ const LIST = 'code-list';
 /** The one scene in which Android refuses a photo of the app: there, black is right. */
 const SECRET = 'code-hidden';
 const LIST_MS = Number(process.env.PARADE_LIST_MS ?? 10_000);
+/**
+ * A phone that opens has another size and another density, and its owner chooses larger letters in the settings while the game waits behind them. Each
+ * line says all of it, because a phone that was switched on again in between is closed. `behind` = the settings are in front meanwhile.
+ */
+const CLOSED = { ...SMALL, letters: '1.0' };
+const OPEN = { size: '945x1260', density: '180', letters: '1.0' };
+const MOVES = [
+  ['unfold-1-wider', { ...OPEN, density: CLOSED.density }],
+  ['unfold-2-open', OPEN],
+  ['unfold-3-large-letters', { ...OPEN, letters: '1.3' }, 'behind'],
+  ['unfold-4-closed', { ...CLOSED, letters: '1.3' }],
+  ['unfold-5-as-before', CLOSED, 'behind'],
+];
+/** An emulator that has made a new window needs so long until everything is drawn in it. */
+const UNFOLD_MS = Number(process.env.PARADE_UNFOLD_MS ?? 60_000);
 /** An app that is busy drawing hears only after half a minute that it shall go. */
 const LEAVES_S = 90;
 /** An emulator of GitHub needs half a minute until it is awake. */
@@ -107,7 +123,7 @@ const run = (command, args, options = {}) =>
   execFileSync(command, args, { stdio: 'inherit', env: { ...process.env, EXPO_NO_TELEMETRY: '1' }, ...options });
 
 /** `constants` are for the bundle: EXPO_PUBLIC_*. Without them it is what a family installs. */
-export function pack(apk, constants) {
+export function pack(apk, constants, keepsItsWindow = false) {
   const mobile = join(ROOT, 'apps/mobile');
   const work = mkdtempSync(join(tmpdir(), 'parade-'));
   const [source, code] = [join(work, 'source.js'), join(work, BUNDLE)];
@@ -145,6 +161,11 @@ export function pack(apk, constants) {
   // Android reads the bundle without unpacking it, so it is stored as it is
   run('zip', ['-q', '-d', apk, BUNDLE, 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/MANIFEST.MF']);
   run('zip', ['-q', '-0', apk, BUNDLE], { cwd: work });
+  if (keepsItsWindow) {
+    const manifest = 'AndroidManifest.xml';
+    writeFileSync(join(work, manifest), oneWindow(execFileSync('unzip', ['-p', apk, manifest], { maxBuffer: 1e9 })));
+    run('zip', ['-q', apk, manifest], { cwd: work });
+  }
 
   const tools = join(process.env.ANDROID_HOME, 'build-tools');
   const newest = join(
@@ -172,6 +193,33 @@ export function pack(apk, constants) {
   run(join(newest, 'zipalign'), ['-f', '-p', '4', apk, `${apk}.aligned`]);
   renameSync(`${apk}.aligned`, apk);
   run(join(newest, 'apksigner'), ['sign', '--ks', key, '--ks-pass', 'pass:parade', apk]);
+}
+
+/** `density` and `fontScale` in the list of changes that a window of Android survives. */
+const SURVIVES = 0x1000 | 0x40000000;
+/**
+ * The finished manifest with two more changes that our window survives, so that nobody has to build the app anew to see what it does then. Such a file is
+ * a row of parts: kind and length, then the content. One part says which name means which attribute, the others are the tags.
+ */
+export function oneWindow(manifest) {
+  const [bytes, windows] = [Buffer.from(manifest), []];
+  let wanted = -1;
+  for (let at = 8; at < bytes.length; at += bytes.readUInt32LE(at + 4)) {
+    const kind = bytes.readUInt16LE(at);
+    if (kind === 0x0180)
+      for (let i = 0; i < (bytes.readUInt32LE(at + 4) - 8) / 4; i++)
+        if (bytes.readUInt32LE(at + 8 + i * 4) === 0x0101001f) wanted = i;
+    if (kind !== 0x0102) continue;
+    const [first, size, count] = [24, 26, 28].map((far) => bytes.readUInt16LE(at + far));
+    for (let i = 0; i < count; i++) {
+      const one = at + 16 + first + i * size;
+      // only our own window has "assetsPaths" in its list, the uppermost of all 32
+      if (bytes.readUInt32LE(one + 4) === wanted && bytes[one + 19] & 0x80) windows.push(one + 16);
+    }
+  }
+  if (windows.length !== 1) throw new Error(`One window should be in the manifest, and there are ${windows.length}`);
+  bytes.writeUInt32LE((bytes.readUInt32LE(windows[0]) | SURVIVES) >>> 0, windows[0]);
+  return bytes;
 }
 
 export const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1e9 });
@@ -314,9 +362,16 @@ async function play(apk, way) {
   let listing = false;
   /** The phone is being switched on again. */
   let asleep = false;
+  /** Where the phone is with its MOVES, and how often it has ended in this one. */
+  let [move, ended] = [way?.startsWith('unfold') ? 0 : MOVES.length, 0];
+  /** It opens and folds in this moment, and the app has shown everything that was wanted. */
+  let unfolding = null;
+  /** So often the app has come to the end of its scenes, and so often it has begun. */
+  let [finished, begun] = [0, 0];
   /** The phone has shown a picture since it was switched on. */
   let drawn = false;
   const [said, whole, ends, dump] = [[], [], [], []];
+  let last = '';
   let over = false;
   let log = null;
   const stop = (why) => {
@@ -325,8 +380,55 @@ async function play(apk, way) {
     log?.kill();
   };
   const late = setTimeout(() => stop(`Not finished after ${MINUTES} minutes`), MINUTES * 60_000);
+  /** The last scene stays, and the phone changes around it. Is it still the same app, in the same window, and what is to be seen? */
+  async function unfold(last) {
+    while (!over && move < MOVES.length) {
+      const [name, { size, density, letters }, behind] = MOVES[move];
+      const [before, starts, lines] = [ask(`pidof ${app}`), begun, whole.length];
+      ask('logcat -b events -c');
+      if (behind) ask('am start -a android.settings.SETTINGS');
+      if (behind) await pause(UNFOLD_MS / 6);
+      ask(`wm size ${size}`);
+      ask(`wm density ${density}`);
+      ask(`settings put system font_scale ${letters}`);
+      if (behind) {
+        await pause(UNFOLD_MS / 6);
+        start();
+      }
+      await pause(UNFOLD_MS);
+      // the whole phone is gone. The log ends as well then, and whoever reads it switches the phone on again
+      if (ask('echo here') !== 'here') return;
+      const after = ask(`pidof ${app}`);
+      const taken = photo(name);
+      const news = ask(`logcat -b events -d | grep -E "wm_relaunch|wm_on_create_called|am_crash|am_anr|am_proc_died"`)
+        .split('\n')
+        .filter((line) => line.includes(app))
+        .map((line) => line.replace(/^.* [IWE] (\w+) *: /, '$1 ').slice(0, 200));
+      const told = whole.slice(lines).flatMap((line) => line.match(/PARADE window (.*?)'?\s*$/)?.[1] ?? []);
+      const same = before && before === after;
+      said.push(
+        `${same && taken && !isEmpty(taken) ? '✓' : '✘'} ${name}: ${size} points of light, density ${density}, letters ${letters}: ${
+          same ? 'the same process' : `the process ${before} is ${after || 'gone'}`
+        }, ${begun > starts ? 'its JavaScript has begun anew' : 'its JavaScript went on'}${taken && isEmpty(taken) ? ', and the phone shows nothing' : ''}`,
+        `    Android: ${news.join(' | ') || 'the window was not made anew'}`,
+        `    the app: ${told.join(' | ') || 'has heard nothing of another size'}`,
+      );
+      move += 1;
+      ended = 0;
+      if (after) continue;
+      said.push(
+        `    ${ends.slice(-4).join(' | ') || 'nobody says why'}`,
+        ...dump.slice(0, 12).map((one) => `    ${one}`),
+      );
+      ends.length = dump.length = 0;
+      const until = finished;
+      start(last);
+      for (let ms = 0; finished === until && ms < SILENCE * 60_000; ms += 1_000) await pause(1_000);
+    }
+    stop();
+  }
   const guard = setInterval(() => {
-    if (asleep) return;
+    if (asleep || unfolding) return;
     if (Date.now() - heardAt > SILENCE * 60_000) return stop(`The app has said nothing for ${SILENCE} minutes`);
     // the whole phone is gone, and that is no news about the app: its log ends in the same moment
     if (ask('echo here') !== 'here') return;
@@ -374,7 +476,11 @@ async function play(apk, way) {
       const news = heard(line);
       if (!news) continue;
       heardAt = Date.now();
-      if (news.kind === 'begins') missing ??= new Set(news.names);
+      if (news.kind === 'begins') {
+        begun += 1;
+        missing ??= new Set(news.names);
+        last = news.names.at(-1);
+      }
       if (news.kind === 'waits')
         said.push(`✘ ${news.name}: not ready after four minutes, still waits for ${news.words || 'the camera'}`);
       if (news.kind === 'stumbles') said.push(`✘ ${news.name}: ${news.words}`);
@@ -434,13 +540,19 @@ async function play(apk, way) {
         if (!said.some((one) => one.startsWith(`✘ ${news.name}:`))) said.push(`✓ ${news.name} (${news.words})`);
       }
       if (news.kind === 'ends') {
+        finished += 1;
+        if (move < MOVES.length) {
+          unfolding ??= unfold(last);
+          continue;
+        }
         over = true;
         break;
       }
     }
     log.kill();
+    await unfolding;
     if (over) break;
-    const next = missing ? [...missing][0] : '';
+    const next = unfolding ? MOVES[move][0] : missing ? [...missing][0] : '';
     const why = obituary();
     said.push(`· The phone itself has ended${next ? ` at ${next}` : ''}${why && `: ${why}`}`);
     asleep = true;
@@ -452,11 +564,16 @@ async function play(apk, way) {
     // twice at the same place: the others get their turn
     if (next && next === stuck) missing.delete(next) && said.push(`✘ ${next}: the phone ends here every time`);
     stuck = next;
-    if (missing && !missing.size) break;
+    if (unfolding && ++ended > 1) {
+      move += 1;
+      ended = 0;
+    }
+    if (missing && !missing.size && move === MOVES.length) break;
     install(apk, SMALL, only2D);
     pid = '';
     heardAt = Date.now();
-    start(missing ? [...missing][0] : '');
+    start(unfolding ? last : missing ? [...missing][0] : '');
+    unfolding = null;
   }
   clearTimeout(late);
   clearInterval(guard);
@@ -489,9 +606,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const apk = file && resolve(file);
   if (!apk || !existsSync(apk)) {
     console.error(
-      'node tools/parade.mjs --pack <app.apk> ["names"]   or   --play <app.apk> ["large letters" or "without 3D"]',
+      'node tools/parade.mjs --pack <app.apk> ["names"]   or   --play <app.apk> ["large letters", "without 3D" or "unfold"]',
     );
     process.exitCode = 2;
-  } else if (what === '--pack') pack(apk, { EXPO_PUBLIC_HARNESS: '1', EXPO_PUBLIC_PARADE: wanted || '.' });
-  else process.exitCode = await play(apk, wanted);
+  } else if (what === '--pack') {
+    const scenes = wanted.replace(/^unfold in one window: /, '');
+    pack(apk, { EXPO_PUBLIC_HARNESS: '1', EXPO_PUBLIC_PARADE: scenes || '.' }, scenes !== wanted);
+  } else process.exitCode = await play(apk, wanted);
 }

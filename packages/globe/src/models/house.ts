@@ -1,10 +1,11 @@
 /** Toy houses: small ones get a gabled or hipped roof, large and odd ones a soft bevelled one. Never a grey box. */
 
-import { Rng } from '@game/core';
+import { hash32, Rng } from '@game/core';
 import { lengthOf } from '../geometry/lines.ts';
 import type { OrientedBox } from '../geometry/rings.ts';
+import { contains } from '../geometry/rings.ts';
 import type { Detail } from '../types.ts';
-import { drawBlock, windowsFor } from './block.ts';
+import { blockRoof, drawBlock, windowsFor } from './block.ts';
 import type { Colour } from './colour.ts';
 import { tone } from './colour.ts';
 import type { Mesh } from './mesh.ts';
@@ -44,14 +45,29 @@ export function costOf(site: HouseSite, detail: Detail): number {
   return [4 * windowsFor(lengthOf([...site.p, site.p[0]!, site.p[1]!])) + 88 + 6 * n, 6 * n, 3 * n][detail]!;
 }
 
+const eavesOf = ({ z, h }: Pick<HouseSite, 'z' | 'h'>): number => z + toyHeight(h) * 0.82;
+/** With dice of its own: somebody may ask before the house is drawn. */
+const riseOf = ({ seed, box }: Pick<HouseSite, 'seed' | 'box'>): number =>
+  Math.min(4.4, Math.max(1.5, box.halfV * new Rng(hash32(seed, 'rise')).range(0.78, 0.98)));
+/** A roof begins a little below the end of the walls. */
+const OVERLAP_M = 0.12;
+
+/** The highest place in the middle of a roof, for whatever wants to stand there. null = nothing can. */
+export function roofTopOf(site: HouseSite): { x: number; y: number; z: number } | null {
+  const { cx: x, cy: y } = site.box;
+  if (site.cottage) return { x, y, z: eavesOf(site) - OVERLAP_M + riseOf(site) };
+  const roof = blockRoof(site, 0);
+  return roof && contains(roof.inner ?? roof.ring, x, y) ? { x, y, z: roof.high } : null;
+}
+
 function cottage(to: HouseMeshes, site: HouseSite, c: HouseColours, rng: Rng, detail: Detail): void {
   const { mesh } = to;
   const b = site.box;
   const at: Plan = (s, t) => [b.cx + b.ux * s - b.uy * t, b.cy + b.uy * s + b.ux * t];
   const turn: Plan = (s, t) => [b.ux * s - b.uy * t, b.uy * s + b.ux * t];
   const [A, B] = [b.halfU, b.halfV];
-  const top = site.z + toyHeight(site.h) * 0.82;
-  const rise = Math.min(4.4, Math.max(1.5, B * rng.range(0.78, 0.98)));
+  const top = eavesOf(site);
+  const rise = riseOf(site);
   const hip = A / B < 1.18 || rng.chance(0.3);
   if (detail === 2) {
     farRoof(mesh, at, turn, A, B, site.z + 0.2, (top + rise) * 0.8, c.roof);
@@ -179,7 +195,7 @@ function roof(
   detail: Detail,
 ): void {
   const [a, b] = [A + EAVES_M, B + EAVES_M];
-  const down = z - 0.12;
+  const down = z - OVERLAP_M;
   const ridge = hip ? Math.max(0, a - b * 0.95) : a;
   const levels: Level[] = [{ s: a, t: b, z: down, c: tone(c.roof, -0.07) }];
   // the roof is a little flatter at the eaves, like a hat

@@ -6,6 +6,7 @@
  *   npm run look -- iphone -g "garden|title"      the same in the real iPhone app, in a simulator (tools/parade-iphone.mjs). A Mac is waited for longer
  *   npm run look -- phone -g "large letters: settings"    on a phone whose owner has chosen the largest letters of the system
  *   npm run look -- phone -g "without 3D: place-map|game" what Skia draws. With the driver that the 3D picture needs, an emulator cannot show it
+ *   npm run look -- phone -g "unfold: globe-calm" at the end the phone opens, gets larger letters and folds again, with a picture after each
  *   npm run look -- finger                        touches and steps play the first day in the Android app as it is installed (tools/finger)
  *   npm run look -- --answer web-album-mb1xenn    the answer to an earlier look, whose program was stopped before the machine was ready
  *   --trailer "A: b"                              a line at the end of the message, as in tools/save.mjs
@@ -40,7 +41,7 @@ export const PHONES = {
 export const wishesIn = (message) =>
   [...message.matchAll(WISH)].map(([, name, files, titles = '']) => ({ name, files, titles }));
 
-const PHONE_WITH = /^(large letters|without 3D): */;
+const PHONE_WITH = /^(large letters|without 3D|unfold(?: in one window)?): */;
 /**
  * What one phone shows when several people have asked for it in one push: everything that any of them wants to see. Its letters are large, or its
  * 3D picture is gone, only when all of them want that, because it is one phone for everybody.
@@ -255,8 +256,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const kind = args[0]?.slice(2);
   if (args[0] === '--titles') {
     const { titles, way } = onePhone(asked(args[1]));
-    // the app itself leaves its 3D picture out, so its bundle has to know (Backdrop.tsx)
-    console.log(way === 'without 3D' ? `${way}: ${titles}` : titles);
+    // the app itself leaves its 3D picture out, so its bundle has to know (Backdrop.tsx), and its manifest whether its window survives everything
+    console.log(/^without|window$/.test(way) ? `${way}: ${titles}` : titles);
   } else if (args[0] === '--here') process.exitCode = Math.max(...asked('web').map(play));
   else if (PHONES[kind]) {
     const { way, waits } = onePhone(asked(kind));
