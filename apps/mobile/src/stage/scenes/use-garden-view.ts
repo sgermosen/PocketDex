@@ -50,10 +50,10 @@ export function useGardenView(
       if (place === last) return;
       last = place;
       const raised = garden.pots.some((at) => away(at, { x, z }) < 0.2) ? POT.earth : 0;
-      const view = freeView({ x, z }, { tall, wide }, others(uid), near);
+      const view = freeView({ x, z }, { tall, wide }, others(uid), near, screen, margins);
       setFriend({ uid, target: [x, tall * FACE + raised, z], ...view });
     });
-  }, [uid, garden, others, tall, wide, near]);
+  }, [uid, garden, others, tall, wide, near, screen, margins]);
 
   const at = garden.pots[pot];
   const shot: Shot = at

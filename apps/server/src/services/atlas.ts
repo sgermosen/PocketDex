@@ -64,6 +64,10 @@ export class AtlasCache {
       text = JSON.stringify(await this.source.pack(x, y));
     } catch (error) {
       // without the tile: a log line must not say which town somebody was looking at
+      if (error instanceof AtlasUnavailable && error.retryAfterS === undefined) {
+        this.base.log.info('somebody asked for a region without a map');
+        throw refuse('notFound', 'There is no map for this region yet');
+      }
       this.base.log.error({ reason: (error as Error).name }, 'a region pack could not be made');
       const wait = error instanceof AtlasUnavailable ? error.retryAfterS : undefined;
       throw refuse('busy', 'The map is not available right now', { retryAfter: wait ?? 30 });

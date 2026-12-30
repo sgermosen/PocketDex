@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { speciesOf } from '../actors/Creature.tsx';
 import { castMember } from '../actors/cast.ts';
-import { cameraNow } from '../camera/now.ts';
+import { rig } from '../camera/rig.ts';
 import { director } from '../director.ts';
 import { useSprites } from '../look/sprite-materials.ts';
 import { loop } from '../loop.ts';
@@ -49,8 +49,7 @@ function carryOut(idea: Idea, watched: string | null): void {
       return member?.pilot.go(idea.to);
     case 'look': {
       if (!member) return;
-      const { position, scale } = cameraNow;
-      const us = { x: position[0] / scale, z: position[2] / scale };
+      const us = rig.stand;
       const aside = idea.uid === watched ? STAR_ASIDE : undefined;
       const { x, z } = idea.at === 'us' ? us : glance(member.pilot.at, idea.at, us, aside);
       return member.pilot.face([x, 0, z]);
@@ -150,8 +149,12 @@ export function GardenFriends({ friends, buddy, pots, garden, time, watched }: P
   useEffect(() => life.watch(watched), [life, watched]);
   useEffect(() => {
     if (!opened) return;
+    // whoever we look at follows us with its eyes, until it has something else to look at for a moment
+    let looksAtUs = true;
     return loop.onFrame(({ dt }) => {
+      if (watched && looksAtUs) carryOut({ uid: watched, do: 'look', at: 'us' }, watched);
       for (const idea of life.step(dt)) {
+        if (idea.uid === watched && idea.do === 'look') looksAtUs = idea.at === 'us';
         if (idea.do === 'doze' || idea.do === 'wake') setAsleep(life.asleep);
         else if (idea.do === 'trick') {
           const friend = known.current.guests.find((guest) => guest.friend.uid === idea.uid)?.friend;

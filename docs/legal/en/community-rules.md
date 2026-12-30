@@ -1,13 +1,13 @@
 ---
 document: community-rules
-version: 2026-12-24
+version: 2026-12-30
 language: en
 status: DRAFT. A lawyer has not approved it. Do not publish.
 ---
 
 # How we treat each other
 
-Version 2026-12-24 · valid from {{EFFECTIVE_DATE}} · [Español](../es/community-rules.md) · [Before the first walk](before-the-first-walk.md)
+Version 2026-12-30 · valid from {{EFFECTIVE_DATE}} · [Español](../es/community-rules.md) · [Before the first walk](before-the-first-walk.md)
 
 Read it together. It is short.
 
@@ -20,7 +20,8 @@ Read it together. It is short.
 7. **We leave places as we found them.** No rubbish, no broken plants, no noise at night. Private gardens stay private.
 8. **We say something.** If something feels strange, a child tells a grown-up and the grown-up tells us.
 
-There is no chat in the game. Friends can send twelve fixed pictures, one small gift a day and a trade. That is all.
+There is no chat in the game. We can send each friend one small parcel a day: one of twelve fixed pictures and, if we like, a treat. Five parcels a day in all. And friends can
+trade. That is all.
 
 ## Tell us
 

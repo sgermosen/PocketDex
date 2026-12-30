@@ -10,6 +10,8 @@ import type { Services } from '../contracts/services.ts';
 import type { DeviceSettings, DeviceStore, GameStore } from '../contracts/state.ts';
 import { SECURE } from '../services/shared/keys.ts';
 import { createListeners } from '../services/shared/listeners.ts';
+import type { Timers } from '../services/shared/timing.ts';
+import { realTimers } from '../services/shared/timing.ts';
 import type { Regions } from './regions.ts';
 
 const SETTINGS = 'settings';
@@ -17,6 +19,8 @@ const SETTINGS = 'settings';
 const PARENT_MS = 5 * 60_000;
 /** Closer than this it is the same middle: the code for the other phones rounds, and so does every way there and back. */
 const SAME_PLACE_M = 1;
+/** So long an empty stage waits for its streets. */
+const PATIENCE_MS = 3_000;
 
 export const DEFAULT_SETTINGS: DeviceSettings = {
   locale: 'auto',
@@ -40,6 +44,7 @@ export interface DeviceDeps {
   random(n: number): Uint8Array;
   /** Tells everything that speaks: services and content. */
   speak(locale: string): void;
+  timers?: Timers;
 }
 export interface Device {
   store: StoreApi<DeviceStore>;
@@ -67,8 +72,18 @@ const isSamePlace = (a: LatLng, b: LatLng): boolean => {
   return Math.hypot(x, y) < SAME_PLACE_M;
 };
 
-export function createDeviceStore({ services, game, regions, isKid, random, speak }: DeviceDeps): Device {
+export function createDeviceStore({
+  services,
+  game,
+  regions,
+  isKid,
+  random,
+  speak,
+  timers = realTimers,
+}: DeviceDeps): Device {
   const maps = createListeners<[PlacedGlobe | null, AtlasPack[]]>();
+  /** There is something to see of this globe: its streets, or the meadow. */
+  let shown: PlacedGlobe | null = null;
   const now = (): number => services.clock.now();
 
   function localeOf({ locale }: DeviceSettings): string {
@@ -80,18 +95,29 @@ export function createDeviceStore({ services, game, regions, isKid, random, spea
     speak(localeOf(settings));
   }
 
+  function show(globe: PlacedGlobe | null, packs: AtlasPack[]): void {
+    shown = globe;
+    maps.emit(globe, packs);
+  }
+
   async function loadRegions(seen?: readonly AtlasPack[]): Promise<void> {
     const { globe } = store.getState();
     if (!globe) return;
+    const isStillHere = (): boolean => store.getState().globe === globe;
     store.setState({ region: 'loading' });
+    const patience = timers.set(() => {
+      if (isStillHere() && shown !== globe) show(globe, []);
+    }, PATIENCE_MS);
     try {
       const packs = await regions.load(globe, seen);
-      if (store.getState().globe !== globe) return;
+      if (!isStillHere()) return;
       store.setState({ region: 'ready' });
-      maps.emit(globe, packs);
+      show(globe, packs);
     } catch (error) {
-      if (store.getState().globe === globe) store.setState({ region: 'missing' });
+      if (isStillHere()) store.setState({ region: 'missing' });
       throw error;
+    } finally {
+      timers.clear(patience);
     }
   }
 
@@ -149,13 +175,13 @@ export function createDeviceStore({ services, game, regions, isKid, random, spea
       await services.secure.set(SECURE.globe, JSON.stringify(globe));
       set({ globe, region: 'loading' });
       // a calm meadow at once; the streets come as soon as they are here
-      maps.emit(globe, []);
+      show(globe, []);
       await loadRegions(seen);
     },
     lookAround: (square) => regions.look(square),
     async removeGlobe() {
       set({ globe: null, region: 'none' });
-      maps.emit(null, []);
+      show(null, []);
       await services.secure.remove(SECURE.globe);
       await regions.forget();
     },

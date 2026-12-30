@@ -108,6 +108,7 @@ of all nine routes, what stays after a deletion, the documents, and then both da
 - **The order of a list told a secret.** `around` sorted by `created_at`, the moment in which the *first* of the two had asked. Whoever asked C and then B, and saw B before C, knew that B had asked before, although B's grown-ups had not agreed. Lists go by `seenSince` now: since my own yes, or since the other side agrees.
 - **A question could disappear the night after it was asked.** The 90 days counted from `created_at` as well: had the other child asked 89 days ago without anybody noticing, my request, the mail to my grown-ups and their question lived for one day. Now every side has 90 days of its own, from its last yes (`forgetOldContacts`). Counting
   from the last yes of *anybody* would be shorter, but then the day would tell a stranger that the child has said yes and only its grown-ups are missing.
+- **Whoever has five open requests could not scan the code of a friend who asks already** (`busy`), while the button *Yes* worked. A yes with the code counts like a yes with the button now (`asking: isNew` in `ask`). A request that nobody here can see is still a new one, so the refusal tells nothing.
 - **A grown-up whose account is deleted while a "no" is on its way** ran into the foreign key and got an error of the server (`internal`). Now the question is not there for them any more (`answer` in `approvals.ts` looks for the grown-up after `desk.lock`, which holds this row until the end).
 
 **Decisions** (each with its reason):
@@ -130,7 +131,7 @@ of all nine routes, what stays after a deletion, the documents, and then both da
 
 **Seen elsewhere, not repaired here:**
 - `services/families.ts`, `lock`: `FOR UPDATE` makes circles with `players.load` for everybody who uses it (above). `FOR NO KEY UPDATE` would be enough.
-- A friend code never changes, and a no is not for ever: whoever has the code of a child may ask again three times in every week. A new code (as for the family) and "never again" would be a small task of their own.
+- A friend code never changes, and a no is not for ever: whoever has the code of a child may ask again three times in every week. Now a task of its own: T-145.
 - When a player is deleted, the phones of the friends hear nothing and see it with the next `GET /v1/friends`. After a restored backup (`infra/backup/forget.sql`) a friendship that was ended since then is back.
 - Words: `docs/legal/en/community-rules.md` and `es`, line 23, say *one small gift a day*; it is one a day **for each friend**, five in all. `docs/store/AGE_RATING.md` says that friends can be switched off: there is the yes or no to each friend and the end of a friendship, no switch.
 - For the owner: should the question to the grown-up say whether a child or a grown-up asks? Today it does not (reason above).

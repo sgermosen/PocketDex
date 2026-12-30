@@ -6,6 +6,7 @@ import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 import type { AssetManifest, AtlasPack, SignedManifest } from '@game/core';
 import { DEFAULT_LIVE, MINUTE } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createAtlasService, packFolder } from '../src/atlas/index.ts';
 import type { World } from './support/world.ts';
 import { startWorld } from './support/world.ts';
 
@@ -186,6 +187,28 @@ describe('region packs', () => {
     const again = await get('2200/1343', { 'if-none-match': String(br.headers.etag) });
     expect(again.statusCode).toBe(304);
     expect(again.rawPayload).toHaveLength(0);
+  });
+
+  it('that nobody has made are not there, and the log does not say where somebody looked', async () => {
+    const made = join(folder, 'maps');
+    const files = await startWorld({ db: world.db, env: { ATLAS_PROVIDER: 'files', ATLAS_FILES_DIR: made } });
+    try {
+      const { pack } = createAtlasService({ ...files.config, atlas: { ...files.config.atlas, provider: 'synthetic' } });
+      await packFolder(made).write(await pack(2200, 1343));
+      expect((await files.app.inject('/v1/atlas/12/2200/1343')).json()).toEqual(await pack(2200, 1343));
+      const missing = await files.app.inject('/v1/atlas/12/2201/1343');
+      expect(missing.statusCode).toBe(404);
+      // no "retryAfter": the phone shows its meadow at once and asks again another day
+      expect(missing.json()).toEqual({ error: 'notFound', message: 'There is no map for this region yet' });
+      expect(missing.headers['cache-control']).toBe('no-store');
+      const lines = files.log.map((line) => JSON.parse(line) as { level: number; msg?: string });
+      expect(lines.filter(({ msg }) => msg?.includes('map'))).toEqual([
+        { level: 30, time: expect.any(Number), msg: 'somebody asked for a region without a map' },
+      ]);
+      expect(files.log.join()).not.toMatch(/220[01]|1343/);
+    } finally {
+      await files.app.close();
+    }
   });
 
   it('exist only for real tiles of this size', async () => {

@@ -158,9 +158,9 @@ fields today: on the map, behind every meeting and in every match. You write one
 - *The ice cubes are pale blue `slab`s with edges*: in `glass` they were invisible, as white `ball`s they were snowballs.
 - *Large soft parts have a lower `density`* (0.5 to 0.85) in the slide, the popcorn, the sugar cloud and the biscuit well: a thing has one texture of 1024 x 512, and the real build (not the check) warns when all
   patterns together are less than 70 % sharp. What is large and plain gives its room to what is small and painted.
-- **How they stand in the game** (looked at in the real app on 30 December: meeting, match, garden and map of all three globes). Both wells, the shaker lamp, the tent and the
-  popcorn can be named on the map from far away; castle, broccoli, carousel, popcorn and daisy frame a match at a good size, and none of them swallows a creature. Two things are
-  not good yet. They belong to the scenes, not to these recipes:
+- **How they stand in the game** (looked at in the real app on 30 December: meeting, match, garden and map of all three globes). Both wells, broccoli, shaker lamp, tent, carousel
+  and popcorn can be named on the map from far away (only the queue rope and the waiting chair were not met on these walks); castle, broccoli, carousel, popcorn and daisy frame a
+  match at a good size, and none of them swallows a creature. Two things are not good yet. They belong to the scenes, not to these recipes:
   - `choose()` in `apps/mobile/src/stage/scenes/scenery.ts` only forbids the same thing twice **in a row**. Its dice are the same at every meeting, so there are always two castles,
     two slides or two grass trees side by side behind the creature, and the broccoli tree is never there. A bag that is emptied before it is filled again would show more of them.
   - The three low places of a meeting take everything that is smaller than 45 % of the tallest thing of the globe. So the bulb post (2.4 to 3.4 m in the content) becomes 0.56 m
