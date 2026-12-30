@@ -348,11 +348,10 @@ describe('festivals', () => {
     p.run({ type: 'quest.claim', id: 'winter-walk' });
     p.help('cozy');
     p.help('play');
-    const { buttons } = p.state.wallet;
     // nobody has collected this one. A refusal would come with every command from now on
-    p.wait(5 * DAY).tick();
+    const events = p.wait(5 * DAY).tick();
     expect(p.state.quests.events).toEqual({});
-    expect(p.state.wallet.buttons).toBe(buttons + 7);
+    expect(only(events, 'wallet').filter((e) => e.reason === 'quest:winter-last')).toMatchObject([{ amount: 7 }]);
     expect(p.state.bag['from-the-future']).toBe(4);
     const waiting = p.state.personal.filter((x) => x.kind === 'stage');
     expect([...waiting, ...p.state.seedBox].map((x) => x.speciesId)).toEqual(Array(4).fill('from-the-future'));
