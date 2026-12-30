@@ -3,10 +3,10 @@ import { StyleSheet, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useGame, useSession } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
-import { Button, Card, Icon, KeeperMedallion, SPACE, useText, Words } from '../../ui/index.ts';
+import { Button, Card, CharacterPortrait, Icon, KeeperMedallion, SPACE, useText, Words } from '../../ui/index.ts';
 import type { Step } from './account.ts';
 import { forgetGuest, signOut } from './leaving.ts';
-import { Leaf } from './parts.tsx';
+import { Leaf, useLow } from './parts.tsx';
 
 interface WayProps {
   icon: IconName;
@@ -27,6 +27,17 @@ const Way = ({ icon, title, text, onPress, testID }: WayProps) => (
   </Card>
 );
 
+/** Somebody from the story stands at the door, so that a page about addresses is still a page of this game. */
+export function Host({ who }: { who: 'nana' | 'wick' }) {
+  const t = useText();
+  const low = useLow();
+  return (
+    <View style={styles.me}>
+      <CharacterPortrait speaker={who} face="happy" size={low ? 92 : 132} label={t(`common.cast.${who}`)} />
+    </View>
+  );
+}
+
 /** A guest: three ways in, and a small one out. */
 export function Choose({ onStep }: { onStep(step: Step): void }) {
   const t = useText();
@@ -35,7 +46,8 @@ export function Choose({ onStep }: { onStep(step: Step): void }) {
     <Leaf
       title={t('account.title')}
       back={null}
-      icon="account"
+      picture={<Host who="nana" />}
+      middle
       heading={t('account.choose.title')}
       text={t('account.choose.text')}
     >
@@ -80,10 +92,11 @@ export function Choose({ onStep }: { onStep(step: Step): void }) {
 function Me() {
   const t = useText();
   const { avatar, nickname } = useGame((g) => g.player.profile);
+  const low = useLow();
   const name = t.nickname(nickname);
   return (
     <View style={styles.me}>
-      <KeeperMedallion avatar={avatar} size={128} label={name} />
+      <KeeperMedallion avatar={avatar} size={low ? 104 : 148} label={name} />
     </View>
   );
 }
@@ -97,6 +110,7 @@ export function Child() {
       title={t('account.kid.title')}
       back={null}
       picture={<Me />}
+      middle
       heading={t.nickname(nickname)}
       text={t('account.kid.text')}
     >
@@ -121,6 +135,7 @@ export function Again({ onLogin }: { onLogin(): void }) {
       title={t('account.title')}
       back={null}
       picture={<Me />}
+      middle
       heading={t('account.again.title')}
       text={t('account.again.text')}
       footer={

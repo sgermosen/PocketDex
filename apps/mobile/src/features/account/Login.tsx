@@ -6,9 +6,12 @@ import { useGame, useSession } from '../../state/index.ts';
 import type { TextFieldHandle } from '../../ui/index.ts';
 import { Button, Card, Icon, problemText, SPACE, tell, useText, Words } from '../../ui/index.ts';
 import { emailLooksRight } from './account.ts';
-import { AddressField, Leaf, Note, PasswordField } from './parts.tsx';
+import { Host } from './Doors.tsx';
+import { AddressField, Leaf, Note, Paper, PasswordField } from './parts.tsx';
 
-type Problem = { at: 'email' | 'password' | 'page'; text: string } | null;
+type Say = 'account.field.emailWrong' | 'account.login.forgotFirst';
+/** `say` and no words: the language may change while they stand there. */
+type Problem = { at: 'email' | 'password' | 'page'; say: Say | { error: unknown } } | null;
 
 export interface LoginProps {
   back: (() => void) | null;
@@ -27,11 +30,12 @@ export function Login({ back, again, onRegister }: LoginProps) {
   const [sent, setSent] = useState(false);
   const second = useRef<TextFieldHandle>(null);
   const replaces = hasFriends && !again;
+  const words = problem && (typeof problem.say === 'string' ? t(problem.say) : problemText(t, problem.say.error));
 
   async function login(): Promise<void> {
     if (busy) return;
     setSent(false);
-    if (!emailLooksRight(email)) return setProblem({ at: 'email', text: t('account.field.emailWrong') });
+    if (!emailLooksRight(email)) return setProblem({ at: 'email', say: 'account.field.emailWrong' });
     if (!password) return second.current?.focus();
     setBusy('login');
     setProblem(null);
@@ -51,7 +55,7 @@ export function Login({ back, again, onRegister }: LoginProps) {
       if (error instanceof NetError && error.code === 'suspended') return;
       setProblem({
         at: error instanceof NetError && error.code === 'credentials' ? 'password' : 'page',
-        text: problemText(t, error),
+        say: { error },
       });
     } finally {
       setBusy(null);
@@ -61,14 +65,14 @@ export function Login({ back, again, onRegister }: LoginProps) {
   async function forgot(): Promise<void> {
     if (busy) return;
     setSent(false);
-    if (!emailLooksRight(email)) return setProblem({ at: 'email', text: t('account.login.forgotFirst') });
+    if (!emailLooksRight(email)) return setProblem({ at: 'email', say: 'account.login.forgotFirst' });
     setBusy('forgot');
     setProblem(null);
     try {
       await services.net.call('POST /v1/auth/forgot', { body: { email: email.trim() } });
       setSent(true);
     } catch (error) {
-      setProblem({ at: 'page', text: problemText(t, error) });
+      setProblem({ at: 'page', say: { error } });
     } finally {
       setBusy(null);
     }
@@ -78,7 +82,7 @@ export function Login({ back, again, onRegister }: LoginProps) {
     <Leaf
       title={t('account.login.title')}
       back={busy ? () => undefined : back}
-      {...(replaces ? {} : { icon: 'lantern' as const, heading: t('account.login.welcome') })}
+      {...(replaces ? {} : { picture: <Host who="wick" />, heading: t('account.login.welcome') })}
       {...(again ? { text: t('account.login.sameAddress') } : {})}
       footer={
         <Button
@@ -108,22 +112,24 @@ export function Login({ back, again, onRegister }: LoginProps) {
           />
         </Card>
       ) : null}
-      {problem?.at === 'page' ? <Note icon="sign-careful" text={problem.text} important /> : null}
+      {problem?.at === 'page' ? <Note icon="sign-careful" text={words ?? ''} important /> : null}
       {sent ? <Note icon="envelope" text={t('account.login.forgotSent')} important /> : null}
-      <AddressField
-        value={email}
-        onChange={setEmail}
-        problem={problem?.at === 'email' && !emailLooksRight(email) ? problem.text : undefined}
-        onSubmit={() => second.current?.focus()}
-      />
-      <PasswordField
-        ref={second}
-        kind="current"
-        value={password}
-        onChange={setPassword}
-        problem={problem?.at === 'password' && !password ? problem.text : undefined}
-        onSubmit={() => void login()}
-      />
+      <Paper>
+        <AddressField
+          value={email}
+          onChange={setEmail}
+          problem={problem?.at === 'email' && !emailLooksRight(email) ? (words ?? undefined) : undefined}
+          onSubmit={() => second.current?.focus()}
+        />
+        <PasswordField
+          ref={second}
+          kind="current"
+          value={password}
+          onChange={setPassword}
+          problem={problem?.at === 'password' && !password ? (words ?? undefined) : undefined}
+          onSubmit={() => void login()}
+        />
+      </Paper>
       <Button
         label={t('account.login.forgot')}
         icon="sign-mail"

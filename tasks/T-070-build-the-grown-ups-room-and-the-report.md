@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 03:04
+by: 2026-12-30-a
 needs: [T-021, T-064]
 files: [apps/mobile/src/features/parents/index.ts (new), apps/mobile/src/features/parents/ParentsScreen.tsx (new), apps/mobile/src/features/parents/ReportScreen.tsx (new), apps/mobile/src/features/parents/Bars.tsx (new), apps/mobile/src/features/parents/report.ts (new), apps/mobile/src/features/parents/doors.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/nav/Screens.tsx, apps/mobile/src/nav/stack.ts, apps/mobile/test/ui/nav.test.ts, packages/i18n/src/format.ts, packages/i18n/test/translator.test.ts, packages/i18n/src/en/parents.ts, packages/i18n/src/es/parents.ts, apps/mobile/test/features/parents.test.ts (new), e2e/parents.spec.ts (new)]
 verify: npx vitest run --project mobile features/parents ui/nav && npx vitest run --project i18n && npm run e2e -- parents
@@ -67,3 +69,6 @@ and explain second. Nothing here praises, warns or compares. The task also close
 - [ ] A grown-up sees within five seconds whether a child was outside and whether somebody asks something.
 - [ ] Guest, grown-up, phone of a child, offline and an account that ends were looked at in both languages.
 - [ ] `npm run check` is green.
+
+## Where it stands
+Just started.

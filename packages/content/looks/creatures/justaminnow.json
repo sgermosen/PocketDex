@@ -287,10 +287,25 @@
           1.21
         ]
       ],
-      "c": "#cdeef0",
+      "c": "#c4eef4",
       "mat": "glass",
-      "alpha": 0.18,
+      "alpha": 0.3,
       "nu": 34
+    },
+    {
+      "id": "neck",
+      "shape": "ring",
+      "at": [
+        0,
+        0.96,
+        0
+      ],
+      "R": 0.115,
+      "r": 0.03,
+      "c": "#eab54a",
+      "mat": "metal",
+      "nu": 26,
+      "nv": 7
     },
     {
       "shape": "ball",

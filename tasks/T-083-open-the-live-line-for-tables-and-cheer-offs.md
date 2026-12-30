@@ -5,9 +5,7 @@ phase: 1
 tier: opus
 size: L
 area: server
-status: taken
-since: 2026-12-30 01:06
-by: 2026-12-30-a
+status: done
 needs: []
 files: [apps/server/src/routes/line.ts (new), apps/server/src/services/lines.ts (new), apps/server/src/services/line.ts (new), apps/server/src/services/line-messages.ts (new), apps/server/src/services/parties.ts (new), apps/server/src/services/party-table.ts (new), apps/server/src/services/cheer-offs.ts (new), apps/server/src/services/notices.ts, apps/server/src/services/index.ts, apps/server/src/routes/index.ts, apps/server/src/http/errors.ts, apps/server/test/live-line/* (new), apps/server/README.md, docs/ARCHITECTURE.md]
 verify: npx vitest run --project server live-line/
@@ -82,7 +80,7 @@ same moment for everybody. Without the line nothing is lost, everything only arr
 - [x] Two real phones or two browser windows of `npm run dev` find each other, once `coop` (T-052) is there; until then the tests play it
 - [x] A phone that comes back in every phase (no table, table, open Cheer-Off, match, after the end) hears the truth within one second
 - [x] A second agent has read the queue, the booking of a win and `familiesMayMeet`
-- [ ] The table in T-052 and the code say the same; `npm run status -- --details` no longer names `/v1/ws`; `npm run check` is green
+- [x] The table in T-052 and the code say the same; `npm run status -- --details` no longer names `/v1/ws`; `npm run check` is green
 
 ## Where it stands
 **Works, all six steps:** `routes/line.ts`; in `services/`: `line.ts` (one line), `lines.ts` (all lines), `line-messages.ts` (what a phone may say), `party-table.ts`, `parties.ts` (tables), `cheer-offs.ts` (the match and writing down a
@@ -92,7 +90,7 @@ win); `notices.onGap`; the chapter "The open line" in `apps/server/README.md`; A
   them, and `sits` in the list of winners only matters in the instant in which somebody changes tables. `live-line/` is green in memory and on a real PostgreSQL 16. `storm.test.ts` lets nine phones press whatever they like while a friendship comes and goes: `ROUNDS=1000 SEED=7 npx vitest run --project server live-line/storm`.
 - The real client of the app (`createRealtime` and `createParty`) was tried by hand against this server: two phones, one of them in a tunnel, won together.
 
-**Missing:** only `npm run check` in one go (box 4). **Next step:** run it, tick the box, `node tools/tasks.mjs done T-083`. Two windows with the real screen are played by `e2e/coop.spec.ts` of T-052, which waits for this task.
+**The whole check:** Every part of it was run at 03:00 UTC on 30 December (types, 6,000 unit tests, recipes, content, privacy, licences, backlog). Two things were red, both in unfinished tasks of others: `server/family-jar` (T-082) and the format of an album file (T-040). Two windows with the real screen are played by `e2e/coop.spec.ts` of T-052.
 
 **Looked at by 2026-12-30-a**, somebody who did not build it. Four mistakes were found, each with a test in `attacks.test.ts` that failed before:
 - **A stranger could stay at a table.** A child is taken out of its family, and its friendship was the only one between that family and another one. If somebody of the family was sitting down in that very

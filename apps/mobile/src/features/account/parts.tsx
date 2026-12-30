@@ -2,15 +2,16 @@
 
 import { PASSWORD_LENGTH } from '@game/core';
 import type { Ref } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { nav, useLeaveGuard } from '../../nav/index.ts';
 import type { IconName, TextFieldHandle } from '../../ui/index.ts';
 import {
   Card,
   colours,
   feel,
+  glide,
   Icon,
   mix,
   Page,
@@ -24,6 +25,7 @@ import {
 
 /** Less than this: the picture gets smaller, so that the words and the next step stand on the screen together. */
 const LOW = 700;
+export const useLow = (): boolean => useWindowDimensions().height < LOW;
 
 export interface LeafProps {
   title: string;
@@ -37,13 +39,23 @@ export interface LeafProps {
   /** Page so many of so many. */
   step?: { have: number; need: number };
   footer?: React.ReactNode;
+  /** Little to read: it stands in the middle of the page and not at its upper edge. */
+  middle?: boolean;
   children?: React.ReactNode;
 }
 /** One page of the account: calm paper, a picture, one thing at a time. The way back of the phone and the button do the same. */
-export function Leaf({ title, back, icon, picture, heading, text, step, footer, children }: LeafProps) {
+export function Leaf({ title, back, icon, picture, heading, text, step, footer, middle = false, children }: LeafProps) {
   const { calm } = useTheme();
-  const { height } = useWindowDimensions();
-  const low = height < LOW;
+  const low = useLow();
+  const there = useSharedValue(0);
+  useEffect(() => {
+    there.value = glide(1, calm, 'settle');
+  }, [there, calm]);
+  // not `entering`: in a browser that holds on to the width of the first moment, also when the window changes
+  const comes = useAnimatedStyle(() => ({
+    opacity: Math.min(1, there.value),
+    transform: [{ translateY: calm ? 0 : (1 - there.value) * 18 }],
+  }));
   useLeaveGuard(
     back &&
       (() => {
@@ -53,14 +65,9 @@ export function Leaf({ title, back, icon, picture, heading, text, step, footer, 
   );
   return (
     <Page title={title} ground="paper" onBack={nav.back} footer={footer} testID="account">
-      <Animated.View
-        entering={
-          calm ? FadeIn.duration(180) : FadeInDown.duration(260).withInitialValues({ transform: [{ translateY: 14 }] })
-        }
-        style={[styles.leaf, low && styles.tight]}
-      >
+      <Animated.View style={[styles.leaf, low && styles.tight, middle && styles.middle, comes]}>
         {step ? <Steps {...step} /> : null}
-        {picture ?? (icon ? <Patch icon={icon} size={low ? 76 : 112} /> : null)}
+        {picture ?? (icon ? <Patch icon={icon} size={low ? 76 : 124} /> : null)}
         {heading ? (
           <View style={styles.words}>
             <Words kind="title" align="center">
@@ -159,6 +166,9 @@ export function Lines({ title, lines }: { title: string; lines: readonly Line[] 
 
 // ---------------------------------------------------------------- fields
 
+/** What belongs together lies on one piece of paper, like the lines of a letter. */
+export const Paper = ({ children }: { children: React.ReactNode }) => <Card style={styles.sheet}>{children}</Card>;
+
 type Input = Ref<TextFieldHandle>;
 export interface FieldProps {
   value: string;
@@ -240,6 +250,7 @@ export function PasswordField({ value, onChange, problem, onSubmit, label, hint,
 
 const styles = StyleSheet.create({
   leaf: { alignItems: 'stretch', gap: SPACE.normal, flexGrow: 1 },
+  middle: { justifyContent: 'center' },
   tight: { gap: SPACE.medium },
   words: { gap: SPACE.small, alignItems: 'center' },
   text: { maxWidth: 440 },
@@ -248,6 +259,7 @@ const styles = StyleSheet.create({
   dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: colours.paperEdge },
   here: { width: 28 },
   note: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  sheet: { gap: SPACE.medium, paddingVertical: SPACE.normal },
   lines: { gap: SPACE.medium },
   line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   sign: { width: 34, alignItems: 'center' },

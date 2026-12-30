@@ -188,7 +188,7 @@ export const globe: GlobeText = {
       // barriga + fresa
       name: 'Barrifresa',
       moment: 'Nació cuando cuatro personas recogieron fresas toda la mañana y la canasta llegó a casa vacía.',
-      mischief: 'Dice que fue el pájaro. Lo dice con la boca toda roja.',
+      mischief: 'Dice que fue el pájaro. Su babero dice otra cosa.',
       gift: 'Te guardó la última fresa detrás de la espalda. Está mordida, pero poquito.',
       askTogether: '¿Qué comida nunca llega entera a nuestra casa?',
       trick: 'Malabares con fresas',
@@ -322,7 +322,7 @@ export const globe: GlobeText = {
     mudame: {
       // The name stays: it reads like "múdame" (change my clothes), just right for a cook covered in mud.
       moment: 'Nació cuando alguien pidió una pizza en la cocina de barro y le contestaron: "Hay barro".',
-      mischief: 'Recita el menú: sopa de barro, pastel de barro y la sorpresa. La sorpresa es barro.',
+      mischief: 'Recita el menú: sopa de barro, mascarilla de barro y la sorpresa. La sorpresa es barro.',
       gift: 'Siempre tiene mesa para ti. Es un tronco. Es la mejor mesa de la ciudad.',
       askTogether: '¿Qué habría en el menú de tu restaurante?',
       trick: 'Sopa del día',
@@ -405,7 +405,7 @@ export const globe: GlobeText = {
       // cereza + -azo, the ending of every great shot. The English name begins with a rude word in several countries.
       name: 'Cerezazo',
       moment: 'Nació el día en que la abuela ganó el concurso de escupir semillas de cereza. La suya llegó una mesa más lejos.',
-      mischief: 'Infla las mejillas, te mira y espera a que te rías primero.',
+      mischief: 'Infla una mejilla, te mira y espera a que te rías primero.',
       gift: 'Se acuerda exactamente de dónde cayó. Ahí va a crecer algo.',
       askTogether: '¿Qué concurso de tonterías ganarías tú?',
       trick: 'Récord mundial',

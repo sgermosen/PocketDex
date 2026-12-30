@@ -1,11 +1,15 @@
 import type { MemberInfo } from '@game/core';
+import type { Translator } from '@game/i18n';
 import { useState } from 'react';
 import { NetError } from '../../contracts/services.ts';
 import { services } from '../../services/index.ts';
 import { useSession } from '../../state/index.ts';
 import { Button, problemText, toast, useText, Words } from '../../ui/index.ts';
 import { dayOf, farewellText, lastDayFrom } from './account.ts';
-import { Leaf, Lines, PasswordField } from './parts.tsx';
+import { Leaf, Lines, Paper, PasswordField } from './parts.tsx';
+
+const whyNot = (t: Translator, error: unknown): string =>
+  error instanceof NetError && error.code === 'credentials' ? t('account.field.passwordWrong') : problemText(t, error);
 
 export interface LeaveProps {
   /** Left out: the account of whoever holds this phone. */
@@ -21,7 +25,7 @@ export function Leave({ kid, back, onGone }: LeaveProps) {
   const t = useText();
   const { family, playerId } = useSession();
   const [password, setPassword] = useState('');
-  const [problem, setProblem] = useState<string>();
+  const [problem, setProblem] = useState<{ error: unknown } | null>(null);
   const [busy, setBusy] = useState(false);
   const name = kid ? t.nickname(kid.nickname) : '';
   const tz = services.clock.tz();
@@ -31,7 +35,7 @@ export function Leave({ kid, back, onGone }: LeaveProps) {
   async function go(): Promise<void> {
     if (busy || !password) return;
     setBusy(true);
-    setProblem(undefined);
+    setProblem(null);
     const body = { password };
     try {
       if (kid) {
@@ -53,11 +57,7 @@ export function Leave({ kid, back, onGone }: LeaveProps) {
       onGone();
     } catch (error) {
       setPassword('');
-      setProblem(
-        error instanceof NetError && error.code === 'credentials'
-          ? t('account.field.passwordWrong')
-          : problemText(t, error),
-      );
+      setProblem({ error });
     } finally {
       setBusy(false);
     }
@@ -116,18 +116,20 @@ export function Leave({ kid, back, onGone }: LeaveProps) {
             : [{ icon: 'purse', text: t('account.leave.staysBills') }]
         }
       />
-      <Words color="soft">{t('account.leave.type')}</Words>
-      <PasswordField
-        kind="current"
-        label={t('account.field.passwordAgain')}
-        value={password}
-        onChange={(text) => {
-          setPassword(text);
-          if (text) setProblem(undefined);
-        }}
-        problem={problem}
-        onSubmit={() => void go()}
-      />
+      <Paper>
+        <Words color="soft">{t('account.leave.type')}</Words>
+        <PasswordField
+          kind="current"
+          label={t('account.field.passwordAgain')}
+          value={password}
+          onChange={(text) => {
+            setPassword(text);
+            if (text) setProblem(null);
+          }}
+          problem={problem ? whyNot(t, problem.error) : undefined}
+          onSubmit={() => void go()}
+        />
+      </Paper>
     </Leaf>
   );
 }

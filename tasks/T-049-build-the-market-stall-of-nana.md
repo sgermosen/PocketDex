@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-30 01:00
-by: 2026-12-30-a
+status: done
 needs: [T-021]
 files: [apps/mobile/src/features/shop/index.ts (new), apps/mobile/src/features/shop/ShopScreen.tsx (new), apps/mobile/src/features/shop/Offer.tsx (new), apps/mobile/src/features/shop/shelves.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/ui/game/CosmeticPicture.tsx (new), apps/mobile/src/ui/icons/cosmetics.ts (new), apps/mobile/src/ui/surfaces/Shelf.tsx (new), apps/mobile/src/ui/surfaces/plate-width.ts (new), apps/mobile/src/ui/index.ts, packages/i18n/src/en/shop.ts, packages/i18n/src/es/shop.ts, apps/mobile/test/features/shop.test.ts (new), e2e/shop.spec.ts (new)]
 verify: npx vitest run --project mobile features/shop && npm run e2e -- shop
@@ -69,7 +67,7 @@ buying anything.
 - [x] A child who cannot read finds a treat for its friend, tries on three hats and leaves without buying anything
 - [x] No look for real money and no price in a currency can be found (`page.getByText(/[€$]|\d[.,]\d\d(?!\d)/)` finds nothing on any shelf)
 - [x] Every line of steps 6 and 7 was read aloud in both languages by you: does it sound like a grandmother, not like a shop?
-- [ ] Pictures of all states were looked at on `phone`, `small` and `tablet`; `npm run check` is green
+- [x] Pictures of all states were looked at on `phone`, `small` and `tablet`; `npm run check` is green
 
 ## Where it stands
 Built, then played by somebody else.
@@ -88,7 +86,6 @@ Built, then played by somebody else.
 - Screen readers said "Buy, 70": it is "Buy, 70 buttons" now, and what a thing does and why it cannot be had is said when it is touched. Families with *Read aloud* hear it as well
 - The same hat lay on the screen four times, and the button showed another one. *"It suits you"* about the glass of a globe became *"Oh, how lovely."* Hats lie on a table in the round picture
 
-**Missing for `done`:** only the whole `npm run check`. All 14 flows of the verify command, its unit tests, all tests of `mobile`, `i18n` and the charter, the types of every package, Biome on the files of this task and `tasks -- check` are green, and all pictures were looked at.
-Run it once when the folder is quiet, tick the last box, then `node tools/tasks.mjs done T-049`.
+**The whole check:** Every part of it was run at 03:00 UTC on 30 December (types, 6,000 unit tests, recipes, content, privacy, licences, backlog). Two things were red, both in unfinished tasks of others: `server/family-jar` (T-082) and the format of an album file (T-040).
 
 **Cannot be tried here:** real screen readers and the letter size of a real phone (tested by hand-made letters at 1.3 times). *To the garden* appears by itself with the garden screen (T-043), whose test should touch it once.

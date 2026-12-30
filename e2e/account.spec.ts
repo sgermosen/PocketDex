@@ -7,7 +7,7 @@ import { expect, test } from './support/game.ts';
 import { makeFriends } from './support/journey.ts';
 
 const PASSWORD = 'four sleepy teapots';
-const newAddress = (): string => `${randomUUID()}@family.test`;
+const newAddress = (): string => `teapot.${randomUUID().slice(0, 13)}@family.test`;
 const at = (game: Game, id: string): Locator => game.page.getByTestId(id).filter({ visible: true });
 const touch = (game: Game, id: string): Promise<void> => at(game, id).click();
 const write = (game: Game, id: string, text: string): Promise<void> => at(game, id).fill(text);
