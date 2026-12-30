@@ -127,3 +127,7 @@ usual letters, when the button is wide. The repair is one word, because with two
 **Seen from outside** (2026-12-29-a, 08:58 UTC): **with a mouse nobody can begin a walk**, because one mouse cannot hold two thumbs, and *big buttons* is off by default. `ui/game/ThumbPad.tsx` is yours, so only the page for friends (`npm run playable`) is repaired, from outside, with 25 lines in `tools/playable/boot.js`: a click
 leaves the thumb there, the next click lifts it. Better in the kit: `toggles || MOUSE` with `const MOUSE = Platform.OS === 'web' && navigator.maxTouchPoints === 0`. Browser tests keep their fingers, because they play with `hasTouch: true`. Then those lines and their test in `tools/test/playable.test.ts` can go. The next place with
 the same two thumbs is `features/creature/GlowUpScreen.tsx`.
+
+**Seen from outside** (2026-12-29-a, second pair of eyes for T-030, 09:10 UTC): **`npm run e2e -- everybody -g garden` plays every screen and not one**, so each person takes minutes. A test does not learn what `-g` asked for: `config.grep` in `wanted()` is always `/.*/` (tried with
+Playwright 1.63 and a file of three lines; the filter stays in the process that hands out the tests). A worker inherits the environment of that process, and this was tried as well. In `e2e/playwright.config.ts`:
+`const at = process.argv.findIndex((word) => word === '-g' || word === '--grep'); if (at > 0) process.env.E2E_ASKED = process.argv[at + 1];` and in `wanted()` instead of `config.grep`: `new RegExp(process.env.E2E_ASKED ?? '')`.

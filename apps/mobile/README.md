@@ -75,6 +75,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | P3 | D. ⋮ and *A friend*, until somebody from another globe comes | It is an egg first, and itself within a minute, with its voice | – | – | – |
 | P4 | Then flight mode on, close the app, start the phone anew, open the game | Nobody is an egg again | – | – | – |
 | P5 | Install a newer D over it | The same | – | – | – |
+| P6 | A or C. Look at the storage that the phone shows for the game (its settings, *Apps*). Then half an hour of globe and garden, another app in front, and look again | It has not grown by more than 30 MB | – | – | – |
 
 ### R. The real room
 
@@ -162,6 +163,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 
 | Line | Where |
 |---|---|
+| P6 | `COPY` in `src/services/phone/leftovers.ts`: the engine has given its copies another name |
 | R2 | `keepGoing` in `src/stage/clock.ts`: both engines wait with changing places until the app is in front again, because an iPhone ends an app that draws in the background |
 | R3 | `PAUSE_MS` in `src/stage/director.ts`: the quarter of a second between two engines |
 | R8 | The materials `shade` and `touch` in `src/stage/look/materials.ts` |

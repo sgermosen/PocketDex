@@ -222,9 +222,10 @@ async function checkPlayer(id: string): Promise<void> {
 
 interface Bill {
   id: string;
+  player_id: string;
   status: string;
   offer: OfferDef;
-  /** What came and what went, of each kind. */
+  /** What came and what went, of everything that can be counted. */
   net: Record<string, number>;
   /** How often it was taken back, and how often a colleague has done that. */
   taken: number;
@@ -232,22 +233,37 @@ interface Bill {
 }
 const bills = () =>
   world.db.query<Bill>(
-    `SELECT o.id, o.status, o.offer,
+    `SELECT o.id, o.player_id, o.status, o.offer,
        (SELECT COALESCE(json_object_agg(n.currency, n.net), '{}') FROM (
           SELECT currency, sum(delta) AS net FROM ledger WHERE reason IN ('store:' || o.id, 'refund:' || o.id)
-          GROUP BY currency HAVING sum(delta) <> 0) n) AS net,
+            AND currency NOT LIKE 'cosmetic:%' GROUP BY currency HAVING sum(delta) <> 0) n) AS net,
        (SELECT count(DISTINCT id) FROM ledger WHERE reason = 'refund:' || o.id) AS taken,
        (SELECT count(*) FROM audit WHERE target = o.id::TEXT AND action = 'order.refund') AS refunds
      FROM orders o WHERE o.player_id IS NOT NULL`,
   );
-const contentOf = ({ grants }: OfferDef): Record<string, number> =>
+const countable = ({ grants }: OfferDef): Record<string, number> =>
   Object.fromEntries(
-    grants.map((g) => {
-      if (g.type === 'item') return [`item:${g.id}`, g.qty];
-      if (g.type === 'pass') return ['pass', g.days];
-      throw new Error(`Nobody has thought of ${g.type} in this test`);
-    }),
+    grants.flatMap((g) =>
+      g.type === 'item' ? [[`item:${g.id}`, g.qty]] : g.type === 'pass' ? [['pass', g.days]] : [],
+    ),
   );
+const looksIn = ({ grants }: OfferDef): string[] => grants.flatMap((g) => (g.type === 'cosmetic' ? [g.id] : []));
+
+async function checkBills(): Promise<void> {
+  const all = await bills();
+  for (const { id, status, offer, net, taken, refunds } of all) {
+    expect(net, `${id} is ${status}`).toEqual(status === 'granted' ? countable(offer) : {});
+    expect(refunds, id).toBeLessThanOrEqual(taken);
+  }
+  // several payments can bring the same look: it stays as long as one of them stands
+  for (const id of new Set(all.map((bill) => bill.player_id))) {
+    const { state } = await world.services.players.read(world.db, id);
+    const mine = all.filter((bill) => bill.player_id === id);
+    const paid = new Set(mine.filter(({ status }) => status === 'granted').flatMap(({ offer }) => looksIn(offer)));
+    for (const look of new Set(mine.flatMap(({ offer }) => looksIn(offer))))
+      expect(state.wardrobe.owned.includes(look), look).toBe(paid.has(look));
+  }
+}
 
 it('leaves everybody with what the books and the log say after a storm of help', async () => {
   for (const home of homes) for (const player of home.everybody) await buy(home, player);
@@ -264,10 +280,7 @@ it('leaves everybody with what the books and the log say after a storm of help',
 
   for (const { id } of players.slice(0, -1)) await checkPlayer(id);
   expect(await world.db.query('SELECT 1 FROM pending_grants WHERE player_id = $1', [child.id])).toEqual([]);
-  for (const { id, status, offer, net, taken, refunds } of await bills()) {
-    expect(net, `${id} is ${status}`).toEqual(status === 'granted' ? contentOf(offer) : {});
-    expect(refunds, id).toBeLessThanOrEqual(taken);
-  }
+  await checkBills();
   // it was a storm: each of these has worked, and others came too late or were not allowed
   expect([...heard.keys()]).toEqual(
     expect.arrayContaining(['granted: 200', 'pending: 200', 'yes: 200', 'no: 200', 'pause: 200', 'play: 200']),

@@ -37,6 +37,8 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | Steps, compass | Memory | Not kept |
 | Picture of the camera, code of a second family phone | Memory | Not kept. A photo only after a tap on "Save" |
 | Game of a guest. With an account: a copy, and the moves that wait for the network | `game.db` | Until the app is removed. The moves: as long as there is no network |
+| Game of a guest that an account did not take, because it has a game of its own. There is no other copy of it | `game.db` (`game.left`), `state/game/saved.ts` | Until somebody signs out, who gets it back, or until the account is deleted |
+| How wrong the clock of this phone is, in milliseconds | `game.db` (`clock.wrongBy`), `services/shared/clock.ts` | Overwritten all the time |
 | Login, random device number | Keychain or Keystore | Until logout. The number: until a new installation |
 | Purchases that are not finished: number of the order, *pending* or *paid*. Only on the phone that began them | `game.db`, `state/payments.ts` | Until they are finished, at most 3 days, looked at when the family store opens |
 | Sound, big buttons, calm mode, read aloud, left hand | `game.db` | Until the app is removed |
@@ -94,7 +96,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | **Metres and minutes per day**, creatures helped, talks, outings, trades, kinds that were met | `player_days`, today also in `state.day` | Family report, family quest, numbers for everybody together | C / P | **90 days** | Parents. We tell the child that they can see it |
 | Metres since the start, by steps, live map or sofa | `stats.*Meters` | Goals of the game | C / P | Profile | Parents, support |
 | Part of the globe (inner, middle, outer) with each stretch of walking | Command `walk`, `ring` | How rare a creature may be | C / P | Not stored. Only with the encounter that is running | Nobody |
-| Time zone, time of the last move | `players.guard` | When a new day and the quiet hours start, and which day a letter to a grown-up names | I | Overwritten all the time | Own export |
+| Time zone, time of the last move, when the present talk with the phone began | `players.guard` | When a new day and the quiet hours start, which day a letter to a grown-up names, and that an old move which arrives twice counts once | I | Overwritten all the time | Own export |
 | Received moves: random number, time, worked or not | `command_ids` | A lost answer does no harm | I | 8 days | Nobody |
 | **List of what came in and went out**, with the exact time | `ledger` | Fair trades, refunds, help after a mistake | C / P, I | Profile. Times too exact: G18 | Own export, support |
 | Signs of automatic play | `signals`: rule, points, short note | Fair trades. **Decides nothing alone** | I | 180 days | Support, own export |
