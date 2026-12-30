@@ -230,8 +230,8 @@ test('with the largest letters the way out lies beside Wick, and the shy one pee
   await start(game, 'shy');
   const still = await boxOf(game.text(/be very still/));
   const eyes = await boxOf(game.page.getByTestId('shy-eyes'));
-  // they are half as high as the square that they are drawn in
-  expect(eyes.y + eyes.height / 4).toBeGreaterThan(still.y + still.height);
+  // they are a little more than half as high as the square that they are drawn in, and the paper goes on below the words
+  expect(eyes.y + eyes.height * 0.22).toBeGreaterThan(still.y + still.height + 16);
   await game.picture('shy-eyes-in-large-letters');
 });
 

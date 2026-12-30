@@ -305,6 +305,15 @@ test('two phones find each other through a picture', async ({ game: mum, another
   expect((await kid.state()).session.status).toBe('guest');
   expect(sent).toBe(1);
   await kid.picture('check', { also: ['small', 'tablet'] });
+  // "back" is no trap: a camera that still points at the same picture leads nowhere by itself, and one touch goes on
+  await kid.do((g) => g.nav.back());
+  await expect(at(kid, 'code-scanner')).toBeVisible();
+  await expect(at(kid, 'next')).toHaveCount(0);
+  await kid.do((g, text) => g.scan(text), picture);
+  await isSeen(kid, 'This is the code from before.');
+  await kid.picture('read-before', { also: ['small', 'tablet'] });
+  await touch(kid, 'next');
+  await isSeen(kid, 'Is this the code on the other phone?');
   await touch(kid, 'pairing-yes');
 
   await isSeen(kid, `Hello, ${name}!`);
@@ -464,9 +473,18 @@ test('a second grown-up needs another code, and an address of their own', async 
   await dad.page.setViewportSize(SIZES.small);
   await expect(at(dad, 'pairing-login')).toBeInViewport({ ratio: 1 });
   await dad.page.setViewportSize(SIZES.phone);
-  await at(dad, 'pairing-typed').fill(code);
+  await dad.do((g, text) => g.scan(text), link(code));
   await dad.at('account');
   await isSeen(dad, 'You take a chair in the family that gave you this code.');
+  // whoever comes back from there wants another way, and the camera still points at the code
+  await dad.do((g) => g.nav.back());
+  await expect(at(dad, 'code-scanner')).toBeVisible();
+  await dad.do((g, text) => g.scan(text), link(code));
+  await isSeen(dad, 'This is the code from before.');
+  await dad.at('joinFamily');
+  await dad.picture('read-grown-up-before', { also: ['small'] });
+  await touch(dad, 'next');
+  await dad.at('account');
   await fillIn(dad);
   await expect(at(mum, 'pairing-here')).toBeVisible();
   expect(await mum.do((g) => g.stores.session.getState().family?.members.length)).toBe(2);

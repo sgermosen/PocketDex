@@ -97,7 +97,9 @@ export const pairing = {
     hint: 'Hold it in front of the code',
     different: 'This is a different picture. Look for the one under “{phones}”.',
     /** The camera still points at the code that was refused. */
-    same: 'This code does not fit. Let the other phone show a new one.',
+    refused: 'This code does not fit. Let the other phone show a new one.',
+    /** Somebody has come back, and the camera still points at the code that has led on. "Next" stands below. */
+    before: 'This is the code from before.',
     type: 'Or type the letters',
     /** The field on a page of its own, where nothing else explains it. */
     letters: 'The eight letters below the picture',

@@ -6,6 +6,12 @@ import { Button, feel, SPACE, TextField, useText } from '../../ui/index.ts';
 import { LETTERS, lettersIn, strayLetter } from './pairing.ts';
 import { Leaf, useRoomFor, wayToPhones } from './parts.tsx';
 
+/** A code that has led on, and somebody has come back from there. */
+export interface LastCode {
+  code: string;
+  /** The server has said no to it, and only a few wrong tries are free. */
+  refused: boolean;
+}
 export interface ReadCodeProps {
   /** This phone sat at the table before: nothing on it was lost. */
   again?: boolean;
@@ -16,8 +22,8 @@ export interface ReadCodeProps {
   /** The letters in the field. Remembered outside as well: whoever has misread one of them corrects this one, and not all eight. */
   typed: string;
   onTyped(typed: string): void;
-  /** The server has said no to this one. The camera often still points at it, and only a few wrong tries are free. */
-  refused?: string | null;
+  /** The camera often still points at it. It leads on again when a finger says so and not by itself: otherwise "back" would lead nowhere. */
+  last: LastCode | null;
   /** A code that looks right. Nobody has joined anything yet. */
   onCode(code: string): void;
   children?: React.ReactNode;
@@ -34,32 +40,37 @@ export function ReadCode({
   onByHand,
   typed,
   onTyped,
-  refused = null,
+  last,
   onCode,
   children,
 }: ReadCodeProps) {
   const t = useText();
   const { low, high, crowded } = useRoomFor();
   const way = wayToPhones(t);
-  /** The camera has read something that does not help: a code of a friend, the one on a box of cereals, or the refused one once more. */
-  const [useless, setUseless] = useState<'different' | 'same' | null>(null);
-  const hint = t(`pairing.join.${useless ?? 'hint'}`, { phones: t('parents.door.phones.title') });
+  /** The camera has read something that does not lead on: the code of a friend or the one on a box of cereals, or the last one once more. */
+  const [sight, setSight] = useState<'different' | 'refused' | 'before' | null>(null);
+  const hint = t(`pairing.join.${sight ?? 'hint'}`, { phones: t('parents.door.phones.title') });
   useEffect(() => {
-    if (useless) AccessibilityInfo.announceForAccessibility(hint);
-  }, [useless, hint]);
+    if (sight) AccessibilityInfo.announceForAccessibility(hint);
+  }, [sight, hint]);
 
   const scanned = (seen: string): void => {
     const code = codeFromLink(seen);
-    if (code && code !== refused) {
+    if (code && code !== last?.code) {
       feel.success();
+      setSight(null);
+      onTyped('');
       onCode(code);
       return;
     }
-    const why = code ? 'same' : 'different';
-    if (useless !== why) feel.softNo();
-    setUseless(why);
+    const what = !code ? 'different' : last?.refused ? 'refused' : 'before';
+    if (what === sight) return;
+    if (what === 'before') feel.tap();
+    else feel.softNo();
+    setSight(what);
   };
 
+  const refused = last?.refused ? last.code : null;
   const code = familyCode(typed);
   const isNew = code !== null && code !== refused;
   /** Somebody has put the keyboard away: these are all letters. */
@@ -76,6 +87,7 @@ export function ReadCode({
   const write = (letters: string): void => {
     onTyped(letters);
     setIsAll(false);
+    setSight(null);
     const next = familyCode(letters);
     if (!next || next === refused) return;
     feel.tap();
@@ -89,8 +101,22 @@ export function ReadCode({
   const only = low ? (byHand ? 'hand' : 'camera') : null;
   // beside the window of the camera one sentence says both, so that the window has room
   const where = only === 'camera' ? 'pairing.join.whereInShort' : 'pairing.join.where';
-  // half of it would lie below the edge there. With large letters it would fill the screen from below, and it is better to scroll
-  const atEdge = only === 'camera' && !crowded;
+  // a whole code is there. The first time it has led on by itself, and whoever comes back goes on with one touch
+  const seen = only !== 'hand' && sight === 'before' ? last?.code : undefined;
+  const written = only !== 'camera' && isNew ? code : undefined;
+  const ready = seen ?? written;
+  const next = ready ? (
+    <Button
+      label={t('common.button.next')}
+      icon="sign-next"
+      size="big"
+      wide
+      onPress={() => onCode(ready)}
+      testID="next"
+    />
+  ) : null;
+  // half of it would lie below the edge there. With large letters or a third button it would fill the screen from below, and it is better to scroll
+  const atEdge = only === 'camera' && !crowded && !next;
   return (
     <Leaf
       title={t('pairing.join.title')}
@@ -101,6 +127,7 @@ export function ReadCode({
       footer={
         only === 'camera' ? (
           <>
+            {next}
             <Button
               label={t('pairing.join.type')}
               icon="sign-edit"
@@ -111,12 +138,11 @@ export function ReadCode({
             />
             {atEdge ? children : null}
           </>
-        ) : isNew ? (
-          // the last letter has led on already. Whoever comes back finds the whole code here, and goes on with one touch
-          <Button label={t('common.button.next')} icon="sign-next" size="big" wide onPress={finish} testID="next" />
-        ) : undefined
+        ) : (
+          next
+        )
       }
-      state={only ?? 'both'}
+      state={`${only} ${seen}`}
       testID="pairing-read"
     >
       {only === 'hand' ? null : <ScanWindow hint={hint} onCode={scanned} />}
