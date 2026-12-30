@@ -788,7 +788,8 @@
    "c": "b+6",
    "footC": "b-14",
    "size": 1.15,
-   "mat": "vinyl"
+   "mat": "vinyl",
+   "z": -0.1
   }
  ],
  "face": {

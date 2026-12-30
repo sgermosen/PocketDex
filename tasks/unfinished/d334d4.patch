@@ -1,6 +1,41 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
+diff --git a/apps/mobile/src/features/index.ts b/apps/mobile/src/features/index.ts
+index 04aa304279d11c4d015907917af54232376e5cbe..0c05d811e217cb1ae2dac9c9801629e2e57bcca2 100644
+--- a/apps/mobile/src/features/index.ts
++++ b/apps/mobile/src/features/index.ts
+@@ -18,6 +18,7 @@ import { screens as match } from './match/index.ts';
+ import { screens as outing } from './outing/index.ts';
+ import { screens as photo } from './photo/index.ts';
+ import { screens as quests } from './quests/index.ts';
++import { screens as safety } from './safety/index.ts';
+ import { screens as saga } from './saga/index.ts';
+ import { screens as shop } from './shop/index.ts';
+ import { screens as story } from './story/index.ts';
+@@ -33,6 +34,7 @@ const FEATURES: readonly ScreenTable[] = [
+   outing,
+   photo,
+   quests,
++  safety,
+   saga,
+   shop,
+   story,
+diff --git a/apps/mobile/src/features/parents/index.ts b/apps/mobile/src/features/parents/index.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b0943c8940d6a97509e0f79afdaf54c93d29705
+--- /dev/null
++++ b/apps/mobile/src/features/parents/index.ts
+@@ -0,0 +1,9 @@
++import type { ScreenTable } from '../../contracts/nav.ts';
++import { ParentsScreen } from './ParentsScreen.tsx';
++import { ReportScreen } from './ReportScreen.tsx';
++
++/** The room behind the teacup: how is my child, does somebody ask me something, where do I change a rule. */
++export const screens = {
++  parents: { component: ParentsScreen, presentation: 'full', grownUp: true },
++  report: { component: ReportScreen, presentation: 'full', grownUp: true },
++} satisfies ScreenTable;
 diff --git a/apps/mobile/src/features/safety/index.ts b/apps/mobile/src/features/safety/index.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..e4b91e89a555d4032c91acc3aeccf52dc861122a
@@ -21,91 +56,3 @@ index 0000000000000000000000000000000000000000..e4b91e89a555d4032c91acc3aeccf52d
 +    },
 +  },
 +} satisfies ScreenTable;
-diff --git a/apps/mobile/src/features/safety/rules.ts b/apps/mobile/src/features/safety/rules.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..3b78a051d2bd9bc7d3aba2f31110bbba2f285aae
---- /dev/null
-+++ b/apps/mobile/src/features/safety/rules.ts
-@@ -0,0 +1,82 @@
-+/** What a grown-up can decide, as plain values: the steps of every control, and what is different from the usual rules of an age. */
-+import type { AgeBand, SafetySettings, WalkMode } from '@game/core';
-+import { BALANCE, defaultSafety, KID_BANDS } from '@game/core';
-+import type { Translator } from '@game/i18n';
-+
-+/** What belongs to one player. Money belongs to the whole family. */
-+export type OwnRules = Omit<SafetySettings, 'purchases' | 'monthlyCapCents'>;
-+type Modes = Record<WalkMode, boolean>;
-+
-+const QUARTER = 15;
-+const DAY_MINUTES = 24 * 60;
-+/** Small legs, with a stop at every snail. */
-+const METRES_A_MINUTE = 50;
-+
-+export const isChild = (ageBand: AgeBand): boolean => KID_BANDS.includes(ageBand);
-+
-+const range = (from: number, to: number, step: number): number[] =>
-+  Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
-+
-+/** Minutes for one day. The last place of a grown-up is 0: no limit. */
-+export const minuteSteps = (ageBand: AgeBand): number[] => [
-+  ...range(QUARTER, 240, QUARTER),
-+  ...(isChild(ageBand) ? [] : [0]),
-+];
-+export const OUTING_STEPS: readonly number[] = range(15, 60, 5);
-+/** From 1 km on nobody writes 50 metres any more: "1.1 km" must not stand there twice. */
-+export const SIZE_STEPS: readonly number[] = [
-+  ...range(BALANCE.reach.minGlobeM, 1000, 50),
-+  ...range(1100, BALANCE.reach.maxGlobeM, 100),
-+];
-+
-+/** The place on a slider that is closest to a value. No limit is more than every number, also where it is not on offer. */
-+export function placeOf(steps: readonly number[], value: number): number {
-+  const none = steps.indexOf(0);
-+  if (value === 0) return none < 0 ? steps.length - 1 : none;
-+  let best = 0;
-+  for (const [i, step] of steps.entries())
-+    if (step !== 0 && Math.abs(step - value) < Math.abs(steps[best]! - value)) best = i;
-+  return best;
-+}
-+
-+export const minutesOnFoot = (metres: number): number => Math.max(1, Math.round(metres / METRES_A_MINUTE));
-+
-+/** All three ways after a change: the server wants them together. null = this would switch off the last one. */
-+export function allModes(rules: Pick<SafetySettings, 'modes'>, mode: WalkMode, on: boolean): Modes | null {
-+  const modes = { ...rules.modes, [mode]: on };
-+  return modes.steps || modes.gps || modes.stroll ? modes : null;
-+}
-+
-+// ---------------------------------------------------------------- quiet hours
-+
-+export const hasQuiet = ({ quietFrom, quietTo }: Pick<SafetySettings, 'quietFrom' | 'quietTo'>): boolean =>
-+  quietFrom !== quietTo;
-+
-+/** A quarter of an hour earlier or later, over midnight too. Never the same as the other end: that would mean "no quiet hours". */
-+export function quarterFrom(minute: number, other: number, direction: 1 | -1): number {
-+  const step = (from: number): number => (from + direction * QUARTER + DAY_MINUTES) % DAY_MINUTES;
-+  const next = step(minute);
-+  return next === other ? step(next) : next;
-+}
-+
-+export const quietLabel = (from: number, to: number, t: Translator): string =>
-+  from === to ? t('rules.quiet.none') : t('rules.quiet.text', { from: t.time(from), to: t.time(to) });
-+
-+// ---------------------------------------------------------------- the usual rules
-+
-+/** The rules with which this age begins. */
-+export function freshStart(ageBand: AgeBand): OwnRules {
-+  const { purchases: _, monthlyCapCents: __, ...own } = defaultSafety(ageBand);
-+  return own;
-+}
-+
-+/** Which rules differ from the usual ones of this age. */
-+export function changed(rules: SafetySettings, ageBand: AgeBand): Array<keyof OwnRules> {
-+  const usual = freshStart(ageBand);
-+  const none = !hasQuiet(rules) && !hasQuiet(usual);
-+  return (Object.keys(usual) as Array<keyof OwnRules>).filter((key) => {
-+    if (key === 'modes') return (Object.keys(usual.modes) as WalkMode[]).some((m) => usual.modes[m] !== rules.modes[m]);
-+    if (none && (key === 'quietFrom' || key === 'quietTo')) return false;
-+    return rules[key] !== usual[key];
-+  });
-+}

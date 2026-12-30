@@ -19,6 +19,7 @@ import { parents } from './parents.ts';
 import { photo } from './photo.ts';
 import { problems } from './problems.ts';
 import { quests } from './quests.ts';
+import { rules } from './rules.ts';
 import { saga } from './saga.ts';
 import { settings } from './settings.ts';
 import { shell } from './shell.ts';
@@ -49,6 +50,7 @@ export const es = {
   photo,
   problems,
   quests,
+  rules,
   saga,
   settings,
   shell,
