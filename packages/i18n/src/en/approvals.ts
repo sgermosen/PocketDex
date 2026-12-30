@@ -16,11 +16,11 @@ export const approvals = {
   yes: 'Yes',
   no: 'No',
 
-  saidYes: 'Done. {kid} sees it right away.',
-  saidNo: 'Tell {kid} why. It sounds better from you.',
+  saidYes: 'Done. {kid} sees it right\u00a0away.',
+  saidNo: 'Tell {kid} why. It sounds better from\u00a0you.',
   answered: 'Somebody has already answered.',
 
   nobody: 'No question is waiting.',
   nobodyText: 'When a child asks for something, it\u00a0is\u00a0here.',
-  onPhone: 'This works on the phone of a grown-up.',
+  onPhone: 'This works on the phone of\u00a0a\u00a0grown-up.',
 } as const;

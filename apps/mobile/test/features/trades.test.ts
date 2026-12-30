@@ -271,9 +271,10 @@ describe('what lies on the table', () => {
   it('gives large letters their room: one line for each text, sooner beside the face than below it', () => {
     const [low, phone, , , tablet] = rooms.map(([width, height]) => tableIn(width, height, 2));
     expect([low, phone].map((table) => table!.tight)).toEqual([true, true]);
-    // a side of 135 points is high enough for usual letters only
-    expect(tableIn(390, 270).build).toBe('normal');
-    expect(tableIn(390, 270, 2).build).toBe('low');
+    // a side of 150 points is high enough for usual letters only, one of 126 for none: there a level would lie on the seam
+    expect(tableIn(390, 300).build).toBe('normal');
+    expect(tableIn(390, 300, 2).build).toBe('low');
+    expect(tableIn(360, 252).build).toBe('low');
     // a tablet has room for everything
     expect(tablet).toMatchObject({ build: 'large', tight: false });
     expect(tableIn(320, 330).tight).toBe(false);

@@ -13,10 +13,10 @@ export const approvals = {
   no: 'No',
 
   saidYes: 'Listo. {kid} lo ve enseguida.',
-  saidNo: 'Cuéntale a {kid} por qué. De ti suena mejor.',
+  saidNo: 'Cuéntale a {kid} por qué. De ti suena\u00a0mejor.',
   answered: 'Alguien ya respondió.',
 
   nobody: 'No espera ninguna pregunta.',
-  nobodyText: 'Cuando los niños piden algo, aparece aquí.',
-  onPhone: 'Esto funciona en el teléfono de un adulto.',
+  nobodyText: 'Cuando los niños piden algo, aparece\u00a0aquí.',
+  onPhone: 'Esto funciona en el teléfono de\u00a0un\u00a0adulto.',
 } as const satisfies Translation<typeof source>;

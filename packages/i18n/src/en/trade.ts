@@ -15,9 +15,9 @@ export const trade = {
     waitAnswer: '{name} is\u00a0choosing.',
     waitNod: '{name} is still\u00a0looking.',
     grownUp: 'Now a grown-up says yes\u00a0or\u00a0no.',
-    done: '{species} lives with you now.',
+    done: '{species} lives with\u00a0you\u00a0now.',
     cancelled: 'Not this time. Everybody stayed\u00a0at\u00a0home.',
-    expired: 'The trade has gone to sleep. Nobody has lost anything.',
+    expired: 'The trade has gone to sleep. Nobody has lost\u00a0anything.',
   },
   before: 'Before',
   /** For the ear, after the name of whoever sits there. */
@@ -31,7 +31,7 @@ export const trade = {
   /** On a narrow phone a long name would be cut, and the face on the button says the same. */
   showIt: 'Show it',
   /** Everybody who is at home belongs to those who stay. */
-  nobodyFree: 'Everybody stays with you.',
+  nobodyFree: 'Everybody stays with\u00a0you.',
 
   /** Four lights above the table, in the order in which they go on. */
   light: { show: 'Show', answer: 'Answer', nod: 'Both nod', grownUp: 'Grown-up nods' },
@@ -51,25 +51,25 @@ export const trade = {
     text: '{mine} moves in with {name}. {theirs} moves in with you: without its name, and it gets to know you from the start. Your page in the album\u00a0stays.',
     notYet: 'Not yet',
   },
-  changed: 'Look, there is somebody else on the table now.',
-  newer: 'Somebody from a newer game lies here. It shows its face after the next update.',
+  changed: 'Look, there is somebody else on the table\u00a0now.',
+  newer: 'Somebody from a newer game lies here. It shows its face after the next\u00a0update.',
 
-  arrived: '{species} moves in with you.',
+  arrived: '{species} moves in with\u00a0you.',
   look: 'Look at it',
   lovely: 'Lovely!',
 
-  off: 'Trading is switched off.',
-  offText: 'A grown-up can change it in the rules.',
-  onlyFamily: 'You trade with your family.',
-  onlyFamilyText: 'Trades with friends outside the family: a grown-up can allow them.',
+  off: 'Trading is switched\u00a0off.',
+  offText: 'A grown-up can change it in\u00a0the\u00a0rules.',
+  onlyFamily: 'You trade with your\u00a0family.',
+  onlyFamilyText: 'Trades with friends outside the family: a grown-up can allow\u00a0them.',
   nobody: 'First somebody sits down at\u00a0your\u00a0table.',
-  guest: 'Trades come with a family account. A grown-up makes one, and everything you have found stays with you.',
+  guest: 'Trades come with a family account. A grown-up makes one, and everything you have found stays with\u00a0you.',
 
   no: {
-    busy: '{count} offers are on the table already. Take one back first.',
-    notReady: 'That is not possible with {name} right now.',
-    dailyCap: '{count} trades are enough for one day.',
-    taken: 'It lies on another table already.',
-    gone: 'Nobody sits at this table any more.',
+    busy: '{count} offers are on the table already. Take one back\u00a0first.',
+    notReady: 'That is not possible with {name} right\u00a0now.',
+    dailyCap: '{count} trades are enough for one\u00a0day.',
+    taken: 'It lies on another table\u00a0already.',
+    gone: 'Nobody sits at this table any\u00a0more.',
   },
 } as const;

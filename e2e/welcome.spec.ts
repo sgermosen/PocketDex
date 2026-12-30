@@ -357,6 +357,29 @@ test('nothing floats: the keeper is as tall as somebody says, and stands on the 
   await onTheTable('lantern-drawn');
 });
 
+test('the way back never moves, not even on a tablet', async ({ game }) => {
+  await game.open({ as: 'new', size: 'tablet' });
+  const places: Array<{ x: number; y: number }> = [];
+  const look = async (): Promise<void> => {
+    const { x, y } = (await part(game, 'welcome-back').boundingBox())!;
+    places.push({ x: Math.round(x), y: Math.round(y) });
+  };
+  await wake(game);
+  await look();
+  await part(game, 'age-kid').click();
+  await expect(beat(game, 3)).toBeVisible();
+  await look();
+  await part(game, 'keeper-done').click();
+  await expect(part(game, 'story-next')).toBeVisible();
+  await look();
+  await listen(game);
+  await look();
+  await choose(game, 'plumpo');
+  await expect(part(game, 'feeling-question')).toBeVisible({ timeout: 20_000 });
+  await look();
+  expect(places).toEqual(places.map(() => places[0]));
+});
+
 test('a careful grown-up reads first, and comes back to the same place', async ({ game }) => {
   await game.open({ as: 'new' });
   await wake(game);

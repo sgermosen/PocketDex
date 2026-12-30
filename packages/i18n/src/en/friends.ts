@@ -10,7 +10,7 @@ export const friends = {
     picture: 'Your picture. Its signs are {code}.',
   },
   /** While nobody is there yet. */
-  nobody: 'Friends are people we know. A grown-up says yes to each of them.',
+  nobody: 'Friends are people we know. A grown-up says yes to each\u00a0of\u00a0them.',
 
   asks: {
     /** Below the name of somebody who asks. */
@@ -18,7 +18,7 @@ export const friends = {
     yes: 'Yes, please',
     no: 'No, thanks',
     /** They have taken it back, or their grown-up has. Nobody says who. */
-    gone: 'This question is not here any more.',
+    gone: 'This question is not here any\u00a0more.',
   },
   /** The yes of a child is one half. The other half is said by its grown-up. */
   waiting: 'Your grown-up still says yes\u00a0or\u00a0no.',
@@ -27,7 +27,7 @@ export const friends = {
 
   find: {
     button: 'Find somebody you\u00a0know',
-    title: 'Somebody you know',
+    title: 'Somebody you\u00a0know',
     hint: 'Hold the other phone in\u00a0front\u00a0of\u00a0it.',
     read: 'We have read it together',
     grownUpTypes: 'A grown-up can type the\u00a0code',
@@ -35,22 +35,23 @@ export const friends = {
     short: 'A code has eight signs: letters and\u00a0numbers.',
     send: 'Send the letter',
     /** Why this code does not lead to somebody. */
-    code: 'Nobody has this code. Look at the picture again.',
+    code: 'Nobody has this code. Look at the picture\u00a0again.',
     own: 'That is your own picture. Hold the other phone in\u00a0front\u00a0of\u00a0it.',
-    stranger: 'That is another kind of picture. The right one is on this page of the other phone.',
+    stranger: 'That is another kind of picture. The right one is on this page of the\u00a0other\u00a0phone.',
     /** The invitation with which a phone joins a family looks the same. */
-    familyKey: 'That one is for joining a family. The picture for friends is on this page of the other phone.',
-    open: '{count} letters are on their way already. Let one arrive first, or take one back.',
+    familyKey:
+      'That one is for joining a family. The picture for friends is on this page of the\u00a0other\u00a0phone.',
+    open: '{count} letters are on their way already. Let one arrive first, or take one\u00a0back.',
     full: 'Your table is full: {count} friends.',
   },
   sent: {
     /** A child has asked, and a grown-up on each side decides. */
-    both: 'Now a grown-up says yes on both sides.',
+    both: 'Now a grown-up says yes on both\u00a0sides.',
     /** A grown-up has asked: this side is complete. */
-    other: 'Now they say yes or no on the other side.',
+    other: 'Now they say yes or no on the other\u00a0side.',
     made: '{name} sits at your table\u00a0now.',
-    already: '{name} is your friend already.',
-    relative: '{name} belongs to your family already.',
+    already: '{name} is your friend\u00a0already.',
+    relative: '{name} belongs to your family\u00a0already.',
     lovely: 'Lovely!',
   },
 
@@ -68,11 +69,11 @@ export const friends = {
   /** On the phone of a grown-up. */
   child: {
     title: 'Friends of {name}',
-    text: 'You can end each of these friendships at any time, just as easily as you said yes.',
-    nobody: '{name} has no friends in other families yet.',
+    text: 'You can end each of these friendships at any time, just as easily as you said\u00a0yes.',
+    nobody: '{name} has no friends in other families\u00a0yet.',
     waits: 'Needs your yes\u00a0or\u00a0no.',
-    asks: 'Would like to be friends. {kid} has not answered yet.',
-    asked: '{kid} would like to be friends. Over there nobody has answered yet.',
+    asks: 'Would like to be friends. {kid} has not answered\u00a0yet.',
+    asked: '{kid} would like to be friends. Over there nobody has answered\u00a0yet.',
     answer: 'Answer',
     end: 'End',
     no: 'Say no',
