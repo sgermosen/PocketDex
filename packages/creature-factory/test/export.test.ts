@@ -1,6 +1,8 @@
 import { createRequire } from 'node:module';
 import { readGlb, splitGlb } from '@game/glb';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { trianglesFor } from '../src/assemble.ts';
+import { BUDGET } from '../src/budget.ts';
 import type { ModelInfo } from '../src/export/info.ts';
 import { completeLook, optionsFor } from '../src/node/make.ts';
 import { PagePool } from '../src/node/pages.ts';
@@ -70,7 +72,8 @@ describe('the exported files', () => {
       const { glb, info } = await make(recipe);
       expect(await complaints(glb)).toEqual([]);
       expect(glb.length).toBeLessThan(300_000);
-      expect(info.triangles).toBeLessThan(5_000);
+      // the well has a richer look than most things, because families stand in front of it
+      expect(info.triangles).toBeLessThanOrEqual(trianglesFor(completeLook(recipe), BUDGET.props.triangles));
       expect(Object.keys(info.clips)).toEqual(recipe.id === 'garden-bench' ? [] : ['idle']);
       expect(info.joints > 0).toBe(recipe.id !== 'garden-bench');
     },

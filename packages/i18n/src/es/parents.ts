@@ -24,7 +24,8 @@ export const parents = {
     needed: 'Este teléfono necesita una Mirabrilla más nueva',
     neededText:
       'Quizá todavía no está en la tienda de aplicaciones. Se puede seguir jugando: todo queda guardado aquí y pasa a la nueva.',
-    signedIn: 'Con ella llega aquí todo lo que hay en la cuenta. Mientras tanto se puede jugar en este teléfono como antes.',
+    signedIn:
+      'Con ella llega aquí todo lo que hay en la cuenta. Mientras tanto se puede jugar en este teléfono como antes.',
     unsent:
       'Lo que se encontró aquí últimamente todavía no está en la cuenta. Llega con la Mirabrilla más nueva, y se perdería si sales ahora.',
     noNumbers: 'Los números llegan con la Mirabrilla más nueva.',

@@ -74,7 +74,7 @@ const WAYS: Record<string, OtherWay> = {
   'fx/MistVeil.tsx': {
     how: 'nothing in the game asks anybody to wipe, only the workshop shows it',
     file: 'meet/Painted.tsx',
-    has: '<MistVeil amount={friend ? 0 : mist * VEIL} />',
+    has: '<MistVeil amount={veil} />',
   },
   'meet/HoldButton.tsx': {
     how: 'holding draws the ribbon, and one touch of a screen reader does it to the end',

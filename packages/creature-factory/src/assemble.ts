@@ -286,7 +286,7 @@ export class Assembly {
   }
 
   #piece(spec: PartSpec, frame: Frame, bone: string | undefined, name: string, anchor?: number, kind = ''): void {
-    const cuts = spec.bands?.flatMap(([from, to]) => [from, to]);
+    const cuts = spec.bands?.flat();
     const patch = buildShape(cuts ? { ...spec, cuts } : spec, this.quality);
     deform(patch, spec.deform);
     patch.transform(frame).computeNormals();
