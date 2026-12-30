@@ -1,7 +1,6 @@
 import { Canvas, Circle, DashPathEffect, Group } from '@shopify/react-native-skia';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { usePanGesture } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
 import Animated, {
   Easing,
@@ -23,6 +22,7 @@ import type { ToysProps } from '../Play.tsx';
 import { useAmbient } from '../parts/ambient.ts';
 import { Burst } from '../parts/Burst.tsx';
 import { Coach } from '../parts/Coach.tsx';
+import { useFinger } from '../parts/finger.ts';
 import { Glass } from '../parts/Glass.tsx';
 import { Handle } from '../parts/Handle.tsx';
 import { Lights } from '../parts/Lights.tsx';
@@ -92,9 +92,8 @@ export function TippyTap({ round, clock, room, tint }: ToysProps<Taps, 'tap'>) {
     services.audio.unlock();
     round.touch('tap');
   };
-  const pan = usePanGesture({
-    minDistance: 0,
-    onBegin: () => {
+  const gesture = useFinger(room, {
+    down: () => {
       'worklet';
       scheduleOnRN(tap);
       // in the air it cannot hop again, the rules say the same
@@ -132,7 +131,7 @@ export function TippyTap({ round, clock, room, tint }: ToysProps<Taps, 'tap'>) {
       <Paw at={at} size={pawSize} hop={hop} strength={strength} time={time} tint={tint} />
       <Burst at={at} reach={matSize * 0.86} run={stars} />
       <Coach round={round} room={room} gesture={{ kind: 'tap' }} at={at} label={t('games.tippy-tap.feet')} />
-      <Glass room={room} gesture={pan} />
+      <Glass room={room} gesture={gesture} />
     </View>
   );
 }

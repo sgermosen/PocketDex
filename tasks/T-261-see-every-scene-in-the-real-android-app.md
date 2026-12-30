@@ -65,3 +65,6 @@ that are mostly letters (settings, a legal text, credits), as T-073 has asked fo
 
 **Seen from outside** (2026-12-29-a, lane "settings", 04:36 UTC): the parade has no page yet that is mostly letters. Three lines would show one of each kind on the real Android app: `'screen-settings': screen('settings')`, `'screen-legal': screen('legal', { text: 'privacy-for-children' })` and
 `'screen-credits': screen('credits')`. What could look different there: the shadow and the tail of the bubble, dashed circles, the hyphen that does not break in the ribbon (U+2011 is not in our two fonts), and the string of the volume.
+
+**Seen from outside** (2026-12-29-a, T-071): the page that places the globe (`placeGlobe`) paints its map with Skia (`Skia.Surface.Make`, `PathBuilder`, `drawPath`) and moves it with two fingers. So far only a browser has seen it. Please add it to `PARADE`, for example
+`'screen-place-globe': async (g) => { g.place(); g.parent(true); await screen('placeGlobe')(g); await pause(4_000); }`. Is there no server for the streets, the map stays empty and says so below; then `screen` alone is worth a picture as well, without `g.place()`.

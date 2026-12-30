@@ -13,6 +13,7 @@ import { useTarget } from '../targets.ts';
 import type { Stand } from './miniature.ts';
 import { heightOf } from './miniature.ts';
 import { inTheRoom } from './rising.ts';
+import { Asleep } from './SmallLife.tsx';
 
 interface AtHomeProps {
   friend: StageCreature;
@@ -23,6 +24,8 @@ interface AtHomeProps {
   /** Metres from the middle of the glass to its edge. */
   glass: number;
 }
+/** As large as the letters above the house where nobody lives yet. */
+const LETTERS = 0.47;
 export function AtHome({ friend, place, asleep, held, glass }: AtHomeProps) {
   const actor = useRef<Actor | null>(null);
   const { speciesId } = friend;
@@ -47,6 +50,11 @@ export function AtHome({ friend, place, asleep, held, glass }: AtHomeProps) {
   return (
     <ViroNode position={place.at} rotation={[0, place.turn, 0]}>
       <Creature creature={friend} height={tall} feet={feet} actor={actor} clip={asleep ? 'sleep' : 'idle'} />
+      {asleep ? (
+        <ViroNode scale={[LETTERS, LETTERS, LETTERS]}>
+          <Asleep at={[-0.1, (tall * 0.75) / LETTERS, 0.1]} />
+        </ViroNode>
+      ) : null}
     </ViroNode>
   );
 }

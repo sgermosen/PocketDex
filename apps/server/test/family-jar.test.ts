@@ -43,7 +43,11 @@ const thisWeek = () => weekOf(dayKey({ now: world.clock.now(), tz: 0 }));
 async function family(kids = 1, quest = QUEST): Promise<Phone[]> {
   const parent = await world.parent();
   const phones = [parent];
-  for (let i = 0; i < kids; i++) phones.push(await world.kid(parent));
+  for (let i = 0; i < kids; i++) {
+    // whoever came first is first in the family
+    world.clock.advance(1_000);
+    phones.push(await world.kid(parent));
+  }
   const { base, players } = world.services;
   const number = familyQuests().findIndex((q) => q.id === quest);
   await base.db.tx(async (t) => {
@@ -525,9 +529,14 @@ describe('who leaves', () => {
 
 describe('GET /v1/family/quest', () => {
   it('says what everybody did, in the order of the family and in the language of whoever asks', async () => {
-    const [mum, tall, small] = (await family(2)) as [Phone, Phone, Phone];
-    await walk(small, 1500.5);
-    await walk(tall, 300);
+    // ids are thrown with dice, and a list in their order must not look right by chance
+    let phones: Phone[];
+    do {
+      phones = await family(2);
+    } while (phones[0]!.id === idsOf(phones).sort()[0]);
+    const [mum, tall, small] = phones as [Phone, Phone, Phone];
+    await walk(tall, 1500.5);
+    await walk(small, 300);
     const { title, text, rewards: grants } = rawContentIn('en').quests.find((q) => q.id === QUEST)!;
     const answer = await tall.ok('GET /v1/family/quest');
     expect(answer).toEqual({
@@ -536,7 +545,7 @@ describe('GET /v1/family/quest', () => {
       text,
       objective: { kind: 'walk', meters: GOAL },
       progress: 1800,
-      byMember: { [mum.id]: 0, [tall.id]: 300, [small.id]: 1500 },
+      byMember: { [mum.id]: 0, [tall.id]: 1500, [small.id]: 300 },
       rewards: grants,
       claimedBy: [],
     });

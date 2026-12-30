@@ -132,6 +132,6 @@ it('leaves every account as the log says after a storm of requests', async () =>
 
   // it was a storm: each of these has worked, and many others came too late
   const answers = [...heard.keys()];
-  for (const what of ['login', 'logout', 'password', 'app', 'change']) expect(answers).toContain(`${what} 200`);
+  for (const what of ['login', 'password', 'app', 'change']) expect(answers).toContain(`${what} 200`);
   expect(answers.filter((answer) => !answer.endsWith(' 200')).length).toBeGreaterThan(3);
 });

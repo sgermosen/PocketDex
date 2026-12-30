@@ -78,8 +78,9 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 has confirmed could get 97 letters a day; two parents who leave together were told the opposite of what happens; the letter to a known address named a button that does not exist; a letter that could not be counted was
 missing without a word. Decisions about these below, marked *(attack)*. Tried for real: three storms and fifty times the case of GitHub on a real PostgreSQL, nobody with a confirmed address was lost.
 Then 30 lines were broken one after the other in a copy: a test notices each of them (the locks only on a real PostgreSQL). A real backup was restored twice, with and without `forget`: nobody came back who had left, nobody was lost who had
-confirmed. An hour after the end nothing leads to the family any more, except for the number of the phone (60 days, DATA_MAP).
-Next step: the verify command on both databases, all tests of the server once, and `npm run tasks -- done T-078`.
+confirmed. A server was killed eight times in the middle of both jobs: no half family, and each of 200 letters arrived. An hour after the end nothing leads to the family any more, except for the number of the phone (60 days,
+DATA_MAP). `accounts/ jobs config mail`: 200 of 200 on both databases.
+Next step: all tests of the server once, `e2e/family-phones`, and `npm run tasks -- done T-078`.
 
 **Works:** all six steps, with tests. Tried by hand: `setup.sh`, `stack.sh` and `pages.mjs` in a copy with the real parser of
 `docker compose`; `main.ts` in production mode without the four settings (names each one and stops); `backup.sh run`, `restore`, `forget` with real psql and age; 24 rounds in which 16 families confirm,

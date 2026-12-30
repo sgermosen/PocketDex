@@ -120,5 +120,5 @@ If the connection breaks, start the same line again. Then the same with `europe/
 - **`check.sh` looks into the folder only when a server is healthy.** Otherwise one trouble would ring twice, and the second message would send somebody to the wrong place.
 - **A square is never deleted on the server any more to repair it** (`infra/README.md`). With files no new one comes, and the families of that town would have no streets.
 
-**Seen from outside** (2026-12-29-a, T-071): the squares have no names of streets, and on the map on which a grown-up places the globe every street of a new town looks like the next one. [T-262](T-262-write-the-names-of-the-streets-on-the-map-of-the-globe.md)
+**Seen from outside** (2026-12-29-a, T-071): the squares have no names of streets, and on the map on which a grown-up places the globe every street of a new town looks like the next one. [T-263](T-263-write-the-names-of-the-streets-on-the-map-of-the-globe.md)
 puts them in and raises `CACHE_VERSION`. Whoever makes the maps of whole countries before that has to make them again.

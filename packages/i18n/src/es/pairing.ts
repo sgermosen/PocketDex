@@ -30,7 +30,7 @@ export const pairing = {
     addText: 'Una silla nueva en la mesa.',
     addFull: 'Las {count} sillas de los niños están ocupadas.',
     invite: 'Invitar a otro adulto',
-    inviteText: 'Con su propia dirección de correo.',
+    inviteText: 'Con su propio correo.',
     inviteFull: 'Las {count} sillas de los adultos están ocupadas.',
   },
 
@@ -71,10 +71,10 @@ export const pairing = {
   join: {
     title: '¡A la mesa!',
     who: '¿Quién va a jugar en este teléfono?',
-    child: 'Un niño o una niña',
-    childText: 'Con el código del teléfono de un adulto.',
+    child: 'Un niño o niña',
+    childText: 'Con el código de un adulto.',
     grownUp: 'Un adulto',
-    grownUpText: 'Con su propia dirección de correo.',
+    grownUpText: 'Con su propio correo.',
 
     look: 'Ahora mira el otro teléfono',
     where: 'El código está allí en {family}, {grownUps}, {phones}.',

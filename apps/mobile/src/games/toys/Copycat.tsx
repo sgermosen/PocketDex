@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -25,6 +24,7 @@ import type { ToysProps } from '../Play.tsx';
 import { Again } from '../parts/Again.tsx';
 import { Burst } from '../parts/Burst.tsx';
 import { Coach } from '../parts/Coach.tsx';
+import { useFinger } from '../parts/finger.ts';
 import { Glass } from '../parts/Glass.tsx';
 import { useRowEvents } from '../parts/row-events.ts';
 import { Shine, useShining } from '../parts/Shine.tsx';
@@ -81,26 +81,24 @@ export function Copycat({ round, room }: ToysProps<Row, RowInput>) {
     round.touch({ choose: move });
   };
 
-  const { top } = room;
   const finger = useSharedValue<Spot | null>(null);
   const start = useSharedValue<Spot | null>(null);
-  const pan = usePanGesture({
-    minDistance: 0,
-    onBegin: (event) => {
+  const gesture = useFinger(room, {
+    down: (at) => {
       'worklet';
-      start.value = { x: event.x, y: event.y };
+      start.value = at;
     },
-    onUpdate: (event) => {
+    move: (at) => {
       'worklet';
-      finger.value = { x: event.x, y: event.y + top };
+      finger.value = at;
       if (!start.value) return;
-      const move = swiped(event.x - start.value.x, event.y - start.value.y);
+      const move = swiped(at.x - start.value.x, at.y - start.value.y);
       if (move === null) return;
       // one swipe is one step, however long it is
       start.value = null;
       scheduleOnRN(choose, move);
     },
-    onFinalize: () => {
+    up: () => {
       'worklet';
       finger.value = null;
     },
@@ -121,7 +119,7 @@ export function Copycat({ round, room }: ToysProps<Row, RowInput>) {
       ) : null}
       <Steps floor={floor} order={order} at={at} />
       <TrailDust at={finger} colour={colours.honey} />
-      <Glass room={room} gesture={pan} />
+      <Glass room={room} gesture={gesture} />
       <View style={[styles.mat, matOf(floor)]} pointerEvents="none" />
       {MOVES.map((name, move) => (
         <ArrowButton

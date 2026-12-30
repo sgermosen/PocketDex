@@ -1,6 +1,5 @@
 import { memo, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { usePanGesture } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
 import Animated, {
   Easing,
@@ -24,6 +23,7 @@ import { useAmbient } from '../parts/ambient.ts';
 import { Burst } from '../parts/Burst.tsx';
 import { Coach } from '../parts/Coach.tsx';
 import { Cords } from '../parts/Cords.tsx';
+import { useFinger } from '../parts/finger.ts';
 import { Glass } from '../parts/Glass.tsx';
 import { Handle } from '../parts/Handle.tsx';
 import { Bulbs } from '../parts/Lights.tsx';
@@ -84,12 +84,10 @@ export function TickleBubbles({ round, clock, room }: ToysProps<Bubbles, BubbleI
     const { phase, game } = store.getState();
     if (phase === 'waits' || phase === 'plays') pop(touchedBubble(game.air, { x, y }, game.time, place));
   };
-  const { top } = room;
-  const pan = usePanGesture({
-    minDistance: 0,
-    onBegin: (event) => {
+  const gesture = useFinger(room, {
+    down: ({ x, y }) => {
       'worklet';
-      scheduleOnRN(poke, event.x, event.y + top);
+      scheduleOnRN(poke, x, y);
     },
   });
 
@@ -141,7 +139,7 @@ export function TickleBubbles({ round, clock, room }: ToysProps<Bubbles, BubbleI
           label={t('games.tickle-bubbles.laughs')}
         />
       ) : null}
-      <Glass room={room} gesture={pan} />
+      <Glass room={room} gesture={gesture} />
     </View>
   );
 }

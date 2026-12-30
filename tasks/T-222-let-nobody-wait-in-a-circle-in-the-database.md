@@ -30,7 +30,7 @@ second try costs time exactly when many families are there, and a circle that ha
 ## Steps
 1. **A test that sees them**, `test/circles.test.ts`, only on the real PostgreSQL (T-089 runs it after every push; in memory there is one connection and no circle). It plays each line of the table with 200 rounds at the same time and reads
    `SELECT deadlocks FROM pg_stat_database WHERE datname = current_database()` before and after (`SELECT pg_stat_clear_snapshot()` first; the number arrives up to a second late). Write it first and see it red.
-2. **`families.lock` takes `FOR NO KEY UPDATE`**, and only `eraseFamily` and its helpers `FOR UPDATE`. The same for the rows of `staff.ts`; a colleague is never deleted by a change.
+2. **`families.lock` takes `FOR NO KEY UPDATE`**, and only `eraseFamily` and its helpers `FOR UPDATE`. The rows of `staff.ts` have it since T-084; `watchCircles` in `test/support/waiting.ts` counts circles, also for your test.
 3. **Whoever changes rows that hang on a family takes the family first**, with `FOR KEY SHARE`, in the first statement of the transaction: the reset and the change of a password, `refresh`. Then a deletion waits at the very beginning or they do, never in the
    middle. A family that is gone by then is a refusal that exists already (`token`, `session`).
 4. **`markActive` does not belong into the change of a session:** let it run after the commit, in a transaction of its own (`t.afterCommit`). If it is lost once, the family has the day of its next refresh.

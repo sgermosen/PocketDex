@@ -10,3 +10,5 @@ Step-by-step recipes. Each one ends with a command that says "right" or "wrong",
 | add an item, a quest, clothes or an offer | [ADD_ITEMS_AND_QUESTS.md](ADD_ITEMS_AND_QUESTS.md) | `local` |
 | translate | [TRANSLATE.md](TRANSLATE.md) | `local` |
 | build a screen of the app | [ADD_A_SCREEN.md](ADD_A_SCREEN.md) | `sonnet` |
+
+Can your session start many agents at once? [LEAD_A_TEAM.md](LEAD_A_TEAM.md) says how one of them leads and the others build.
