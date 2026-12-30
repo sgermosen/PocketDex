@@ -37,6 +37,10 @@ Choose one of two ways. Neither has been tried.
    and the globe goes to sleep too early. Bearable for hours, not for days.
 2. **Believe.** The server takes a walk from the future when the phone has the seeds of that day, and the time of this player stands still until the truth has caught up. Nobody gains anything, because every day still comes once. The price: a change in `guard.ts`, which is the lock against cheating, and an answer to what happens to the walk of the true evening after it.
 
+3. **Ask the satellites** (idea of the lead, 30 December 10:35 UTC, not tried). Whoever walks has a position, and a position that comes from satellites carries their time and not the time of the phone (Android says so for `Location.getTime()` of the GNSS provider; `expo-location` hands it on as `timestamp`; other sources may use the clock of the phone, and so may an iPhone).
+   When several of them in a row agree with each other and differ from the clock of the phone by more than ten minutes, the clock of the game follows them before the first meeting, without any network. Then nothing has to be moved later. It repairs both directions, and T-276 stays as the net below it. Only the time is looked at, inside of the phone; it is not written down and not sent.
+   The price: it has to be tried on a real phone (T-005), and the clock must not jump back and forth when two sources disagree
+
 Decide with numbers from the harness, and write the reason into the journal.
 
 ## Done when
