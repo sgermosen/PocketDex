@@ -56,3 +56,9 @@ The other 38 screens are asked for with the new letters (`iphone-mya81cak`). The
 
 **(30 December, 14:43 UTC) The repair works on the real iPhone app.** `iphone-mya771ja` is back with the same 27 screens in the new letters, laid side by side with the old ones: titles stand in the middle of their ribbons, words in the middle of their buttons, numbers and prices beside their pictures, as on Android (the sign *Cozy Hollow* is one point lower there than on Android). *For the grown-up who reads along* is slanted in `screen-legal`. Nothing else has moved.
 Missing: *Álbum* in Spanish, the welcome, the games and the rest of the screens. They come with `iphone-mya8lydk`, sent again at 14:35 UTC because GitHub had no Mac for the first one.
+
+**(30 December, 15:06 UTC)** `iphone-mya8lydk` is back, looked at: nine more screens are right (trades, parents, rules, report, questions, family store, register, sign in, the map of the globe), titles, buttons and lists stand as on Android. The other photos show something else, and neither is a fault of the app:
+- The first four came up to half a minute late and show one of the next pages, although one photo for nobody had been taken before. A scene waits now until its own photo is there (`apps/mobile/src/debug/taken.ts`: `tools/parade-iphone.mjs` writes its name into a file of the app)
+- From `question-grown-up` on, a window of the iPhone lies over everything: the simulator has a lock, so it asked for the code of the phone. The scene shows our own question now, the one that this picture is for. For the first time somebody has seen what a real iPhone shows a grown-up: *Enter iPhone Passcode for "Mirabrilla"*, and below it our reason
+
+The rest is asked for again, with four pages in Spanish (`spanish-album` and others) for the accents on capital letters.

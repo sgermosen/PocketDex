@@ -66,6 +66,8 @@ const own = async (game: Game): Promise<string> => (await game.state()).session.
 const orders = (game: Game): Promise<OrderInfo[]> => game.do((g) => g.services.net.call('GET /v1/shop/orders'));
 /** Multiplies like a grown-up and taps the answer. */
 async function answer(game: Game): Promise<void> {
+  // the store looks at the orders of the family first
+  await expect(game.page.getByTestId('grown-up-question')).toBeVisible();
   const { factors } = (await game.do((g) => g.question()))!;
   for (const digit of String(factors[0] * factors[1])) await game.page.getByTestId(`grown-up-key-${digit}`).click();
   await game.page.getByTestId('grown-up-key-sign-check').click();

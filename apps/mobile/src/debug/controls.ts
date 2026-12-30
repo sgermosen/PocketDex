@@ -84,6 +84,9 @@ export const controls = {
    * Metres count only after the handshake (command 'outing.start') and while a way to walk is on.
    */
   async walk(metres: number, heading?: number, options?: WalkOptions): Promise<void> {
+    // A slow machine draws the globe for the first time when the test has already begun to walk. Still without a walk, that screen switches off what
+    // move() has switched on, and a moment later on again
+    for (let i = 0; i < 100 && useWorld.getState().sensors === 'idle'; i++) await pause(50);
     if (useWorld.getState().sensors === 'idle')
       throw new Error("Nobody counts the steps yet: open the screen 'globe', or call await g.move('steps')");
     if (useWorld.getState().mode === 'stroll') return controls.stroll(metres, heading ?? simulation.heading());
