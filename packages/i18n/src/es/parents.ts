@@ -54,7 +54,7 @@ export const parents = {
     hour: '¿A qué hora?',
     earlier: 'Más temprano',
     later: 'Más tarde',
-    school: 'De lunes a viernes, desde las {time}.',
+    school: 'De lunes a viernes: {time} o más tarde.',
     how: 'Esto es lo que vas a leer',
     quiet: 'Tu teléfono no nos deja sonar. Puedes cambiarlo en sus ajustes.',
   },

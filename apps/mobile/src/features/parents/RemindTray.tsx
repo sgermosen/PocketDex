@@ -67,7 +67,7 @@ export function RemindTray() {
     setQuiet(!may);
     return may;
   }
-  /** Read from the store and not from the last picture: two fingers can touch two days at once. */
+  /** Read from the store and not from the last picture: the question of the phone may have lain between them. */
   const latest = (): Reminder | null => useDevice.getState().settings.reminder;
 
   async function save(days: number[], touched?: number): Promise<void> {

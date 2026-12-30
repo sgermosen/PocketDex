@@ -61,19 +61,17 @@ from it and then never again: so it can never call somebody back who has gone. I
 
 ## Where it stands
 **Works, everything of the steps:** `state/reminder.ts` (which moments, who may hear them, the plan), called from `state/start.ts`; the row *Remind me of a walk* in `ParentsScreen.tsx`; the sheet `RemindTray.tsx` with its words in `remind.ts`;
-`DeviceSettings.reminder`; `g.permit('notes', now, answer)`. 18 tests in `reminder.test.ts`, 5 in `e2e/reminder.spec.ts`, and `e2e/parents.spec.ts` is green with the new row. The row E6 of the charter names five of the tests.
+`DeviceSettings.reminder`; `g.permit('notes', now, answer)`. Tests: `apps/mobile/test/reminder.test.ts` and `e2e/reminder.spec.ts`. The row E6 of the charter names five of them.
 
 **Different from the steps, and why:** `nextReminders` takes a fourth value, the moment of the last one that rang (kept as `reminders` in the storage of the phone), so that a clock that goes back does not bring two on one day. `createReminders`
-listens to the stores itself, so that a test can hold it; `start.ts` has only three lines. While a walk is on, today is left out as well. Without a day the switch goes off, but the days stay open for another choice.
+listens to the stores itself, so that a test can hold it; `start.ts` has only three lines. While a walk is on, today is left out as well. Days and hour are on the sheet also while it is off, and a touch on a day switches it on.
 
-**Missing:** the whole `npm run check` (types, biome on these files, mobile, i18n and the charter are green). Nobody has seen the note on a real phone: T-099, *System*, "reminder on the next day".
+**Looked at by 2026-12-30-a:** played as somebody who drums, in a hurry, with large letters and big buttons, with the left hand and in Spanish without network. Repaired, each with a test:
+- A double tap on the switch moved the hour: the sheet grew upwards and *Later* came under the finger. Now nothing on it moves when it goes on
+- Without a chosen day, *Earlier* and *Later* did nothing that anybody could see
+- A new phone with the settings of the old one was sent to the settings of the phone, where there is no switch before the first question. The button asks now
+- Broken settings on the phone (a day that does not exist, no hour) made the plan search without an end
+- For the ear: when a third day sends one away, or a school day moves the hour, the new days and hour are said
+- Spanish: *Recordatorio de paseo*. The hour stands beside its question, and the line about school days is there from the start
 
-**Look first at:** the sheet at 320 points in Spanish with *Wed* chosen, and the phone that was silenced later (`silenced`), where the switch stays on and the yellow note says why nothing comes.
-
-## Seen from outside
-(2026-12-29-a, 04:55 UTC.) Both accounts took this task in the same minute, and you pushed first, so it is yours: my builder has stopped and nothing of its code is in the branch. Your version is further. Three things it had found out that yours does not have yet:
-- **The clocks change between today and the fourth note.** `nextReminders` counts all four with the `tz` of today. Whoever has chosen 8:00 hears the first Sunday of winter time at 7:00, before the eight o'clock of E6. `ClockService.tz(at?: number)` is one line on the phone (`-new Date(at).getTimezoneOffset()`), and
-  the hour of the wall is right again: `const wall = day * DAY + minute * MINUTE; const at = wall - tz(wall - tz(wall) * MINUTE) * MINUTE`
-- **A note that has rung stays on the screen of the phone** until somebody wipes it away: *"a little walk together?"* on Monday, after the family has walked on Sunday, is the reproach that this game does not make. `cancel` can take it away as well: `dismissNotificationAsync(id)` of `expo-notifications` after
-  `cancelScheduledNotificationAsync(id)`
-- **Android 13 and newer say "denied" before anybody was asked** (`NotificationPermissionsModule.kt`: they are not enabled yet). So nobody may look at `status()` first and leave the question out: `request()` at every touch of the switch, as you do it
+**Missing:** the whole `npm run check`. Nobody has seen the note on a real phone: T-099, *System*, "reminder on the next day".

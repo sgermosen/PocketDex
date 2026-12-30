@@ -32,6 +32,9 @@ export interface ThumbPadProps {
   testID?: string;
 }
 
+/** So much wider than its pad may a name be. More of it, or larger letters, go into a second line. */
+const BESIDE = 24;
+
 /** The lines of a thumb on a 100 x 100 grid, from the outside to the middle. */
 const LINES = [
   'M20 70C15 34 30 15 50 15S85 34 80 70',
@@ -150,7 +153,7 @@ export function ThumbPad({ label, size, held, onHold, onPlace, toggles, turn, te
           </View>
         </GestureDetector>
       )}
-      <Words kind="label" color="cream" align="center" style={styles.label} aria-hidden>
+      <Words kind="label" color="cream" align="center" style={[styles.label, { maxWidth: size + BESIDE }]} aria-hidden>
         {label}
       </Words>
     </View>
