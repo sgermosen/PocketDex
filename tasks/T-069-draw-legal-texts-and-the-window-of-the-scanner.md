@@ -114,4 +114,5 @@ Changed outside of the files above, each with a line or two:
 - `e2e/support/friendly.ts`: the look-over took *ico.org.uk* for the key of a text without its text.
 - `ui/surfaces/Row.tsx`: a row with only one line stood at the top of its button instead of in the middle.
 
-Not seen yet, because it needs a real phone: the corners of the camera picture on Android, and how fast a real code is read (T-005).
+Not seen yet, because it needs a real phone (T-005): the corners of the camera picture on Android, how fast a real code is read, and whether the notice really opens within 100 ms. In a browser that was slowed down four times,
+on a crowded machine, its first words came about 200 ms later than an almost empty page of the gallery (990 and 790 ms, middle of five tries that differed by a factor of two). That shows the proportion and proves nothing about a phone.

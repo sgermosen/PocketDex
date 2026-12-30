@@ -118,5 +118,5 @@ Decisions:
 - Beat 6 without the 3D picture uses `Painted`, `usePainted` and `COLOURS` from `src/meet/index.ts`. They began in the encounter and moved to `src/meet/` for this, the encounter takes them from there as well.
 - **A gesture of a screen reader for "back" led from the welcome to the globe, without a player.** Repaired in `nav/create.ts` (T-028 had finished): nothing lies behind the welcome.
 - `LookPicker` has no card of its own and uses `Shelf` and `Plate` of the UI kit, so that the wardrobe (T-045) can lay it on its panel.
-- **Nobody is asked about somebody who has not come yet:** the first question of beat 6 waits until the curtain of the 3D picture is open, at most 6 seconds (`use-curtain.ts`).
+- **Nobody is asked about somebody who has not come yet:** the first question of beat 6 waits until the curtain of the 3D picture is open, at most 9 seconds: the stage itself opens after 8, whatever is missing (`use-curtain.ts`).
 - Beat 7: the three pictures come before the question, also in the evening. Both answers are pictures of the same size (sofa, shoe), because a child decides here.

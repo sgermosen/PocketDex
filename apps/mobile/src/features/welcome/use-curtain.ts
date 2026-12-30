@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { useStageApi } from '../../stage/index.ts';
 
 const LOOK_MS = 120;
-/** Longer than this nobody waits for the 3D picture. */
-const PATIENCE_MS = 6_000;
+/** The stage opens its curtain after eight seconds at the latest, whatever is missing. Longer than that nobody waits for it. */
+const PATIENCE_MS = 9_000;
 
 /** true = the scene of this beat can be seen, or the phone is so slow that the game goes on without it. */
 export function useCurtain(): boolean {
