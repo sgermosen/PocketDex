@@ -1,7 +1,8 @@
 /** Trays: sheets that belong to one screen. The workshop has one with three hundred rows in it. */
 
 import type { Game } from './support/game.ts';
-import { expect, PATIENCE, test } from './support/game.ts';
+import { expect, test } from './support/game.ts';
+import { holdTime, pass } from './support/games.ts';
 import { slide } from './support/slide.ts';
 
 const open = async (game: Game): Promise<void> => {
@@ -124,17 +125,17 @@ test('the globe goes on turning the way of the finger, or rests, but never spins
   await game.do((g) => g.quality('low'));
   await game.do((g) => g.scene({ kind: 'globe', view: 'follow' }));
   await game.everythingOnStage({ seconds: 80 });
+  // on a slow computer the globe would have come half way back before anybody has asked
+  await holdTime(game);
   const glass = game.page.getByTestId('stage-touch');
+  const yaw = (): Promise<number> => game.do((g) => g.yaw());
   /** How far the globe turns while the finger is there, and how far after it. */
   const turned = async (path: readonly number[]): Promise<{ by: number; after: number }> => {
-    const start = await game.do((g) => g.yaw());
+    const start = await yaw();
     await slide(glass, 'x', path);
-    const [gone, end] = await game.do(async (g, ms) => {
-      const gone = g.yaw();
-      await g.stage(ms, 1);
-      return [gone, g.yaw()] as const;
-    }, 20_000 * PATIENCE);
-    return { by: gone - start, after: end - gone };
+    const gone = await yaw();
+    await pass(game, 1);
+    return { by: gone - start, after: (await yaw()) - gone };
   };
   for (const [way, there] of [
     [-1, (path: readonly number[]) => path],

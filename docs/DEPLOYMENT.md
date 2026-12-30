@@ -676,7 +676,7 @@ Eight families from outside your team ([T-004](../tasks/T-004-walk-with-eight-fa
    Take the description, the contact and the demo family from the [notes for the testers](store/REVIEW_NOTES.md). _Submit Review_: Apple looks at the first build of each version. Afterwards _Testers → Create Public Link_, or invite by mail.
    The parents need the app TestFlight and no account of ours.
 3. **Android** ([Google's page][play-tests], seen in a search result): Play Console → Testing → Closed testing → the track _Alpha_ → _Testers_: a list with the addresses that the parents use in the Play Store, and an address for answers. Copy the link and send it yourself, Google does not.
-   Put the same addresses under _Settings → License testing_: otherwise a family that tries the store pays with real money.
+   Put the same addresses under _Settings → License testing_ ([Google][play-license], not tried by us): otherwise a family that tries the store pays with real money.
    The first version on this track may stop as a draft ([reported](https://github.com/fastlane/fastlane/pull/29999), the log of _send_ says so): then a person rolls it out there.
 4. **Try both links yourself**, with a phone and an address that do not belong to the team. Register a family, confirm the letter, walk around the block.
 5. **Into your calendar:** a build in TestFlight ends [after 90 days][apple-testflight], so _send_ a new one after 75. Did you open a **personal** account at Google after 13 November 2023? The 14 days with 12 testers begin here, and eight families are not enough for them.
@@ -851,6 +851,7 @@ that we have forgotten, phones that were logged out and friendships that have en
 [play-share]: https://support.google.com/googleplay/android-developer/answer/10632485
 [play-fees]: https://developer.android.com/blog/posts/expanded-billing-choice-and-lower-fees-on-google-play
 [play-tests]: https://support.google.com/googleplay/android-developer/answer/9845334
+[play-license]: https://support.google.com/googleplay/android-developer/answer/6062777
 [play-edits]: https://developers.google.com/android-publisher/edits
 [play-folds]: https://developer.android.com/blog/posts/elevating-game-quality-foldables-large-screens-google-play
 [play-adaptive]: https://developer.android.com/blog/posts/google-play-adaptive-quality-standards
