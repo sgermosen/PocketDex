@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: L
 area: server
-status: open
+status: taken
+since: 2026-12-30 15:47
+by: 2026-12-29-a
 needs: [T-086]
 files: [packages/core/src/api.ts, packages/core/src/balance.ts, apps/server/src/db/migrations/023_charter_numbers.sql (new), apps/server/src/services/day-book.ts, apps/server/src/jobs/metrics.ts, apps/server/src/services/numbers.ts (new), apps/server/test/jobs.test.ts, apps/server/test/console/numbers.test.ts (new), apps/admin/src/pages/overview/*, apps/admin/test/fake/metrics.ts, docs/legal/DATA_MAP.md, docs/legal/en/privacy-notice.md, docs/legal/es/privacy-notice.md, docs/MARKETING.md, docs/ENGAGEMENT.md, docs/ROADMAP.md]
 verify: npx vitest run --project server jobs console/ play/sync && npx vitest run --project admin && npm run legal && npm run typecheck
@@ -67,3 +69,6 @@ Charter rule E14 and `docs/MARKETING.md` 11 name four numbers that decide whethe
 
 **Seen from outside** (2026-12-29-a, 09:19 UTC, by the builder of T-081, read and not tried): `DayBook.record` books a `trade.done` on `after.day.dayKey`, and that is the last day on which somebody played, because an approval reaches people who are away. So a trade counts on an old day, never for somebody who has not played yet, and it can bring back the
 line of a day that the nightly job has already deleted. `metrics.ts` counts trades in the table `trades`, so only the export of a family shows this number. Give trades the day of the server, or leave the column out of `player_days`.
+
+## Where it stands
+Just started.
