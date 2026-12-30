@@ -10,6 +10,7 @@ import {
   familyQuest,
   familyQuestInfo,
   fitObjective,
+  HOUR,
   questDone,
   Rng,
   targetOf,
@@ -533,6 +534,46 @@ describe('the family quest', () => {
       expect(familyNews([mum.state, other.state], none)).toEqual([null, null]);
     });
 
+    it('goes on once a week, also when it is still last week for one of them', () => {
+      const monday = Date.parse('2026-10-19T10:00:00Z');
+      const [here, there] = pair() as [Play, Play];
+      const family = [here, there];
+      walked(here, 2000);
+      here.now = there.now = monday;
+      here.tick();
+      tell(family);
+      did(here, 2000);
+      tell(family);
+      expect(family.map((p) => p.state.quests)).toMatchObject([
+        { familyNumber: 1, familyWeek: '2026-W43' },
+        { familyNumber: 1, familyWeek: '2026-W43' },
+      ]);
+      expect(full(family)).toEqual([true, true]);
+      // it is Sunday evening on the other side of the Earth, and somebody plays there for the first time in this week
+      there.tz = -12 * 60;
+      there.tick();
+      expect(there.state.quests).toMatchObject({ weekKey: '2026-W42', familyNumber: 1, familyWeek: '2026-W43' });
+      // the Monday there comes later, and brings nothing new either
+      there.wait(12 * HOUR).tick();
+      tell(family);
+      expect(family.map((p) => p.state.quests.familyNumber)).toEqual([1, 1]);
+      for (const p of family) p.wait(7 * DAY).tick();
+      tell(family);
+      expect(family.map((p) => p.state.quests.familyNumber)).toEqual([2, 2]);
+      // one for each jar: the second phone came when the first one was over
+      expect(family.map((p) => collected(p).length)).toEqual([2, 1]);
+    });
+
+    it('goes on for a guest whose clock was a year ahead and is right again', () => {
+      const p = new Play({ now: '2027-10-14T14:00:00Z' });
+      p.tick();
+      did(p, 2000);
+      p.now = WEDNESDAY;
+      p.tick();
+      expect(p.state.quests).toMatchObject({ familyNumber: 1, familyWeek: '2026-W42', family: [{ progress: 0 }] });
+      expect(collected(p)).toEqual(['family-walk']);
+    });
+
     it('is quiet after one round, and nobody hears of more than was done', () => {
       const rng = new Rng(82);
       for (let round = 0; round < 60; round++) {
@@ -555,62 +596,54 @@ describe('the family quest', () => {
   });
 
   describe('for a screen that shows everybody', () => {
-    const member = (id: string, progress: number) => {
-      const p = new Play({ id, guest: false });
+    const member = (progress: number) => {
+      const p = new Play({ guest: false });
       p.tick();
       return p.set((s) => void (s.quests.family[0]!.progress = progress));
     };
     const info = (family: Play[], content = toy) =>
       familyQuestInfo(
-        family.map((p) => ({ id: p.state.id, quests: p.state.quests })),
+        family.map((p) => p.state),
         content,
       );
 
-    it('says what everybody did, in the order of the family', () => {
-      const family = [member('mum', 12.9), member('kid', 800.4), new Play({ id: 'new', guest: false })];
+    it('says how full the jar is and names nobody, neither who did how much nor who has opened it', () => {
       const { title, text, rewards } = toy.questById.get('family-walk')!;
-      const seen = info(family)!;
-      expect(seen).toEqual({
-        weekKey: '2026-W42',
-        title,
-        text,
-        rewards,
-        objective: { kind: 'walk', meters: 2000 },
-        progress: 813,
-        byMember: { mum: 12, kid: 800, new: 0 },
-        claimedBy: [],
-      });
-      expect(Object.keys(seen.byMember)).toEqual(['mum', 'kid', 'new']);
+      const answer = { weekKey: '2026-W42', title, text, rewards, objective: { kind: 'walk', meters: 2000 } };
+      const family = [member(12.9), member(800.4), new Play({ guest: false })];
+      expect(info(family)).toEqual({ ...answer, progress: 813 });
+      family[0]!.family(2000);
+      family[0]!.run({ type: 'quest.claim', id: 'family-walk' });
+      expect(info(family)).toEqual({ ...answer, progress: 2000 });
     });
 
     it('never shows more than a full jar, and a full one when somebody sees it full', () => {
-      const [mum, kid] = [member('mum', 1900), member('kid', 1500)];
+      const [mum, kid] = [member(1900), member(1500)];
       expect(info([mum, kid])!.progress).toBe(2000);
       mum.family(1500);
       mum.run({ type: 'quest.claim', id: 'family-walk' });
-      expect(info([mum, kid])!.claimedBy).toEqual(['mum']);
       // the child has left and took its share along
-      expect(info([mum])).toMatchObject({ progress: 2000, byMember: { mum: 1900 }, claimedBy: ['mum'] });
+      expect(info([mum])!.progress).toBe(2000);
       // almost is not full
-      expect(info([member('a', 999.9), member('b', 1000)])!.progress).toBe(1999);
+      expect(info([member(999.9), member(1000)])!.progress).toBe(1999);
     });
 
     it('says the same as a phone that has not heard yet that somebody has left', () => {
-      const dad = member('dad', 300);
+      const dad = member(300);
       dad.family(700);
-      expect(info([dad])).toMatchObject({ progress: 1000, byMember: { dad: 300 } });
+      expect(info([dad])!.progress).toBe(1000);
     });
 
     it('says nothing when there is nothing to do together', () => {
       expect(info([])).toBeNull();
       expect(info([new Play({ guest: false })])).toBeNull();
-      expect(info([member('mum', 5)], toyWith({}, { quests: [] }))).toBeNull();
+      expect(info([member(5)], toyWith({}, { quests: [] }))).toBeNull();
     });
 
     it('leaves out who still has the quest before', () => {
-      const [mum, kid] = [member('mum', 300), member('kid', 700)];
+      const [mum, kid] = [member(300), member(700)];
       mum.set((s) => void (s.quests.familyNumber = 1));
-      expect(info([kid, mum])).toMatchObject({ progress: 300, byMember: { kid: 0, mum: 300 } });
+      expect(info([kid, mum])!.progress).toBe(300);
     });
   });
 

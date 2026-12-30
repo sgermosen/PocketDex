@@ -83,6 +83,10 @@ describe('the poster of a festival', () => {
     ]);
     expect(stepOf(poster)).toEqual({ do: 'collect', id: 'cd-3' });
     expect(cardOf(poster)?.quest.id).toBe('cd-3');
+    // the button takes what lies open, and nobody loses a present by looking at another task
+    expect(stepOf(poster, 'cd-4')).toEqual({ do: 'collect', id: 'cd-4' });
+    expect(stepOf(poster, 'cd-1')).toEqual({ do: 'collect', id: 'cd-3' });
+    expect(stepOf(poster, 'cd-5')).toEqual({ do: 'collect', id: 'cd-3' });
     expect(allCollected(poster)).toBe(false);
   });
 

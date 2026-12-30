@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     borderWidth: 2,
   },
-  several: { paddingVertical: SPACE.tiny },
-  // a browser would rather make the tag wider than let its longest word get smaller
+  // without these two a browser makes the tag as wide as its longest word, and nothing would get smaller
+  several: { paddingVertical: SPACE.tiny, maxWidth: '100%' },
   label: { flexShrink: 1, minWidth: 0 },
 });

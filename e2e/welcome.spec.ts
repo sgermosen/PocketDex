@@ -6,7 +6,7 @@ import { content } from '@game/content';
 import type { AgeBand, SpeciesId } from '@game/core';
 import { charmEffect, ELEMENTS, SOFT_SPOTS } from '@game/core';
 import type { Locator } from '@playwright/test';
-import type { Game } from './support/game.ts';
+import type { Game, Size } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { drawRibbon, takeTime } from './support/meet.ts';
 
@@ -41,10 +41,16 @@ async function choose(game: Game, id: SpeciesId): Promise<void> {
   await part(game, `friend-${id}`).click();
   await part(game, 'friends-come').click();
 }
+/** The charm that helps never lies still. A tap would wait for that forever, but what has just come hears nobody for a blink. */
+async function give(game: Game, id: SpeciesId): Promise<void> {
+  await expect(part(game, 'charm-table')).toBeVisible();
+  await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
+  await part(game, `charm-${softCharm(id)}`).click({ force: true });
+}
 /** Beat 6, up to the ribbon. */
 async function comfort(game: Game, id: SpeciesId): Promise<void> {
   await part(game, `feeling-${known(id).mood}`).click();
-  await part(game, `charm-${softCharm(id)}`).click({ force: true });
+  await give(game, id);
   await part(game, 'game-enough').click({ timeout: 40_000 });
   await expect(part(game, 'ribbon-glass')).toBeVisible({ timeout: 20_000 });
 }
@@ -134,6 +140,30 @@ test('late in the evening nobody is asked for a walk', async ({ game }) => {
   expect(now.flags).toMatchObject({ onboarded: 1 });
 });
 
+test('a child at the door before breakfast is not sent to bed, and at eight in the evening nobody goes for a walk', async ({
+  game,
+}) => {
+  await game.open({ as: 'new', at: '2026-05-30T06:30' });
+  await game.do((g) => {
+    g.stores.game.getState().startGuest({ ageBand: 'kid' });
+    g.run({ type: 'starter.choose', speciesId: 'plumpo' });
+    g.nav.reset('welcome');
+  });
+  await expect(part(game, 'door-garden')).toBeVisible({ timeout: 15_000 });
+  await expect(game.text('It is very early. The globe is still asleep.')).toBeVisible();
+  await expect(part(game, 'door-good-night')).toHaveCount(0);
+  await expect(part(game, 'door-lets-go')).toHaveCount(0);
+
+  await game.do((g) => g.setTime('2026-05-30T19:59'));
+  await game.reopen();
+  await expect(part(game, 'door-lets-go')).toBeVisible({ timeout: 15_000 });
+  // it strikes eight while they look for their shoes
+  await game.do((g) => g.setTime('2026-05-30T20:00'));
+  await part(game, 'door-lets-go').click();
+  await expect(part(game, 'door-good-night')).toBeVisible();
+  await game.at('welcome');
+});
+
 test('a grown-up plays in Spanish, tries the other answers first and stays at home today', async ({ game }) => {
   test.setTimeout(120_000);
   await game.open({ as: 'new' });
@@ -165,7 +195,7 @@ test('a grown-up plays in Spanish, tries the other answers first and stays at ho
     break;
   }
   await expect(game.text('Eso le gusta. Mira, uno de ellos brilla.')).toBeVisible();
-  await part(game, `charm-${softCharm('fortling')}`).click({ force: true });
+  await give(game, 'fortling');
   await part(game, 'game-enough').click({ timeout: 30_000 });
   await expect(part(game, 'ribbon-glass')).toBeVisible({ timeout: 20_000 });
   await tie(game, 'fortling');
@@ -268,7 +298,7 @@ test('a finger that touches everything twice opens nothing and misses nothing', 
   await part(game, 'friend-plumpo').click();
   await twice(game, part(game, 'friends-come'));
   await part(game, `feeling-${known('plumpo').mood}`).click();
-  await part(game, `charm-${softCharm('plumpo')}`).click({ force: true });
+  await give(game, 'plumpo');
   await twice(game, part(game, 'game-enough'));
   // what helped, and why
   await expect(part(game, 'meeting-because')).toBeVisible();
@@ -297,8 +327,8 @@ test('nothing floats: the keeper is as tall as somebody says, and stands on the 
     return y + height;
   };
   /** The edge of the table is behind what stands on it, and never far below or above its foot. */
-  const onTheTable = async (id: string): Promise<void> => {
-    for (const size of ['small', 'phone', 'tablet'] as const) {
+  const onTheTable = async (id: string, sizes: Size[] = ['small', 'phone', 'tablet']): Promise<void> => {
+    for (const size of sizes) {
       await game.page.setViewportSize(SIZES[size]);
       await expect(async () => {
         const [edge, stands] = [(await box('attic-table')).y, await foot(id)];
@@ -311,7 +341,8 @@ test('nothing floats: the keeper is as tall as somebody says, and stands on the 
   await game.open({ as: 'new' });
   await onTheTable('lantern-drawn');
   await wake(game);
-  await onTheTable('lantern-drawn');
+  // four cards leave no room for the lantern on the smallest phone
+  await onTheTable('lantern-drawn', ['phone', 'tablet']);
   await part(game, 'age-little').click();
   await onTheTable('keeper-drawn');
   const small = await box('keeper-drawn');
@@ -407,7 +438,7 @@ test('with big buttons, calm motion and the left hand, on the smallest phone', a
   await part(game, 'feeling-jumpy').click();
   await expect(part(game, 'charm-table')).toBeVisible();
   await game.picture('hands-need');
-  await part(game, `charm-${softCharm('plumpo')}`).click({ force: true });
+  await give(game, 'plumpo');
   await part(game, 'game-enough').click({ timeout: 30_000 });
   await expect(part(game, 'ribbon-hold-1')).toBeVisible({ timeout: 20_000 });
   await game.picture('hands-ribbon');
@@ -473,7 +504,7 @@ test('pictures: the first meeting', async ({ game }) => {
   await part(game, 'feeling-jumpy').click();
   await expect(part(game, 'charm-table')).toBeVisible();
   await game.picture('6-need', { also: ['small', 'tablet'] });
-  await part(game, `charm-${softCharm('plumpo')}`).click({ force: true });
+  await give(game, 'plumpo');
   await part(game, 'game-enough').click({ timeout: 30_000 });
   await expect(part(game, 'ribbon-glass')).toBeVisible({ timeout: 20_000 });
   await game.picture('6-ribbon', { also: ['small', 'tablet'] });
@@ -492,6 +523,7 @@ test('pictures: the door', async ({ game }) => {
   for (const [name, at, ready] of [
     ['7-day', '2026-05-30T15:00', 'door-not-today'],
     ['7-night', '2026-05-30T21:30', 'door-good-night'],
+    ['7-early', '2026-05-30T06:30', 'door-garden'],
   ] as const) {
     await game.open({ as: 'new', at });
     await game.do((g, time) => {

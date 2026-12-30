@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
 import { codeFromLink, familyCode } from '../../nav/index.ts';
 import { ScanWindow } from '../../services/scanner/index.ts';
-import type { TextFieldHandle } from '../../ui/index.ts';
-import { Button, feel, SPACE, TextField, useKeyboard, useText } from '../../ui/index.ts';
+import { Button, feel, SPACE, TextField, useText } from '../../ui/index.ts';
 import { strayLetter } from './pairing.ts';
 import { Leaf, useRoomFor, wayToPhones } from './parts.tsx';
 
@@ -11,21 +10,25 @@ export interface ReadCodeProps {
   /** This phone sat at the table before: nothing on it was lost. */
   again?: boolean;
   back: (() => void) | null;
+  /** Somebody types. It is remembered outside: whoever has typed a wrong code types the next one, too. */
+  byHand: boolean;
+  onByHand(byHand: boolean): void;
   /** A code that looks right. Nobody has joined anything yet. */
   onCode(code: string): void;
   children?: React.ReactNode;
 }
 
-/** The code of the other phone, by camera or by hand. Both ways are on one page: whoever has no camera sees at once that it works without. */
-export function ReadCode({ again = false, back, onCode, children }: ReadCodeProps) {
+/**
+ * The code of the other phone, by camera or by hand. Both ways are on one page: whoever has no camera sees at once that it works without.
+ * A small phone has room for one of them, and a button leads to the other one.
+ */
+export function ReadCode({ again = false, back, byHand, onByHand, onCode, children }: ReadCodeProps) {
   const t = useText();
   const { low, high } = useRoomFor();
   const way = wayToPhones(t);
   const [typed, setTyped] = useState('');
   /** The camera has read something else: a code of a friend, or the one on a box of cereals. */
   const [strange, setStrange] = useState(false);
-  const field = useRef<TextFieldHandle>(null);
-  const typing = useKeyboard() > 0;
   const stray = strayLetter(typed);
   const hint = strange
     ? t('pairing.join.different', { phones: t('parents.door.phones.title') })
@@ -52,47 +55,50 @@ export function ReadCode({ again = false, back, onCode, children }: ReadCodeProp
     onCode(code);
   };
 
+  const onlyTypes = low && byHand;
   return (
     <Leaf
       title={t('pairing.join.title')}
-      back={back}
+      back={onlyTypes ? () => onByHand(false) : back}
       top={!high}
+      icon={onlyTypes ? 'phone-pair' : undefined}
       // on the smallest phones one sentence says both, so that the window has room
       heading={low ? undefined : t('pairing.join.look')}
       text={again ? t('pairing.join.again', way) : t(low ? 'pairing.join.whereInShort' : 'pairing.join.where', way)}
       footer={
-        // there the field lies below the edge, and whoever has no camera would not know that it works without
-        low && !typing ? (
+        low && !byHand ? (
           <Button
             label={t('pairing.join.type')}
             icon="sign-edit"
             kind="secondary"
             wide
-            onPress={() => field.current?.focus()}
+            onPress={() => onByHand(true)}
             testID="pairing-type"
           />
         ) : undefined
       }
       testID="pairing-read"
     >
-      <ScanWindow hint={hint} onCode={scanned} />
-      <View style={styles.type}>
-        <TextField
-          ref={field}
-          label={t('pairing.join.type')}
-          icon="sign-code"
-          value={typed}
-          onChangeText={write}
-          problem={stray ? t('pairing.join.stray', { letter: stray }) : undefined}
-          autoCapitalize="characters"
-          autoComplete="off"
-          // the only keyboard of Android that offers no words
-          keyboardType={Platform.OS === 'android' ? 'visible-password' : 'default'}
-          maxLength={LONGEST}
-          returnKeyType="done"
-          testID="pairing-typed"
-        />
-      </View>
+      {onlyTypes ? null : <ScanWindow hint={hint} onCode={scanned} />}
+      {low && !byHand ? null : (
+        <View style={styles.type}>
+          <TextField
+            label={t('pairing.join.type')}
+            icon="sign-code"
+            value={typed}
+            onChangeText={write}
+            problem={stray ? t('pairing.join.stray', { letter: stray }) : undefined}
+            autoCapitalize="characters"
+            autoComplete="off"
+            autoFocus={onlyTypes}
+            // the only keyboard of Android that offers no words
+            keyboardType={Platform.OS === 'android' ? 'visible-password' : 'default'}
+            maxLength={LONGEST}
+            returnKeyType="done"
+            testID="pairing-typed"
+          />
+        </View>
+      )}
       {children}
     </Leaf>
   );

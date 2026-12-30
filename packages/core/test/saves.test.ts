@@ -221,6 +221,26 @@ describe('moving a guest into a family account', () => {
     expect(brought('2026-W44', sunday)).toBe('2026-W43');
   });
 
+  it('brings no day that is still to come, and none that the calendar does not know', () => {
+    const brought = (dayKey: unknown, now: number) => {
+      const p = played();
+      p.set((s) => {
+        Object.assign(s.day, { dayKey, meters: 700.5, purified: 2.9, talks: '3', outings: -1 });
+        Object.assign(s.trail, { lastDay: dayKey });
+      });
+      const { day, trail } = adopt(p.state, now);
+      expect(day).toMatchObject({ meters: 700.5, purified: 2, talks: 0, outings: 0 });
+      expect(trail.lastDay).toBe(day.dayKey);
+      return day.dayKey;
+    };
+    expect(brought('2026-10-14', WEDNESDAY)).toBe('2026-10-14');
+    expect(brought('2026-08-01', WEDNESDAY)).toBe('2026-08-01');
+    // it is Thursday already in New Zealand
+    expect(brought('2026-10-15', WEDNESDAY)).toBe('2026-10-15');
+    for (const day of ['2026-10-16', '2027-10-14', '9999-12-31', '2026-13-45', '2026-02-30', 20261014, null])
+      expect(brought(day, WEDNESDAY), String(day)).toBe('');
+  });
+
   it('takes the board of a running festival, never of an invented one', () => {
     const p = new Play({ now: '2026-12-24T12:00:00Z' }).outside();
     p.walk(300);

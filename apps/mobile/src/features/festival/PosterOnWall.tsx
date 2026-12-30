@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import {
+  both,
   IconButton,
   iconOr,
   mix,
@@ -18,6 +19,7 @@ import {
   useEdges,
   useGuide,
   useRoom,
+  useSamePlace,
   useText,
 } from '../../ui/index.ts';
 import { useNotesBelow } from '../../ui/shell/toasts.ts';
@@ -61,6 +63,7 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
   const guide = useGuide();
   const { show } = guide;
   const { above, below, scrolls } = useEdges();
+  const same = useSamePlace((y) => guide.list.current?.scrollTo({ y, animated: false }));
   /** Whoever has touched a task wants to see it, until a present changes the path. */
   const [wish, setWish] = useState<string | null>(null);
   const collecting = useCollecting(() => void show(eyesOn(event.id)));
@@ -121,7 +124,7 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
         <View ref={guide.window} collapsable={false} style={[styles.window, { marginTop: top }]}>
           <ScrollView
             ref={guide.list}
-            {...scrolls}
+            {...both(scrolls, same)}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={[styles.content, { paddingHorizontal: sides }]}
             testID="poster"

@@ -7,7 +7,7 @@
  */
 import { rawContentIn } from '@game/content';
 import type { Command, PlayerState } from '@game/core';
-import { BALANCE, DAY, DEFAULT_LIVE, dayKey, HOUR, questDone, weekOf } from '@game/core';
+import { BALANCE, DAY, DEFAULT_LIVE, dayKey, HOUR, questDone, targetOf, weekOf } from '@game/core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Play } from '../../../packages/core/test/support/play.ts';
 import { findMismatches } from '../src/cli/reconcile.ts';
@@ -43,11 +43,7 @@ const thisWeek = () => weekOf(dayKey({ now: world.clock.now(), tz: 0 }));
 async function family(kids = 1, quest = QUEST): Promise<Phone[]> {
   const parent = await world.parent();
   const phones = [parent];
-  for (let i = 0; i < kids; i++) {
-    // whoever came first is first in the family
-    world.clock.advance(1_000);
-    phones.push(await world.kid(parent));
-  }
+  for (let i = 0; i < kids; i++) phones.push(await world.kid(parent));
   const { base, players } = world.services;
   const number = familyQuests().findIndex((q) => q.id === quest);
   await base.db.tx(async (t) => {
@@ -182,6 +178,30 @@ describe('a walk', () => {
     expect([second.familyNumber, second.familyWeek]).toEqual([first.familyNumber, first.familyWeek]);
     expect([await rewards(mum), await rewards(kid)]).toEqual([1, 1]);
     expect((await findMismatches(world.db)).mismatches).toEqual([]);
+  });
+
+  it('fills one jar a week, also when one of them is where it is still last week', async () => {
+    while (new Date(world.clock.now()).getUTCDay() !== 1) world.clock.advance(DAY);
+    const [mum, kid, traveller] = (await family(2)) as [Phone, Phone, Phone];
+    await walk(mum, 4000);
+    await walk(kid, 2000);
+    expect(await full(mum, kid, traveller)).toEqual([true, true, true]);
+    const { familyNumber } = await questsOf(mum);
+    // Sunday evening on the other side of the Earth, and the first look at the game in that week
+    const { results } = await traveller.ok('POST /v1/player/sync', {
+      body: { rev: 0, commands: traveller.queue([{ type: 'tick', activeMs: 0 }], world.clock.now(), -12 * 60) },
+    });
+    expect(results).toMatchObject([{ ok: true }]);
+    await world.settled();
+    for (const phone of [mum, kid, traveller])
+      expect(await questsOf(phone)).toMatchObject({ familyNumber, familyWeek: thisWeek(), family: [{ id: QUEST }] });
+    world.clock.advance(7 * DAY);
+    await send(traveller, [{ type: 'tick', activeMs: 0 }]);
+    await world.settled();
+    for (const phone of [mum, kid, traveller]) {
+      expect(await questsOf(phone)).toMatchObject({ familyNumber: familyNumber + 1, familyWeek: thisWeek() });
+      expect(await rewards(phone)).toBe(1);
+    }
   });
 
   it('in forty small pieces is told at most twenty times, and the last piece at once', async () => {
@@ -433,6 +453,32 @@ describe('who comes', () => {
     expect(await rewards(mum)).toBe(0);
   });
 
+  it('somebody whose own jar was full but still shut gets what was in it, and the family begins nothing anew', async () => {
+    // the same quest as on the phone of the guest: a full jar of one child must not fill the one of everybody
+    const same = guest().quests.family[0]!.id;
+    const [mum] = (await family(0, same)) as [Phone];
+    const goal = targetOf(guest().quests.family[0]!.objective);
+    for (const [progress, claimed, paid] of [
+      [goal, false, 1],
+      [goal, true, 0],
+      [goal - 1, false, 0],
+    ] as const) {
+      const kid = await world.kid(mum);
+      const save = guest();
+      Object.assign(save.quests.family[0]!, { progress, claimed });
+      const { state } = await kid.ok('POST /v1/player/import', { body: { state: save } });
+      expect(await rewards(kid, same)).toBe(paid);
+      expect(state.wallet.buttons > save.wallet.buttons).toBe(paid === 1);
+      await world.settled();
+      expect(await jars(mum, kid)).toEqual([
+        [0, 0],
+        [0, 0],
+      ]);
+    }
+    expect(await rewards(mum, same)).toBe(0);
+    expect((await findMismatches(world.db)).mismatches).toEqual([]);
+  });
+
   it('the first one with an old game brings the quest along, and the others join it', async () => {
     const mum = await world.parent();
     const early = await world.kid(mum);
@@ -458,7 +504,7 @@ describe('who is away', () => {
          state #- '{quests,family}' #- '{quests,familyNumber}' #- '{quests,familyWeek}', '{schema}', '0') WHERE id = $1`,
       [kid.id],
     );
-    expect(await mum.ok('GET /v1/family/quest')).toMatchObject({ byMember: { [mum.id]: 300, [kid.id]: 0 } });
+    expect(await mum.ok('GET /v1/family/quest')).toMatchObject({ progress: 300 });
     await walk(mum, 300);
     expect(await jars(mum, kid)).toEqual([
       [600, 0],
@@ -528,29 +574,22 @@ describe('who leaves', () => {
 });
 
 describe('GET /v1/family/quest', () => {
-  it('says what everybody did, in the order of the family and in the language of whoever asks', async () => {
-    // ids are thrown with dice, and a list in their order must not look right by chance
-    let phones: Phone[];
-    do {
-      phones = await family(2);
-    } while (phones[0]!.id === idsOf(phones).sort()[0]);
-    const [mum, tall, small] = phones as [Phone, Phone, Phone];
+  it('says how full the jar is, in the language of whoever asks, and names nobody', async () => {
+    const [mum, tall, small] = (await family(2)) as [Phone, Phone, Phone];
     await walk(tall, 1500.5);
     await walk(small, 300);
     const { title, text, rewards: grants } = rawContentIn('en').quests.find((q) => q.id === QUEST)!;
     const answer = await tall.ok('GET /v1/family/quest');
+    // nothing more: what no screen may show does not travel to the phones of brothers and sisters
     expect(answer).toEqual({
       weekKey: thisWeek(),
       title,
       text,
       objective: { kind: 'walk', meters: GOAL },
       progress: 1800,
-      byMember: { [mum.id]: 0, [tall.id]: 1500, [small.id]: 300 },
       rewards: grants,
-      claimedBy: [],
     });
-    const order = (await mum.ok('GET /v1/me')).family.members.map((m) => m.playerId);
-    expect(Object.keys(answer!.byMember)).toEqual(order);
+    expect(await mum.ok('GET /v1/family/quest')).toEqual(answer);
 
     await send(small, [{ type: 'profile.update', patch: { locale: 'es-MX' } }]);
     const spanish = rawContentIn('es').quests.find((q) => q.id === QUEST)!;
@@ -561,16 +600,14 @@ describe('GET /v1/family/quest', () => {
     expect(await small.ok('GET /v1/family/quest')).toEqual(answer);
   });
 
-  it('never shows more than a full jar, and who has collected', async () => {
+  it('never shows more than a full jar, and nothing about who has opened it', async () => {
     const [mum, kid] = (await family()) as [Phone, Phone];
     await walk(mum, 4000);
     await walk(kid, 3000);
+    const full = await mum.ok('GET /v1/family/quest');
+    expect(full).toMatchObject({ progress: GOAL });
     await send(kid, [{ type: 'quest.claim', id: QUEST }]);
-    expect(await mum.ok('GET /v1/family/quest')).toMatchObject({
-      progress: GOAL,
-      byMember: { [mum.id]: 4000, [kid.id]: 3000 },
-      claimedBy: [kid.id],
-    });
+    expect(await mum.ok('GET /v1/family/quest')).toEqual(full);
   });
 
   it('is null when there is none, and when the game does not know it any more', async () => {

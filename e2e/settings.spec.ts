@@ -8,6 +8,7 @@ import { picturesOf, titleIn, unbroken } from '../apps/mobile/src/features/setti
 import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
 import brand from '../brand.json' with { type: 'json' };
 import { addKid, pair, signUp } from './support/family.ts';
+import { torn } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { listen } from './support/voice.ts';
@@ -404,25 +405,35 @@ test('the thank you needs no network, and every part tells who made it and what 
 
 test('letters twice as large as usual: nothing is cut on the smallest phone', async ({ game }) => {
   await game.open({ age: 'adult', size: 'small', letters: 2 });
-  // the longest of all names, in both languages
-  await game.do((g) =>
-    g.stores.game.getState().run({ type: 'profile.update', patch: { nickname: 'Wandering Mushroom' } }),
-  );
+  const call = (nickname: string) =>
+    game.do((g, name) => g.stores.game.getState().run({ type: 'profile.update', patch: { nickname: name } }), nickname);
+  await call('Wandering Mushroom');
   await openSettings(game);
   await game.picture('large-letters');
   await at(game, 'language-es').scrollIntoViewIfNeeded();
   await game.picture('large-letters-below');
   await openText(game, 'privacy-for-children');
   await game.picture('large-letters-pictures');
-  for (const letters of [2, 1]) {
-    await game.do((g, times) => g.letters(times), letters);
-    await game.settled(300);
-    const badge = (await at(game, 'name-badge').boundingBox())!;
-    const voice = (await at(game, 'hear-0').boundingBox())!;
-    expect(badge.x + badge.width, 'the name ends before the loudspeaker').toBeLessThanOrEqual(voice.x);
+  // the longest name in English, and in Spanish "Luciérnaga con Suerte": three words, and one of them the longest of all
+  const badge = at(game, 'name-badge').locator('> *');
+  const patch = badge.locator('xpath=ancestor::*[@role="img"]');
+  for (const [nickname, locale] of [
+    ['Wandering Mushroom', 'en'],
+    ['Lucky Ladybird', 'es'],
+  ] as const) {
+    await call(nickname);
+    await game.do((g, language) => g.stores.device.getState().change({ locale: language }), locale);
+    for (const letters of [1, 2]) {
+      await game.do((g, times) => g.letters(times), letters);
+      await game.settled(300);
+      const [name, felt] = [(await badge.boundingBox())!, (await patch.boundingBox())!];
+      expect(name.x, `${nickname}, ${letters}: beside it is the flame`).toBeGreaterThanOrEqual(felt.x - 0.5);
+      expect(name.x + name.width, 'and the loudspeaker').toBeLessThanOrEqual(felt.x + felt.width + 0.5);
+      expect(name.y + name.height, 'and below it the sentence').toBeLessThanOrEqual(felt.y + felt.height);
+      expect(await torn(at(game, 'legal'))).toEqual([]);
+    }
+    await game.picture('long-name', { languages: [locale] });
   }
-  await game.picture('long-name');
-  await game.do((g) => g.letters(2));
   await game.do((g) => g.nav.push('credits'));
   await game.at('credits');
   await game.picture('large-letters-credits');

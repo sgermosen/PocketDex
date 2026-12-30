@@ -286,21 +286,27 @@ test('somebody types the code, and the game of this phone comes along', async ({
   await isSeen(kid, 'Or type the letters');
   await kid.picture('read-locked', { also: ['small'] });
 
-  // on the smallest phones the field lies below the window of the camera: a button leads there
+  // the smallest phones have room for one way at a time: a button leads to the field, and "back" to the camera
   const field = at(kid, 'pairing-typed');
   const { width, height } = kid.page.viewportSize()!;
+  await expect(field).toBeVisible();
   await kid.page.setViewportSize(SIZES.small);
+  await expect(field).toHaveCount(0);
   await touch(kid, 'pairing-type');
   await expect(field).toBeFocused();
+  await expect(kid.text('The camera is locked for this app.')).toHaveCount(0);
   const keys = 216;
   await kid.do((g, points) => g.keyboard(points), keys);
-  await expect(at(kid, 'pairing-type')).toHaveCount(0);
   const lowerEdge = async (): Promise<number> => {
     const box = (await field.boundingBox())!;
     return box.y + box.height;
   };
   await expect.poll(lowerEdge).toBeLessThanOrEqual(SIZES.small.height - keys);
+  await kid.picture('type');
   await kid.do((g) => g.keyboard(0));
+  await kid.do((g) => g.nav.back());
+  await isSeen(kid, 'The camera is locked for this app.');
+  await touch(kid, 'pairing-type');
   await kid.page.setViewportSize({ width, height });
 
   await field.fill('BC0');
@@ -568,8 +574,10 @@ test('two people with weak eyes find each other: the largest letters and big but
   await fits(kid, 'the window before the camera');
   await kid.picture('large-read', { languages: ['es'] });
   await touch(kid, 'pairing-type');
+  await fits(kid, 'the field for the letters');
   await at(kid, 'pairing-typed').fill('BC0');
   await fits(kid, 'a letter that is in no code');
+  await kid.picture('large-type', { languages: ['es'] });
   await at(kid, 'pairing-typed').fill(code);
   await fits(kid, 'the code once more');
   await touch(kid, 'pairing-yes');

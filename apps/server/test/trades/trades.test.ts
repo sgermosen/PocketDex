@@ -208,6 +208,30 @@ describe('a table', () => {
     expect(await heard(() => good(leave(ben!, id)))).toEqual([]);
   });
 
+  it('takes every step twice as one, because a phone repeats what it has not heard back from', async () => {
+    const { one, two } = await neighbours(world);
+    const [mia, tom] = [one.kid, two.kid];
+    const [[give], [get]] = [await guests(world, mia, 'soxolo'), await guests(world, tom, 'fortling')];
+    const begun = await good(offer(mia, tom, give!, { wants: 'blanketeer' }));
+    expect(await good(offer(mia, tom, give!))).toEqual(begun);
+    // a wish is only a wish: anybody may answer
+    await good(answer(tom, begun.id, get!));
+    const half = await good(nod(mia, begun.id, get!));
+    // the same one once more is no other picture, and the nod stays
+    expect(await good(answer(tom, begun.id, get!))).toEqual(half);
+    const waiting = await good(nod(tom, begun.id, give!));
+    expect(await good(nod(tom, begun.id, give!))).toEqual(waiting);
+    for (const kid of [mia, tom]) {
+      expect(await questionsOf(world, kid)).toHaveLength(1);
+      await sign(world, kid);
+    }
+    const done = await good(nod(tom, begun.id, give!));
+    expect(done).toEqual({ ...waiting, status: 'done' });
+    expect(await good(nod(mia, begun.id, get!))).toEqual(done);
+    expect((await leave(mia, begun.id)).error).toBe('conflict');
+    expect([await arrived(mia), await arrived(tom)]).toEqual([['fortling'], ['soxolo']]);
+  });
+
   it('can be left by either side at any moment, and the question goes with it', async () => {
     for (const who of [ada!, ben!]) {
       const { id } = await nodded(world, ada!, ben!);
@@ -230,6 +254,25 @@ describe('a table', () => {
     expect(Object.keys(await creaturesOf(ben!))).toContain(get);
     // whoever lay there is free again
     await good(leave(ada!, (await good(offer(ada!, ben!, give))).id));
+  });
+
+  it('cannot even be written down half done, whatever the code above it does', async () => {
+    const { id, get } = await shown(world, ada!, ben!);
+    await good(nod(ada!, id, get));
+    for (const change of [
+      "status = 'waitingParent'",
+      "status = 'done', ended_at = 1, from_day = '2027-03-10', to_day = '2027-03-10'",
+      "status = 'done', ended_at = 1, to_nod = TRUE, from_day = '2027-03-10'",
+      "status = 'cancelled'",
+      "status = 'lost', ended_at = 1",
+      'ended_at = 1',
+      'to_offer = NULL',
+      'to_id = from_id',
+    ])
+      await expect(world.db.query(`UPDATE trades SET ${change} WHERE id = $1`, [id]), change).rejects.toThrow(
+        'violates check constraint',
+      );
+    await good(leave(ada!, id));
   });
 
   it('shows what is not over first, newest first, and for a week what became of the others', async () => {
@@ -386,7 +429,7 @@ describe('not possible', () => {
 
   it('for somebody who does not sit at the table', async () => {
     const { id } = await shown(world, ada, ben);
-    const others = [one.parent, two.parent, await world.parent()];
+    const others = [one.parent, two.parent, await world.parent(), (await family(world)).kid];
     for (const phone of others) {
       const nobody = 'b7c1f0de-3f4b-4c55-9d2a-0123456789ab';
       for (const step of [
@@ -427,6 +470,19 @@ describe('not possible', () => {
         expect((await ada.send('POST', `/v1/trades/${ada.id}/${step}`, body, proof)).error).toBe('invalid');
     expect((await ada.send('DELETE', '/v1/trades/1')).error).toBe('invalid');
     expect((await ada.send('POST', '/v1/trades/1/answer', { giveUid: uid }, proof)).error).toBe('invalid');
+  });
+
+  it('with the very same request again, not even with its proof', async () => {
+    const { id, get } = await shown(world, ada, ben);
+    const request = { params: { id }, body: { getUid: get }, nonce: 'c'.repeat(32), timestamp: world.clock.now() };
+    expect((await ada.call('POST /v1/trades/:id/confirm', request)).status).toBe(200);
+    // somebody else lies there for a moment, and both nods are gone
+    const [other] = await guests(world, ben, 'soxolo');
+    await good(answer(ben, id, other!));
+    await good(answer(ben, id, get));
+    expect((await ada.call('POST /v1/trades/:id/confirm', request)).error).toBe('replay');
+    expect(await lights(id, ada, ben)).toEqual(['answered', false, false]);
+    await good(leave(ada, id));
   });
 
   it('without the original app', async () => {

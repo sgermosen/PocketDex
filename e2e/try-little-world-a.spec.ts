@@ -40,7 +40,7 @@ async function show(game: Game, realm: string, covers = { top: 90, bottom: 300 }
       );
       g.stores.game.setState(({ player }) => ({ player: { ...player, realm } }) as never);
       g.scene({ kind: 'globe', view: 'overview' }, covers);
-      const ready = await g.stage(100_000, 0.6);
+      const ready = await g.stage(100_000, 0.3);
       return `${got} ${ready} ${g.awaited().join()}`;
     },
     { realm, covers },
@@ -59,42 +59,67 @@ const friend = (game: Game, speciesId: string): Promise<unknown> =>
   }, speciesId);
 
 const drag = async (game: Game, degrees: number): Promise<void> => {
-  const far = degrees / 0.35;
-  await game.page.mouse.move(195 - far / 2, 400);
+  const far = degrees / 0.32;
+  await game.page.mouse.move(195 - far / 2, 420);
   await game.page.mouse.down();
-  await game.page.mouse.move(195 + far / 2, 400, { steps: 6 });
-  await game.page.waitForTimeout(400);
+  await game.page.mouse.move(195 + far / 2, 420, { steps: 4 });
+  await game.page.waitForTimeout(500);
   await game.page.mouse.up();
-  await game.do((g) => g.stage(60_000, 0.5));
+  await settle(game, 0.4);
 };
+const settle = (game: Game, seconds = 0.1): Promise<unknown> =>
+  game.do((g, seconds) => g.stage(60_000, seconds), seconds);
+const resize = async (game: Game, size: { width: number; height: number }): Promise<void> => {
+  await game.page.setViewportSize(size);
+  await game.page.waitForTimeout(300);
+  await settle(game);
+};
+const FRIENDS: Record<string, string> = {
+  cozy: 'snoozle',
+  backyard: 'plumpo',
+  puddle: 'fortling',
+  crumb: 'flaplet',
+  hullabaloo: 'mallowink',
+  echo: 'pillowallop',
+  snowdrift: 'bedgehog',
+  dreamlight: 'lampkin',
+};
+const START = { width: 240, height: 360 };
 
-const FRIENDS = ['snoozle', 'plumpo'];
-for (const pair of [0, 1, 2, 3])
-  test(`look world ${pair}`, async ({ game }) => {
-    await game.page.setViewportSize({ width: 240, height: 360 });
+for (const realm of REALMS) {
+  const world = async (game: Game): Promise<void> => {
+    await game.page.setViewportSize(START);
     await game.open({ age: 'kid', stage: true });
     await alone(game);
+    await friend(game, FRIENDS[short(realm)]!);
+  };
+  test(`look night ${short(realm)}`, async ({ game }) => {
+    await world(game);
     await game.do((g) => g.quality('normal'));
-    for (const [i, realm] of REALMS.slice(pair * 2, pair * 2 + 2).entries()) {
-      await friend(game, FRIENDS[i]!);
-      await game.do((g) => g.stores.game.setState(({ player }) => ({ player: { ...player, outing: null } }) as never));
-      await show(game, realm);
-      for (const light of ['asleep', 'day'] as const) {
-        if (light === 'day') await game.do((g) => g.run({ type: 'outing.start', together: true }));
-        for (const size of ['tablet', 'small', 'phone'] as const) {
-          await game.page.setViewportSize(SIZES[size]);
-          await game.do((g) => g.stage(60_000, 0.4));
-          await shoot(game, `w-${short(realm)}-${light}-${size}`);
-        }
-        if (light === 'day') continue;
-        for (const turned of [1, 2]) {
-          await drag(game, 90);
-          await shoot(game, `w-${short(realm)}-turn${turned}`);
-        }
+    await show(game, realm);
+    await resize(game, SIZES.phone);
+    await shoot(game, `n-${short(realm)}-asleep`);
+    for (const turned of [1, 2]) {
+      await drag(game, 90);
+      await shoot(game, `n-${short(realm)}-turn${turned}`);
+    }
+    await game.do((g) => g.run({ type: 'outing.start', together: true }));
+    await drag(game, 180);
+    await shoot(game, `n-${short(realm)}-day`);
+  });
+  test(`look sizes ${short(realm)}`, async ({ game }) => {
+    await world(game);
+    await game.do((g) => g.quality('low'));
+    await show(game, realm);
+    for (const light of ['asleep', 'day'] as const) {
+      if (light === 'day') await game.do((g) => g.run({ type: 'outing.start', together: true }));
+      for (const size of ['small', 'tablet'] as const) {
+        await resize(game, SIZES[size]);
+        await shoot(game, `s-${short(realm)}-${light}-${size}`);
       }
-      await game.page.setViewportSize({ width: 240, height: 360 });
     }
   });
+}
 
 for (const calm of [false, true])
   test(`look film ${calm ? 'calm' : 'flight'}`, async ({ game }) => {
@@ -121,20 +146,17 @@ for (const calm of [false, true])
       if (await game.do((g) => g.state().stageReady)) break;
     }
     const flying = (): Promise<boolean> => game.do((g, way) => g.awaited().includes(way), WAY);
-    for (let i = 0; i < 26; i++) {
-      await shoot(game, `${kind}-${String(i).padStart(2, '0')}`);
-      await pass(game, 0.25);
-      if (i > 3 && !(await flying())) break;
-    }
-    await shoot(game, `${kind}-end`);
-    if (!process.env.CI) return;
+    const film = async (name: string): Promise<void> => {
+      for (let i = 0; i < 24; i++) {
+        await shoot(game, `${name}-${String(i).padStart(2, '0')}`);
+        await pass(game, 0.3);
+        if (i > 3 && !(await flying())) break;
+      }
+      await shoot(game, `${name}-end`);
+    };
+    await film(kind);
     await game.do((g) => g.scene({ kind: 'globe', view: 'overview' }, { top: 90, bottom: 180 }));
-    for (let i = 0; i < 26; i++) {
-      await shoot(game, `${kind}-back-${String(i).padStart(2, '0')}`);
-      await pass(game, 0.25);
-      if (i > 3 && !(await flying())) break;
-    }
-    await shoot(game, `${kind}-back-end`);
+    await film(`${kind}-back`);
   });
 
 for (const realm of ['snowdrift-lane', 'cozy-hollow'] as const)
@@ -144,43 +166,47 @@ for (const realm of ['snowdrift-lane', 'cozy-hollow'] as const)
     await alone(game);
     await friend(game, 'snoozle');
     // without its pack: this is what somebody without a network sees
-    await game.do(
-      async (g, realm) => {
-        g.quality('normal');
-        g.stores.game.setState(({ player }) => ({ player: { ...player, realm } }) as never);
-        g.scene({ kind: 'globe', view: 'overview' }, { top: 10, bottom: 10 });
-        return g.stage(100_000, 0.6);
-      },
-      realm,
-    );
+    await game.do(async (g, realm) => {
+      g.quality('normal');
+      g.stores.game.setState(({ player }) => ({ player: { ...player, realm } }) as never);
+      g.scene({ kind: 'globe', view: 'overview' }, { top: 10, bottom: 10 });
+      return g.stage(100_000, 0.6);
+    }, realm);
     await holdTime(game);
     await shoot(game, `shake-${short(realm)}-before`);
     await game.page.mouse.click(180, 130);
-    for (const [i, wait] of [0.15, 0.2, 0.3, 0.5, 1, 2, 3].entries()) {
+    for (const [i, wait] of [0.2, 0.4, 0.8, 1.6, 3].entries()) {
       await pass(game, wait);
       await shoot(game, `shake-${short(realm)}-${i}`);
     }
     const spot = (await game.do((g) => g.touchables())).find(({ tap }) => tap.on === 'creature');
-    console.log('the friend is at', JSON.stringify(spot));
     if (!spot) return;
     await game.page.mouse.click(spot.x, spot.y);
-    for (const [i, wait] of [0.3, 0.4, 0.4].entries()) {
+    for (const [i, wait] of [0.4, 0.5].entries()) {
       await pass(game, wait);
       await shoot(game, `glad-${short(realm)}-${i}`);
     }
   });
 
-test('look screens', async ({ game }) => {
-  for (const size of ['phone', 'small', 'tablet'] as const) {
+for (const [size, language, level] of [
+  ['phone', 'en', 'normal'],
+  ['phone', 'es', 'normal'],
+  ['small', 'es', 'low'],
+  ['tablet', 'en', 'low'],
+] as const)
+  test(`look screens ${size} ${language}`, async ({ game }) => {
     await game.page.setViewportSize(SIZES[size]);
     await game.open({ age: 'kid', stage: true });
     await friend(game, 'snoozle');
-    await game.do((g) => {
-      g.quality('normal');
-      g.nav.reset('globe');
-    });
-    console.log(size, await game.do((g) => g.stage(100_000, 0.6)));
+    await game.do(
+      (g, { language, level }) => {
+        g.quality(level);
+        g.stores.device.getState().change({ locale: language } as never);
+        g.nav.reset('globe');
+      },
+      { language, level },
+    );
+    console.log(size, language, await game.do((g) => g.stage(100_000, 0.3)));
     await game.page.waitForTimeout(500);
-    await shoot(game, `screen-${size}`);
-  }
-});
+    await shoot(game, `screen-${size}-${language}`);
+  });

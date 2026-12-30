@@ -1,6 +1,6 @@
 /** A family plays without an account first and takes its friends along later. */
 import type { PlayerState } from '@game/core';
-import { BALANCE, DAY, MINUTE } from '@game/core';
+import { BALANCE, DAY, dayKey, MINUTE } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Play } from '../../../../packages/core/test/support/play.ts';
 import { compareLedger } from '../../src/services/ledger.ts';
@@ -82,6 +82,35 @@ describe('POST /v1/player/import', () => {
     expect(Object.keys(body.state.creatures)).toHaveLength(Math.min(LIMIT.creatures, 10_000));
   });
 
+  it('writes the day on which somebody has played last into the report of the family', async () => {
+    const parent = await world.parent();
+    const kid = await world.kid(parent);
+    const { state } = guest();
+    await bring(kid, copy(state));
+    const { members } = await parent.ok('GET /v1/family/report', { query: { days: '7' } });
+    const days = members.find((m) => m.playerId === kid.id)!.days;
+    expect(days.filter((day) => day.meters > 0)).toEqual([
+      expect.objectContaining({ dayKey: state.day.dayKey, meters: 900 }),
+    ]);
+  });
+
+  it('knows no day that is still to come, and none that does not exist', async () => {
+    const today = dayKey({ now: world.clock.now(), tz: 0 });
+    for (const invented of ['9999-12-31', '2027-13-45', '2027-02-30', '0000-00-00']) {
+      const phone = await world.parent();
+      const save = copy(guest().state);
+      Object.assign(save.day, { dayKey: invented, purified: 1.5 });
+      expect((await bring(phone, save)).status, invented).toBe(200);
+      const [row] = await world.db.query<{ seen: string | null; days: number }>(
+        `SELECT last_day AS seen, (SELECT count(*) FROM player_days WHERE player_id = p.id) AS days
+         FROM players p WHERE id = $1`,
+        [phone.id],
+      );
+      expect(row!.seen === null || row!.seen <= today, `${invented}: last seen on ${row!.seen}`).toBe(true);
+      expect(row!.days).toBe(0);
+    }
+  });
+
   it('joins the quest that the family is working on, and leaves the live map to the account', async () => {
     const phone = await world.parent();
     await phone.play({ type: 'tick', activeMs: 0 });
@@ -155,7 +184,7 @@ describe('POST /v1/player/import', () => {
       monthlyCapCents: 99_999_999,
       modes: { gps: true, steps: true, stroll: true },
     });
-    Object.assign(save.day, { meters: 1e9, activeMs: 1e12, purified: 1e6, dayKey: '2027-03-10' });
+    Object.assign(save.day, { meters: 1e9, activeMs: 1e12, purified: 1e6, talks: 2.5, dayKey: '2027-03-10' });
     save.creatures.forged = { ...friend!, uid: 'forged', bound: false, level: 99 };
     const { status, body } = await bring(phone, save);
     expect(status).toBe(200);
@@ -171,7 +200,7 @@ describe('POST /v1/player/import', () => {
       'SELECT max(meters) AS meters FROM player_days WHERE player_id = $1',
       [phone.id],
     );
-    expect(day!.meters ?? 0).toBeLessThanOrEqual(BALANCE.limits.metersPerDay);
+    expect(day!.meters).toBe(BALANCE.limits.metersPerDay);
     expect(await compareLedger(world.db, phone.id, body.state)).toEqual([]);
   });
 

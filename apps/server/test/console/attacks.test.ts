@@ -163,6 +163,21 @@ describe('a stolen session', () => {
   });
 });
 
+describe('a session that has never shown a code', () => {
+  it('does not become a whole one in the moment when the person links the new phone', async () => {
+    const mia = await colleague(world, 'support');
+    // the old phone is gone: until the new one is linked, the password alone is good for the first steps
+    expect((await change(boss, mia.id, { resetOtp: true })).status).toBe(200);
+    const thief = world.phone();
+    use(thief, (await signIn(thief, mia.email, mia.password)).body);
+    use(mia.phone, (await signIn(mia.phone, mia.email, mia.password)).body);
+    expect((await thief.call('GET /admin/api/me')).status).toBe(200);
+    expect((await link(mia, await waitingApp(mia))).status).toBe(200);
+    expect(await thief.call('GET /admin/api/me')).toMatchObject(over);
+    expect((await mia.phone.call('GET /admin/api/me')).status).toBe(200);
+  });
+});
+
 describe('a one-time password', () => {
   it('can be read to somebody on the phone, and is never kept as the own one', async () => {
     const email = 'far.away@example.com';

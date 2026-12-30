@@ -33,7 +33,8 @@ describe('the keeper wears', () => {
     expect(tied(rainbow)).not.toBe(tied(rainbow.slice(0, 2)));
   });
 
-  it('nothing that makes it too heavy for a small phone', () => {
+  // models everything there is to wear: on a busy computer that takes longer than a test usually may
+  it('nothing that makes it too heavy for a small phone', { timeout: 30_000 }, () => {
     const triangles = (equipped: Record<string, string>) =>
       keeperFigure({ avatar: DEFAULT_AVATAR, equipped })
         .meshes.flatMap((mesh) => mesh.parts)
