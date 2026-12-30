@@ -1,0 +1,89 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/e2e/store/film.film.ts b/e2e/store/film.film.ts
+index 05da814e7d40b68c902330dd8c10a6e625b69db3..6ace16e8b1d756702bdb86d5c318fcacc39d0d9d 100644
+--- a/e2e/store/film.film.ts
++++ b/e2e/store/film.film.ts
+@@ -161,9 +161,6 @@ test('ribbon', async ({ game }) => {
+   expect((await game.state()).player.encounter, 'the ribbon should be tied').toBeNull();
+ });
+ 
+-/** Whoever sits in the Mist peeks out when the keeper is nearer than 85 metres of the map (stage/globe/view.ts). */
+-const AWAY_M = 30;
+-
+ /** Every globe has houses in other colours and trees in other places. In this one they leave the street free. */
+ const SALT = 'tukcT4K16BtOgbTnGk2Asw';
+ /** A town that nobody lives in, and the keeper on its way. `before` = metres until the camera runs. */
+@@ -187,7 +184,7 @@ async function town(
+   await camera.pass(1);
+   // whoever sits here by chance has been met already
+   await game.do((g) => {
+-    const { near, wells } = g.state().world;
++    const { near } = g.state().world;
+     const met = near.flatMap(({ from }) => (from.kind === 'wild' ? [`s:${from.slot}:${from.window}`] : []));
+     const { map } = g.stores.world.getState();
+     console.log(
+@@ -214,13 +211,19 @@ test('street', async ({ game }) => {
+   await camera.open(LATER.afternoon);
+   await town(game, camera, { x: -127.1, y: 111.9, heading: 273, before: 6 });
+   await daylight(game, 0.45, 640);
+-  const seed = await seedAt(game, 273, { ahead: AWAY_M, side: 5.2 });
+-  await game.do((g, { id, placeSeed }) => void g.call(id, { placeSeed }), { id: HERO, placeSeed: seed });
+   await camera.everybody(6);
+   await withoutNote(game);
+   await game.do((g) => void g.walk(12, 273, { live: true, speed: 2.4 }));
+   await camera.pass(1.1);
+-  await film(camera, 'street');
++  await film(camera, 'street', {
++    then: {
++      at: 900,
++      async does() {
++        const placeSeed = await seedAt(game, 273, { ahead: 17, side: -5.3 });
++        await game.do((g, { id, placeSeed }) => void g.call(id, { placeSeed }), { id: HERO, placeSeed });
++      },
++    },
++  });
+ });
+ 
+ test('garden', async ({ game }) => {
+@@ -285,6 +288,11 @@ test('campfire', async ({ game }) => {
+   }, FRIENDS);
+   await camera.open(LATER.evening);
+   await camera.everybody();
++  await game.do((g) => {
++    const { outing } = g.state().player;
++    console.info('outing', JSON.stringify(outing), g.now(), g.time());
++    throw new Error(JSON.stringify([outing, g.now(), g.time(), g.run({ type: 'outing.end' })]).slice(0, 900));
++  });
+   await game.do((g) => g.nav.push('campfire'));
+   await camera.pass(0.5);
+   await camera.everybody(1.5);
+diff --git a/e2e/store/film.ts b/e2e/store/film.ts
+index dc4ae99124f2a7066a4ce891fb1627629f530f87..3da327dd935830b3e3e204aadb416eecd31db710 100644
+--- a/e2e/store/film.ts
++++ b/e2e/store/film.ts
+@@ -198,10 +198,13 @@ export class Camera {
+     await this.#touch([], 0);
+   }
+ 
+-  /** Films. */
++  /** Films. `then` = what else happens, after so many milliseconds. */
+   async take(name: string, seconds: number, { strokes = [] }: { strokes?: readonly Stroke[] } = {}): Promise<void> {
+     const { folder, fps, scale, wanted } = this.#options;
+-    if (wanted && !wanted.includes(name)) return this.play(strokes, seconds);
++    if (wanted && !wanted.includes(name)) {
++      await this.play(strokes, seconds);
++      return void (await then?.does());
++    }
+     const pictures = join(folder, name);
+     rmSync(pictures, { recursive: true, force: true });
+     mkdirSync(pictures, { recursive: true });
+@@ -213,6 +216,7 @@ export class Camera {
+     const prints: string[] = [];
+     for (let i = 0; i < count; i++) {
+       const ms = (i * 1000) / fps;
++      if (then && ms >= then.at && ms < then.at + 1000 / fps) await then.does();
+       await this.#touch(strokes, ms);
+       await this.page.evaluate(
+         async ([step, dots]) => {

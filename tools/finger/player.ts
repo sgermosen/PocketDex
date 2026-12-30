@@ -130,6 +130,12 @@ export class Player {
     }
   }
 
+  /** For what opens a question: a second touch would fall beside the question that is just coming, and that means "no". */
+  async tapOnce(id: string, ...then: Wanted[]): Promise<Thing> {
+    await this.touch(await this.still(id));
+    return this.see(...then);
+  }
+
   /** Presses several things at the same time, each with a finger of its own. */
   async hold(ms: number, ...ids: string[]): Promise<void> {
     const places: Vec2[] = [];
