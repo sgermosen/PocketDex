@@ -20,7 +20,8 @@ import { nextFamilyQuest, putUpQuests, settleBoard } from './quest-board.ts';
 const keep = <T>(list: T[], stays: (x: T) => boolean): T[] => (list.every(stays) ? list : list.filter(stays));
 
 const lasts = (x: { until: number; left?: number }, now: number): boolean => x.left !== undefined || x.until > now;
-const forgotten = (o: PlayerState['outing'], now: number): boolean =>
+/** Hours without a sign of life: the next command ends this walk, unless it brings the steps of a pocket. */
+export const isForgotten = (o: PlayerState['outing'], now: number): boolean =>
   !!o && now - (o.seenAt ?? o.startedAt) > BALANCE.limits.forgottenOutingHours * HOUR;
 /** When the silence ended. A phone in the pocket tells of the whole walk afterwards, and nobody was silent while walking. */
 const silentUntil = (now: number, walkedMs: number): number =>
@@ -60,7 +61,7 @@ const isMissing =
  */
 function due(s: PlayerState, ctx: Ctx, walkedMs: number): boolean {
   const { now, content } = ctx;
-  if (wasAhead(s, now) || forgotten(s.outing, silentUntil(now, walkedMs)) || isNewDay(s, dayKey(ctx))) return true;
+  if (wasAhead(s, now) || isForgotten(s.outing, silentUntil(now, walkedMs)) || isNewDay(s, dayKey(ctx))) return true;
   if (content.realms.some((realm) => isMet(s, realm)) || content.cosmetics.some(isMissing(s))) return true;
   if (s.guest && seedDays(ctx).some((d) => s.seeds[d] === undefined)) return true;
   const week = weekOf(s.day.dayKey);
@@ -108,7 +109,7 @@ function putClockRight(g: Engine): void {
 
 function endForgottenOuting(g: Engine, walkedMs: number): void {
   const o = g.s.outing;
-  if (forgotten(o, silentUntil(g.now, walkedMs))) finishOuting(g, true);
+  if (isForgotten(o, silentUntil(g.now, walkedMs))) finishOuting(g, true);
   else if (o) o.seenAt = g.now;
 }
 

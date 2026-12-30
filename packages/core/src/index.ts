@@ -27,6 +27,7 @@ export * from './quests.ts';
 export * from './ribbon.ts';
 export * from './rng.ts';
 export * from './routes.ts';
+export { isForgotten } from './rules/calendar-roll.ts';
 export { facesOf } from './rules/encounters.ts';
 export * from './saga.ts';
 export * from './spawn.ts';
