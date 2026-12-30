@@ -59,7 +59,7 @@ export const festival: FestivalText = {
       moment: 'Nació en el portón de la escuela, cuando alguien chiquito le dijo a alguien grandote: "Sé valiente. Nos vemos a la salida".',
       mischief: 'Te suelta la mano una esquina antes, por si hay gente mirando.',
       gift: 'A la salida te vuelve a dar la mano, y no la suelta hasta llegar a casa.',
-      wish: 'La mano sigue calentita hasta la salida. Ya lo probamos.',
+      wish: 'Tu mano sigue calentita hasta la salida. Ya lo probamos.',
       askTogether: '¿Quién es más valiente el primer día: quien entra o quien se queda esperando afuera?',
       trick: 'Nos vemos a la salida',
     },

@@ -18,7 +18,7 @@ Three small things in the kit, seen from outside while T-104 was built. Nothing 
 ## Steps
 1. **A hyphen inside a word does not break.** `unbroken()` in `features/settings/settings.ts` uses U+2011, and neither Nunito nor Baloo 2 has that sign, so a phone borrows it from another font. An ordinary hyphen followed by U+2060 keeps our own one and does not break either. In `Words` it would serve every text.
    Easy to get wrong: tests look for texts on the page (`game.text('... grown-up ...')`) and would not find them any more, `ui/voice.ts` has to take the sign out again before it speaks, and a long word such as *Whisper-weight* has to give back a part of its size with large letters instead of standing out.
-   `mayBreak` in `e2e/support/friendly.ts` allows a break at a hyphen today: afterwards it does not have to.
+   `torn` in `e2e/support/friendly.ts` looks at each half of such a word by itself, so today it does not complain: teach it, and see it turn red first.
 2. **The gate for grown-ups** (`GrownUpQuestion.tsx`) on 320 x 568 with letters of 1.3: only the first line of its reason can be seen, the rest has to be pulled. Its keys are 52 points high there and may stay so; the gaps and the box of the answer can give room.
 3. **The title and the way back** (`ScreenHeader.tsx`) with letters of 2.0 on 320 points: the tail of the ribbon nearly touches the round button (`.shots/everybody/letters-es.legal-grownUps.png`).
 

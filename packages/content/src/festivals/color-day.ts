@@ -19,7 +19,7 @@ export const species = inFestival('color-day', 329, [
       moment: 'Born the day the wall was painted white again. All of it, except for one small hand.',
       mischief: 'Wears its five fingers as a crown and gives everybody a high five. The cactus only once.',
       gift: 'Stays exactly as small as your hand was that day.',
-      wish: ['bloom', 'The cactus has a flower! This time we only wave.'],
+      wish: ['bloom', 'Look, the cactus has a flower! This time we only wave.'],
       askTogether: 'What can small hands do better than big hands?',
       trick: ['split', 'Hands Everywhere'], needs: { hearts: 3 },
     },
