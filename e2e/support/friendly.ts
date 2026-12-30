@@ -71,6 +71,7 @@ export const complaints = (page: Page, thumbs = { child: 44, grownUp: 44 }): Pro
               .map((id) => document.getElementById(id)?.textContent ?? '')
               .join(' ')
           : null) ??
+        (element as HTMLInputElement).labels?.[0]?.textContent ??
         element.textContent ??
         ''
       ).trim();

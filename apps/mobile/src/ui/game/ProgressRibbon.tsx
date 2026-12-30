@@ -130,6 +130,7 @@ const styles = StyleSheet.create({
     boxShadow: SHADOW.low,
   },
   core: { width: '46%', height: '46%', borderRadius: 20, borderWidth: 1.5, borderStyle: 'dashed' },
-  text: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  // higher than the ribbon: in a box that is as high as its line, a phone makes large letters smaller and smaller until only a dot is left
+  text: { ...StyleSheet.absoluteFill, top: -12, bottom: -12, alignItems: 'center', justifyContent: 'center' },
   plate: { paddingHorizontal: 8, borderRadius: 9, backgroundColor: 'rgba(255,253,246,0.88)' },
 });
