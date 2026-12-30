@@ -119,7 +119,8 @@ td {
 /* No size of the paper here: every printer knows its own, and America has another one. */
 @media print {
   @page {
-    margin: 9mm 13mm;
+    /* at the top there is room for the line with the date that a browser prints there */
+    margin: 11mm 13mm 9mm;
   }
   :root {
     color-scheme: light;
@@ -178,6 +179,9 @@ td {
     margin: 5pt 0;
     orphans: 2;
     widows: 2;
+  }
+  p:has(+ ul) {
+    break-after: avoid;
   }
   li {
     margin: 2pt 0;
@@ -256,6 +260,9 @@ td {
   }
   /* the numbers to call */
   .before-the-first-walk h2:last-of-type + p strong {
-    font-size: 12pt;
+    font-size: 11pt;
+  }
+  .before-the-first-walk .write {
+    width: 5em;
   }
 }
