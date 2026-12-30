@@ -120,6 +120,7 @@ and midnight: all of that holds. Found, and being repaired in this order:
 - [x] 320 x 568 with five charms (every grown-up has five): from letters of 1.5 on they lie over what Wick says, and with 1.3 the treats hang below the edge. The glass shrinks to a dot with large letters and big buttons. "Página nueva en tu álbum" is cut
 - [x] An answer goes away by itself faster than the notes of the game say that a second-grader reads. Hearts and burst start in the middle of the screen and not at the painted friend
 - [x] Whoever does not stop touching after the ribbon never sees its name: a touch counted half a second before the name came
+- [x] Two people draw it together on 320 x 568: "Drawn together" pushed the question for these two below the edge of the card
 
 **Seen from outside** (2026-12-29-a, 09:21 UTC, by the builder of the games): without the 3D picture the painted friend did not answer the cues of a game. **Repaired (10:10 UTC):** `usePainted()` hears by itself whatever is asked of the
 stage (`useCue`), also `clip`: it hops for every good touch, waves when the shy one looks out, and its head sinks at the end of the lullaby. The Mist that it loses lies behind the toys now (`Painted.tsx`), with `playFx` it lay over them. The
@@ -211,6 +212,7 @@ trick, which is the best moment of this screen. The finished change with its pro
 - **85 milliseconds for each letter, for everybody**: the same as the notes of the game (`ui/shell/toasts.ts`). Only who listens had that time before, and a second-grader reads slower than a voice. Whoever is quicker touches
 - **A touch leads on 1.2 seconds after the name**, as after an answer and as in the welcome
 - **Five charms on a low phone leave a gap in their second row, and the treats lie in it** (`beside` of `CharmTable`), without their question: a row of its own had pushed the charms over the words from letters of 1.3 on
+- **On the smallest phones (below 600 points) one sign on the card says both**, the new page and "Drawn together": the two people are its picture then, and the question is there at once
 - **With large letters on a narrow phone the button that is held has no word below it** (`HoldButton`): Wick says "Keep your finger on the button.", and the ribbon needs the room. A screen reader still hears it
 
 **Seen from outside** (2026-12-29-a, T-099, 07:36 UTC), small, and only in a browser: `encounter-friend` (`styles.friend` in `Meeting.tsx`) has no height there, so without a 3D picture nobody can touch the friend with a finger (`npm run playable` on an old computer, the browser tests). A box that floats from edge to edge
