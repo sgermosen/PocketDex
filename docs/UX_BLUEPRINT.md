@@ -105,7 +105,7 @@ and half a ribbon are still there.
 - `bag`: a cloth bag, things sorted by what they do. Each with a picture sentence and **Use** when it makes sense now.
 - `shop`: Nana's market stall. Four shelves, prices in buttons only. Nothing rotates, nothing runs out, no "new!" dots. When there are too few buttons: *"24 more buttons. A walk brings some."*
 - `wardrobe`: keeper on the turntable, seven drawers, locked things tell where they come from.
-- `photo`: up to three friends in the real room or in front of a globe (two tiles at the top, only when the phone can do it; the camera opens only with **Open the camera**); frame stickers; saving only after the grown-up question.
+- `photo`: up to three friends in the real room or in front of a globe (two tiles at the top, on a low screen one round button in the upper corner, only when the phone can do it; the camera opens only with **Open the camera**); frame stickers; saving only after the grown-up question.
 
 ## 9. Saga · `saga`, `stage`, `match`, `coop`, `story`
 

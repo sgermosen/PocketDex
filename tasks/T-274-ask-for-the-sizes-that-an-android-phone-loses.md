@@ -52,7 +52,7 @@ lost.
 - [ ] The real Android app was looked at once: `npm run look -- phone -g "screen-shop|screen-wardrobe|screen-album|screen-photo|screen-settings"`
 
 ## Where it stands
-**30 December, 09:05 UTC.** Built; the browser tests are being played.
+**30 December, 09:55 UTC.** Built. `npm run e2e -- sizes on-stage` is green (17 of 17, 09:45 UTC). Missing: the photos of the real Android app, and somebody else who attacks it.
 
 What there is:
 - `ui/surfaces/use-size.ts`: `useSize` (width and height), `useAskForSizes` and `sizeOf` for what needs more. It asks before every picture that its component draws. Whoever finds a new size makes all others ask once more, together, before the picture is shown. After a turn or a fold everybody asks again
@@ -75,7 +75,11 @@ What there is:
 | `ui/keyboard`, `App` | the lower edge of the app | `useFloor` on an empty view as large as the app |
 
 ### What it costs
-In the browser, 300 friends in the garden: opening the list asked 242 times (6 ms in all), 120 pictures of scrolling over 7,200 points asked 563 times (11.5 ms, a tenth of a millisecond in each picture). A test keeps that.
+In the browser, 300 friends in the garden: opening the list asked 90 to 242 times (6 to 8 ms in all), 120 pictures of scrolling over 7,200 points asked 477 to 563 times (6 to 12 ms, at most a tenth of a millisecond in each picture). A test keeps that. On a phone it has not been measured.
+
+### How the two phones are compared
+`e2e/sizes.spec.ts` compares every visible thing to 2 points. Two phones only become alike with the same dice (`sameDice`) and the same minute for every screen (the campfire chooses by the minute what a walk is as long as). Two exceptions: the portrait in a meeting breathes and may differ by 16 points; of the glove that shows a gesture (`testID="glove"`) only the point where it begins and its sentence are compared, because hand and ring move and fade for ever.
+What the comparison cannot see: something that is wrong on both phones, a state of a screen that `WAYS` does not open, and colours.
 
 ### Photos of the real Android app (ordered by the lead)
 - `npm run look -- phone -g "screen-shop|screen-wardrobe|screen-album|screen-photo|screen-settings"`: full shelves, both beads in their place with colour to their left, the tile below the chosen tab, stickers on the page

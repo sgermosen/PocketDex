@@ -482,6 +482,9 @@ test('a phone that loses sight again and again, on a tablet', async ({ game }) =
 const leaveRoom = (game: Game) =>
   game.page.getByTestId('encounter-leave-room').or(game.page.getByTestId('photo-leave-room'));
 const onTable = (game: Game) => game.page.getByTestId('on-our-table');
+const closeTable = (game: Game) => game.page.getByTestId('room-leave');
+/** The phone does not go to sleep now. */
+const bright = (game: Game) => game.do((g) => g.diary().awake.at(-1) ?? false);
 /** Whatever a screen has asked first, the safety sentences are the last thing. */
 async function allClear(game: Game, seconds = 40): Promise<void> {
   await expect(dialog(game).getByText(SAFETY)).toBeVisible();
@@ -517,6 +520,10 @@ test('the own globe stands on the kitchen table, with the real streets in it', a
   await allClear(game);
   await says(game, 'Tap the glass');
   expect(await game.do((g, ms) => g.stage(ms, 3), 60_000 * PATIENCE)).toBe(true);
+  // the shelf is gone, and its place belongs to the only button
+  const close = (await closeTable(game).boundingBox())!;
+  expect(close.y + close.height).toBeGreaterThan(game.page.viewportSize()!.height - 40);
+  expect(await bright(game), 'everybody bends over the globe, and nobody touches the phone').toBe(true);
   await game.picture('table-globe', { also: ['small', 'tablet'] });
 
   // a finger on the glass: it snows, and nothing else happens
@@ -541,6 +548,7 @@ test('the own globe stands on the kitchen table, with the real streets in it', a
   await expect(signs(game)).toBeHidden();
   await game.at('globe');
   await expect(onTable(game)).toBeVisible();
+  expect(await bright(game)).toBe(false);
   expect(await game.do((g, ms) => g.stage(ms), 40_000 * PATIENCE)).toBe(true);
 
   // nobody has a table: the carpet is fine
@@ -595,6 +603,9 @@ test('a meeting in the own room, from the Mist to the true colours', async ({ ga
   await stopTime(game);
   await game.do((g) => g.room({ floor: true }));
   await says(game, 'Tap the floor');
+  await expect(game.text('Somebody is in there'), 'Wick says one thing at a time').toHaveCount(0);
+  await expect(signs(game)).toBeHidden({ timeout: 15_000 * PATIENCE });
+  await expect(game.text('Somebody is in there')).toBeVisible();
   expect(await game.do((g, ms) => g.stage(ms, 2), 60_000 * PATIENCE)).toBe(true);
   await game.picture('encounter-mist', { also: ['small'] });
   await goOn(game);
@@ -720,6 +731,22 @@ test('a photo of three friends in the own room, and nothing is kept without a gr
   await expect(leaveRoom(game)).toBeHidden();
   expect(await game.do((g, ms) => g.stage(ms), 60_000 * PATIENCE)).toBe(true);
   await game.picture('door-photo', { also: ['small'] });
+  // on the smallest phone the shelf with the friends is whole, and the corner leads to the globe and back
+  const size = game.page.viewportSize()!;
+  await game.page.setViewportSize({ width: 320, height: 568 });
+  await game.settled();
+  const plate = game.page.getByTestId('photo-panel').getByRole('checkbox').first();
+  await expect(plate).toBeInViewport({ ratio: 1 });
+  await where(game).click();
+  await expect(openCamera(game)).toHaveCount(0);
+  await expect(game.control('Take the picture')).toBeVisible();
+  await where(game).click();
+  await expect(dialog(game).getByText(SAFETY), 'the room is behind a question, always').toBeVisible();
+  await game.page.getByTestId('dialog-no').click();
+  await expect(dialog(game)).toBeHidden();
+  await game.page.setViewportSize(size);
+  await game.do((g) => g.nav.back());
+  await photo(game);
   await openCamera(game).click();
   await allClear(game);
   await game.page.waitForTimeout(2_000);
@@ -755,6 +782,81 @@ test('a photo of three friends in the own room, and nothing is kept without a gr
   await expect(openCamera(game)).toHaveCount(0);
   await expect(shutter).toBeEnabled();
   expect(await game.do((g) => g.diary().saved.length)).toBe(1);
+});
+
+test('drumming, a call, a dark room and the largest letters around the globe on the table', async ({ game }) => {
+  test.setTimeout(420_000);
+  await game.page.setViewportSize({ width: 320, height: 568 });
+  await game.open({ age: 'little', stage: true });
+  await game.do((g) => {
+    g.room({ support: 'full', light: 90 });
+    g.quality('low');
+    g.stores.device.getState().change({ locale: 'es', leftHanded: true, bigButtons: true, calmMotion: true });
+  });
+  await game.do((g) => g.place());
+  await globeAgain(game);
+  await expect(onTable(game)).toBeVisible();
+  await game.page.waitForTimeout(1_000);
+  await largeLetters(game);
+  await game.page.screenshot({ path: '.shots/room/table-door-large.es.png' });
+  // two fingers on the button, and one that does not wait for the answer
+  await onTable(game).dblclick();
+  await expect(yes(game)).toHaveCount(1);
+  await game.page.getByTestId('dialog-no').click();
+  await expect(dialog(game)).toBeHidden();
+  await expect(signs(game)).toBeHidden();
+
+  await onTable(game).click();
+  await yes(game).dblclick();
+  await expect(signs(game)).toBeVisible();
+  // the curtain still closes, and a hand drums on everything
+  const { width, height } = game.page.viewportSize()!;
+  for (let i = 0; i < 12; i++) await game.page.mouse.click(width * (0.2 + 0.05 * i), height * (0.3 + 0.03 * (i % 4)));
+  await game.at('globe');
+  await expect(signs(game).getByText('Toca el cristal')).toBeVisible({ timeout: 40_000 * PATIENCE });
+  expect(await game.do((g, ms) => g.stage(ms, 2), 60_000 * PATIENCE)).toBe(true);
+  await largeLetters(game);
+  await game.page.screenshot({ path: '.shots/room/table-large-dark.es.png' });
+  for (let i = 0; i < 15; i++) await game.page.mouse.click(width / 2, height * 0.42, { delay: 20 });
+  await expect(signs(game).getByText('Toca el cristal')).toBeHidden();
+  await game.page.screenshot({ path: '.shots/room/table-drummed.es.png' });
+
+  // somebody calls: the camera does not look on, and the globe on the screen is there again
+  await away(game, true);
+  await expect(signs(game)).toBeHidden();
+  await away(game, false);
+  await expect(onTable(game)).toBeVisible();
+  expect(await game.do((g, ms) => g.stage(ms), 40_000 * PATIENCE)).toBe(true);
+  // a grandfather has no table and no carpet: the way back is the next step
+  await game.do((g) => g.room({ light: 1_000, floor: false, table: false }));
+  await onTable(game).click();
+  await yes(game).click();
+  await expect(signs(game).getByText('No encuentro un buen lugar')).toBeVisible({ timeout: 40_000 * PATIENCE });
+  await largeLetters(game);
+  await game.page.screenshot({ path: '.shots/room/table-none-large.es.png' });
+  await closeTable(game).click();
+  await expect(game.page.getByTestId('start-walk')).toBeVisible();
+});
+
+test('the camera closes in the middle of a photo, and the picture is still one', async ({ game }) => {
+  test.setTimeout(300_000);
+  await game.open({ age: 'kid', stage: true });
+  await game.do((g) => g.room({ support: 'full' }));
+  await photo(game);
+  await openCamera(game).click();
+  await allClear(game);
+  await game.control('Take the picture').click();
+  // the call comes while everybody jumps for joy
+  await away(game, true);
+  await away(game, false);
+  await expect(leaveRoom(game)).toBeHidden();
+  await expect(game.control('Another one')).toBeVisible({ timeout: 60_000 * PATIENCE });
+  await game.picture('photo-after-a-call', { languages: ['en'] });
+  // the camera was not opened again by itself
+  await game.tap('Another one');
+  await expect(where(game)).toBeVisible();
+  await expect(leaveRoom(game)).toBeHidden();
+  expect(await game.do((g) => [...g.diary().saved, ...g.diary().shared])).toEqual([]);
 });
 
 test('no button promises a camera that this phone or this family does not have', async ({ game }) => {

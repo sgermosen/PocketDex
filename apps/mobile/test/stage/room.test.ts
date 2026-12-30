@@ -503,6 +503,20 @@ describe('a visit in the real room', () => {
     expect(view().state).toBe('here');
   });
 
+  it('leads whoever has no table back to the globe, not to a picture that nobody knows', () => {
+    const { room, pass, view } = visit();
+    room.open({ mode: 'tabletop' });
+    room.tracking(3, 1);
+    pass(NOTHING_FOUND_MS + 500);
+    expect(view().hint).toBe('noTable');
+  });
+
+  it('is short in a meeting, because everybody there waits until Wick has said it', () => {
+    const { pass, view } = arrived();
+    pass(5_500);
+    expect(view().hint).toBeNull();
+  });
+
   it('asks for the floor once more when it has lost it', () => {
     const { room, pass, view } = arrived();
     room.tracking(2, 3);
