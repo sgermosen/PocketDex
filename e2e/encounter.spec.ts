@@ -326,13 +326,13 @@ test('a ribbon may be shaky, unfinished and begun again: the third one is always
 
 test('it waits while somebody walks on, and half a ribbon is still there afterwards', async ({ game }) => {
   await meetAt(game, 'ribbon', { who: 'fortling' });
-  await expect(part(game, 'ribbon-glass')).toBeVisible();
-  await drawLine(game, circle(0, 0.4));
-  await expect(game.text('Go on from the light.')).toBeVisible();
+  // with the finger still on the glass
+  await drawLine(game, circle(0, 0.4), { lifts: false });
   await stopTime(game);
   await game.do((g) => g.walk(12));
   await expect(game.text('First we stand still. Then we play.')).toBeVisible();
   await expect(part(game, 'ribbon-glass')).toBeHidden();
+  await game.page.mouse.up();
   await game.picture('stand-still', { also: ['small', 'tablet'] });
   await goOn(game);
   await expect(game.text('Go on from the light.')).toBeVisible();
@@ -400,6 +400,12 @@ test('somebody who is known already has a present instead of the question', asyn
 // one test for each: on a machine without a graphics card the scenery alone needs a minute
 test.describe('with the 3D picture', () => {
   test.setTimeout(160_000);
+  const onStage = async (game: Game, until: Phase, who: Meeting = {}) => {
+    await meetAt(game, until, who);
+    await game.reopen({ stage: true });
+    await expect(part(game, until === 'ribbon' ? 'ribbon-glass' : 'charm-table')).toBeVisible({ timeout: 60_000 });
+    await game.settled(4_000);
+  };
 
   test('the Mist, and the face in it', async ({ game }) => {
     await meet(game, { stage: true, stopped: true });
@@ -411,16 +417,12 @@ test.describe('with the 3D picture', () => {
   });
 
   test('what it needs', async ({ game }) => {
-    await meetAt(game, 'soothe', { stage: true, age: 'little' });
-    await expect(part(game, 'charm-table')).toBeVisible();
-    await game.settled(4_000);
+    await onStage(game, 'soothe', { age: 'little' });
     await game.picture('stage-soothe', { languages: ['en'] });
   });
 
   test('the ribbon, and the colours', async ({ game }) => {
-    await meetAt(game, 'ribbon', { stage: true });
-    await expect(part(game, 'ribbon-glass')).toBeVisible();
-    await game.settled(4_000);
+    await onStage(game, 'ribbon');
     await game.picture('stage-ribbon', { languages: ['en'] });
     await drawRibbon(game, known('snoozle').seal);
     await expect(part(game, 'encounter-name')).toBeVisible({ timeout: 40_000 });
@@ -429,7 +431,7 @@ test.describe('with the 3D picture', () => {
   });
 
   test('the card', async ({ game }) => {
-    await meetAt(game, 'ribbon', { stage: true });
+    await onStage(game, 'ribbon');
     await drawRibbon(game, known('snoozle').seal);
     await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 60_000 });
     await game.settled(4_000);

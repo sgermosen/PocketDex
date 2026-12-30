@@ -80,16 +80,16 @@ stand and the photo spot. The scene only shows and tells what was touched. All b
 - [ ] `npm run check` is green, `npm run status` counts 8 of 8 scenes
 
 ## Where it stands
-**Works, seen in pictures** (phone, small, tablet, day and night, one friend and twelve): the whole scene. Meadow, fence, hills, things of the globe, stall, wardrobe, photo spot, string of lights, mushrooms that shine in the evening, picnic
-quilt, butterflies; pots empty, growing, ready; planting and hatching while somebody looks; close-up of a friend; friends that stroll, chat, wave, nap; night with sleepers; a new friend who walks in from the side; 300 friends with four
-pots; a camera that puts everything into the free part of every screen. In calm mode nobody moved a single point in 8 seconds (measured with `__game.touchables()`).
-**Works in unit tests** (`test/stage/garden.test.ts`, 35 tests): places, guests, five minutes of daily life for four families, camera on four screens, close-up of every size of friend at every place, furniture closed and small, lawn green in
-every globe by day and at night.
-**Written, but not yet seen:** the four browser tests in `e2e/stage.spec.ts` (`-g garden`), somebody who is let go, `quality('low')`, dusk, other globes, the night after its last change (darker sky, greener lawn).
-**Next step:** play the four browser tests one after the other (each needs up to 170 s without a graphics card) and look at their twelve pictures. `e2e/zz-garden-scene-look.spec.ts` is a scratch file for the other looks: delete it at the end.
+**Works, seen in pictures:** twelve friends by day (phone, small, tablet) and at night (phone, small, tablet), one friend (phone, small, tablet), 300 friends with four pots, planting and hatching while somebody looks, a new friend who walks in from
+the side, a close-up of a friend, letters that rise from every sleeper. Meadow, fence, hills, things of the globe, stall, wardrobe, photo spot, string of lights, mushrooms that shine in the evening, picnic quilt, butterflies; pots empty, growing,
+ready. In calm mode nobody moved a single point in 8 seconds (measured with `__game.touchables()`).
+**Works in unit tests** (`test/stage/garden.test.ts`, 36 tests; `rig.test.ts`, `stream.test.ts`): places, guests, five minutes of daily life for four families, camera on four screens, close-up of every size of friend at every place, furniture closed
+and small, lawn green in every globe by day and at night.
+**Written, but not yet seen:** the touch test (`-g answers`) up to its end, the close-up after its last change, somebody who is let go, `quality('low')`, dusk, other globes.
+**Next step:** play the five browser tests one after the other (each needs up to 170 s without a graphics card) and look at their pictures. `e2e/zz-garden-scene-look.spec.ts` is a scratch file for the other looks: delete it at the end.
 
-**Seen on GitHub** (01:13 UTC, commit `d0b84dd`): "garden by day" does everything right until its very last line, the touch on the bare ground. Nobody ever stands in front of the pots, so it was not a friend: on a slow computer the answer of a
-touch comes later than the next question. Since 01:25 this touch asks again like all others.
+**Seen on GitHub** (01:13 UTC, commit `d0b84dd`): "garden by day" did everything right until its very last line, the touch on the bare ground. Nobody ever stands in front of the pots, so it was not a friend: on a slow computer the answer of a
+touch comes later than the next question. The touches have a test of their own now: it touches everything, waits until the stage has told about all of it, and compares the whole list.
 
 How it is put together: `garden-places.ts` (where), `garden-ways.ts` (how to get there), `garden-guests.ts` (who), `garden-life.ts` (what they do), `garden-view.ts` (where the camera stands), `garden-mood.ts` (light),
 `garden-butterflies.ts` are pure; `GardenScene.tsx`,
@@ -119,7 +119,7 @@ Decisions, each with its reason:
 - *All particles come in small portions* (`effects/stream.ts`, with a test that plays the engine): `VROParticleEmitter.cpp` loses one particle of a steady stream in every second, so letters over sleepers (one in 1.2 s) never appeared. It also loses a
   whole burst when the second frame comes later than 0.3 s, which is just what happens when a model arrives in the moment of hatching. `Mist`, the campfire and the fountains use the same module now
 - *`__game.touchables()` and `__game.touched()`*: friends walk about, so a test asks where they are on the screen, and what the stage told about the last touch. T-043 can use both
-- *Five browser tests instead of one*: together they need more time than one test may take. The touches have a light one of their own with three friends. On a slow or busy computer one size after the other: `E2E_SIZES=tablet npm run e2e -- stage -g garden`.
+- *Five browser tests instead of one*: together they need more time than one test may take. The touches have a light one of their own with two friends and low quality. Every question to the page waits for the next picture, so the tests ask as little as possible: friends, pots and scene in one go. On a slow or busy computer one size after the other: `E2E_SIZES=tablet npm run e2e -- stage -g garden`.
   Nearly all of the time is the painting without a graphics card (measured with twelve friends: 590 of 600 ms of every frame, and no function of this scene needs more than 0.7 ms of it)
 - *The very newest friend comes before all favourites* in `guestsOf`: with more favourites than places, a friend that has just hatched would never have been seen
 - *The close-up knows how wide a friend is* (`FoundModel.wide`, from the box that the factory measures): a sofa and a candle both fill the picture. `freeView` counts with real perspective and may look from 36 degrees above: in 1,120 tried

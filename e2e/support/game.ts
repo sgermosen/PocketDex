@@ -87,15 +87,19 @@ export class Game {
     await this.do((g, time) => g.setTime(time), at);
     if (as === 'guest') await this.do((g, ageBand) => g.guest({ ageBand }), age);
   }
-  /** The same phone after the app was closed and opened again. Its clock goes on: a new page alone would begin today, long after this walk. */
-  async reopen(): Promise<void> {
+  /**
+   * The same phone after the app was closed and opened again. Its clock goes on: a new page alone would begin today, long after this walk.
+   * stage: true brings the 3D picture. Whoever plays in front of the sky first does not wait for the scenery of a whole globe.
+   */
+  async reopen({ stage = false }: Pick<OpenOptions, 'stage'> = {}): Promise<void> {
     await this.do((g) => g.save());
     const ahead = await this.do((g) => g.now() - Date.now());
     await this.page.addInitScript((ms) => {
       const now = Date.now.bind(Date);
       Date.now = () => now() + ms;
     }, ahead);
-    await this.page.reload();
+    if (stage) await this.page.goto('/');
+    else await this.page.reload();
     await this.ready();
   }
   private async ready(): Promise<void> {

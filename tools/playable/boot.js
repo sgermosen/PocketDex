@@ -14,8 +14,18 @@ const KINDS = {
 };
 window.files = {};
 
-/** What has come, by its name and by its address. Handed out from here, because some hosts do not let a page fetch even its own blobs. */
+/** Everything of this page by its address, and what has come by its name too. Handed out from here, because some hosts do not let a page fetch even its own blobs. */
 const kept = new Map();
+const { createObjectURL, revokeObjectURL } = URL;
+URL.createObjectURL = (blob) => {
+  const address = createObjectURL.call(URL, blob);
+  kept.set(address, blob);
+  return address;
+};
+URL.revokeObjectURL = (address) => {
+  kept.delete(address);
+  revokeObjectURL.call(URL, address);
+};
 const load = window.fetch;
 window.fetch = async (what, how) => {
   const address = String(what.url ?? what);
@@ -38,7 +48,7 @@ async function receive({ name }) {
     const bytes = Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0));
     const blob = new Blob([bytes], { type: KINDS[file.split('.').pop()] });
     window.files[file] = URL.createObjectURL(blob);
-    kept.set(file, blob).set(window.files[file], blob);
+    kept.set(file, blob);
   }
 }
 Promise.all(packs.map(receive)).then(() => {

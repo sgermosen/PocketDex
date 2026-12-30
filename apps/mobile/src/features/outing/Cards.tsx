@@ -142,6 +142,7 @@ export function TalkCard({ recap }: { recap: Recap | null }) {
           label={t('outing.campfire.talk.done')}
           icon="emote-hug"
           kind="secondary"
+          lines={1}
           feeling={null}
           onPress={done}
           testID="campfire-talked"

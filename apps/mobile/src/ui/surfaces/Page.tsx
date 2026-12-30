@@ -89,7 +89,8 @@ const styles = StyleSheet.create({
   column: { width: '100%', maxWidth: READING_WIDTH, gap: SPACE.normal },
   footer: {
     width: '100%',
-    maxWidth: READING_WIDTH,
+    // as wide as what lies above it, also on a tablet
+    maxWidth: READING_WIDTH + 2 * SPACE.normal,
     alignSelf: 'center',
     paddingHorizontal: SPACE.normal,
     paddingTop: SPACE.small,

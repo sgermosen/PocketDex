@@ -21,20 +21,25 @@ export async function turnCard(game: Game, way: 'Next' | 'Back' = 'Next'): Promi
   await game.page.waitForTimeout(600);
 }
 
+/** Notes from the walk pass by and would lie in the picture: here nobody needs a minute for 320 metres. */
+export const afterTheNotes = (game: Game) =>
+  expect(game.page.getByText(/^(A new star for|Keeper level)/)).toHaveCount(0, { timeout: 15_000 });
+
 /** The charter: home is the biggest button at the campfire, on every card, also on the smallest phone. */
 export async function homeIsTheBiggest(game: Game): Promise<void> {
+  await afterTheNotes(game);
   const before = game.page.viewportSize()!;
   for (const size of [before, { width: 320, height: 568 }]) {
     await game.page.setViewportSize(size);
     await game.page.waitForTimeout(250);
     const areas = await game.page.getByRole('button').evaluateAll((all) =>
       all
-        .map((one) => ({ name: one.getAttribute('aria-label') ?? '', box: one.getBoundingClientRect() }))
+        .map((one) => ({ id: one.dataset.testid ?? one.ariaLabel, box: one.getBoundingClientRect() }))
         .filter(({ box }) => box.right > 0 && box.left < innerWidth && box.width > 0)
-        .map(({ name, box }) => ({ name, area: Math.round(box.width * box.height) }))
+        .map(({ id, box }) => ({ id, area: Math.round(box.width * box.height) }))
         .sort((a, b) => b.area - a.area),
     );
-    expect(areas[0]?.name, JSON.stringify(areas.slice(0, 3))).toBe('Home');
+    expect(areas[0]?.id, JSON.stringify(areas.slice(0, 3))).toBe('campfire-home');
   }
   await game.page.setViewportSize(before);
 }

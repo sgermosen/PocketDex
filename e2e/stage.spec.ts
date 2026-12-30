@@ -1,6 +1,5 @@
 /** Every 3D scene without its screen: shows at once when the engine, a model or the light is broken. Look at the pictures in .shots/stage. */
 import type { StageCreature, StageScene, StageTap } from '../apps/mobile/src/contracts/stage.ts';
-import type { GameControls } from '../apps/mobile/src/debug/controls.ts';
 import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, SIZES, test } from './support/game.ts';
 
@@ -78,57 +77,56 @@ const FAMILY = [
   'hugworn',
   'soxolo',
 ];
-/** Everybody moves in, and of three dream pots one is empty, one has a seedling and one is in bloom. */
-function moveIn(g: GameControls, family: readonly string[]): void {
-  g.give([
-    ...family.map((speciesId) => ({ type: 'creature' as const, speciesId })),
-    { type: 'pot' },
-    { type: 'pot' },
-    { type: 'item', id: 'seed-small', qty: 2 },
-  ]);
-  const [, growing, ready] = g.state().player.pots.map(({ id }) => id);
-  for (const pot of [growing!, ready!]) g.run({ type: 'pot.plant', pot, item: 'seed-small' });
-  // walking all these metres would take longer than this test
-  g.stores.game.setState(({ player }) => ({
-    player: {
-      ...player,
-      pots: player.pots.map((pot) =>
-        pot.seed ? { ...pot, seed: { ...pot.seed, walked: pot.seed.meters * (pot.id === ready ? 1 : 0.5) } } : pot,
-      ),
-    },
-  }));
+interface Visit {
+  friends: readonly string[];
+  /** Species of the friend that we look at. */
+  focus?: string;
+  /** What a screen will lie on. The camera leaves it free. */
+  covers?: { top: number; bottom: number };
 }
-type Touchables = ReturnType<GameControls['touchables']>;
-/** `alive` = until something goes on, too: somebody waves, and letters rise from those who sleep. */
-async function everybody(game: Game, alive = false): Promise<void> {
-  const [there, awaited] = await game.do(async (g, { ms, whole }) => [await g.stage(ms, whole), g.awaited()] as const, {
-    ms: 90_000 * PATIENCE,
-    whole: alive ? 1.5 : true,
-  });
-  expect(there, `everybody should be there, but these files are not: ${awaited.join()}`).toBe(true);
-}
-/** The garden without a screen in front of it. The camera leaves room for one all the same: `covers` = what it will lie on. */
-async function garden(game: Game, focus?: string, covers = { top: 127, bottom: 196 }): Promise<void> {
+/**
+ * Friends move in, and the garden opens without a screen in front of it. Whoever has more than one friend has three dream pots, too: an empty
+ * one, one with a seedling and one in bloom. All in one go: without a graphics card every question to the page waits for the next picture.
+ */
+async function garden(game: Game, visit: Visit): Promise<void> {
   await game.page.addStyleTag({
     content: `body * { visibility: hidden !important }
       canvas, [data-testid="stage-touch"] { visibility: visible !important }`,
   });
-  await game.do((g, wanted) => g.scene({ kind: 'garden', ...wanted.view }, wanted.covers), {
-    view: focus ? { focus } : {},
-    covers,
-  });
-  await everybody(game, true);
+  const [there, awaited] = await game.do(
+    async (g, { friends, focus, covers = { top: 127, bottom: 196 }, ms }) => {
+      g.give(friends.map((speciesId) => ({ type: 'creature', speciesId })));
+      if (friends.length > 1) {
+        g.give([{ type: 'pot' }, { type: 'pot' }, { type: 'item', id: 'seed-small', qty: 2 }]);
+        const [, growing, ready] = g.state().player.pots.map(({ id }) => id);
+        for (const pot of [growing!, ready!]) g.run({ type: 'pot.plant', pot, item: 'seed-small' });
+        // walking all these metres would take longer than this test
+        g.stores.game.setState(({ player }) => ({
+          player: {
+            ...player,
+            pots: player.pots.map((pot) =>
+              pot.seed
+                ? { ...pot, seed: { ...pot.seed, walked: pot.seed.meters * (pot.id === ready ? 1 : 0.5) } }
+                : pot,
+            ),
+          },
+        }));
+      }
+      const star = Object.values(g.state().player.creatures).find(({ speciesId }) => speciesId === focus);
+      g.scene({ kind: 'garden', ...(star ? { focus: star.uid } : {}) }, covers);
+      // a moment longer than everybody needs to arrive: then somebody waves, and letters rise from those who sleep
+      return [await g.stage(ms, 1.5), g.awaited()] as const;
+    },
+    { ...visit, ms: 90_000 * PATIENCE },
+  );
+  expect(there, `everybody should be there, but these files are not: ${awaited.join()}`).toBe(true);
 }
 /** On a slow computer one size after the other: E2E_SIZES=tablet npm run e2e -- stage -g garden */
-const LOOKS = (process.env.E2E_SIZES?.split(',') ?? ['phone', 'small', 'tablet']) as Size[];
-/** A picture on every size, each when the camera stands still. */
+const LOOKS = (process.env.E2E_SIZES?.split(',') ?? ['phone', 'small', 'tablet']) as [Size, ...Size[]];
 async function look(game: Game, name: string): Promise<void> {
-  for (const size of LOOKS) {
-    await game.page.setViewportSize(SIZES[size]);
-    await everybody(game);
-    await game.picture(size === 'phone' ? name : `${name}.${size}`, { languages: ['en'] });
-  }
-  await game.page.setViewportSize(SIZES.phone);
+  const [first, ...also] = LOOKS;
+  await game.page.setViewportSize(SIZES[first]);
+  await game.picture(first === 'phone' ? name : `${name}.${first}`, { also, languages: ['en'] });
 }
 
 test.describe('garden', () => {
@@ -139,53 +137,51 @@ test.describe('garden', () => {
 
   test('garden by day', async ({ game }) => {
     await game.open({ age: 'kid', stage: true });
-    await game.do(moveIn, FAMILY);
-    await garden(game);
+    await garden(game, { friends: FAMILY });
     await look(game, 'garden-day');
-  });
-
-  test('garden answers a finger: friends, pots, doors and the grass', async ({ game }) => {
-    await game.open({ age: 'kid', stage: true });
-    await game.do(moveIn, ['snoozle', 'plumpo', 'mallowink']);
-    await garden(game, undefined, { top: 20, bottom: 40 });
-
-    const { pots, creatures } = (await game.state()).player;
-    /** Friends walk about, so every touch asks again where everybody is. On a slow computer the answer takes a moment. */
-    const touch = (wanted: Partial<StageTap>, where: (all: Touchables) => { x: number; y: number }): Promise<void> =>
-      expect(async () => {
-        const { x, y } = where(await game.do((g) => g.touchables()));
-        await game.page.mouse.click(x, y);
-        expect(await game.do((g) => g.touched().at(-1))).toMatchObject(wanted);
-      }).toPass({ timeout: 30_000 * PATIENCE });
-    for (const wanted of [
-      ...pots.map(({ id }) => ({ on: 'pot' as const, id })),
-      ...(['shop', 'wardrobe', 'photo'] as const).map((to) => ({ on: 'door' as const, to })),
-      ...Object.keys(creatures).map((key) => ({ on: 'creature' as const, key })),
-    ])
-      await touch(wanted, (all) => all.find(({ tap }) => JSON.stringify(tap) === JSON.stringify(wanted))!);
-    // in front of the pots, where nobody ever stands
-    await touch({ on: 'ground' }, () => ({ x: 120, y: 330 }));
   });
 
   test('garden from close by: a friend that somebody looks at', async ({ game }) => {
     await game.open({ age: 'kid', stage: true });
-    await game.do(moveIn, FAMILY.slice(0, 7));
-    const { creatures } = (await game.state()).player;
-    await garden(game, Object.values(creatures).find(({ speciesId }) => speciesId === 'mallowink')!.uid);
+    await garden(game, { friends: FAMILY.slice(0, 7), focus: 'mallowink' });
     await look(game, 'garden-focus');
   });
 
   test('garden at night', async ({ game }) => {
     await game.open({ age: 'kid', stage: true, at: '2026-05-25T21:00' });
-    await game.do(moveIn, FAMILY);
-    await garden(game);
+    await garden(game, { friends: FAMILY });
     await look(game, 'garden-night');
   });
 
   test('garden of somebody who has just begun', async ({ game }) => {
     await game.open({ age: 'kid', stage: true });
-    await game.do((g) => g.give([{ type: 'creature', speciesId: 'snoozle' }]));
-    await garden(game);
+    await garden(game, { friends: ['snoozle'] });
     await look(game, 'garden-first');
+  });
+
+  test('garden answers a finger: friends, pots, doors and the grass', async ({ game }) => {
+    await game.open({ age: 'kid', stage: true });
+    await game.do((g) => g.quality('low'));
+    await garden(game, { friends: ['snoozle', 'mallowink'], covers: { top: 20, bottom: 40 } });
+
+    const { pots, creatures } = (await game.state()).player;
+    const wanted: Array<Partial<StageTap>> = [
+      ...Object.keys(creatures).map((key) => ({ on: 'creature' as const, key })),
+      ...pots.map(({ id }) => ({ on: 'pot' as const, id })),
+      ...(['shop', 'wardrobe', 'photo'] as const).map((to) => ({ on: 'door' as const, to })),
+      { on: 'ground' },
+    ];
+    // friends walk about: when one of them has just left, or stands in front of a door, all of it again
+    await expect(async () => {
+      const [things, before] = await game.do((g) => [g.touchables(), g.touched().length] as const);
+      for (const tap of wanted) {
+        const thing = things.find((one) => JSON.stringify(one.tap) === JSON.stringify(tap));
+        // nobody ever stands in front of the pots
+        await game.page.mouse.click(thing?.x ?? 120, thing?.y ?? 330);
+      }
+      await expect
+        .poll(() => game.do((g, n) => g.touched().slice(n), before), { timeout: 10_000 * PATIENCE })
+        .toMatchObject(wanted);
+    }).toPass({ timeout: 90_000 * PATIENCE });
   });
 });

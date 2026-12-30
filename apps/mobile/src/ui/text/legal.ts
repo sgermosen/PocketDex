@@ -78,19 +78,19 @@ export function signpost({ text, link }: LegalWord): Signpost {
 const ROOM_FOR_THREE = 600;
 /** With more lines than this in one cell they are slivers as well. */
 const TALLEST_CELL = 10;
-/** What a cell has around its text, in points. */
-const AIR = 23;
 /** An average letter, for whole sentences. */
 const LETTER = 7.9;
 
 /** Points of a single word. An "m" is three times as wide as an "i", and that decides whether the word breaks. */
 const NARROW = new Set('.,:;!¡\'’"()[]-/ijlrtfIí');
 const WIDE = new Set('mwMW@');
+const CAPITAL = /\p{Lu}/u;
+const BOLD = 1.06;
 const widthOf = (word: string): number =>
-  sum([...word].map((letter) => (NARROW.has(letter) ? 5.2 : WIDE.has(letter) ? 14.8 : 9.7)));
+  sum([...word].map((one) => (NARROW.has(one) ? 5.2 : WIDE.has(one) ? 14.8 : CAPITAL.test(one) ? 12.5 : 9.7)));
 /** An address may break where there is no room for it, because its button names it again. */
 const ADDRESS = /[@/]|\w\.\w/;
-const PART_OF_ADDRESS = 100;
+const PART_OF_ADDRESS = 80;
 
 /** Points for the text on a screen. With letters twice as large (letters = 2) it holds half as much. */
 export const roomOn = (width: number, letters = 1): number =>
@@ -98,25 +98,32 @@ export const roomOn = (width: number, letters = 1): number =>
 /** Whether more than two columns, or a name and its text, fit beside each other. */
 export const isWide = (width: number, letters = 1): boolean => width / letters >= ROOM_FOR_THREE;
 
-const columnsOf = (table: LegalTable): string[][] =>
-  (table.rows[0] ?? []).map((_, i) => [table.head[i] ?? [], ...table.rows.map((row) => row[i] ?? [])].map(plain));
+const columnsOf = (table: LegalTable): LegalWords[][] =>
+  (table.rows[0] ?? []).map((_, i) => [table.head[i] ?? [], ...table.rows.map((row) => row[i] ?? [])]);
 /** The least that every column needs: room for its longest word. */
 const needsOf = (table: LegalTable, address = PART_OF_ADDRESS): number[] =>
   columnsOf(table).map((cells) => {
-    const words = cells.flatMap((cell) => cell.split(/\s+/));
-    return AIR + Math.max(...words.map((word) => (ADDRESS.test(word) ? Math.min(widthOf(word), address) : widthOf(word))));
+    const words = cells.flatMap((cell) => {
+      const heavier = cell.some((word) => word.bold) ? BOLD : 1;
+      return plain(cell)
+        .split(/\s+/)
+        .map((word) => heavier * (ADDRESS.test(word) ? Math.min(widthOf(word), address) : widthOf(word)));
+    });
+    return Math.max(...words);
   });
+/** What is left for the words between the edge of the table, the lines, and the air in every cell. */
+const insideOf = (table: LegalTable, room: number): number => room - 3 - 21 * (table.rows[0]?.length ?? 0);
 
 /**
  * "We store | We never store" is best understood side by side, so two columns stay together as long as no word breaks.
  * Three and four of them need a wide screen, and cells that are not too full.
  */
 export function shapeOf(table: LegalTable, width: number, letters = 1): 'columns' | 'cards' {
-  const room = roomOn(width, letters);
-  if (sum(needsOf(table)) > room) return 'cards';
+  const inside = insideOf(table, roomOn(width, letters));
+  if (sum(needsOf(table)) > inside) return 'cards';
   if ((table.rows[0]?.length ?? 0) <= 2) return 'columns';
   if (!isWide(width, letters)) return 'cards';
-  const columns = sharesOf(table, room).map((share) => share * room - AIR);
+  const columns = sharesOf(table, roomOn(width, letters)).map((share) => share * inside);
   const lines = table.rows.flatMap((row) => row.map((cell, i) => (plain(cell).length * LETTER) / columns[i]!));
   return Math.max(...lines) > TALLEST_CELL ? 'cards' : 'columns';
 }
@@ -128,12 +135,13 @@ export function shapeOf(table: LegalTable, width: number, letters = 1): 'columns
 export const hasTitles = (table: LegalTable): boolean =>
   (table.rows[0]?.length ?? 0) > 2 || plain(table.head[0] ?? []) === '';
 
-/** How much of the room each column gets, together 1: what it needs, and the rest where most is written. */
+/** How the columns share what is left for the words, together 1: each gets what it needs, and the rest where most is written. */
 export function sharesOf(table: LegalTable, room: number): number[] {
+  const inside = insideOf(table, room);
   const whole = needsOf(table, Number.POSITIVE_INFINITY);
-  const needs = sum(whole) <= room ? whole : needsOf(table);
-  const wish = columnsOf(table).map((cells) => Math.sqrt(sum(cells.map((cell) => cell.length))));
-  const rest = Math.max(0, room - sum(needs));
+  const needs = sum(whole) <= inside ? whole : needsOf(table);
+  const wish = columnsOf(table).map((cells) => Math.sqrt(sum(cells.map((cell) => plain(cell).length))));
+  const rest = Math.max(0, inside - sum(needs));
   const widths = needs.map((one, i) => one + (rest * wish[i]!) / sum(wish));
   return widths.map((one) => one / sum(widths));
 }

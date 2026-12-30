@@ -1,8 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LANGUAGES } from '@game/i18n';
 import { expect, it } from 'vitest';
-import { beside, boot, intoPacks, page, shorter } from '../playable/build.ts';
+import { answers, beside, boot, festivals, intoPacks, page, shorter } from '../playable/build.ts';
 
 const read = (name: string): string =>
   readFileSync(fileURLToPath(new URL(`../playable/${name}`, import.meta.url)), 'utf8');
@@ -43,6 +45,32 @@ it('begins a new pack when one is full, and never cuts a file in two', () => {
   );
   expect(packs.map((pack) => Object.keys(pack))).toEqual([['a', 'b'], ['c'], ['d']]);
   expect(Buffer.from(packs[1].c, 'base64')).toEqual(file('c', 300).bytes);
+});
+
+it('brings the guests of the festivals of the next five weeks, because no server can send them', () => {
+  expect(festivals(Date.parse('2026-12-30T12:00:00Z'))).toEqual(['home-lights', 'lantern-friends']);
+  expect(festivals(Date.parse('2026-05-22T12:00:00Z'))).toEqual(['together-days', 'long-light']);
+  expect(festivals(Date.parse('2026-11-25T12:00:00Z'))).toEqual(['home-lights']);
+});
+
+it('answers like our server: the signed list, and the files of these packs by their sums', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'playable-'));
+  mkdirSync(join(folder, 'creatures'));
+  for (const name of ['glimmo', 'plumpo']) writeFileSync(join(folder, `creatures/${name}.glb`), name);
+  const pack = (id: string, name: string) => ({
+    id,
+    bytes: 6,
+    files: [{ path: `creatures/${name}.glb`, sha256: `sum-of-${name}`, bytes: 6 }],
+  });
+  const packs = [pack('core', 'plumpo'), pack('home-lights', 'glimmo')];
+  const list = JSON.stringify({ payload: JSON.stringify({ packs }), signature: 'ours' });
+  writeFileSync(join(folder, 'manifest.json'), list);
+  const given = answers(folder, ['home-lights']).map(({ name, bytes }) => [name, bytes.toString()]);
+  rmSync(folder, { recursive: true });
+  expect(given).toEqual([
+    ['manifest', list],
+    ['sum-of-glimmo', 'glimmo'],
+  ]);
 });
 
 it('unpacks everything before the game starts, and gives it models as if they lay beside the page', async () => {

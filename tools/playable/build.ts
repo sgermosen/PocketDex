@@ -11,6 +11,9 @@ import { readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync 
 import { basename, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { content } from '@game/content';
+import type { AssetManifest, SignedManifest } from '@game/core';
+import { activeEvents, DAY } from '@game/core';
 
 const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 const run = promisify(execFile);
@@ -28,6 +31,27 @@ const HEARD: Record<string, string> = { '.m4a': '.mp3' };
 
 /** Voices and small noises are needed at once and there are hundreds of them, so they travel in the packs too. Music comes when it is played. */
 const NOISE_BYTES = 128_000;
+
+/** The page has no server that could send the guests of a festival. Those of the next weeks are in it, otherwise eggs stand there. */
+const DAYS = 35;
+export const festivals = (now: number): string[] => [
+  ...new Set(
+    Array.from({ length: DAYS }, (_, day) => activeEvents(content, { now: now + day * DAY, tz: 0 }))
+      .flat()
+      .map(({ id }) => id),
+  ),
+];
+/** What our server would answer, by the last part of its address: the signed list, and each file of these packs by its sum. */
+export function answers(assets: string, packs: readonly string[]): Array<{ name: string; bytes: Buffer }> {
+  const list = readFileSync(join(assets, 'manifest.json'));
+  const signed = JSON.parse(list.toString()) as SignedManifest;
+  const { packs: known } = JSON.parse(signed.payload) as AssetManifest;
+  const files = known.filter(({ id }) => packs.includes(id)).flatMap((pack) => pack.files);
+  return [
+    { name: 'manifest', bytes: list },
+    ...files.map(({ path, sha256 }) => ({ name: sha256, bytes: readFileSync(join(assets, path)) })),
+  ];
+}
 
 /** Short names, so that people can read the list. The old ones have the sum of what is inside in them. */
 export function shorter(
@@ -130,6 +154,7 @@ async function build(folder: string): Promise<void> {
   const engine = 'viro/viro-web.data';
   const packed = [
     { name: basename(engine), bytes: read(engine) },
+    ...answers(at('../../build/assets'), festivals(Date.now())),
     ...[...names].filter(([, name]) => PACKED.test(name)).map(([file, name]) => ({ name, bytes: read(file) })),
     ...[...noises].map((file) => ({ name: names.get(file)!, bytes: read(names.get(file)!) })),
   ].sort((a, b) => (a.name < b.name ? -1 : 1));

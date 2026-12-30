@@ -180,14 +180,15 @@ const styles = StyleSheet.create({
   content: {
     width: '100%',
     // as wide as the footer of a page
-    maxWidth: READING_WIDTH,
+    maxWidth: READING_WIDTH + 2 * SPACE.normal,
     alignSelf: 'center',
     paddingHorizontal: SPACE.normal,
     paddingTop: SPACE.small,
     paddingBottom: SPACE.normal,
     gap: SPACE.medium,
   },
-  forTwo: { marginTop: SPACE.small },
+  // belongs to the card: its tag sticks out, and wants to be seen as well
+  forTwo: { paddingTop: SPACE.small },
   heading: { marginTop: SPACE.small },
   did: {
     minHeight: TOUCH_BIG,
