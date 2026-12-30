@@ -29,13 +29,20 @@ const weFeelPushes = (): boolean => !refused.has('pushes') && !!ours?.hasPushes(
 const weFeelTurns = (): boolean => !refused.has('turned') && !!ours?.hasTurns();
 
 function listen(sense: Sense, tell: (values: number[]) => void, refuse: () => void): Stop {
+  let over = false;
   const subscription = ours!.addListener(sense, ({ values }) => {
+    // Expo tells an event to everybody who listened when it began, also to somebody who has stopped since
+    if (over) return;
     if (values) return tell(values);
+    over = true;
     refused.add(sense);
     subscription.remove();
     refuse();
   });
-  return () => subscription.remove();
+  return () => {
+    over = true;
+    subscription.remove();
+  };
 }
 
 /**

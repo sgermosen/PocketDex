@@ -13,8 +13,8 @@ export class StepMeter {
 }
 
 /**
- * Whatever is shorter is shaking, or the road under a bus. Counted in time and not in events: phones hand one over every 40 to 60 ms, and Android 12
- * and newer only every 200 ms to an app without the right to quick sensors.
+ * Whatever is shorter is shaking, or the road under a bus. Counted in time and not in events: phones feel a push every 40 to 60 ms, and only every
+ * 200 ms where the library of Expo has to listen on Android (services/phone/motion.ts).
  */
 const SMOOTH_MS = 80;
 /** So long the meter remembers what the sensor feels when nobody moves. It should be 1, but cheap ones are off by some hundredths. */
@@ -52,9 +52,10 @@ export class AccelerationSteps {
 
   private step(t: number): number {
     const gap = t - this.lastStep;
-    if (gap < 280) return 0;
+    if (gap >= 0 && gap < 280) return 0;
     this.lastStep = t;
-    if (gap > 2_000) {
+    // a clock that has jumped back is a new beginning, too: waiting for the old time could take for ever
+    if (gap < 0 || gap > 2_000) {
       this.walking = false;
       this.pending = 1;
       return 0;

@@ -1,5 +1,8 @@
 /** Steps and compass of an Android phone that has our own lines of Kotlin (modules/motion). Without them: steps.test.ts and compass.test.ts. */
+import { BALANCE } from '@game/core';
+import { emptyGlobeMap } from '@game/globe';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { createGuide } from '../src/state/world/guides.ts';
 
 type Hear = (event: never) => void;
 type Sense = 'pushes' | 'turned';
@@ -184,6 +187,69 @@ it('takes the library when Android does not switch the accelerometer on, now and
   await settle();
   expect([phone.ours.pushes.size, phone.library.acceleration.size]).toEqual([0, 1]);
   again();
+});
+
+it('leaves nothing behind when somebody stops in the same moment in which Android refuses', async () => {
+  phone.works.pushes = false;
+  const { onPush } = await import('../src/services/phone/motion.ts');
+  const heard: number[] = [];
+  let stopSecond = (): void => undefined;
+  // whoever hears of it first closes the page, and with it the second one, who is told all the same
+  phone.ours.pushes.add(() => stopSecond());
+  stopSecond = onPush((size) => heard.push(size));
+  feel(phone.ours.pushes, { values: null });
+  expect(library()).toBe(0);
+});
+
+it('brings every step to the globe, also when the phone draws for three seconds and hears nothing meanwhile', async () => {
+  const stepMs = 400;
+  let now = 5_000;
+  let meters = 0;
+  let ms = 0;
+  const guide = createGuide('steps', emptyGlobeMap(), { x: 0, y: 0 }, {
+    clock: { now: () => now },
+    steps,
+    compass: { watch: () => () => undefined },
+    ageBand: 'kid',
+    moved: (step: { meters: number; ms: number }) => {
+      meters += step.meters;
+      ms += step.ms;
+    },
+    heading: () => undefined,
+  } as unknown as Parameters<typeof createGuide>[3]);
+  await settle();
+  /** Three seconds of every ten the JavaScript cannot do anything. What was due waits, and is done in one go. */
+  const free = (due: number): number => ((due - 5_000) % 10_000 < 3_000 ? due - ((due - 5_000) % 10_000) + 3_000 : due);
+  let [beatAt, lastBeat] = [6_000, now];
+  const beatUntil = (due: number): void => {
+    while (beatAt < due) {
+      now = Math.max(now, free(beatAt));
+      guide.beat(now, now - lastBeat);
+      [beatAt, lastBeat] = [now + 1_000, now];
+    }
+  };
+  for (const values of walk(200, stepMs)) {
+    const handedOver = values.at(-2)!;
+    beatUntil(handedOver);
+    now = Math.max(now, free(handedOver));
+    feel(phone.ours.pushes, { values });
+  }
+  beatUntil(now + 2_500);
+  guide.stop();
+  expect(meters / BALANCE.movement.strideM.kid).toBeGreaterThanOrEqual(194);
+  expect(ms).toBeLessThanOrEqual(now - 5_000);
+});
+
+it('forgets an answer that is no number, instead of the way north', async () => {
+  const headings: number[] = [];
+  const stop = compass.watch((heading) => headings.push(heading));
+  await settle();
+  turnTo(10, 1_000);
+  turnTo(Number.NaN, 1_050);
+  for (let i = 2; i <= 20; i++) turnTo(90, 1_000 + i * 50);
+  expect(headings.every(Number.isFinite)).toBe(true);
+  expect(headings.at(-1)).toBeGreaterThan(85);
+  stop();
 });
 
 it('turns with the clock of the sensor, also when a busy phone hears of a whole second at once', async () => {

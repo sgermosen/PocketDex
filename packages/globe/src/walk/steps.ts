@@ -23,6 +23,8 @@ export interface StepWalkerOptions {
   strideM?: number;
   /** `steps` is a running total, as most pedometers report it. */
   total?: boolean;
+  /** When somebody began to count, in milliseconds: then the steps of the first sample count, too. Otherwise it only says where the walk begins. */
+  since?: number;
 }
 
 const M = BALANCE.movement;
@@ -37,6 +39,8 @@ const INWARD = 1.45;
 /** With so much room ahead (share of the radius) in the real direction the figure slowly turns back to it. */
 const SAFE = 1.2;
 const RELAX = 0.8;
+/** Longer than this nobody needs for one step. Whoever makes two in five seconds has stood still in between. */
+const STEP_S = 1;
 
 export class StepWalker {
   private readonly steps: StepMaker;
@@ -53,6 +57,8 @@ export class StepWalker {
   private bendSide = 0;
   private recent: Array<{ t: number; m: number }> = [];
   private tooFast = false;
+  /** Seconds that have passed and that no walked metre has used yet. Steps often arrive later than they were made: a busy phone hands over several seconds at once. */
+  private unused = 0;
 
   constructor(map: GlobeMap, start: Vec2, options: StepWalkerOptions = {}) {
     this.steps = new StepMaker(map);
@@ -62,6 +68,7 @@ export class StepWalker {
     this.slider = new Slider(groundOf(map), { x: start.x * inside, y: start.y * inside });
     this.strideM = options.strideM ?? M.strideM[options.ageBand ?? 'kid'];
     this.total = options.total ?? false;
+    if (options.since !== undefined) this.last = { t: options.since, steps: 0 };
   }
 
   push(sample: StepSample): WalkStep | null {
@@ -69,31 +76,29 @@ export class StepWalker {
     if (![steps, headingDeg, t].every(Number.isFinite) || steps < 0) return null;
     const order = this.last ? this.order.check(t, this.last.t) : 'next';
     if (order === 'late') return null;
-    if (order === 'clock changed') [this.last, this.recent] = [null, []];
+    if (order === 'clock changed') [this.last, this.recent, this.unused] = [null, [], 0];
     const before = this.last;
     this.last = { t, steps };
     const seconds = before ? (t - before.t) / 1000 : 0;
+    if (!before || !this.compass) this.slider.headingDeg = turned(headingDeg);
     this.turnCompass(headingDeg, seconds);
-    if (!before) {
-      this.slider.headingDeg = turned(headingDeg);
-      return this.steps.make(this.slider.pos, headingDeg, 0, 0, this.tooFast);
-    }
+    if (!before) return this.steps.make(this.slider.pos, headingDeg, 0, 0, this.tooFast);
     // a pedometer that starts again from zero after a restart of the phone
     const fresh = this.total ? (steps >= before.steps ? steps - before.steps : steps) : steps;
     const meters = fresh * this.strideM;
     this.watchSpeed(t, meters);
+    const time = this.unused + seconds;
+    this.unused = Math.min(time, M.hurryWindowS);
     if (!fresh) return this.steps.make(this.slider.pos, this.slider.headingDeg, 0, 0, this.tooFast);
 
     // steps that arrive all at once after a pause of the app count, but the figure does not race across the map
     this.walk(Math.min(meters, M.maxGapS * M.strollSpeedMs));
-    const counts = !this.tooFast && kmh(meters / seconds) <= M.hurryKmh;
-    return this.steps.make(
-      this.slider.pos,
-      this.slider.headingDeg,
-      counts ? meters : 0,
-      counts ? seconds * 1000 : 0,
-      this.tooFast,
-    );
+    const needed = kmh(meters) / M.hurryKmh;
+    const counts = !this.tooFast && needed <= time;
+    // never more time than has really passed: the server adds it up
+    const used = counts ? Math.min(time, Math.max(needed, Math.min(seconds, fresh * STEP_S))) : 0;
+    this.unused = counts ? Math.min(time - used, M.hurryWindowS) : 0;
+    return this.steps.make(this.slider.pos, this.slider.headingDeg, counts ? meters : 0, used * 1000, this.tooFast);
   }
 
   private turnCompass(headingDeg: number, seconds: number): void {

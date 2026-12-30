@@ -17,10 +17,15 @@ type Tick = Extract<Command, { type: 'tick' }>;
 /** The rules never count more than this per tick, so longer ones would lose time. */
 const LONGEST_TICK = 2 * MINUTE;
 const LONGEST_WALK = 10 * MINUTE;
-const A_BREATH = 10_000;
-/** So much time lies before a command at least: the minutes that it says have passed. The server believes no more play than there was time. */
-const timeOf = ({ cmd }: QueuedCommand): number =>
-  A_BREATH + (cmd.type === 'tick' ? cmd.activeMs : cmd.type === 'walk' ? cmd.ms : 0);
+const A_BREATH = 1_000;
+/**
+ * So much time lies before a command at least: the minutes that it says have passed. The server believes no more play than there was time.
+ * A longer tick only says that the app has slept or that its clock has jumped.
+ */
+function timeOf({ cmd }: QueuedCommand): number {
+  if (cmd.type === 'walk') return A_BREATH + cmd.ms;
+  return A_BREATH + (cmd.type === 'tick' && cmd.activeMs <= LONGEST_TICK ? cmd.activeMs : 0);
+}
 
 /** One command that means both, or null. */
 export function joined(first: Command, second: Command): Walk | Tick | null {
@@ -146,6 +151,10 @@ export class CommandQueue {
       if (!pause) return;
       const later = Math.min(missing, longest);
       for (const entry of entries.slice(0, pause)) entry.at += later;
+      // and nobody has played in a time that never was
+      const next = entries[pause]!;
+      if (next.cmd.type === 'tick')
+        next.cmd = { ...next.cmd, activeMs: Math.min(next.cmd.activeMs, next.at - entries[pause - 1]!.at) };
     }
   }
 
