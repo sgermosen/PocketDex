@@ -252,7 +252,13 @@ for (const [who, asks] of [
         await settled(game);
         await atRest(game);
         const first = await shoot(game, `calm-${asks}`, place);
-        return whatMoves(game, first, !!MAY_MOVE[screen]);
+        const may = !!MAY_MOVE[screen];
+        if (!(await whatMoves(game, first, may)).length) return [];
+        // something has come once and is allowed to go again: the drawing beside the camera stays for three seconds, and a tip needs twenty until it
+        // comes, when a slow machine is still there. What goes on moving is found again
+        await game.page.waitForTimeout(5_000);
+        await atRest(game);
+        return whatMoves(game, await game.page.screenshot(), may);
       },
       async () => {
         if (asks === 'switch') await calm(game);

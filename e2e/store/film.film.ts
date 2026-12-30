@@ -123,7 +123,7 @@ test('charm', async ({ game }) => {
   await camera.everybody(1);
   const { charms } = (await game.state()).player.encounter!;
   const soft = softSpotsFor(hero).find((one) => charms.includes(one))!;
-  await film(camera, 'choose', { strokes: [tap(await camera.spot(`charm-${soft}`), 750)] });
+  await film(camera, 'choose', { strokes: [tap(await camera.spot(`charm-${soft}`), 850)] });
   await camera.pass(0.5);
   const { helper } = (await game.state()).player.profile;
   for await (const _ of play(game, { spec: miniGameFor(hero.mood, helper, hero.rarity) }));
@@ -161,9 +161,6 @@ test('ribbon', async ({ game }) => {
   expect((await game.state()).player.encounter, 'the ribbon should be tied').toBeNull();
 });
 
-/** Whoever sits in the Mist peeks out when the keeper is nearer than 85 metres of the map (stage/globe/view.ts). */
-const AWAY_M = 30;
-
 /** Every globe has houses in other colours and trees in other places. In this one they leave the street free. */
 const SALT = 'tukcT4K16BtOgbTnGk2Asw';
 /** A town that nobody lives in, and the keeper on its way. `before` = metres until the camera runs. */
@@ -187,13 +184,8 @@ async function town(
   await camera.pass(1);
   // whoever sits here by chance has been met already
   await game.do((g) => {
-    const { near, wells } = g.state().world;
+    const { near } = g.state().world;
     const met = near.flatMap(({ from }) => (from.kind === 'wild' ? [`s:${from.slot}:${from.window}`] : []));
-    const { map } = g.stores.world.getState();
-    console.log(
-      'here',
-      JSON.stringify({ near: near.length, wells: wells.length, met: met.length, note: map?.attribution }),
-    );
     g.stores.game.setState(({ player }) => {
       const claims = { ...player.claims, ...Object.fromEntries(met.map((key) => [key, Number.MAX_SAFE_INTEGER])) };
       const quests = { ...player.quests, walk: player.quests.walk.map((quest) => ({ ...quest, claimed: true })) };
@@ -214,13 +206,19 @@ test('street', async ({ game }) => {
   await camera.open(LATER.afternoon);
   await town(game, camera, { x: -127.1, y: 111.9, heading: 273, before: 6 });
   await daylight(game, 0.45, 640);
-  const seed = await seedAt(game, 273, { ahead: AWAY_M, side: 5.2 });
-  await game.do((g, { id, placeSeed }) => void g.call(id, { placeSeed }), { id: HERO, placeSeed: seed });
   await camera.everybody(6);
   await withoutNote(game);
   await game.do((g) => void g.walk(12, 273, { live: true, speed: 2.4 }));
   await camera.pass(1.1);
-  await film(camera, 'street');
+  await film(camera, 'street', {
+    also: {
+      at: 900,
+      async does() {
+        const placeSeed = await seedAt(game, 273, { ahead: 17, side: -5.3 });
+        await game.do((g, { id, placeSeed }) => void g.call(id, { placeSeed }), { id: HERO, placeSeed });
+      },
+    },
+  });
 });
 
 test('garden', async ({ game }) => {
@@ -285,6 +283,12 @@ test('campfire', async ({ game }) => {
   }, FRIENDS);
   await camera.open(LATER.evening);
   await camera.everybody();
+  // the walk of a test takes no time, and a walk without a sign of life for hours is over
+  await game.do((g) =>
+    g.stores.game.setState(({ player }) => ({
+      player: { ...player, outing: { ...player.outing!, seenAt: g.now() } },
+    })),
+  );
   await game.do((g) => g.nav.push('campfire'));
   await camera.pass(0.5);
   await camera.everybody(1.5);

@@ -101,8 +101,13 @@ async function meeting(p: Player): Promise<void> {
 }
 
 async function campfire(p: Player): Promise<void> {
-  await p.tap('to-campfire', 'dialog-yes');
-  await p.tap('dialog-yes', 'campfire-home');
+  // a slow phone needs so long for one meeting that the light of the walk is used up. Then home is the big button, and nobody asks any more
+  const way = await p.see('sunset-campfire', 'to-campfire');
+  if (way.id === 'sunset-campfire') await p.tap('sunset-campfire', 'campfire-home');
+  else {
+    await p.tapOnce('to-campfire', 'dialog-yes');
+    await p.tap('dialog-yes', 'campfire-home');
+  }
   await p.picture('campfire');
   await p.tap('campfire-home', 'good-night');
   await p.picture('good-night');

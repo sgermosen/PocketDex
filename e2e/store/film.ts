@@ -198,10 +198,17 @@ export class Camera {
     await this.#touch([], 0);
   }
 
-  /** Films. */
-  async take(name: string, seconds: number, { strokes = [] }: { strokes?: readonly Stroke[] } = {}): Promise<void> {
+  /** Films. `also` = what else happens, after so many milliseconds. */
+  async take(
+    name: string,
+    seconds: number,
+    { strokes = [], also }: { strokes?: readonly Stroke[]; also?: { at: number; does(): Promise<unknown> } } = {},
+  ): Promise<void> {
     const { folder, fps, scale, wanted } = this.#options;
-    if (wanted && !wanted.includes(name)) return this.play(strokes, seconds);
+    if (wanted && !wanted.includes(name)) {
+      await this.play(strokes, seconds);
+      return void (await also?.does());
+    }
     const pictures = join(folder, name);
     rmSync(pictures, { recursive: true, force: true });
     mkdirSync(pictures, { recursive: true });
@@ -213,6 +220,7 @@ export class Camera {
     const prints: string[] = [];
     for (let i = 0; i < count; i++) {
       const ms = (i * 1000) / fps;
+      if (also && ms >= also.at && ms < also.at + 1000 / fps) await also.does();
       await this.#touch(strokes, ms);
       await this.page.evaluate(
         async ([step, dots]) => {

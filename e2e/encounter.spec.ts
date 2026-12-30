@@ -789,6 +789,8 @@ test.describe('with the 3D picture', () => {
     const painted = part(game, 'painted-friend');
     await expect(painted).toBeVisible();
     await game.picture('stage-painted', { languages: ['es'] });
+    // the app asks for the model a few times. Once the clock stands still, a try that waits for the next one would wait for ever, and ours with it
+    await expect.poll(() => game.do((g) => g.services.assets.pack('ice-pop-parade').state)).toBe('missing');
     await stopTimeAt(game, 'encounter-name');
     await holdRibbon(game);
     await expect(part(game, 'encounter-name')).toBeVisible({ timeout: 40_000 * PATIENCE });
