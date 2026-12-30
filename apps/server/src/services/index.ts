@@ -171,7 +171,7 @@ export function createServices(
     stores,
     settlement,
     orders,
-    sync: new Sync(base, players, live, families, familyNews),
+    sync: new Sync(base, players, live, families),
     guestImport: new GuestImport(base, players, live, familyNews),
     assets: new Assets(base),
     atlas: new AtlasCache(base, adapters.atlas, quiet),

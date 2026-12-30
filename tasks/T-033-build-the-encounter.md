@@ -88,7 +88,8 @@ should talk while they do it. Nothing depends on luck, and nothing can be lost.
 - [ ] `npm run check` is green
 
 ## Seen from outside
-- `features/encounter/FriendCard.tsx:65`: the effect gives back `hush`, which stops whoever is speaking, also the next screen that has begun already. Keep the stop function that `say()` returns and call that one, as `features/quests/Heard.tsx` does (reviewer of the board, 03:44 UTC)
+- `features/encounter/FriendCard.tsx:65`: the effect gives back `hush`, which stops whoever is speaking, also the next screen that has begun already. Keep the stop function that `say()` returns and call that one, as `features/quests/Heard.tsx` does (reviewer of the board, 03:44 UTC). **Repaired (04:00 UTC)**, with the test "whoever only listens hears the
+  page and the answer, and the voice leaves together with the card"
 Looked at by somebody who builds nothing here (30 December, 00:05 UTC). Both are repaired: the label has its own row below the name, was tried with the longest names and texts in both languages on all sizes, and stays inside of the
 seam. The card has soft edges: when it has to scroll, its last line fades out. That only happens on 320 x 568 with the longest texts, and half of the button is still there to be touched.
 
@@ -104,7 +105,7 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
   the touch that follows ends this moment, so it was never heard; the test waits for the voice first
 - **`:115`, `:284` and `:313` are green there** (03:42 UTC, `npm run look`, commit `c8c5b5f`)
 
-All four were the tests, and are repaired (02:35 UTC, not seen on GitHub yet): the first one touched away the beat that was just ending; the second one began to draw while the pane still moved back from the small window (`places` in
+All four were the tests, and are repaired: the first one touched away the beat that was just ending; the second one began to draw while the pane still moved back from the small window (`places` in
 `e2e/support/meet.ts` waits now); `playTo` takes a charm that never leads to a slip; every waiting time of this file is multiplied with `PATIENCE`, and the pictures with the 3D engine need seconds now instead of minutes (see the decisions).
 
 ## Where it stands
@@ -113,12 +114,11 @@ unit tests for `beats.ts`, `tracing.ts` and `pane.ts` with the real rules, `e2e/
 a grumble, the little walk, Later, closed and opened again in every phase, a shaky ribbon, two people, big buttons, little ones, somebody who is known already. With the 3D picture: the Mist, the face in it, the charms, the ribbon, the
 colours and the card.
 
-**Built, not green in the browser yet (03:46 UTC):** the meeting waits while somebody walks on (`StandStill.tsx`), with the test "it waits while somebody walks on, and half a ribbon is still there afterwards". When it is green, G24 can go
-from the documents.
+The meeting waits while somebody walks on (`StandStill.tsx`), G24 is written into the documents (04:00 UTC).
 
 **Missing:** `npm run check` at the end.
 
-**Next step:** `npm run e2e -- encounter -g "it waits "`, look at `stand-still` in `.shots/encounter/`.
+**Next step:** look at `stand-still.small` in `.shots/encounter/` once more (the sign has moved above the friend's head there), play the tests of the ribbon again because its pieces changed, then `npm run check`.
 
 **From T-048:** `RibbonStroke` now knows the ribbons of the wardrobe (`look={ribbonLook(style)}`). The board does not hand it on yet: that is [T-175](T-175-tie-the-own-ribbon-around-a-friend.md), after this task, so that nobody writes in your files.
 
@@ -165,4 +165,7 @@ from the documents.
 - **Before the ribbon the friend rests on the stage too** (`clip: 'idle'`), not only as a painted one
 - **The 3D engine only comes in when the state of the picture is reached** (`game.reopen({ stage: true })`), and there the ribbon is drawn with the big button: the scenery of a whole globe takes a minute without a graphics card, and each
   of the fifty steps of a finger waits for a picture of the stage
+- **The sign "stand still" lies over the middle during a game and a ribbon**, so that nothing below it changes its size. Right above the words, where picture and sentence belong together; on a phone below 700 points it stands above the
+  friend's head, because it would lie on its face
+- **With "read aloud" the card also says that it heard every word** after "We talked about it": who cannot read would only see that the button is gone
 - **The answer to "Later" is only "See you soon" / "Ahora vuelvo"**: with "Yes," before it the button had two lines

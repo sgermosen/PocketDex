@@ -5,6 +5,7 @@ import type { PlacedGlobe } from '@game/globe';
 import { packsFor } from '@game/globe';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Services } from '../src/contracts/services.ts';
+import { NetError } from '../src/contracts/services.ts';
 import { SECURE } from '../src/services/shared/keys.ts';
 import type { Device } from '../src/state/device.ts';
 import { createDeviceStore } from '../src/state/device.ts';
@@ -126,6 +127,23 @@ describe('the map of a phone', () => {
     phone.server.online = false;
     await start();
     await device.loadRegions();
+    expect(quietOf(maps.at(-1)!)).toEqual([{ x: 5, y: 6, r: 80 }]);
+  });
+
+  it('is looked after also when nobody has made one of its squares', async () => {
+    const answer = phone.server.routes[ATLAS]!;
+    phone.server.routes[ATLAS] = (question) => {
+      if (`12/${question.params!.x}/${question.params!.y}` === SQUARES[0])
+        throw new NetError('notFound', 'no map', 404);
+      return answer(question);
+    };
+    await now().removeGlobe();
+    await now().placeGlobe(GLOBE);
+    expect(maps.at(-1)!.map(({ id }) => id)).toEqual(SQUARES.slice(1));
+    // a street of the other square has become dangerous
+    taken[SQUARES[1]!] = [{ x: 5, y: 6, r: 80 }];
+    later(DAY);
+    await device.renewRegions();
     expect(quietOf(maps.at(-1)!)).toEqual([{ x: 5, y: 6, r: 80 }]);
   });
 

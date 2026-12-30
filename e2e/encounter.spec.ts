@@ -9,6 +9,7 @@ import type { Locator } from '@playwright/test';
 import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, test } from './support/game.ts';
 import { drawDuet, drawLine, drawRibbon, goOn, stopTime } from './support/meet.ts';
+import { listen } from './support/voice.ts';
 
 const known = (id: SpeciesId) => content.speciesById.get(id)!;
 const part = (game: Game, id: string | RegExp): Locator => game.page.getByTestId(id).filter({ visible: true });
@@ -402,6 +403,25 @@ test('somebody who is known already has a present instead of the question', asyn
   await expect(game.text(known('snoozle').gift)).toBeVisible();
   await expect(game.control('We talked about it')).toHaveCount(0);
   await game.picture('card-again', { also: ['small'] });
+});
+
+test('whoever only listens hears the page and the answer, and the voice leaves together with the card', async ({
+  game,
+}) => {
+  const spoken = await listen(game);
+  const last = async () => (await spoken()).at(-1);
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.stores.device.getState().change({ readAloud: true }));
+  await walk(game);
+  await playTo(game, 'ribbon', 'snoozle');
+  await expect.poll(last).toBe('Draw along the light.');
+  const { seal, moment, askTogether } = known('snoozle');
+  await drawRibbon(game, seal);
+  await expect.poll(last, { timeout: 20_000 * PATIENCE }).toBe(`${moment} ${askTogether}`);
+  await game.tap('We talked about it');
+  await expect.poll(last).toBe('Snoozle heard every word.');
+  await game.tap('On we go');
+  await expect.poll(last).toBeNull();
 });
 
 // one test for each: on a machine without a graphics card every scenery takes its time

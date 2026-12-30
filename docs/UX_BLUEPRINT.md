@@ -27,6 +27,8 @@ welcome ──► globe ◄──────────────► tabs: g
 
 garden ─► creature ─► glowUp · photo      saga ─► stage ─► match / coop      family ─► friends · trades · gifts · parents
 album ─► species                          garden ─► shop · wardrobe          parents ─► placeGlobe · safety · report · approvals · familyStore · account · pairPhone
+
+keeper medallion, top left ─► settings (sheet) ─► wardrobe · legal · credits · parents
 ```
 
 ## 3. First run · `welcome`
@@ -148,3 +150,16 @@ without a lock, for the answer to a multiplication.
 | No position | *"I cannot feel where we are. Shall we walk with steps?"* + one button |
 | Creature pack missing | Silver-blue shape and a small ribbon that fills while it loads |
 | Something went wrong | Wick with a bandage: *"I tripped. Again?"* + a code for the grown-up |
+
+## 13. For everybody · `settings`, `legal`, `credits`
+
+The keeper medallion leads there from every place that has one, because *louder*, *calmer* and *read to me* cannot wait behind a menu. It is the page of the child as much as of the grown-up: **no word about money**, and no way
+to a price.
+
+- `settings`: who I am (another name with the dice, the old one comes back; clothes; *How much help?*) · sound · comfortable · language · good to know · for grown-ups · *Something is broken?* One sentence per line says what it
+  really does. A touch on the words reads them out, the switch beside them changes it. Everything counts at once. The switches stay on this phone;
+  name, help and language belong to the player. What the phone itself asks for (less motion) is on, and the page says why.
+- *How much help?*: Wick asks, with three answers and three, one or a sleeping flame. None is called easy, and none is better.
+- `legal`: one text of `docs/legal`, word for word, in each language of the game no matter which one is spoken here. *What we know about you* is made for children: eight cards, each with a picture and one sentence of Wick. *Purchases and
+  refunds* asks for a grown-up first.
+- `credits`: whose maps, towns, letters and tools are inside, each with its licence. It needs no network. Links ask for a grown-up.

@@ -14,7 +14,7 @@ import {
 } from './rules.ts';
 
 /** So that lines and areas do not end at the border of the tile. */
-const MARGIN_M = 100;
+export const MARGIN_M = 100;
 export const QUERY_TIMEOUT_S = 60;
 
 /** The same words as in the rules, so that nothing they need is forgotten here. */

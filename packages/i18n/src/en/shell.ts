@@ -16,7 +16,7 @@ export const shell = {
   },
   /** The rooms of the grown-ups close after a while. Shown above the question that only a grown-up can answer. */
   door: {
-    stillHere: 'Five minutes are over. Is a grown-up still here? Nothing on this page gets lost.',
+    stillHere: 'Five minutes are over. Is a grown-up still here? Then everything stays as it is.',
   },
   /** A page or a letter that nothing on this phone can open. Below it stands the address. */
   outside: {

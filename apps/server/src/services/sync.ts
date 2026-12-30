@@ -2,14 +2,13 @@
  * The phone plays first and tells the server afterwards. The server runs the same commands with the same rules on its
  * own copy, and its result counts. Everything happens in one transaction on the locked row of the player.
  */
-import type { GameErrorCode, PlayerState, QueuedCommand, SyncRequest, SyncResponse } from '@game/core';
+import type { GameErrorCode, QueuedCommand, SyncRequest, SyncResponse } from '@game/core';
 import { BALANCE } from '@game/core';
 import { z } from 'zod';
 import type { Queryable, Tx } from '../db/index.ts';
 import type { Base } from './base.ts';
 import { readCommand } from './command-schema.ts';
 import type { Families } from './families.ts';
-import type { FamilyNews } from './family-news.ts';
 import { admit } from './guard.ts';
 import type { LiveStore } from './live.ts';
 import type { PlayerRow, Players } from './players.ts';
@@ -50,20 +49,17 @@ export class Sync {
   private readonly players: Players;
   private readonly live: LiveStore;
   private readonly families: Families;
-  private readonly familyNews: FamilyNews;
 
-  constructor(base: Base, players: Players, live: LiveStore, families: Families, familyNews: FamilyNews) {
+  constructor(base: Base, players: Players, live: LiveStore, families: Families) {
     this.base = base;
     this.players = players;
     this.live = live;
     this.families = families;
-    this.familyNews = familyNews;
   }
 
   run(session: PlayerSession, request: SyncRequest): Promise<SyncResponse> {
     return this.base.db.tx(async (t) => {
       const row = await this.players.lockOne(t, session.playerId);
-      const part = partOf(row.state);
       const known = await knownResults(t, row.id, request.commands);
       const signals = new Map<SignalRule, string>();
       const fresh: Outcome[] = [];
@@ -95,7 +91,6 @@ export class Sync {
         return outcome;
       });
       if (results.some((r) => !r.ok)) replace = true;
-      if (partOf(row.state) !== part) t.afterCommit(() => this.familyNews.look(row.familyId));
 
       const now = this.base.clock.now();
       const before = row.state;
@@ -142,10 +137,6 @@ export class Sync {
     }
   }
 }
-
-/** The own part of the family quest. When it is another one than before, the others may have to know. */
-const partOf = ({ quests: { family, familyNumber, familyWeek } }: PlayerState): string =>
-  JSON.stringify([familyNumber, familyWeek, family.map((q) => [q.id, q.progress])]);
 
 /** Results of commands that arrived before, for example because the reply was lost in a tunnel. */
 async function knownResults(

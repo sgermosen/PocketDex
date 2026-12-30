@@ -1,6 +1,7 @@
 /** What the frame around all screens does by itself: the start, quick fingers, the light of the phone, and the rooms of the grown-ups. */
+import { largeLetters } from './support/evening.ts';
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 
 const TYPED = 'lantern@family.test';
 
@@ -47,9 +48,9 @@ const touchTwice = (game: Game, id: string, next: string): Promise<void> =>
 
 test('the second touch of a quick finger never reaches what has just come', async ({ game }) => {
   await game.open({ age: 'little' });
-  await touchTwice(game, 'hud-light', '[data-testid=bag]');
+  await touchTwice(game, 'hud-light', '[data-testid=screen-bag]');
   await game.settled();
-  await expect(game.page.getByTestId('bag'), 'the ground of a sheet').toBeVisible();
+  await expect(game.page.getByTestId('screen-bag'), 'the ground of a sheet').toBeVisible();
   await game.page.getByTestId('back').click();
 
   await game.do((g) => g.nav.push('gallery', { page: 'surfaces' }));
@@ -94,7 +95,7 @@ test('two touches in one moment are one: they come before the glass has changed'
   await expect(game.page.getByTestId('dialog'), 'one question, one answer').toHaveCount(0);
 
   await game.do((g) => g.nav.push('bag'));
-  await expect(game.page.getByTestId('bag')).toBeVisible();
+  await expect(game.page.getByTestId('screen-bag')).toBeVisible();
   await game.settled();
   // the ground of the sheet
   await game.page
@@ -163,6 +164,13 @@ test('after five minutes the rooms of the grown-ups ask who is there, and nothin
   await expect(game.text(/Five minutes are over/)).toBeVisible();
   await game.picture('still-here', { languages: ['en'], also: ['small', 'tablet'] });
   await expect(game.control('Cancel')).toBeInViewport();
+  // eyes that need large letters, on the smallest phone: the words give way, never the keys or the way out
+  await game.page.setViewportSize(SIZES.small);
+  await largeLetters(game);
+  for (const id of ['grown-up-sum', 'grown-up-key-sign-check', 'grown-up-cancel'])
+    await expect(game.page.getByTestId(id)).toBeInViewport({ ratio: 1 });
+  await game.picture('still-here-large-letters', { languages: ['en'] });
+  await game.page.setViewportSize(SIZES.phone);
   await answerAsGrownUp(game);
   await expect(question).toHaveCount(0);
   await game.at('gallery');

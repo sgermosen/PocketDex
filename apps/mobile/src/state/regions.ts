@@ -9,6 +9,7 @@ import { HOUR } from '@game/core';
 import type { PlacedGlobe, QuietSpot } from '@game/globe';
 import { packsFor } from '@game/globe';
 import type { LocalStorage, NetService, SecureStorage } from '../contracts/services.ts';
+import { NetError } from '../contracts/services.ts';
 import { regionKey, regionListKey, regionNewsKey, SECURE } from '../services/shared/keys.ts';
 
 export interface Regions {
@@ -85,8 +86,17 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
     if (answer.tag) tags.set(answer.reply, answer.tag);
     return answer.reply;
   }
-  const fetched = async (id: string): Promise<AtlasPack> => (await ask(id, null))!;
-
+  /** Whoever places the globe while its square is still on its way gets the same one. */
+  const underWay = new Map<string, Promise<AtlasPack>>();
+  function fetched(id: string): Promise<AtlasPack> {
+    const known = underWay.get(id);
+    if (known) return known;
+    const answer = ask(id, null)
+      .then((pack) => pack!)
+      .finally(() => underWay.delete(id));
+    underWay.set(id, answer);
+    return answer;
+  }
   async function pack(id: string, seen: readonly AtlasPack[]): Promise<AtlasPack> {
     const old = await kept(id);
     if (old) return old;
@@ -123,7 +133,17 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
       turn++;
       const needed = packsFor(globe);
       const packs: AtlasPack[] = [];
-      for (const id of needed) packs.push(await pack(id, seen));
+      let refused: unknown;
+      for (const id of needed) {
+        try {
+          packs.push(await pack(id, seen));
+        } catch (error) {
+          // nobody has made a map of this square: the streets of the others are better than a meadow
+          if (!(error instanceof NetError && error.code === 'notFound')) throw error;
+          refused = error;
+        }
+      }
+      if (packs.length === 0) throw refused;
       const old = (await known()).filter((id) => !needed.includes(id));
       for (const id of old) await local().remove(keyOf(id));
       if (old.length) {
@@ -144,8 +164,9 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
       let changed = false;
       for (const id of packsFor(globe)) {
         const old = await kept(id);
-        // not here at all: that is the work of load()
-        if (!old || mine !== turn) return null;
+        if (mine !== turn) return null;
+        // nobody had made a map of this square, or it is not here yet: that is the work of load(). The others are looked after all the same
+        if (!old) continue;
         packs.push(old);
         const last = (await news())[id];
         // a clock that was wrong once must not keep a phone silent for years

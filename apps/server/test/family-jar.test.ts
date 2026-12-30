@@ -39,13 +39,13 @@ afterEach(async () => {
 const familyQuests = () => world.services.live.content.quests.filter((q) => q.tier === 'family');
 const thisWeek = () => weekOf(dayKey({ now: world.clock.now(), tz: 0 }));
 
-/** A grown-up and children who have finished the quests before the one with the metres. Nobody has walked yet. */
-async function family(kids = 1): Promise<Phone[]> {
+/** A grown-up and children who have finished the quests before this one, normally the one with the metres. */
+async function family(kids = 1, quest = QUEST): Promise<Phone[]> {
   const parent = await world.parent();
   const phones = [parent];
   for (let i = 0; i < kids; i++) phones.push(await world.kid(parent));
   const { base, players } = world.services;
-  const number = familyQuests().findIndex((q) => q.id === QUEST);
+  const number = familyQuests().findIndex((q) => q.id === quest);
   await base.db.tx(async (t) => {
     for (const row of (await players.lock(t, idsOf(phones))).values()) {
       players.give(row, { type: 'sys.family', number, week: thisWeek(), others: 0 });
@@ -209,6 +209,33 @@ describe('a walk', () => {
     expect(more).toBeGreaterThan(40);
     expect(more).toBeLessThan(100);
   }, 120_000);
+});
+
+it('a Cheer-Off that three of them win at one table counts for all four, although no phone has told the server', async () => {
+  const phones = await family(3, 'family-talks');
+  const { base, players } = world.services;
+  // like services/cheer-offs.ts
+  const win = async (): Promise<void> => {
+    await base.db.tx(async (t) => {
+      for (const row of (await players.lock(t, idsOf(phones.slice(0, 3)))).values()) {
+        players.give(row, { type: 'sys.match', stage: 'of-somebody-else' });
+        await players.save(t, row, { tell: true });
+      }
+    });
+    await world.settled();
+  };
+  await win();
+  expect(await jars(...phones)).toEqual([
+    [1, 2],
+    [1, 2],
+    [1, 2],
+    [0, 3],
+  ]);
+  await win();
+  expect(await full(...phones)).toEqual([false, false, false, false]);
+  // eight things together
+  await win();
+  expect(await full(...phones)).toEqual([true, true, true, true]);
 });
 
 describe('at the same moment', () => {

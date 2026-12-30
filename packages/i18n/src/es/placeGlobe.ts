@@ -43,8 +43,7 @@ export const placeGlobe = {
   },
 
   map: {
-    find: 'Ahora mueve el mapa hasta que tu calle quede en el centro.',
-    middle: 'El centro es donde suelen empezar los paseos. No tiene que ser la puerta de tu casa.',
+    find: 'Ahora mueve el mapa: en el centro va el lugar donde sueles empezar. No tiene que ser la puerta de tu casa.',
     stands: 'Aquí está. Mueve el mapa si debe estar en otro lugar.',
     picture: 'Mapa con el cristal en el centro',
     north: 'Más al norte',
@@ -53,6 +52,7 @@ export const placeGlobe = {
     west: 'Más al oeste',
     coming: 'Las calles vienen en camino.',
     missing: 'Las calles todavía no llegan. Puedes poner el globo de todas formas.',
+    none: 'Todavía no tenemos un mapa de este lugar. El globo puede estar aquí de todas formas.',
     size: 'Tamaño del globo',
     reach: {
       one: '{distance}, más o menos {count} minuto del centro al borde',
@@ -69,7 +69,8 @@ export const placeGlobe = {
     title: 'Tu globo ya está en su lugar.',
     text: 'Ahora te esperan tus propias calles.',
     meadow: 'Las calles llegan en cuanto haya conexión. Hasta entonces es una pradera.',
-    others: 'Los otros teléfonos de la familia todavía tienen el lugar anterior. Muéstrales el código nuevo.',
+    none: 'Todavía no tenemos un mapa de este lugar. Hasta entonces es una pradera.',
+    others: 'Los otros teléfonos de la familia todavía tienen el globo anterior. Muéstrales el código nuevo.',
     go: 'Ir al globo',
   },
   enough: {

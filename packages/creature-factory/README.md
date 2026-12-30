@@ -118,6 +118,8 @@ soft shadows. A file loads in 80 to 350 ms in the software renderer.
 
 - `build/assets/index.json` remembers for every model a hash of its complete recipe, its options and the program. Unchanged models are not built again. Finished work is written
   down every ten seconds, so an interrupted build goes on where it stopped. `build/cache` only holds the memory of the checker.
+- **Another computer draws other bytes.** Compared on 30 December 2026 (T-221): 74 models that were made from exactly the same recipe, options and program, once on an Intel Xeon at 2.10 GHz without a name and once on a Xeon 6975P-C of GitHub. 64 of the `.glb` files were the same, 10 were not; of the
+  portraits not a single one, of the shapes in the Mist 46 of 74. Nobody sees the difference, but a phone knows files by their hash. So whoever makes a list that phones will see starts with the finished files of the last list, not with an empty folder (T-141).
 - `build/assets/manifest.json` is a `SignedManifest` with the packs: `core` (first globe, starters, wearables, shared props, wells without a globe), one pack per later globe, one per
   festival. A prop that stands in several globes is part of `core`. `createdAt` only changes with the content, because the app refuses lists that are older than the last one,
   unless their `version` and so all their files are the same. A real release always gets a new `createdAt` (`.github/workflows/assets.yml`).

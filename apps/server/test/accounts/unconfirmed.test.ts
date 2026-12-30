@@ -112,6 +112,23 @@ describe('an address that nobody confirms', () => {
     expect(await account(parent)).toBeUndefined();
   });
 
+  it('misses no letter without a word: when it cannot even be counted, that is an error in the log', async () => {
+    const parent = await world.parent();
+    await world.settled();
+    world.log.splice(0);
+    const fails = { after: 'INSERT INTO attempts', go: () => Promise.reject(new Error('the database is away')) };
+    meanwhile = {
+      after: 'email_hash = $1 AND verified_at IS NULL',
+      go: async () => {
+        meanwhile = fails;
+      },
+    };
+    await parent.ok('POST /v1/auth/forgot', { body: { email: parent.email } });
+    await world.settled();
+    expect(meanwhile).toBeNull();
+    expect(world.log.filter((line) => line.includes('background work failed'))).toHaveLength(1);
+  });
+
   it('goes alone when another grown-up is there', async () => {
     const parent = await world.parent();
     await confirm(parent);
@@ -391,8 +408,10 @@ describe('a parent who leaves', () => {
     world.clock.advance(4 * DAY);
     await world.services.farewell.deleteDue();
     await world.settled();
-    // the last letter says what has really happened, also when it is not what the first one expected
+    // the last letter says what has really happened, also when it is not what the first one expected, and promises
+    // nothing about somebody whom we may forget in ten days
     expect(letters(parent).at(-1)!.subject).toBe('Your access is deleted');
+    expect(newest(parent)).not.toMatch(/keep\s+everything/);
     expect((await partner.ok('GET /v1/me')).family.members.map((m) => m.playerId)).toEqual([partner.id, kid.id]);
     world.clock.advance(10 * DAY);
     await job();

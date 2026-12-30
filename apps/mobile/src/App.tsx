@@ -25,16 +25,14 @@ import {
   useSignsOfLife,
   useSystemBack,
 } from './nav/Screens.tsx';
-import { HudBar, Tabs } from './nav/ShellBars.tsx';
+import { HudBar, Notes, Tabs } from './nav/ShellBars.tsx';
 import { codeOf, remember } from './nav/stumbles.ts';
 import { services } from './services/index.ts';
 import { useDevice, useGame } from './state/index.ts';
 import { startStores } from './state/start.ts';
 import { connectUi } from './ui/bridge.ts';
 import { measureFloor } from './ui/keyboard.ts';
-import { HUD_HEIGHT } from './ui/shell/Hud.tsx';
 import { RewardFlights } from './ui/shell/RewardFlight.tsx';
-import { Toasts } from './ui/shell/Toasts.tsx';
 import { Dialogs, useAsking } from './ui/surfaces/Dialog.tsx';
 import { luminance } from './ui/theme/colour-math.ts';
 import { realmColours } from './ui/theme/colours.ts';
@@ -126,7 +124,7 @@ function Game() {
         <BetweenScreens />
         <FxHost />
         <RewardFlights />
-        <Toasts top={HUD_HEIGHT} />
+        <Notes />
       </Behind>
       <Dialogs />
     </>

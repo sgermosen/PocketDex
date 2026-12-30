@@ -1,0 +1,40 @@
+---
+id: T-141
+title: Let a release keep the finished files of the last one, because no machine draws the same bytes twice
+phase: 2
+tier: sonnet
+size: S
+area: ops
+status: open
+needs: []
+files: [.github/workflows/assets.yml, .github/workflows/containers.yml, tools/last-assets.mjs (new), tools/test/last-assets.test.ts (new), packages/creature-factory/README.md, infra/README.md]
+verify: npx vitest run --project tools last-assets && npx vitest run --project creature-factory packs
+parts: []
+---
+
+## Goal
+A phone knows every model and every picture by the hash of its bytes. T-221 has measured that two computers do not make the same bytes from the same recipe: 10 of 74 models and all 74 portraits were different. Today a release takes finished models from GitHub's cache. That cache forgets after a
+week and does not know the one of another tag, so sooner or later everything is built again on another machine, and then:
+- every family loads the pictures and models of all its later globes once more, over its mobile connection, although nobody has changed anything
+- after a way back to an older version of the server the phones refuse its list, because it is older **and** has another version (`infra/README.md`, "Way back")
+
+## Read first
+- `packages/creature-factory/README.md`, "Cache, packs and signature"; `readIndex` in `src/node/output.ts`: a file whose size is right is taken over, and `key` decides whether it is still the right one
+- `.github/workflows/assets.yml` (cache, `asset-packs`), `containers.yml` (puts the packs into the image), `infra/README.md`
+
+## Steps
+1. **Keep them.** When a tag is published, the folder `build/assets` (150 MB) lies inside of the image of the server. That is the only copy that never goes away, so take it from there: `docker create` the newest image of the repository, `docker cp` the folder out of it, `docker rm`.
+   Its place in the image is in `infra/docker/server.Dockerfile`. Check that `index.json` is in the image; if only the packs are, put it in
+2. **Use them** in `assets.yml`, before `npm run assets`, only for a real release (`inputs.environment != ''`) and only for what the cache did not bring. No image yet, or no permission to read it: say so in the log and build from nothing, a first release must work
+3. The list itself is always written anew and signed (the step that removes `manifest.json` stays)
+4. `tools/last-assets.mjs` decides which file of the old folder may stay: the same name, the same `key`, and its hash is what `index.json` says. A damaged file is built again. Test that with three small invented files
+5. Say in the log how many files were taken over and how many were built. A release in which nothing has changed must end with the same `packs <version>` as the one before
+
+## Easy to get wrong
+- `key` contains the program of the factory: after a change of the factory every model is built again, and that is right
+- The rehearsal (`[rehearse-release]`) has no right to read secrets or images of others. It must stay green without them
+- Never take files from a branch or a pull request of somebody else: only from an image that this repository has published for a tag
+
+## Done when
+- [ ] A run without changes since the last tag builds no model and has the same version of the list
+- [ ] The README of the factory and `infra/README.md` say where the files come from

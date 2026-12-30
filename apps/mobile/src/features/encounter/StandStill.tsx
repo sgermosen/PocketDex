@@ -16,31 +16,35 @@ export function StandStill({ over = false }: StandStillProps) {
   const { height } = useWindowDimensions();
   return (
     <Animated.View
-      style={[styles.place, over && styles.over, over && height < LOW && styles.apart]}
+      style={over && [StyleSheet.absoluteFill, styles.over]}
+      pointerEvents="box-none"
       entering={FadeIn.duration(250)}
       testID="stand-still"
     >
-      <View style={styles.sign} aria-hidden>
-        <Icon name="stand-still" size={76} />
+      <View
+        style={[styles.place, over && styles.column, over && height < LOW && styles.apart]}
+        pointerEvents="box-none"
+      >
+        <View style={styles.sign} aria-hidden>
+          <Icon name="stand-still" size={76} />
+        </View>
+        {/* the globe says it with the same words */}
+        <Speaker text={t('home.near.standStill')} face="calm" />
       </View>
-      {/* the globe says it with the same words */}
-      <Speaker text={t('home.near.standStill')} face="calm" />
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  over: { alignItems: 'center', justifyContent: 'flex-end' },
   place: { gap: SPACE.medium },
-  over: {
-    position: 'absolute',
-    bottom: 0,
-    alignSelf: 'center',
+  column: {
     width: '100%',
     maxWidth: READING_WIDTH,
     paddingHorizontal: SPACE.normal,
     paddingBottom: SPACE.small,
   },
-  apart: { top: 0, justifyContent: 'space-between' },
+  apart: { flex: 1, justifyContent: 'space-between' },
   sign: {
     alignSelf: 'center',
     alignItems: 'center',

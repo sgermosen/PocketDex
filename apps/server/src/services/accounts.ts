@@ -54,7 +54,8 @@ const codeLimits = ({ deviceId, network }: Visitor): Counted[] => [
   [`pair:network:${network}`, LIMITS.pairNetwork],
 ];
 
-const dayOf = (kind: 'verify' | 'deletion', playerId: string): string => `mail:${kind}:day:${playerId}`;
+/** The key under which the letters of one day are counted. */
+const lettersToday = (kind: 'verify' | 'deletion', playerId: string): string => `mail:${kind}:day:${playerId}`;
 
 export const normalEmail = (typed: string): string => typed.normalize('NFKC').trim().toLowerCase();
 const emailContext = (playerId: string): string => `email:${playerId}`;
@@ -391,7 +392,7 @@ export class Accounts {
   /** Asked before a letter that an account can cause again and again. Its address may belong to a stranger. */
   async mayWrite(kind: 'verify' | 'deletion', playerId: string): Promise<void> {
     await this.p.attempts.take(`mail:${kind}:${playerId}`, LIMITS.mail);
-    await this.p.attempts.take(dayOf(kind, playerId), LIMITS.mailDay);
+    await this.p.attempts.take(lettersToday(kind, playerId), LIMITS.mailDay);
   }
 
   /**
@@ -404,14 +405,17 @@ export class Accounts {
       'SELECT player_id FROM accounts WHERE email_hash = $1 AND verified_at IS NULL',
       [hash],
     );
-    return row !== undefined && !(await this.isAllowed(dayOf('verify', row.player_id), LIMITS.mailDay));
+    return row !== undefined && !(await this.isAllowed(lettersToday('verify', row.player_id), LIMITS.mailDay));
   }
 
   /** For a letter that is simply left out: nobody hears of it. */
   private isAllowed(key: string, allowance: Allowance): Promise<boolean> {
     return this.p.attempts.take(key, allowance).then(
       () => true,
-      () => false,
+      (error: unknown) => {
+        if (error instanceof HttpError && error.code === 'slowDown') return false;
+        throw error;
+      },
     );
   }
 

@@ -5,9 +5,7 @@ phase: 1
 tier: haiku
 size: M
 area: art
-status: taken
-since: 2026-12-29 23:48
-by: 2026-12-29-a
+status: done
 needs: []
 files: [packages/content/looks/props/grass-blade-tree.json (new), packages/content/looks/props/daisy-parasol.json (new), packages/content/looks/props/flowerpot-house.json (new), packages/content/looks/props/broccoli-tree.json (new), packages/content/looks/props/whisk-bush.json (new), packages/content/looks/props/butter-boulder.json (new), packages/content/looks/props/salt-shaker-lamp.json (new), packages/content/looks/props/waiting-chair.json (new), packages/content/looks/props/toast-raft.json (new), packages/content/looks/props/loaf-castle.json (new), packages/content/looks/props/toaster-volcano.json (new), packages/content/looks/props/popcorn-tree.json (new), packages/content/looks/props/sugar-cloud-bush.json (new), packages/content/looks/props/striped-tent.json (new), packages/content/looks/props/little-carousel.json (new), packages/content/looks/props/bulb-garland-post.json (new), packages/content/looks/props/queue-rope.json (new), packages/content/looks/props/swan-boat.json (new), packages/content/looks/props/helter-skelter.json (new), packages/content/looks/props/well-crumb-kingdom.json (new), packages/content/looks/props/well-hullabaloo-fair.json (new)]
 verify: npm run build -w @game/creature-factory -- --only=grass-blade-tree,daisy-parasol,flowerpot-house,broccoli-tree,whisk-bush,butter-boulder,salt-shaker-lamp,waiting-chair,toast-raft,loaf-castle,toaster-volcano,popcorn-tree,sugar-cloud-bush,striped-tent,little-carousel,bulb-garland-post,queue-rope,swan-boat,helter-skelter,well-crumb-kingdom,well-hullabaloo-fair
@@ -132,7 +130,9 @@ fields today: on the map, behind every meeting and in every match. You write one
   never two round knobs: those would be eyes.
 - *The shaker is the lamp, and the salt is its light*: amber glass (`gel`, `alpha` 0.36), white glowing salt in it, a chrome lid with holes. In two flat colours it was vanilla pudding. It leans a little and stands in a
   red saucer; the lid is `"loose": true`, because the check does not see that glass holds it.
-- *Windows and gates have their own four corners* (`[[-0.5,-0.5,0.03],[0.5,-0.5,0.03],[0.5,0.5,0.48],[-0.5,0.5,0.48]]`): the outline `arch` loses its lower left corner as soon as it has fewer than about 35 points.
+- *Windows and gates have their own four corners* (`[[-0.5,-0.5,0.03],[0.5,-0.5,0.03],[0.5,0.5,0.48],[-0.5,0.5,0.48]]`), because the outline `arch` of the factory loses its lower
+  left corner. Measured on 30 December: `roundPolygon` in `geometry/outline-shapes.ts` makes eleven identical points out of every point whose rounding is 0, and `outline()` then
+  puts nearly all points on the arc. Without the doubles it is right from 12 points on. One can see it in bucket-house, boot-lighthouse, big-slipper and hearthold.
 - *Boats keep their underside at -0.03*: `y = 0` is the water line, but the check warns from -0.04 on. The app may lower them by a few centimetres.
 - *Three small bushes stand at the foot of the toaster*: they make a mountain out of it, and they keep it apart from the creature `toastuvius`.
 - **Hullabaloo Fair is finished** (popcorn-tree, sugar-cloud-bush, striped-tent, little-carousel, bulb-garland-post, queue-rope, swan-boat, helter-skelter): four looks passed, one sheet with all eight looked at,

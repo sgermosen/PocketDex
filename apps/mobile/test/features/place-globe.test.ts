@@ -2,6 +2,7 @@ import type { AtlasPack, LatLng } from '@game/core';
 import { atlasPacks, BALANCE, project } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
+import { NetError } from '../../src/contracts/services.ts';
 import type { Bunch } from '../../src/features/place-globe/cells.ts';
 import { cut, lying } from '../../src/features/place-globe/cells.ts';
 import type { Direction, Frame } from '../../src/features/place-globe/placing.ts';
@@ -271,7 +272,11 @@ function lookingAround() {
       await settle();
     },
     async fail(...ids: string[]) {
-      for (const id of ids) open.get(id)!.fail(new Error('no network'));
+      for (const id of ids) open.get(id)!.fail(new NetError('offline', 'no network'));
+      await settle();
+    },
+    async refuse(...ids: string[]) {
+      for (const id of ids) open.get(id)!.fail(new NetError('notFound', 'no map of this region', 404));
       await settle();
     },
   };
@@ -346,6 +351,22 @@ describe('looking for the streets', () => {
     expect(phone.state().streets).toBe('here');
     await phone.wait(100_000);
     expect(phone.asked).toHaveLength(4);
+  });
+
+  it('never asks again for a square that nobody has made a map of', async () => {
+    const phone = lookingAround();
+    phone.squares.want(['12/1/1', '12/1/2']);
+    await phone.refuse('12/1/1');
+    expect(phone.state().streets).toBe('coming');
+    await phone.bring('12/1/2');
+    expect([phone.ids(), phone.state().streets]).toEqual([['12/1/2'], 'none']);
+    phone.squares.want(['12/1/1', '12/1/2']);
+    await phone.wait(100_000);
+    phone.squares.again();
+    expect(phone.asked).toHaveLength(2);
+    // at the edge of the window it is only empty ground
+    phone.squares.want(['12/1/2', '12/1/1']);
+    expect(phone.state().streets).toBe('here');
   });
 
   it('is quiet as soon as nobody looks any more', async () => {
