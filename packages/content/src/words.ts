@@ -11,7 +11,7 @@
 export type Why = 'otherGames' | 'pressure' | 'guilt' | 'secrets';
 
 /** How a message goes on after the word: "hurry up" puts pressure on people. */
-export const REASONS: Record<Why, string> = {
+export const WHY_NOT: Record<Why, string> = {
   otherGames: 'is a word of other games',
   pressure: 'puts pressure on people',
   guilt: 'makes people feel guilty',
@@ -50,7 +50,7 @@ const AWAY_ES = oneOf(
 const SAD_EN = `${notAfter("(nobody|no one|not|never|you('re)?)( \\p{L}+){0,2}")}(sad|lonely|unhappy|disappointed|heartbroken|cry|cries|cried|crying)`;
 const SAD_ES = `${notAfter('(nadie|nunca|no|estás|estabas|te (pon|sient)es?)( \\p{L}+){0,2}')}(tristes?|solit[ao]s?|decepcionad[ao]s?|desconsolad[ao]s?|llor(a|an|ó|aron|aba|aban|ando|ará|arán))`;
 
-export const WORDS: Record<string, Record<Why, readonly string[]>> = {
+export const FORBIDDEN_WORDS: Record<string, Record<Why, readonly string[]>> = {
   en: {
     otherGames: [
       'catch(es|ing|ers?)?', 'caught', 'gotcha', 'captur*', 'hunt*', 'lur(es?|ed|ing)', 'raids?',
@@ -85,7 +85,7 @@ export const WORDS: Record<string, Record<Why, readonly string[]>> = {
       "you('ve| have)? let (us|me|them|him|her|everybody|everyone|your \\p{L}+) down", "(don't|do not) let (us|me|them|him|her|everybody|everyone|your \\p{L}+) down",
       `${notAfter('(nobody|no one|not|never)( \\p{L}+){0,2}')}disappointed (in|with|by) you`, "you('ve| have)? disappoint(ed)? (us|me|them|him|her|your)", "(is|was|it's|that's)( all)? your fault",
       // please stay
-      "please (don't|do not) (go|leave)", "don't go (yet|so soon)", "(don't|do not) (forget|abandon) (us|me)", "don't you (like|love|remember|care about) (us|me)",
+      `please (don't|do not) (go|leave)( us| me)?${END}`, "don't go (yet|so soon)", "(don't|do not) (forget|abandon) (us|me)", "don't you (like|love|remember|care about) (us|me)",
       `please,? come back${notBefore('in|later|to|tomorrow|when')}`, 'come back,? please',
     ],
     secrets: ['secrets?', 'secretly'],
@@ -124,7 +124,7 @@ export const WORDS: Record<string, Record<Why, readonly string[]>> = {
       '(me|nos|l[aeo]s?|a tus? \\p{L}+) (has )?(decepciona|falla)(ste|do)', '(abandona|descuida|decepciona|falla)(ste|do) a tus? \\p{L}+', 'no (me|nos|l[aeo]s?) (falles|decepciones)', `${notAfter('(nadie|no|nunca)( \\p{L}+){0,2}')}decepcionad[ao]s? (contigo|de ti)`,
       `${notAfter('no|nunca')}(es|fue|será) (toda )?(tu culpa|culpa tuya)`, 'por tu culpa', 'la culpa es tuya',
       // please stay
-      'por favor,? no te vayas', 'no te vayas (todavía|aún|tan pronto)', 'no (me|nos) (dejes|dejen) (sol[ao]s?|atrás)', 'no (me|nos) (olvides|olviden|abandones|abandonen)', 'ya no (me|nos) (quieres|recuerdas)',
+      `por favor,? no te vayas${END}`, 'no te vayas (todavía|aún|tan pronto)', 'no (me|nos) (dejes|dejen) (sol[ao]s?|atrás)', 'no (me|nos) (olvides|olviden|abandones|abandonen)', 'ya no (me|nos) (quieres|recuerdas)',
       `por favor,? (vuelve|regresa)${notBefore('a')}`, '(vuelve|regresa),? por favor',
     ],
     secrets: ['secret[ao]s?', 'secretamente', 'a escondidas'],
@@ -139,7 +139,7 @@ export const pattern = (entries: readonly string[]): RegExp => {
 
 const compiled = new Map<string, RegExp>();
 function patternFor(language: string, why: Why): RegExp {
-  const list = WORDS[language];
+  const list = FORBIDDEN_WORDS[language];
   if (!list) throw new Error(`There is no list of forbidden words for "${language}". It belongs into packages/content/src/words.ts`);
   const key = `${language} ${why}`;
   if (!compiled.has(key)) compiled.set(key, pattern(list[why]));

@@ -130,7 +130,9 @@ export function useFieldInView(hidden: number): InView {
     const paper = list.current?.getInnerViewRef()?.getBoundingClientRect();
     if (!own || !window || !paper) return;
     const way = scrollNeeded(own, { top: window.top + hidden, bottom: window.bottom }, AIR);
-    if (way !== 0) list.current?.scrollTo({ y: Math.max(0, window.top - paper.top + way), animated: !calm });
+    // a browser breaks the movement off with the next letter
+    const animated = !calm && Platform.OS !== 'web';
+    if (way !== 0) list.current?.scrollTo({ y: Math.max(0, window.top - paper.top + way), animated });
   }, [hidden, calm]);
   const latest = useRef(keep);
   latest.current = keep;

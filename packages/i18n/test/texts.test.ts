@@ -1,5 +1,6 @@
 /** Every text of every area, in every language. A missing translation turns this red, not the app. */
 
+import { forbiddenWord, WHY_NOT } from '@game/content';
 import { AGE_BANDS, COSMETIC_SLOTS, DAYPARTS, ELEMENTS, EMOTES, MOODS, RARITIES, SEALS, WALK_MODES } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { compareTexts, TRANSLATIONS } from '../src/compare.ts';
@@ -7,13 +8,7 @@ import { en } from '../src/en/index.ts';
 import { createTranslator } from '../src/index.ts';
 import { flatten, isPlural } from '../src/translator.ts';
 
-/** docs/STORY_BIBLE.md, section 3: words of other games, of hunting and of pressure. */
-const NEVER = {
-  en: /\b(catch(?:es|ing)?|caught|captur\w*|monsters?|fight\w*|attack\w*|damag\w*|enem(?:y|ies)|kill\w*|\w*dex|evol(?:ve|ves|ved|ution)|trainers?|gyms?|raids?|lures?|shiny|stardust|hurry up|last chance|don.t miss|buy now|misses you|purif\w*|gotcha)\b/i,
-  es: /(?<!\p{L})(captur\p{L}*|atrap\p{L}*|caza(?:r|dor)\p{L}*|monstruos?|pelea\p{L}*|lucha\p{L}*|ataca\p{L}*|ataques?|enemig\p{L}*|matar|evoluci\p{L}*|entrenador\p{L}*|gimnasios?|última oportunidad|no te lo pierdas|compra ya|compra ahora|date prisa|te echa de menos|te extraña|purific\p{L}*)(?!\p{L})/iu,
-};
-
-const trees = Object.entries({ en, ...TRANSLATIONS }) as Array<[keyof typeof NEVER, object]>;
+const trees: Array<[language: string, object]> = Object.entries({ en, ...TRANSLATIONS });
 const lines = (tree: object): Array<[string, string]> =>
   [...flatten(tree)].flatMap(
     ([key, leaf]): Array<[string, string]> =>
@@ -41,7 +36,10 @@ describe.each(trees)('%s', (language, tree) => {
   });
 
   it('never uses a word that we do not write', () => {
-    const bad = lines(tree).filter(([key, text]) => !key.startsWith('harness.') && NEVER[language].test(text));
+    const bad = lines(tree).flatMap(([key, text]) => {
+      const found = key.startsWith('harness.') ? null : forbiddenWord(text, language);
+      return found ? [`src/${language}/${key.replace('.', '.ts ')}: "${found.word}" ${WHY_NOT[found.why]}`] : [];
+    });
     expect(bad).toEqual([]);
   });
 });

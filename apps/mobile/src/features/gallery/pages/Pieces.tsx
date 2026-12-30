@@ -13,6 +13,7 @@ import {
   Hearts,
   KeeperMedallion,
   MoodFace,
+  PeoplePicker,
   Portrait,
   ProgressRibbon,
   QrCode,
@@ -22,7 +23,7 @@ import {
   useText,
 } from '../../../ui/index.ts';
 import { Block } from './Block.tsx';
-import { bonusGoals, friends, goals, keepers } from './samples.ts';
+import { bonusGoals, friends, goals, keepers, people } from './samples.ts';
 
 const QUESTION: readonly MoodId[] = ['shy', 'grumpy', 'curious'];
 
@@ -33,6 +34,9 @@ export function Pieces() {
   const [asked, setAsked] = useState<MoodId | null>(null);
   const [love, setLove] = useState(2.4);
   const [allowed, setAllowed] = useState<boolean | null>(null);
+  const [alone, setAlone] = useState<string | null>(null);
+  const [nobody, setSomebody] = useState<string | null>(null);
+  const [sister, setAnother] = useState<string | null>('sister');
   return (
     <>
       <Block title="Friends: met, in the Mist, not met yet" row>
@@ -120,6 +124,11 @@ export function Pieces() {
             label="Keeper"
           />
         ))}
+      </Block>
+      <Block title="Somebody to pick: the only one, nobody yet, one of five">
+        <PeoplePicker people={people.slice(0, 1)} value={alone} onChange={setAlone} label="The only one" testID="one" />
+        <PeoplePicker people={people} value={nobody} onChange={setSomebody} label="Nobody yet" testID="five" />
+        <PeoplePicker people={people} value={sister} onChange={setAnother} label="One of five" testID="chosen" />
       </Block>
       <Block title="Invitation">
         <QrCode value={inviteLink('7KQ2M9XW')} label="Invitation code" size={200} />

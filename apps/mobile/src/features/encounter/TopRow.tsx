@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { nav } from '../../nav/index.ts';
 import { Icon, IconButton, SPACE, TOUCH, useText, Words } from '../../ui/index.ts';
@@ -12,9 +12,13 @@ export interface TopRowProps {
   numbers: boolean;
 }
 
+/** Points. Below this four lanterns and two buttons need to move closer together. */
+const NARROW = 360;
+
 /** The upper edge. Its right corner stays empty: there comes the door into the real room. */
 export function TopRow({ later, rounds, numbers }: TopRowProps) {
   const t = useText();
+  const { width } = useWindowDimensions();
   return (
     <View style={styles.row} pointerEvents="box-none">
       <View style={styles.corner} pointerEvents="box-none">
@@ -38,7 +42,7 @@ export function TopRow({ later, rounds, numbers }: TopRowProps) {
           testID="encounter-rounds"
         >
           {Array.from({ length: rounds.rounds }, (_, i) => (
-            <Icon key={i} name={i < rounds.round ? 'light' : 'lantern-asleep'} size={32} />
+            <Icon key={i} name={i < rounds.round ? 'light' : 'lantern-asleep'} size={width < NARROW ? 24 : 32} />
           ))}
           {numbers ? (
             <Words kind="label" style={styles.number}>

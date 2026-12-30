@@ -24,6 +24,7 @@ import { CharacterPortrait, isCast, sideOf } from './CharacterPortrait.tsx';
 import type { PortraitSpecies } from './Portrait.tsx';
 import { revealed } from './reveal.ts';
 import { SpeechBubble } from './SpeechBubble.tsx';
+import { useReadOn } from './use-read-on.ts';
 
 export interface StoryPlayerProps {
   beats: readonly StoryBeat[];
@@ -45,7 +46,7 @@ const PACE = { step: 45, letters: 2 };
 const FACE = { usual: 116, short: 88 };
 const SHORT_PHONE = 620;
 
-/** People of the story talk in big bubbles. Touch anywhere: first the whole text, then the next bubble. */
+/** People of the story talk in big bubbles. Touch anywhere: first the whole text, then what is left of it, then the next bubble. */
 export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight }: StoryPlayerProps) {
   const t = useText();
   const { calm, readAloud, language } = useTheme();
@@ -58,6 +59,8 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
   const shown = calm ? text.length : revealed(text, letters);
   const complete = shown >= text.length;
   const speaker = beat?.speaker ?? 'narrator';
+
+  const { view, watch, readOn } = useReadOn();
 
   const stop = useRef<(() => void) | null>(null);
   const read = useCallback(() => {
@@ -106,6 +109,7 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
       return;
     }
     feel.page();
+    if (readOn(!calm)) return;
     hush();
     setSpeaking(false);
     if (index + 1 < beats.length) setIndex(index + 1);
@@ -137,8 +141,7 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
         </Animated.View>
         <Pressable style={styles.shrinks} onPress={forward} accessible={false}>
           <SpeechBubble name={name} tint={tint} side={side} style={styles.shrinks}>
-            {/* only very large letters on a small phone need to scroll */}
-            <ScrollView key={index} style={styles.words} alwaysBounceVertical={false}>
+            <ScrollView key={index} ref={view} {...watch} style={styles.words} alwaysBounceVertical={false}>
               <Words
                 kind="story"
                 style={styles.text}

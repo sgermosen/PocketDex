@@ -101,7 +101,8 @@ const NAMES = {
 
 /** No towns, but in the list with thousands of people: a prison, a hostel, a bank, offices, ruins, homes. Numbers of GeoNames, because some carry the name of a person. */
 const NOT_A_TOWN = new Set([
-  7667608, 7668874, 8468896, 8504556, 8739860, 8858133, 10277901, 10295373, 10630176, 11497201, 11609643, 11609984, 11776817, 12088903,
+  7667608, 7668874, 8468896, 8504556, 8739860, 8858133, 10277901, 10295373, 10630176, 11497201, 11609643, 11609984,
+  11776817, 12088903,
 ]);
 /** Capital, seat of a region, seat of a district. Without a number of people they are towns all the same. */
 const SEATS = new Set(['PPLC', 'PPLA', 'PPLA2']);
@@ -184,8 +185,7 @@ const saint = (name) =>
 const unmarked = (name) => name.replace(/['’‘`”]/g, '');
 
 /** *Donostia / San Sebastián* is also *Donostia* and *San Sebastián*. */
-const variants = (name) =>
-  [name, ...name.split(' / ')].flatMap((part) => [part, saint(part), unmarked(part)]);
+const variants = (name) => [name, ...name.split(' / ')].flatMap((part) => [part, saint(part), unmarked(part)]);
 
 /** The towns with the name that is shown and, in `others`, everything else that they are called. */
 function called(towns, names) {
@@ -225,7 +225,8 @@ function namesakes(towns) {
 const isMeant = (town, rivals) =>
   isLandmark(town) && rivals.filter(isLandmark).every(({ people }) => town.people > 5 * Math.max(people, 5000));
 
-const closest = (towns) => towns.reduce((best, town) => (town.far < best.far ? town : best), { far: Infinity }).name ?? '';
+const closest = (towns) =>
+  towns.reduce((best, town) => (town.far < best.far ? town : best), { far: Infinity }).name ?? '';
 
 /**
  * Tells apart what a country has more than once: *Zaragoza, near Teziutlán*. That is the closest town with more than 50,000 people.
@@ -239,7 +240,11 @@ function hints(towns) {
     const around = (landmarks.get(town.country) ?? [])
       .filter((other) => other !== town && !rivals.includes(other))
       .map(({ name, people, lat, lng }) => ({ name, people, far: kilometres(town, { lat, lng }) }));
-    return { rivals, large: closest(around.filter(({ people, far }) => people > 50_000 && far < 100)), any: closest(around) };
+    return {
+      rivals,
+      large: closest(around.filter(({ people, far }) => people > 50_000 && far < 100)),
+      any: closest(around),
+    };
   });
   const largeOf = new Map(known.map(({ large }, index) => [towns[index], large]));
   return known.map(({ rivals, large, any = '' }) =>
@@ -272,7 +277,8 @@ function download() {
     const shell = process.platform === 'win32';
     const name = execFileSync('npm', ['pack', PACKAGE, '--silent'], { cwd: folder, encoding: 'utf8', shell }).trim();
     const hash = createHash('sha512').update(readFileSync(join(folder, name)));
-    if (hash.digest('base64') !== SHA512) throw new Error(`${PACKAGE} is not the file that was checked. Do not use it.`);
+    if (hash.digest('base64') !== SHA512)
+      throw new Error(`${PACKAGE} is not the file that was checked. Do not use it.`);
     execFileSync('tar', ['-xzf', name, 'package/cities.pbf'], { cwd: folder });
     return readFileSync(join(folder, 'package/cities.pbf'));
   } finally {

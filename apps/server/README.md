@@ -102,6 +102,7 @@ gives it the next version and tells everybody. Never import `@game/content` dire
 | Export | `services.exporter.exporters.set('friends', (db, playerId) => ...)`: a family may see all that we store |
 | Sealed columns | `services.sealedColumns.push({ table, id, column, context })`: otherwise a new `DATA_KEYS` entry never reaches them |
 | Background work | `services.jobs.add({ name, everyMs, run })`; only one process runs it. It can be cut off at any time |
+| Letters | `outbox.add(t, mail)` in the transaction of the change. One that an account can cause again and again asks `accounts.mayWrite` first: the address may be a stranger's |
 | Yes of a grown-up | `approvals.desks.set('trade', { describe, lock, decide })`, then `approvals.ask(t, { kid, kind, subject })` while you hold the family and the players. The list, the number in `GET /v1/me` and the mail come by themselves |
 | Console accounts | `services.staff`. What remembers a colleague keeps the id, never the address: `addressesOf` in `services/staff-table.ts` puts it in while somebody reads |
 | What a colleague does | `services.audit.write(t, { staff: session.staffId }, 'player.suspend', playerId, { reason })` in the transaction of the change: an error takes both back. Ids only. The words for a new action go into `ACTIONS` in `apps/admin/src/lib/audit.ts` |
@@ -138,6 +139,9 @@ await mia.phone.ok('GET /admin/api/players');
 PostgreSQL, each file in a database of its own. `FAMILIES=200 npx vitest run --project server same-result` plays more random families
 and compares the server with the phone after every sync.
 
+The database in memory has one connection, so two people never really meet there: run whatever two of them can press at the same moment on
+both. `duringChange` in `test/support/during.ts` starts something while the change of somebody else is written, but not yet committed.
+
 ## Downloads
 
 `ASSETS_DIR` holds what `npm run assets` has made. The server only hands it out and has no key to sign anything.
@@ -160,6 +164,8 @@ without a restart. Without a folder the list is empty and the app plays with wha
   counts after 24 hours; the reply shows what counts now, and `nextCap` in `GET /v1/me` what waits.
 - An order that nobody has paid counts for this limit for an hour. `DELETE /v1/shop/orders/:id` gives it back at once: call it when the
   payment sheet was closed, never while the store still decides. A late receipt is honoured all the same.
+- An address that nobody confirms is forgotten 14 days after the last letter, and the family with it when nobody else is there. Then this phone
+  hears `session` (401), like after a logout from afar.
 - While a player is paused, everything answers `suspended` except the account itself: `GET /v1/me` says it in a field, and export, deletion
   and logout work.
 - `clock`, `replay` and `integrity` are worth one more try with a fresh signature. For `slowDown` and `busy` wait `retryAfter` seconds.

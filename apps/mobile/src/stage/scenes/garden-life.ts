@@ -95,7 +95,9 @@ export function createLife(dice: () => number, garden: () => Garden) {
     if (garden().pots.some((pot) => away(pot, from) < IN_THE_POT)) plan(0.2, who.uid, { do: 'hop' });
     for (const [i, stop] of way.entries()) {
       const last = i === way.length - 1;
-      plan(long, who.uid, { do: 'walk', to: last ? to : { ...stop, yaw: 0 } });
+      // at the bend it already looks to where it goes on
+      const yaw = last ? to.yaw : (Math.atan2(to.x - stop.x, to.z - stop.z) * 180) / Math.PI;
+      plan(long, who.uid, { do: 'walk', to: { ...stop, yaw } });
       long += away(from, stop) / who.pace + (last ? SET_OFF_S : BEND_S);
       from = stop;
     }

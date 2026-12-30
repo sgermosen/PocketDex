@@ -72,6 +72,7 @@ npm run dev          # everything local, no accounts needed: app http://localhos
 npm run check        # types, lint, unit tests, recipes, content, backlog: about 4 minutes, must be green before you say "done"
 npm run e2e          # the real app in headless Chromium against a real server
 npm run simulate     # balance targets: run it whenever you change balance.ts
+npm run playable     # the game as plain files for a web page, to show it to people without a phone
 ```
 
 - One part only: `npx vitest run --project server accounts/`, `npm run e2e -- globe`, `npm run typecheck -- mobile`.

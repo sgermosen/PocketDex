@@ -55,7 +55,7 @@ const words = only
   ? [
       only,
       ...raw.species.filter((s) => s.realm === only || s.eventId === only).map((s) => s.id),
-      ...raw.realms.filter((r) => r.id === only).flatMap((r) => r.stages.map((s) => s.id)),
+      ...raw.realms.filter((r) => r.id === only).flatMap((r) => [...r.stages, ...r.props].map((one) => one.id)),
       ...raw.events.filter((e) => e.id === only).flatMap((e) => e.quests.map((q) => q.id)),
     ]
   : [];

@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 00:02
 by: 2026-12-29-a
 needs: []
-files: [packages/content/src/words.ts (new), packages/content/src/index.ts, packages/content/src/validate.ts, packages/content/test/words.test.ts (new), packages/i18n/test/texts.test.ts, docs/store/check.ts, tools/test/words.test.ts (new), tools/test/charter.test.ts (new), packages/core/test/charter.test.ts, apps/server/test/accounts/family.test.ts, docs/ENGAGEMENT.md, docs/STORY_BIBLE.md]
+files: [packages/content/src/words.ts (new), packages/content/src/index.ts, packages/content/src/validate.ts, packages/content/test/words.test.ts (new), packages/content/test/support/sentences.ts (new), packages/content/test/validate.test.ts, packages/i18n/test/texts.test.ts, docs/store/check.ts, tools/test/words.test.ts (new), tools/test/charter.test.ts (new), packages/core/test/charter.test.ts, apps/server/test/accounts/family.test.ts, docs/ENGAGEMENT.md, docs/STORY_BIBLE.md]
 verify: npx vitest run --project tools words charter && npx vitest run --project content && npx vitest run --project i18n && npx vitest run --project core charter && npm run store:check
 parts: []
 ---
@@ -63,11 +63,14 @@ and the reasons for permissions are checked by none of them. Many people and age
 ## Where it stands
 Begun 30 December, 00:02 UTC. Order of work: the list of words with its test, then the three places that use it, then the texts outside of the game, then the table of the charter with E6 and E12.
 
-- Works: nothing yet
-- Missing: everything
-- Next step: `packages/content/src/words.ts`
+- Works: `packages/content/src/words.ts` with a bad and a good sentence for every entry (`packages/content/test/support/sentences.ts`); `validateContent` uses it and says the reason; the content of every language is checked by a test
+- Missing: the texts of the app and of the stores, the texts outside of the game, the table of the charter, E6, E12, the documents
+- Next step: `packages/i18n/test/texts.test.ts` and `docs/store/check.ts` use `forbiddenWord`
 
 Found while reading, and decided:
 - **Spanish creatures and stories were never checked by `npm run check`** (3,253 texts): `content:check` looks at English only, `--language=es` had to be typed by hand. A test in `packages/content` does it from now on, for every language in `translations`.
 - **The seven places are eight already**: `apps/server/src/services/approval-texts.ts` came today. So the test also finds new files by itself: a sentence with Spanish letters in a program file that is not on the list is red.
+- `forbiddenWord` without `whys` looks for everything except `secrets`: a secret sauce is fine in most texts, only `askTogether` and `gift` ask for `secrets` as well. So nobody has to name the three other reasons in every place.
+- "index" is let through although it ends like the word of other games ("index finger", `index.ts`), and so are "mata de albahaca", "tu compra ya está en la mochila" and similar good sentences that the old lists refused.
+- New besides `guilt`: words that stood in only one language or only in the store list now count for both and everywhere (hunt, battle and their Spanish forms, "limited time", "download now"), and Spanish commands with an accent ("atrápalo"). No text of today turned red.
 - String literals are read with `parseSync` of `vite` (it is installed at the root), not with a pattern: a quote inside of a comment or a regular expression, as in `infra/pages.mjs`, would turn inside and outside around for the rest of the file.

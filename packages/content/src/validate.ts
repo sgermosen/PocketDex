@@ -4,6 +4,7 @@
  */
 import type { Grant, Objective, RawContent, Species } from '@game/core';
 import { CHARACTERS, ELEMENTS, MOODS, RARITIES, SEALS, TRICKS } from '@game/core';
+import { FORBIDDEN_WORDS, forbiddenWord, WHY_NOT } from './words.ts';
 
 export interface ContentProblem {
   level: 'error' | 'warning';
@@ -13,20 +14,8 @@ export interface ContentProblem {
 
 const LIMITS = { name: 14, moment: 130, mischief: 110, gift: 110, askTogether: 90, trick: 24, line: 140 } as const;
 
-/** Words that belong to other games, to hunting or to pressure. See docs/STORY_BIBLE.md, section 3. */
-const FORBIDDEN =
-  /\b(catch(?:es|ing)?|caught|captur\w*|monsters?|fight\w*|attack\w*|damag\w*|enem(?:y|ies)|kill\w*|\w*dex|evol\w*|trainers?|gyms?|raids?|lures?|shiny|stardust|hurry up|last chance|don.t miss|buy now|misses you|purif\w*)\b/i;
-/** The same list for other languages, and how much longer their texts may be. */
-const LANGUAGES: Record<string, { forbidden: RegExp; room: number }> = {
-  en: { forbidden: FORBIDDEN, room: 1 },
-  es: {
-    forbidden:
-      /(?<![\p{L}])(captur\p{L}*|atrap\p{L}*|caz(?:a|ar|ador|adora|adores)|monstruos?|pele(?:a|as|ar|ando)|atac\p{L}*|ataques?|dañ(?:o|os|ar|a)|enemig\p{L}*|mat(?:ar|a|an)|evoluci\p{L}*|entrenador\p{L}*|gimnasios?|purific\p{L}*|última oportunidad|no te lo pierdas|compra (?:ya|ahora)|te extraña|date prisa)(?![\p{L}])/iu,
-    room: 1.3,
-  },
-};
-/** Child safety: nobody asks a child for secrets or praises keeping them. Surprises are fine. */
-const SECRETS = /(?<!\p{L})(secrets?|secretly|secret[oa]s?|a escondidas)(?!\p{L})/iu;
+/** How much longer than the English texts those of another language may be. */
+const ROOM: Record<string, number> = { en: 1, es: 1.3 };
 /** Endings and names of other franchises. */
 const FOREIGN_NAME = /(mon|ping|chu|saur|zilla)$/i;
 
@@ -37,10 +26,12 @@ const namesDistance = (text: string): boolean => {
 };
 
 export function validateContent(raw: RawContent, language = 'en'): ContentProblem[] {
-  const { forbidden, room } = LANGUAGES[language] ?? LANGUAGES.en!;
+  const room = ROOM[language] ?? 1;
+  const words = language in FORBIDDEN_WORDS ? language : 'en';
   const problems: ContentProblem[] = [];
   const add = (level: ContentProblem['level'], where: string, message: string): void => void problems.push({ level, where, message });
   const error = (where: string, message: string): void => add('error', where, message);
+  if (words !== language) add('warning', `language ${language}`, 'has no list of forbidden words, so its texts were compared with the English one');
 
   const species = new Map(raw.species.map((s) => [s.id, s]));
   const items = new Map(raw.items.map((i) => [i.id, i]));
@@ -52,8 +43,8 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     if (!value.trim()) error(where, 'is empty');
     const limit = Math.round(max * room);
     if (value.length > limit) error(where, `has ${value.length} characters, at most ${limit} are allowed`);
-    const bad = forbidden.exec(value);
-    if (bad) error(where, `uses "${bad[0]}", which is on the list of forbidden words`);
+    const bad = forbiddenWord(value, words);
+    if (bad) error(where, `uses "${bad.word}", which is on the list of forbidden words: it ${WHY_NOT[bad.why]}`);
   };
   const unique = (what: string, ids: string[]): void => {
     const seen = new Set<string>();
@@ -109,8 +100,9 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     text(`${at} askTogether`, s.askTogether, LIMITS.askTogether);
     text(`${at} trick`, s.trick.name, LIMITS.trick);
     if (!s.askTogether.trim().endsWith('?') && !s.askTogether.includes('?')) error(`${at} askTogether`, 'must be a question');
+    // child safety: nobody asks a child for secrets or praises keeping them
     for (const part of ['askTogether', 'gift'] as const)
-      if (SECRETS.test(s[part])) error(`${at} ${part}`, 'speaks about secrets: children should not be asked for them, talk about surprises instead');
+      if (forbiddenWord(s[part], words, ['secrets'])) error(`${at} ${part}`, 'speaks about secrets: children should not be asked for them, talk about surprises instead');
     if (FOREIGN_NAME.test(s.name)) error(`${at} name`, 'sounds like another franchise');
     const other = names.get(s.name.toLowerCase());
     if (other) error(`${at} name`, `is already used by ${other}`);

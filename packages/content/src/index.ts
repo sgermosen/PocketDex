@@ -59,3 +59,5 @@ export type { FestivalModule } from './festivals/index.ts';
 export type { RealmModule } from './realms/index.ts';
 export type { ContentTranslation, CreatureText, FestivalText, GlobeText, SharedText, StageText, TaskText } from './translate.ts';
 export { missingTexts, translateContent } from './translate.ts';
+export { FORBIDDEN_WORDS, forbiddenWord, WHY_NOT } from './words.ts';
+export type { Why } from './words.ts';

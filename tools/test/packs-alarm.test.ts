@@ -60,19 +60,25 @@ function run(command: string, args: string[], env: Record<string, string> = {}) 
   });
 }
 
-it('GitHub tries a version with its models before anybody else can have it', () => {
-  const workflow = readFileSync(join(infra, '../.github/workflows/containers.yml'), 'utf8');
-  const publish = workflow.slice(workflow.indexOf('\n  publish:\n'));
-  expect(publish).toMatch(/\n {4}needs: \[rehearse, assets\]\n/);
-  const steps = [
-    'name: asset-packs',
-    'load: true',
-    'smoke.mjs http://localhost:8787 --register --packs "$KEY"',
-    'push: true',
-  ];
-  const places = steps.map((step) => publish.indexOf(step));
-  expect(places).not.toContain(-1);
-  expect(places).toEqual([...places].sort((a, b) => a - b));
+describe('GitHub', () => {
+  /** Where these pieces stand in a workflow, or in one of its jobs. */
+  const places = (file: string, pieces: string[], from = '') => {
+    const workflow = readFileSync(join(infra, '../.github/workflows', file), 'utf8');
+    const job = workflow.slice(workflow.indexOf(from));
+    return pieces.map((piece) => job.indexOf(piece));
+  };
+  const inOrder = (all: number[]) => !all.includes(-1) && all.every((place, i) => i === 0 || place > all[i - 1]!);
+
+  it('tries a version with its models before anybody else can have it', () => {
+    const smoke = 'smoke.mjs http://localhost:8787 --register --packs "$KEY"';
+    const steps = ['needs: [rehearse, assets]', 'name: asset-packs', 'load: true', smoke, 'push: true'];
+    expect(places('containers.yml', steps, '\n  publish:\n')).toSatisfy(inOrder);
+  });
+
+  it('never takes the age of a released list from its cache: phones refuse a list that is older than the last one', () => {
+    const steps = ['uses: actions/cache@', 'run: rm -f build/assets/manifest.json', 'run: npm run assets'];
+    expect(places('assets.yml', steps)).toSatisfy(inOrder);
+  });
 });
 
 describe('smoke.mjs --packs', () => {

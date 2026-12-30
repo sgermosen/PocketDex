@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 00:08
 by: 2026-12-29-a
 needs: [T-019]
-files: [.github/workflows/containers.yml, infra/packs.mjs (new), infra/smoke.mjs, infra/check.sh, tools/test/packs.test.ts (new), docs/DEPLOYMENT.md, infra/README.md]
+files: [.github/workflows/containers.yml, .github/workflows/assets.yml, infra/packs.mjs (new), infra/smoke.mjs, infra/check.sh, tools/test/packs.test.ts (new), tools/test/packs-alarm.test.ts (new), docs/DEPLOYMENT.md, infra/README.md]
 verify: npx vitest run --project tools packs && node --check infra/smoke.mjs && sh -n infra/check.sh
 parts: []
 ---
@@ -74,9 +74,11 @@ every check calls an empty shelf "well". A family that wakes its second globe in
 **Works:** `infra/packs.mjs`, `smoke.mjs --packs KEY` and the alarm in `check.sh`, with `tools/test/packs.test.ts` (each kind of bad list, compared with what a phone says) and `tools/test/packs-alarm.test.ts` (both scripts against a pretend server).
 Tried with two real servers and PostgreSQL, one with the 19 packs of this machine and one without.
 
-**Missing:** the workflow, the documents, step 6.
+`containers.yml` is written: `actionlint` 1.7.12 finds nothing, and the shell parts were run here with a right, a wrong and a missing key. `.dockerignore` lets all 985 files through (compared by a small script).
 
-**Next step:** `containers.yml`.
+**Missing:** the documents, step 6.
+
+**Next step:** `docs/DEPLOYMENT.md` 6.2, 6.3, 3.6, then `infra/README.md`.
 
 **Decisions**
 - *A list with nothing but the pack `core` counts as empty.* The app brings `core` along, so such a server gives families as little as an empty one.
@@ -84,3 +86,7 @@ Tried with two real servers and PostgreSQL, one with the 19 packs of this machin
 - *With `--packs`, the smoke test also asks for the biggest file of every pack.* The file that it loaded until now is always a picture, so an image that has lost all models would have passed. Asking for all 983 files was tried and is too much: four runs within a minute reach
   our own limit of 3,000 requests per network. List and files are made in one go, so only something systematic can be lost (a pattern in `.dockerignore`, a wrong folder), and 19 requests find that.
 - *`packs.test.ts` asks the app as well* (`openManifest`): whatever a phone refuses must be refused here.
+- *The key check in `publish` also asks whether the variable is there at all.* Without it and without models, "nothing" was equal to "nothing" and the step said yes.
+- *The build arguments are made once* (`steps.name.outputs.arguments`) and used for the image that is tried and for the one that is published, so nobody can change only one of them.
+- *A real release throws the cached list away before it builds* (`assets.yml`). Played through with the real code: a look is changed, released, and taken back later; the cache then returns the list of the first day with its old time, and every phone that has seen
+  the version between refuses it, while the server looks well. Now each release has a younger list than all before it.

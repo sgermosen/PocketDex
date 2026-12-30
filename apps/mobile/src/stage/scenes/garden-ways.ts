@@ -6,18 +6,17 @@ import { away } from './garden-places.ts';
 const ELBOW = 0.24;
 
 /** How close the straight way from a to b comes to a point. */
-export function gapOf(a: Point, b: Point, other: Point): number {
+function gapOf(a: Point, b: Point, other: Point): number {
   const [dx, dz] = [b.x - a.x, b.z - a.z];
   const t = Math.min(1, Math.max(0, ((other.x - a.x) * dx + (other.z - a.z) * dz) / (dx * dx + dz * dz || 1)));
   return Math.hypot(a.x + dx * t - other.x, a.z + dz * t - other.z);
 }
-export const asThing = ({ x, z }: Point): Thing => ({ x, z, wide: ELBOW });
+const asThing = ({ x, z }: Point): Thing => ({ x, z, wide: ELBOW });
 
 /** Whoever stands close to something already may of course walk away from it. */
 const fits = (a: Point, b: Point, thing: Thing): boolean =>
   gapOf(a, b, thing) >= Math.min(ELBOW + thing.wide, away(a, thing) - 0.02);
-export const isFree = (a: Point, b: Point, things: readonly Thing[]): boolean =>
-  things.every((thing) => fits(a, b, thing));
+const isFree = (a: Point, b: Point, things: readonly Thing[]): boolean => things.every((thing) => fits(a, b, thing));
 
 const cross = (a: Point, b: Point, c: Point, d: Point): boolean => {
   const side = (p: Point, q: Point, r: Point): number => (q.x - p.x) * (r.z - p.z) - (q.z - p.z) * (r.x - p.x);

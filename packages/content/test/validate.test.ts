@@ -1,12 +1,15 @@
 import type { RawContent } from '@game/core';
 import { describe, expect, it } from 'vitest';
-import { rawContent, validateContent } from '../src/index.ts';
+import { rawContent, rawContentIn, translations, validateContent } from '../src/index.ts';
 import { first, problemsAfter } from './support/break.ts';
 
 describe('the shipped content', () => {
-  it('has no errors', () => {
-    expect(validateContent(rawContent).filter((p) => p.level === 'error')).toEqual([]);
-  });
+  it.each(['en', ...Object.keys(translations)])(
+    'has no errors and no forbidden words in the language "%s"',
+    (language) => {
+      expect(validateContent(rawContentIn(language), language).filter((p) => p.level === 'error')).toEqual([]);
+    },
+  );
 });
 
 describe('the check warns about', () => {
@@ -20,6 +23,14 @@ describe('the check warns about', () => {
       `warning creature ${two.id} askTogether`,
       `warning creature ${two.id} trick`,
     ]);
+  });
+
+  it('a language without a list of forbidden words, and compares with the English one', () => {
+    const catches = (raw: RawContent) => Object.assign(firstOf(raw), { mischief: 'You must catch it.' });
+    expect(problemsAfter(() => undefined, 'xx', 'warning')).toEqual([
+      'language xx: has no list of forbidden words, so its texts were compared with the English one',
+    ]);
+    expect(problemsAfter(catches, 'xx')).toEqual(problemsAfter(catches));
   });
 });
 
@@ -38,7 +49,12 @@ describe('the check refuses', () => {
     [
       'pressure in a festival',
       (raw) => Object.assign(raw.events[0]!, { tagline: 'Last chance to see it!' }),
-      'forbidden words',
+      'uses "Last chance", which is on the list of forbidden words: it puts pressure on people',
+    ],
+    [
+      'an item that makes people feel guilty',
+      (raw) => Object.assign(raw.items[0]!, { description: 'It is sad because you were away.' }),
+      'uses "sad because you were away", which is on the list of forbidden words: it makes people feel guilty',
     ],
     [
       'names like in another franchise',

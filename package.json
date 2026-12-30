@@ -45,6 +45,7 @@
     "tasks": "node tools/tasks.mjs",
     "save": "node tools/save.mjs",
     "album": "tsx tools/album-page/build.ts",
+    "playable": "tsx tools/playable/build.ts",
     "legal": "node tools/legal-texts.mjs",
     "licences": "node tools/licences.mjs",
     "towns": "tsx tools/towns.mjs",

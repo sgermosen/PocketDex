@@ -23,6 +23,10 @@ jobs:
           path: build/assets
           key: assets-${{ hashFiles('packages/creature-factory/src/**', 'packages/sound-factory/src/**', 'packages/glb/src/**', 'packages/content/looks/**') }}
           restore-keys: assets-
+      # Phones refuse a list that is older than the newest one they have seen. A look that was changed, released and taken back
+      # would get the old list with its old time from the cache, so the list of a real release is always a new one.
+      - if: inputs.environment != ''
+        run: rm -f build/assets/manifest.json
       - run: npx playwright install --with-deps chromium
       - run: sudo apt-get install -y ffmpeg
       # without the secret a key is made up for this run
@@ -36,7 +40,7 @@ jobs:
             apps/mobile/assets/generated
             apps/mobile/src/generated
           retention-days: 3
-      # later globes and festivals are downloaded from your server: these files belong there (docs/DEPLOYMENT.md)
+      # later globes and festivals are downloaded from your server: containers.yml puts these files into its image
       - if: inputs.environment != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with: { name: asset-packs, path: build/assets, retention-days: 14 }

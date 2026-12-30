@@ -1,0 +1,16 @@
+{
+  "en": {
+    "about": "A walking game for families. Little friends called Brumigos are hiding in the Mist of your neighbourhood. Notice how they feel, and they will come with you.",
+    "start": "Touch the lantern and follow the light.",
+    "walk": "Nobody has to go outside here. The tab with three dots at the left edge walks for you, lets time pass and calls friends. The arrow keys walk too.",
+    "thumbs": "Does the game ask for two thumbs? With a mouse, keep Shift pressed and click: that thumb stays until you let go of the key.",
+    "note": "A test version for the browser, without camera and without real streets: the game is made for phones. It is still being built, so some doors do not open yet. What you play stays in this browser."
+  },
+  "es": {
+    "about": "Un juego para caminar en familia. En la Bruma de tu barrio se esconden unos pequeños amigos, los Brumigos. Fíjate en cómo se sienten y se irán contigo.",
+    "start": "Toca el farol y sigue la luz.",
+    "walk": "Aquí no hace falta salir de casa. La pestaña de tres puntos, a la izquierda, camina por ti, deja pasar el tiempo y llama a los amigos. También caminas con las flechas del teclado.",
+    "thumbs": "¿El juego pide dos pulgares? Con el ratón, mantén pulsada la tecla Mayús y haz clic: ese pulgar se queda ahí hasta que sueltes la tecla.",
+    "note": "Es una versión de prueba para el navegador, sin cámara y sin calles reales: el juego está hecho para el teléfono. Todavía se está construyendo, así que algunas puertas aún no se abren. Lo que juegues se queda en este navegador."
+  }
+}

@@ -4,7 +4,7 @@
  * A box is a code block that starts with ```text <field>. The limits and their sources are in README.md.
  */
 import { readdirSync, readFileSync } from 'node:fs';
-import { rawContentIn } from '@game/content';
+import { forbiddenWord, rawContentIn, WHY_NOT } from '@game/content';
 import { storeProductId } from '@game/core';
 
 const here = new URL('./', import.meta.url);
@@ -51,16 +51,11 @@ const NOTES: Record<string, Rule> = { 'apple.review': { max: 4000, unit: 'bytes'
 
 /** Whole words only, also next to letters such as ñ. */
 const any = (list: string): RegExp => new RegExp(`(?<!\\p{L})(?:${list})(?!\\p{L})`, 'iu');
+/** What only a store forbids. The words that we write nowhere are in packages/content/src/words.ts. */
 const NEVER: Array<[why: string, words: RegExp]> = [
   // App Review guideline 5.1.4: outside the Kids category a text may not say that children are the main audience
   ['names children as the audience', any('kids?|child(?:ren)?|toddlers?|preschool\\p{L}*')],
   ['names children as the audience', any('niñ[oa]s?|infantil\\p{L}*|peques?|hij[oa]s?')],
-  ['is a word of other games', any('catch|capture|monsters?|fight|attack|enemy|evolve|hunt')],
-  ['is a word of other games', any('atrapa\\p{L}*|captura\\p{L}*|caza\\p{L}*|monstruos?|pelea\\p{L}*')],
-  [
-    'puts pressure on people',
-    any('hurry|last chance|don.t miss|limited time|download now|buy now|date prisa|compra ya'),
-  ],
   [
     'promises health or school success',
     any('health\\p{L}*|fitness|calm(?:s|ing)|calori\\p{L}*|educati\\p{L}*|learn\\p{L}*'),
@@ -85,7 +80,9 @@ function measure(where: string, text: string, { max, unit, lines }: Rule): void 
     else if (!Array.isArray(max)) console.log(`ok      ${where}: ${have} of ${limit}`);
   });
 }
-function words(where: string, text: string): void {
+function words(where: string, text: string, language: string): void {
+  const forbidden = forbiddenWord(text, language);
+  if (forbidden) error(where, `"${forbidden.word}" ${WHY_NOT[forbidden.why]}`);
   for (const [why, pattern] of NEVER) {
     const found = pattern.exec(text);
     if (found) error(where, `"${found[0]}" ${why}`);
@@ -112,7 +109,7 @@ for (const language of ['en', 'es']) {
     const rule = RULES[field];
     if (!rule) error(where, 'is not a known field');
     else measure(where, text, rule);
-    words(where, text);
+    words(where, text, language);
     if (SHORT.includes(field)) {
       const boast = BOASTS.exec(text);
       if (boast) error(where, `"${boast[0]}" is not allowed in a title`);
@@ -157,7 +154,7 @@ for (const [field, rule] of Object.entries(NOTES)) {
 for (const file of readdirSync(new URL('notes/', here)).filter((f) => f.endsWith('.txt'))) {
   const text = read(`notes/${file}`).trim();
   measure(`notes/${file}`, text, { max: 500 });
-  words(`notes/${file}`, text);
+  words(`notes/${file}`, text, file.slice(0, 2));
 }
 
 /** Every {{PLACEHOLDER}} is explained in one table of README.md. */

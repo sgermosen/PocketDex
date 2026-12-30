@@ -11,6 +11,22 @@ export const keepers = [
   { ...DEFAULT_AVATAR, skin: 's2', hair: 'long', hairColor: 'ginger', aid: 'glasses', color: '#9168d0' },
   { ...DEFAULT_AVATAR, skin: 's5', hair: 'headscarf', color: '#d8447f' },
 ] as const;
+/** A family and a friend, with the longest names that the word lists can make. */
+export const people = [
+  {
+    playerId: 'grandma',
+    nickname: 'Kind Teapot',
+    avatar: { ...DEFAULT_AVATAR, hair: 'bun', hairColor: 'grey', aid: 'glasses' },
+  },
+  { playerId: 'mum', nickname: 'Wandering Ladybird', avatar: keepers[1] },
+  {
+    playerId: 'brother',
+    nickname: 'Giggling Beetle',
+    avatar: { ...keepers[0], skin: 's4', hair: 'curly', hairColor: 'black' },
+  },
+  { playerId: 'sister', nickname: 'Little Otter', avatar: keepers[2] },
+  { playerId: 'friend', nickname: 'Clever Robin', avatar: keepers[3] },
+] as const;
 
 interface Goal {
   goal: Objective;

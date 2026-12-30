@@ -113,3 +113,11 @@ fields today: on the map, behind every meeting and in every match. You write one
 - *`nu` and `nv` are used after all*, but only to take triangles **away** from small parts and long tubes. Everything shares 3,600 triangles; without this the factory builds at 40 % and big round things get corners.
   Aim at a quality of 0.75 or more. Petals and biscuits: a `row` of `ball`s on a path of five points from u 0 to u 1 (with `closed` and four points it runs back and leaves a gap).
 - *A part that bends towards the viewer or away needs no `up`*: with one the blade folds where the path turns into its direction.
+- **Crumb Kingdom is finished** (broccoli-tree, whisk-bush, butter-boulder, salt-shaker-lamp, waiting-chair, toast-raft, loaf-castle, toaster-volcano): four looks passed, one sheet with all eight looked at, no
+  warnings, tidy.
+- *The bite of the broccoli is one soft `dent` with a pale `flower` painted into it.* Two sharp dents tore the skin, and a cup of its own looked like an ear.
+- *The paper of the butter is a striped tray with four flaps folded outwards*, not a crumpled skirt: foil became a tin tub with holes. A tongue of melted butter looked like a leg, so it is a puddle now.
+- *The shaker leans a little and stands in a red saucer*, its lower third is filled with salt: upright and in one colour it was a pudding.
+- *Windows and gates have their own four corners* (`[[-0.5,-0.5,0.03],[0.5,-0.5,0.03],[0.5,0.5,0.48],[-0.5,0.5,0.48]]`): the outline `arch` loses its lower left corner as soon as it has fewer than about 35 points.
+- *Boats keep their underside at -0.03*: `y = 0` is the water line, but the check warns from -0.04 on. The app may lower them by a few centimetres.
+- *Four small bushes stand at the foot of the toaster*: they make a mountain out of it, and they keep it apart from the creature `toastuvius`.

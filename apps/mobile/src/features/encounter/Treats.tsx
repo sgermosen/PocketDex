@@ -1,5 +1,5 @@
 import type { ItemId } from '@game/core';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { useGame } from '../../state/index.ts';
 import { colours, Icon, IconButton, iconOr, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
@@ -15,48 +15,52 @@ export interface TreatsProps {
 export function Treats({ chosen, closed, onTreat }: TreatsProps) {
   const t = useText();
   const { calm } = useTheme();
+  const { fontScale } = useWindowDimensions();
   const bag = useGame((g) => g.player.bag);
   const content = useGame((g) => g.content);
   const treats = content.items.filter(({ id, kind }) => kind === 'treat' && (bag[id] ?? 0) > 0);
   if (treats.length === 0) return null;
   return (
     <View style={styles.tray} testID="encounter-treats">
-      <Words kind="label" style={styles.question}>
+      <Words kind="label" style={{ maxWidth: QUESTION * Math.min(fontScale, 1.5) }}>
         {t('encounter.soothe.treats')}
       </Words>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.scroll}
-        contentContainerStyle={styles.row}
-      >
-        {treats.map(({ id, icon, plural }) => (
-          <View key={id}>
-            <IconButton
-              icon={iconOr(icon, 'gift')}
-              label={t('encounter.soothe.treat', { name: plural, count: bag[id] ?? 0 })}
-              size={56}
-              held={chosen === id}
-              disabled={closed && chosen !== id}
-              {...(chosen === id ? {} : { badge: bag[id] ?? 0 })}
-              onPress={() => onTreat(id)}
-              testID={`treat-${id}`}
-            />
-            {chosen === id ? (
-              <Animated.View
-                style={styles.given}
-                pointerEvents="none"
-                entering={calm ? FadeIn.duration(150) : ZoomIn.springify().damping(12).stiffness(320)}
-              >
-                <Icon name="sign-check" size={18} color={colours.cream} />
-              </Animated.View>
-            ) : null}
-          </View>
-        ))}
-      </ScrollView>
+      <View style={styles.window}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+          {treats.map(({ id, icon, plural }) => (
+            <View key={id}>
+              <IconButton
+                icon={iconOr(icon, 'gift')}
+                label={t('encounter.soothe.treat', { name: plural, count: bag[id] ?? 0 })}
+                size={56}
+                held={chosen === id}
+                disabled={closed && chosen !== id}
+                {...(chosen === id ? {} : { badge: bag[id] ?? 0 })}
+                onPress={() => onTreat(id)}
+                testID={`treat-${id}`}
+              />
+              {chosen === id ? (
+                <Animated.View
+                  style={styles.given}
+                  pointerEvents="none"
+                  entering={calm ? FadeIn.duration(150) : ZoomIn.springify().damping(12).stiffness(320)}
+                >
+                  <Icon name="sign-check" size={18} color={colours.cream} />
+                </Animated.View>
+              ) : null}
+            </View>
+          ))}
+        </ScrollView>
+        <View style={[styles.edge, styles.start]} />
+        <View style={[styles.edge, styles.end]} />
+      </View>
     </View>
   );
 }
+
+/** Two short lines beside the treats. */
+const QUESTION = 80;
+const PAPER = '255,253,246';
 
 const styles = StyleSheet.create({
   tray: {
@@ -66,10 +70,14 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     paddingLeft: SPACE.normal,
     borderRadius: 24,
-    backgroundColor: 'rgba(255,253,246,0.9)',
+    overflow: 'hidden',
+    backgroundColor: `rgba(${PAPER},0.92)`,
   },
-  question: { maxWidth: 92 },
-  scroll: { flexShrink: 1, flexGrow: 0 },
+  window: { flexShrink: 1 },
+  // a full bag runs out softly on both sides
+  edge: { position: 'absolute', top: 0, bottom: 0, width: SPACE.medium, pointerEvents: 'none' },
+  start: { left: 0, backgroundImage: `linear-gradient(to left, rgba(${PAPER},0), rgba(${PAPER},1))` },
+  end: { right: 0, backgroundImage: `linear-gradient(to right, rgba(${PAPER},0), rgba(${PAPER},1))` },
   row: { gap: SPACE.medium, paddingHorizontal: SPACE.medium, paddingTop: SPACE.small, paddingBottom: 6 },
   given: {
     position: 'absolute',
