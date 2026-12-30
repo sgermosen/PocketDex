@@ -25,8 +25,8 @@ const HIGH = 0.93;
 const LARGEST = 360;
 /** Whoever chooses larger letters than this needs them for the sentence and the names. Small words give way. */
 export const LARGE_LETTERS = 1.15;
-/** In a lower side than this, a face and three lines do not fit below each other. */
-const LOW = { usual: 126, largeLetters: 146 };
+/** In a lower side than this, a face and three lines do not fit below each other without lying on the seam. */
+const LOW = { usual: 146, largeLetters: 160 };
 /** A side of a tablet, on which everything may grow. */
 const LARGE = { row: 200, width: 700 };
 /** Lower than this, nobody would see who stands there: then the page scrolls. */

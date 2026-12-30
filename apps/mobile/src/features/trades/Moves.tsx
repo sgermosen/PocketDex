@@ -22,15 +22,15 @@ export function Moves({ moves, size = 72 }: { moves: readonly Move[]; size?: num
   );
 }
 
-/** Large letters on a narrow page: the words get its whole width, below the pictures. */
-const CROWDED = 300;
+/** On a page that has less room for each letter than this, the words get its whole width, below the pictures. */
+const CROWDED = 380;
 
 function Line({ move: { offer, to, text }, size }: { move: Move; size: number }) {
   const { name, facts, said } = useFacts(offer);
   const { width, fontScale } = useWindowDimensions();
-  const below = width / fontScale < CROWDED;
-  // on a very small phone the arrow and the face have to be enough, otherwise one line becomes five
-  const narrow = width < 360 && !below;
+  // on a very small phone the arrow and the face have to be enough, otherwise both answers slip below the edge
+  const short = width < 360 && fontScale < 1.07;
+  const below = !short && width / fontScale < CROWDED;
   const align = below ? 'center' : 'left';
   const words = text ? (
     <View style={below ? undefined : styles.words}>
@@ -39,9 +39,9 @@ function Line({ move: { offer, to, text }, size }: { move: Move; size: number })
         {name}
       </Words>
       <Words kind="label" color="soft" align={align}>
-        {narrow ? facts.replace(' · ', '\n') : facts}
+        {short ? facts.replace(' · ', '\n') : facts}
       </Words>
-      {narrow ? null : (
+      {short ? null : (
         <Words kind="label" align={align}>
           {text}
         </Words>
