@@ -77,7 +77,9 @@ async function walk(p: Player): Promise<void> {
   const walked = p.legs.steps() * BALANCE.movement.strideM[AGE];
   p.say(`  · ${p.legs.steps()} steps are ${Math.round(walked)} m, and the app says ${counted} m`);
   // the first four steps only show that somebody walks
-  if (counted < walked * 0.85 || counted > walked * 1.1) p.stuck('it has not counted what was walked');
+  if (counted >= walked * 0.85 && counted <= walked * 1.1) return;
+  for (const line of p.phone.felt()) p.say(`    ${line}`);
+  p.stuck('it has not counted what was walked');
 }
 
 async function meeting(p: Player): Promise<void> {

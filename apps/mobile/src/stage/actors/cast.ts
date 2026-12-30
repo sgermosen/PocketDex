@@ -1,11 +1,14 @@
 /** Everybody who is on stage right now, by key. Cues find their creature here. */
 import type { StageCue } from '../../contracts/stage.ts';
+import type { V3 } from '../math.ts';
 import type { Actor } from './Body.tsx';
 import type { Pilot } from './pilot.ts';
 
 export interface Member {
   actor(): Actor | null;
   pilot: Pilot;
+  /** Where its feet are now, also on a hill and in the air. */
+  feet(): V3;
 }
 const members = new Map<string, Member>();
 

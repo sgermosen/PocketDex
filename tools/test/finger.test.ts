@@ -13,7 +13,7 @@ import { toyOn } from '../finger/games.ts';
 import { order } from '../finger/hand.ts';
 import { STEP_MS, swing } from '../finger/legs.ts';
 import { comfort, onGlass, sealIn } from '../finger/meeting.ts';
-import { busiest, wakingPlace } from '../finger/phone.ts';
+import { busiest, pushes, wakingPlace } from '../finger/phone.ts';
 import { metres } from '../finger/play.ts';
 import { Player } from '../finger/player.ts';
 import type { Thing } from '../finger/reading.ts';
@@ -226,6 +226,27 @@ it('knows who keeps the phone busy, now and not since it was switched on', () =>
     '98.3 % mqt_v_js com.example.mirabrilla, 187 % GLThread 211, 35 % surfaceflinger surfaceflinger, 4.0 % logcat',
   );
   expect(busiest('')).toBe('');
+});
+
+it('writes down what the phone felt when steps are missing, and nothing about other sensors and apps', () => {
+  const sensors = [
+    'Recent Sensor events:',
+    'Goldfish 3-axis Gyroscope: last 2 events',
+    '\t 1 (ts=100.0, wall=11:20:14.123) 0.00, 0.00, 0.00, ',
+    'Goldfish 3-axis Accelerometer: last 2 events',
+    '\t 1 (ts=100.1, wall=11:20:14.223) 0.00, 9.81, 0.00, ',
+    '\t 2 (ts=100.3, wall=11:20:14.423) 0.00, 13.10, 0.00, ',
+    'Active sensors:',
+    'Previous Registrations:',
+    '11:20:10 + 0x00000001 pid= 6356 uid=10190 package=com.example.game samplingPeriod=200000us batchingPeriod=0us',
+    '11:20:09 + 0x00000001 pid=  900 uid= 1000 package=android samplingPeriod=66667us batchingPeriod=0us',
+  ];
+  expect(pushes(sensors.join('\n'), 'com.example.game')).toEqual([
+    '11:20:10 + 0x00000001 pid= 6356 uid=10190 package=com.example.game samplingPeriod=200000us batchingPeriod=0us',
+    '1 (ts=100.1, wall=11:20:14.223) 0.00, 9.81, 0.00,',
+    '2 (ts=100.3, wall=11:20:14.423) 0.00, 13.10, 0.00,',
+  ]);
+  expect(pushes('', 'com.example.game')).toEqual([]);
 });
 
 it('is always morning somewhere', () => {

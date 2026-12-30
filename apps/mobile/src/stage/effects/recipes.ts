@@ -146,6 +146,8 @@ export const TRUE_COLOURS: Recipe = [
     shine: true,
   },
 ];
+/** Once more, without the Mist: it has arrived. */
+export const SPARKLE: Recipe = TRUE_COLOURS.slice(0, 2);
 export const CONFETTI: Recipe = inAllColours({
   sprite: 'paper',
   count: 110,

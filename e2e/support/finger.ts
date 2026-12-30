@@ -136,6 +136,7 @@ function phoneOf(game: Game, stage: boolean): Phone {
     back: () => game.do((g) => g.nav.back()),
     photo: () => game.page.screenshot(),
     busy: () => '',
+    felt: () => [],
     gone: () => false,
   };
 }

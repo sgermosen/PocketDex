@@ -5,7 +5,7 @@ import type { Pose2 } from '../../src/stage/actors/pilot.ts';
 import type { EntranceTools } from '../../src/stage/ar/entrance.ts';
 import { createEntrance } from '../../src/stage/ar/entrance.ts';
 import type { Eye, FoundAnchor, Plane } from '../../src/stage/ar/floor.ts';
-import { arcOf, fromPlace, planeOf, spotFor, tableFor } from '../../src/stage/ar/floor.ts';
+import { arcOf, floatTo, fromPlace, planeOf, spotFor, tableFor } from '../../src/stage/ar/floor.ts';
 import type { Room } from '../../src/stage/ar/room.ts';
 import {
   createRoom,
@@ -274,6 +274,31 @@ describe('where somebody can stand', () => {
     }
     expect(arc[0]!.x).toBeLessThan(-0.4);
     expect(arcOf([0.5], 1.5)).toEqual([{ x: 0, z: 0, yaw: expect.closeTo(0) }]);
+  });
+});
+
+describe('the great moment on the carpet', () => {
+  const SMALL = 0.3;
+  const down = (phone: number, away: number, middle: number) => (Math.atan2(phone - middle, away) * 180) / Math.PI;
+
+  it('brings the friend nearer and higher in the picture, on the way to whoever holds the phone', () => {
+    const [x, y, z] = floatTo({ x: 0, z: 0 }, { x: 1.2, y: 1.2, z: 1.6 }, SMALL);
+    const away = Math.hypot(1.2 - x, 1.6 - z);
+    expect(away).toBeCloseTo(1.24, 2);
+    expect(x / z).toBeCloseTo(1.2 / 1.6, 3);
+    expect(down(1.2, 2, SMALL / 2) - down(1.2, away, y + SMALL / 2)).toBeCloseTo(9, 1);
+  });
+
+  it('never comes into the face of a small child who kneels before it', () => {
+    const [x, y, z] = floatTo({ x: 0.1, z: 0 }, { x: 0.1, y: 0.5, z: 0.8 }, SMALL);
+    expect([x, z]).toEqual([0.1, 0]);
+    expect(y).toBeGreaterThan(0);
+    expect(y + SMALL).toBeLessThan(0.7);
+  });
+
+  it('stays under the ceiling when somebody stands on a chair, and in its place when the phone is right above it', () => {
+    expect(floatTo({ x: 0, z: 0 }, { x: 0, y: 2.6, z: 1.5 }, SMALL)[1]).toBeLessThanOrEqual(0.9);
+    expect(floatTo({ x: 0, z: 0 }, { x: 0, y: 1.2, z: 0 }, SMALL).every(Number.isFinite)).toBe(true);
   });
 });
 

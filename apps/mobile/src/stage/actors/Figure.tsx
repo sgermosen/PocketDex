@@ -1,6 +1,6 @@
 /** A creature or the keeper with a place on stage. Give it another place and it walks there; touch it and it hops. */
 import { ViroNode } from '@reactvision/react-viro';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeeperLook, StageCreature, StageTap } from '../../contracts/stage.ts';
 import { cameraNow } from '../camera/now.ts';
 import type { MaterialName } from '../look/materials.ts';
@@ -82,9 +82,11 @@ export function Figure({
   });
   const { x, z, yaw } = at;
   useEffect(() => pilot.go({ x, z, yaw }), [pilot, x, z, yaw]);
-  useEffect(() => join(key, { actor: () => actor.current, pilot }), [key, pilot]);
-
-  const feet = (): V3 => [pilot.at.x, latest.current.ground(pilot.at.x, pilot.at.z) + raised, pilot.at.z];
+  const feet = useCallback(
+    (): V3 => [pilot.at.x, latest.current.ground(pilot.at.x, pilot.at.z) + raised, pilot.at.z],
+    [pilot, raised],
+  );
+  useEffect(() => join(key, { actor: () => actor.current, pilot, feet }), [key, pilot, feet]);
   useEffect(() => {
     let walked = false;
     let grown = 1;
