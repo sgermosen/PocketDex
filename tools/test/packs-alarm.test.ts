@@ -137,6 +137,13 @@ describe('smoke.mjs', () => {
     expect(code).toBe(0);
   });
 
+  it('--replaces: says how much every phone has to load again', async () => {
+    const old = packs.map((pack) => ({ ...pack, files: pack.files.filter(({ path }) => !path.endsWith('.glb')) }));
+    const known = signed(JSON.stringify({ version: 'old', createdAt: 5_000, packs: old }), key);
+    expect((await replace(full, known)).out).toContain('that they know: 3 of 6 files are new for them, 0.0 MB (');
+    expect((await replace(full, listOf('the same files', 5_000))).out).toContain('that they know: 0 of 6 files are new');
+  });
+
   it('--replaces: says which server it could not ask', async () => {
     const closed = await start(createServer((_, response) => response.writeHead(503).end('{"error":"closed"}')));
     const { port } = await startServer(full);

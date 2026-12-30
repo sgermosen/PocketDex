@@ -59,6 +59,8 @@ All commands run on the machine, in the folder of the project (`/srv/mirabrilla`
 
    `--replaces` asks whether phones will take these models after those that production has now. They refuse a list that is older than theirs, and no alarm tells you: new creatures would stay eggs. It happens when a repair,
    v1.2.1, has overtaken v1.3.0 while that one was waiting on staging. Does v1.3.0 have the repair in it as well? Then let GitHub build it again with a new number: `git tag v1.3.1 v1.3.0 && git push origin v1.3.1`.
+   It also says how many files are new for them, and how many megabytes. That has to fit to what the release notes tell: 20 MB for a new globe, nothing for a repair of the server. Are **all** files new although nobody has touched the creatures? Then GitHub could not read the image of the last
+   version (a yellow note on the page of the run), and every family would load everything again over its mobile connection: look for the reason, then build again with a new number.
 
 2. Production:
 
