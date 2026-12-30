@@ -56,7 +56,9 @@ families to a stranger. The page shows the same check first (`checkLive` in `pac
 9. **A pause** is decided by a person, for one player or for the whole family at once. Whoever is chosen, each confirmed grown-up gets one letter with the reason and a way to
    answer, except when a letter could harm somebody (`danger`). Export and deletion stay open. For `takenOver` the password, all sessions and all codes are gone as well, so only the
    mailbox opens the door again. For everybody else somebody who is paused is only not here at the moment: trades that wait go home as after a no, parcels and requests are not
-   there until the pause ends, a code leads to nobody, and nothing ever says why (`services/pauses.ts`).
+   there until the pause ends, a code leads to nobody, and nothing ever says why (`services/pauses.ts`). Whoever is paused already can be locked out as well, or go over to `danger`,
+   without playing again in between. A pause holds the family first, then the accounts, the players and the codes, and so does everybody who logs in or pairs a phone: a stranger who
+   does all of it at once at that moment neither gets in nor keeps the pause out (`test/console/pause-storm.test.ts`).
 
 **Two ways work without the app, and so without its proof:** a parent takes back the yes for a child (`/link/consent`), and leaves (`/link/leave`). The law and Google ask
 for both. The proof is the letter: its link holds 256 random bits that only this mailbox knows, can do one thing, and ends after 30 days or 24 hours. All that it can do is

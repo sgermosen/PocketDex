@@ -6,10 +6,11 @@ import { storeProductId } from '@game/core';
 import { signUp } from '../support/family.ts';
 import { expect, test } from '../support/game.ts';
 import { root } from '../support/ports.mjs';
-import { placeOf, shootFor } from './shoot.ts';
+import { beginFolder, placeOf, shootFor } from './shoot.ts';
 
 /** Testers read English. These are the only pictures with a price, and nobody else ever sees them. */
 test('products for the testers', async ({ game }) => {
+  beginFolder('apple-review');
   const forSale = content.offers.filter(({ section }) => section === 'family');
   await game.open({ age: 'adult' });
   await signUp(game);
@@ -31,6 +32,7 @@ test('products for the testers', async ({ game }) => {
 });
 
 test('graphic and icon', () => {
+  beginFolder('graphic');
   const folder = join(dirname(placeOf('.', 'graphic', 'graphic')));
   execFileSync(process.execPath, [join(root, 'apps/mobile/assets/draw/store.mjs'), folder], { stdio: 'inherit' });
 });

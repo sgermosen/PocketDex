@@ -126,13 +126,14 @@ export class Sessions {
   private async touch(row: Row, now: number): Promise<void> {
     const today = utcDay(now);
     await this.base.db.tx(async (t) => {
+      // the family first, as everywhere
+      await this.markActive(t, row.player_id, now);
       await t.query('UPDATE sessions SET last_day = $2, expires_at = $3 WHERE id = $1', [
         row.id,
         today,
         now + LIFETIME[row.role],
       ]);
       await t.query('UPDATE devices SET last_day = $2 WHERE id = $1', [row.device_id, today]);
-      await this.markActive(t, row.player_id, now);
     });
   }
 

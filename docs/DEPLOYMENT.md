@@ -719,8 +719,9 @@ so never write there who told us something.
 | The risk queue shows play around the clock, a changed app or a receipt of somebody else | The line with these words |
 | A letter could put somebody in danger, for example after a separation | _No letter: somebody could be in danger_. Nobody gets a letter, also not at the end. Write down who decided it, and call the lawyer |
 
-The page _Risk queue_ lists below everybody who is paused, the longest pause first. Whoever answers us gets a second look within 14 days. Ended the wrong pause, or chosen the wrong
-reason? End it and pause again: a reason never changes. After a restored backup, pauses and ends of friendships that came later than the backup are missing: look into the mailbox and
+The page _Risk queue_ lists below everybody who is paused, the longest pause first. Whoever answers us gets a second look within 14 days. Do we hear later that a
+stranger got in, or that somebody could be in danger? _Change the reason_ on the page of the player: nobody plays in between. Any other wrong reason: end the pause and begin it
+again. After a restored backup, pauses and ends of friendships that came later than the backup are missing: look into the mailbox and
 into your notes, and set the pauses again.
 
 **A leak of data?** 1. Close the hole with the table above. 2. Do not delete logs. 3. Call the lawyer **today**: in the EU the authority must hear of it

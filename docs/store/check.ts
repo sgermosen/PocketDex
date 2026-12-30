@@ -6,7 +6,7 @@
 import { readdirSync } from 'node:fs';
 import { forbiddenWord, rawContentIn, WHY_NOT } from '@game/content';
 import { storeProductId } from '@game/core';
-import { boxes, read } from './boxes.ts';
+import { boxes, CAPTIONS, read } from './boxes.ts';
 import { buttonsMissingIn } from './buttons.ts';
 
 const here = new URL('./', import.meta.url);
@@ -40,7 +40,7 @@ const RULES: Record<string, Rule> = {
   'both.description': { max: 4000 },
   'both.update.small': { max: 500 },
   'both.update.festival': { max: 500 },
-  'both.captions': { max: Array(8).fill(45), lines: 8 },
+  'both.captions': { max: Array(CAPTIONS.lines).fill(CAPTIONS.longest), lines: CAPTIONS.lines },
   'both.overlays': { max: Array(8).fill(30), lines: 8 },
   'both.products': { max: 4000 },
 };

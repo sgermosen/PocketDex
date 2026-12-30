@@ -163,6 +163,7 @@ export function createServices(
     base,
     players,
     accounts,
+    families,
     sessions,
     approvals,
     trades,

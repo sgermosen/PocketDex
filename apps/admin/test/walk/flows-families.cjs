@@ -148,7 +148,7 @@ async function pauses(browser, options) {
   await visitor.inspect();
   assert.equal(await page.locator('.members li').filter({ hasNotText: 'Paused' }).count(), 0);
   // and then a stranger is in there, too: nobody plays in between
-  await page.getByRole('button', { name: 'It is worse' }).click();
+  await page.getByRole('button', { name: 'Change the reason' }).click();
   await dialog.getByLabel('What do we write to the family?').selectOption('takenOver');
   await dialog.getByLabel('What do we know now?').fill('A stranger has chosen another figure');
   await visitor.sees('The grown-ups get one more letter');

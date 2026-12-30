@@ -12,6 +12,7 @@ import type { Accounts } from './accounts.ts';
 import type { Approvals } from './approvals.ts';
 import type { AuditLog } from './audit.ts';
 import type { Base } from './base.ts';
+import type { Families } from './families.ts';
 import type { PausedWho, Reader, ToldReason } from './letters.ts';
 import { pausedMail, playsAgainMail, readerOf } from './letters.ts';
 import type { Notices } from './notices.ts';
@@ -25,6 +26,7 @@ export interface PausesParts {
   base: Base;
   players: Players;
   accounts: Accounts;
+  families: Families;
   sessions: Sessions;
   approvals: Approvals;
   trades: Trades;
@@ -71,7 +73,7 @@ export class Pauses {
   end({ staffId }: StaffSession, playerId: string, { action, words }: Entry): Promise<Told> {
     return this.p.base.db.tx(async (t) => {
       const { familyId } = await this.p.players.read(t, playerId);
-      await this.holdFamily(t, familyId);
+      await this.p.families.hold(t, familyId);
       const row = await this.p.players.lockOne(t, playerId);
       if (!row.suspended) return NOBODY;
       const why = (await this.goOn(t, [row])).get(row.id);
@@ -104,7 +106,7 @@ export class Pauses {
     const { base, players } = this.p;
     return base.db.tx(async (t) => {
       const { familyId } = await players.read(t, playerId);
-      await this.holdFamily(t, familyId);
+      await this.p.families.hold(t, familyId);
       const everybody = await players.lockFamily(t, familyId);
       const before = await this.pausesOf(t, familyId);
       const rows = everybody.filter(({ id }) => before.get(id)?.together);
@@ -137,7 +139,7 @@ export class Pauses {
     return base.db.tx(async (t) => {
       const { familyId } = await players.read(t, playerId);
       // nobody comes in, leaves or makes a code while we count who is there
-      await this.holdFamily(t, familyId);
+      await this.p.families.hold(t, familyId);
       // the account before the player, as whoever logs in does
       if (why === 'takenOver') await this.holdAccounts(t, whole ? await this.membersOf(t, familyId) : [playerId]);
       const rows = whole ? await players.lockFamily(t, familyId) : [await players.lockOne(t, playerId)];
@@ -200,14 +202,6 @@ export class Pauses {
       ...(why === 'danger' ? { family: familyId } : {}),
       ...more,
     });
-  }
-
-  /**
-   * Whoever adds a member or a code takes this row for itself. No stronger than this, because the seeds of a new day need
-   * the family while they hold a player (services/seeds.ts).
-   */
-  private async holdFamily(t: Tx, familyId: string): Promise<void> {
-    await t.query('SELECT 1 FROM families WHERE id = $1 FOR NO KEY UPDATE', [familyId]);
   }
 
   private async membersOf(t: Tx, familyId: string): Promise<string[]> {
