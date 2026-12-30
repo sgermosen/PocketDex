@@ -353,6 +353,12 @@ export const BALANCE = {
     commandsPerDay: 8_000,
     purifiedPerDay: 200,
     wellsPerDay: 120,
+    /** Nobody plays so long on one day, not even on a holiday with rain. A sign for a person who looks, never a limit. */
+    longDayMs: 20 * 60 * 60_000,
+    /** The nightly look goes back so many days, because a phone without a network brings a day later. */
+    longDayLooksBack: 8,
+    /** From so many families with an open log-in on one phone on. Grandma has two or three. */
+    familiesPerPhone: 4,
   },
 
   /** Most that a guest can bring into an account. Far above honest play; everything else is cut off. */

@@ -26,7 +26,8 @@ it('nobody waits for a size without asking for it', () => {
   for (const name of files) {
     if (name === 'ui/surfaces/Scroller.tsx') continue;
     const text = read(name);
-    const asks = /\buse(Size|AskForSizes)\(/.test(text);
+    // a file with a useSize of one view may still hold another one that only listens
+    const asks = /\buseAskForSizes\(/.test(text);
     for (const tag of tagsWith(text, /\sonLayout=\{/g))
       if (tag !== 'Scroller' && !asks) wrong.push(`${name}: <${tag} onLayout>. Take useSize`);
     for (const tag of tagsWith(text, /\sonContentSizeChange=\{|\{\.\.\.(scrolls|both\(scrolls|all)\b/g))

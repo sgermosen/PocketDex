@@ -5,6 +5,9 @@ import { useLoad } from '../../hooks/use-load.ts';
 import { hrefOf } from '../../hooks/use-route.ts';
 import { date, dateTime, fromNow } from '../../lib/format.ts';
 import { ruleName, signalText } from '../../lib/ledger.ts';
+import type { Choice } from '../../parts/pause-why.tsx';
+import { lettersSaid, PauseWhy, pauseReasonHint } from '../../parts/pause-why.tsx';
+import { t as words } from '../../parts/texts.ts';
 import { useWaiting } from '../../shell/use-counts.ts';
 import { Button } from '../../ui/button.tsx';
 import { Card } from '../../ui/card.tsx';
@@ -12,6 +15,8 @@ import { ConfirmDialog } from '../../ui/dialog.tsx';
 import { PageHead } from '../../ui/page.tsx';
 import { riskTone } from '../../ui/risk-mark.tsx';
 import { Empty, LoadView } from '../../ui/states.tsx';
+import type { Column } from '../../ui/table.tsx';
+import { RowLink, Table } from '../../ui/table.tsx';
 import { t as shared } from '../../ui/texts.ts';
 import { useToast } from '../../ui/toast.tsx';
 import { t } from './texts.ts';
@@ -27,8 +32,10 @@ export default function RiskPage() {
     <>
       <PageHead title={t.title} text={t.text} />
       <LoadView load={load}>
-        {(players) =>
-          players.length ? (
+        {(all) => {
+          const players = all.filter((p) => !p.suspended);
+          const paused = all.filter((p) => p.suspended);
+          const queue = players.length ? (
             <ul className="stack">
               {players.map((player) => (
                 <li key={player.playerId}>
@@ -42,8 +49,24 @@ export default function RiskPage() {
                 {t.emptyText}
               </Empty>
             </Card>
-          )
-        }
+          );
+          return (
+            <div className="stack">
+              {queue}
+              {paused.length > 0 && (
+                <Card flush title={t.pausedTitle} text={t.pausedText}>
+                  <Table
+                    caption={t.pausedTitle}
+                    columns={PAUSED}
+                    rows={paused}
+                    rowKey={(p) => p.playerId}
+                    href={(p) => hrefOf('players', [p.playerId])}
+                  />
+                </Card>
+              )}
+            </div>
+          );
+        }}
       </LoadView>
       {decision && (
         <DecisionDialog
@@ -58,6 +81,31 @@ export default function RiskPage() {
     </>
   );
 }
+
+const PAUSED: ReadonlyArray<Column<RiskRow>> = [
+  {
+    key: 'name',
+    title: t.name,
+    cell: (p) => <RowLink href={hrefOf('players', [p.playerId])}>{p.nickname}</RowLink>,
+  },
+  { key: 'role', title: t.role, minor: 'upright', cell: (p) => t.roles[p.role] },
+  { key: 'since', title: t.pausedSince, cell: (p) => (p.pause ? date(p.pause.at) : '–') },
+  {
+    key: 'why',
+    title: t.pausedWhy,
+    cell: ({ pause }) => (
+      <span className="two-lines">
+        <span>{pause?.why ? words.pauseReasons[pause.why] : words.pauseUnknown}</span>
+        {pause?.family && (
+          <>
+            <br />
+            <span>{t.pausedFamily}</span>
+          </>
+        )}
+      </span>
+    ),
+  },
+];
 
 function RiskCard({ player, onDecide }: { player: RiskRow; onDecide: (decision: Decision['decision']) => void }) {
   return (
@@ -107,7 +155,9 @@ function DecisionDialog({ player, decision, onClose, onDone }: Decision & { onCl
   const client = useClient();
   const toast = useToast();
   const { nickname } = player;
+  const [why, setWhy] = useState<Choice>('');
   const clear = decision === 'clear';
+  const params = { id: player.playerId };
   return (
     <ConfirmDialog
       title={clear ? t.clearTitle(nickname) : t.pauseTitle(nickname)}
@@ -123,20 +173,30 @@ function DecisionDialog({ player, decision, onClose, onDone }: Decision & { onCl
           : [
               { icon: 'stop', tone: 'bad', text: t.pauseEffects.stops },
               { icon: 'package', text: t.pauseEffects.keeps },
+              { icon: 'person', text: t.pauseEffects.person },
               { icon: 'undo', text: t.pauseEffects.back },
             ]
       }
       reason={{
         label: clear ? t.clearNote : t.pauseNote,
-        hint: shared.familyReads,
+        hint: clear ? shared.familyReads : pauseReasonHint(why),
         placeholder: clear ? t.clearPlaceholder : t.pausePlaceholder,
       }}
+      ready={clear || why !== ''}
       onConfirm={async (note) => {
-        await client.call('POST /admin/api/risk/:id', { params: { id: player.playerId }, body: { decision, note } });
-        toast.good(clear ? t.cleared(nickname) : t.paused(nickname));
+        if (clear) {
+          await client.call('POST /admin/api/risk/:id', { params, body: { decision: 'clear', note } });
+          toast.good(t.cleared(nickname));
+        } else if (why !== '') {
+          const body = { decision: 'suspend', note, why } as const;
+          const { letters } = await client.call('POST /admin/api/risk/:id', { params, body });
+          toast.good(`${t.paused(nickname)} ${lettersSaid(letters, why)}`);
+        }
         onDone();
       }}
       onClose={onClose}
-    />
+    >
+      {(tried) => !clear && <PauseWhy value={why} who={player.role} tried={tried} onChange={setWhy} />}
+    </ConfirmDialog>
   );
 }

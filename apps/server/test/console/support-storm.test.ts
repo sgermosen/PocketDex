@@ -6,7 +6,7 @@
  *
  *   ROUNDS=300 SEED=7 TEST_DATABASE_URL=... npx vitest run --project server console/support-storm
  */
-import type { Grant, OfferDef } from '@game/core';
+import type { Grant, OfferDef, PauseRequest, RouteBody } from '@game/core';
 import { BALANCE, Rng, storeProductId } from '@game/core';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { StoreNotice } from '../../src/adapters.ts';
@@ -82,17 +82,31 @@ async function decide(): Promise<void> {
 /** Never the grown-up who says goodbye to a child later on. */
 const mayPause = ({ id }: { id: string }): boolean => id !== homes[1]!.parent.id;
 
+/** Not `takenOver`: it logs out the phones that play here. test/console/pause.test.ts has it. */
+const why = () => one(['robot', 'contact', 'danger'] as const);
+
 async function pause(): Promise<void> {
   const { params } = somebody();
-  const body = { suspended: mayPause(params) && rng.chance(0.4), reason: 'Paused in a storm' };
+  const reason = 'Paused in a storm';
+  const body: PauseRequest =
+    mayPause(params) && rng.chance(0.4) ? { suspended: true, reason, why: why() } : { suspended: false, reason };
   note('pause', await desk().call('POST /admin/api/players/:id/suspend', { params, body }));
 }
 
 async function settle(): Promise<void> {
   const { params } = somebody();
   const decision = mayPause(params) && rng.chance(0.3) ? 'suspend' : 'clear';
-  const body = { decision, note: 'Only the storm' } as const;
+  const body: RouteBody<'POST /admin/api/risk/:id'> =
+    decision === 'suspend' ? { decision, note: 'Only the storm', why: why() } : { decision, note: 'Only the storm' };
   note(decision, await desk().call('POST /admin/api/risk/:id', { params, body }));
+}
+
+/** The whole family at once, while others pause and let go single ones of them. */
+async function pauseFamily(): Promise<void> {
+  const params = { id: one(homes[0]!.everybody).id };
+  const reason = 'Paused in a storm';
+  const body: PauseRequest = rng.chance(0.4) ? { suspended: true, reason, why: why() } : { suspended: false, reason };
+  note('pause a family', await desk().call('POST /admin/api/players/:id/suspend-family', { params, body }));
 }
 
 async function look(): Promise<void> {
@@ -155,6 +169,7 @@ const HELP: readonly Action[] = [
   [() => give({ type: 'buttons', amount: rng.int(BALANCE.support.amount + 1, 900) }), 2],
   [decide, 3],
   [pause, 2],
+  [pauseFamily, 1],
   [settle, 1],
   [look, 1],
   [suspect, 1],
@@ -219,7 +234,7 @@ async function checkPlayer(id: string): Promise<void> {
     "SELECT action FROM audit WHERE target = $1 AND action ~ '[.](suspend|resume)$' ORDER BY id DESC LIMIT 1",
     [id],
   );
-  expect(suspended).toBe(last !== undefined && last.action !== 'player.resume');
+  expect(suspended).toBe(last?.action.endsWith('.suspend') ?? false);
 }
 
 interface Bill {

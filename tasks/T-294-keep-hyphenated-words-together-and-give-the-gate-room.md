@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-30 12:24
+by: 2026-12-30-a
 needs: [T-104]
 files: [apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/voice.ts, apps/mobile/src/features/settings/settings.ts, apps/mobile/src/services/grown-up/GrownUpQuestion.tsx, apps/mobile/src/ui/surfaces/ScreenHeader.tsx, e2e/everybody.spec.ts]
 verify: npx vitest run --project mobile ui && npm run e2e -- everybody -g "large letters"
@@ -26,3 +28,6 @@ Three small things in the kit, seen from outside while T-104 was built. Nothing 
 - [ ] *grown-up* and *grown-ups* stand on one line on 320 points in both languages, and no text is cut
 - [ ] The gate shows at least two lines of its reason on the smallest phone with letters of 1.3
 - [ ] `npm run check` is green, and the pictures were looked at
+
+## Where it stands
+Just started.

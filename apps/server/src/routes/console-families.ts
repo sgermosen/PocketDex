@@ -1,4 +1,5 @@
 /** Operations console, second part: one family has written to us. Who may do what stands in ADMIN_ACCESS. */
+import { PAUSE_REASONS } from '@game/core';
 import { z } from 'zod';
 import type { Limit } from '../http/route.ts';
 import { grantSchema } from '../services/grant-schema.ts';
@@ -40,6 +41,13 @@ const status = z.enum({
   expired: 'expired',
 } satisfies { [S in OrderStatus]: S });
 
+/** It chooses the letter to the family. */
+const why = z.enum(PAUSE_REASONS);
+const pause = z.discriminatedUnion('suspended', [
+  z.strictObject({ suspended: z.literal(true), reason, why }),
+  z.strictObject({ suspended: z.literal(false), reason }),
+]);
+
 const perHour = (max: number): Limit[] => [{ by: 'session', max, windowS: 3_600 }];
 
 export const consoleFamilyRoutes: Area = ({ router, services: { exporter, staff, support } }) => {
@@ -73,12 +81,20 @@ export const consoleFamilyRoutes: Area = ({ router, services: { exporter, staff,
   router.route('POST /admin/api/players/:id/suspend', {
     access,
     params,
-    body: z.strictObject({ suspended: z.boolean(), reason }),
+    body: pause,
     limits: perHour(60),
-    async handler({ session, params, body }) {
-      await support.suspend(session, params.id, body);
-      return { ok: true };
-    },
+    handler: async ({ session, params, body }) => ({ ok: true, ...(await support.suspend(session, params.id, body)) }),
+  });
+
+  router.route('POST /admin/api/players/:id/suspend-family', {
+    access,
+    params,
+    body: pause,
+    limits: perHour(60),
+    handler: async ({ session, params, body }) => ({
+      ok: true,
+      ...(await support.suspendFamily(session, params.id, body)),
+    }),
   });
 
   // ---------------------------------------------------------------- what waits for a person
@@ -100,13 +116,13 @@ export const consoleFamilyRoutes: Area = ({ router, services: { exporter, staff,
   router.route('POST /admin/api/risk/:id', {
     access,
     params,
-    body: z.strictObject({ decision: z.enum(['clear', 'suspend']), note: reason }),
+    body: z.discriminatedUnion('decision', [
+      z.strictObject({ decision: z.literal('suspend'), note: reason, why }),
+      z.strictObject({ decision: z.literal('clear'), note: reason }),
+    ]),
     // it can pause somebody as well, so it is no way around the limit above
     limits: perHour(60),
-    async handler({ session, params, body }) {
-      await support.settle(session, params.id, body);
-      return { ok: true };
-    },
+    handler: async ({ session, params, body }) => ({ ok: true, ...(await support.settle(session, params.id, body)) }),
   });
 
   // ---------------------------------------------------------------- orders

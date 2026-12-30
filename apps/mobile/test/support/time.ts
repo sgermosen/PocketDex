@@ -32,7 +32,8 @@ export class ManualTime implements Timers {
       next[1].run();
       await settled();
     }
-    this.now = end;
+    // the phone may have slept meanwhile
+    this.now = Math.max(this.now, end);
   }
 }
 

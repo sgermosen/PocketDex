@@ -16,6 +16,26 @@ export async function loseSizes(game: Game): Promise<void> {
   await game.page.evaluate(lose);
 }
 
+/**
+ * The other half of the same race: every view tells only the size with which it came, and it tells it late. By then it has long been another
+ * one, and the report of that is lost.
+ */
+export async function tellOldSizes(game: Game): Promise<void> {
+  const old = (): void => {
+    const observe = ResizeObserver.prototype.observe;
+    ResizeObserver.prototype.observe = function (this: ResizeObserver, one: Element, options?: ResizeObserverOptions) {
+      if (!('__reactLayoutHandler' in one)) return observe.call(this, one, options);
+      const view = one as HTMLElement & { __reactLayoutHandler?: (event: unknown) => void };
+      const layout = { x: 0, y: 0, width: view.offsetWidth, height: view.offsetHeight };
+      setTimeout(() => {
+        if (view.isConnected) view.__reactLayoutHandler?.({ nativeEvent: { layout } });
+      }, 400);
+    };
+  };
+  await game.page.addInitScript(old);
+  await game.page.evaluate(old);
+}
+
 /** The next phones all throw the same dice: the same invented name, the same quests. Without it two of them could never be laid side by side. */
 export async function sameDice(game: Game): Promise<void> {
   await game.page.addInitScript(() => {

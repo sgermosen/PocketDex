@@ -172,6 +172,7 @@ describe('one player', () => {
       lastDay: '2027-03-10',
       suspended: false,
       risk: 15,
+      household: { players: 1, playing: 1, paused: false },
       state: { ...state, creatures: { [uid]: { ...state.creatures[uid], nickname: '*' } } },
       friends: [],
       orders: [expect.objectContaining({ id, status: 'granted', forPlayerId: parent.id, provider: 'google' })],
@@ -190,7 +191,7 @@ describe('one player', () => {
     });
     expect(seen.ledger.at(-1)!.reason).toBe('opening');
     // the list says the same about this player
-    const { state: _, friends, orders, ledger, signals, devices, ...row } = seen;
+    const { state: _, household, friends, orders, ledger, signals, devices, ...row } = seen;
     expect((await find(parent.id)).rows).toEqual([row]);
   });
 
@@ -254,9 +255,12 @@ describe('one player', () => {
         yesThere: { at: now, by: { playerId: grandma.id, nickname: 'Sunny Otter' } },
       },
     ]);
+    // whoever has bothered somebody ends it first: that is written below the others, on both pages
     await end(ours.kid, theirs.kid);
-    expect((await friendsOf(ours.kid)).map((f) => f.playerId)).toEqual([grandma.id]);
-    expect(await friendsOf(theirs.kid)).toEqual([]);
+    const ended = { ...friends, status: 'ended', ended: { at: now, by: ana } };
+    expect((await friendsOf(ours.kid)).slice(1)).toEqual([{ ...tim, ...ended }]);
+    expect((await friendsOf(ours.kid))[0]!.playerId).toBe(grandma.id);
+    expect(await friendsOf(theirs.kid)).toEqual([{ ...ana, ...ended }]);
   });
 
   it('has only the phones that are still signed in', async () => {

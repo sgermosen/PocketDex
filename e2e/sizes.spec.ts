@@ -15,7 +15,7 @@ import type { Game, OpenOptions } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { root } from './support/ports.mjs';
 import type { Thing } from './support/sizes.ts';
-import { loseSizes, sameDice, thingsOn, unlike } from './support/sizes.ts';
+import { loseSizes, sameDice, tellOldSizes, thingsOn, unlike } from './support/sizes.ts';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -198,6 +198,7 @@ test('a card deep inside of a page gets longer after a touch, and the page aroun
   const seen: Thing[][] = [];
   for (const silent of [false, true]) {
     if (silent) await loseSizes(game);
+    // somebody who has bought twelve things. Only the list of receipts knows how many there are
     await game.open(openAs({ size: 'tablet' }));
     await game.do((g) => g.stores.device.getState().change({ calmMotion: true }));
     await everywhere(game, ['familyStore'], async () => {
@@ -219,15 +220,37 @@ test('a card deep inside of a page gets longer after a touch, and the page aroun
       });
       await expect(game.page.getByTestId('store-order')).toHaveCount(3);
       await game.settled();
-      // only the list of receipts draws itself anew: nobody else knows that somebody wants to see all of them
-      await game.control('Show all').tap();
-      await expect(game.page.getByTestId('store-order')).toHaveCount(12);
-      await game.settled(1_600);
-      seen.push(await thingsOn(game));
-      await game.page.screenshot({ path: join(SHOTS, `receipts${silent ? '' : '.told'}.png`) });
     });
+    await game.control('Show all').tap();
+    await expect(game.page.getByTestId('store-order')).toHaveCount(12);
+    await game.settled(1_600);
+    seen.push(await thingsOn(game));
+    await game.page.screenshot({ path: join(SHOTS, `receipts${silent ? '' : '.told'}.png`) });
   }
-  expect(unlike(seen[0]!, seen[1]!)).toEqual([]);
+  expect(unlike(seen[0]!, seen[1]!), 'the last line runs out softly above the button').toEqual([]);
+});
+
+test('an old size that comes late takes nothing back', async ({ game }) => {
+  test.setTimeout(240_000);
+  mkdirSync(SHOTS, { recursive: true });
+  await sameDice(game);
+  const screens: ScreenId[] = [
+    'globe',
+    'quests',
+    'album',
+    'bag',
+    'shop',
+    'wardrobe',
+    'photo',
+    'saga',
+    'story',
+    'settings',
+  ];
+  const told = await visit(game, screens, { size: 'phone' }, '.told');
+  await tellOldSizes(game);
+  const late = await visit(game, screens, { size: 'phone' }, '.late');
+  const wrong = screens.flatMap((id) => unlike(told.get(id)!, late.get(id)!).map((what) => `${id}, ${what}`));
+  expect(wrong).toEqual([]);
 });
 
 test('whoever opens a screen never sees something grow from nothing to its size', async ({ game }) => {

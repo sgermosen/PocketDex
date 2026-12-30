@@ -7,6 +7,7 @@ import type {
   GrownUpYes,
   MemberRole,
   Page,
+  PauseReason,
   PlayerState,
   RiskRow,
 } from '@game/core';
@@ -95,11 +96,15 @@ interface PlayerLine {
   created_at: number;
   last_day: string | null;
   suspended: boolean;
+  paused_at: number | null;
+  paused_why: PauseReason | null;
+  paused_with_family: boolean;
   points: number;
 }
 /** Signals `s` of a player `p` that nobody has called harmless yet. */
 const OPEN_SIGNAL = 's.player_id = p.id AND s.at > COALESCE(p.risk_cleared_at, 0)';
 const PLAYERS = `SELECT p.id, p.family_id, p.role, p.nickname, p.level, p.created_at, p.last_day, p.suspended,
+  p.paused_at, p.paused_why, p.paused_with_family,
   COALESCE((SELECT sum(s.points) FROM signals s WHERE ${OPEN_SIGNAL}), 0) AS points FROM players p`;
 
 const playerRow = (r: PlayerLine): AdminPlayerRow => ({
@@ -111,6 +116,15 @@ const playerRow = (r: PlayerLine): AdminPlayerRow => ({
   createdAt: r.created_at,
   ...(r.last_day === null ? {} : { lastDay: r.last_day }),
   suspended: r.suspended,
+  ...(r.suspended && r.paused_at !== null
+    ? {
+        pause: {
+          at: r.paused_at,
+          ...(r.paused_why === null ? {} : { why: r.paused_why }),
+          ...(r.paused_with_family ? { family: true as const } : {}),
+        },
+      }
+    : {}),
   risk: Math.min(100, r.points),
 });
 
@@ -165,7 +179,7 @@ async function readFriends(db: Queryable, id: string): Promise<AdminFriend[]> {
      ORDER BY f.since DESC NULLS LAST, f.created_at DESC, o.id LIMIT ${SHOWN.friends}`,
     [id],
   );
-  return rows.map((r) => {
+  const living = rows.map((r): AdminFriend => {
     const yesHere = grownUpYes(r.here_at, r.here_id, r.here_name);
     const yesThere = grownUpYes(r.there_at, r.there_id, r.there_name);
     return {
@@ -177,6 +191,37 @@ async function readFriends(db: Queryable, id: string): Promise<AdminFriend[]> {
       ...(yesThere ? { yesThere } : {}),
     };
   });
+  return [...living, ...(await readEnded(db, id))];
+}
+
+/** Whoever has bothered somebody ends the friendship first. The newest ones, below all that is still there. */
+async function readEnded(db: Queryable, id: string): Promise<AdminFriend[]> {
+  const rows = await db.query<{
+    id: string;
+    nickname: string;
+    since: number;
+    ended_at: number;
+    by_id: string | null;
+    by_name: string | null;
+  }>(
+    `SELECT o.id, o.nickname, f.since, f.ended_at, w.id AS by_id, w.nickname AS by_name
+     FROM ended_friendships f
+     JOIN players o ON o.id = CASE WHEN f.a_id = $1 THEN f.b_id ELSE f.a_id END
+     LEFT JOIN players w ON w.id = f.ended_by
+     WHERE f.a_id = $1 OR f.b_id = $1
+     ORDER BY f.ended_at DESC, f.id LIMIT ${SHOWN.friends}`,
+    [id],
+  );
+  return rows.map((r) => ({
+    playerId: r.id,
+    nickname: r.nickname,
+    status: 'ended',
+    since: r.since,
+    ended: {
+      at: r.ended_at,
+      ...(r.by_id === null || r.by_name === null ? {} : { by: { playerId: r.by_id, nickname: r.by_name } }),
+    },
+  }));
 }
 
 /** The only text in it that a child types. It belongs to the family: here it can be seen that there is one. */
@@ -210,8 +255,14 @@ export async function readPlayer({ db, clock }: Base, players: Players, id: stri
      ORDER BY d.last_day DESC, d.id`,
     [id, clock.now()],
   );
+  const [household] = await db.query<AdminPlayerDetail['household']>(
+    `SELECT count(*) AS players, count(*) FILTER (WHERE NOT suspended) AS playing,
+       bool_or(suspended AND paused_with_family) AS paused FROM players WHERE family_id = $1`,
+    [line.family_id],
+  );
   return {
     ...playerRow(line),
+    household: household!,
     state: withoutPetNames(state),
     friends: await readFriends(db, id),
     orders: orders.map(adminOrder),
@@ -221,18 +272,22 @@ export async function readPlayer({ db, clock }: Base, players: Players, id: stri
   };
 }
 
-/** Everybody whose signals a person should look at, most points first. Whoever is paused is settled for now. */
+/**
+ * Everybody whose signals a person should look at, most points first, and behind them everybody who is paused, the longest
+ * pause first: our terms promise an answer within 14 days, and nobody may be forgotten.
+ */
 export async function riskQueue({ db }: Base): Promise<RiskRow[]> {
   const rows = await db.query<PlayerLine & Pick<RiskRow, 'signals'>>(
     `SELECT q.*, (
-       SELECT json_agg(json_build_object('at', n.at, 'rule', n.rule, 'points', n.points, 'detail', n.detail) ORDER BY n.id DESC)
+       SELECT COALESCE(json_agg(json_build_object('at', n.at, 'rule', n.rule, 'points', n.points, 'detail', n.detail) ORDER BY n.id DESC), '[]')
        FROM (SELECT s.* FROM signals s JOIN players p ON ${OPEN_SIGNAL}
              WHERE s.player_id = q.id ORDER BY s.id DESC LIMIT ${SHOWN.queueSignals}) n) AS signals
-     FROM (${PLAYERS} WHERE p.id IN (
+     FROM ((${PLAYERS} WHERE p.id IN (
              SELECT s.player_id FROM signals s JOIN players p ON ${OPEN_SIGNAL}
              WHERE NOT p.suspended GROUP BY s.player_id HAVING sum(s.points) >= $1)
-           ORDER BY points DESC, p.id LIMIT ${QUEUE}) q
-     ORDER BY q.points DESC, q.id`,
+           ORDER BY points DESC, p.id LIMIT ${QUEUE})
+           UNION ALL (${PLAYERS} WHERE p.suspended ORDER BY p.paused_at, p.id LIMIT ${QUEUE})) q
+     ORDER BY q.suspended, CASE WHEN q.suspended THEN q.paused_at ELSE -q.points END, q.id`,
     [RISK_QUEUE_FROM],
   );
   return rows.map((row) => ({ ...playerRow(row), signals: row.signals }));

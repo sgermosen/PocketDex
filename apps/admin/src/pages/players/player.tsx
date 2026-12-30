@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { useClient, useMay } from '../../api/context.tsx';
 import { useLoad } from '../../hooks/use-load.ts';
 import { hrefOf, setQuery, usePlace } from '../../hooks/use-route.ts';
+import { date } from '../../lib/format.ts';
 import { OrderTable } from '../../parts/order-table.tsx';
+import { t as words } from '../../parts/texts.ts';
 import { Badge } from '../../ui/badge.tsx';
 import { Button } from '../../ui/button.tsx';
 import { Card } from '../../ui/card.tsx';
@@ -37,6 +39,10 @@ export function PlayerPage({ id }: { id: string }) {
   return <PlayerView player={load.data} onChanged={load.reload} refreshing={load.loading} />;
 }
 
+/** For somebody who plays alone the first button does the same. */
+const canChangeFamily = ({ household }: AdminPlayerDetail): boolean =>
+  household.players > 1 && (household.paused || household.playing > 0);
+
 function PlayerView({
   player,
   onChanged,
@@ -48,7 +54,7 @@ function PlayerView({
 }) {
   const may = useMay();
   const { query } = usePlace();
-  const [dialog, setDialog] = useState<'give' | 'pause' | null>(null);
+  const [dialog, setDialog] = useState<'give' | 'pause' | 'pauseFamily' | null>(null);
   const tab = (query.tab && query.tab in t.tabs ? query.tab : 'profile') as TabName;
   const counts: Partial<Record<TabName, number>> = {
     creatures: Object.keys(player.state.creatures).length,
@@ -86,6 +92,11 @@ function PlayerView({
             {player.suspended ? t.resume : t.pause}
           </Button>
         )}
+        {may('POST /admin/api/players/:id/suspend-family') && canChangeFamily(player) && (
+          <Button icon={player.household.paused ? 'undo' : 'players'} onClick={() => setDialog('pauseFamily')}>
+            {player.household.paused ? t.resumeFamily : t.pauseFamily}
+          </Button>
+        )}
         {may('POST /admin/api/players/:id/grant') && (
           <Button kind="primary" icon="gift" onClick={() => setDialog('give')}>
             {t.give}
@@ -95,6 +106,15 @@ function PlayerView({
       {player.suspended && (
         <div style={{ marginBottom: 20 }}>
           <Note tone="bad" title={t.pausedNote}>
+            {player.pause && (
+              <p>
+                {t.pausedSince(
+                  date(player.pause.at),
+                  player.pause.why ? words.pauseReasons[player.pause.why] : words.pauseUnknown,
+                )}
+                {player.pause.family && ` ${t.pausedTogether}`}
+              </p>
+            )}
             <p>{t.pausedText}</p>
           </Note>
         </div>
@@ -130,7 +150,9 @@ function PlayerView({
         </div>
       </Tabs>
       {dialog === 'give' && <GiveDialog player={player} onClose={close} onDone={onChanged} />}
-      {dialog === 'pause' && <PauseDialog player={player} onClose={close} onDone={onChanged} />}
+      {(dialog === 'pause' || dialog === 'pauseFamily') && (
+        <PauseDialog player={player} whole={dialog === 'pauseFamily'} onClose={close} onDone={onChanged} />
+      )}
     </>
   );
 }

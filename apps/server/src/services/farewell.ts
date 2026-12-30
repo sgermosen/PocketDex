@@ -152,6 +152,7 @@ export class Farewell {
     await this.base.db.tx(async (t) => {
       await this.families.lock(t, session.familyId);
       await this.families.needVerified(t, session.playerId);
+      await this.needSay(t, session);
       const [kid] = await t.query<{ role: string; nickname: string }>(
         'SELECT role, nickname FROM players WHERE id = $1 AND family_id = $2',
         [kidId, session.familyId],
@@ -162,6 +163,15 @@ export class Farewell {
       await this.consents.tellDeleted(t, { playerId: kidId, nickname: kid.nickname });
       await this.eraseMember(t, { playerId: kidId, familyId });
     });
+  }
+
+  /**
+   * A parent who is paused keeps this right when nobody else in the family can use it. Otherwise the other grown-up decides:
+   * it cannot be undone, and the pause may be there because of this grown-up.
+   */
+  private async needSay(t: Tx, session: PlayerSession): Promise<void> {
+    const [paused] = await t.query('SELECT 1 FROM players WHERE id = $1 AND suspended', [session.playerId]);
+    if (paused && (await this.families.hasOtherGrownUp(t, session))) throw refuse('suspended');
   }
 
   // ---------------------------------------------------------------- the end

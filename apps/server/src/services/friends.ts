@@ -21,7 +21,7 @@ import { newId } from '../lib/ids.ts';
 import { APPROVAL_TEXTS } from './approval-texts.ts';
 import type { Approvals, Desk } from './approvals.ts';
 import type { Base } from './base.ts';
-import { iso } from './export.ts';
+import { dangerIn, iso } from './export.ts';
 import type { Families } from './families.ts';
 import type { Friendship, FriendshipRow, Side, Voice } from './friends-table.ts';
 import {
@@ -31,6 +31,7 @@ import {
   lockFriendship,
   OTHER,
   readFriendship,
+  rememberEnded,
   saveFriendship,
   seenSince,
   silent,
@@ -264,7 +265,10 @@ export class Friends {
   private async hold(t: Tx, me: PlayerSession, otherId: string): Promise<(Pair & { side: Side }) | null> {
     if (me.role === 'kid') await this.approvals.hold(t, me.familyId);
     const pair = await this.lock(t, me.playerId, otherId);
-    return pair && { ...pair, side: pair.a.id === me.playerId ? 'a' : 'b' };
+    const side = pair?.a.id === me.playerId ? 'a' : 'b';
+    // paused since this request began
+    if (pair?.[side].suspended) throw refuse('suspended');
+    return pair && { ...pair, side };
   }
 
   /** `by`: the grown-up who is about to sign. null: one of the two does not exist. */
@@ -322,13 +326,15 @@ export class Friends {
     await this.base.db.tx(async (t) => {
       const pair = await this.lock(t, me, otherId);
       // what this player cannot see is not there: a second touch must not throw away a new request
-      if (pair && this.seen(pair, pair.a.id === me ? 'a' : 'b')) await this.remove(t, pair);
+      if (pair && this.seen(pair, pair.a.id === me ? 'a' : 'b')) await this.remove(t, pair, session.playerId);
     });
   }
 
-  private async remove(t: Tx, pair: Pair): Promise<void> {
-    const { id } = pair.friendship!;
+  private async remove(t: Tx, pair: Pair, by: string): Promise<void> {
+    const { id, since } = pair.friendship!;
     await t.query('DELETE FROM friendships WHERE id = $1', [id]);
+    if (since !== null)
+      await rememberEnded(t, { id, a: pair.a.id, b: pair.b.id, since, at: this.base.clock.now(), by });
     await this.approvals.drop(t, 'friend', id);
     for (const work of this.ending) await work(t, pair.a.id, pair.b.id);
     await this.tell(t, pair, null);
@@ -374,7 +380,7 @@ export class Friends {
       },
       decide: async (t, { kidId, subject }, yes, by) => {
         const pair = (await lock(t, subject, by))!;
-        if (!yes) return this.remove(t, pair);
+        if (!yes) return this.remove(t, pair, by);
         const voice = { okAt: this.base.clock.now(), okBy: by };
         await this.write(t, pair, pair.a.id === kidId ? 'a' : 'b', voice);
       },
@@ -393,5 +399,20 @@ export class Friends {
       grownUpSaidYesAt: iso(own.okAt),
       grownUp: own.okBy,
     }));
+  }
+
+  /**
+   * Friendships that have ended: only from which day until which. Who has ended it is about the other family, and so we
+   * leave it out, like the name (Art. 15(4) GDPR). Whoever asks us sees that there is a line, and what it is for.
+   * Nothing at all in a family that we have paused because somebody could be in danger: the days alone would show there
+   * who has cut a contact.
+   */
+  async storedEnded(db: Queryable, playerId: string): Promise<unknown[]> {
+    if (await dangerIn(db, playerId)) return [];
+    const rows = await db.query<{ since: number; ended_at: number }>(
+      'SELECT since, ended_at FROM ended_friendships WHERE a_id = $1 OR b_id = $1 ORDER BY since, id',
+      [playerId],
+    );
+    return rows.map(({ since, ended_at }) => ({ since: utcDay(since), until: utcDay(ended_at) }));
   }
 }

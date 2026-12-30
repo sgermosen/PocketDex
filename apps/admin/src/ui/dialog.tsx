@@ -111,15 +111,19 @@ export function ConfirmDialog({
   confirm,
   kind = 'primary',
   reason,
+  ready = true,
   onConfirm,
   onClose,
 }: {
   title: string;
   effects: readonly Effect[];
-  children?: ReactNode;
+  /** A function when the fields in it have to say what is missing, as soon as somebody has tried to go on. */
+  children?: ReactNode | ((tried: boolean) => ReactNode);
   confirm: string;
   kind?: ButtonKind;
   reason?: { label: string; hint?: string; placeholder?: string };
+  /** false: something in `children` is still missing, and nothing is sent. */
+  ready?: boolean;
   /** Throws when the server refuses; the dialog then stays open and explains. */
   onConfirm: (reason: string) => Promise<void>;
   onClose: () => void;
@@ -131,7 +135,7 @@ export function ConfirmDialog({
   const submit = async (event: FormEvent): Promise<void> => {
     event.preventDefault();
     setTried(true);
-    if (problem) return;
+    if (problem || !ready) return;
     if (await run(() => onConfirm(text.trim()))) onClose();
   };
   return (
@@ -139,7 +143,7 @@ export function ConfirmDialog({
       <form className="dialog-form" onSubmit={submit} noValidate>
         <DialogBody>
           <Effects list={effects} />
-          {children}
+          {typeof children === 'function' ? children(tried) : children}
           {reason && (
             <TextArea
               label={reason.label}

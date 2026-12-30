@@ -31,12 +31,12 @@ const PAUSED = { status: 403, error: 'suspended' };
 const suspend = (who: Phone | string, suspended = true, by = mia, reason = 'Plays around the clock') =>
   by.phone.call('POST /admin/api/players/:id/suspend', {
     params: { id: typeof who === 'string' ? who : who.id },
-    body: { suspended, reason },
+    body: suspended ? { suspended, reason, why: 'robot' } : { suspended, reason },
   });
 const settle = (who: Phone | string, decision: 'clear' | 'suspend', by = mia, note = 'Shared phone') =>
   by.phone.call('POST /admin/api/risk/:id', {
     params: { id: typeof who === 'string' ? who : who.id },
-    body: { decision, note },
+    body: decision === 'suspend' ? { decision, note, why: 'app' } : { decision, note },
   });
 const look = ({ id }: Phone) => mia.phone.ok('GET /admin/api/players/:id', { params: { id } });
 /** What was done to somebody, oldest first. That somebody has looked is no change. */
@@ -64,12 +64,13 @@ function phoneRoutes(app: FastifyInstance): string[] {
 
 describe('a pause', () => {
   /** What a family needs to leave with everything, used as the app does it. The last one ends the session. */
-  const waysOut = (phone: Phone, other: string): Array<[RouteId, CallOptions<RouteId>]> => [
+  const waysOut = (phone: Phone, kid: Phone, other: string): Array<[RouteId, CallOptions<RouteId>]> => [
     ['GET /v1/me', {}],
     ['GET /v1/sessions', {}],
     ['DELETE /v1/sessions/:id', { params: { id: other } }],
     ['POST /v1/account/verification', {}],
     ['GET /v1/account/export', {}],
+    ['DELETE /v1/family/players/:id', { params: { id: kid.id }, body: { password: phone.password } as never }],
     ['DELETE /v1/account', { body: { password: phone.password } as never }],
     ['POST /v1/account/keep', {}],
     ['POST /v1/auth/logout', {}],
@@ -80,7 +81,7 @@ describe('a pause', () => {
     const before = await parent.ok('GET /v1/player');
     const tablet = await secondPhone(world, parent);
     const other = (await tablet.ok('GET /v1/sessions')).find((s) => s.current)!.id;
-    const out = waysOut(parent, other);
+    const out = waysOut(parent, await world.kid(parent), other);
     const ask = (phone: Phone, route: string) => {
       const [method, url] = route.split(' ') as [string, string];
       return phone.send(method, url.replaceAll(/:(id|x|y|sha256)/g, NOBODY), method === 'GET' ? undefined : {});
@@ -94,7 +95,7 @@ describe('a pause', () => {
     );
     expect(closed).toEqual(expect.arrayContaining(['POST /v1/gifts', 'POST /v1/friends', 'PATCH /v1/family']));
 
-    expect((await suspend(parent)).body).toEqual({ ok: true });
+    expect((await suspend(parent)).body).toEqual({ ok: true, letters: 0 });
     for (const route of closed) expect(await ask(parent, route), route).toMatchObject(PAUSED);
     for (const [route, options] of out) expect((await parent.call(route, options)).status, route).toBe(200);
 
@@ -102,7 +103,7 @@ describe('a pause', () => {
     const phone = await secondPhone(world, parent);
     expect(await phone.ok('GET /v1/me')).toMatchObject({ suspended: true });
     expect(await phone.call('GET /v1/player')).toMatchObject(PAUSED);
-    expect((await suspend(parent, false)).body).toEqual({ ok: true });
+    expect((await suspend(parent, false)).body).toEqual({ ok: true, letters: 0 });
     for (const route of closed) expect((await ask(phone, route)).error, route).not.toBe('suspended');
     expect(await phone.ok('GET /v1/player')).toEqual(before);
   });
@@ -174,8 +175,16 @@ describe('a pause', () => {
     expect(statuses(await Promise.all([suspend(parent, false, tom), suspend(parent, false, tom)]))).toEqual([200, 200]);
     await settle(parent, 'suspend', tom, 'Three accounts in turns');
     expect((await doneTo(parent.id)).slice(1)).toEqual([
-      { staff_id: tom.id, action: 'player.resume', detail: { reason: 'Plays around the clock' } },
-      { staff_id: tom.id, action: 'risk.suspend', detail: { note: 'Three accounts in turns' } },
+      {
+        staff_id: tom.id,
+        action: 'player.resume',
+        detail: { reason: 'Plays around the clock', why: expect.any(String), letters: 0 },
+      },
+      {
+        staff_id: tom.id,
+        action: 'risk.suspend',
+        detail: { note: 'Three accounts in turns', why: 'app', letters: 0 },
+      },
     ]);
     for (const answer of [await suspend(NOBODY), await settle(NOBODY, 'suspend'), await settle(NOBODY, 'clear')])
       expect(answer).toMatchObject({ status: 404, error: 'notFound' });
@@ -248,7 +257,7 @@ describe('the risk queue', () => {
     const parent = await world.parent();
     await collect(parent, 'forged', 'save');
     expect(await rowOf(parent)).toMatchObject({ risk: 60 });
-    expect((await settle(parent, 'clear', tom)).body).toEqual({ ok: true });
+    expect((await settle(parent, 'clear', tom)).body).toEqual({ ok: true, letters: 0 });
     expect(await rowOf(parent)).toBeUndefined();
     // the page of the player still tells what there was, for the next person who looks
     const seen = await look(parent);
@@ -264,13 +273,22 @@ describe('the risk queue', () => {
     expect([back!.risk, back!.signals.map((s) => s.rule)]).toEqual([60, ['forged', 'save']]);
   });
 
-  it('has nobody who is paused, and shows them again after the pause if nobody has said that they are harmless', async () => {
+  it('has whoever is paused behind the others, and shows them again after the pause if nobody has said that they are harmless', async () => {
     const [parent, other] = [await world.parent(), await world.parent()];
     for (const phone of [parent, other]) {
       await collect(phone, 'forged');
       await settle(phone, 'suspend');
-      expect(await rowOf(phone)).toBeUndefined();
+      world.clock.advance(1_000);
+      expect(await rowOf(phone)).toMatchObject({ suspended: true, pause: { why: 'app' } });
     }
+    const waiting = await world.parent();
+    await collect(waiting, 'forged');
+    const rows = await queue();
+    // whoever waits for a decision first, then the longest pause: they wait for an answer
+    expect(rows.map((r) => r.suspended)).toEqual(rows.map((r) => r.suspended).sort());
+    const since = rows.flatMap((r) => (r.pause ? [r.pause.at] : []));
+    expect(since).toEqual(since.toSorted((a, b) => a - b));
+    expect(rows.slice(-2).map((r) => r.playerId)).toEqual([parent.id, other.id]);
     await settle(other, 'clear');
     for (const phone of [parent, other]) await suspend(phone, false);
     expect(await rowOf(parent)).toMatchObject({ risk: 40, suspended: false });

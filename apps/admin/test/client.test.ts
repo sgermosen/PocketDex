@@ -25,13 +25,13 @@ describe('requests', () => {
     await client.call('GET /admin/api/players', { query: { query: 'a b&c', cursor: undefined } });
     await client.call('POST /admin/api/players/:id/suspend', {
       params: { id },
-      body: { suspended: true, reason: 'Three accounts in turns' },
+      body: { suspended: true, reason: 'Three accounts in turns', why: 'robot' },
     });
     const search = new URL(sent[1]!.url, 'http://console');
     expect([search.pathname, ...search.searchParams]).toEqual(['/admin/api/players', ['query', 'a b&c']]);
     expect(paths(sent).at(-1)).toBe(`POST /admin/api/players/${id}/suspend`);
     expect(sent[2]!.headers['content-type']).toBe('application/json');
-    expect(sent[2]!.init.body).toBe('{"suspended":true,"reason":"Three accounts in turns"}');
+    expect(sent[2]!.init.body).toBe('{"suspended":true,"reason":"Three accounts in turns","why":"robot"}');
     expect(server.store.players[0]!.suspended).toBe(true);
   });
 

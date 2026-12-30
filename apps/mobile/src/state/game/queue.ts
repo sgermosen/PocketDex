@@ -21,6 +21,7 @@ const LONGEST_WALK = 10 * MINUTE;
 const A_BREATH = 1_000;
 /** Whoever is mistaken by more than this has turned the day and not the hour. */
 const WRONG_DAY = 6 * HOUR;
+const NOBODY_KNOWS: Ahead = { ms: 0, isSure: false };
 /**
  * So much time lies before a command at least: the minutes that it says have passed. The server believes no more play than there was time.
  * A longer tick only says that the app has slept or that its clock has jumped.
@@ -110,54 +111,99 @@ export class CommandQueue {
    * The clock of this phone was ahead and has been corrected: nothing that is waiting can have happened later than now,
    * and the server refuses what comes from the future. The time between two commands stays as it was, or a whole walk would
    * have happened in one moment, and the server does not believe that either. aheadBy: by how much the clock was wrong, when that is
-   * known: whoever has played before supper and finds the network after it has not played in the quiet hours. When it is not sure, because
-   * the clock was put back by hand hours after the walk, whole days are tried first: then the hour was the right one.
+   * known: whoever has played before supper and finds the network after it has not played in the quiet hours.
+   *
+   * Somebody may have turned the clock more than once. Then this was right for the last part of the walk only, and the parts before it would
+   * lie before everything that the server knows of. So each part looks for its own time: see errorOf().
    *
    * A moved command remembers what the clock showed. The rules find those who were met there by it (Engine.seen), and count everything
    * else in the true time. Returns whether anything was changed.
    */
-  noLaterThan(now: number, { ms: aheadBy, isSure }: Ahead = { ms: 0, isSure: false }): boolean {
+  noLaterThan(now: number, aheadBy: Ahead = NOBODY_KNOWS): boolean {
+    const { entries } = this;
+    // a time that has not come yet is no time to hold on to
+    const floor = this.after <= now ? this.after : 0;
     let next = now;
-    let ahead = 0;
+    let guess = aheadBy;
     let changed = false;
-    for (let i = this.entries.length - 1; i >= 0; i--) {
-      const entry = this.entries[i]!;
-      // here is a pause that is longer than the clock was wrong, or everything before it was made with the right time
-      if (entry.at <= next) ahead = 0;
-      else {
-        const isFirst = !ahead;
-        ahead = Math.max(ahead, aheadBy, entry.at - next);
-        const days = Math.ceil(ahead / DAY) * DAY;
-        if (isFirst && !isSure && ahead > WRONG_DAY && this.hasRoom(i, days)) ahead = days;
+    for (let last = entries.length - 1; last >= 0; ) {
+      const { at } = entries[last]!;
+      if (at <= next) {
+        // made with the right time, or before a pause that is longer than the clock was wrong
+        next = at;
+        guess = NOBODY_KNOWS;
+        last--;
+        continue;
       }
-      if (ahead) {
-        changed = true;
+      const { ms, first } = this.errorOf(last, next, floor, guess);
+      for (const entry of entries.slice(first, last + 1)) {
         entry.shownAt ??= entry.at;
-        entry.at -= ahead;
+        entry.at -= ms;
       }
-      next = entry.at;
+      if (!first && entries[0]!.at < floor) this.closeUp(floor, last);
+      changed = true;
+      next = entries[first]!.at;
+      guess = NOBODY_KNOWS;
+      last = first - 1;
     }
-    if (ahead) this.notTooEarly();
+    if (changed) this.onlyTimeThatWas();
     return changed;
   }
 
-  /** Can the walk that ends here have been so much earlier? Not when it would have begun before something that came before it. */
-  private hasRoom(last: number, ahead: number): boolean {
-    for (let i = last; i > 0; i--) if (this.entries[i - 1]!.at <= this.entries[i]!.at - ahead) return true;
-    return this.entries[0]!.at - ahead >= this.after;
+  /**
+   * By how much was the clock wrong when the command `last` was made, and since which command? It happened before `next`. When nobody knows,
+   * whole days come first: whoever turns the day leaves the hour alone, and a walk of the afternoon does not end up in the quiet hours.
+   */
+  private errorOf(last: number, next: number, floor: number, guess: Ahead): { ms: number; first: number } {
+    const { entries } = this;
+    const least = entries[last]!.at - next;
+    const known = Math.max(guess.ms, least);
+    const days = (ms: number): number[] => (ms > WRONG_DAY ? [Math.ceil(ms / DAY) * DAY] : []);
+    for (const ms of guess.isSure ? [known] : [...days(known), known]) {
+      const first = this.beginOf(last, ms, floor);
+      if (first !== null) return { ms, first };
+    }
+    // the clock was turned in the longest pause, or once more after all of this
+    const pause = this.pauseIn(last, known, floor);
+    if (pause) return { ms: known, first: pause };
+    for (const ms of [...days(least), least]) {
+      const first = this.beginOf(last, ms, floor);
+      if (first !== null) return { ms, first };
+    }
+    return { ms: least, first: this.pauseIn(last, least, floor) };
   }
 
-  /**
-   * Somebody has put the clock forward more than once. What was played before the last time was moved too far then, by days before the
-   * walk began. The pause in which the clock was turned is the longest one there, so that one was not so long.
-   */
-  private notTooEarly(): void {
+  /** The first command of the walk that ends with `last` and was so much earlier. null = it would begin before something that the server knows. */
+  private beginOf(last: number, ms: number, floor: number): number | null {
     const { entries } = this;
-    if (entries.at(-1)!.at < this.after) return;
-    for (let missing = this.after - entries[0]!.at; missing > 0; missing = this.after - entries[0]!.at) {
+    for (let i = last; i > 0; i--) if (entries[i - 1]!.at <= entries[i]!.at - ms) return i;
+    return entries[0]!.at - ms >= floor ? 0 : null;
+  }
+
+  /** The command after the longest pause, if there is time enough before it for everything else. 0 = there is none. */
+  private pauseIn(last: number, ms: number, floor: number): number {
+    const { entries } = this;
+    let earliest = floor + timeOf(entries[0]!);
+    let longest = 0;
+    let after = 0;
+    for (let i = 1; i <= last; i++) {
+      const needs = timeOf(entries[i]!);
+      earliest += needs;
+      const pause = entries[i]!.at - entries[i - 1]!.at - needs;
+      if (pause <= longest || entries[i]!.at - ms < earliest) continue;
+      longest = pause;
+      after = i;
+    }
+    return after;
+  }
+
+  /** There is not enough time for all pauses: the longest ones become shorter, until nothing lies before the last thing that the server knows of. */
+  private closeUp(floor: number, last: number): void {
+    const { entries } = this;
+    for (let missing = floor - entries[0]!.at; missing > 0; missing = floor - entries[0]!.at) {
       let pause = 0;
       let longest = 0;
-      for (let i = 1; i < entries.length; i++) {
+      for (let i = 1; i <= last; i++) {
         const spare = entries[i]!.at - entries[i - 1]!.at - timeOf(entries[i]!);
         if (spare <= longest) continue;
         longest = spare;
@@ -165,13 +211,19 @@ export class CommandQueue {
       }
       // one thing has happened right after the other: there is no more room
       if (!pause) return;
-      const later = Math.min(missing, longest);
-      for (const entry of entries.slice(0, pause)) entry.at += later;
-      // and nobody has played in a time that never was
-      const next = entries[pause]!;
-      if (next.cmd.type === 'tick')
-        next.cmd = { ...next.cmd, activeMs: Math.min(next.cmd.activeMs, next.at - entries[pause - 1]!.at) };
+      for (const entry of entries.slice(0, pause)) entry.at += Math.min(missing, longest);
     }
+  }
+
+  /** The pause in which somebody has turned the clock was shorter than it seemed, and nobody has played in a time that never was. */
+  private onlyTimeThatWas(): void {
+    this.entries.forEach((entry, i) => {
+      const { cmd, at, shownAt } = entry;
+      const before = this.entries[i - 1];
+      if (cmd.type !== 'tick' || shownAt === undefined || !before) return;
+      const passed = Math.max(0, at - before.at);
+      if (cmd.activeMs > passed) entry.cmd = { ...cmd, activeMs: passed };
+    });
   }
 
   /** The next commands for the server. From now on they stay as they are. */
