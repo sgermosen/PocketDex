@@ -63,9 +63,9 @@ Everything about prices, limits and money back: [purchases and refunds](refunds.
 
 ## 7. When we pause a profile
 
-Only a person decides this, never a machine alone. We write to you and say why. We pause the profile that it is about: its friends, gifts, trades, purchases and Cheer-Offs
-together have to wait, and nothing gets lost. When it is serious, we pause all profiles of a family. You think we are wrong? Answer us. Somebody looks at it again and
-replies within 14 days. You can export and delete your data also during a pause.
+Only a person decides this, never a machine alone. We write to you and say why. We pause the profile that it is about: its gifts, trades, purchases and Cheer-Offs together
+have to wait. Friends stay friends, and nothing that you bought gets lost. When it is serious, we pause all profiles of a family. You think we are wrong? Answer us.
+Somebody looks at it again and replies within 14 days. You can export and delete your data also during a pause.
 
 ## 8. When something does not work
 

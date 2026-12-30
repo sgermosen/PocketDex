@@ -63,9 +63,9 @@ Todo sobre precios, límites y devoluciones: [compras y devoluciones](refunds.md
 
 ## 7. Cuándo pausamos un perfil
 
-Esto lo decide solo una persona, nunca una máquina sola. Te escribimos y te decimos por qué. Pausamos el perfil del que se trata: sus amistades, regalos, intercambios,
-compras y Duelos de Ánimos en grupo tienen que esperar, y no se pierde nada. Si es grave, pausamos todos los perfiles de una familia. ¿Crees que nos equivocamos? Contéstanos.
-Alguien lo mira otra vez y responde en 14 días. También durante una pausa puedes exportar y borrar tus datos.
+Esto lo decide solo una persona, nunca una máquina sola. Te escribimos y te decimos por qué. Pausamos el perfil del que se trata: sus regalos, intercambios, compras y Duelos
+de Ánimos en grupo tienen que esperar. Las amistades se quedan, y nada de lo que compraste se pierde. Si es grave, pausamos todos los perfiles de una familia. ¿Crees que nos
+equivocamos? Contéstanos. Alguien lo mira otra vez y responde en 14 días. También durante una pausa puedes exportar y borrar tus datos.
 
 ## 8. Cuando algo no funciona
 
