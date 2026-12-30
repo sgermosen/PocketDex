@@ -3,8 +3,9 @@
  * Empty places make curious: never how many are missing, never "only until", and nobody is sent out.
  */
 export const album = {
-  friends: { one: '{count} Brumigo lives in your album', other: '{count} Brumigos live in your album' },
-  nobody: 'Here is room for all your friends',
+  // both stand in one line between the arrows of the smallest phone
+  friends: { one: '{count} Brumigo lives here', other: '{count} Brumigos live here' },
+  nobody: 'Room for all your friends',
   bookmarks: 'Bookmarks',
   festivals: 'Festivals',
   /** Of a festival that is switched off: its name is not in the content then. */

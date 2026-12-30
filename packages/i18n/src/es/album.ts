@@ -3,7 +3,7 @@ import type { album as source } from '../en/album.ts';
 import type { Translation } from '../types.ts';
 
 export const album = {
-  friends: { one: '{count} Brumigo vive en tu álbum', other: '{count} Brumigos viven en tu álbum' },
+  friends: { one: '{count} Brumigo vive aquí', other: '{count} Brumigos viven aquí' },
   nobody: 'Aquí caben todos tus amigos',
   bookmarks: 'Marcapáginas',
   festivals: 'Festivales',
