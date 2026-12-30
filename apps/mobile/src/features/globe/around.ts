@@ -33,18 +33,22 @@ function best<T extends { key: string; pos: Vec2 }>(
   return first;
 }
 
+/**
+ * Picked by its picture a moment ago, with a Cloud Ride or a Memory Lantern: a child who greets somebody else now has lost its visitor.
+ * Whoever walks on without a hello hears about the others again.
+ */
+const isVisitor = ({ spawn, pos }: Neighbour, keeper: Vec2): boolean =>
+  'atHome' in spawn && spawn.atHome === true && distance(pos, keeper) <= interactM;
+
 export function aroundOf(
   { near, wells, pos }: { near: readonly Neighbour[]; wells: readonly WellPlace[]; pos: Vec2 },
   chosen: string | null,
 ): Around {
+  // a heap of snow is a surprise: nobody talks about it before it is open
+  const seen = near.filter(({ hidden }) => !hidden);
+  const wanted = seen.find(({ key }) => key === chosen) ?? seen.find((one) => isVisitor(one, pos));
   return {
-    // a heap of snow is a surprise: nobody talks about it before it is open
-    creature: best(
-      near.filter(({ hidden }) => !hidden),
-      pos,
-      chosen,
-      ({ from }) => from.kind === 'personal',
-    ),
+    creature: best(seen, pos, wanted?.key ?? null, ({ from }) => from.kind === 'personal'),
     well: best(wells, pos, chosen, ({ at }) => at.kind === 'walkby'),
   };
 }

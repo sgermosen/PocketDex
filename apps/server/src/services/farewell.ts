@@ -14,10 +14,11 @@ import type { Base } from './base.ts';
 import type { Consents, Member } from './consents.ts';
 import type { Families } from './families.ts';
 import type { FamilyNews } from './family-news.ts';
-import { goneMail, inactivityMail, leavingMail, readerOf } from './letters.ts';
+import { goneMail, inactivityMail, leavingMail, mayHear, readerOf } from './letters.ts';
 import type { Notices } from './notices.ts';
 import type { Outbox } from './outbox.ts';
 import type { PlayerSession, Sessions } from './sessions.ts';
+import { signal } from './signals.ts';
 
 /** To change one's mind. */
 export const GRACE_DAYS = 14;
@@ -103,10 +104,28 @@ export class Farewell {
     if (account.deleteAfter !== null) return { deleteAfter: account.deleteAfter };
     const deleteAfter = this.base.clock.now() + GRACE_DAYS * DAY;
     const reader = readerOf(account);
-    const { staying } = await this.others(t, familyId, playerId);
+    const { staying, awake } = await this.others(t, familyId, playerId);
     await this.outbox.add(t, staying ? leavingMail(reader, { deleteAfter }) : deletionMail(reader, { deleteAfter }));
     await t.query('UPDATE accounts SET delete_after = $2 WHERE player_id = $1', [playerId, deleteAfter]);
+    if (!awake) await this.askSupport(t, { playerId, familyId }, staying > 0);
     return { deleteAfter };
+  }
+
+  /**
+   * Children stay, but nobody who may decide about them; or somebody who is paused takes the whole family along, with
+   * everything that the pause is about. A person of our team looks at it before the 14 days are over. The words stand in
+   * the export of this grown-up, too.
+   */
+  private async askSupport(t: Tx, { playerId, familyId }: Member, familyStays: boolean): Promise<void> {
+    const [row] = await t.query<{ paused: boolean; kids: number }>(
+      `SELECT p.suspended AS paused, (SELECT count(*) FROM players WHERE family_id = $2 AND role = 'kid') AS kids
+       FROM players p WHERE p.id = $1`,
+      [playerId, familyId],
+    );
+    const why = familyStays
+      ? row!.kids > 0 && 'no other grown-up can decide about the children at the moment'
+      : row!.paused && 'the account is paused, and the whole family would go';
+    if (why) await signal(t, playerId, 'leaving', why, this.base.clock.now());
   }
 
   async keep(session: PlayerSession): Promise<void> {
@@ -120,6 +139,7 @@ export class Farewell {
       await this.accounts.endLinks(t, 'leave', session.playerId);
       if (account.delete_after === null) return;
       await t.query('UPDATE accounts SET delete_after = NULL WHERE player_id = $1', [session.playerId]);
+      await t.query("DELETE FROM signals WHERE player_id = $1 AND rule = 'leaving'", [session.playerId]);
       // the days of an address that nobody has confirmed may be over by now: they begin again, with a link that works
       if (this.mustConfirm) await this.accounts.renewLink(t, session.playerId);
     });
@@ -127,12 +147,18 @@ export class Farewell {
 
   /**
    * Grown-ups of the family besides this one: all of them, and those on whom a letter can count. Who has asked to leave
-   * is not one of them, and neither is somebody whose address is not confirmed: we may forget them any day.
+   * is not one of them, and neither is somebody whose address is not confirmed: we may forget them any day. `awake` are
+   * those of them who are not paused, so they can do everything for the children.
    */
-  private async others(t: Queryable, familyId: string, playerId: string): Promise<{ all: number; staying: number }> {
-    const [row] = await t.query<{ all: number; staying: number }>(
-      `SELECT count(*) AS "all",
-              count(*) FILTER (WHERE a.delete_after IS NULL AND (a.verified_at IS NOT NULL OR NOT $3)) AS staying
+  private async others(
+    t: Queryable,
+    familyId: string,
+    playerId: string,
+  ): Promise<{ all: number; staying: number; awake: number }> {
+    const stays = 'a.delete_after IS NULL AND (a.verified_at IS NOT NULL OR NOT $3)';
+    const [row] = await t.query<{ all: number; staying: number; awake: number }>(
+      `SELECT count(*) AS "all", count(*) FILTER (WHERE ${stays}) AS staying,
+              count(*) FILTER (WHERE ${stays} AND NOT p.suspended) AS awake
        FROM accounts a JOIN players p ON p.id = a.player_id WHERE p.family_id = $1 AND p.id <> $2`,
       [familyId, playerId, this.mustConfirm],
     );
@@ -152,7 +178,7 @@ export class Farewell {
     await this.base.db.tx(async (t) => {
       await this.families.lock(t, session.familyId);
       await this.families.needVerified(t, session.playerId);
-      await this.needSay(t, session);
+      await this.families.needSay(t, session);
       const [kid] = await t.query<{ role: string; nickname: string }>(
         'SELECT role, nickname FROM players WHERE id = $1 AND family_id = $2',
         [kidId, session.familyId],
@@ -163,15 +189,6 @@ export class Farewell {
       await this.consents.tellDeleted(t, { playerId: kidId, nickname: kid.nickname });
       await this.eraseMember(t, { playerId: kidId, familyId });
     });
-  }
-
-  /**
-   * A parent who is paused keeps this right when nobody else in the family can use it. Otherwise the other grown-up decides:
-   * it cannot be undone, and the pause may be there because of this grown-up.
-   */
-  private async needSay(t: Tx, session: PlayerSession): Promise<void> {
-    const [paused] = await t.query('SELECT 1 FROM players WHERE id = $1 AND suspended', [session.playerId]);
-    if (paused && (await this.families.hasOtherGrownUp(t, session))) throw refuse('suspended');
   }
 
   // ---------------------------------------------------------------- the end
@@ -265,7 +282,11 @@ export class Farewell {
     const { all, staying } = await this.others(t, familyId, playerId);
     const last = all === 0;
     if (last) await this.eraseFamily(t, familyId);
-    else await this.eraseMember(t, { playerId, familyId });
+    else {
+      // a child who has played on this phone would stay on it. The own phone of the child goes on
+      await this.sessions.endKidsBeside(t, [playerId]);
+      await this.eraseMember(t, { playerId, familyId });
+    }
     if (reader) await this.outbox.add(t, goneMail(reader, { family: last, othersStay: staying > 0 }));
     return last ? 'families' : 'members';
   }
@@ -287,7 +308,7 @@ export class Farewell {
         ]);
         if (count === 0) return;
         const adults = await t.query<{ id: string }>(
-          'SELECT p.id FROM players p JOIN accounts a ON a.player_id = p.id WHERE p.family_id = $1',
+          `SELECT p.id FROM players p JOIN accounts a ON a.player_id = p.id WHERE p.family_id = $1 AND ${mayHear('p')}`,
           [id],
         );
         for (const adult of adults) {

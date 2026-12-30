@@ -65,4 +65,9 @@ Other numbers of keys change nothing: only one can be used a day, and there are 
 
 **Looked at (15:22 UTC):** the card of the pack, the rules for refunds and the terms in both languages on small, phone and tablet, the card with large letters as well, and the pages *Shop*, *Offers*, *Items* and *Numbers* of the console, light and dark. The two tests of `e2e/store.spec.ts` that touch the pack are green.
 
-**Next:** buy the pack once in the real app (no browser test does, their server does not sell it), the last runs, `npm run check`.
+**What is sold for a day at home works at home** (15:36 UTC). Buying the pack in the real app and using it showed two faults in finished tasks (T-044, T-031), in files that nobody holds. Both are repaired here, because they belong to what the family has paid for:
+- Before the lantern is awake, a Cloud Ride said "First we go for a walk", with a shoe. Now the bag says "First we wake the lantern. We can stay at home.", for the Memory Lantern as well (`features/bag/use.ts`: everything out of the pocket *For rainy days*)
+- After the child had picked its visitor, the globe talked about whoever stood closest, and "Say hello" greeted that one. Now the visitor comes first, for as long as the keeper is within reach of it (45 m, `features/globe/around.ts`). Further on the others have their turn again: nobody has to say hello
+- `e2e/bag.spec.ts`, "on a rainy day a Cloud Ride sends nobody outside", plays all of it with 0 m on the counter
+
+**Next:** the last browser runs (the bag, and the scratch test that buys the pack: no lasting test can, their server does not sell it), the last unit tests, `npm run check`.

@@ -308,7 +308,10 @@ test('big buttons need no shaking, and a voice says what the picture means', asy
   await hears(/^One parcel a day for each person/);
 });
 
-test('the double tap of a screen reader opens a parcel', async ({ game: mum, anotherPhone }) => {
+test('the double tap of a screen reader opens a parcel, and the ear knows when one has gone', async ({
+  game: mum,
+  anotherPhone,
+}) => {
   await mum.open();
   const kid = await mumAndKid(mum, anotherPhone);
   await give(mum, await playerOf(kid), 'cheer');
@@ -317,6 +320,19 @@ test('the double tap of a screen reader opens a parcel', async ({ game: mum, ano
   await expect(news(kid, 'Once more!'), 'whoever cannot see it is told').toBeVisible();
   await doubleTap(at(kid, 'parcel'));
   await expect(kid.text('Hooray!')).toBeVisible();
+
+  // and whoever packs one by ear hears that it has gone, not only where this is
+  await at(kid, 'lovely').click();
+  await at(kid, 'emote-hi').click();
+  await at(kid, 'next').click();
+  await kid.do((g) => void g.ears());
+  await at(kid, 'send').click();
+  const told: string[] = [];
+  const last = async () => {
+    told.push(...(await kid.do((g) => g.ears())));
+    return told.at(-1);
+  };
+  await expect.poll(last).toBe('> Off it goes!');
 });
 
 test('without an account there is one letter for the grown-up', async ({ game }) => {

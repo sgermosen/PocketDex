@@ -31,9 +31,9 @@ const BENT = radians(30);
 
 /** Everything else hangs on these, and wheels must not be turned by the ground. */
 const isStiff = ({ bone }: Joint): boolean =>
-  ['ground', 'root', 'body', 'head'].includes(bone.name) ||
-  bone.kind === 'foot' ||
-  [bone.move].flat(2).includes('spin');
+  ['root', 'body', 'head'].includes(bone.name) || bone.kind === 'foot' || [bone.move].flat(2).includes('spin');
+/** Rugs, puddles and slippers: they lie there and never move. */
+const lies = ({ bone }: Joint): boolean => bone.name === 'ground';
 
 const leaning = (clip: Clip, share: number): Clip => ({
   ...clip,
@@ -45,7 +45,7 @@ const leaning = (clip: Clip, share: number): Clip => ({
 
 /** How far the stiff parts get below the ground. */
 function depthOf({ poses }: SampledClip, skeleton: Skeleton, skin: Skin, ground: number): number {
-  const stiff = skeleton.joints.flatMap((joint, i) => (isStiff(joint) && joint.bone.name !== 'ground' ? [i] : []));
+  const stiff = skeleton.joints.flatMap((joint, i) => (isStiff(joint) ? [i] : []));
   let lowest = ground;
   // every third moment is enough to find out how much a creature may lean
   for (let frame = 0; frame < poses.length; frame += 3) {
@@ -112,7 +112,7 @@ function lift(poses: JointPose[], skeleton: Skeleton, skin: Skin, line: number):
     const frames = carry(skeleton, poses);
     let lowest = line;
     joints.forEach((joint, i) => {
-      if (joint.bone.name === 'ground' || (stiffOnly && !isStiff(joint))) return;
+      if (lies(joint) || (stiffOnly && !isStiff(joint))) return;
       lowest = Math.min(lowest, lowestOn(skin, i, frames)?.[1] ?? line);
     });
     if (lowest >= line) return false;
@@ -122,7 +122,7 @@ function lift(poses: JointPose[], skeleton: Skeleton, skin: Skin, line: number):
   };
   raise(true);
   joints.forEach((joint, i) => {
-    if (!isStiff(joint)) bend(poses, i, skeleton, skin, line);
+    if (!isStiff(joint) && !lies(joint)) bend(poses, i, skeleton, skin, line);
   });
   raise(false);
 }

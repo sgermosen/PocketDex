@@ -28,7 +28,7 @@ export const bag = {
   asleepInside: 'Adentro duerme {name}.',
   why: {
     walk: 'Primero vamos de paseo. Después te ayuda.',
-    home: 'Primero despertamos el farol. Podemos quedarnos en casa.',
+    home: 'Primero despertamos el farol. Se puede desde casa.',
     full: 'Tu farol está lleno hasta el borde. Queda para otro momento.',
     gate: 'Ahora no hay ninguna puerta que abrir. Queda para otro día.',
     visitors: 'Alguien ya te está esperando. Primero, un saludo.',

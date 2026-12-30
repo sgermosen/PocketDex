@@ -21,7 +21,7 @@ import { newId } from '../lib/ids.ts';
 import { APPROVAL_TEXTS } from './approval-texts.ts';
 import type { Approvals, Desk } from './approvals.ts';
 import type { Base } from './base.ts';
-import { dangerIn, iso } from './export.ts';
+import { iso, wasPaused } from './export.ts';
 import type { Families } from './families.ts';
 import type { Friendship, FriendshipRow, Side, Voice } from './friends-table.ts';
 import {
@@ -405,11 +405,11 @@ export class Friends {
   /**
    * Friendships that have ended: only from which day until which. Who has ended it is about the other family, and so we
    * leave it out, like the name (Art. 15(4) GDPR). Whoever asks us sees that there is a line, and what it is for.
-   * Nothing at all in a family that we have paused because somebody could be in danger: the days alone would show there
-   * who has cut a contact.
+   * Nothing at all in a family that we have paused: somebody in it could be in danger, and the days alone would show who
+   * has cut a contact.
    */
   async storedEnded(db: Queryable, playerId: string): Promise<unknown[]> {
-    if (await dangerIn(db, playerId)) return [];
+    if (await wasPaused(db, playerId)) return [];
     const rows = await db.query<{ since: number; ended_at: number }>(
       'SELECT since, ended_at FROM ended_friendships WHERE a_id = $1 OR b_id = $1 ORDER BY since, id',
       [playerId],

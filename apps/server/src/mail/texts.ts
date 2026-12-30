@@ -38,6 +38,8 @@ export interface ConsentFacts {
   version: string;
   /** The reader said this yes. false: a grown-up did who has left the family since. */
   yours: boolean;
+  /** That one has not left, but cannot decide at the moment. */
+  stillThere?: boolean;
   operator?: string;
 }
 

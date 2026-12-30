@@ -189,8 +189,8 @@ export class Pauses {
   }
 
   /**
-   * A line about a danger also holds the family: the export of everybody in it keeps silent for as long as the line is
-   * there, also when the player it is about has left (export.ts).
+   * Each line also holds the family: the export of everybody in it leaves out the same for as long as the line is there,
+   * also when the player it is about has left (export.ts).
    */
   private note(
     t: Tx,
@@ -202,7 +202,7 @@ export class Pauses {
     return this.p.audit.write(t, { staff }, action, id, {
       ...words,
       ...(why ? { why } : {}),
-      ...(why === 'danger' ? { family: familyId } : {}),
+      family: familyId,
       ...more,
     });
   }
