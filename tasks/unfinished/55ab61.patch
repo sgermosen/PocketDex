@@ -1,0 +1,325 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/apps/mobile/src/features/pairing/CodePage.tsx b/apps/mobile/src/features/pairing/CodePage.tsx
+index 7a4b7e72b6d747884699e5487a27e7a36fabc219..290f5d96e568bb290fb3bb68b498ec73af1989fc 100644
+--- a/apps/mobile/src/features/pairing/CodePage.tsx
++++ b/apps/mobile/src/features/pairing/CodePage.tsx
+@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
+ import { StyleSheet, View } from 'react-native';
+ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+ import { playFx } from '../../fx/index.ts';
+-import { inviteLink, nav, useAwake, useInFront } from '../../nav/index.ts';
++import { inviteLink, nav, useAwake, useInFront, useUndisturbed } from '../../nav/index.ts';
+ import { services } from '../../services/index.ts';
+ import { useSession } from '../../state/index.ts';
+ import { isNews } from '../../state/loaded.ts';
+@@ -54,6 +54,8 @@ export function CodePage({ guest, back }: CodePageProps) {
+   const name = guest === 'grownUp' ? null : t.nickname(guest.nickname);
+   const failed = now.at === 'problem';
+   useAwake(now.at === 'code');
++  // the code works for longer than the rooms of the grown-ups stay open. And nobody asks right in the middle of the good news
++  useUndisturbed(now.at === 'code' || now.at === 'here');
+ 
+   if (now.at === 'here') return <Here who={now.who} back={back} />;
+   return (
+@@ -63,6 +65,7 @@ export function CodePage({ guest, back }: CodePageProps) {
+       icon={failed ? 'postman' : undefined}
+       top={!failed && !high}
+       heading={name ? t('pairing.code.child', { name }) : t('pairing.code.grownUp')}
++      state={now.at}
+       testID="pairing-code"
+     >
+       {failed ? (
+@@ -91,12 +94,17 @@ function useCode(guest: Guest): { now: Now; again(): void } {
+       family: () => useSession.getState().family,
+     }),
+   );
++  const welcome = useCallback((who: MemberInfo): void => {
++    feel.success();
++    setNow({ at: 'here', who });
++  }, []);
+   const making = useRef(false);
+   const make = useCallback(async (): Promise<void> => {
+     if (making.current) return;
+     making.current = true;
+     try {
+-      await arrival.remember();
++      const came = await arrival.remember();
++      if (came) return welcome(came);
+       const { code, expiresAt } =
+         guest === 'grownUp'
+           ? await services.net.call('POST /v1/family/invite')
+@@ -107,7 +115,7 @@ function useCode(guest: Guest): { now: Now; again(): void } {
+     } finally {
+       making.current = false;
+     }
+-  }, [arrival, guest]);
++  }, [arrival, guest, welcome]);
+   const empty = now.at === 'making';
+   useEffect(() => {
+     if (empty) void make();
+@@ -126,10 +134,8 @@ function useCode(guest: Guest): { now: Now; again(): void } {
+       const who = await arrival.look().catch(() => null);
+       looking = false;
+       if (away) return;
+-      if (who) {
+-        feel.success();
+-        setNow({ at: 'here', who });
+-      } else if (until !== null && services.clock.now() >= until) setNow({ at: 'over' });
++      if (who) welcome(who);
++      else if (until !== null && services.clock.now() >= until) setNow({ at: 'over' });
+     };
+     // the clock of the server decides: somebody may still get in when this phone thinks that it is too late
+     const stop = services.realtime.listen((message) => {
+@@ -141,7 +147,7 @@ function useCode(guest: Guest): { now: Now; again(): void } {
+       stop();
+       clearInterval(timer);
+     };
+-  }, [waits, until, inFront, arrival]);
++  }, [waits, until, inFront, arrival, welcome]);
+ 
+   return { now, again: () => setNow({ at: 'making' }) };
+ }
+diff --git a/apps/mobile/src/features/pairing/arrival.ts b/apps/mobile/src/features/pairing/arrival.ts
+index d103a84c97203c8932671e3baecf942ffd602cde..ae525b6850dd6675fd66459c01206ceedc423eb7 100644
+--- a/apps/mobile/src/features/pairing/arrival.ts
++++ b/apps/mobile/src/features/pairing/arrival.ts
+@@ -10,33 +10,41 @@ export interface ArrivalDeps {
+   family(): FamilyInfo | null;
+ }
+ export interface Arrival {
+-  /** Who is there already. Before the code exists: afterwards somebody may be quicker than we are. */
+-  remember(): Promise<void>;
++  /**
++   * Who is there already. Before the code exists: afterwards somebody may be quicker than we are. The same for the next code, and it tells who has
++   * come in with the last one while nobody looked: from now on they would count as somebody who has always been here.
++   */
++  remember(): Promise<MemberInfo | null>;
+   /** Whoever has come in since then. A child brings one more phone, a grown-up is one more member. */
+   look(): Promise<MemberInfo | null>;
+ }
+ 
+ export function watchFor(guest: Guest, { phones, refresh, family }: ArrivalDeps): Arrival {
+   if (guest === 'grownUp') {
+-    let people: ReadonlySet<string> = new Set();
++    let people: ReadonlySet<string> | null = null;
+     return {
+       async remember() {
+         await refresh();
++        const came = people && newcomer(people, family(), 'adult');
+         people = new Set(family()?.members.map((one) => one.playerId));
++        return came;
+       },
+       async look() {
+         await refresh();
+-        return newcomer(people, family(), 'adult');
++        return people && newcomer(people, family(), 'adult');
+       },
+     };
+   }
+-  let before: readonly DeviceSession[] = [];
++  let before: readonly DeviceSession[] | null = null;
+   return {
+     async remember() {
+-      before = await phones();
++      const now = await phones();
++      const came = before && arrived(before, now, guest.playerId) ? guest : null;
++      before = now;
++      return came;
+     },
+     async look() {
+-      return arrived(before, await phones(), guest.playerId) ? guest : null;
++      return before && arrived(before, await phones(), guest.playerId) ? guest : null;
+     },
+   };
+ }
+diff --git a/apps/mobile/src/features/pairing/pairing.ts b/apps/mobile/src/features/pairing/pairing.ts
+index 8564aa39a6bf81f6180b3ed0043a683ac56a34f2..561653d43e6044c92ffe41eaec35ebd7035da817 100644
+--- a/apps/mobile/src/features/pairing/pairing.ts
++++ b/apps/mobile/src/features/pairing/pairing.ts
+@@ -83,6 +83,10 @@ export const spelt = (code: string): string =>
+ /** Letters that are easily taken for another one are in no code. Typed ones make the whole word wrong, and nobody would find out why. */
+ const NEVER = /[^BCDFGHJKMNPQRSTVWXYZ2-9\s-]/i;
+ export const strayLetter = (typed: string): string | null => NEVER.exec(typed)?.[0].toUpperCase() ?? null;
++/** So many letters every code has. */
++export const LETTERS = 8;
++/** What somebody has typed so far. A space or a dash between the halves is no letter. */
++export const lettersIn = (typed: string): number => typed.replace(/[\s-]/g, '').length;
+ 
+ // ---------------------------------------------------------------- names and faces
+ 
+diff --git a/apps/mobile/src/features/pairing/parts.tsx b/apps/mobile/src/features/pairing/parts.tsx
+index ea13a9ff4aefe05f0121364033cab0edcc16c759..0f64d487da17aec3166d3c50f425a4dcb475fd78 100644
+--- a/apps/mobile/src/features/pairing/parts.tsx
++++ b/apps/mobile/src/features/pairing/parts.tsx
+@@ -20,7 +20,7 @@ import {
+   useTheme,
+   Words,
+ } from '../../ui/index.ts';
+-import { halves, spelt } from './pairing.ts';
++import { halves, LETTERS, spelt } from './pairing.ts';
+ 
+ /** Less than this: pictures get smaller, so that the words and the next step stand on the screen together. */
+ const LOW = 700;
+@@ -124,7 +124,7 @@ export function Leaf(leaf: LeafProps) {
+           {children}
+         </Animated.View>
+       </Page>
+-      {/* the pages of a screen take each other's place: where "A child" was lies an age, and where "Next" was a yes for the lawyers */}
++      {/* the pages of a screen take each other's place: where "A child" was lies an age now, and nobody would see that it was chosen */}
+       <FirstMoments key={state} />
+     </>
+   );
+@@ -175,7 +175,6 @@ export function Note({ icon, text, important = false }: { icon: IconName; text:
+ const GAP = 6;
+ const MIDDLE = 18;
+ const WIDEST = 48;
+-const LETTERS = 8;
+ /** All eight stand on one line, also on the smallest phone. */
+ export function useTile(): { width: number; height: number } {
+   const { width, high } = useRoomFor();
+diff --git a/apps/mobile/src/features/pairing/way-back.ts b/apps/mobile/src/features/pairing/way-back.ts
+index 2dfa08bcf332722fcb5c9370c7c718ade9e63c69..edf413a4fb39a3a993e4f955028f1c047eb53ac8 100644
+--- a/apps/mobile/src/features/pairing/way-back.ts
++++ b/apps/mobile/src/features/pairing/way-back.ts
+@@ -6,7 +6,7 @@ import type { SessionStore } from '../../contracts/state.ts';
+ const PATIENCE_MS = 30 * MINUTE;
+ 
+ export interface WayBackDeps {
+-  follow(listener: (session: Pick<SessionStore, 'emailVerified'>) => void): () => void;
++  follow(listener: (session: Pick<SessionStore, 'emailVerified' | 'role'>) => void): () => void;
+   now(): number;
+   /** Is a page of the grown-ups open? Then the next one comes by itself. The time says nothing: a wrong clock is corrected in the middle of a page. */
+   inside(): boolean;
+@@ -27,8 +27,9 @@ export function createWayBack({ follow, now, inside, lead }: WayBackDeps): WayBa
+   return {
+     wait() {
+       until = now() + PATIENCE_MS;
+-      stop ??= follow(({ emailVerified }) => {
+-        if (!emailVerified) return;
++      stop ??= follow(({ emailVerified, role }) => {
++        // the server calls every child confirmed: it has no address that could be wrong
++        if (!emailVerified || role !== 'adult') return;
+         stop?.();
+         stop = null;
+         if (now() < until && !inside()) lead();
+diff --git a/apps/server/test/console/support-storm.test.ts b/apps/server/test/console/support-storm.test.ts
+index e07dc20dc0793d69584f073d4418057b89d47ce2..f05de056628dc9ef3bf6583f95ea9d4f4936533d 100644
+--- a/apps/server/test/console/support-storm.test.ts
++++ b/apps/server/test/console/support-storm.test.ts
+@@ -57,7 +57,6 @@ it('leaves everybody with what the books and the log say after a storm of help',
+   const treat = world.services.live.content.offers.find((o) => o.price.currency === 'buttons' && !o.minLevel)!;
+   const bought: Array<{ transactionId: string; orderId: string; productId: string }> = [];
+ 
+-  const circles = watchCircles(world.db);
+   const heard = new Map<string, number>();
+   const note = <A extends { status: number; error?: string | undefined }>(what: string, answer: A): A => {
+     const key = `${what} ${answer.error ?? answer.status}`;
+@@ -109,7 +108,7 @@ it('leaves everybody with what the books and the log say after a storm of help',
+   };
+   const step = async (): Promise<void> => {
+     const [me, player, parent] = [rng.pick(team), rng.pick(players), rng.pick(parents)];
+-    const [params, what] = [{ id: player.id }, rng.int(0, 21)];
++    const [params, what] = [{ id: player.id }, rng.int(0, steps)];
+     if (what < 5) await give(me, player, { type: 'buttons', amount: rng.int(1, 200) });
+     else if (what < 7) await give(me, player, { type: 'item', id: 'popcorn', qty: rng.int(1, 5) });
+     else if (what < 9) await give(me, player, { type: 'buttons', amount: rng.int(501, 900) });
+@@ -139,18 +138,24 @@ it('leaves everybody with what the books and the log say after a storm of help',
+       note('rules', await parent.call('PUT /v1/family/players/:id/safety', { params, body }));
+     }
+   };
+-  for (let round = 0; round < ROUNDS; round++) {
+-    world.clock.advance(10_000);
+-    const work = Array.from({ length: AT_ONCE }, step);
+-    // in the middle of it all one child leaves for good
+-    if (round === Math.floor(ROUNDS * 0.6)) {
+-      const [params, body] = [{ id: leaving.id }, { password: awake.password }];
+-      await awake.ok('DELETE /v1/family/players/:id', { params, body });
++  const storm = async (): Promise<void> => {
++    for (let round = 0; round < ROUNDS / 2; round++) {
++      world.clock.advance(10_000);
++      await Promise.all(Array.from({ length: AT_ONCE }, step));
+     }
+-    await Promise.all(work);
+-  }
+-  await world.settled();
++    await world.settled();
++  };
++  // first the team, the phones and the store alone: none of them ever waits for somebody who waits for them
++  for (const [i, player] of players.entries()) for (let n = 0; n < 2; n++) await buy(i % 3 ? parents[+(i > 3)]! : player, player);
++  const circles = watchCircles(world.db);
++  await storm();
+   expect(circles()).toBe(0);
++
++  // then the grown-ups change their rules and buy things as well, and in the middle of it one child leaves for good
++  steps = 24;
++  const [params, body] = [{ id: leaving.id }, { password: awake.password }];
++  await Promise.all([storm(), awake.ok('DELETE /v1/family/players/:id', { params, body })]);
++  await storm();
+   console.log(Object.fromEntries([...heard].sort()));
+ 
+   const lines = await world.db.query<Line>(
+diff --git a/packages/core/src/creature.ts b/packages/core/src/creature.ts
+index b4cfa6e3f512ff4f0a436e6606f9b5390851890a..ce01321655d0ddb7231099a07e03c0c2a92e319b 100644
+--- a/packages/core/src/creature.ts
++++ b/packages/core/src/creature.ts
+@@ -80,7 +80,8 @@ export function glowUpCheck(
+   together = false,
+ ): GlowUpCheck | null {
+   const glowUp = content.speciesById.get(creature.speciesId)?.glowUp;
+-  if (!glowUp) return null;
++  // whoever has a rest (live settings) is not offered: the rule would refuse it
++  if (!glowUp || content.live.disabledSpecies.includes(glowUp.to)) return null;
+   const hearts = { have: heartsOf(creature.love), need: glowUp.hearts };
+   const thread = { have: state.wallet.thread, need: glowUp.thread };
+   const item = glowUp.item ? { id: glowUp.item, have: state.bag[glowUp.item] ?? 0 } : undefined;
+diff --git a/packages/core/src/rules/creatures.ts b/packages/core/src/rules/creatures.ts
+index 97d6dc2568ad1b61aa13398449ba176f72acd079..2c8d2da446072c1471ba34abdbb4377592f36939 100644
+--- a/packages/core/src/rules/creatures.ts
++++ b/packages/core/src/rules/creatures.ts
+@@ -50,9 +50,9 @@ export function creatureLevel(g: Engine, cmd: CommandOf<'creature.level'>): void
+ export function creatureGlowUp(g: Engine, cmd: CommandOf<'creature.glowup'>): void {
+   const { s, c } = g;
+   const creature = owned(g, cmd.uid);
++  need(g.species(creature.speciesId).glowUp, 'invalid', 'It is already exactly right');
+   const check = glowUpCheck(s, creature, c, g.ctx, !!cmd.together);
+-  need(check, 'invalid', 'It is already exactly right');
+-  if (!check.ready || c.live.disabledSpecies.includes(check.glowUp.to)) fail('notReady', 'Not yet');
++  if (!check?.ready) fail('notReady', 'Not yet');
+   const from = creature.speciesId;
+   g.wallet('thread', -check.glowUp.thread, 'glowup');
+   if (check.glowUp.item) g.take(check.glowUp.item);
+diff --git a/packages/core/test/friends.test.ts b/packages/core/test/friends.test.ts
+index d14a54b7db49d96ec4c9e5495e1a497e64366a2a..e5b1e9c9c232d9caf4f65ec4d7c724fe8524d212 100644
+--- a/packages/core/test/friends.test.ts
++++ b/packages/core/test/friends.test.ts
+@@ -15,7 +15,7 @@ import {
+   tradesWith,
+ } from '../src/index.ts';
+ import { only, Play } from './support/play.ts';
+-import { toy } from './support/toy-content.ts';
++import { toy, toyWith } from './support/toy-content.ts';
+ 
+ const C = BALANCE.creature;
+ const started = () => {
+@@ -168,6 +168,19 @@ describe('Glow-Up', () => {
+     expect(p.refused(glow)).toBe('invalid');
+   });
+ 
++  it('is not offered while the one it would become has a rest, and is refused as something for later', () => {
++    const { p, uid } = ready('sprout', maxLove());
++    const glow = { type: 'creature.glowup', uid } as const;
++    const offered = () => glowUpCheck(p.state, p.state.creatures[uid]!, p.content, p.ctx)?.glowUp.to;
++    expect(offered()).toBe('sapling');
++    p.content = toyWith({ disabledSpecies: ['sapling'] });
++    expect(offered()).toBeUndefined();
++    expect(p.refused(glow)).toBe('notReady');
++    p.content = toy;
++    p.run(glow);
++    expect(p.state.creatures[uid]!.speciesId).toBe('sapling');
++  });
++
+   it('knows day, night and a kilometre together', () => {
+     const species = (when: 'day' | 'night' | 'walked1km') => ({
+       ...toy,

@@ -14,6 +14,7 @@ import { createDoor } from './door.ts';
 import { codeFromLink, startedWith } from './invite.ts';
 import { Layer } from './Layer.tsx';
 import { askGrownUp, grownUpsInside, moves, nav, navStore } from './nav.ts';
+import { isRead } from './reading.ts';
 import { front, isShown, leftTheRoom } from './stack.ts';
 
 /** All open screens of one kind. App.tsx puts HUD and tab bar between the two kinds. */
@@ -83,6 +84,7 @@ export function useGrownUpDoor(): void {
       now: () => services.clock.now(),
       timers: realTimers,
       inside: grownUpsInside,
+      isRead,
       ask() {
         const { askGrownUp: askAgain, locale } = useDevice.getState();
         return askAgain(createTranslator(locale)('shell.door.stillHere'));

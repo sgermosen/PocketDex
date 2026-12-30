@@ -1,6 +1,15 @@
 /** Opening and closing screens. Features need `nav`, sometimes one of the hooks, and nothing else. */
 export type { LeaveGuard } from './create.ts';
-export { useArrived, useAwake, useCurrentScreen, useInFront, useLeaveGuard, useLeft, useMusic } from './hooks.ts';
+export {
+  useArrived,
+  useAwake,
+  useCurrentScreen,
+  useInFront,
+  useLeaveGuard,
+  useLeft,
+  useMusic,
+  useUndisturbed,
+} from './hooks.ts';
 export { codeFromLink, familyCode, inviteLink } from './invite.ts';
 export { askGrownUp, askOnce, grownUpsInside, nav, openOutside } from './nav.ts';
 export type { Stumble } from './stumbles.ts';

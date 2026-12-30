@@ -87,7 +87,8 @@ export const publicRoutes: Area = ({ app, router, services }) => {
     limits: [{ by: 'network', max: 600, windowS: 3_600 }],
     async handler({ params, request, reply }) {
       const tile = await atlas.tile(Number(params.x), Number(params.y));
-      reply.header('cache-control', 'public, max-age=3600').header('vary', 'accept-encoding');
+      // no copy with a date: an iPhone keeps one, and nothing takes the map around a home out of there when the globe moves. The app asks with its tag
+      reply.header('vary', 'accept-encoding');
       if (alreadyHas(request, reply, tile.etag)) return reply.send();
       const accepted = String(request.headers['accept-encoding'] ?? '');
       const encoding = /\bbr\b/.test(accepted) ? 'br' : /\bgzip\b/.test(accepted) ? 'gzip' : null;

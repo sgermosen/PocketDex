@@ -7,6 +7,7 @@ import type { LeaveGuard } from './create.ts';
 import { HOME, hasArrived, hidesStage } from './create.ts';
 import { jukebox } from './music.ts';
 import { nav, navStore } from './nav.ts';
+import { readFrom } from './reading.ts';
 import { floor, front } from './stack.ts';
 
 /** The screen around a component. */
@@ -68,4 +69,12 @@ export function useAwake(on = true): void {
     const wish = awake.wish();
     return () => wish.end();
   }, [on]);
+}
+
+/**
+ * For a page of the grown-ups from which another phone reads a code: finding it, opening the game there and holding it in front of this one takes
+ * longer than their rooms stay open. The question "Is a grown-up still here?" waits, and comes when somebody goes on to another page.
+ */
+export function useUndisturbed(on: boolean): void {
+  useEffect(() => (on ? readFrom() : undefined), [on]);
 }
