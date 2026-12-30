@@ -39,6 +39,17 @@ describe('findPlace', () => {
     expect(() => findPlace(deep)).toThrow(/nested/);
   });
 
+  it.each([['a\0b'], ['\ud83d'], [{ note: ['b\ude00'] }], [{ day: { 'a\0b': 1 } }], [{ '\ud83d!': 1 }]])(
+    'refuses %j, a text that no database can keep',
+    (value) => {
+      expect(() => findPlace(value)).toThrow(/cannot be kept/);
+    },
+  );
+
+  it('lets every whole sign pass', () => {
+    expect(findPlace({ 'Fuchs 🦊': 'ñ\n\t👩‍👧 \ufffd \u202e' })).toBeNull();
+  });
+
   it('knows the names of our own content', () => {
     const known = ourWords(() => content);
     for (const id of [...content.speciesById.keys(), ...content.itemById.keys(), ...content.allOffersById.keys()]) {
