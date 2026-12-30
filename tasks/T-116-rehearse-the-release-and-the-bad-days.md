@@ -6,7 +6,7 @@ tier: human
 size: L
 area: ops
 status: open
-needs: [T-003, T-099, T-101, T-107, T-108, T-111, T-117, T-118, T-119, T-160]
+needs: [T-003, T-099, T-101, T-107, T-108, T-111, T-117, T-118, T-119, T-160, T-220]
 files: [docs/DEPLOYMENT.md, infra/README.md, docs/legal/RELEASE_CHECKLIST.md, docs/legal/SAFETY_CONCEPT.md, docs/store/REVIEW_NOTES.md]
 verify: node tools/tasks.mjs check && npx vitest run --project tools
 parts: []

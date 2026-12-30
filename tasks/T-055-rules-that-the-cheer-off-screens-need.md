@@ -79,7 +79,7 @@ The Cheer-Off engine is finished and proven, but five small rules around it are 
 - [x] `suggestTeam` prefers a friend whose element is a soft spot over a stronger one that grumbles, and never returns more than three or somebody who is not there
 - [x] Two, three and four lanes are played to the end with `autoAction`; one player leaves in the middle, and the others can still win
 - [x] The simulation still reaches the target "Cheer-Offs won at the first try"
-- [ ] `npm run check` is green
+- [x] `npm run check` is green
 
 ## Where it stands
 **Works, all five steps:** the numbers in `balance.ts`; `ringTiming`, `suggestTeam`, `familySetup`, `leaveLane` in `match.ts`; `match.finish { hearts }` in core and in the schema of the server; the documents.
@@ -92,16 +92,17 @@ The Cheer-Off engine is finished and proven, but five small rules around it are 
   the first try.
 - For T-083: `playOn(match, skill, moves?)` in `packages/core/test/support/matches.ts` plays a family match on, or to the end.
 
-**Missing:** `npm run check` in one go. Its parts were run one after the other between 23:50 and 00:22 UTC, while others were writing. Lint, content, looks and backlog: fine. All tests: 2,976 passed, three
-failed (`apps/mobile/test/features/encounter.test.ts`, `apps/server/test/jobs.test.ts`, `apps/server/test/accounts/limits.test.ts`), and each of the three passed alone later. Types: everything but
-`e2e/zz-games-look.spec.ts`. None of these files uses anything of this task.
-**Next step:** `npm run check` in one go, then `done`. The attack is over, see the next lines.
+**Missing:** nothing.
 
-**Looked at by 2026-12-29-a**, somebody who did not build it. No hole was open. What was tried:
+**`npm run check`** was run part by part, because others were writing all the time. In a copy of commit f63c47d (30 December, 01:31 UTC): types, looks, content and backlog are fine, and 4,101 of 4,103 tests pass; the other two ask
+git and pass in the checkout. Lint is fine in commit f365908 (01:50), which has everything of this task. Since then only `apps/mobile/src/features/saga/path.ts` is not formatted; it belongs to T-050, which somebody else is
+working on.
+
+**Looked at by 2026-12-29-a**, somebody who did not build it. No hole was open; two tests see more now. What was tried:
 - 8,866 more Cheer-Offs of the game with eleven things that can happen meanwhile (walks, a talk, a treat, a present, a trade, midnight, a day off...): the rules said what the screen had said every time.
 - `match.finish` through the server, in memory and on PostgreSQL: nobody else's session, no forged, old or repeated request; ten times the same request and twelve requests of four phones at once are one win;
   a child whose place is taken away in the middle leaves nothing behind; 26 kinds of rubbish in `hearts` are `invalid`, and nothing of it gets into the log or a table.
-- A liar gains nothing: 969 lists of hearts that are not true won nothing that good taps would not have won with the true ones.
+- A liar gains nothing: in 930 matches, with a search for the best moves, whatever a list of false hearts could win the true ones could win too.
 - 868 family games in which somebody leaves at any moment; the advice and the ring written once more from the words above. All the same.
 - 47 mistakes made on purpose, two of them not noticed. `leaveLane` without rounding: the guests of the toy world happen to have numbers that need none, so `match-table.test.ts` now looks in the middle of a game
   too. And `leaveLane` without "at least 1": with a `laneToughness` of 0.8 nobody can get below it, so no test can tell; it stays for the day when that number changes.

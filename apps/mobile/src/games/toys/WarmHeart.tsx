@@ -13,6 +13,7 @@ import type { ToysProps } from '../Play.tsx';
 import { useAmbient } from '../parts/ambient.ts';
 import { Coach } from '../parts/Coach.tsx';
 import { Glass } from '../parts/Glass.tsx';
+import { Handle } from '../parts/Handle.tsx';
 import type { Spot } from '../room.ts';
 
 /** Nobody has to hit the heart exactly: this far from its middle a hand still warms it, times its width. */
@@ -116,20 +117,18 @@ export function WarmHeart({ round, room }: ToysProps<Warmth, WarmthInput>) {
   const canvas = size * ROOM;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-      <View
-        style={{ position: 'absolute', left: at.x - canvas / 2, top: at.y - canvas / 2 }}
-        pointerEvents="none"
-        accessible
-        accessibilityRole="button"
-        accessibilityLabel={t('games.warm-heart.heart')}
-        accessibilityActions={[{ name: 'activate' }]}
-        onAccessibilityAction={() => {
+      <View style={{ position: 'absolute', left: at.x - canvas / 2, top: at.y - canvas / 2 }} pointerEvents="none">
+        <FeltHeart size={size} warmth={warmth} lean={lean} press={press} time={time} />
+      </View>
+      <Handle
+        at={at}
+        size={size}
+        label={t('games.warm-heart.heart')}
+        onPress={() => {
           round.touch({ pat: true });
           sound();
         }}
-      >
-        <FeltHeart size={size} warmth={warmth} lean={lean} press={press} time={time} />
-      </View>
+      />
       <TrailDust at={finger} colour="#ffb45c" />
       <Coach
         round={round}

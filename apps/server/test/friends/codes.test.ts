@@ -74,6 +74,24 @@ describe('a player whom the support team has paused', () => {
     expect(await seenBy(two.kid, one.kid)).toBe('friend');
   });
 
+  it('cannot be asked either when the pause comes in the middle', async () => {
+    const [one, two] = [await family(world), await family(world)];
+    const code = await codeOf(two.kid);
+    const { attempts } = world.services;
+    const guess = attempts.guess.bind(attempts);
+    attempts.guess = async (limits, attempt) => {
+      const found = await guess(limits, attempt);
+      await pause(two.kid, true);
+      return found;
+    };
+    try {
+      expect(await one.kid.call('POST /v1/friends', { body: { code } })).toMatchObject({ status: 403, error: 'code' });
+    } finally {
+      attempts.guess = guess;
+    }
+    expect(await rowsOf(world, one.kid, two.kid)).toEqual([]);
+  });
+
   it('gives the same answer for the code as a code of nobody', async () => {
     const [one, two] = [await family(world), await family(world)];
     const code = await codeOf(two.kid);

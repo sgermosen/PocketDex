@@ -119,14 +119,15 @@ Decisions, each with its reason:
 - *All particles come in small portions* (`effects/stream.ts`, with a test that plays the engine): `VROParticleEmitter.cpp` loses one particle of a steady stream in every second, so letters over sleepers (one in 1.2 s) never appeared. It also loses a
   whole burst when the second frame comes later than 0.3 s, which is just what happens when a model arrives in the moment of hatching. `Mist`, the campfire and the fountains use the same module now
 - *`__game.touchables()` and `__game.touched()`*: friends walk about, so a test asks where they are on the screen, and what the stage told about the last touch. T-043 can use both
-- *Four browser tests instead of one*: together they need more time than one test may take
+- *Five browser tests instead of one*: together they need more time than one test may take. The touches have a light one of their own with three friends. On a slow or busy computer one size after the other: `E2E_SIZES=tablet npm run e2e -- stage -g garden`.
+  Nearly all of the time is the painting without a graphics card (measured with twelve friends: 590 of 600 ms of every frame, and no function of this scene needs more than 0.7 ms of it)
 - *The very newest friend comes before all favourites* in `guestsOf`: with more favourites than places, a friend that has just hatched would never have been seen
 - *The close-up knows how wide a friend is* (`FoundModel.wide`, from the box that the factory measures): a sofa and a candle both fill the picture. `freeView` counts with real perspective and may look from 36 degrees above: in 1,120 tried
   cases nobody is hidden by more than 28 %. While somebody is looked at, nobody strolls closer than 1.45 m, and the buddy does not come to say hello
 - *Walkers leave more room around wide friends* (`elbowOf`), but never more than 0.42 m: otherwise nobody would get past
 - *`potsOnScreen(count, screen, covers)`*: T-043 lays its buttons exactly below the pots. Four pots stand 1 m apart for that, so that four buttons have room side by side on the smallest phone
 - *Tests wait only for what is in the picture* (`unseen` in `Model`, `awaited()` in the director): the map of the globe goes on being built behind every scene, so on a slow computer "everything is there" never became true
-- *Tests load everybody behind a small picture* (240 x 360 points) and make it big afterwards: a small picture is painted fast, so the models arrive sooner. `g.stage(ms, 3)` waits three seconds of the stage longer, until something goes on
+- *Tests load everybody behind a small picture* (240 x 360 points) and make it big afterwards: a small picture is painted fast, so the models arrive sooner. `g.stage(ms, 1.5)` waits so many seconds of the stage longer, until something goes on
 - *When the width of the screen changes the camera is there at once* (`rig.arrive()` in `use-shot.ts`): whoever turns a tablet sees everything laid out anew, a flight on top of that would only confuse. It also saves the browser tests ten seconds
   for every size
 - *The front lamp shines also with low quality*, only the one behind is left out: without it the night was dark on just the phones that have the weakest screens
