@@ -2,8 +2,9 @@
 
 A tester sits at a desk, has a few minutes, and does not know the game. Two things can spoil everything: the tester cannot walk, and the login does not work.
 
-**The names of buttons and the way to them come from the [UX blueprint](../UX_BLUEPRINT.md).** On 24 December 2026 most of these screens did not exist yet. One
-person goes through boxes 2 and 3 with the finished app, word by word.
+**The names of the buttons are those of the app.** `npm run store:check` looks up every text in quotes and every way that begins at a tab, and
+`npm run store:check -- --release` fails when one of them is not there. What it cannot see is whether the way still feels like five minutes: before each submission one person
+goes through boxes 2 and 3 with the finished app, word by word.
 
 ## 1. Prepare the demo family
 
@@ -33,13 +34,13 @@ Mirabrilla is a walking game that an adult and a child play together. Small crea
 TRY IT AT YOUR DESK, WITHOUT AN ACCOUNT (5 minutes)
 1. Open the app, light the lantern, choose a figure and a first friend. The first encounter is guided.
 2. "Shall we go for a walk?": put two thumbs on the two prints, or choose "I walk alone today".
-3. Small button next to your figure: "From the sofa". Tap the map to move. No walking and no permission needed.
+3. Round button with two footprints, on the right: "From the sofa". Tap the map to move. No walking and no permission needed.
 4. Tap a creature close to you, then "Say hello".
 Without a placed globe the map is an invented meadow. This is intended.
 TESTING IN THE EVENING? From 20:00 to 07:00 (time of the device) the outdoor game sleeps for players who are children. This is a feature for families, not an error. Use the demo family, where it is switched off, or change it: Family tab > teacup > Rules > Quiet hours.
 
 DEMO FAMILY
-Use the sign-in information of this page. It is an adult account with one child profile. Family tab > teacup in the corner > confirm that you are an adult (device passcode, or a multiplication if the device has none) > Account > Sign in.
+Use the sign-in information of this page. It is an adult account with one child profile. Family tab > teacup in the corner > confirm that you are an adult (device passcode, or a multiplication if the device has none) > Sign in.
 Quiet hours and the daily limit of 60 minutes for children are switched off for the demo family.
 
 PURCHASES
@@ -69,8 +70,8 @@ Questions: {{REVIEW_CONTACT}}, {{REVIEW_PHONE}}
 In English. The console has its own fields for user name and password. We stay under 500 characters, because we found no published limit for this box.
 
 ```text google.access
-No login is needed: the whole game works as a guest. To move without walking, tap the small button next to the figure and choose "From the sofa".
-To see purchases, friends and account deletion, sign in with this adult account: Family tab > teacup > confirm you are an adult > Account > Sign in. The password never expires, there is no code, and it works from any country. From 20:00 to 07:00 the outdoor game sleeps for guests, not for this account. Location is optional and for adults only.
+No login is needed: the whole game works as a guest. To move without walking, tap the round button with two footprints and choose "From the sofa".
+To see purchases, friends and account deletion, sign in with this adult account: Family tab > teacup > confirm you are an adult > Sign in. The password never expires, there is no code, and it works from any country. From 20:00 to 07:00 the outdoor game sleeps for guests, not for this account. Location is optional and for adults only.
 ```
 
 ## 4. Why each permission: text for the forms
