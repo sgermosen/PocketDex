@@ -6,7 +6,7 @@ tier: sonnet
 size: L
 area: app
 status: taken
-since: 2026-12-30 03:04
+since: 2026-12-30 03:05
 by: 2026-12-30-a
 needs: [T-021, T-064]
 files: [apps/mobile/src/features/parents/index.ts (new), apps/mobile/src/features/parents/ParentsScreen.tsx (new), apps/mobile/src/features/parents/ReportScreen.tsx (new), apps/mobile/src/features/parents/Bars.tsx (new), apps/mobile/src/features/parents/report.ts (new), apps/mobile/src/features/parents/doors.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/nav/Screens.tsx, apps/mobile/src/nav/stack.ts, apps/mobile/test/ui/nav.test.ts, packages/i18n/src/format.ts, packages/i18n/test/translator.test.ts, packages/i18n/src/en/parents.ts, packages/i18n/src/es/parents.ts, apps/mobile/test/features/parents.test.ts (new), e2e/parents.spec.ts (new)]
