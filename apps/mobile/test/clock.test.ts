@@ -131,7 +131,7 @@ describe('the time of the game', () => {
       // two minutes in the settings
       phone.says = NOON + 2 * MINUTE;
       expect(clock.now()).toBe(NOON + 2 * MINUTE);
-      expect(local.items.get('clock.wrongBy')).toBe(0);
+      expect(await local.get('clock.wrongBy')).toBe(0);
     });
 
     it('sees it after a new start as well, when the clock was wrong by days', async () => {
