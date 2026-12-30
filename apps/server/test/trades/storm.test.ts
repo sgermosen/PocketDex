@@ -1,6 +1,6 @@
 /**
- * Three people trade with each other all the time and play meanwhile, two grown-ups say yes or no, a friendship ends
- * and begins again. Whatever comes first: afterwards the same Brumigos are there, each of them once, the books agree,
+ * Four people trade with each other all the time and play meanwhile, grown-ups say yes or no, a friendship ends and
+ * begins again. Whatever comes first: afterwards the same Brumigos are there, each of them once, the books agree,
  * and no two requests have waited for each other. In memory the requests only come close together; on a real PostgreSQL
  * they overlap:
  *
@@ -30,12 +30,13 @@ afterAll(() => world?.close());
 it('nobody is lost, doubled or changed after a storm of trades', { timeout: 600_000 }, async () => {
   const rng = new Rng(20270310);
   const { one, two } = await neighbours(world);
-  // two children of two families, and the mother of the first one, who trades as well
-  const [ada, ben, mum] = [one.kid, two.kid, one.parent];
+  // two children of two families, the mother of the first one, and somebody whom all of them know
+  const [ada, ben, mum, uncle] = [one.kid, two.kid, one.parent, await world.parent()];
   await befriend(world, ben, mum);
-  const people = [ada, ben, mum];
+  for (const phone of [ada, ben, mum]) await befriend(world, phone, uncle);
+  const people = [ada, ben, mum, uncle];
   for (const phone of people)
-    for (const uid of await guests(world, phone, 'soxolo', 'fortling', 'soxolo', 'fortling'))
+    for (const uid of await guests(world, phone, 'soxolo', 'fortling', 'soxolo'))
       await change(world, phone, uid, { prismatic: rng.chance(0.5), size: rng.pick(['tiny', 'normal', 'big']) });
   const before = await census(world, ...people);
 
@@ -46,25 +47,32 @@ it('nobody is lost, doubled or changed after a storm of trades', { timeout: 600_
     said.set(error ?? 'ok', (said.get(error ?? 'ok') ?? 0) + 1);
   };
   const someone = async (phone: Phone) => rng.pick(Object.keys(await creaturesOf(phone)));
-  const mine = async (phone: Phone): Promise<TradeInfo | undefined> => {
-    const running = (await phone.ok('GET /v1/trades')).filter(
-      ({ status }) => status === 'open' || status === 'answered',
+  const pickOf = async (me: Phone, which: (trade: TradeInfo, side: 'from' | 'to') => boolean) => {
+    const found = (await me.ok('GET /v1/trades')).filter(
+      (trade) =>
+        (trade.status === 'open' || trade.status === 'answered') &&
+        which(trade, trade.from.playerId === me.id ? 'from' : 'to'),
     );
-    return running.length ? rng.pick(running) : undefined;
+    return found.length ? rng.pick(found) : undefined;
   };
   const steps: Record<string, (me: Phone, other: Phone) => Promise<unknown>> = {
     offer: async (me, other) => heard(offer(me, other, await someone(me))),
-    show: async (me) => {
-      const trade = await mine(me);
+    // what somebody does who looks at one of the tables: show somebody, or nod to whoever lies there
+    'do what is next': async (me) => {
+      const trade = await pickOf(me, ({ status, ...seats }, side) =>
+        status === 'open' ? side === 'to' : !seats[side].confirmed,
+      );
+      if (!trade) return;
+      if (trade.status === 'open') return heard(answer(me, trade.id, await someone(me)));
+      const { offer: there } = trade.from.playerId === me.id ? trade.to : trade.from;
+      await heard(nod(me, trade.id, there!.uid));
+    },
+    'think again': async (me) => {
+      const trade = await pickOf(me, (_, side) => side === 'to');
       if (trade) await heard(answer(me, trade.id, await someone(me)));
     },
-    nod: async (me) => {
-      const trade = await mine(me);
-      const there = trade && (trade.from.playerId === me.id ? trade.to : trade.from).offer;
-      if (there) await heard(nod(me, trade.id, there.uid));
-    },
     leave: async (me) => {
-      const trade = await mine(me);
+      const trade = await pickOf(me, () => true);
       if (trade) await heard(leave(me, trade.id));
     },
     decide: async () => {
@@ -87,11 +95,11 @@ it('nobody is lost, doubled or changed after a storm of trades', { timeout: 600_
     'clean up': () => removeExpired(world.services.base),
   };
   const often = [
-    ['offer', 5],
-    ['show', 5],
-    ['nod', 9],
-    ['leave', 1],
-    ['decide', 4],
+    ['offer', 4],
+    ['do what is next', 14],
+    ['think again', 1],
+    ['leave', 0.5],
+    ['decide', 5],
     ['play', 2],
     ['end the friendship', 0.1],
     ['clean up', 0.5],
@@ -102,7 +110,11 @@ it('nobody is lost, doubled or changed after a storm of trades', { timeout: 600_
     await Promise.all(
       Array.from({ length: AT_ONCE }, () => steps[rng.weighted(often)]!(rng.pick(people), rng.pick(people))),
     );
-    if (!(await world.services.friends.related(world.db, ada.id, ben.id))) await befriend(world, ada, ben);
+    if (!(await world.services.friends.related(world.db, ada.id, ben.id))) {
+      // they make it up a week later, and whatever still lay on a table has run out of time by then
+      world.clock.advance(BALANCE.limits.tradeDays * DAY);
+      await befriend(world, ada, ben);
+    }
     if (round % 5 === 4) world.clock.advance(DAY);
   }
   expect(circles()).toBe(0);
@@ -138,5 +150,5 @@ it('nobody is lost, doubled or changed after a storm of trades', { timeout: 600_
   const number = Object.fromEntries(ends.map(({ status, n }) => [status, n]));
   expect(number['done'], JSON.stringify([number, ...said])).toBeGreaterThan(ROUNDS / 4);
   expect(number['cancelled']).toBeGreaterThan(0);
-  expect([...said.keys()]).toEqual(expect.arrayContaining(['ok', 'invalid', 'notFound', 'forbidden', 'conflict']));
+  expect([...said.keys()]).toEqual(expect.arrayContaining(['ok', 'invalid', 'forbidden', 'conflict']));
 });

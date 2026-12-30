@@ -6,7 +6,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { nav, useAwake, useLeaveGuard, useMusic } from '../../nav/index.ts';
 import { useStageMissing } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
-import { useTheme } from '../../ui/index.ts';
+import { FirstMoments, useTheme } from '../../ui/index.ts';
 import { Attic } from './Attic.tsx';
 import type { Beat } from './beats.ts';
 import { BEAT_FLAG, beatBefore, beatOf } from './beats.ts';
@@ -116,6 +116,8 @@ export function WelcomeScreen() {
           <FriendsToChoose friend={friend} onTouch={(id) => change({ friend: id })} onDone={() => go(6)} />
         )}
       </Animated.View>
+      {/* where the big button was lies the page about privacy now, or the picture of somebody */}
+      <FirstMoments key={`from ${beat}`} />
     </View>
   );
 }

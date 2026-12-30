@@ -12,7 +12,7 @@ import { services } from '../../services/index.ts';
 import { OnStage, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
 import type { SpeakerProps } from '../../ui/index.ts';
-import { Button, GrownUpLine, useText, useTheme } from '../../ui/index.ts';
+import { Button, FirstMoments, GrownUpLine, useText, useTheme } from '../../ui/index.ts';
 import { FirstPage } from './FirstPage.tsx';
 import { JoinsUs } from './JoinsUs.tsx';
 import { Meadow } from './Meadow.tsx';
@@ -232,7 +232,10 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
             onDone={soothed}
           />
         </View>
-      ) : null}
+      ) : (
+        // whoever drums in the game would skip why it helped. The game itself begins without anybody: a finger may lie there already
+        <FirstMoments key={step} />
+      )}
     </View>
   );
 }
