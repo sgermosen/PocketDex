@@ -9,7 +9,7 @@ import { createLoaded } from '../../state/loaded.ts';
 import { useLoaded } from '../../state/use-loaded.ts';
 import type { Holder } from './doors.ts';
 import { holderOf } from './doors.ts';
-import { daysOf, ownDay, SPAN } from './report.ts';
+import { dayOf, daysOf, inOrder, ownDay, SPAN } from './report.ts';
 
 const report = createLoaded<FamilyReport | null>(null, () =>
   // the server tells these numbers to grown-ups only: the phone of a child does not ask
@@ -21,12 +21,12 @@ const report = createLoaded<FamilyReport | null>(null, () =>
 export type Person = Pick<MemberInfo, 'playerId' | 'nickname' | 'avatar' | 'role'>;
 export interface Family {
   holder: Holder;
-  /** Children first, then the grown-ups. A guest and the phone of a child know only themselves. */
+  /** Children first, then whoever holds this phone, then the others. A guest and the phone of a child know only themselves. */
   people: readonly Person[];
   report: FamilyReport | null;
   state: 'loading' | 'ready' | 'problem';
   again(): void;
-  /** Today here, for the words "today" and "yesterday" and for the question of tonight. Numbers never use it as long as there is a report. */
+  /** Today, for the words "today" and "yesterday" and for the question of tonight. */
   now: string;
   /** Oldest first. null = the numbers are not there yet. */
   daysOf(playerId: string): readonly ReportDay[] | null;
@@ -43,10 +43,10 @@ export function useFamily(): Family {
   const people = useMemo((): readonly Person[] => {
     const self: Person = { playerId: id, ...profile, role: role ?? 'adult' };
     if (holder !== 'grownUp' || !members?.length) return [self];
-    return [...members].sort((a, b) => Number(a.role === 'adult') - Number(b.role === 'adult'));
+    return inOrder(members, id);
   }, [holder, members, id, profile, role]);
 
-  const now = value?.members[0]?.days.at(-1)?.dayKey ?? dayKey({ now: services.clock.now(), tz: services.clock.tz() });
+  const now = dayOf(value, dayKey({ now: services.clock.now(), tz: services.clock.tz() }), state === 'ready');
   return {
     holder,
     people,

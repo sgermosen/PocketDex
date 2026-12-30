@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:48
 by: 2026-12-30-a
 needs: [T-021, T-048, T-064, T-223]
-files: [apps/mobile/src/features/store/index.ts (new), apps/mobile/src/features/store/FamilyStoreScreen.tsx (new), apps/mobile/src/features/store/OfferCard.tsx (new), apps/mobile/src/features/store/Orders.tsx (new), apps/mobile/src/features/store/store.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/store.ts, apps/mobile/src/services/harness/sandbox-store.ts, apps/mobile/src/state/payments.ts, packages/i18n/src/en/familyStore.ts (new), packages/i18n/src/es/familyStore.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/payments.test.ts, apps/mobile/test/features/store.test.ts (new), e2e/store.spec.ts (new), docs/ENGAGEMENT.md]
+files: [apps/mobile/src/features/store/index.ts (new), apps/mobile/src/features/store/FamilyStoreScreen.tsx (new), apps/mobile/src/features/store/OfferCard.tsx (new), apps/mobile/src/features/store/Orders.tsx (new), apps/mobile/src/features/store/store.ts (new), apps/mobile/src/features/store/use-till.ts (new), apps/mobile/src/features/store/Doors.tsx (new), apps/mobile/src/features/store/Open.tsx (new), apps/mobile/src/features/store/Below.tsx (new), apps/mobile/src/features/store/Who.tsx (new), apps/mobile/src/state/use-about.ts (new), apps/mobile/src/state/index.ts, apps/mobile/src/features/safety/Money.tsx, apps/mobile/src/features/index.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/store.ts, apps/mobile/src/services/harness/sandbox-store.ts, apps/mobile/src/state/payments.ts, packages/i18n/src/en/familyStore.ts (new), packages/i18n/src/es/familyStore.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/payments.test.ts, apps/mobile/test/features/store.test.ts (new), e2e/store.spec.ts (new), docs/ENGAGEMENT.md]
 verify: npx vitest run --project mobile features/store payments && npm run e2e -- store
 parts: [screens/familyStore]
 ---
@@ -64,4 +64,6 @@ no badge, no news, no picture that a child would ask for.
 - [ ] `npm run check` is green.
 
 ## Where it stands
-Just started.
+**Built, now it is played in the browser.** `payments.about` and prices with their number are in `state/payments.ts`; `useAbout` (`state/use-about.ts`) is used by the store and by `features/safety/Money.tsx`. The screen: `store.ts` = all counting, `use-till.ts` = server and store of the phone,
+`Doors.tsx` = guest, letter, child, purchases off, `Open.tsx` = the shelves and the purchase, `OfferCard.tsx`, `Orders.tsx`, `Below.tsx`, `Who.tsx`. Words: `familyStore.ts` in both languages. `e2e/store.spec.ts` is written.
+**The very next step:** `npm run e2e -- store`, look at every picture, then the row E9 of `docs/ENGAGEMENT.md`.

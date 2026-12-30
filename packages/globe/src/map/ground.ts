@@ -299,10 +299,16 @@ export class Ground {
     return this.onRoad(x, y, SIDEWALK_M + 0.1, (c) => c !== 'major');
   }
 
+  /** Somebody has said that this place is not safe. Nobody waits here, but people may walk through. */
+  isQuiet(x: number, y: number): boolean {
+    return this.map.quiet.some((c) => hypot(x - c.x, y - c.y) < c.r);
+  }
+
   /** A creature or a well may stand here: walkable, not on a street, and a few big steps away from water and big roads. */
   standable(x: number, y: number, houseMargin = 1): boolean {
     return (
       hypot(x, y) <= this.radiusM - 4 &&
+      !this.isQuiet(x, y) &&
       !this.inHouse(x, y, houseMargin) &&
       !this.water.inside(x, y) &&
       !this.onRoad(x, y, 0.8, (c) => c === 'street') &&

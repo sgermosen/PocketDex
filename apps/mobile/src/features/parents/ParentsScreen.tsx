@@ -53,7 +53,9 @@ export function ParentsScreen() {
       {last ? (
         <View style={styles.last} accessible accessibilityRole="text" accessibilityLabel={last} testID="last-walk">
           <Icon name="steps" size={28} />
-          <Words kind="strong">{last}</Words>
+          <Words kind="strong" style={styles.shrink}>
+            {last}
+          </Words>
         </View>
       ) : null}
 
@@ -61,13 +63,15 @@ export function ParentsScreen() {
         <NewsCard key={one} news={one} />
       ))}
       {/* whoever has to sign in again first, or is paused, has read already why there are no numbers */}
-      {family.state === 'problem' && !reasonOf(news) ? <NoNumbers again={family.again} /> : null}
+      {family.state === 'problem' && !reasonOf(news) ? (
+        <NoNumbers again={family.again} old={family.report !== null} />
+      ) : null}
 
       {shown.map((person) => (
         <ChildCard
           key={person.playerId}
           person={person}
-          days={family.daysOf(person.playerId)}
+          day={family.daysOf(person.playerId)?.findLast((one) => one.dayKey === now) ?? null}
           loading={family.state === 'loading'}
           question={questionFor(person.playerId, now, species)}
           {...(holder === 'child'
@@ -109,4 +113,5 @@ export function ParentsScreen() {
 
 const styles = StyleSheet.create({
   last: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
+  shrink: { flexShrink: 1 },
 });

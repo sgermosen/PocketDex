@@ -270,8 +270,9 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
       if (running) end();
       const elsewhere = old?.globe.salt !== map.globe.salt;
       show({ map, near: [], wells: [], ...(elsewhere ? { pos: { x: 0, y: 0 } } : {}) });
-      // a globe at another place: its streets are still on their way, and useSensors begins again when they are here
-      const lost = running === 'gps' && elsewhere && !hasStreets(map);
+      // a globe at another place: its streets are still on their way, and useSensors begins again when they are here. Or the streets are here,
+      // and too few places are left on them
+      const lost = running === 'gps' && !hasStreets(map) && (elsewhere || packs.length > 0);
       if (lost) show({ sensors: 'noMap', moving: false, route: [] });
       if (running && !lost) begin(running);
       else look();

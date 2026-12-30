@@ -485,8 +485,17 @@ export interface AtlasPack {
   buildings: Array<{ h: number; p: number[] }>;
   /** Public, walkable places where wells and gates may stand. */
   spots: Array<{ x: number; y: number; k: SpotKind }>;
+  /** Here nobody waits: circles in metres around places that are not safe. Missing when there is none. */
+  quiet?: QuietCircle[];
   attribution: string;
   fetchedAt: number;
+}
+
+/** Middle and radius in metres. The middle may lie outside of the square. */
+export interface QuietCircle {
+  x: number;
+  y: number;
+  r: number;
 }
 
 // ---------------------------------------------------------------- realtime

@@ -1,5 +1,5 @@
 /** Public shapes of the package. Positions are metres from the centre of the globe: +x east, +y north. */
-import type { LatLng, PersonalSpawn, Ring, RoadClass, SpotKind, Vec2, WildSpawn } from '@game/core';
+import type { LatLng, PersonalSpawn, QuietCircle, Ring, RoadClass, SpotKind, Vec2, WildSpawn } from '@game/core';
 import type { GlbDocument } from '@game/glb';
 
 /** Where the grown-up placed the globe. Stays on the family's phones: never send, log or store it anywhere else. */
@@ -32,6 +32,8 @@ export interface GlobeMap {
   parks: number[][];
   water: number[][];
   buildings: Array<{ h: number; p: number[] }>;
+  /** Here nobody waits: a nest, a building site, a bank that has broken away. People walk there as before. */
+  quiet: QuietCircle[];
   places: Place[];
 }
 

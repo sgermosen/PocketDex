@@ -51,7 +51,11 @@ export function ReportScreen() {
         <Alone person={person} />
       )}
 
-      {family.state !== 'problem' ? null : reason ? <NewsCard news={reason} /> : <NoNumbers again={family.again} />}
+      {family.state !== 'problem' ? null : reason ? (
+        <NewsCard news={reason} />
+      ) : (
+        <NoNumbers again={family.again} old={days !== null} />
+      )}
 
       {!days ? (
         family.state === 'loading' ? (
@@ -61,12 +65,16 @@ export function ReportScreen() {
         ) : null
       ) : guest ? (
         <>
-          <Card style={styles.card}>
-            <Words kind="heading" align="center">
-              {t('parents.report.today')}
-            </Words>
-            <Numbers days={days} />
-          </Card>
+          {days.every(isEmpty) ? (
+            <Quiet words={t('parents.report.hint.restDay')} />
+          ) : (
+            <Card style={styles.card}>
+              <Words kind="heading" align="center">
+                {t('parents.report.today')}
+              </Words>
+              <Numbers days={days} />
+            </Card>
+          )}
           <Rows>
             <Row
               icon="calendar"
@@ -77,13 +85,13 @@ export function ReportScreen() {
           </Rows>
         </>
       ) : (
-        <Days key={person.playerId} days={days} span={span} onSpan={setSpan} />
+        <Days key={person.playerId} days={days} now={family.now} span={span} onSpan={setSpan} />
       )}
 
       <View style={styles.nobody}>
         <Icon name="sign-lock" size={22} color={colours.inkSoft} />
         {/* two short sentences on two lines, on every phone */}
-        <Words kind="label" color="soft" style={{ maxWidth: 225 * Math.min(fontScale, 1.5) }}>
+        <Words kind="label" color="soft" style={{ flexShrink: 1, maxWidth: 225 * Math.min(fontScale, 1.5) }}>
           {t('parents.report.nobodyKnows')}
         </Words>
       </View>
@@ -93,7 +101,13 @@ export function ReportScreen() {
 
 const MEASURES: readonly Measure[] = ['meters', 'minutes', 'talks'];
 
-function Days({ days: all, span, onSpan }: { days: readonly ReportDay[]; span: Span; onSpan(span: Span): void }) {
+interface DaysProps {
+  days: readonly ReportDay[];
+  now: string;
+  span: Span;
+  onSpan(span: Span): void;
+}
+function Days({ days: all, now, span, onSpan }: DaysProps) {
   const t = useText();
   const [measure, setMeasure] = useState<Measure>('meters');
   const days = all.slice(-SPAN[span]);
@@ -114,13 +128,7 @@ function Days({ days: all, span, onSpan }: { days: readonly ReportDay[]; span: S
         onChange={onSpan}
       />
       {days.every(isEmpty) ? (
-        // four zeros and a picture without bars would look like a reproach
-        <Card style={styles.quiet} testID="hint">
-          <Icon name="parents" size={92} />
-          <Words kind="heading" align="center">
-            {words}
-          </Words>
-        </Card>
+        <Quiet words={words} />
       ) : (
         <>
           <Card style={styles.card}>
@@ -133,7 +141,7 @@ function Days({ days: all, span, onSpan }: { days: readonly ReportDay[]; span: S
               value={measure}
               onChange={setMeasure}
             />
-            <Bars days={days} measure={measure} />
+            <Bars days={days} now={now} measure={measure} />
           </Card>
           <View style={styles.hint} testID="hint">
             <Icon name="parents" size={40} />
@@ -142,6 +150,18 @@ function Days({ days: all, span, onSpan }: { days: readonly ReportDay[]; span: S
         </>
       )}
     </>
+  );
+}
+
+/** Nothing happened. Four zeros and a picture without bars would look like a reproach. */
+function Quiet({ words }: { words: string }) {
+  return (
+    <Card style={styles.quiet} testID="hint">
+      <Icon name="parents" size={92} />
+      <Words kind="heading" align="center">
+        {words}
+      </Words>
+    </Card>
   );
 }
 
@@ -160,11 +180,14 @@ function Numbers({ days }: { days: readonly ReportDay[] }) {
 }
 /** "12 h 34 min" has to fit beside its picture on the narrowest phone. */
 const NARROW = 360;
+/** Points for letters of the normal size. Below that "Brumigos" does not fit into half a card, and every number gets a line of its own. */
+const TWO = 250;
 function Plain({ icon, value, text }: { icon: IconName; value: string; text: string }) {
-  const narrow = useWindowDimensions().width < NARROW;
+  const { width, fontScale } = useWindowDimensions();
+  const narrow = width < NARROW;
   return (
     <View
-      style={[styles.number, narrow && styles.close]}
+      style={[styles.number, narrow && styles.close, width / fontScale < TWO && styles.whole]}
       accessible
       accessibilityRole="text"
       accessibilityLabel={`${value} ${text}`}
@@ -201,6 +224,7 @@ const styles = StyleSheet.create({
   numbers: { flexDirection: 'row', flexWrap: 'wrap', rowGap: SPACE.normal, columnGap: SPACE.small },
   number: { flexBasis: '46%', flexGrow: 1, flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.small },
   close: { gap: 6 },
+  whole: { flexBasis: '100%', alignItems: 'center' },
   big: { fontSize: 23, lineHeight: 28 },
   grow: { flex: 1, minWidth: 0 },
   quiet: { alignItems: 'center', gap: SPACE.medium, paddingVertical: SPACE.large },
