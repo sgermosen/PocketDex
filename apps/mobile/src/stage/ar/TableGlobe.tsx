@@ -76,7 +76,7 @@ export function TableGlobe() {
     <>
       <ViroNode ref={whole} scale={[HIDDEN, HIDDEN, HIDDEN]}>
         {/* also where the phone draws no shadow of the sun, or the globe floats over the table */}
-        <SoftShadow width={FOOT} strength={0.8} />
+        <SoftShadow width={FOOT * 1.55} strength={1} />
         <ViroNode position={[0, MIDDLE, 0]}>
           {/* as a prop, because `size` in place.ts leaves out steps that are as small as this number */}
           <ViroNode scale={[small, small, small]}>

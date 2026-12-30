@@ -6,6 +6,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import type { Vec2 } from '@game/core';
 import type { Hand } from './hand.ts';
 import type { Legs } from './legs.ts';
+import { busy } from './phone.ts';
 import type { Thing } from './reading.ts';
 import { canBeMet, find, listed, middle, nameless, spoken } from './reading.ts';
 
@@ -13,8 +14,8 @@ import { canBeMet, find, listed, middle, nameless, spoken } from './reading.ts';
 const PATIENCE_MS = 150_000;
 /** Whoever has touched something and sees nothing happen touches it again. */
 const AGAIN_MS = 20_000;
-/** The machine of GitHub is taken away after 50 minutes, and with it everything that was not written down yet. */
-const DAY_MS = 34 * 60_000;
+/** The machine of GitHub is taken away after 95 minutes (look.yml), and with it everything that was not written down yet. */
+const DAY_MS = 75 * 60_000;
 /** A quick finger. */
 const TOUCH_MS = 70;
 const LOOK_MS = 400;
@@ -165,14 +166,19 @@ export class Player {
   /** One part of the day. false = it got stuck, and everything that hangs on it cannot be played. */
   async chapter(name: string, play: () => Promise<void>): Promise<boolean> {
     const start = Date.now();
-    const seconds = (): string => `${Math.round((Date.now() - start) / 1000)} s`;
+    const { count, ms } = this.hand.looks;
+    const time = (): string => {
+      const looks = this.hand.looks.count - count;
+      const each = (this.hand.looks.ms - ms) / Math.max(1, looks) / 1000;
+      return `${Math.round((Date.now() - start) / 1000)} s, ${looks} looks of ${each.toFixed(1)} s`;
+    };
     try {
       await play();
-      this.say(`✓ ${name} (${seconds()})`);
+      this.say(`✓ ${name} (${time()}; ${busy()})`);
       return true;
     } catch (problem) {
       await this.legs.stand();
-      this.say(`✘ ${name}: ${(problem as Error).message} (${seconds()})`);
+      this.say(`✘ ${name}: ${(problem as Error).message} (${time()}; ${busy()})`);
       await this.picture(`stuck-${name.replace(/[^a-z]+/gi, '-').toLowerCase()}`);
       for (const line of listed(await this.things().catch((): Thing[] => []))) this.say(`    ${line}`);
       return false;

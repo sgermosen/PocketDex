@@ -449,6 +449,29 @@ const wayOfTheNote = (game: Game): Promise<number> =>
     return deepest;
   });
 
+for (const { tongue, words, leftHanded } of [
+  { tongue: 'en', words: /The sun is getting low/, leftHanded: false },
+  { tongue: 'es', words: /El sol está bajando/, leftHanded: true },
+] as const)
+  test(`the evening comes with a note that covers no button, ${tongue}, ${leftHanded ? 'left' : 'right'} hand`, async ({
+    game,
+  }) => {
+    await game.open({ age: 'kid', size: 'small' });
+    await game.do(
+      (g, wishes) => {
+        g.run({ type: 'flag', key: 'tip:map', value: 1 });
+        g.stores.device.getState().change(wishes);
+        g.run({ type: 'outing.start', together: true });
+      },
+      { locale: tongue, leftHanded },
+    );
+    const watched = wayOfTheNote(game);
+    await game.do((g, ms) => g.passTime(ms), 22 * MINUTE);
+    await expect(game.text(words)).toBeVisible();
+    await game.picture('dusk-note', { languages: [tongue] });
+    expect(await watched, 'points of the button that the note has ever covered').toBeLessThanOrEqual(0);
+  });
+
 test('the evening comes, and a grown-up may give fifteen minutes more', async ({ game }) => {
   await game.open({ age: 'kid' });
   await game.do((g) => {
@@ -456,16 +479,14 @@ test('the evening comes, and a grown-up may give fifteen minutes more', async ({
     g.run({ type: 'outing.start', together: true });
     g.grownUp('yes');
   });
-  await game.page.setViewportSize(SIZES.small);
-  const watched = wayOfTheNote(game);
   await game.do((g, ms) => g.passTime(ms), 22 * MINUTE);
   await expect(game.text(/The sun is getting low/)).toBeVisible();
-  await game.picture('dusk-note');
-  expect(await watched, 'points of the button that the note has ever covered').toBeLessThanOrEqual(0);
-  await game.page.setViewportSize(SIZES.phone);
   await game.picture('dusk', { languages: ['en'] });
   await game.do((g, ms) => g.passTime(ms), 4 * MINUTE);
   await expect(game.text(/Time to walk home/)).toBeVisible();
+  await expect(game.text(/The sun is getting low/), 'the note would say the same once more, and lie on it').toHaveCount(
+    0,
+  );
   await game.picture('sunset', { also: ['small', 'tablet'] });
   await game.tap('15 more minutes');
   await expect(game.text(/Time to walk home/)).toBeHidden();

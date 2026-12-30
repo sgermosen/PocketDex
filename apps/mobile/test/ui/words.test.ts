@@ -57,11 +57,13 @@ describe('small notes', () => {
     for (let i = 0; i < 12; i++) toast({ text: `note ${i}` });
     expect(texts()).toHaveLength(5);
   });
-  it('stay long enough to be read aloud, shorter when others are waiting', () => {
-    const text = 'Your pot is ready. Somebody wants to come out!';
-    expect(stayFor(text, 1)).toBeGreaterThan(3500);
-    expect(stayFor(text, 3)).toBeLessThan(stayFor(text, 1));
-    expect(stayFor('x'.repeat(500), 1)).toBeLessThanOrEqual(6500);
+  it('stay long enough for somebody who reads slowly, also when others are waiting', () => {
+    const text = 'The sun is getting low. Time for the way home.';
+    // ten words, about two in a second
+    expect(stayFor(text, 1)).toBeGreaterThan(5_000);
+    expect(stayFor(text, 3)).toBeGreaterThan(4_000);
+    expect(stayFor(text, 3), 'only the pause before it gets shorter').toBeLessThan(stayFor(text, 1));
+    expect(stayFor('x'.repeat(500), 1), 'and nothing stays for ever').toBeLessThanOrEqual(12_000);
   });
 });
 

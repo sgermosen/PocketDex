@@ -161,10 +161,13 @@ test('the globe speaks about the thread only on the first day without anybody wh
   await isSeen(kid, 'The thread to your family has come off.');
   await kid.picture('thread-asleep', { also: ALL });
   await setOut(kid);
-  // as long as somebody is there who follows the walkers, they matter more
-  await kid.do(async (g) => {
-    g.stores.game.setState(({ player }) => ({ player: { ...player, personal: [] } }));
-    await g.walk(2, 45);
+  // whatever is within reach matters more, and chance may have put a well or a walker there: they have been met already here
+  await kid.do((g) => {
+    const wells = g.state().world.wells.flatMap(({ at }) => (at.kind === 'map' ? [`w:${at.slot}`] : []));
+    const claims = Object.fromEntries(wells.map((key) => [key, Number.MAX_SAFE_INTEGER]));
+    g.stores.game.setState(({ player }) => ({
+      player: { ...player, personal: [], claims: { ...player.claims, ...claims } },
+    }));
   });
   await expect(at(kid, 'trouble-thread')).toBeVisible();
   expect(await livesThere(kid)).toBe(0);

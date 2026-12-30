@@ -12,27 +12,44 @@ export interface Toast {
   colour?: string;
   /** A note with the same key replaces the older one, for example a number that goes up. */
   key?: string;
+  /** Something that happened on the way, and no answer to a touch: it waits while a screen tells everything by itself. */
+  news?: boolean;
   onPress?: () => void;
 }
 export interface WaitingToast extends Toast {
   id: number;
+  /** On its way out: it was read, touched, or is not true any more. */
+  over?: boolean;
 }
 /** The rest is dropped: nobody reads ten notes in a row. */
 const MOST = 5;
 
-export const useToasts = create<{ waiting: WaitingToast[] }>(() => ({ waiting: [] }));
+/** seen = the one that lies on the screen. */
+export const useToasts = create<{ waiting: WaitingToast[]; seen: number | null }>(() => ({ waiting: [], seen: null }));
 let nextId = 1;
 
 export function toast(note: Toast): void {
   useToasts.setState(({ waiting }) => {
-    const same = note.key ? waiting.findIndex((one) => one.key === note.key) : -1;
+    const same = note.key ? waiting.findIndex((one) => one.key === note.key && !one.over) : -1;
     if (same >= 0) return { waiting: waiting.map((one, i) => (i === same ? { ...note, id: one.id } : one)) };
     return waiting.length >= MOST ? { waiting } : { waiting: [...waiting, { ...note, id: nextId++ }] };
   });
 }
+/** Starts its way out. false = it is on its way already. */
+export function sendAway(id: number): boolean {
+  const { waiting } = useToasts.getState();
+  if (!waiting.some((one) => one.id === id && !one.over)) return false;
+  useToasts.setState({ waiting: waiting.map((one) => (one.id === id ? { ...one, over: true } : one)) });
+  return true;
+}
+/** A note that is not true any more never comes, and leaves when it is seen right now. */
+export const takeBack = (key: string): void =>
+  useToasts.setState(({ waiting, seen }) => ({
+    waiting: waiting.flatMap((one) => (one.key !== key ? [one] : one.id === seen ? [{ ...one, over: true }] : [])),
+  }));
 export const dropToast = (id: number): void =>
   useToasts.setState(({ waiting }) => ({ waiting: waiting.filter((one) => one.id !== id) }));
-export const clearToasts = (): void => useToasts.setState({ waiting: [] });
+export const clearToasts = (): void => useToasts.setState({ waiting: [], seen: null });
 
 /** Where the top of a screen ends, one line per screen that knows it. */
 export const useNoteLines = create<Record<string, number>>(() => ({}));
@@ -51,9 +68,25 @@ export function useNotesBelow(points: number | null): void {
   }, [id, points]);
 }
 
-/** Long enough to read it aloud together, shorter when others are waiting. */
+export interface Now {
+  /** A question lies over everything: nobody can read a note below it. The one that is there already stays and waits. */
+  asking: boolean;
+  /** The screen in front tells everything by itself. */
+  quiet: boolean;
+}
+export const noteNow = (
+  waiting: WaitingToast[],
+  seen: number | null,
+  { asking, quiet }: Now,
+): WaitingToast | undefined => waiting.find((one) => (asking ? one.id === seen : true) && !(quiet && one.news));
+
+/** To notice that there is something new. When others are waiting, the last one was just there. */
+const NOTICE = { alone: 1800, others: 600 };
+/** A second-grader and a grandmother read aloud at this pace, about two words in a second. */
+const PER_LETTER = 85;
+/** Long enough to read it aloud together. Others that are waiting shorten the pause, never the reading. */
 export const stayFor = (text: string, waiting: number): number =>
-  Math.min(6500, (1500 + text.length * 62) * (waiting > 1 ? 0.7 : 1));
+  Math.min(12_000, (waiting > 1 ? NOTICE.others : NOTICE.alone) + text.length * PER_LETTER);
 
 /** What a note finds where it comes in. */
 export interface NotePlace {

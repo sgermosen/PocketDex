@@ -1,9 +1,11 @@
 import { lightCap, xpToNext } from '@game/core';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useStore } from 'zustand';
-import type { ScreenDef } from '../contracts/nav.ts';
+import type { ScreenDef, ScreenId } from '../contracts/nav.ts';
+import { UNDISTURBED } from '../fx/reactions.ts';
+import { grownUpGate } from '../services/grown-up/gate.ts';
 import { roomStore } from '../stage/ar/room.ts';
 import { useGame, useSession } from '../state/index.ts';
 import { setHudThere } from '../ui/shell/flights.ts';
@@ -11,6 +13,7 @@ import { HUD_HEIGHT, Hud } from '../ui/shell/Hud.tsx';
 import type { TabId } from '../ui/shell/TabBar.tsx';
 import { TabBar } from '../ui/shell/TabBar.tsx';
 import { Toasts } from '../ui/shell/Toasts.tsx';
+import { useAsking } from '../ui/surfaces/Dialog.tsx';
 import { useText } from '../ui/text/useText.ts';
 import { glide } from '../ui/theme/motion.ts';
 import { useTheme } from '../ui/theme/theme.tsx';
@@ -112,10 +115,15 @@ export function HudBar() {
   );
 }
 
+const isAsking = (): boolean => grownUpGate.current() !== null;
+
 /** The small notes, where nobody needs the place. */
 export function Notes() {
   useFullPhone();
-  return <Toasts top={HUD_HEIGHT} sheet={useBehindSheet()} />;
+  const asking = useAsking();
+  const askingGrownUp = useSyncExternalStore(grownUpGate.onChange, isAsking, isAsking);
+  const quiet = useStore(navStore, (state) => UNDISTURBED.has(front(state.stack)?.id as ScreenId));
+  return <Toasts top={HUD_HEIGHT} sheet={useBehindSheet()} asking={asking || askingGrownUp} quiet={quiet} />;
 }
 
 /** Something waits there: a pot that has hatched, a present, a question for the grown-up. */

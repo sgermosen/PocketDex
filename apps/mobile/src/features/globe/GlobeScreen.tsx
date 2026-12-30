@@ -118,8 +118,10 @@ export function GlobeScreen() {
     if (saidBattery.current && !sleepyBattery) batterySaid();
     saidBattery.current = saysBattery;
   }, [saysBattery, sleepyBattery, batterySaid]);
-  /** It can wait as long as somebody is there, and on a small phone it would push their button off the screen. */
-  const hushed = trouble === 'thread' && focus !== null;
+  /** The thread can wait as long as there is something to do: on a small phone it would push that button off the screen. */
+  const canDo =
+    creature?.reach || (well?.reach && well.item.restsUntil === undefined) || (mode === 'stroll' && focus !== null);
+  const hushed = trouble === 'thread' && canDo;
   /** Nobody can walk like this: the panel offers a way out. */
   const stuck = trouble === 'denied' || trouble === 'noMap' || trouble === 'asking';
   const species = creature ? content.speciesById.get(creature.item.spawn.speciesId) : undefined;
@@ -255,7 +257,8 @@ export function GlobeScreen() {
         />
       );
   } else {
-    panel = <Nobody />;
+    // the thread says already why nobody is here
+    panel = trouble === 'thread' ? null : <Nobody />;
     footer = goTo(t('home.near.wander'), () => {
       const { headingDeg, map, strollTo } = useWorld.getState();
       strollTo(wander(pos, headingDeg, map?.radiusM ?? BALANCE.reach.defaultGlobeM));

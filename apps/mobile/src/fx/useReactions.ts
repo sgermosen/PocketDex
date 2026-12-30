@@ -6,10 +6,11 @@ import { nav, navStore } from '../nav/nav.ts';
 import { services } from '../services/index.ts';
 import { useDevice, useGame } from '../state/index.ts';
 import { flyRewards } from '../ui/shell/flights.ts';
-import { toast } from '../ui/shell/toasts.ts';
+import { takeBack, toast } from '../ui/shell/toasts.ts';
 import { playFx } from './FxHost.tsx';
 import type { Scene } from './reactions.ts';
 import { answerTo, UNDISTURBED } from './reactions.ts';
+import { eveningIsOver, stillNews } from './still-news.ts';
 
 /** Another picture first, then the news. */
 const LATER_MS = 700;
@@ -42,7 +43,7 @@ function tell(events: readonly GameEvent[]): void {
     setTimeout(() => services.audio.play(id, { volume, ...step }), i * SECOND_SOUND_MS);
   });
   if (touch) services.haptics.play(touch);
-  for (const note of notes) toast(note);
+  for (const note of notes) toast({ ...note, news: true });
   if (fx) playFx(fx);
 }
 
@@ -53,14 +54,15 @@ export function useReactions(): void {
     const stopEvents = useGame.getState().onEvents((events) => {
       // rewards may take off at once: they wait by themselves until the HUD is there
       void flyRewards(answerTo(events, scene()).fly);
+      if (eveningIsOver(events)) takeBack('sun');
       if (UNDISTURBED.has(nav.current)) kept.push(...events);
-      else tell(events);
+      else tell(stillNews(events));
     });
     const stopScreens = navStore.subscribe(() => {
       clearTimeout(timer);
       if (!kept.length || UNDISTURBED.has(nav.current)) return;
       timer = setTimeout(() => {
-        const events = kept;
+        const events = stillNews(kept);
         kept = [];
         tell(events);
       }, LATER_MS);

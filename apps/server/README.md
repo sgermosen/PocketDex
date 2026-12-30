@@ -204,7 +204,9 @@ without a restart. Without a folder the list is empty and the app plays with wha
 - **Queue first**: send what waits on the phone before asking for `GET /v1/player`, in parts of at most 500 commands, oldest first.
 - A gift takes its treat from the bag that the server knows: queue first, and then `GET /v1/player`, because the reply brings no `state`.
 - A `state` in the reply of a sync replaces the one on the phone; commands that were made meanwhile are played again on top of it.
-- Commands older than seven days or from the future are refused. The time that counts is in the `Date` header of every reply.
+- Commands from the future are refused, and commands older than seven days when they may have arrived before: the server remembers for eight days which
+  ones it has. A family that comes back after weeks without network brings only new ones, however old they are. The time that counts is in the `Date`
+  header of every reply.
 - `purchases` and `monthlyCapCents` belong to the family and change only through `PUT /v1/family/players/:id/safety`. A higher limit
   counts after 24 hours; the reply shows what counts now, and `nextCap` in `GET /v1/me` what waits.
 - A grown-up may correct the name, the figure and the age group of a child: `PATCH /v1/family/players/:id`, only with what has changed. The rules

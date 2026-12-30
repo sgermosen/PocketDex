@@ -15,13 +15,17 @@ import { glide } from '../theme/motion.ts';
 import { Ink, useTheme } from '../theme/theme.tsx';
 import { SHADOW, SPACE, seam, TOUCH } from '../theme/tokens.ts';
 import type { NotePlace, NoteShape, WaitingToast } from './toasts.ts';
-import { dropToast, noteLine, noteShape, stayFor, useNoteLines, useToasts } from './toasts.ts';
+import { dropToast, noteLine, noteNow, noteShape, sendAway, stayFor, useNoteLines, useToasts } from './toasts.ts';
 
 interface ToastsProps {
   /** Space that the HUD needs, for screens that do not say where their own top ends. */
   top?: number;
   /** A sheet lies in front: it begins further down, and there it has its title and its way back. */
   sheet?: boolean;
+  /** A question lies over everything. */
+  asking?: boolean;
+  /** The screen in front tells everything by itself: news wait, answers to a touch come. */
+  quiet?: boolean;
 }
 
 /** From above the edge of the screen. */
@@ -33,15 +37,15 @@ const FROM_BELOW = 14;
 const EDGE = SPACE.normal + TOUCH + SPACE.small;
 
 /** Mounted once by App.tsx. */
-export function Toasts({ top = 0, sheet = false }: ToastsProps) {
+export function Toasts({ top = 0, sheet = false, asking = false, quiet = false }: ToastsProps) {
   const insets = useSafeAreaInsets();
   const waiting = useToasts((state) => state.waiting);
+  const now = useToasts((state) => noteNow(state.waiting, state.seen, { asking, quiet }));
   const line = useNoteLines((lines) => (sheet ? 0 : noteLine(lines, top)));
   const stage = useNoteLines((lines) => Object.keys(lines).length > 0);
   const { leftHanded } = useTheme();
   const { width, height, fontScale } = useWindowDimensions();
   const typing = useKeyboard() > 0;
-  const [now] = waiting;
   return (
     <View style={[styles.place, { top: insets.top + line + SPACE.small }]} pointerEvents="box-none">
       {now ? (
@@ -49,6 +53,7 @@ export function Toasts({ top = 0, sheet = false }: ToastsProps) {
           key={`${now.id} ${width} ${fontScale}`}
           note={now}
           others={waiting.length}
+          rests={asking}
           place={{ sheet, stage, typing, leftHanded, width, height }}
           way={line > 0 ? FROM_BELOW : FROM_OUTSIDE}
         />
@@ -60,44 +65,55 @@ export function Toasts({ top = 0, sheet = false }: ToastsProps) {
 interface NoteProps {
   note: WaitingToast;
   others: number;
+  /** Nobody can read it now: its time stands still. */
+  rests: boolean;
   place: NotePlace;
   /** Where it comes from and goes to, in points from its place. */
   way: number;
 }
-function Note({ note, others, place, way }: NoteProps) {
+function Note({ note, others, rests, place, way }: NoteProps) {
   const { calm, realm } = useTheme();
   const tint = note.colour ?? realm.accent;
   const here = useSharedValue(0);
   const pulled = useSharedValue(0);
-  /** On its way out it lies in nobody's way. */
-  const leaving = useRef(false);
-  const [left, setLeft] = useState(false);
+  /** Since when these words can be read. */
+  const read = useRef<{ text: string; since: number } | null>(null);
   const [measured, setMeasured] = useState<{ text: string } & Partial<Record<NoteShape, number>>>({ text: note.text });
   const shape = noteShape(place, measured.text === note.text ? measured : {});
   const small = shape !== 'free';
   const aside = shape === 'toLeft' || shape === 'toRight' ? shape : null;
 
-  const leave = (): void => {
-    if (leaving.current) return;
-    leaving.current = true;
-    setLeft(true);
-    const gone = (): void => dropToast(note.id);
+  const { id, text, over = false } = note;
+  const leave = (): void => void sendAway(id);
+
+  useEffect(() => {
+    useToasts.setState({ seen: id });
+    return () => useToasts.setState(({ seen }) => ({ seen: seen === id ? null : seen }));
+  }, [id]);
+  useEffect(() => {
+    here.value = glide(1, calm, 'pop');
+    AccessibilityInfo.announceForAccessibility(text);
+  }, [calm, here, text]);
+  useEffect(() => {
+    if (!over) return;
+    const gone = (): void => dropToast(id);
     here.value = withTiming(0, { duration: 190 }, () => {
       'worklet';
       scheduleOnRN(gone);
     });
-  };
-  const away = useRef(leave);
-  away.current = leave;
-
+    // another screen may come before it has arrived outside
+    return gone;
+  }, [over, here, id]);
   useEffect(() => {
-    here.value = glide(1, calm, 'pop');
-    AccessibilityInfo.announceForAccessibility(note.text);
-  }, [calm, here, note.text]);
-  useEffect(() => {
-    const timer = setTimeout(() => away.current(), stayFor(note.text, others));
+    if (rests) {
+      read.current = null;
+      return;
+    }
+    if (read.current?.text !== text) read.current = { text, since: performance.now() };
+    const left = read.current.since + stayFor(text, others) - performance.now();
+    const timer = setTimeout(() => sendAway(id), Math.max(0, left));
     return () => clearTimeout(timer);
-  }, [note.text, others]);
+  }, [rests, text, others, id]);
 
   const swipe = usePanGesture({
     activeOffsetY: [-6, 6],
@@ -126,7 +142,8 @@ function Note({ note, others, place, way }: NoteProps) {
           { borderColor: mix(tint, colours.paper, 0.35) },
           style,
         ]}
-        pointerEvents={left ? 'none' : 'auto'}
+        // on its way out it lies in nobody's way
+        pointerEvents={over ? 'none' : 'auto'}
         onLayout={({ nativeEvent: { layout } }) =>
           setMeasured((old) => ({ ...(old.text === note.text ? old : {}), text: note.text, [shape]: layout.height }))
         }
@@ -138,8 +155,8 @@ function Note({ note, others, place, way }: NoteProps) {
           accessibilityLabel={note.text}
           testID="toast"
           onPress={() => {
+            if (!sendAway(id)) return;
             feel.tap();
-            leave();
             note.onPress?.();
           }}
         >
