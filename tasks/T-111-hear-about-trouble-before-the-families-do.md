@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: M
 area: ops
-status: open
+status: taken
+since: 2026-12-30 15:47
+by: 2026-12-29-a
 needs: [T-086]
 files: [apps/server/src/db/migrations/009_trouble.sql (new), apps/server/src/jobs/runner.ts, apps/server/src/jobs/index.ts, apps/server/src/jobs/cleaning.ts, apps/server/src/services/outbox.ts, apps/server/src/services/settlement.ts, apps/server/src/cli/health.ts (new), apps/server/src/cli/index.ts, apps/server/test/jobs.test.ts, apps/server/test/cli.test.ts, apps/server/test/shop/settlement.test.ts, infra/check.sh, infra/test.sh, infra/README.md, docs/DEPLOYMENT.md, docs/legal/DATA_MAP.md]
 verify: npx vitest run --project server jobs cli shop/settlement && sh -n infra/check.sh && sh -n infra/test.sh
@@ -61,3 +63,6 @@ The machine has to tell them by itself, once, in a sentence that says what to do
 **Seen from outside** (2026-12-29-a, T-167): `repair()` takes every order for itself now and ends with `Paid but not delivered: 1, the log names them. …` when a delivery broke in the middle, `findRefunds()` with `Refunds not looked through: apple, the log says why. …` when a store was silent and `Refunds not booked: 1, the log names them. …` when one broke. All three have a row under "When something is wrong" in `infra/README.md`, and so has `was not told about a delivery`, which needs an alarm most: after three days Google gives all that money back.
 A silent store gets a minute in each run, and both lists are shuffled. So count the orders of step 3 in the database, not in the loops.
 An order that the rules refuse still leaves the job green ("0 of 1 delivered later"), and so does a delivery that Google does not hear about. That is step 3.
+
+## Where it stands
+Just started.
