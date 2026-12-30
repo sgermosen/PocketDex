@@ -219,6 +219,11 @@ export interface DeviceService {
   /** Can this phone show creatures in the real room? */
   arSupport(): Promise<'full' | 'none'>;
   keepAwake(on: boolean): void;
+  /**
+   * No screenshot of the window, and an empty page in the list of open apps. Answers when the phone has done it: true = the window is hidden now.
+   * Only Android can do that, an iPhone always says false. Pages use useHidden() of nav/index.ts, nobody else calls this.
+   */
+  hidden(on: boolean): Promise<boolean>;
   /** Tells the state at once, and after every change. It stays on this phone. */
   onBattery(listener: (state: BatteryState) => void): Unsubscribe;
   /**

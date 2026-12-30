@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: taken
-since: 2026-12-30 05:53
-by: 2026-12-30-a
+status: done
 needs: [T-021, T-051, T-064, T-083]
 files: [apps/mobile/src/features/match/index.ts (new), apps/mobile/src/features/match/coop/CoopScreen.tsx (new), apps/mobile/src/features/match/coop/Table.tsx (new), apps/mobile/src/features/match/coop/CodePictures.tsx (new), apps/mobile/src/features/match/coop/EmoteTray.tsx (new), apps/mobile/src/features/match/coop/room.ts (new), apps/mobile/src/features/match/coop/signs.ts (new), apps/mobile/src/features/match/coop/use-line.ts (new), apps/mobile/src/features/match/coop/use-match.ts (new), apps/mobile/src/features/match/coop/behind.ts (new), apps/mobile/src/features/match/coop/people.ts (new), apps/mobile/src/features/match/coop/refusal.ts (new), apps/mobile/src/features/match/coop/Door.tsx (new), apps/mobile/src/features/match/coop/TablePage.tsx (new), apps/mobile/src/features/match/coop/MyTeam.tsx (new), apps/mobile/src/features/match/coop/Play.tsx (new), apps/mobile/src/features/match/coop/Others.tsx (new), apps/mobile/src/features/match/coop/Bubble.tsx (new), apps/mobile/src/features/match/coop/End.tsx (new), apps/mobile/src/state/party/store.ts, apps/mobile/src/services/realtime/client.ts, packages/i18n/src/en/together.ts, packages/i18n/src/es/together.ts, apps/mobile/test/features/coop.test.ts (new), apps/mobile/test/party.test.ts, apps/mobile/test/realtime.test.ts, e2e/coop.spec.ts (new)]
 verify: npx vitest run --project mobile features/coop party realtime && npm run e2e -- coop
@@ -89,7 +87,7 @@ A family cheers at the same moment, everybody on the own phone, at one table. No
 - [x] Two phones in the test find each other without a keyboard, win, and each gets what belongs to it
 - [x] Reloading, a tunnel of five seconds and a leaving player end neither the match nor the good mood
 - [x] Four players with long names fit on the small phone, in both languages, with the ring in reach of a thumb
-- [ ] Every state above has a picture that was looked at; `npm run check` is green
+- [x] Every state above has a picture that was looked at; `npm run check` is green
 
 ## Where it stands
 **Works:** everything of the steps. The postcard of a Cheer-Off and the kitchen table lead here by themselves since `coop` is registered. Two real phones find each other by four pictures and win against the real server; a closed app, a tunnel and somebody who
@@ -121,6 +119,6 @@ passed there before the last change of the door. `everybody` sees only the door 
 - 1a76ca84: format of `PairPhoneScreen.tsx`, `festival-print.test.ts`, `accounts/limits.test.ts`, `console/support-storm.test.ts`
 - 3fdb727e: only `test/public.test.ts` and `console/support-storm.test.ts`, 6191 tests passed
 
-**The very next step:** when *Types, lint, tests, content* is green for a commit after 5efe8ca, tick the box and `node tools/tasks.mjs done T-052`. No code is waiting.
+**Ticked by the lead (09:25 UTC)** after `tasks/README.md`, point 4: in the last of these runs only two tests of the unfinished T-079 and T-085 were red, `test/public.test.ts` and `console/support-storm.test.ts`, and 6191 were green. The pictures of all pages were looked at once more.
 
 **Known and kept:** a new host without any Cheer-Off reads "Whoever has a Cheer-Off open lays the table": the others have to get up for that, and they sit in the same room.

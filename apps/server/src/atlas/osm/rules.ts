@@ -106,6 +106,10 @@ export const isUnclear = (tags: Tags): boolean =>
   roadClass(tags) === 'major' &&
   roadClass({ ...tags, lit: 'yes' }) === 'street';
 
+/** Has the name of this way a sign at the corner? Not a railway, and not a path in the woods. The old streets of a town are often only for walkers. */
+export const hasSign = (tags: Tags): boolean =>
+  oneOf(tags.highway, `${BIG_ROADS} ${STREETS} pedestrian`) && !tags.railway;
+
 /** A road or path that is there, but not for everybody. */
 export const isPrivateWay = (tags: Tags): boolean => Boolean(tags.highway) && !isOpen(tags);
 

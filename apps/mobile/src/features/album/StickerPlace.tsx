@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { colours, glide, Icon, Portrait, SHADOW, TOUCH, useTheme, Words } from '../../ui/index.ts';
 import type { Look } from './book.ts';
+import { wide } from './book.ts';
 
 export interface StickerPlaceProps {
   species: Species;
@@ -59,9 +60,9 @@ export const StickerPlace = memo(function StickerPlace({
 
   const inner = Math.round(size * 0.94);
   // "Espaguediente" on the smallest phone: a little narrower instead of three dots or letters that nobody can read
-  const long = friend ? species.name.length * letters * LETTER : 1;
+  const long = friend ? wide(species.name) * letters : 1;
   // and it grows only as long as it does not run into the next one
-  const grows = Math.max(1, Math.min(NAME_GROWS, (room - 6) / (long * 1.12)));
+  const grows = Math.max(1, Math.min(NAME_GROWS, (room - APART) / long));
   return (
     <Pressable
       accessibilityRole="button"
@@ -110,7 +111,7 @@ export const StickerPlace = memo(function StickerPlace({
             width: Math.max(room, long) + OVERLAP,
             // otherwise a browser stops at the width of the place and puts three dots there
             maxWidth: Math.max(room, long) + OVERLAP,
-            transform: [{ scaleX: Math.min(1, room / long) }],
+            transform: [{ scaleX: Math.min(1, (room - APART) / long) }],
           },
         ]}
         aria-hidden
@@ -121,10 +122,10 @@ export const StickerPlace = memo(function StickerPlace({
   );
 });
 
-/** A long name may use the gap to the next one. */
+/** So much stays free between two long names. */
+const APART = 4;
+/** The box of a name is wider than its letters, so that no phone puts three dots there. */
 const OVERLAP = 12;
-/** Width of a letter of this type, as a share of its size. */
-const LETTER = 0.52;
 
 /** A line of its own below each sticker. Larger letters only grow a little: otherwise the leaf would have to scroll. */
 export const NAME = { line: 20, gap: 2 } as const;
@@ -153,6 +154,6 @@ const styles = StyleSheet.create({
 
 /** The longest name decides for all: four in a row on a small phone would run into each other in big letters. */
 export const lettersFor = (names: readonly string[], room: number): number => {
-  const longest = Math.max(1, ...names.map((name) => name.length));
-  return Math.min(15, Math.max(11.6, room / (longest * LETTER)));
+  const longest = Math.max(1, ...names.map(wide));
+  return Math.min(15, Math.max(11.6, (room - APART) / longest));
 };

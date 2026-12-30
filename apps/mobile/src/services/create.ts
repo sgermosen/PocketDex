@@ -31,6 +31,10 @@ const device: Services['device'] = {
   locales: () => [...navigator.languages],
   arSupport: async () => pretendRoom.getState().support,
   keepAwake: (on) => write('awake', on),
+  async hidden(on) {
+    write('hidden', on);
+    return on;
+  },
   onBattery,
   confirmGrownUp: async (reason) =>
     grownUpAnswer.current === 'ask' ? grownUpGate.ask(reason) : grownUpAnswer.current === 'yes',

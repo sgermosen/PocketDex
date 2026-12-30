@@ -1,10 +1,10 @@
 /**
  * Keeps packs small enough for a phone on a bad network. Dense square kilometres give first, and in them the smallest
- * houses and the paths beside streets.
+ * houses and the paths beside streets. The names of the streets go after all houses.
  */
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
-import type { AtlasPack } from '@game/core';
+import type { AtlasPack, StreetName } from '@game/core';
 import type { Tile } from '../tile.ts';
 import { letOthersWork } from '../turns.ts';
 
@@ -16,6 +16,8 @@ const cost = (p: readonly number[]): number => p.length / 2 + 2;
 const costOf = (list: ReadonlyArray<{ p: number[] }>): number => list.reduce((sum, r) => sum + cost(r.p), 0);
 /** Roads may use this share, and whatever houses and areas do not need, before they have to give something up. */
 const SHARE_FOR_ROADS = 0.45;
+/** The name of a street takes about as much as so many corners. */
+const NAME = 5;
 /** Below this only parks and water are left, which are never given up. */
 const NOTHING_LEFT = 500;
 
@@ -24,11 +26,11 @@ export interface RoughPack extends Omit<AtlasPack, 'roads'> {
 }
 
 export async function fitIntoLimit(rough: RoughPack, tile: Tile, maxBytes = MAX_COMPRESSED_BYTES): Promise<AtlasPack> {
-  let corners = costOf(rough.roads) + costOf(rough.buildings) + costOfAreas(rough);
+  let corners = costOf(rough.roads) + costOf(rough.buildings) + costOfAreas(rough) + NAME * (rough.names?.length ?? 0);
   let share = 1;
   for (;;) {
     await letOthersWork();
-    const pack = share === 1 ? plain(rough, rough.roads, rough.buildings) : thin(rough, tile, corners);
+    const pack = share === 1 ? plain(rough, rough.roads, rough.buildings, rough.names) : thin(rough, tile, corners);
     // the fast level is a few per cent bigger than what is sent, so the result is on the safe side
     const bytes = (await compress(JSON.stringify(pack), { level: 3 })).length;
     if (bytes <= maxBytes || corners < NOTHING_LEFT) return pack;
@@ -39,10 +41,16 @@ export async function fitIntoLimit(rough: RoughPack, tile: Tile, maxBytes = MAX_
 
 const costOfAreas = ({ parks, water }: RoughPack): number => [...parks, ...water].reduce((sum, p) => sum + cost(p), 0);
 
-const plain = (rough: RoughPack, roads: RoughPack['roads'], buildings: AtlasPack['buildings']): AtlasPack => ({
+const plain = (
+  { names: _, ...rough }: RoughPack,
+  roads: RoughPack['roads'],
+  buildings: AtlasPack['buildings'],
+  names: readonly StreetName[] = [],
+): AtlasPack => ({
   ...rough,
   roads: roads.map(({ c, p }) => ({ c, p })),
   buildings,
+  ...(names.length ? { names: [...names] } : {}),
 });
 
 function thin(rough: RoughPack, tile: Tile, corners: number): AtlasPack {
@@ -67,8 +75,12 @@ function thin(rough: RoughPack, tile: Tile, corners: number): AtlasPack {
     );
     roads = roads.filter((r) => kept.has(r));
   }
-  const forBuildings = corners - costOf(roads) - costOfAreas(rough);
-  return plain(rough, roads, thinBuildings(rough.buildings, tile, forBuildings));
+  const left = corners - costOf(roads) - costOfAreas(rough);
+  // no word stands where its street has gone. Big roads come first in the list, and a house is missed less than a name
+  const here = new Set(roads);
+  const gone = new Set(rough.roads.filter((r) => !r.sidewalk && !here.has(r)).map((r) => r.c));
+  const names = (rough.names ?? []).filter(({ c }) => !gone.has(c)).slice(0, Math.max(0, Math.floor(left / NAME)));
+  return plain(rough, roads, thinBuildings(rough.buildings, tile, left - NAME * names.length), names);
 }
 
 function thinBuildings(buildings: AtlasPack['buildings'], tile: Tile, corners: number): AtlasPack['buildings'] {

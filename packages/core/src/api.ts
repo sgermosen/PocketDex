@@ -493,10 +493,29 @@ export interface AtlasPack {
   buildings: Array<{ h: number; p: number[] }>;
   /** Public, walkable places where wells and gates may stand. */
   spots: Array<{ x: number; y: number; k: SpotKind }>;
+  /**
+   * Names of streets, for the map on which a grown-up places the globe and for nothing else. They come from outside: anybody can write anything
+   * into the map. Missing in older squares, and where no street has a name.
+   */
+  names?: StreetName[];
   /** Here nobody waits: circles in metres around places that are not safe. Missing when there is none. */
   quiet?: QuietCircle[];
   attribution: string;
   fetchedAt: number;
+}
+
+/** One word on the map. A long street has it every 400 m. */
+export interface StreetName {
+  c: RoadClass;
+  /** As on the sign at the corner, at most 40 letters. */
+  t: string;
+  /** Middle of the word, in metres as everything else in the square. */
+  x: number;
+  y: number;
+  /** Direction of the street in whole degrees, counter-clockwise from the east: -89 to 90, so that no word stands on its head. */
+  a: number;
+  /** The street is straight around this place for so many metres. A word that is longer has no room here. */
+  l: number;
 }
 
 /** Middle and radius in metres. The middle may lie outside of the square. */

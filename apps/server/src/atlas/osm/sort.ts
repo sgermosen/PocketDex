@@ -1,5 +1,5 @@
 /** First look at the elements of OpenStreetMap: what is a road, what is water, where must nobody wait? */
-import type { Vec2 } from '@game/core';
+import type { RoadClass, Vec2 } from '@game/core';
 import type { Box, Line } from '../geometry.ts';
 import { simplifyRing } from '../geometry.ts';
 import { letOthersWork } from '../turns.ts';
@@ -9,6 +9,7 @@ import { closedRings, keyOf } from './rings.ts';
 import type { Road } from './roads.ts';
 import {
   buildingHeight,
+  hasSign,
   isBuilding,
   isClosedGround,
   isLockedGate,
@@ -36,6 +37,8 @@ const BIGGEST_ROUNDABOUT_M2 = 20_000;
 
 export interface Found {
   roads: Road[];
+  /** Streets with the words of their signs, before anything is joined or left out. */
+  named: Array<{ c: RoadClass; isUnclear: boolean; name: string; line: Line }>;
   coast: Line[];
   streams: Array<{ line: Vec2[]; width: number }>;
   greens: Area[];
@@ -62,6 +65,7 @@ export const trim = (area: Area, frame: Box): Area[] => {
 export async function sortOut(elements: readonly OsmElement[], project: Projector, frame: Box): Promise<Found> {
   const found: Found = {
     roads: [],
+    named: [],
     coast: [],
     streams: [],
     greens: [],
@@ -95,6 +99,7 @@ export async function sortOut(elements: readonly OsmElement[], project: Projecto
       const isStreet = sidewalk || (c !== 'path' && !tags.railway);
       if (c) found.roads.push({ c, sidewalk, isStreet, isUnclear: isUnclear(tags), line });
       else if (isPrivateWay(tags)) for (const p of line) found.yards.add(keyOf(p));
+      if (c && tags.name && hasSign(tags)) found.named.push({ c, isUnclear: isUnclear(tags), name: tags.name, line });
       if (isRoundabout(tags)) roundabouts.push(line);
       if (tags.natural === 'coastline') found.coast.push(line);
       const width = streamWidth(tags);

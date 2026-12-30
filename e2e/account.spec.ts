@@ -116,8 +116,12 @@ test('registering asks one thing after the other and says first what is stored',
 
   // "back" goes page by page, forgets nothing, and leaves at the end
   // quicker than the pages are drawn: every touch is one page
-  await game.do((g) => {
-    for (let i = 0; i < 3; i++) g.nav.back();
+  await game.do(async (g) => {
+    for (let i = 0; i < 3; i++) {
+      g.nav.back();
+      // the page has said yes to it, and nothing is drawn yet
+      for (let turn = 0; turn < 10; turn++) await null;
+    }
   });
   await isSeen(game, 'What we store');
   await game.do((g) => g.nav.back());

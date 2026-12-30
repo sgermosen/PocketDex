@@ -1,10 +1,11 @@
 import type { MusicId } from '@game/sound-factory/ids';
-import { createContext, useContext, useEffect, useRef } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import type { ScreenId } from '../contracts/nav.ts';
 import { awake } from './bright.ts';
 import type { LeaveGuard } from './create.ts';
 import { HOME, hasArrived, hidesStage } from './create.ts';
+import { secret } from './hide.ts';
 import { jukebox } from './music.ts';
 import { nav, navStore } from './nav.ts';
 import { readFrom } from './reading.ts';
@@ -69,6 +70,29 @@ export function useAwake(on = true): void {
     const wish = awake.wish();
     return () => wish.end();
   }, [on]);
+}
+
+/**
+ * As long as it is on nobody can take a picture of this page, and an Android phone shows an empty one in its list of open apps. Only for the place of
+ * a globe: no picture of any other page may ever be refused.
+ * true = the phone has done it. Draw what is secret only then: if (useHidden(shown)) …
+ */
+export function useHidden(on: boolean): boolean {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    const wish = secret.wish();
+    let waiting = true;
+    void wish.done.then(() => {
+      if (waiting) setDone(true);
+    });
+    return () => {
+      waiting = false;
+      setDone(false);
+      wish.end();
+    };
+  }, [on]);
+  return on && done;
 }
 
 /**
