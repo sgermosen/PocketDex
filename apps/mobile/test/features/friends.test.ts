@@ -157,8 +157,8 @@ describe('a no of the server', () => {
   const said = (code: string, status = 409): string => whyNot(en, new NetError(code, 'For developers', status));
 
   it('means something else here than on other pages', () => {
-    expect(said('code', 404)).toBe('Nobody has this code. Look at the picture again.');
-    expect(said('invalid', 400)).toContain('That is your own picture.');
+    expect(said('code', 404)).toBe(en('friends.find.code'));
+    expect(said('invalid', 400)).toBe(en('friends.find.own'));
     expect(said('busy')).toContain(`${BALANCE.limits.friendRequestsOpen} letters`);
     expect(said('lifetimeCap')).toContain(`${BALANCE.limits.friendsMax} friends`);
   });
@@ -174,9 +174,7 @@ describe('a no of the server', () => {
   it('has the words of all pages for everything else', () => {
     expect(said('offline', 0)).toBe(en('problems.offline'));
     expect(said('slowDown', 429)).not.toContain('slowDown');
-    expect(whyNot(es, new NetError('code', 'For developers', 404))).toBe(
-      'Nadie tiene este código. Mira la imagen otra vez.',
-    );
+    expect(whyNot(es, new NetError('code', 'For developers', 404))).toBe(es('friends.find.code'));
   });
 });
 

@@ -1,5 +1,5 @@
 /** The app plus everything that may stand in front of any screen. */
-import { DevSettings, experimental_LayoutConformance as LayoutConformance, Platform } from 'react-native';
+import { DevSettings, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { App } from './App.tsx';
 import { config } from './config.ts';
@@ -31,23 +31,14 @@ function testTools(): Tools {
 }
 const tools = testTools();
 
-/**
- * Phones lay out by the rules of the browser, in which every screen is built and looked at. By habits of their own a button that is only as wide as its
- * word grows as tall as all the room there is, and a question loses its words. Every build looks at one (tools/question-in-picture.mjs).
- */
-const LikeTheBrowser = ({ children }: React.PropsWithChildren) =>
-  Platform.OS === 'web' ? children : <LayoutConformance mode="strict">{children}</LayoutConformance>;
-
 export function Root() {
   return (
-    <LikeTheBrowser>
-      <SafeAreaProvider>
-        <App />
-        <GrownUpQuestion />
-        {tools.map((Tool, i) => (
-          <Tool key={i} />
-        ))}
-      </SafeAreaProvider>
-    </LikeTheBrowser>
+    <SafeAreaProvider>
+      <App />
+      <GrownUpQuestion />
+      {tools.map((Tool, i) => (
+        <Tool key={i} />
+      ))}
+    </SafeAreaProvider>
   );
 }

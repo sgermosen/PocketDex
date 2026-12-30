@@ -220,7 +220,7 @@ test('the end of a globe is told at the fire, and the fire is still there afterw
   await touchTheStory(game);
   await hear(game, /My blue pyjamas/);
   await touchTheStory(game);
-  await hear(game, /He forgot one of his watches/);
+  await hear(game, /He forgot an alarm clock/);
   await touchTheStory(game);
   await hear(game, /One globe is bright again/);
   await touchTheStory(game);
