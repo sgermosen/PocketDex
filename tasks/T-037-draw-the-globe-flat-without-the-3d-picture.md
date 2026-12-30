@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 12:47
+by: 2026-12-30-a
 needs: [T-021, T-031]
 files: [apps/mobile/src/stage/flat/flat.ts (new), apps/mobile/src/stage/flat/FlatGlobe.tsx (new), apps/mobile/src/stage/globe/use-map.ts (new), apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Wild.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/src/nav/Backdrop.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/test/stage/flat.test.ts (new), e2e/flat-globe.spec.ts (new)]
 verify: npx vitest run --project mobile stage/flat && npm run e2e -- flat-globe
@@ -81,3 +83,6 @@ neighbourhood as a flat picture of cut felt behind the screens. Everything on it
 
 ### Seen from outside
 - From 2026-12-30-a: on 320 x 568 without the 3D picture, the round portrait of a creature (`Instead` in `OnStage.tsx`) lies half behind the round buttons at the right. It needs the room that the scene leaves free, not the middle of the screen
+
+## Where it stands
+Just started.
