@@ -144,22 +144,28 @@ describe('before the first steps are done', () => {
   });
 
   it('only a developer may leave the app for later, and whoever has one needs it there too', async () => {
-    const laptop = await startWorld({ env: { APP_ENV: 'development' } });
+    // the same people and sessions, once more behind the server on somebody's laptop
+    const laptop = await startWorld({ db: world.db, env: { APP_ENV: 'development' } });
+    laptop.clock.set(world.clock.now());
     try {
-      const { email, password } = await invited(laptop, 'owner');
-      const phone = laptop.phone();
-      const signIn = (word: string) => phone.call('POST /admin/api/login', { body: { email, password: word } });
-      use(phone, await phone.ok('POST /admin/api/login', { body: { email, password } }));
-      expect((await phone.call('GET /admin/api/staff')).status).toBe(403);
-      await phone.ok('POST /admin/api/password', { body: { current: password, next: 'my own long words' } });
-      expect((await phone.call('GET /admin/api/staff')).status).toBe(200);
-      expect(await phone.ok('GET /admin/api/me')).toMatchObject({ needsOtpSetup: true, needsPasswordChange: false });
-      expect((await signIn('my own long words')).status).toBe(200);
-      const { secret } = await phone.ok('POST /admin/api/otp/setup');
-      await phone.ok('POST /admin/api/otp/confirm', { body: { otp: codeNow(laptop, secret) } });
-      expect(await signIn('my own long words')).toMatchObject({ status: 401, error: 'credentials' });
+      const { email, password } = await invited(world, 'owner');
+      const next = 'my own long words';
+      const session = await world.phone().ok('POST /admin/api/login', { body: { email, password } });
+      const [here, there] = [use(world.phone(), session), use(laptop.phone(), session)];
+      const team = async (phone: Phone) => (await phone.call('GET /admin/api/staff')).status;
+      expect(await team(there)).toBe(403);
+      await here.ok('POST /admin/api/password', { body: { current: password, next } });
+      expect([await team(here), await team(there)]).toEqual([403, 200]);
+      expect(await there.ok('GET /admin/api/me')).toMatchObject({ needsOtpSetup: true, needsPasswordChange: false });
+
+      const signIn = () => laptop.phone().call('POST /admin/api/login', { body: { email, password: next } });
+      expect((await signIn()).status).toBe(200);
+      await laptop.settled();
+      await linkApp(here);
+      expect(await signIn()).toMatchObject({ status: 401, error: 'credentials' });
     } finally {
-      await laptop.close();
+      await laptop.settled();
+      await laptop.app.close();
     }
   });
 });

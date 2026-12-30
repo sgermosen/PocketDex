@@ -98,10 +98,16 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - `:367` "somebody who is known already has a present": `playTo` reads `phase` of an encounter that is over already (null)
 - `:398`, with the 3D picture: after the ribbon `encounter-name` does not come within 30 seconds; the machines there draw 3D on the processor
 
+All four were the tests, and are repaired (02:35 UTC, not seen on GitHub yet): the first one touched away the beat that was just ending; the second one began to draw while the pane still moved back from the small window (`places` in
+`e2e/support/meet.ts` waits now); `playTo` takes a charm that never leads to a slip; every waiting time of this file is multiplied with `PATIENCE`, and the 3D engine only comes in when the state is reached (`game.reopen({ stage: true })`).
+
 ## Where it stands
 **Works:** the whole meeting can be played from the Mist to the card, with and without the 3D picture, and the globe opens it by itself. `src/meet/` with all its pieces (the welcome uses them too), all texts in both languages,
 unit tests for `beats.ts`, `tracing.ts` and `pane.ts` with the real rules, `e2e/support/meet.ts` (`drawLine`, `drawRibbon`, `drawDuet`, `stopTime`, `goOn`). In the browser were played and looked at: a new friend, a face that does not fit,
 a grumble, the little walk, Later, a shaky ribbon, two people, big buttons, little ones. With the 3D picture: the Mist and the face in it.
+
+**Built, not seen in the browser yet (02:35 UTC):** the meeting waits while somebody walks on (`StandStill.tsx`), with the test "it waits while somebody walks on, and half a ribbon is still there afterwards". When it is green, G24 can go
+from the three documents.
 
 **Missing:** the tests "goes on where it was", "somebody who is known already" and three of the four with the 3D picture have not passed yet, and their pictures have not been looked at. `npm run check` at the end.
 
@@ -131,7 +137,10 @@ a grumble, the little walk, Later, a shaky ribbon, two people, big buttons, litt
 - **Charms hop one after the other and then rest** for a few seconds: calmer for the eye, and a finger (or a test) hits something that stands still
 - **Somebody that this phone does not know waits outside** (`purify.leave`), otherwise globe and encounter would open and close each other for ever. When the rules refuse a step, because another phone of the family has gone on, the screen
   closes without a question. A treat that is gone in the meantime means: the same round without it
-- **While the question "Shall it wait here for you?" is open, no beat runs** and the game is taken away. After "I'll stay" it begins again, but the Mist that it had thinned does not come back
+- **While the question "Shall it wait here for you?" is open, no beat runs**, and the game or the ribbon is hidden (`Activity`), not taken away: after "I'll stay" half a game is still there. Its clock stands still meanwhile
+- **Walking and playing are two things (G24).** When somebody walks on in the middle of a meeting, everything that asks for a hand is hidden in the same way, and Wick says the sentence of the globe: "First we stand still. Then we play."
+  Nobody touches anything to go on, standing still is enough. Not in the last beats: true colours and the card ask for nothing, and in "it needs a little walk" people shall walk. The way out ("Later") stays there. A finger that was on the
+  glass when it was hidden counts as lifted, otherwise its half of the ribbon would be taken for ever
 - **Two sentences of the chart were changed** (dream: a blanket, a lullaby): "First, a blanket." and "Then, a lullaby." did not work alone, and here each one stands alone
 - **Whoever touches the friend gets an answer**: its voice and a hop, and after the ribbon its trick once more. Children touch what they love. With the 3D picture the stage says when it was hit, and a finger may still turn the picture
 - **A chosen treat gets the same green sign as the right face.** Only pressed in, nobody saw which one was chosen. The question stands beside the treats, that leaves a small phone 26 points more for the friend
@@ -142,3 +151,8 @@ a grumble, the little walk, Later, a shaky ribbon, two people, big buttons, litt
 - **The way as a picture in the walk** (shoe, prints, little face in the Mist): whoever cannot read sees that nobody is lost, and the globe shows the same little face afterwards
 - **The glow of a charm is honey with a white band, and lies still behind the others.** The first one was nearly the colour of the ground, and nobody saw it
 - **`game.reopen()` keeps the clock of the pretend phone** (`e2e/support/game.ts`): a new page began today, seven months after the walk of the test, and every walk was over
+- **What is drawn stays on its line when the pane changes its size** (a tablet is turned, a longer sentence): the points of the ribbon are scaled in the same moment
+- **The button "We talked about it" is not part of the text that moves.** On 320 x 568 the longest texts scroll above it, and the friend above the card is never cut (`REST` in `FriendCard.tsx`)
+- **A sentence that is read aloud is never cut off**: every pause is at least as long as its sentence needs (`pace.ts`)
+- **Before the ribbon the friend rests on the stage too** (`clip: 'idle'`), not only as a painted one
+- **The answer to "Later" is only "See you soon" / "Ahora vuelvo"**: with "Yes," before it the button had two lines

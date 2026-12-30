@@ -248,6 +248,8 @@ export const BALANCE = {
     metPerOuting: 6,
     /** Matching Brumigos expected in one outing for each one that is asked for. */
     fairOdds: 0.9,
+    /** Part of the goal of a family quest after which a phone hears again what the others did: at most twenty times. */
+    familyStep: 0.05,
   },
 
   garden: { startPots: 1, maxPots: 4, meters: { common: 800, uncommon: 1500, rare: 2500, epic: 4000 } },

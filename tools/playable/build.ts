@@ -14,6 +14,7 @@ import { promisify } from 'node:util';
 import { content } from '@game/content';
 import type { AssetManifest, SignedManifest } from '@game/core';
 import { activeEvents, DAY } from '@game/core';
+import { transform } from 'esbuild';
 
 const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 const run = promisify(execFile);
@@ -116,7 +117,7 @@ async function sounds(pairs: ReadonlyArray<readonly string[]>): Promise<void> {
   const worker = async (): Promise<void> => {
     for (let pair = left.pop(); pair; pair = left.pop()) {
       const [from, to] = pair as [string, string];
-      await run('ffmpeg', ['-v', 'error', '-i', from, '-c:a', 'libmp3lame', '-q:a', '5', '-map_metadata', '-1', to]);
+      await run('ffmpeg', ['-v', 'error', '-i', from, '-c:a', 'libmp3lame', '-q:a', '7', '-map_metadata', '-1', to]);
     }
   };
   await Promise.all(Array.from({ length: 3 }, worker));
@@ -146,7 +147,7 @@ async function build(folder: string): Promise<void> {
   const noises = new Set(
     all.filter((file) => extname(file) in HEARD && statSync(join(folder, file)).size < NOISE_BYTES),
   );
-  const { code, names } = shorter(beside(read(`_expo/static/js/web/${script}`).toString()), all, noises);
+  const { code: long, names } = shorter(beside(read(`_expo/static/js/web/${script}`).toString()), all, noises);
   const sum = (text: string): string => createHash('sha256').update(text).digest('hex').slice(0, 8);
 
   const changed = [...names].filter(([file, name]) => extname(file) !== extname(name));
@@ -163,6 +164,8 @@ async function build(folder: string): Promise<void> {
   for (const file of noises) rmSync(join(folder, names.get(file)!));
   for (const [file, name] of names)
     if (!PACKED.test(name) && extname(file) === extname(name)) renameSync(join(folder, file), join(folder, name));
+  // the version for tests is written for people who look for a mistake: three times as long
+  const { code } = await transform(long, { minify: true, legalComments: 'eof', target: 'es2022' });
   const game = `game-${sum(code)}.js`;
   writeFileSync(join(folder, game), code);
 
