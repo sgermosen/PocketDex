@@ -672,6 +672,29 @@ test('a second phone reads the same globe from a code, and the code covers itsel
   await expect.poll(async () => (await second.state()).world.map).toEqual((await game.state()).world.map);
 });
 
+test('"Not now" is an answer, also when the camera still points at the code', async ({ game }) => {
+  await game.open();
+  await game.do((g) => g.permit('camera', 'granted'));
+  await enter(game);
+  await at(game, 'place-copy').click();
+  await expect(game.page.getByTestId('code-scanner')).toBeVisible();
+  // a real camera sees the same picture several times in a second, whatever lies above it
+  const globe = encodeShare({ center: { lat: 12.3, lng: -45.6 }, radiusM: 600, salt: 'AAECAwQFBgcICQoLDA0ODw' });
+  await game.page.evaluate((text) => {
+    const w = window as unknown as { __game: { scan(text: string, timeoutMs: number): unknown } };
+    setInterval(() => void w.__game.scan(text, 10), 200);
+  }, globe);
+  await expect(game.text('Put the same globe on this phone?')).toBeVisible();
+  // longer than a code needs to be forgotten
+  await game.page.waitForTimeout(3_500);
+  await at(game, 'dialog-no').click();
+  await expect(game.page.getByTestId('dialog')).toHaveCount(0);
+  await game.page.waitForTimeout(3_500);
+  await expect(game.page.getByTestId('dialog')).toHaveCount(0);
+  await at(game, 'place-without').click();
+  await expect(at(game, 'place-first')).toBeVisible();
+});
+
 test('a closed camera is no dead end: without a code it goes on with the town', async ({ game }) => {
   await game.open();
   await game.do((g) => g.permit('camera', 'denied'));

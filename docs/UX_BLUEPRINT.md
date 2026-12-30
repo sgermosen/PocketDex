@@ -58,7 +58,9 @@ The neighbourhood as a snow globe: soft hills, toy houses with lit windows, brig
 - **Wells** glow when they are awake. Touch: the bucket comes up, things fly into the bag.
 - **Modes** (small button at the keeper): walk with steps, walk with position (grown-ups), stroll from the sofa. Each with one honest sentence.
 - **Too fast?** *"We wait until you walk again. Never play while riding or driving."* The map sleeps.
-- **No outing yet:** the globe sleeps under a blanket of stars, one button: **Start our walk** → `handshake`.
+- **No outing yet:** it is evening, and the globe stands on its table. Everybody sees it from outside: under the glass is a little world made of the things of this globe, with a lit house, a path and the gate, and the friend of the
+  family snores in front of the door. A finger on the glass rocks it, the light in the windows swells and flakes whirl; a finger on the friend wakes it for a moment; the gate opens `saga`. One button: **Start our walk** → `handshake`. Afterwards the
+  camera flies through the glass, the little world folds into the ground and the real streets come out of it. Calm eyes see mist that comes and goes instead.
 - **On our table** (round button with a table, only while the globe sleeps, not when the grown-ups have closed for today, and only on phones that can do it): the own globe stands as a small snow globe on the kitchen table or the carpet, with the real
   streets in it. A finger on the glass lets it snow for three seconds. No people, no creatures, no reward, no picture of it. While the camera is open only Wick and **Close the camera** are there; "back" closes the camera first.
 - **Sunset:** the sky turns orange, Wick: *"Time to walk home. The light comes with us."* → **To the campfire**.

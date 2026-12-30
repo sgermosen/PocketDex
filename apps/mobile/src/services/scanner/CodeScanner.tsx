@@ -9,7 +9,11 @@ export function CodeScanner({ onCode, paused = false, style }: CodeScannerProps)
   const latest = useRef(onCode);
   latest.current = onCode;
   const found = useMemo(() => onceUntilGone((text) => latest.current(text)), []);
-  useEffect(() => (paused ? undefined : pretendCodes.add(found)), [paused, found]);
+  useEffect(() => {
+    if (paused) return;
+    found.goOn();
+    return pretendCodes.add(found.see);
+  }, [paused, found]);
   return <View testID="code-scanner" style={[styles.picture, style]} />;
 }
 

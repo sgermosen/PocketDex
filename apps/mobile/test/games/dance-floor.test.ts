@@ -70,7 +70,9 @@ describe.each([...ROOMS, ...LARGE_LETTERS])('the arrows that dance on %s', (name
     const { stages, dancer } = danceFloor(5, room, false);
     const [up, right, down, left] = stages;
     const { x, y } = room.middle;
-    expect(y - up!.y).toBeGreaterThan(dancer / 3);
+    // on the smallest phones it goes as far as the words above it let it go
+    const free = Math.floor(y - dancer / 2 - room.head.bottom);
+    expect(y - up!.y).toBeGreaterThanOrEqual(Math.max(dancer / 3, Math.min(60, free)));
     expect(down!.y - y).toBeGreaterThan(60);
     expect(right!.x - x).toBeGreaterThan(60);
     expect(x - left!.x).toBeGreaterThan(60);

@@ -79,7 +79,7 @@ A family writes to us because a reward got lost, something was bought twice, or 
 
 ## Done when
 - [x] The pages Players, Grants, Risk queue and Orders work in `npm run dev` with a player of your own
-- [ ] Tests are green on both databases, and a refund cannot be undone by a late message
+- [x] Tests are green on both databases, and a refund cannot be undone by a late message
 - [ ] A second agent has tried to give himself a creature, alone, in small pieces and with an own approval
 - [ ] `npm run check` is green and the ten routes are gone from `npm run status -- --details`
 

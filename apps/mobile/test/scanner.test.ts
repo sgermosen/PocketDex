@@ -68,20 +68,42 @@ describe('finding a code in a picture', () => {
 });
 
 describe('a code that stays in front of the camera', () => {
-  it('is reported once, and again after it was gone', () => {
-    let now = 0;
+  function camera() {
     const seen: string[] = [];
-    const look = onceUntilGone(
+    const watch = { now: 0 };
+    const { see, goOn } = onceUntilGone(
       (text) => seen.push(text),
-      () => now,
+      () => watch.now,
     );
-    for (now = 0; now < 10_000; now += 300) look('a');
+    const lookFor = (ms: number, text: string): void => {
+      for (const end = watch.now + ms; watch.now < end; watch.now += 300) see(text);
+    };
+    return { seen, watch, see, goOn, lookFor };
+  }
+
+  it('is reported once, and again after it was gone', () => {
+    const { seen, watch, see, lookFor } = camera();
+    lookFor(10_000, 'a');
     expect(seen).toEqual(['a']);
-    look('b');
-    look('b');
+    see('b');
+    see('b');
     expect(seen).toEqual(['a', 'b']);
-    now += 3_100;
-    look('b');
+    watch.now += 3_100;
+    see('b');
     expect(seen).toEqual(['a', 'b', 'b']);
+  });
+
+  it('was not gone while a question lay above the camera', () => {
+    const { seen, watch, see, goOn, lookFor } = camera();
+    see('a');
+    watch.now += 20_000;
+    // "Not now"
+    goOn();
+    lookFor(10_000, 'a');
+    expect(seen).toEqual(['a']);
+    // whoever takes the phone away and comes back has thought about it
+    watch.now += 3_100;
+    see('a');
+    expect(seen).toEqual(['a', 'a']);
   });
 });
