@@ -1,13 +1,13 @@
 import { BALANCE, ringTiming } from '@game/core';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
+import type { FrameInfo } from 'react-native-reanimated';
 import Animated, {
-  cancelAnimation,
   Easing,
   useAnimatedStyle,
+  useFrameCallback,
   useSharedValue,
-  withDelay,
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
@@ -40,6 +40,8 @@ const THICK = 9;
 const WIDE = 1.25;
 /** The eye needs a blink to see that there is a ring. */
 const BLINK_MS = 160;
+/** A picture that comes late takes the ring no further than this. Otherwise it would have been closed and gone while nobody could see it. */
+const LONGEST_PICTURE_MS = 100;
 
 /**
  * A ring of light closes around a toy, and one touch anywhere below stops it. It is measured on the thread of the picture, when the
@@ -54,32 +56,41 @@ export function ClosingRing({ size, middle, reach, tolerance, on, label, onTap, 
   const begin = 1 - (RING.zeroMs * tolerance - RING.lateMs) / closeMs;
   /** 0 = just seen, 1 = lies exactly on the seam. */
   const way = useSharedValue(0);
+  /** So long the ring has been seen. */
+  const seenMs = useSharedValue(0);
   const open = useSharedValue(false);
   const early = useSharedValue(0);
   // whoever listens may change while the ring runs: that must not wind it back
   const latest = useRef(onTap);
   latest.current = onTap;
 
+  const nobody = useCallback((): void => latest.current(0), []);
+  // the same function as long as the ring is the same: a new one would begin to count from zero
+  const picture = useCallback(
+    ({ timeSincePreviousFrame }: FrameInfo) => {
+      'worklet';
+      if (!open.value) return;
+      seenMs.value += Math.min(LONGEST_PICTURE_MS, timeSincePreviousFrame ?? 0);
+      way.value = Math.min(end, Math.max(0, seenMs.value - BLINK_MS) / closeMs);
+      if (way.value < end) return;
+      open.value = false;
+      scheduleOnRN(nobody);
+    },
+    [open, seenMs, way, end, closeMs, nobody],
+  );
+  const closing = useFrameCallback(picture, false);
   useEffect(() => {
     if (!on) return;
-    const nobody = (): void => latest.current(0);
+    seenMs.value = 0;
     way.value = 0;
     open.value = true;
-    way.value = withDelay(
-      BLINK_MS,
-      withTiming(end, { duration: closeMs * end, easing: Easing.linear }, (finished) => {
-        'worklet';
-        if (!finished || !open.value) return;
-        open.value = false;
-        scheduleOnRN(nobody);
-      }),
-    );
+    closing.setActive(true);
     return () => {
+      closing.setActive(false);
       open.value = false;
-      cancelAnimation(way);
       way.value = 0;
     };
-  }, [on, end, closeMs, way, open]);
+  }, [on, closing, seenMs, way, open]);
 
   useEffect(() => {
     if (!on || !onRing) return;
@@ -98,9 +109,7 @@ export function ClosingRing({ size, middle, reach, tolerance, on, label, onTap, 
         return;
       }
       open.value = false;
-      const offMs = (way.value - 1) * closeMs;
-      cancelAnimation(way);
-      scheduleOnRN(measure, offMs);
+      scheduleOnRN(measure, (way.value - 1) * closeMs);
     },
   });
 

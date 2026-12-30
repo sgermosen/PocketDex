@@ -163,7 +163,8 @@ function TabToy({
         style={[
           styles.plate,
           compact && styles.narrow,
-          current && { backgroundColor: accent.face, borderColor: accent.rim },
+          // the light edge says it without colours: a red label on brown wood is brown for some
+          current && { backgroundColor: accent.face, borderColor: colours.paperLight },
         ]}
       >
         <Words kind="label" lines={1} align="center" color={current ? accent.on : colours.cream} style={styles.label}>

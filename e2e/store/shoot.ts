@@ -131,6 +131,7 @@ export async function withoutNotes(game: Game): Promise<void> {
  * draws nine times as long at three. The camera of the browser stays open, because closing it would undo this.
  */
 export async function pixelsPerPoint(game: Game, scale: number): Promise<void> {
+  if ((await game.page.evaluate(() => devicePixelRatio)) === scale) return;
   const { width, height } = game.page.viewportSize()!;
   const eyes = cameras.get(game.page) ?? (await game.page.context().newCDPSession(game.page));
   cameras.set(game.page, eyes);
@@ -182,7 +183,27 @@ const clearness = (table: Page, picture: string, part: Part): Promise<number> =>
     },
     { picture, part },
   );
-const TAKES = 10;
+
+const photo = async (game: Game): Promise<string> =>
+  address(await game.page.screenshot({ timeout: 240_000 * PATIENCE }));
+
+/**
+ * Waits for the moment in which this part is as clear as it gets. Looked for in small pictures, one of them takes no second: the first ones say how
+ * clear that is, and then the next one counts that is nearly as good. The stage moves on by a blink until the picture is sharp.
+ */
+async function clearMoment(game: Game, part: Part): Promise<void> {
+  await pixelsPerPoint(game, 1);
+  const table = await game.page.context().newPage();
+  let best = Number.NEGATIVE_INFINITY;
+  for (let take = 0; take < 90; take++) {
+    await game.page.bringToFront();
+    await game.page.waitForTimeout(250);
+    const seen = await clearness(table, await photo(game), part);
+    if (take >= 30 && seen >= best - 4) break;
+    best = Math.max(best, seen);
+  }
+  await table.close();
+}
 
 /** The state that is on the screen, as picture `number` of the listing, in both languages. */
 export async function shoot(
@@ -197,32 +218,22 @@ export async function shoot(
     fingers?: Finger[];
     still?: number;
     pose?: () => Promise<unknown>;
-    /** Something drifts through the picture: of ten photos the one counts in which this part is seen best. */
+    /** Something drifts through the picture: the photo waits until this part is seen well. */
     clear?: Part;
   } = {},
 ): Promise<void> {
   const { store, shape } = shapeNow();
   await withoutTools(game);
   await withoutNotes(game);
-  await pixelsPerPoint(game, test.info().project.use.deviceScaleFactor!);
   for (const language of LANGUAGES) {
     await game.do((g, locale) => g.stores.device.getState().change({ locale }), language);
-    await game.settled(still);
+    if (clear) await clearMoment(game, clear);
+    await pixelsPerPoint(game, test.info().project.use.deviceScaleFactor!);
+    await game.settled(clear ? 0 : still);
     // "and now smile"
     await pose?.();
-    const photo = async () => address(await game.page.screenshot({ timeout: 240_000 * PATIENCE }));
-    let picture = await photo();
+    const picture = await photo(game);
     const table = await game.page.context().newPage();
-    if (clear) {
-      let best = await clearness(table, picture, clear);
-      for (let take = 1; take < TAKES; take++) {
-        await game.page.bringToFront();
-        await game.page.waitForTimeout(600);
-        const next = await photo();
-        const seen = await clearness(table, next, clear);
-        if (seen > best) [best, picture] = [seen, next];
-      }
-    }
     write(
       placeOf(language, store, String(number)),
       await frame(table, picture, { line: lines[language][number - 1]!, shape, ...(fingers ? { fingers } : {}) }),

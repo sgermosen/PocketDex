@@ -179,7 +179,7 @@ function tent(): Pattern {
 function sand(): Pattern {
   const swing = (u: number, v: number): number =>
     3.2 * Math.sin(u / 11 + Math.sin(v / 37) * 2) + 1.6 * Math.sin(u / 5.3);
-  const [wide, thin] = [bands(15, 0.42, swing), bands(15, 0.1, (u, v) => swing(u, v) + 5.6)];
+  const [wide, thin] = [bands(17, 0.42, swing), bands(17, 0.2, (u, v) => swing(u, v) + 6.6)];
   return {
     pieces: [wide, thin],
     far: 1,
@@ -191,8 +191,8 @@ function drifts(): Pattern {
   const swing = (u: number, v: number): number =>
     9 * Math.sin(u / 31 + 1.7 * Math.sin(v / 53)) + 4 * Math.sin(u / 13 + v / 29);
   const thick = (x: number, y: number): number => 2.6 * Math.sin(along(x, y) / 17 + across(x, y) / 23);
-  const [deep, crest] = [bands(31, 0.4, swing), bands(31, 0.17, (u, v) => swing(u, v) + 10.5)];
-  const [a, b]: Pieces[] = [(x, y) => deep(x, y) + thick(x, y), (x, y) => crest(x, y) + thick(x, y) * 0.7];
+  const [deep, crest] = [bands(31, 0.4, swing), bands(31, 0.27, (u, v) => swing(u, v) + 11)];
+  const [a, b]: Pieces[] = [(x, y) => deep(x, y) + thick(x, y), (x, y) => crest(x, y) + thick(x, y) * 0.5];
   return { pieces: [a!, b!], far: 2, colourAt: (x, y) => (a!(x, y) > 0 ? 1 : b!(x, y) > 0 ? 2 : 0) };
 }
 /** A carpet with the sky of the night in it. */

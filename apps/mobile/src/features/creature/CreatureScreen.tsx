@@ -96,7 +96,7 @@ function whyNot(t: Translator, refusal: GameErrorCode, missing: LevelStep['missi
 function Friend({ creature, species }: { creature: Creature; species: Species }) {
   const t = useText();
   const { calm, leftHanded } = useTheme();
-  const { width, height, fontScale } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const low = height < LOW;
   const stage = useStageApi();
   const noPicture = useStageMissing();
@@ -289,7 +289,7 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
             species={species}
             clock={clock}
             carry={carry}
-            low={low && fontScale < 1.3}
+            low={low}
             reaches={(at) => {
               const middle = mouth();
               return !!middle && Math.hypot(at.x - middle.x, at.y - middle.y) <= mouthReach(width);

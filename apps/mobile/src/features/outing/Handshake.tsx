@@ -240,26 +240,29 @@ export function HandshakeScreen() {
           </OneTouch>
         ) : awake ? null : (
           <Animated.View exiting={FadeOut.duration(260)} style={styles.play}>
-            <View
-              style={styles.beats}
-              accessible
-              accessibilityLiveRegion="polite"
-              accessibilityLabel={t('outing.handshake.beats', { have: beats, need: BEATS })}
-            >
-              {Array.from({ length: BEATS }, (_, i) => (
-                <View key={i} style={styles.beat}>
-                  <Icon name="sign-heart-empty" size={34} color="rgba(255,250,240,0.75)" />
-                  {i < beats ? (
-                    <Animated.View
-                      style={styles.full}
-                      entering={calm ? FadeIn.duration(160) : ZoomIn.springify().damping(11).stiffness(320)}
-                    >
-                      <Icon name="heart" size={38} />
-                    </Animated.View>
-                  ) : null}
-                </View>
-              ))}
-            </View>
+            {/* large letters on a low screen: Wick's first sentence needs the room, and hearts fill up only while somebody holds */}
+            {roomy < 0.7 && !held.big && !held.small ? null : (
+              <View
+                style={styles.beats}
+                accessible
+                accessibilityLiveRegion="polite"
+                accessibilityLabel={t('outing.handshake.beats', { have: beats, need: BEATS })}
+              >
+                {Array.from({ length: BEATS }, (_, i) => (
+                  <View key={i} style={styles.beat}>
+                    <Icon name="sign-heart-empty" size={34} color="rgba(255,250,240,0.75)" />
+                    {i < beats ? (
+                      <Animated.View
+                        style={styles.full}
+                        entering={calm ? FadeIn.duration(160) : ZoomIn.springify().damping(11).stiffness(320)}
+                      >
+                        <Icon name="heart" size={38} />
+                      </Animated.View>
+                    ) : null}
+                  </View>
+                ))}
+              </View>
+            )}
             <View style={styles.pads}>
               {pads.map((thumb, i) => (
                 <ThumbPad

@@ -126,7 +126,7 @@ On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 2
 ([ADD_A_SCREEN, 15](../docs/guides/ADD_A_SCREEN.md#15-the-flow-in-the-browser)). `style={styles.level}` on the words with the level and `level: { flexShrink: 1 }` repairs it, and the browser shows what it shows today. Then delete its line in `WAITS` of `apps/mobile/test/ui/rows-that-wrap.test.ts`.
 | `album`, seven tests at 07:50 | Four times **the app**: since 06:22 the line between the arrows of the smallest phone is one line, and "Here is room for all your friends" and "368 Brumigos live in your album" were cut there. Three times the test: it made the name of a friend from its id, and Snoozle is called Dozibel now | Shorter words in both languages. The test reads names from the content |
 
-**The complete run of 09:09 UTC (52718295866, commit `3fdb727`), read by the lead as its parts end.** Green: parts 4, 7 and 9; part 6 was still playing at 10:18. Red:
+**The complete run of 09:09 UTC (52718295866, commit `3fdb727`), read by the lead as its parts end.** Green: parts 4, 7 and 9. Red:
 - `album.spec.ts:168` (part 1): *Page 4 of 5* never came. That is the fault that the second pair of eyes has repaired here since (`album-turning.test.ts`)
 - `account.spec.ts:63` (part 1): *What we store* never came: a touch on "back" was lost on a slow phone. Repaired with T-068 since (every touch is one page now)
 - `everybody.spec.ts:276` (part 3): when a phone is unfolded, the list of the Cheer-Off jumps from 288 to 0. In the hands of T-104
@@ -140,5 +140,10 @@ On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 2
 - `creature-people.spec.ts:58` (part 2): from outside, three taps took more than the second in which the button rests, so the second level was right. **Repaired:** this finger lives inside the page.
   And then it found a real one (10:29 UTC): the rest of a second was counted from the touch. While a slow phone is busy with the new page, the touches of a drumming finger wait, come after that second, and buy a second level. Now the rest counts from the picture in which the new level was seen (`features/creature/rest.ts`, with a test)
 - `welcome.spec.ts:369` (part 12): in the hands of T-030, which knows why
+
+- `match.spec.ts:186` (part 6): the same trap as `less-motion`: the shield of the first moments ends by the clock that this test has stopped. **Repaired** (10:43 UTC): it lets time pass until the shield is gone
+- `match.spec.ts:453` (part 6): **the app.** The ring of the Cheer-Off went on by the clock, so a phone that was stuck for half a second took it from "nearly closed" to "gone", and the child got a miss for a ring that nobody had seen close. **Repaired** in `features/match/ClosingRing.tsx`: like the clock of the games, one picture takes it on by a tenth of a second at most.
+  The new test keeps the phone stuck for two seconds
+- `pairing.spec.ts:618` (part 6): the test. A page that is covered before its first moments are over keeps its shield as long as it sleeps, and the test counted that one, too. **Repaired** since in `settled()` of `e2e/support/game.ts`: only shields that can be seen count
 
 **Twelve parts are not enough any more.** Parts 2, 3, 8 and 11 were stopped after 54 minutes, and 39 tests were never played. Nine parts have 6.2 hours of tests in them. The longest files: `stage` 41 minutes, `everybody` 35, `room` 27, `bag` 19, `games` 18, `gifts` 18, `rest` 17, `garden` 17. The request for sixteen parts lies with T-089, which has `ci.yml`.

@@ -6,6 +6,8 @@ export const match = {
   team: {
     /** Said above the chairs. */
     ask: 'Who comes along?',
+    /** Said before the guests of the Cheer-Off, for whoever only hears the page. */
+    guests: 'The guests, and what they need',
     /** Said for a guest, after its name. */
     needs: '{name} needs {first} and {second}',
     seat: '{name} sits here. Touch to get up.',

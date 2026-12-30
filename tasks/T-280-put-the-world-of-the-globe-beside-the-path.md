@@ -34,7 +34,7 @@ About 85 % of the picture is one plain peach. It is the screen in which a family
 - **Try at least three versions of ground, light and fog, put them side by side and choose with your eyes**, at the size of a phone. Write under *Where it stands* which one won and why. Then the eight globes in one sheet: somebody who sees them for a second has to know which is which
 - `MapLayer.tsx` is in the hands of T-180 (other account). Do without it. If one line there is really needed, write it under *Seen from outside* in T-180
 
-**Seen by the lead at 10:43 UTC** (the eight pictures of 10:40, side by side): this is the right way, one knows every globe at once, and the quilt is a joy. What still disturbs:
+**Seen by the lead at 10:42 UTC** (the eight pictures of 10:40, side by side): this is the right way, one knows every globe at once, and the quilt is a joy. What still disturbs:
 - **Moonpage Library** is one dark blue with a few lost shapes. A library at night could have a ground that everybody knows from school: a page with ruled lines, thin and pale on the night blue, and one warm margin line. Or stars that are really seen. Something, but calm
 - **Backyard Wilds** is far louder than the other seven. Take the green back until it belongs to the same box of crayons (the tree in front of it, too)
 - **Hullabaloo Fair:** stripes of a tent are straight and equally wide. Now they are waves, and one thinks of drifts

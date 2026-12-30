@@ -13,6 +13,7 @@ import {
   Icon,
   Portrait,
   ProgressRibbon,
+  ReadOn,
   ROUND,
   SPACE,
   TOUCH,
@@ -29,10 +30,12 @@ import type { Step, Why } from './use.ts';
 /** On a lower phone words and pictures are smaller, so that the pockets above can still be seen. */
 const LOW = 640;
 /**
- * Large letters on a low phone: picture, name, two texts and a button would leave no pocket to choose from. Then there is one text, the
- * reason if it has to wait, and whoever touches the thing hears the other one.
+ * Large letters on a low phone: picture, name, two texts and a button would leave no pocket to choose from. Then a long text is pulled, and if
+ * the thing has to wait there is one text, the reason. Whoever touches the thing hears all of it.
  */
 const TIGHT = 500;
+/** Two lines of the largest letters and the upper half of a third one: it says that there is more. */
+const PART_OF_IT = 74;
 
 const WHY: Record<Why, IconName> = {
   walk: 'walk',
@@ -84,7 +87,8 @@ export interface ChosenProps {
 export function Chosen({ thing, step, did, onUse, onDrum }: ChosenProps) {
   const { height, fontScale } = useWindowDimensions();
   const low = height < LOW;
-  const oneText = step.do === 'wait' && height / fontScale < TIGHT;
+  const tight = height / fontScale < TIGHT;
+  const oneText = step.do === 'wait' && tight;
   const nameOf = useNameOf();
   const aboutOf = useAbout();
   return (
@@ -96,7 +100,7 @@ export function Chosen({ thing, step, did, onUse, onDrum }: ChosenProps) {
               <Picture thing={thing} size={low ? 52 : 64} />
             </View>
             <View style={styles.words}>
-              <Words kind={low ? 'strong' : 'heading'} accessibilityRole="header">
+              <Words kind={tight ? 'label' : low ? 'strong' : 'heading'} accessibilityRole="header">
                 {nameOf(thing)}
               </Words>
               <View style={styles.does}>
@@ -105,7 +109,13 @@ export function Chosen({ thing, step, did, onUse, onDrum }: ChosenProps) {
               </View>
             </View>
           </View>
-          {oneText ? null : (
+          {oneText ? null : tight ? (
+            <View style={styles.pulled}>
+              <ReadOn>
+                <Words kind="label">{aboutOf(thing)}</Words>
+              </ReadOn>
+            </View>
+          ) : (
             <View style={low ? undefined : styles.about}>
               <Words kind={low ? 'label' : 'body'}>{aboutOf(thing)}</Words>
             </View>
@@ -258,4 +268,5 @@ const styles = StyleSheet.create({
   kindLow: { minHeight: TOUCH, paddingVertical: 6 },
   // two lines for everything, so that the pockets stay where they are when another thing is picked up
   about: { minHeight: 48 },
+  pulled: { maxHeight: PART_OF_IT },
 });
