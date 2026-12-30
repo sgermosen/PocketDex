@@ -273,7 +273,7 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
   side={<IconButton icon="photo" label={photo} onPress={shoot} />} // round buttons at the edge of the thumb, right or left
   panel={<Words>{species.moment}</Words>} // paper as high as its text; what is too long scrolls and runs out softly
   footer={<Button size="big" wide label={t('common.button.letsGo')} onPress={walk} />} // the one big next step
-  instead={<Portrait species={species} size={200} />} // drawn in the middle when there is no 3D picture, smaller when the middle is low
+  instead={<Portrait species={species} size={200} />} // drawn in the middle when there is no 3D picture. Gets smaller and makes room for `side` by itself
 /> // children: toys over the free middle, a ribbon to draw, faces to choose
 ```
 

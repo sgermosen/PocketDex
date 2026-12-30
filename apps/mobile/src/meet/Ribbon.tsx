@@ -1,5 +1,5 @@
 import type { Vec2 } from '@game/core';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { SharedValue } from 'react-native-reanimated';
 import { Easing, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 import type { RibbonPoint } from '../fx/index.ts';
@@ -29,13 +29,14 @@ export function useRibbon(size: number) {
       return { x: p.x + (goal.x - p.x) * way.value, y: p.y + (goal.y - p.y) * way.value };
     });
   });
-  // somebody has turned the tablet, or a longer sentence needs room: what is drawn already stays on its line
-  const before = useRef(size);
-  useEffect(() => {
+  // Somebody has turned the tablet, or a longer sentence needs room: what is drawn already stays on its line. In the same moment as the
+  // pane, before a finger draws on with the new measures.
+  const before = useRef(0);
+  useLayoutEffect(() => {
     const old = before.current;
+    if (size <= 0 || old === size) return;
     before.current = size;
-    if (old <= 0 || size <= 0 || old === size) return;
-    for (const line of [drawn, from, to]) line.value = onGlass(offGlass(line.value, old), size);
+    if (old > 0) for (const line of [drawn, from, to]) line.value = onGlass(offGlass(line.value, old), size);
   }, [size, drawn, from, to]);
   const begin = useCallback(() => {
     opacity.value = 1;

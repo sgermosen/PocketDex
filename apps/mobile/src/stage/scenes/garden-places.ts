@@ -1,7 +1,7 @@
 /** Where everybody and everything stands in the garden. Metres: x to the right, z towards the viewer. Pure. */
 import { hash01 } from '@game/core';
 import type { Pose2 } from '../actors/pilot.ts';
-import { clamp } from '../math.ts';
+import { clamp, turnBetween } from '../math.ts';
 
 export interface Point {
   x: number;
@@ -25,6 +25,16 @@ export interface Garden {
 /** 0 up to 1, always the same for the same words. */
 const luck = (...words: Array<string | number>): number => hash01('garden', ...words);
 export const away = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.z - b.z);
+
+/** Degrees. As on a stage: friends look at each other with half an eye, so that we go on seeing their faces. */
+const ASIDE = 50;
+/** Where somebody at `me` looks who turns to `other`, while `viewer` looks at all of them. */
+export function glance(me: Point, other: Point, viewer: Point): Point {
+  const towards = (at: Point): number => (Math.atan2(at.x - me.x, at.z - me.z) * 180) / Math.PI;
+  const front = towards(viewer);
+  const yaw = ((front + clamp(turnBetween(front, towards(other)), -ASIDE, ASIDE)) * Math.PI) / 180;
+  return { x: me.x + Math.sin(yaw), z: me.z + Math.cos(yaw) };
+}
 
 /** `earth` = height of the earth in the pot, `rim` = height of its edge, `foot` = half of its width on the ground. */
 export const POT = { z: 1.95, half: 0.31, earth: 0.36, rim: 0.43, foot: 0.21 } as const;

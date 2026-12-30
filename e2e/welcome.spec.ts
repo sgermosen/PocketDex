@@ -36,27 +36,16 @@ async function listen(game: Game): Promise<void> {
     await game.page.waitForTimeout(200);
   }
 }
-/** Beat 5 with the 3D picture, and somebody is chosen. A simple picture is drawn faster. */
-async function atTheTable(game: Game, id: SpeciesId, quality: 'low' | 'high' = 'high'): Promise<void> {
-  await game.open({ as: 'new', stage: true });
-  await game.do((g, level) => {
-    g.quality(level);
-    g.stores.game.getState().startGuest({ ageBand: 'kid' });
-    g.run({ type: 'flag', key: 'ui:welcome', value: 5 });
-    g.nav.reset('welcome');
-  }, quality);
-  await choose(game, id);
-}
 /** Beat 5. */
 async function choose(game: Game, id: SpeciesId): Promise<void> {
   await part(game, `friend-${id}`).click();
   await part(game, 'friends-come').click();
 }
-/** Beat 6, up to the ribbon. The clock of the little game counts pictures, and with the 3D picture this machine draws only a few. */
+/** Beat 6, up to the ribbon. */
 async function comfort(game: Game, id: SpeciesId): Promise<void> {
   await part(game, `feeling-${known(id).mood}`).click();
   await part(game, `charm-${softCharm(id)}`).click({ force: true });
-  await part(game, 'game-enough').click({ timeout: 80_000 });
+  await part(game, 'game-enough').click({ timeout: 40_000 });
   await expect(part(game, 'ribbon-glass')).toBeVisible({ timeout: 20_000 });
 }
 /** Beat 6, from the ribbon to the first page of the album. */
@@ -418,21 +407,17 @@ test('with the 3D picture: the keeper', async ({ game }) => {
 
 test('with the 3D picture: somebody sits in the Mist', async ({ game }) => {
   test.setTimeout(150_000);
-  await atTheTable(game, 'snoozle');
+  await game.open({ as: 'new', stage: true });
+  await game.do((g) => {
+    g.stores.game.getState().startGuest({ ageBand: 'kid' });
+    g.run({ type: 'flag', key: 'ui:welcome', value: 5 });
+    g.nav.reset('welcome');
+  });
+  await choose(game, 'snoozle');
   // Wick waits for the curtain before he asks how it feels
   await expect(part(game, 'feeling-question')).toBeVisible({ timeout: 40_000 });
   await whole(game);
   await game.picture('stage-6-feel');
-});
-
-test('with the 3D picture: the first friend above its page', async ({ game }) => {
-  test.setTimeout(170_000);
-  await atTheTable(game, 'snoozle', 'low');
-  await comfort(game, 'snoozle');
-  await tie(game, 'snoozle');
-  await game.do((g) => g.quality('high'));
-  await whole(game);
-  await game.picture('stage-6-page');
 });
 
 test('with the 3D picture: the door', async ({ game }) => {

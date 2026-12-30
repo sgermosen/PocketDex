@@ -7,7 +7,7 @@ import type { AgeBand, ElementId, MoodId, PersonalSpawn, Profile, SpeciesId } fr
 import { charmEffect, ELEMENTS } from '@game/core';
 import type { Locator } from '@playwright/test';
 import type { Game, Size } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, PATIENCE, test } from './support/game.ts';
 import { drawDuet, drawLine, drawRibbon, goOn, stopTime } from './support/meet.ts';
 
 const known = (id: SpeciesId) => content.speciesById.get(id)!;
@@ -99,7 +99,7 @@ async function soothe(game: Game, who: SpeciesId, effect: 'soft' | 'plain' | 'pr
   const charm = charms.find((one) => charmEffect(one, known(who).element) === effect);
   expect(charm, `a ${effect} charm should lie on the table`).toBeDefined();
   await part(game, `charm-${charm}`).click();
-  await part(game, 'game-enough').click({ timeout: 30_000 });
+  await part(game, 'game-enough').click({ timeout: 30_000 * PATIENCE });
   return charm!;
 }
 
@@ -212,13 +212,16 @@ test('a charm that makes it grumble, and the next round has others', async ({ ga
   await game.at('encounter');
   await expect(part(game, 'charm-table')).toBeVisible();
   await game.picture('five-charms', { also: ['small', 'tablet'] });
+  await goOn(game);
   await soothe(game, who, 'prickly');
-  await expect(part(game, 'answer-prickly')).toBeVisible();
   await stopTime(game);
+  await expect(part(game, 'answer-prickly')).toBeVisible();
   await expect(game.page.getByRole('alert')).toHaveCount(0);
   await game.picture('grumble', { also: ['small'] });
   await goOn(game);
-  await expect(part(game, 'encounter-rounds')).toHaveAttribute('aria-label', /2 of 4|2 of 3/, { timeout: 20_000 });
+  await expect(part(game, 'encounter-rounds')).toHaveAttribute('aria-label', /2 of 4|2 of 3/, {
+    timeout: 20_000 * PATIENCE,
+  });
   expect(await encounter(game)).toMatchObject({ phase: 'soothe', round: 2 });
   await expect(game.text('What else does it need?')).toBeVisible();
   // explorers find out by themselves, or ask
@@ -235,7 +238,7 @@ test('it needs a little walk when the last round was not enough', async ({ game 
   const { charms } = (await encounter(game))!;
   await soothe(game, 'hushabye', charms.some((one) => charmEffect(one, 'dream') === 'plain') ? 'plain' : 'prickly');
   await expect(game.text(/It needs a little walk. 150 metres, and it will wait for you/)).toBeVisible({
-    timeout: 30_000,
+    timeout: 30_000 * PATIENCE,
   });
   await expect(part(game, 'walk-way')).toBeVisible();
   await game.picture('walk', { also: ['small', 'tablet'] });
@@ -263,7 +266,7 @@ test('it waits for later, and somebody may change their mind', async ({ game }) 
   await game.picture('later', { also: ['small'], languages: ['es'] });
   await game.tap('Me quedo');
   await game.do((g) => g.stores.device.getState().change({ locale: 'en' }));
-  await part(game, 'game-enough').click({ timeout: 30_000 });
+  await part(game, 'game-enough').click({ timeout: 30_000 * PATIENCE });
   await expect(part(game, 'answer-soft').or(part(game, 'answer-plain')).or(part(game, 'answer-prickly'))).toBeVisible();
 
   await game.tap('Later');
@@ -295,7 +298,7 @@ test('goes on where it was after the game was closed', async ({ game }) => {
   await game.reopen();
   await game.at('encounter');
   await drawRibbon(game, known('snoozle').seal);
-  await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 20_000 });
+  await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 20_000 * PATIENCE });
 });
 
 /** The round ribbon of Fortling, or a part of it: 0 = above, 1 = once around. */
@@ -321,7 +324,7 @@ test('a ribbon may be shaky, unfinished and begun again: the third one is always
   await game.picture('ribbon-more', { also: ['small'] });
   await drawLine(game, circle(0.4, 1));
   await expect.poll(() => encounter(game)).toBeNull();
-  await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 20_000 });
+  await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 20_000 * PATIENCE });
 });
 
 test('it waits while somebody walks on, and half a ribbon is still there afterwards', async ({ game }) => {
@@ -348,7 +351,7 @@ test('two people draw it together', async ({ game }) => {
   await game.picture('ribbon-duet', { also: ['small', 'tablet'] });
   await part(game, 'ribbon-hands').click();
   await drawDuet(game, known('blankito').seal);
-  await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 20_000 });
+  await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 20_000 * PATIENCE });
   await expect(game.text('Drawn together')).toBeVisible();
   await game.picture('card-together', { also: ['small'] });
   expect((await game.do((g) => g.diary())).sounds).toContain('duet-joined');
@@ -365,7 +368,7 @@ test('big buttons: the ribbon draws itself as long as somebody holds one', async
   expect(await encounter(game)).not.toBeNull();
   await game.hold(['Hold'], 3_000);
   await expect.poll(() => encounter(game)).toBeNull();
-  await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 20_000 });
+  await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 20_000 * PATIENCE });
 });
 
 test('little ones are helped at once', async ({ game }) => {
@@ -377,7 +380,7 @@ test('little ones are helped at once', async ({ game }) => {
   // no number for somebody who cannot read, but as many lanterns as rounds
   await expect(part(game, 'encounter-rounds')).toHaveAttribute('aria-label', 'Lantern 1 of 4');
   await expect(part(game, 'encounter-rounds')).not.toContainText(/\d/);
-  await expect(game.control('A hint')).toHaveCount(0, { timeout: 10_000 });
+  await expect(game.control('A hint')).toHaveCount(0, { timeout: 10_000 * PATIENCE });
   await game.picture('little-soothe', { also: ['small', 'tablet'] });
 });
 
@@ -391,7 +394,7 @@ test('somebody who is known already has a present instead of the question', asyn
   await noMoreNotes(game);
   await playTo(game, 'ribbon', 'snoozle', { prismatic: true });
   await drawRibbon(game, known('snoozle').seal);
-  await expect(game.text('How nice to see you again!')).toBeVisible({ timeout: 20_000 });
+  await expect(game.text('How nice to see you again!')).toBeVisible({ timeout: 20_000 * PATIENCE });
   await expect(game.text(known('snoozle').gift)).toBeVisible();
   await expect(game.control('We talked about it')).toHaveCount(0);
   await game.picture('card-again', { also: ['small'] });
@@ -403,7 +406,10 @@ test.describe('with the 3D picture', () => {
   const onStage = async (game: Game, until: Phase, who: Meeting = {}) => {
     await meetAt(game, until, who);
     await game.reopen({ stage: true });
-    await expect(part(game, until === 'ribbon' ? 'ribbon-glass' : 'charm-table')).toBeVisible({ timeout: 60_000 });
+    await goOn(game);
+    await expect(part(game, until === 'ribbon' ? 'ribbon-glass' : 'charm-table')).toBeVisible({
+      timeout: 60_000 * PATIENCE,
+    });
     await game.settled(4_000);
   };
 
@@ -425,7 +431,7 @@ test.describe('with the 3D picture', () => {
     await onStage(game, 'ribbon');
     await game.picture('stage-ribbon', { languages: ['en'] });
     await drawRibbon(game, known('snoozle').seal);
-    await expect(part(game, 'encounter-name')).toBeVisible({ timeout: 40_000 });
+    await expect(part(game, 'encounter-name')).toBeVisible({ timeout: 40_000 * PATIENCE });
     await stopTime(game);
     await game.picture('stage-true-colours', { languages: ['es'] });
   });
@@ -433,7 +439,7 @@ test.describe('with the 3D picture', () => {
   test('the card', async ({ game }) => {
     await onStage(game, 'ribbon');
     await drawRibbon(game, known('snoozle').seal);
-    await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 60_000 });
+    await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 60_000 * PATIENCE });
     await game.settled(4_000);
     await game.picture('stage-card');
   });
