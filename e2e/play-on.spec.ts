@@ -59,6 +59,9 @@ async function loseTheTable(game: Game): Promise<void> {
 /** The same hour, so many days later. */
 const daysLater = (game: Game, days: number): Promise<void> =>
   game.do((g, ms) => g.setTime(new Date(g.now() + ms + g.services.clock.tz() * 60_000).toISOString()), days * DAY);
+/** Those who live there on this day, not somebody who follows the walkers. */
+const livesThere = async (game: Game): Promise<number> =>
+  (await game.state()).world.near.filter(({ from }) => from.kind === 'wild').length;
 async function setOut(game: Game): Promise<void> {
   await game.do(async (g) => {
     g.nav.reset('globe');
@@ -88,7 +91,7 @@ test('a grown-up deletes a child, and its phone plays on with everybody until it
   );
   await hears(kid);
   await toTheTable(kid);
-  await isSeen(kid, 'This phone is not connected to your family any more.');
+  await isSeen(kid, 'This phone is not at the table any more.');
   await kid.picture('table', { also: ALL });
 
   // a child alone changes nothing, and neither does a look at the question
@@ -118,11 +121,11 @@ test('a grown-up deletes a child, and its phone plays on with everybody until it
   await kid.do((g) => g.offline(true));
   await daysLater(kid, 3);
   await setOut(kid);
-  await expect.poll(async () => (await kid.state()).world.near.length).toBeGreaterThan(0);
+  await expect.poll(() => livesThere(kid)).toBeGreaterThan(0);
   await expect(at(kid, 'trouble-thread')).toHaveCount(0);
   await kid.picture('third-day', { languages: ['en'] });
   await kid.reopen();
-  await expect.poll(async () => (await kid.state()).world.near.length).toBeGreaterThan(0);
+  await expect.poll(() => livesThere(kid)).toBeGreaterThan(0);
   expect(await friendsOf(kid)).toEqual(friends);
 
   // a new chair, a new code, and everybody comes along
@@ -136,7 +139,7 @@ test('a grown-up deletes a child, and its phone plays on with everybody until it
   expect(await friendsOf(kid)).toEqual(friends);
 });
 
-test('the globe speaks about the thread only when nobody can be out there any more', async ({
+test('the globe speaks about the thread only on the first day without anybody who lives there', async ({
   game: mum,
   anotherPhone,
 }) => {
@@ -148,7 +151,7 @@ test('the globe speaks about the thread only when nobody can be out there any mo
   await kid.do((g) => g.offline(true));
   await kid.do((g) => g.nav.reset('globe'));
   await setOut(kid);
-  await expect.poll(async () => (await kid.state()).world.near.length).toBeGreaterThan(0);
+  await expect.poll(() => livesThere(kid)).toBeGreaterThan(0);
   await expect(at(kid, 'trouble-thread')).toHaveCount(0);
   await kid.do((g) => g.run({ type: 'outing.end' }));
 
@@ -159,7 +162,7 @@ test('the globe speaks about the thread only when nobody can be out there any mo
   await kid.picture('thread-asleep', { also: ALL });
   await setOut(kid);
   await expect(at(kid, 'trouble-thread')).toBeVisible();
-  expect((await kid.state()).world.near).toEqual([]);
+  expect(await livesThere(kid)).toBe(0);
   await kid.picture('thread', { also: ALL });
   await touch(kid, 'trouble-thread');
   await kid.at('family');
@@ -234,10 +237,13 @@ test('a grown-up corrects name, figure and age, and the phone of the child follo
   await mum.do((g) => g.offline(false));
   await touch(mum, 'account-look-keep');
   await expect(at(mum, 'account-child-figure')).toBeVisible();
+  await mum.picture('figure-kept', { languages: ['en'] });
   await isSeen(mum, name);
   await expect.poll(profile).toMatchObject({ nickname: name, avatar: { ...DEFAULT_AVATAR, hair: 'braids' } });
   await mum.do((g) => g.nav.back());
   await mum.do((g) => g.nav.back());
+
+  await expect(mum.page.getByTestId('toast')).toHaveCount(0);
 
   await openRules(mum, child.id);
   await expect(at(mum, 'rule-age')).toBeVisible();

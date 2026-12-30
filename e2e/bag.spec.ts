@@ -22,7 +22,17 @@ const lantern = (game: Game, light: number) =>
     light,
   );
 const open = (game: Game, item?: string) => game.do((g, id) => g.nav.push('bag', id ? { item: id } : undefined), item);
-const walk = (game: Game) => game.do((g) => g.run({ type: 'outing.start', together: true }));
+/** Out together. The handshake may finish a quest of the day: its note comes and goes before anybody takes a picture. */
+async function walk(game: Game): Promise<void> {
+  const finished = await game.do((g) => {
+    const result = g.run({ type: 'outing.start', together: true });
+    return result.ok && result.events.some(({ type }) => type === 'quest.done');
+  });
+  if (!finished) return;
+  const note = game.text(/^Done: /);
+  await expect(note).toBeVisible();
+  await expect(note).toHaveCount(0);
+}
 const pick = (game: Game, id: string) => game.page.getByTestId(`thing-${id}`).click();
 /** One note after the other says who has moved in. They would lie on the pictures. */
 async function quiet(game: Game, names: readonly string[]): Promise<void> {

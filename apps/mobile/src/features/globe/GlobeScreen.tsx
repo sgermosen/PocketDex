@@ -181,7 +181,13 @@ export function GlobeScreen() {
   let panel: React.ReactNode = null;
   let footer: React.ReactNode = null;
   if (table.open) footer = <RoomSigns room={table} />;
-  else if (moment === 'asleep') footer = <Asleep />;
+  else if (moment === 'asleep')
+    // before they put on their shoes, not half an hour later
+    footer = (
+      <Asleep
+        first={cutOff ? <TroubleNote trouble="thread" mode={mode} onPress={() => nav.reset('family')} /> : null}
+      />
+    );
   else if (trouble === 'tooFast') footer = <TooFast />;
   else if (moment === 'sunset') footer = <Sunset extended={outing?.extended ?? false} />;
   else if (said && 'found' in said) panel = <Found grants={said.found} />;
