@@ -25,6 +25,13 @@ restart() { # [the last one]
   done
 }
 
+# Whoever comes back types it once more, and two of them at the same time would take each other's servers away
+exec 9<.
+if command -v flock >/dev/null && ! flock -n 9; then
+  say 'An update is still going on, perhaps yours from before. How far it is: sh infra/stack.sh production ps' >&2
+  exit 1
+fi
+
 servers=$(compose config --services | grep '^server-' | sort)
 old=$(sed -n 's/^SERVER_IMAGE=//p' production.env | tail -n 1)
 new=${1:-$old}

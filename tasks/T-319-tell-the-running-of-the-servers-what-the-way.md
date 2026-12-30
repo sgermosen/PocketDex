@@ -13,18 +13,18 @@ parts: []
 ---
 
 ## Goal
-[T-299](T-299-bring-an-owner-who-has-only-our-documents-from.md) led an owner from the first clone to the first families. Six pieces of it belong into `infra/README.md` and `.env.example`, and both files were in the hands of T-106. Until they stand there,
+[T-299](T-299-bring-an-owner-who-has-only-our-documents-from.md) led an owner from the first clone to the first families. Seven pieces belong into `infra/README.md` and `.env.example`, and both files were in the hands of T-106. Until they stand there,
 the second machine for the copies does not work as described, and nobody finds out what ends on which day.
 
 ## Steps
-Paste the six pieces below, each at the place that it names. They are written, tried and proofread. Read the place first: when T-106 has changed the words around it, its words win. Then look at the page on GitHub: are all three tables whole?
+Paste the seven pieces below, each at the place that it names. They are written, tried and proofread. Read the place first: when T-106 has changed the words around it, its words win. Then look at the page on GitHub: are all three tables whole?
 
 ## Easy to get wrong
 - Piece 4 replaces the block with `crontab`, it does not stand beside it: the old line fails as soon as the key is restricted, because the paths of `rrsync` begin at its own folder. It was tried on 30 December 2026 with a real `sshd`
 - What no page says is marked in the text ("not tried by us"). Leave these words where they are
 
 ## Done when
-- [ ] All six pieces stand in their places, and the old `crontab` of the second machine is gone
+- [ ] All seven pieces stand in their places, and the old `crontab` of the second machine is gone
 - [ ] `npx vitest run --project tools documents` is green: it follows every link
 
 ## Ready to paste
@@ -98,4 +98,11 @@ The certificate of the website renews by itself, and `check.sh` calls when it do
 
 ~~~~bash
 # SHA-256 of the app signing key: docs/DEPLOYMENT.md, section 3.3, line 5. Several (upload key, test builds) are separated by commas.
+~~~~
+
+**7. `infra/README.md`, "New version, and the way back", behind "… it shows why and brings back the old version by itself.":**
+
+~~~~md
+**Your connection breaks in the middle?** The update goes on alone, to the last server or back to the old version. Connect again and look: `sh infra/stack.sh production ps` names the version of every server. Whoever begins a second update meanwhile reads that one is still going on. Ctrl+C does stop it,
+and then it says which line leads on and which one back.
 ~~~~

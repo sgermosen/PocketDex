@@ -192,6 +192,16 @@ describe('deploy.sh', () => {
       expect(`SERVER_IMAGE=${image}\n`).toBe(old);
     });
 
+    // Linux has it, a Mac does not. The machine of the families is a Linux
+    it.runIf(spawnSync('flock', ['--version']).status === 0)('lets nobody begin a second one meanwhile', () => {
+      const { env, read } = prepare(old, {});
+      const infra = join(folder, 'infra');
+      const second = ['sh', join(infra, 'deploy.sh'), PUBLISHED];
+      const { status, stderr } = spawnSync('flock', [infra, ...second], { encoding: 'utf8', env });
+      expect({ status, calls: read().calls }).toEqual({ status: 1, calls: '' });
+      expect(stderr).toContain('An update is still going on');
+    });
+
     it('says which way leads on and which one back after Ctrl+C', async () => {
       const { code, out, started } = await leave({ ends: 'INT' }, true);
       expect({ code, started }).toEqual({ code: 130, started: ['server-1'] });

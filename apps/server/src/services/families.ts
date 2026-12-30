@@ -232,7 +232,7 @@ export class Families {
    * Behind the lock of the family. The session is as old as the request, and a pause of this very moment was quicker: it
    * has deleted all codes and counted who is there, so nothing that this grown-up decides may come after it.
    */
-  private async needAwake(t: Tx, playerId: string): Promise<void> {
+  async needAwake(t: Tx, playerId: string): Promise<void> {
     const [row] = await t.query<{ suspended: boolean }>('SELECT suspended FROM players WHERE id = $1', [playerId]);
     if (!row) throw refuse('session');
     if (row.suspended) throw refuse('suspended');
