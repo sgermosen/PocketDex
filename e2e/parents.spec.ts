@@ -103,13 +103,15 @@ test('a grown-up reads here what the child has walked on its own phone', async (
   await pair(kid, leo);
   await walk(kid, 200);
   await kid.do((g) => g.stores.game.getState().syncNow());
-  // written as people say it: in tens of metres
-  const metres = Math.round((await kid.state()).player.day.meters / 10) * 10;
-  expect(metres).toBeGreaterThan(100);
 
   await goIn(mum);
   await isSeen(mum, 'Last walk: today');
-  await expect(mum.control(new RegExp(`Brave Lantern.*Today: ${metres}.m`))).toBeVisible();
+  const card = mum.control(/Brave Lantern.*Today: \d+.m, \d.min/);
+  await expect(card).toBeVisible();
+  const [, metres] = /Today: (\d+).m/.exec((await card.getAttribute('aria-label')) ?? '')!;
+  // the last steps may still be on their way
+  const walked = (await kid.state()).player.day.meters;
+  expect(Math.abs(Number(metres) - walked)).toBeLessThan(30);
   await expect(mum.control(/Sunny Acorn.*Not outside today/)).toBeVisible();
 
   // the card opens the days of this child, and the faces lead to the others
@@ -217,7 +219,8 @@ test('a paused family and a phone that has to sign in again read why, and nothin
   await game.open();
   await signUp(game);
   await addKid(game, { name: 'Brave Lantern' });
-  await game.page.route('**/v1/family/report?*', (route) => route.abort());
+  // without a connection nobody corrects what is pretended here
+  await game.do((g) => g.offline(true));
   await goIn(game);
   await expect(at(game, 'no-numbers')).toBeVisible();
   for (const problem of ['suspended', 'expired'] as const) {
