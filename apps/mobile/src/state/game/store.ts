@@ -197,7 +197,8 @@ export function createGame(deps: GameDeps): Game {
 
   /** The server never lets the time of a player go back. A guest plays by the clock of the phone, whatever happens to it. */
   function keepTime(player: PlayerState): void {
-    deps.notBefore?.(owner === GUEST ? 0 : (queue.last?.at ?? player.updatedAt));
+    if (owner === GUEST) deps.notBefore?.(0);
+    else deps.notBefore?.(queue.last?.at ?? player.updatedAt, queue.length ? queue.after : player.updatedAt);
   }
 
   function begin(player: PlayerState): void {

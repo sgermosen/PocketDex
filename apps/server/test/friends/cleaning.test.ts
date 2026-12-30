@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { removeOld } from '../../src/jobs/cleaning.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
-import { accept, ask, befriend, family, noticesOf, questionsOf, seenBy, sign } from './support.ts';
+import { accept, ask, befriend, end, family, noticesOf, questionsOf, seenBy, sign } from './support.ts';
 
 let world: World;
 beforeEach(async () => {
@@ -40,6 +40,20 @@ it('friends stay, opened gifts and answers go', async () => {
   // what nobody has opened still waits: rest never costs anything
   expect(await count('gifts')).toBe(1);
   expect(await count('friendships')).toBe(1);
+});
+
+it('who was friends with whom goes 90 days after the end, and in silence', async () => {
+  const [{ kid: ada }, { kid: ben }] = [await family(world), await family(world)];
+  await befriend(world, ada, ben);
+  world.clock.advance(200 * DAY);
+  await end(ada, ben);
+  world.clock.advance(90 * DAY);
+  expect(await clean()).toMatch(/ 0 friendships that have ended/);
+  world.clock.advance(1);
+  expect(await noticesOf(world, async () => expect(await clean()).toMatch(/ 1 friendships that have ended/))).toEqual(
+    [],
+  );
+  expect(await count('ended_friendships')).toBe(0);
 });
 
 it('a request that nobody has finished goes in silence, with its question', async () => {

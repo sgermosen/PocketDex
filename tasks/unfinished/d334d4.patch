@@ -1,44 +1,59 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
-diff --git a/e2e/everybody.spec.ts b/e2e/everybody.spec.ts
-index 4a3b533d7712b7a68784dd149733cd41373080bf..0185f388c059181214a0dcaa775f84ba215b5bfb 100644
---- a/e2e/everybody.spec.ts
-+++ b/e2e/everybody.spec.ts
-@@ -115,6 +115,23 @@ for (const [what, person, locale, size, letters] of [
-     );
-   });
- 
-+/** The words that say why a grown-up is asked are the only thing that gives way there, and one line of them says nothing. */
-+test('large letters and the question for grown-ups on the smallest phone', async ({ game }) => {
-+  mkdirSync(SHOTS, { recursive: true });
-+  await game.open(openAs({ size: 'small', letters: 1.3 }));
-+  await calm(game);
-+  for (const locale of ['en', 'es'] as const) {
-+    await speak(game, locale);
-+    const reason = createTranslator(locale)('settings.legal.locked');
-+    await game.do((g) => {
-+      g.grownUp('ask');
-+      g.nav.push('legal', { text: 'refunds' });
-+    });
-+    const question = game.page.getByTestId('grown-up-question');
-+    await expect(question).toBeVisible();
-+  }
+diff --git a/apps/mobile/test/ui/hyphens.test.ts b/apps/mobile/test/ui/hyphens.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..4e5d52290e488a92bcf98e555c9d80efe35e9943
+--- /dev/null
++++ b/apps/mobile/test/ui/hyphens.test.ts
+@@ -0,0 +1,50 @@
++import { dictionaries } from '@game/i18n';
++import type { ReactElement } from 'react';
++import { createElement, isValidElement } from 'react';
++import { describe, expect, it } from 'vitest';
++import { LEGAL } from '../../src/generated/legal.ts';
++import { inWords, pieces } from '../../src/ui/text/hyphens.ts';
++import { joined, together } from '../../src/ui/text/together.native.ts';
++
++/** The words that are kept in one line. */
++const kept = (text: string): string[] => pieces(text).filter((_, i) => i % 2);
++
++describe('a word with a hyphen', () => {
++  it('is found with all its parts, and nothing gets lost around it', () => {
++    const text = '(Grown-ups) carry Whisper-weight, a merry-go-round and 2026-12-30.';
++    expect(kept(text)).toEqual(['Grown-ups', 'Whisper-weight', 'merry-go-round', '2026-12-30']);
++    expect(pieces(text).join('')).toBe(text);
++  });
++
++  it('is not a dash, a minus or a part of an address', () => {
++    for (const text of ['no hyphen', 'here - and there', '-3', 'half- and', ''])
++      expect(pieces(text), text).toEqual([text]);
++    for (const text of ['help@night-lamp.test', 'www.night-lamp.test/one', 'night-lamp.test', 'night-lamp@home.test'])
++      expect(pieces(text), text).toEqual([text]);
++    expect(kept('Ask a grown-up.')).toEqual(['grown-up']);
++  });
 +});
 +
- /** Calm is not dead. What may still move, and why nobody gets dizzy from it. */
- const MAY_MOVE: Partial<Record<ScreenId, string>> = {
-   welcome: 'a third of the dust floats in the moonlight: specks of three points, slower than breath',
-@@ -429,6 +446,12 @@ test('it says no: every kind of mistake is found, also at the lower end of a pag
-       () => torn(front(game)),
-       /"Wardrobes" is torn apart/,
-     ],
-+    [
-+      'a word that ends a line behind its hyphen',
-+      block('width:100px;font-size:20px', 'For your grown-ups'),
-+      () => torn(front(game)),
-+      /"grown-ups" is torn apart/,
-+    ],
-     [
-       'a button that nobody can reach',
-       '<div style="height:60px;overflow:hidden"><div role="button" aria-label="Far" style="margin-top:90px;height:60px"></div></div>',
++describe('on a phone', () => {
++  it('gets a sign behind its hyphen that nobody sees, and keeps our own hyphen', () => {
++    expect(joined('For grown-ups - you know')).toBe('For grown-\u2060ups - you know');
++  });
++
++  it('is also found in what is bold or leads somewhere', () => {
++    const line = ['Ask a ', createElement('b', { key: 'b' }, 'grown-up'), ' in the half-light'];
++    const [first, bold, last] = together(line) as [string, ReactElement<{ children: string }>, string];
++    expect(first).toBe('Ask a ');
++    expect(isValidElement(bold) && bold.props.children).toBe('grown-\u2060up');
++    expect(last).toBe(' in the half-\u2060light');
++  });
++
++  it('costs nothing where there is none: the very same thing comes back', () => {
++    const line = ['Good ', createElement('b', { key: 'b' }, 'night'), 7, null];
++    expect(together(line)).toBe(line);
++    expect(inWords('Good night', joined)).toBe('Good night');
++  });
++});
++
++it('no text brings such a sign itself, nor the hyphen that is missing in our letters', () => {
++  expect(JSON.stringify([dictionaries, LEGAL]).match(/.{0,20}[\u2011\u2060].{0,20}/g)).toBeNull();
++});

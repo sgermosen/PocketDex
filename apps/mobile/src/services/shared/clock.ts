@@ -36,8 +36,11 @@ export interface GameClock {
   clock: ClockService;
   /** The server knows better what time it is. */
   correctClock(ms: number): void;
-  /** Something has happened in the game at this time, so it cannot be earlier now. 0 = nobody knows. */
-  notBefore(time: number): void;
+  /**
+   * Something has happened in the game at this time, so it cannot be earlier now. 0 = nobody knows. heard: the last thing that the server
+   * knows of. It counts when the clock was ahead and `time` has not come yet.
+   */
+  notBefore(time: number, heard?: number): void;
   /** So much the server has put the time back since something happened last. */
   aheadBy(): Ahead;
 }
@@ -54,6 +57,7 @@ export function createClock(
   let aheadBy = 0;
   let isSure = true;
   let latest = 0;
+  let surely = 0;
   /** What the clock of the phone said when somebody looked last. */
   let said = phone.now();
   let heard = false;
@@ -73,7 +77,7 @@ export function createClock(
       // it was believed before anybody knew by how much the clock was ahead
       const time = latest;
       latest = 0;
-      if (time) notBefore(time);
+      if (time) notBefore(time, surely);
     })
     .catch(() => undefined)
     .finally(() => {
@@ -107,9 +111,13 @@ export function createClock(
     else if (time + behind < latest - A_MOMENT) fallBehind(latest - time);
     return time + behind;
   }
-  function notBefore(time: number): void {
+  function notBefore(time: number, heard = 0): void {
+    surely = heard;
     const isFromTheFuture = aheadBy > 0 && time > phone.now() + wrongBy + A_MOMENT;
-    if (isFromTheFuture) return;
+    if (isFromTheFuture) {
+      latest = Math.max(latest, heard);
+      return;
+    }
     latest = time && Math.max(latest, time);
     if (!aheadBy) return;
     aheadBy = 0;

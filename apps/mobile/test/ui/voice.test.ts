@@ -36,6 +36,8 @@ it('says one line at a time', () => {
 it('reads a word that is kept in one line like any other', () => {
   say({ text: 'Tell your grown\u2011up.', language: 'en-US' });
   expect(heard.at(-1)).toBe('Tell your grown-up.');
+  say({ text: 'Tell your grown-\u2060up.', language: 'en-US' });
+  expect(heard.at(-1)).toBe('Tell your grown-up.');
 });
 
 it('lets a screen that goes to sleep stop its own line, but not what the next screen says already', () => {

@@ -60,7 +60,7 @@ export class Phone {
       net: () => this.server.net,
       now: () => this.clock.clock.now(),
       tz: () => this.clock.clock.tz(),
-      notBefore: (time) => this.clock.notBefore(time),
+      notBefore: (time, heard) => this.clock.notBefore(time, heard),
       aheadBy: () => this.clock.aheadBy(),
       id: () => `${this.name}-command-${++this.ids}`,
       session: () => this.session,

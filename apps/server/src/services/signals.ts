@@ -19,6 +19,10 @@ export const SIGNAL_POINTS = {
   receipt: 40,
   /** A guest's save with more than anybody can have. */
   save: 20,
+  /** 20 hours of play on one day. Only the nightly look finds these two, see jobs/risk.ts. */
+  awake: 15,
+  /** A phone on which grown-ups of many families are logged in. */
+  phones: 10,
 } as const;
 export type SignalRule = keyof typeof SIGNAL_POINTS;
 

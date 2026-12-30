@@ -16,18 +16,8 @@ export async function winterEvening(game: Game, at = '2027-01-18T16:35'): Promis
   });
 }
 
-/** Browsers do not know the letter size of a phone, so everything that is written now is made larger by hand. */
-export const largeLetters = (game: Game, times = 1.3): Promise<void> =>
-  game.page.evaluate((scale) => {
-    const written = [...document.querySelectorAll<HTMLElement>('div, span')].filter((one) =>
-      [...one.childNodes].some((child) => child.nodeType === Node.TEXT_NODE && child.textContent?.trim()),
-    );
-    const sizes = written.map((one) => {
-      const { fontSize, lineHeight } = getComputedStyle(one);
-      return [Number.parseFloat(fontSize), Number.parseFloat(lineHeight)] as const;
-    });
-    written.forEach((one, i) => {
-      one.style.fontSize = `${sizes[i]![0] * scale}px`;
-      one.style.lineHeight = `${sizes[i]![1] * scale}px`;
-    });
-  }, times);
+/** The phone of somebody who needs large letters. The game answers as on a phone: whatever may grow only so far grows only so far. */
+export async function largeLetters(game: Game, times = 1.3): Promise<void> {
+  await game.do((g, letters) => g.letters(letters), times);
+  await game.settled();
+}

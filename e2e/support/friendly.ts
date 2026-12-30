@@ -172,7 +172,10 @@ export const torn = (layer: Locator): Promise<string[]> =>
         if (word[0].length < 2) continue;
         // part of an address
         const end = word.index + word[0].length;
-        if (/[/@.]\p{L}/u.test(text.slice(word.index - 1, word.index + 1)) || /^(?:[/@]|\.\p{L})/u.test(text.slice(end, end + 2)))
+        if (
+          /[/@.]\p{L}/u.test(text.slice(word.index - 1, word.index + 1)) ||
+          /^(?:[/@]|\.\p{L})/u.test(text.slice(end, end + 2))
+        )
           continue;
         part.setStart(node, word.index);
         part.setEnd(node, word.index + word[0].length);
