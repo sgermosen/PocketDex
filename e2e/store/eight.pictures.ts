@@ -94,19 +94,22 @@ test('1 · born from a sock', async ({ game }) => {
   await shoot(game, 1, { pose: () => laugh(game) });
 });
 
+/** Every globe has houses in other colours and trees in other places. In this one they leave the street free. */
+const SALT = 'tukcT4K16BtOgbTnGk2Asw';
 /** A street of the invented town that runs west, with a well at its end and lights in the windows. */
 const STREET = { x: -127.1, y: 111.9, heading: 273 };
 /** Meters from the keeper: `ahead` along the street, `side` to the right. */
-const AROUND = { left: { ahead: 14, side: -3 }, right: { ahead: 17, side: 2 }, well: { ahead: 26, side: 4.5 } };
+const AROUND = { left: { ahead: 14, side: -3 }, right: { ahead: 17, side: 2 }, well: { ahead: 28, side: 0 } };
 
 test('2 · the globe', async ({ game }) => {
   await outside(game, '2026-05-30T17:30');
-  await game.do(async (g) => {
+  await game.do(async (g, salt) => {
     await g.place(400);
+    await g.services.secure.set('globe', JSON.stringify({ ...g.stores.device.getState().globe!, salt }));
     g.parent(false);
     const friend = g.befriend('snoozle');
     g.run({ type: 'creature.buddy', uid: friend.uid });
-  });
+  }, SALT);
   await lightsOn(game);
   // until the town has arrived the globe is a meadow, and there the same seed means another place
   await expect
