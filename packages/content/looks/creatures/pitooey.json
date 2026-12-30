@@ -403,7 +403,7 @@
   "wink": 1,
   "eye": {
    "kind": "round",
-   "size": 0.175,
+   "size": 0.2,
    "ink": "#4a1420",
    "glow": "#ffb25a",
    "shape": {
@@ -418,7 +418,7 @@
   "happy": "laugh",
   "mouthX": -0.12,
   "mouthY": -0.19,
-  "mouthSize": 0.075,
+  "mouthSize": 0.1,
   "blush": "#ff9aa0"
  },
  "pose": {

@@ -177,9 +177,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: colours.stitch,
-    backgroundColor: colours.paperDeep,
+    borderColor: colours.paperEdge,
+    backgroundColor: colours.paper,
   },
-  lit: { borderStyle: 'solid', borderColor: colours.honeyDeep, backgroundColor: colours.paperLight },
+  lit: { borderColor: colours.honeyDeep, backgroundColor: colours.paperLight },
 });

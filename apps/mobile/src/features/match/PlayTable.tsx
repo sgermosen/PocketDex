@@ -49,6 +49,7 @@ export function PlayTable(props: PlayTableProps) {
   const measures = measuresOf(height);
   const { low, row } = measures;
   const below = belowOf(insets.bottom);
+  const saysAt = below + row + plateOf(low) + SPACE.small + 2;
   const guest = guests[view.foe];
   const friend = team[view.active];
   if (!guest || !friend) return null;
@@ -92,7 +93,7 @@ export function PlayTable(props: PlayTableProps) {
           </View>
         </View>
       </View>
-      <View style={[styles.says, { bottom: below + row + plateOf(low) + SPACE.small }]} pointerEvents="none">
+      <View style={[styles.says, { bottom: saysAt }]} pointerEvents="none">
         {says ? <SayLine key={says.text} {...says} /> : null}
       </View>
       <View style={[styles.own, { bottom: below + row + SPACE.small }]} pointerEvents="none">
@@ -121,6 +122,7 @@ export function PlayTable(props: PlayTableProps) {
         teaches={teaches}
         measures={measures}
         below={below}
+        wordsAt={says ? null : saysAt}
         reach={Math.max(height / 3, below + row)}
         onMove={onMove}
       />

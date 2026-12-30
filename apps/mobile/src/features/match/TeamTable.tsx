@@ -24,6 +24,7 @@ import {
   useTheme,
   Words,
 } from '../../ui/index.ts';
+import { LOW } from './measures.ts';
 import type { Friend } from './people.ts';
 import { SIGN } from './people.ts';
 import type { Fit } from './solo.ts';
@@ -101,14 +102,15 @@ export function TeamTable({
 function Guests({ guests }: { guests: readonly Species[] }) {
   const t = useText();
   const { realm } = useTheme();
-  const [at, setAt] = useState(0);
-  const guest = guests[at] ?? guests[0];
+  // a low phone needs the room for the chairs: there the sentences wait for a touch
+  const { height } = useWindowDimensions();
+  const low = height < LOW;
+  const [at, setAt] = useState<number | null>(low ? null : 0);
+  const guest = at === null ? null : (guests[at] ?? null);
   const word = (element: ElementId): string => t(`common.element.${element}`);
-  if (!guest) return null;
-  const [first, second] = softSpotsOf(guest.element);
-  const size = guests.length > 3 ? 54 : 66;
+  const size = low ? 52 : guests.length > 3 ? 54 : 66;
   return (
-    <Card look="felt" colour={realm.sky[0]} style={styles.guests}>
+    <Card look="felt" colour={realm.sky[0]} style={[styles.guests, low && styles.lowGuests]}>
       <View style={styles.row} accessibilityRole="radiogroup">
         {guests.map((one, i) => {
           const [a, b] = softSpotsOf(one.element);
@@ -118,7 +120,7 @@ function Guests({ guests }: { guests: readonly Species[] }) {
               key={i}
               onPress={() => {
                 feel.tap();
-                setAt(i);
+                setAt(low && on ? null : i);
               }}
               accessibilityRole="radio"
               aria-checked={on}
@@ -138,16 +140,18 @@ function Guests({ guests }: { guests: readonly Species[] }) {
           );
         })}
       </View>
-      <Animated.View key={guest.id} entering={FadeIn.duration(200)} style={styles.why}>
-        {([first, second] as const).map((element, i) => (
-          <View key={element} style={styles.because}>
-            <ElementBadge element={element} size={24} label={word(element)} />
-            <Words kind="label" style={styles.words}>
-              {t(`common.because.${guest.element}.${i === 0 ? 'first' : 'second'}`)}
-            </Words>
-          </View>
-        ))}
-      </Animated.View>
+      {guest ? (
+        <Animated.View key={guest.id} entering={FadeIn.duration(200)} style={styles.why}>
+          {softSpotsOf(guest.element).map((element, i) => (
+            <View key={element} style={styles.because}>
+              <ElementBadge element={element} size={24} label={word(element)} />
+              <Words kind="label" style={styles.words}>
+                {t(`common.because.${guest.element}.${i === 0 ? 'first' : 'second'}`)}
+              </Words>
+            </View>
+          ))}
+        </Animated.View>
+      ) : null}
     </Card>
   );
 }
@@ -187,7 +191,7 @@ function Chairs({
   );
 }
 
-const SEAT = 74;
+const SEAT = 72;
 /** A cushion. Whoever sits on it gets up when it is touched. */
 function Chair({ friend, onPress }: { friend: (Friend & { fit: Fit }) | undefined; onPress(uid: string): void }) {
   const t = useText();
@@ -290,6 +294,7 @@ const styles = StyleSheet.create({
   columns: { gap: GAP, justifyContent: 'flex-start' },
   heading: { alignItems: 'center', marginBottom: SPACE.tiny },
   guests: { gap: SPACE.small, padding: SPACE.medium },
+  lowGuests: { paddingVertical: SPACE.small },
   row: { flexDirection: 'row', justifyContent: 'center', gap: SPACE.tiny },
   guest: {
     flexGrow: 1,
@@ -310,7 +315,7 @@ const styles = StyleSheet.create({
   because: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small },
   words: { flex: 1 },
   table: { gap: SPACE.small, paddingVertical: SPACE.medium },
-  chairs: { flexDirection: 'row', justifyContent: 'center', gap: SPACE.small },
+  chairs: { flexDirection: 'row', justifyContent: 'center', gap: SPACE.tiny },
   chair: { flexGrow: 1, flexBasis: 0, maxWidth: 140, alignItems: 'center' },
   seat: { height: SEAT, justifyContent: 'center' },
   free: {
@@ -327,7 +332,8 @@ const styles = StyleSheet.create({
   cushion: {
     position: 'absolute',
     top: SEAT - 24,
-    width: SEAT + 14,
+    width: '92%',
+    maxWidth: SEAT + 14,
     height: 32,
     borderRadius: 18,
     borderWidth: 2,
