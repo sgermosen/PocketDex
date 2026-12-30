@@ -205,7 +205,8 @@ export function problems(tasks, exists = (path) => existsSync(join(root, path)))
       if (!t.body.includes(STANDS))
         bad(`is taken and needs the section "${STANDS}": nobody else can continue it otherwise`);
     }
-    if (t.status !== 'done') {
+    // whoever has the task in work moves and deletes files, and that must not stop everybody else
+    if (t.status === 'open') {
       for (const f of t.files ?? []) {
         const path = plain(f);
         if (path === f && !path.includes('*') && !exists(path)) bad(`names a file that does not exist: ${f}`);

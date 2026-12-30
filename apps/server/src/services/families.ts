@@ -205,6 +205,7 @@ export class Families {
   /** Code that a child's phone types to become this child. Replaces an earlier code. */
   async pairCode(session: PlayerSession, kidId: string): Promise<PairCode> {
     return this.base.db.tx(async (t) => {
+      await this.lock(t, session.familyId);
       await this.needVerified(t, session.playerId);
       const [kid] = await t.query<{ role: MemberRole }>('SELECT role FROM players WHERE id = $1 AND family_id = $2', [
         kidId,

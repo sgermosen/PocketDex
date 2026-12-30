@@ -204,8 +204,12 @@ export function FigureCard({ looks, colour, title, text, selected = false, onPre
   );
 }
 
-/** Space between the smallest thing on a page and the next one. */
-export const Between = () => <View style={styles.between} />;
+/** Where the code is, in the words of the doors that lead there. */
+export const wayToPhones = (t: ReturnType<typeof useText>): { family: string; grownUps: string; phones: string } => ({
+  family: t('shell.tabs.family'),
+  grownUps: t('parents.title'),
+  phones: t('parents.door.phones.title'),
+});
 
 const styles = StyleSheet.create({
   leaf: { alignItems: 'stretch', gap: SPACE.normal, flexGrow: 1 },
@@ -232,5 +236,4 @@ const styles = StyleSheet.create({
   left: { left: 0 },
   right: { right: 0 },
   saying: { flex: 1, minWidth: 0, gap: SPACE.hair },
-  between: { height: SPACE.small },
 });

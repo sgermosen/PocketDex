@@ -1,0 +1,54 @@
+---
+id: T-233
+title: Repair in the factory what no recipe can repair, before every model is built again
+phase: 2
+tier: opus
+size: M
+area: art
+status: open
+needs: [T-090, T-091, T-092, T-093, T-094, T-165]
+files: [packages/creature-factory/src/paint/eyes.ts, packages/creature-factory/src/bake/face.ts, packages/creature-factory/src/rig/clips.ts, packages/creature-factory/src/rig/motion.ts, packages/creature-factory/src/assemble.ts, packages/creature-factory/src/check/inspect.ts, packages/creature-factory/src/check/check.ts, packages/creature-factory/test/*, packages/creature-factory/README.md, packages/content/looks/README.md]
+verify: npx vitest run --project creature-factory && npm run looks:check
+parts: []
+---
+
+## Goal
+Five strict judges looked at 64 creatures and 46 things from close by on 30 December. Some of what they found is wrong in **every** model at once and cannot be cured in a recipe: a dark spot stays where an eye has closed, whoever hovers sinks into the ground, a creature with built eyebrows gets painted
+ones on top. The factory makes all of them, so one repair there mends hundreds of faces. It has to happen in one go and before [T-166](T-166-decide-on-rounder-models.md), because every change of the program builds all 450 models again.
+
+## Read first
+- `packages/creature-factory/README.md` and `packages/content/looks/README.md`, the parts about faces, movement and the checker
+- `src/bake/face.ts` (`brushes`, `shut`), `src/paint/eyes.ts` (`socketOf`), `src/rig/clips.ts` (`float`), `src/check/inspect.ts` (`ground`)
+
+## What was seen
+| What | Where | How it shows |
+|---|---|---|
+| **The shade around the eyes is one disc for all expressions**, 60 % opaque in its middle, colour `0.94 * skin^2.8`. It is baked into the skin, so it stays when the eye is closed | `socketOf`, `brushes` | A dark spot behind closed eyes (happy, asleep, wink): glowing red on Readish and Oopsorbet, like a bruise on Spoutfit, also Lostopus and Nopaw. By the formula 192 of the 292 creatures without a `face.skin` of their own are clearly off. The artists of T-090 gave each lid a lighter colour by hand |
+| **`life.float` is a swing, not a height** | `clips.ts:56` and `:335`, `looks/README.md`: *"hovers this high above the ground"* | It swings around the rest position, so half of the time it is below the ground: Hushabye 0.49, Zappyjama 0.38, Eventufly 0.34, Rewindle 0.29, Prunaut 0.19, Hoppitopter 0.16, Soapiter and Splajesty 0.12 (measured before some of them were redrawn) |
+| **The checker never looks at a movement**, and skips the ground for everybody who hovers | `inspect.ts`, `ground` | Wide creatures sink in when they lean: Floppool 0.16 (`misted`), Avalaunt 0.13 (`wave`), Knozzle, Thirstle, Ladderador 0.09 |
+| **Painted eyebrows cannot be switched off** in `sad`, `grumpy`, `wow` | `eyes.ts` | Two pairs of brows on creatures with built ones: Thirstle, Palmitten, Smallegend, Yarnstick |
+| **One eye alone is always a right eye** | `face.ts`, faces with `"eyes": 1` | On the left it slants the wrong way when sad or grumpy. And the trick `wink` always shuts the same eye: with `"wink": -1` both are shut |
+| *"not drawn yet"* | `--near`, `--globe` | Stands on recipes that exist and are only not built. Say "not built yet" |
+
+Told by the artists, **not checked by anybody else**: the greeting adds 112 degrees also to an arm that is up already (`motion.ts:191`, `clips.ts:362`) · the spine is limited below the chin without a word (`assemble.ts:165-179`) · how far something sways does not grow with springs · bands get blurred
+(`bake/skin.ts:55`, `STRIP` 64) · the kit part `bow` is a knot when it is small, the outline `arch` loses a corner. Look first, repair only what you see yourself.
+
+## Steps
+1. **Look before you touch anything**: one sheet with the twelve creatures named above, all expressions, and a second one with the lowest point of each clip against the ground. Keep both, they are the "before".
+2. **The shade**: leave its middle free (an open eye covers it anyway), or let it fade with the lid. Idea of the judge, not tried. The creatures with a lid colour of their own have to look right afterwards too.
+3. **Hover**: `float` becomes what the README says: the height of the lowest point, and the swing is a part of it. `ground` in the checker looks at the lowest point of **every clip**, says who sinks in by more than 0.05, and by how much.
+4. Eyebrows, one eye alone, the wink, the word on the sheet: each with a test.
+5. `looks:check` has 92 warnings. Read all of them with the pictures beside you, repair what is wrong and write `"meant": true` or the word that the checker knows for what is right, so that a new warning is seen again.
+6. The README of the looks: `face.skin` also decides the shade around closed eyes; the size of icons is in units, and icons are stretched on a ball; half balls have polar coordinates, so rings at a place do not show.
+7. `npm run assets`, then the same two sheets as in step 1: "after". Look at the whole sheet of all 368 once more.
+
+## Easy to get wrong
+- The key of a model contains the program, so all of them are built again: 50 minutes on four processors, five on a machine of GitHub (`assets.yml`). Not while somebody else is drawing
+- A creature that hovers higher needs more room: the camera of an encounter, the sticker of the album and the shadow on the ground take their numbers from the model
+- Do not repair a face in the factory that only one recipe has wrong
+
+## Done when
+- [ ] No face of the "after" sheet has a dark spot behind a closed eye, looked at with 230 points
+- [ ] No clip of any creature goes more than 0.05 below the ground, and the checker says so by itself
+- [ ] `looks:check` has no warning left that nobody has decided about
+- [ ] The two sheets were looked at by somebody who did not make the change

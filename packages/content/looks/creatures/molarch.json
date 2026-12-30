@@ -132,7 +132,7 @@
     }
   ],
   "face": {
-    "y": 0.93, "gap": 0.47, "eye": { "kind": "sleepy", "size": 0.2 }, "mouth": "flat", "happy": "smile",
-    "mouthY": -0.185, "mouthSize": 0.09, "blush": "#f39ab0"
+    "y": 0.93, "gap": 0.48, "eye": { "kind": "sleepy", "size": 0.23 }, "mouth": "flat", "happy": "smile",
+    "mouthY": -0.2, "mouthSize": 0.11, "blush": "#f39ab0", "skin": "#f3eefb"
   }
 }

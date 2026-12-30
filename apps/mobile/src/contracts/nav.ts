@@ -45,7 +45,8 @@ export interface Screens {
   familyStore: { offer?: OfferId } | undefined;
   /** code: the invitation with which a second grown-up joins a family that is already there. */
   account: { step?: 'register' | 'login' | 'manage'; code?: string } | undefined;
-  pairPhone: { kid?: string } | undefined;
+  /** kid: a code for this child, at once. add: begins with a new child. */
+  pairPhone: { kid?: string; add?: true } | undefined;
   joinFamily: { code?: string } | undefined;
   // small things
   settings: undefined;

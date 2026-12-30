@@ -17,9 +17,14 @@ export const pairing = {
     text: 'You find it there under {family}, {grownUps}, {phones}.',
   },
 
+  /** Our first letter has not been opened. Its other words are those of the account. */
+  letter: { title: 'Please open our letter first' },
+
   who: {
     title: 'Who will play on the other phone?',
     text: 'We show you a code for it.',
+    /** Somebody has read the consent and said "Not now". */
+    without: 'Nothing was stored. The other phone can play right away: open the game there.',
     noPhone: 'No phone yet',
     phones: { one: 'Has {count} phone already', other: 'Has {count} phones already' },
     add: 'Add a child',
@@ -89,14 +94,16 @@ export const pairing = {
     have: 'I have an account already',
 
     check: 'Is this the code on the other phone?',
-    comes: 'What was found here comes along.',
-    /** The only case in which something stays behind, so it is said before and not afterwards. */
-    unless: 'Only when this child already plays on another phone, that game goes on here instead.',
+    /** The second half is the only case in which something ends, so it is said before and not afterwards. */
+    comes:
+      'What was found here comes along. Only when this child already plays on another phone, that game goes on here, and this one ends.',
     yes: 'Join the family',
     other: 'Another code',
-    wrong: 'This code does not fit. Perhaps it is older than ten minutes, or it is one for a grown-up.',
+    wrong:
+      'This code does not fit. It is older than ten minutes, or it is one for a grown-up. Let the other phone show a new one.',
 
     atTable: 'This phone sits at the table of {family}',
+    atATable: 'This phone sits at a table already',
     atTableText: 'The code is for the other phone.',
     account: 'To the account',
 
@@ -105,5 +112,7 @@ export const pairing = {
     theirs: 'From the table',
     hello: 'Hello, {name}!',
     helloText: 'You sit at the table now. What you find is safe.',
+    /** This player has a game already, on another phone. */
+    helloAgain: 'You sit at the table now, and your own game goes on right here.',
   },
 } as const;

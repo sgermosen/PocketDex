@@ -1,6 +1,9 @@
-import { DAY } from '@game/core';
+import { DAY, HOUR } from '@game/core';
+import { createTranslator } from '@game/i18n';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { deletionMail } from '../../src/mail/index.ts';
 import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
+import { inactivityMail, knownAddressMail, leavingMail } from '../../src/services/letters.ts';
 import { ask, befriend, confirmAddress, family, seenBy, sign } from '../friends/support.ts';
 import { buy, pass } from '../shop/support.ts';
 import { duringChange } from '../support/during.ts';
@@ -276,14 +279,56 @@ describe('deleting an account', () => {
   });
 });
 
+const leave = (who: Phone) => who.ok('DELETE /v1/account', { body: { password: who.password } });
+const letters = (who: Phone) => world.mails.filter((mail) => mail.to === who.email);
+
+describe('a letter that names a day', () => {
+  // in these names of the calendar the sign is the other way round: Etc/GMT+6 is six hours behind
+  it.each([
+    ['an evening in Mexico', 'es', 'Etc/GMT+6', -6, 2],
+    ['a morning in Auckland', 'en', 'Etc/GMT-13', 13, 19],
+  ])('means the day where the reader lives, like the app: %s', async (_, locale, timeZone, hours, utcHour) => {
+    world.clock.set(Math.ceil(world.clock.now() / DAY) * DAY + utcHour * HOUR);
+    const dayOf = (at: number, zone = timeZone) =>
+      new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: zone }).format(at);
+    const parent = await world.parent({ locale });
+    const partner = await world.parent({ locale, familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    for (const [who, subject] of [
+      [partner, /^(Tu acceso|Your access)/],
+      [parent, /^(Tu cuenta familiar|Your family account)/],
+    ] as const) {
+      const { rev } = await who.ok('GET /v1/player');
+      await who.sync(rev, who.queue([{ type: 'tick', activeMs: 0 }], world.clock.now(), hours * 60));
+      const { deleteAfter } = await leave(who);
+      await world.settled();
+      const mail = letters(who).at(-1)!;
+      expect(dayOf(deleteAfter)).not.toBe(dayOf(deleteAfter, 'UTC'));
+      expect(mail.subject).toMatch(subject);
+      expect(mail.subject).toContain(dayOf(deleteAfter));
+      expect(mail.text.replace(/\s+/g, ' ')).toContain(dayOf(deleteAfter));
+    }
+    const reader = { to: parent.email, locale, tz: hours * 60 };
+    const deleteAfter = world.clock.now() + 30 * DAY;
+    expect(inactivityMail(reader, { deleteAfter }).text).toContain(dayOf(deleteAfter));
+  });
+});
+
+describe('a letter that sends somebody back into the game', () => {
+  it.each(['en', 'es'])('names the button as the app does: %s', (locale) => {
+    const t = createTranslator(locale);
+    const [reader, deleteAfter] = [{ to: 'a@example.com', locale, tz: 0 }, world.clock.now()];
+    expect(knownAddressMail(reader, {}).text).toMatch(`["“]${t('account.login.forgot')}["”]`);
+    for (const mail of [leavingMail(reader, { deleteAfter }), deletionMail(reader, { deleteAfter })])
+      expect(mail.text.replace(/\s+/g, ' ')).toMatch(`["“]${t('account.manage.keep')}["”]`);
+  });
+});
+
 describe('the letter that a deletion is done', () => {
-  const leave = (who: Phone) => who.ok('DELETE /v1/account', { body: { password: who.password } });
   const dayComes = async (): Promise<void> => {
     world.clock.advance(14 * DAY);
     await world.services.farewell.deleteDue();
     await world.settled();
   };
-  const letters = (who: Phone) => world.mails.filter((mail) => mail.to === who.email);
 
   it.each([
     [
@@ -327,6 +372,28 @@ describe('the letter that a deletion is done', () => {
     expect(last.subject).toBe(subject);
     expect(last.text.replace(/\s+/g, ' ')).toContain(words);
     expect(letters(parent)).toHaveLength(before);
+  });
+
+  it('promises nothing about the others when they leave together, and nobody hears the opposite of the first letter', async () => {
+    const parent = await world.parent();
+    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    await leave(partner);
+    world.clock.advance(HOUR);
+    await leave(parent);
+    // the order on the disk is another one than the order of their wishes
+    await world.db.query('UPDATE accounts SET terms_at = terms_at WHERE player_id = $1', [partner.id]);
+    await dayComes();
+    expect(letters(partner).map((mail) => mail.subject)).toEqual([
+      expect.stringContaining('yes or no'),
+      expect.stringContaining('Your access will be deleted on'),
+      'Your access is deleted',
+    ]);
+    expect(letters(partner).at(-1)!.text).not.toContain('The others');
+    expect(letters(parent).map((mail) => mail.subject)).toEqual([
+      expect.stringContaining('yes or no'),
+      expect.stringContaining('Your family account will be deleted on'),
+      'Everything is deleted',
+    ]);
   });
 
   it('comes once, also when two servers delete at the same moment', async () => {

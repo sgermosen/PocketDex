@@ -21,7 +21,7 @@ export const settings = {
     title: 'Sonido',
     music: { title: 'Música', text: 'Cada globo tiene su propia canción.' },
     sounds: { title: 'Sonidos', text: 'Campanas, botones y las voces de los Brumigos.' },
-    silent: '¿No se oye nada? Mira el botoncito al costado de tu teléfono.',
+    silent: '¿No se oye nada? Tal vez el teléfono está en modo silencio.',
     hello: 'Desde ahora te leo yo.',
   },
 

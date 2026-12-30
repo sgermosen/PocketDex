@@ -1,6 +1,8 @@
-import type { LatLng } from '@game/core';
+import type { AtlasPack, LatLng } from '@game/core';
 import { atlasPacks, BALANCE, project } from '@game/core';
 import { describe, expect, it } from 'vitest';
+import type { Bunch } from '../../src/features/place-globe/cells.ts';
+import { cut, lying } from '../../src/features/place-globe/cells.ts';
 import type { Direction } from '../../src/features/place-globe/placing.ts';
 import {
   GLASS_SHARE,
@@ -13,6 +15,7 @@ import {
   squaresFor,
   step,
 } from '../../src/features/place-globe/placing.ts';
+import { createSquares } from '../../src/features/place-globe/squares.ts';
 
 const MUNICH: LatLng = { lat: 48.2, lng: 11.6 };
 const PHONE = { width: 358, height: 400 };
@@ -97,5 +100,210 @@ describe('the squares that can be seen', () => {
     const ids = squaresFor({ lat: 78.22, lng: 15.65 }, maxGlobeM, { width: 768, height: 900 });
     expect(ids).toHaveLength(MOST_SQUARES);
     expect(ids[0]).toBe(atlasPacks({ lat: 78.22, lng: 15.65 }, 1)[0]);
+  });
+});
+
+const packOf = (id: string, more: Partial<AtlasPack> = {}): AtlasPack => ({
+  id,
+  origin: MUNICH,
+  roads: [],
+  parks: [],
+  water: [],
+  buildings: [],
+  spots: [],
+  attribution: 'An invented town',
+  fetchedAt: 0,
+  ...more,
+});
+
+describe('a square, sorted for painting', () => {
+  const meets = ({ box }: Bunch, x: number, y: number): boolean =>
+    box.west <= x && box.east >= x && box.south <= y && box.north >= y;
+
+  it('is a street that belongs to every kilometre through which it goes, without a gap', () => {
+    const p = [100, 500, 900, 500, 1_700, 500, 2_500, 500];
+    const { street, major, path } = cut(packOf('12/1/1', { roads: [{ c: 'street', p }] })).roads;
+    expect([major, path]).toEqual([[], []]);
+    expect(street).toHaveLength(3);
+    for (const x of [100, 900, 1_300, 1_700, 2_500]) expect(street.some((bunch) => meets(bunch, x, 500))).toBe(true);
+    // end to end: the last point of a part is the first one of the next
+    const parts = street.flatMap(({ lines }) => lines);
+    expect(parts.map((part) => part[0])).toEqual([100, 900, 1_700]);
+    expect(parts.map((part) => part.at(-2))).toEqual([900, 1_700, 2_500]);
+  });
+
+  it('keeps an area in one piece, because its islands are holes in it', () => {
+    const lake = [0, 0, 3_000, 0, 3_000, 3_000, 0, 3_000];
+    const island = [1_000, 1_000, 1_000, 2_000, 2_000, 2_000, 2_000, 1_000];
+    const { water } = cut(packOf('12/1/1', { water: [lake, island] }));
+    expect(water.filled).toEqual([{ box: { west: 0, south: 0, east: 3_000, north: 3_000 }, lines: [lake, island] }]);
+    expect(water.edges.flatMap(({ lines }) => lines)).toHaveLength(2);
+  });
+
+  it('finds the houses of a neighbourhood without looking at those of the whole town', () => {
+    const house = (x: number, y: number) => ({ h: 9, p: [x, y, x + 10, y, x + 10, y + 10, x, y + 10] });
+    const { houses } = cut(packOf('12/1/1', { buildings: [house(50, 50), house(80, 50), house(5_050, 50)] }));
+    expect(houses.map(({ lines }) => lines.length)).toEqual([2, 1]);
+    expect(houses.filter((bunch) => meets(bunch, 55, 55))).toHaveLength(1);
+  });
+
+  it('survives what it does not know', () => {
+    const roads = [
+      { c: 'canal' as 'street', p: [0, 0, 10, 10] },
+      { c: 'street' as const, p: [0, 0] },
+    ];
+    expect(cut(packOf('12/1/1', { roads, parks: [[0, 0, 1, 1]] }))).toMatchObject({
+      roads: { major: [], street: [], path: [] },
+      parks: { filled: [], edges: [] },
+    });
+  });
+
+  it('lies beside its neighbour without a gap, also far from the middle of the map', () => {
+    for (const ground of [MUNICH, { lat: 48.3, lng: 11.9 }]) {
+      const south = { origin: { lat: 48.1658, lng: 11.6 } };
+      const north = { origin: { lat: 48.2247, lng: 11.6 } };
+      // the same corner, once from below and once from above
+      const corner = { lat: 48.2247, lng: 11.68 };
+      const [below, above] = [south, north].map((square) => {
+        const at = lying(square, ground);
+        const own = project(square.origin, corner);
+        return { x: at.x + own.x * at.stretch, y: at.y + own.y };
+      });
+      expect(below!.x).toBeCloseTo(above!.x, 0);
+      expect(below!.y).toBeCloseTo(above!.y, 0);
+      expect(below!.x).toBeCloseTo(project(ground, corner).x, 0);
+    }
+  });
+});
+
+/** A phone whose network answers when the test says so, and whose time stands still. */
+function lookingAround() {
+  let now = 0;
+  const waiting = new Map<number, { at: number; run: () => void }>();
+  let next = 1;
+  const asked: string[] = [];
+  const open = new Map<string, { bring: (pack: AtlasPack) => void; fail: (error: Error) => void }>();
+  const squares = createSquares({
+    timers: {
+      set: (run, ms) => {
+        waiting.set(next, { at: now + ms, run });
+        return next++;
+      },
+      clear: (id) => void waiting.delete(id as number),
+    },
+    load: (id) => {
+      asked.push(id);
+      return new Promise((bring, fail) => open.set(id, { bring, fail }));
+    },
+  });
+  const settle = () => new Promise<void>((done) => setImmediate(done));
+  return {
+    squares,
+    asked,
+    state: () => squares.store.getState(),
+    ids: () =>
+      squares.store
+        .getState()
+        .here.map(({ id }) => id)
+        .sort(),
+    async wait(ms: number) {
+      now += ms;
+      for (const [id, { at, run }] of [...waiting])
+        if (at <= now) {
+          waiting.delete(id);
+          run();
+        }
+      await settle();
+    },
+    async bring(...ids: string[]) {
+      for (const id of ids) open.get(id)!.bring(packOf(id));
+      await settle();
+    },
+    async fail(...ids: string[]) {
+      for (const id of ids) open.get(id)!.fail(new Error('no network'));
+      await settle();
+    },
+  };
+}
+
+describe('looking for the streets', () => {
+  it('asks at once when the map opens, and shows every square as soon as it is there', async () => {
+    const phone = lookingAround();
+    phone.squares.want(['12/1/1', '12/1/2']);
+    expect(phone.asked).toEqual(['12/1/1', '12/1/2']);
+    expect(phone.state().streets).toBe('coming');
+    await phone.bring('12/1/2');
+    expect([phone.ids(), phone.state().streets]).toEqual([['12/1/2'], 'coming']);
+    await phone.bring('12/1/1');
+    expect([phone.ids(), phone.state().streets]).toEqual([['12/1/1', '12/1/2'], 'here']);
+    expect(phone.squares.packs().map(({ id }) => id)).toHaveLength(2);
+  });
+
+  it('asks for nothing while somebody goes across the country, only where the map comes to rest', async () => {
+    const phone = lookingAround();
+    phone.squares.want(['12/1/1']);
+    for (let x = 2; x < 40; x++) {
+      phone.squares.want([`12/${x}/1`]);
+      await phone.wait(300);
+    }
+    expect(phone.asked).toEqual(['12/1/1']);
+    await phone.wait(200);
+    expect(phone.asked).toEqual(['12/1/1', '12/39/1']);
+  });
+
+  it('asks for every square only once, whether it is there or still on its way', async () => {
+    const phone = lookingAround();
+    phone.squares.want(['12/1/1']);
+    phone.squares.want(['12/1/1', '12/1/2']);
+    await phone.wait(500);
+    await phone.bring('12/1/1', '12/1/2');
+    phone.squares.want(['12/1/2', '12/1/1']);
+    await phone.wait(500);
+    expect(phone.asked).toEqual(['12/1/1', '12/1/2']);
+    expect(phone.state().streets).toBe('here');
+  });
+
+  it('keeps no more than nine, and never lets go of one that can be seen', async () => {
+    const phone = lookingAround();
+    for (let x = 1; x <= MOST_SQUARES + 3; x++) {
+      phone.squares.want(['12/0/0', `12/${x}/0`]);
+      await phone.wait(500);
+      await phone.bring(...(x === 1 ? ['12/0/0'] : []), `12/${x}/0`);
+    }
+    expect(phone.ids()).toHaveLength(MOST_SQUARES);
+    expect(phone.ids()).toContain('12/0/0');
+    expect(phone.ids()).toContain(`12/${MOST_SQUARES + 3}/0`);
+    expect(phone.ids()).not.toContain('12/1/0');
+  });
+
+  it('says that streets are missing, asks again later and less and less often, and at once when the network is back', async () => {
+    const phone = lookingAround();
+    phone.squares.want(['12/1/1', '12/1/2']);
+    await phone.bring('12/1/1');
+    await phone.fail('12/1/2');
+    expect([phone.ids(), phone.state().streets]).toEqual([['12/1/1'], 'missing']);
+    await phone.wait(11_000);
+    expect(phone.asked).toEqual(['12/1/1', '12/1/2', '12/1/2']);
+    // the words stay the same while it is asked for once more
+    expect(phone.state().streets).toBe('missing');
+    await phone.fail('12/1/2');
+    await phone.wait(11_000);
+    expect(phone.asked).toHaveLength(3);
+    phone.squares.again();
+    expect(phone.asked).toHaveLength(4);
+    await phone.bring('12/1/2');
+    expect(phone.state().streets).toBe('here');
+    await phone.wait(100_000);
+    expect(phone.asked).toHaveLength(4);
+  });
+
+  it('is quiet as soon as nobody looks any more', async () => {
+    const phone = lookingAround();
+    phone.squares.want(['12/1/1']);
+    await phone.fail('12/1/1');
+    phone.squares.want(['12/2/1']);
+    phone.squares.stop();
+    await phone.wait(100_000);
+    expect(phone.asked).toEqual(['12/1/1']);
   });
 });

@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 03:47
+by: 2026-12-29-a
 needs: [T-021, T-054]
 files: [apps/mobile/src/features/festival/index.ts (new), apps/mobile/src/features/festival/FestivalScreen.tsx (new), apps/mobile/src/features/festival/Poster.tsx (new), apps/mobile/src/features/festival/poster.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/fx/reactions.ts, packages/i18n/src/en/festival.ts (new), packages/i18n/src/es/festival.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/festival.test.ts (new), apps/mobile/test/ui/reactions.test.ts, e2e/festival.spec.ts (new)]
 verify: npx vitest run --project mobile features/festival ui/reactions && npx vitest run --project i18n && npm run e2e -- festival
@@ -74,3 +76,6 @@ people look forward and never afraid to miss something: whatever is not done com
 - [ ] A child who cannot read finds what to do next, and fetches a reward alone
 - [ ] A note of a festival task leads to the poster, all other notes still lead to `quests`
 - [ ] Every state above has a picture that was looked at; `npm run check` is green
+
+## Where it stands
+Just started.

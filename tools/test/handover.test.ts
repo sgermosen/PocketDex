@@ -74,6 +74,13 @@ describe('a task', () => {
     expect(check(`${signed}\n## Where it stands\nThe hole is dug, the rope is missing.\n`)).toEqual([]);
   });
 
+  it('names files that are there, until somebody works on it and moves them', () => {
+    const elsewhere = TASK.replace('[there.ts, ', '[gone.ts, ');
+    expect(check(elsewhere).join()).toMatch(/does not exist: gone\.ts/);
+    const taken = change(elsewhere, { status: 'taken', by: '2026-12-29-a', since: '2026-12-29 21:40' });
+    expect(check(`${taken}\n## Where it stands\nMoved to its new home.\n`)).toEqual([]);
+  });
+
   it('cannot be taken by somebody without a page in the journal', () => {
     const stranger = change(TASK, { status: 'taken', by: '2026-12-30-c', since: '2026-12-30 08:00' });
     expect(check(`${stranger}\n## Where it stands\nHalf.\n`).join()).toMatch(/no page in docs\/journal/);

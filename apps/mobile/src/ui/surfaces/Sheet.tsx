@@ -11,6 +11,7 @@ import { colours } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
 import { Ink, useTheme } from '../theme/theme.tsx';
 import { ROUND, SHADOW, SPACE } from '../theme/tokens.ts';
+import { SECOND_TOUCH_MS } from './FirstMoments.tsx';
 
 export interface SheetProps {
   /** false plays the way out and then calls onGone. */
@@ -43,7 +44,10 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
     away.value = open ? glide(0, calm, 'settle') : glide(own.value + 40, calm, 'settle', () => scheduleOnRN(gone));
   }, [open, calm, away, own, onGone]);
 
-  /** When it could be seen for the first time. A slow phone needs a while until the first picture of it, and small fingers do not wait. */
+  /**
+   * When it could be seen for the first time. <FirstMoments> counts from the moment when a screen is made; a slow phone needs a while until
+   * the first picture of it, and small fingers do not wait.
+   */
   const since = useRef(Number.POSITIVE_INFINITY);
   const seen = (): void => {
     since.current = Date.now();
@@ -93,7 +97,7 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={() => {
-            if (Date.now() - since.current > SECOND_TAP_MS) close();
+            if (Date.now() - since.current > SECOND_TOUCH_MS) close();
           }}
           accessibilityLabel={closeLabel}
           accessibilityRole="button"
@@ -133,9 +137,6 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
     </View>
   );
 }
-
-/** Small children touch everything twice: the second touch meets the ground of the sheet that the first one has opened. */
-const SECOND_TAP_MS = 400;
 
 const styles = StyleSheet.create({
   veil: { backgroundColor: colours.veil },

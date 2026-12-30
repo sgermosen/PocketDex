@@ -14,9 +14,12 @@ export const pairing = {
     text: 'Allí está en {family}, {grownUps}, {phones}.',
   },
 
+  letter: { title: 'Primero abre nuestra carta' },
+
   who: {
     title: '¿Quién va a jugar en el otro teléfono?',
     text: 'Te mostramos un código para ese teléfono.',
+    without: 'No se guardó nada. En el otro teléfono se puede jugar ya mismo: abre el juego allí.',
     noPhone: 'Todavía sin teléfono',
     phones: { one: 'Ya tiene {count} teléfono', other: 'Ya tiene {count} teléfonos' },
     add: 'Añadir a un menor',
@@ -80,13 +83,15 @@ export const pairing = {
     have: 'Ya tengo una cuenta',
 
     check: '¿Es este el código del otro teléfono?',
-    comes: 'Lo que se encontró aquí también viene.',
-    unless: 'Solo si este menor ya juega en otro teléfono, aquí sigue esa partida en vez de esta.',
+    comes:
+      'Lo que se encontró aquí también viene. Solo si este menor ya juega en otro teléfono, aquí sigue esa partida y esta termina.',
     yes: 'Unirse a la mesa',
     other: 'Otro código',
-    wrong: 'Este código no sirve. Quizá tiene más de diez minutos, o es uno para un adulto.',
+    wrong:
+      'Este código no sirve. Tiene más de diez minutos, o es uno para un adulto. Pide uno nuevo en el otro teléfono.',
 
     atTable: 'Este teléfono está en la mesa de {family}',
+    atATable: 'Este teléfono ya está en una mesa',
     atTableText: 'El código es para el otro teléfono.',
     account: 'A la cuenta',
 
@@ -95,5 +100,6 @@ export const pairing = {
     theirs: 'De la mesa',
     hello: '¡Hola, {name}!',
     helloText: 'Ya estás en la mesa. Lo que encuentres queda guardado.',
+    helloAgain: 'Ya estás en la mesa, y tu propia partida sigue aquí mismo.',
   },
 } as const satisfies Translation<typeof source>;

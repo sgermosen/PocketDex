@@ -154,7 +154,7 @@ These decisions are younger than some documents and task texts. They count.
 | Family quest | There is no weekly quest any more. It waits until the jar is full: `familyQuest(content, number)` says which one, `familyNews(members, content)` what is news for whom. `services.familyNews` asks and writes it down: `t.afterCommit(() => familyNews.look(familyId))` after everything that changes what somebody did for the jar, or who belongs to the family. Never inside of that transaction: two phones would wait for each other |
 | Who may meet | Families with a friendship between them: `services.familiesMayMeet(a, b)`. Two players: lock both, then ask `friends.related(t, a, b)` again. What has to stop with a friendship goes into `friends.ending` |
 | Names | Words that a child typed never reach another family. A trade shows `offeredCreature(creature)`, a Cheer-Off team carries only species. One test for each |
-| How long | Gifts: 90 days after they were opened. Trades: 90 days after the end. Approvals: 90 days after the answer. Friends: until somebody ends it; a request that nobody finishes: 90 days. Shared rooms: only in memory. Add the tables to `jobs/cleaning.ts`: [DATA_MAP](../../docs/legal/DATA_MAP.md), part E, is a promise |
+| How long | Gifts: 90 days after they were opened. Trades: 90 days after the end. Approvals: 90 days after the answer. Friends: until somebody ends it; a yes that waits for the others: 90 days, on each side for itself. Shared rooms: only in memory. Add the tables to `jobs/cleaning.ts`: [DATA_MAP](../../docs/legal/DATA_MAP.md), part E, is a promise |
 | Pressure | No countdown in a lobby, no "last chance", no message that a friend is waiting for a child. A grown-up may get a mail about an approval, at most one a day |
 
 ## Tests

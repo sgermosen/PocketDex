@@ -50,8 +50,8 @@ export const DOORS = {
 export type Door = keyof typeof DOORS;
 
 export const BLANKET: Pose2 = { x: -1.6, z: 0.92, yaw: 14 };
-export const BASKET: Pose2 & Thing = { x: -1.22, z: 1.14, yaw: 24, wide: 0.2 };
-export const BALL: Pose2 & Thing = { x: 1.42, z: 1.2, yaw: -20, wide: 0.17 };
+export const BASKET: Pose2 & Thing & { tall: number } = { x: -1.22, z: 1.14, yaw: 24, wide: 0.2, tall: 0.42 };
+export const BALL: Pose2 & Thing & { tall: number } = { x: 1.42, z: 1.2, yaw: -20, wide: 0.17, tall: 0.34 };
 export const MUSHROOMS: ReadonlyArray<Pose2 & Thing & { size: number }> = [
   { x: -2.16, z: 1.66, yaw: 20, wide: 0.2, size: 1 },
   { x: 2.17, z: 1.6, yaw: 160, wide: 0.18, size: 0.9 },

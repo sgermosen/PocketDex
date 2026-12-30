@@ -31,6 +31,9 @@ export function sorted(friends: readonly FriendInfo[], t: Pick<Translator, 'nick
   return table;
 }
 
+/** A tablet: there is room for larger faces. */
+export const isLarge = (width: number): boolean => width > 700;
+
 /** A name may take two lines, but no word of it is torn apart: the longest one is so wide, written as a label. */
 const SEAT = 88;
 export const BETWEEN_SEATS = 8;

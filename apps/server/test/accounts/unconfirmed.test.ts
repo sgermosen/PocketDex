@@ -209,11 +209,12 @@ describe('in the very second in which the 14 days are over', () => {
     const choose = await passwordLink(saved);
     world.clock.advance(HOUR / 2);
     meanwhile = {
-      after: 'a.verify_sent_at <= $1 LIMIT',
+      after: 'a.verify_sent_at <= $1',
       go: async () => expect(await choose()).toMatchObject({ status: 200 }),
     };
-    expect(await job()).toMatch(/^1 families and 0 single accounts forgotten/);
-    expect(meanwhile).toBeNull();
+    const result = await job();
+    expect(meanwhile, 'nobody has opened the link: the server asks with other words').toBeNull();
+    expect(result).toMatch(/^1 families and 0 single accounts forgotten/);
     expect(await account(saved)).toMatchObject({ verified_at: world.clock.now() });
     expect(await account(forgotten)).toBeUndefined();
   });
@@ -338,6 +339,29 @@ describe('somebody who has not confirmed and asks for the deletion', () => {
     world.clock.advance(20 * DAY);
     await job();
     expect(await account(parent)).toBeDefined();
+  });
+});
+
+describe('somebody who changes their mind again and again', () => {
+  it('causes no new letter to the address as long as the link of the last one still works', async () => {
+    const parent = await world.parent();
+    const { verify_sent_at: asked } = (await account(parent))!;
+    world.clock.advance(2 * DAY);
+    for (let i = 0; i < 3; i++) {
+      await parent.ok('DELETE /v1/account', { body: { password: parent.password } });
+      await parent.ok('POST /v1/account/keep');
+    }
+    await world.settled();
+    const links = letters(parent).filter((mail) => mail.text.includes('/link/verify#'));
+    expect(links).toHaveLength(1);
+    expect(await account(parent)).toMatchObject({ verify_sent_at: asked });
+    // so its days go on, and it is right about them
+    world.clock.advance(12 * DAY - HOUR);
+    await job();
+    expect(await account(parent)).toBeDefined();
+    world.clock.advance(HOUR);
+    await job();
+    expect(await account(parent)).toBeUndefined();
   });
 });
 
