@@ -25,8 +25,8 @@ import { Jar } from './Jar.tsx';
 import { Table } from './Table.tsx';
 import { emptyChairs, jarOf, jarSize, layTable, nameCards, piecesIn, sittingAt, tableState } from './table.ts';
 
-/** On a lower phone the doors make room for the one big step. */
-const LOW = 640;
+/** On a lower phone, and that is nearly all of them, the doors make room for the one big step. */
+const LOW = 900;
 /** So close to the edge of the phone the table may come: names need the width more than the paper does. */
 const EDGE = 4;
 
@@ -88,8 +88,13 @@ export function FamilyScreen() {
     say({ text: inSentences(words), language });
   }
 
-  const together = state === 'family' || state === 'loading';
-  const doors = together ? <Doors /> : null;
+  /** Stays at the bottom while the table scrolls: nobody has to look for it. */
+  const ways =
+    state === 'away' || state === 'paused' ? (
+      <Unplugged state={state} role={role} />
+    ) : state === 'guest' ? null : (
+      <Doors />
+    );
   const crowded = full && height < LOW;
   const big = full ? (
     <Button label={t('family.jar.open')} icon="jar" size="big" wide onPress={open} feeling={null} testID="open-jar" />
@@ -109,10 +114,10 @@ export function FamilyScreen() {
         />
       }
       footer={
-        big || (doors && !crowded) ? (
+        big || ways ? (
           <>
             {big}
-            {crowded ? null : doors}
+            {crowded ? null : ways}
           </>
         ) : undefined
       }
@@ -128,7 +133,7 @@ export function FamilyScreen() {
           jar={
             <View ref={glass} collapsable={false}>
               <Jar
-                height={jarSize(width).height}
+                height={jarSize(count, width).height}
                 pieces={piecesIn(jar)}
                 full={full}
                 open={!jar || jar.state.claimed}
@@ -139,9 +144,8 @@ export function FamilyScreen() {
         />
       </View>
       {state === 'loading' ? <Loading size={52} text={t('family.setting')} /> : null}
-      {state === 'away' || state === 'paused' ? <Unplugged state={state} role={role} /> : null}
       <JarCard jar={jar} />
-      {crowded ? doors : null}
+      {crowded ? ways : null}
       {state === 'guest' ? <Letter /> : null}
       {role === 'kid' && status === 'signedIn' ? <SeenLine /> : null}
     </Page>
@@ -149,16 +153,12 @@ export function FamilyScreen() {
 }
 
 const styles = StyleSheet.create({
-  kitchen: { alignSelf: 'center', marginTop: -SPACE.small },
+  kitchen: { alignSelf: 'center', marginTop: -SPACE.medium },
   /** The light of the kitchen lamp on the wall. */
   lamp: {
-    position: 'absolute',
-    top: -90,
-    left: '-6%',
-    right: '-6%',
-    bottom: -40,
+    ...StyleSheet.absoluteFill,
     pointerEvents: 'none',
     backgroundImage:
-      'radial-gradient(circle at 50% 40%, rgba(255,214,130,0.9) 0%, rgba(255,226,165,0.55) 45%, rgba(255,247,230,0) 72%)',
+      'radial-gradient(ellipse at 50% 50%, rgba(255,205,110,0.95) 0%, rgba(255,220,150,0.7) 42%, rgba(255,247,230,0) 69%)',
   },
 });

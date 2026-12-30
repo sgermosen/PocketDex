@@ -100,6 +100,8 @@ export const useParty = hook(party.store);
 /** Family store. Only behind the parent gate. */
 export const payments = createPayments({
   net,
+  local,
+  now: () => services.clock.now(),
   store: () => services.store,
   game: () => game.store.getState(),
   write: (hundredths, currency) => texts().price(hundredths, currency),

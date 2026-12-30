@@ -58,15 +58,16 @@ export interface Box {
 const FEW = 6;
 const FACE = { few: 72, many: 52 } as const;
 /** On a tablet everything is so much larger. */
-const LARGE = { from: 500, times: 1.35 } as const;
-const scaleOf = (width: number): number => (width >= LARGE.from ? LARGE.times : 1);
+const LARGE = { from: 500, few: 1.6, many: 1.35 } as const;
+const scaleOf = (count: number, width: number): number =>
+  width < LARGE.from ? 1 : LARGE[count > FEW ? 'many' : 'few'];
 export const faceSize = (count: number, width: number): number =>
-  Math.round(FACE[count > FEW ? 'many' : 'few'] * scaleOf(width));
+  Math.round(FACE[count > FEW ? 'many' : 'few'] * scaleOf(count, width));
 
 export const JAR = { width: 92, height: 110 } as const;
-export const jarSize = (width: number): Box => ({
-  width: Math.round(JAR.width * scaleOf(width)),
-  height: Math.round(JAR.height * scaleOf(width)),
+export const jarSize = (count: number, width: number): Box => ({
+  width: Math.round(JAR.width * scaleOf(count, width)),
+  height: Math.round(JAR.height * scaleOf(count, width)),
 });
 
 /** So much of a chair looks out above a head. */
@@ -98,7 +99,7 @@ function plan(count: number, width: number, place: ReturnType<typeof placeOf>) {
   const bent = a >= place.width + AIR ? row * 0.34 : row;
   const fromFront = bent;
   const fromBack = back === 2 ? row : bent;
-  const jar = jarSize(width);
+  const jar = jarSize(count, width);
   const span = Math.max(
     place.height + jar.height + 2 * AIR,
     sides ? fromFront + fromBack + (sides - 1) * row : 0,
@@ -139,10 +140,24 @@ export interface TableLayout {
   top: { x: number; y: number; width: number; height: number };
 }
 
+/** Wood behind the jar when nobody sits at the back. */
+const ALONE = 26;
+
 /** The lowest table at which nobody touches somebody else, a name or the jar. */
 export function layTable(count: number, width: number, name: Box): TableLayout {
   const place = placeOf(faceSize(count, width), name);
   const { a, span } = plan(count, width, place);
+  if (count < 2) {
+    const jar = jarSize(count, width);
+    const deep = ALONE + jar.height + 2 * AIR + place.above;
+    const height = Math.ceil(ALONE / 2 + deep + place.below);
+    return {
+      height,
+      seats: seats(count, width, height, name),
+      jar: { x: width / 2, y: ALONE * 1.5 + jar.height / 2 },
+      top: { x: width / 2 - a, y: ALONE / 2, width: 2 * a, height: deep },
+    };
+  }
   const height = Math.ceil(place.above + span + place.below);
   return {
     height,
@@ -163,17 +178,23 @@ const LETTER = 0.6;
 const LABEL = { size: 15, line: 1.28, grow: 1.5, least: 11.5 } as const;
 const PADDING = { side: 7, edge: 2 } as const;
 
+/** The largest letters, up to the wished ones, in which the longest word of all these lines stays whole. */
+export function wholeWords(lines: readonly string[], room: number, wished: number): number {
+  const longest = Math.max(1, ...lines.flatMap((line) => line.split(/\s+/)).map((word) => word.length));
+  return Math.max(LABEL.least, Math.min(wished, room / (longest * LETTER)));
+}
+/** What the family wants for the letters of a label. */
+export const wishedLetters = (fontScale: number): number => LABEL.size * Math.min(LABEL.grow, Math.max(1, fontScale));
+
 /**
  * One size of letters for everybody at the table, so that nobody is written smaller than somebody else: as large as the family
  * wants it, as long as the longest word stays whole. A name of two words takes a second line when it needs one.
  */
 export function nameCards(names: readonly string[], count: number, width: number, fontScale: number): NameCards {
-  const beside = (width - jarSize(width).width) / 2 - AIR;
+  const beside = (width - jarSize(count, width).width) / 2 - AIR;
   const most = Math.floor(count > 4 ? Math.min(beside, (width - 2 * AIR) / 3) : Math.min(beside, 170));
   const room = most - 2 * PADDING.side;
-  const longest = Math.max(1, ...names.flatMap((name) => name.split(/\s+/)).map((word) => word.length));
-  const wished = LABEL.size * scaleOf(width) ** 0.5 * Math.min(LABEL.grow, Math.max(1, fontScale));
-  const letters = Math.max(LABEL.least, Math.min(wished, room / (longest * LETTER)));
+  const letters = wholeWords(names, room, wishedLetters(fontScale) * scaleOf(count, width) ** 0.5);
   const widest = Math.max(1, ...names.map((name) => name.length)) * LETTER * letters;
   const lines = widest <= room ? 1 : 2;
   return {

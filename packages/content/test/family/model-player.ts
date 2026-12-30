@@ -96,7 +96,16 @@ export class ModelPlayer {
   /** Active time that has not been reported to the rules yet. */
   private idleMs = 0;
 
-  constructor(content: GameContent, habit: Habit, id: string, start: number, tz: number, guest: boolean) {
+  /** `saved`: somebody who has played before goes on from there. Without it a new child chooses its first friend. */
+  constructor(
+    content: GameContent,
+    habit: Habit,
+    id: string,
+    start: number,
+    tz: number,
+    guest: boolean,
+    saved?: PlayerState,
+  ) {
     this.content = content;
     this.habit = habit;
     this.id = id;
@@ -104,7 +113,8 @@ export class ModelPlayer {
     this.now = start;
     this.dice = new Rng([...id].reduce((n, c) => (n * 33 + c.charCodeAt(0)) >>> 0, 7));
     this.tidy = this.dice.chance(0.5);
-    this.state = newPlayer(content, { id, now: start, guest, profile: { ageBand: habit.ageBand } });
+    this.state = saved ?? newPlayer(content, { id, now: start, guest, profile: { ageBand: habit.ageBand } });
+    if (saved) return;
     this.run({ type: 'starter.choose', speciesId: this.dice.pick(content.starters) });
     const { radiusM, gentle } = habit;
     if (radiusM || gentle)

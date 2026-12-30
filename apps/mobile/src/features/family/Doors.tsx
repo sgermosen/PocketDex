@@ -1,12 +1,13 @@
 import type { GiftInfo } from '@game/core';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { Screens } from '../../contracts/nav.ts';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { createLoaded } from '../../state/loaded.ts';
 import { useLoaded } from '../../state/use-loaded.ts';
 import type { IconName } from '../../ui/index.ts';
-import { IconButton, SPACE, useText } from '../../ui/index.ts';
+import { IconButton, READING_WIDTH, SPACE, useText, Words } from '../../ui/index.ts';
+import { lineOf, wholeWords, wishedLetters } from './table.ts';
 
 const parcels = createLoaded<readonly GiftInfo[]>([], () => services.net.call('GET /v1/gifts'));
 
@@ -23,26 +24,47 @@ export function Doors() {
   const { value, state } = useLoaded(parcels, 'gift');
   // whatever goes wrong with the post is no news for a kitchen table
   const waiting = state === 'ready' ? value.length : 0;
+  const { width, fontScale } = useWindowDimensions();
+  const doors = DOORS.filter(({ screen }) => nav.has(screen)).map((door) => ({
+    ...door,
+    label: t(`family.door.${door.id}`),
+  }));
+  // all words below the pictures have the same size, and none of them is torn apart
+  const column = Math.min(READING_WIDTH, width - 2 * SPACE.normal) / Math.max(1, doors.length) - SPACE.hair;
+  const letters = wholeWords(
+    doors.map(({ label }) => label),
+    column,
+    wishedLetters(fontScale),
+  );
   return (
     <View style={styles.row} testID="doors">
-      {DOORS.filter(({ screen }) => nav.has(screen)).map(({ id, screen, icon }) => (
-        <IconButton
-          key={id}
-          icon={icon}
-          label={t(`family.door.${id}`)}
-          caption
-          size={62}
-          style={styles.door}
-          {...(id === 'gift' && waiting ? { badge: waiting } : {})}
-          onPress={() => nav.push(screen)}
-          testID={`door-${id}`}
-        />
+      {doors.map(({ id, screen, icon, label }) => (
+        <View key={id} style={styles.door}>
+          <IconButton
+            icon={icon}
+            label={label}
+            size={width < 360 ? 58 : width > 700 ? 84 : 64}
+            {...(id === 'gift' && waiting ? { badge: waiting } : {})}
+            onPress={() => nav.push(screen)}
+            testID={`door-${id}`}
+          />
+          <Words
+            kind="label"
+            align="center"
+            lines={2}
+            maxFontSizeMultiplier={1}
+            style={{ fontSize: letters, lineHeight: lineOf(letters) }}
+            aria-hidden
+          >
+            {label}
+          </Words>
+        </View>
       ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'flex-start', gap: SPACE.tiny },
-  door: { flexGrow: 1, flexBasis: 0 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.hair },
+  door: { flexGrow: 1, flexBasis: 0, alignItems: 'center', gap: SPACE.hair },
 });

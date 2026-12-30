@@ -129,10 +129,12 @@ export function createPhoneStore(): StoreService {
       try {
         await connect();
         const products = (await fetchProducts({ skus: [order.productId], type: 'in-app' })) ?? [];
-        if (!products.length) return { status: 'failed', message: `The store does not know ${order.productId}` };
+        if (!products.length)
+          return { status: 'failed', before: true, message: `The store does not know ${order.productId}` };
         return await pay(order);
       } catch (error) {
-        return { status: 'failed', message: error instanceof Error ? error.message : String(error) };
+        // pay() never rejects: only what comes before the sheet ends here
+        return { status: 'failed', before: true, message: error instanceof Error ? error.message : String(error) };
       }
     },
     async unfinished() {

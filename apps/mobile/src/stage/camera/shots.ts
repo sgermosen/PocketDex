@@ -66,17 +66,30 @@ export function fitDistance(
   return Math.max((size.height * focal) / (free.height * share), (size.width * focal) / (free.width * share));
 }
 
+/** The camera stands at least so high above the ground for every metre of its distance: about five degrees. */
+const OVER_THE_GROUND = 0.09;
+/**
+ * A high panel pushes the target up on the screen, and the camera down with it. From far away it would end up in the grass, and the ground would
+ * hide whoever stands there. Then it looks down a little more steeply instead.
+ */
+function pitchOver({ target, pitch, distance }: Shot, down: number): number {
+  const missing = distance * OVER_THE_GROUND - target[1];
+  const lowest = Math.atan2(-down, distance) + Math.asin(clamp(missing / Math.hypot(distance, down), -1, 1));
+  return Math.max(pitch, lowest / RAD);
+}
+
 /** The target appears in the middle of the free area. */
 export function poseOf(shot: Shot, screen: Screen, margins: Margins = NO_MARGINS): Pose {
-  const { right, up, back } = axes(shot.yaw, shot.pitch);
   const free = freeArea(screen, margins);
   const metresPerPoint = shot.distance / focalLength(screen, shot.fov);
   const aside = (free.x + free.width / 2 - screen.width / 2) * metresPerPoint;
   const down = (free.y + free.height / 2 - screen.height / 2) * metresPerPoint;
+  const pitch = pitchOver(shot, down);
+  const { right, up, back } = axes(shot.yaw, pitch);
   const position = [0, 1, 2].map(
     (i) => shot.target[i]! + back[i]! * shot.distance - right[i]! * aside + up[i]! * down,
   ) as V3;
-  return { position, rotation: [-shot.pitch, shot.yaw, 0], fov: shot.fov };
+  return { position, rotation: [-pitch, shot.yaw, 0], fov: shot.fov };
 }
 
 /** Screen position of a point in the world, and how many points one metre measures there. null = behind the camera. */

@@ -103,7 +103,10 @@ export interface StoreService {
   buy(
     order: CreateOrderResponse,
   ): Promise<
-    { status: 'paid'; paid: PaidReceipt } | { status: 'cancelled' | 'pending' } | { status: 'failed'; message: string }
+    | { status: 'paid'; paid: PaidReceipt }
+    | { status: 'cancelled' | 'pending' }
+    /** before = the sheet for paying was never open, so no money can be on its way. */
+    | { status: 'failed'; message: string; before?: boolean }
   >;
   /** Payments that were not finished (app closed, no network). */
   unfinished(): Promise<Array<PaidReceipt & { orderId: string }>>;
