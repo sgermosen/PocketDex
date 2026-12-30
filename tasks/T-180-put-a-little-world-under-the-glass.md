@@ -58,7 +58,7 @@ door to the edge, two or three things that exist only in this globe. A child wan
 **Answered** (13:20 UTC): the walk in `e2e/stage.spec.ts` shows what the screen wants, panels and all. `MapLayer.tsx` belongs to T-098, so the two points about it stand there, together with the line of T-266.
 
 ## Where it stands
-Built from 03:33 UTC on, 30 December, then read, played, attacked and repaired by somebody who did not build it (from 11:05 UTC on). Both on page 2026-12-29-a of the journal.
+Built from 03:33 UTC on, 30 December. **Looked at by 2026-12-29-a** (somebody who did not build it, from 11:05 UTC on): read, played, attacked and repaired.
 
 **What is there**
 - *The little world of every globe*, made from its content alone: `globe/miniature.ts` (who stands where, pure), `clay/little-world.ts` (land, hills, paths, pond, house), `globe/Miniature.tsx`, `AtHome.tsx` (the friend of the family), `SmallLife.tsx` (smoke, "z"), `RoomLights.tsx` (the room behind)
@@ -84,7 +84,7 @@ Read call by call: on `normal` about two fifths of what is new is painting the s
 fifths of the triangles are gone, and only land and mat are new. The first screen of every day is also the place where a phone finds out what it can do (`useMeter`): whoever cannot afford the shadow is on `low` after 190 pictures. None of this measures a graphics card, and nobody has held it on a real
 phone yet.
 
-**What the second pair of eyes found and repaired**, each with a test:
+**What the second pair of eyes found and repaired**, each with a test (the veil also in the real Android app: `globe-calm` in `debug/parade.ts`, because a program for the graphics card that a phone refuses ends the app, and only calm eyes would meet it):
 - *Two fingers could come so close that the little world turned into mist*, on tablets of 4:3 and on phones that fold. The nearest distance is a number of metres now (`nearest` in `camera/rig.ts`, `atTheTable` in `globe/view.ts`) and no larger factor: a phone may still come as close as before
 - *Who had pulled the globe close never got it back*: closeness and tilt come back after 20 seconds, not after 5 like the turning and not after 8 like in the garden, because whoever comes that close wants to look at something
 - *A second touch let all flakes vanish*: now a push makes a cloud of its own, at most three at once (`pushed`, `inTheAir`). There is always something in the air for somebody who drums, and a slow phone never paints more than 630 flakes

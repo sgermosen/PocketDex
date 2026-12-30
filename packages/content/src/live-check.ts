@@ -82,12 +82,16 @@ function wordProblems(where: string, text: string, language: string, whys?: read
 
 /** Of a page, a mailbox or a chat: "https://…", "www.…", "name@…", "somewhere.com", "t.me/somebody". Not "2.30", "e.g." or "4.99". */
 const ADDRESS = /\S@\S|:\/\/|\bwww\.|[\p{L}\d-]{3,}\.\p{L}{2,}|\S\.\p{L}{2,}\//iu;
+/** Somebody to call, however the digits are grouped. The eight digits of a day are not enough. */
+const TELEPHONE = /[+(]?\p{Nd}(?:[\s()./-]{0,2}\p{Nd}){8,}/u;
 
 /** With the stolen log-in of one editor somebody could lead every family to a stranger. The way to us stands in the app itself. */
-function addressProblems(where: string, text: string): ContentProblem[] {
-  const found = text.split(/\s+/).find((word) => ADDRESS.test(word));
+function strangerProblems(where: string, text: string): ContentProblem[] {
+  const found = text.split(/\s+/).find((word) => ADDRESS.test(word)) ?? TELEPHONE.exec(text)?.[0];
   if (!found) return [];
-  return [{ level: 'error', where, message: `contains "${found}": web and mail addresses do not belong here, because nobody sees whose they are` }];
+  return [
+    { level: 'error', where, message: `contains "${found}": addresses and telephone numbers do not belong here, because nobody sees whose they are` },
+  ];
 }
 
 /**
@@ -97,7 +101,7 @@ function addressProblems(where: string, text: string): ContentProblem[] {
 const FOREIGN_LISTS = Object.keys(FORBIDDEN_WORDS).filter((language) => language !== 'en');
 const textProblems = (where: string, text: string): ContentProblem[] => [
   ...FOREIGN_LISTS.flatMap((language) => wordProblems(where, text, language)),
-  ...addressProblems(where, text),
+  ...strangerProblems(where, text),
 ];
 
 /** The same for an invented name, in which somebody may hear a word that is not written there. */

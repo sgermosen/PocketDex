@@ -25,7 +25,7 @@ in its export on which days somebody of the team has opened one of its players.
 
 **A change of the running game** (role _editor_: festivals, offers, news, switches) has one author and reaches everybody, so nothing large can hide in it. The server refuses an offer for
 buttons that contains a pass, a creature, anything that is left to luck, or more than one person may give alone; quests of a festival that give more than that; an offer
-for money with another price than in the stores, or with something that money must not buy; every word of the lists that we do not write, in all languages; and web and mail addresses in any text, so that nobody leads all
+for money with another price than in the stores, or with something that money must not buy; every word of the lists that we do not write, in all languages; and web addresses, mail addresses and telephone numbers in any text, so that nobody leads all
 families to a stranger. The page shows the same check first (`checkLive` in `packages/content`). Every version stays in the database with the id of the colleague, and in the audit log. What is published is public at once: never put a plan or a name there.
 
 ## 2. Anti-automation, in layers
