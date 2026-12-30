@@ -3,7 +3,7 @@
   "name": "Mixtapir",
   "memory": "The tape hung out like a tongue. A pencil, a quiet hour, and the song was back.",
   "pal": {
-    "e": "#6b3f86", "a": "#ff8a6b", "b": "#4c2b66", "c": "#fff0d8", "d": "#33204a", "t": "#ffc83d", "m": "#b98fd0",
+    "e": "#7c4c9e", "a": "#ff8a6b", "b": "#4c2b66", "c": "#fff0d8", "d": "#33204a", "t": "#ffc83d", "m": "#b98fd0",
     "y": "#ffd23f", "k": "#6b4430"
   },
   "mat": "flock",
@@ -171,7 +171,7 @@
   ],
   "face": {
     "on": ["body"], "y": 1, "gap": 0.46, "eye": { "kind": "round", "size": 0.2, "ink": "#2a1438", "glow": "#ff9d6b" },
-    "mouth": false, "blush": "#ff8a8a", "blushX": 0.33, "blushY": -0.17, "blushSize": 0.09
+    "mouth": false, "blush": "#ff8a8a", "blushX": 0.33, "blushY": -0.17, "blushSize": 0.09, "skin": "e+30"
   },
   "pose": { "head": [0, 0, 5] },
   "life": { "speed": 0.9, "hop": 0.22 }

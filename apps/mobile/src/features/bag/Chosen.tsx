@@ -69,16 +69,18 @@ export function Chosen({ thing, step, did, onUse, onDrum }: ChosenProps) {
     <>
       <Card style={styles.card} testID="chosen">
         <View style={styles.line}>
-          <View style={styles.tray}>
-            <Picture thing={thing} size={64} />
+          <View style={[styles.tray, low && styles.trayLow]}>
+            <Picture thing={thing} size={low ? 52 : 64} />
           </View>
           <View style={styles.words}>
             <Words kind="heading">{nameOf(thing)}</Words>
-            <PictureSentence thing={thing} />
+            <View style={styles.does}>
+              <PictureSentence thing={thing} />
+              {thing.item?.kind === 'light' ? <Lantern /> : null}
+            </View>
           </View>
         </View>
         <Words kind={low ? 'label' : 'body'}>{aboutOf(thing)}</Words>
-        {thing.item?.kind === 'light' ? <Lantern /> : null}
       </Card>
       {did ? (
         // who drums on the button meets this line instead, and as long as somebody drums it stays
@@ -97,13 +99,17 @@ export function Chosen({ thing, step, did, onUse, onDrum }: ChosenProps) {
   );
 }
 
-/** How full the lantern is. */
+/** How full the lantern is, right behind what would come into it. */
 function Lantern() {
   const t = useText();
   const have = useGame((g) => g.player.light.current);
   const need = useGame((g) => lightCap(g.player, g.player.updatedAt));
   const text = t('common.progress', { have: t.number(have), need: t.number(need) });
-  return <ProgressRibbon value={have / need} text={text} label={text} icon="lantern" colour={colours.honey} />;
+  return (
+    <View style={styles.lantern}>
+      <ProgressRibbon value={have / need} text={text} label={text} colour={colours.honey} />
+    </View>
+  );
 }
 
 function Next({ thing, step, onUse }: Pick<ChosenProps, 'thing' | 'step' | 'onUse'>) {
@@ -178,7 +184,7 @@ function Line({ icon, text, did }: { icon: IconName; text?: string; did?: Did })
 }
 
 const styles = StyleSheet.create({
-  card: { gap: SPACE.small, padding: SPACE.medium },
+  card: { gap: SPACE.small, paddingVertical: SPACE.medium },
   line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   words: { flex: 1, gap: SPACE.hair },
   tray: {
@@ -191,6 +197,9 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colours.paperEdge,
   },
+  trayLow: { width: 64, height: 64, borderRadius: 20 },
+  does: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  lantern: { flex: 1 },
   kind: {
     flexDirection: 'row',
     alignItems: 'center',

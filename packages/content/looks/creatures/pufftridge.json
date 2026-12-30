@@ -97,7 +97,7 @@
       "shape": { "look": [0.42, 0.16] }
     },
     "mouth": "whistle", "blush": false, "happy": "o", "sad": "pout", "mouthX": 0.235, "mouthY": -0.3, "mouthSize": 0.3,
-    "tongue": "p"
+    "tongue": "p", "skin": "a+28"
   },
   "faces": [
     {
@@ -106,7 +106,7 @@
         "kind": "wide", "size": 0.33, "iris": "#6cc0ff", "ink": "#1d1846", "glow": "#6cc0ff",
         "shape": { "look": [-0.42, 0.16] }
       },
-      "mouth": false, "blush": false
+      "mouth": false, "blush": false, "skin": "a+28"
     },
     {
       "on": "lint", "x": 0.06, "y": 1.65, "gap": 0.17, "eye": { "kind": "bead", "size": 0.1, "ink": "#3a3350" },

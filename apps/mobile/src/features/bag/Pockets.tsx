@@ -92,16 +92,17 @@ export function Pockets({ pockets, chosen, onChoose }: PocketsProps) {
           </View>
           <View style={styles.things} accessibilityRole="radiogroup" accessibilityLabel={t(`bag.pocket.${id}`)}>
             {things.map((thing) => (
-              <Plate
-                key={thing.key}
-                label={t('common.timesItem', { count: thing.count, item: nameOf(thing) })}
-                selected={thing.key === chosen}
-                round={PLATE / 2}
-                style={styles.plate}
-                onPress={() => onChoose(thing)}
-                testID={`thing-${thing.key}`}
-              >
-                <Picture thing={thing} size={40} />
+              <View key={thing.key}>
+                <Plate
+                  label={t('common.timesItem', { count: thing.count, item: nameOf(thing) })}
+                  selected={thing.key === chosen}
+                  round={PLATE / 2}
+                  style={styles.plate}
+                  onPress={() => onChoose(thing)}
+                  testID={`thing-${thing.key}`}
+                >
+                  <Picture thing={thing} size={40} />
+                </Plate>
                 {thing.count > 1 ? (
                   <View style={styles.count} aria-hidden>
                     <Words kind="label" lines={1} color={colours.ink} maxFontSizeMultiplier={1.1}>
@@ -109,7 +110,7 @@ export function Pockets({ pockets, chosen, onChoose }: PocketsProps) {
                     </Words>
                   </View>
                 ) : null}
-              </Plate>
+              </View>
             ))}
           </View>
         </Card>
@@ -166,7 +167,8 @@ const styles = StyleSheet.create({
   count: {
     position: 'absolute',
     top: -7,
-    right: -7,
+    right: -5,
+    pointerEvents: 'none',
     minWidth: 24,
     height: 24,
     paddingHorizontal: 4,

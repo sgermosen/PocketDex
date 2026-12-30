@@ -86,3 +86,5 @@ Next: read the pictures of the iPhone in the run of the next commit with `[nativ
 - iPhone: walls and planks have holes, one sees the plain background through them. Only surfaces that reach beyond the edge of the picture are like that. Probably the software renderer of the simulator; T-005 has to look at a real phone
 - Android: beams, glow and dust of the attic are missing in `3-later.png` (compare with `.shots/stage/title-dark.en.png`), and the log cannot say why, because `head -260` ends before the attic is built. Please print what matters separately:
   `grep -iE "not registered yet|could not draw|could not make|Could not download|unable to load" smoke/logcat.txt | sort | uniq -c | head -40 || true`
+- Later (03:20 UTC, run 52665321906): Android is green and shows the glow of the lantern now (T-176). `npm run look -- phone` (T-261) puts a new JavaScript bundle into the app of the last green run and photographs all scenes in it. The same would work on
+  an iPhone if the job "ios" kept its app: please add a step that uploads `apps/mobile/ios/build/Build/Products/Release-iphonesimulator/*.app` as a `.tar.gz` named `mirabrilla-ios-simulator`

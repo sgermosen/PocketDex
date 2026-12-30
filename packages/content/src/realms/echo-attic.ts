@@ -14,7 +14,7 @@ export const species = inRealm('echo-attic', 201, [
       trick: ['notes', 'Press Play'],
     },
     {
-      id: 'mixtapir', name: 'Mixtapir', tint: ['#6b3f86', '#ff8a6b'], seal: 'spiral', build: 'sturdy',
+      id: 'mixtapir', name: 'Mixtapir', tint: ['#7c4c9e', '#ff8a6b'], seal: 'spiral', build: 'sturdy',
       moment: 'Born when the tape hung out like a long golden tongue, and only a pencil could wind it back in.',
       mischief: 'Eats the tape at the best part and hums the rest with its mouth full.',
       gift: 'Finds a song for everything that you do not dare to say.',
