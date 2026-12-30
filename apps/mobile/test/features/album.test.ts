@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import type { Chapter, Side } from '../../src/features/album/book.ts';
 import { bookOf, gridFor, lookOf, openAt, packsOf, placeIn, STICKER, sidesOf } from '../../src/features/album/book.ts';
 import { clueOf, homeOf, tellClue } from '../../src/features/album/clues.ts';
+import type { Now } from '../../src/features/album/turning.ts';
+import { fallBack, goalOf, goOver, land, lift } from '../../src/features/album/turning.ts';
 
 const player = (): PlayerState => newPlayer(content, { id: 'p1', now: 0, guest: true });
 const met = (ids: readonly SpeciesId[], firstAt = 100, purified = 1): PlayerState => ({
@@ -220,4 +222,42 @@ it.each(['en', 'es'])('every page has all of its texts: %s', (language) => {
       one.id,
     ).toContain(one.id);
   }
+});
+
+describe('turning the pages', () => {
+  const first: Now = { at: 0, next: null, by: 'arrow' };
+  const tell = (now: Now, ...news: Array<(now: Now) => Now>): Now => news.reduce((old, one) => one(old), now);
+  const on = (now: Now): Now => lift(now, 1, 5);
+  const back = (now: Now): Now => lift(now, -1, 5);
+  const arrow = (to: number): Now => ({ at: to - 1, next: to, by: 'arrow' });
+
+  it('counts every quick finger, although no page has arrived yet', () => {
+    const now = tell(first, on, goOver, on, goOver, on, goOver);
+    expect(goalOf(now)).toBe(3);
+    // at most one page lies below the one on top
+    expect(now).toEqual({ at: 2, next: 3, by: 'over' });
+    expect(land(now)).toEqual({ at: 3, next: null, by: 'arrow' });
+  });
+
+  it('takes a finger that comes while an arrow turns a page', () => {
+    expect(goalOf(tell(arrow(2), on, goOver, land))).toBe(3);
+    expect(goalOf(tell(arrow(2), back, goOver, land))).toBe(1);
+  });
+
+  it('takes the next finger while the page of the last one falls back', () => {
+    expect(tell(first, on, fallBack)).toEqual(first);
+    expect(goalOf(tell(first, on, on, goOver, land))).toBe(1);
+  });
+
+  it('stays in the book, and a page on its way arrives when a finger stops it', () => {
+    expect(back(first)).toBe(first);
+    expect(on(arrow(4))).toEqual({ at: 4, next: null, by: 'arrow' });
+    expect(tell(arrow(4), on, goOver, land)).toEqual({ at: 4, next: null, by: 'arrow' });
+  });
+
+  it('does not let old news of a page undo what a finger holds now', () => {
+    const held = tell(first, on, goOver, on);
+    expect(land(held)).toBe(held);
+    expect(fallBack(arrow(1))).toEqual(arrow(1));
+  });
 });

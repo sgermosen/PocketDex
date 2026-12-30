@@ -160,6 +160,32 @@ test('whoever is in a hurry leafs with quick fingers, and no touch gets lost', a
   await game.at('species');
 });
 
+test('three fingers that come before a slow phone has drawn once turn three pages', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await looked(game);
+  await album(game);
+  await expect(game.text('Page 1 of 5')).toBeVisible();
+  await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
+  const book = (await game.page.getByTestId('book').boundingBox())!;
+  // everything in one breath: the app gets no chance to draw in between, as on a phone that is busy
+  await game.page.evaluate(({ x, y, width, height }) => {
+    const finger = (type: string, share: number, buttons: number): void => {
+      const [clientX, clientY] = [x + width * share, y + height * 0.6];
+      const about = { clientX, clientY, buttons, button: type === 'pointermove' ? -1 : 0, pointerId: 1 };
+      const target = document.elementFromPoint(clientX, clientY)!;
+      target.dispatchEvent(new PointerEvent(type, { ...about, pointerType: 'mouse', bubbles: true, isPrimary: true }));
+    };
+    for (let i = 0; i < 3; i++) {
+      finger('pointerdown', 0.9, 1);
+      for (const share of [0.8, 0.7, 0.5, 0.3]) finger('pointermove', share, 1);
+      finger('pointerup', 0.3, 0);
+    }
+  }, book);
+  await expect(game.text('Page 4 of 5')).toBeVisible();
+  await game.settled();
+  await expect(game.text('Page 4 of 5')).toBeVisible();
+});
+
 test('a globe that sleeps says when it wakes up, and the book stays open when it does', async ({ game }) => {
   await game.open({ age: 'little' });
   await looked(game);

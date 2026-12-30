@@ -1,0 +1,32 @@
+/**
+ * Which page lies on top and which one is coming. Pure: fingers and animations live on another thread than this, and on a slow phone their
+ * messages wait in a queue. So each of them only says what has happened, in the order in which it happened, and is never too late.
+ */
+export interface Now {
+  /** The page on top. */
+  at: number;
+  /** The page that is coming. */
+  next: number | null;
+  /** hand = a finger holds the page and may change its mind; over = it goes over by itself; arrow = the same, from the beginning. */
+  by: 'hand' | 'over' | 'arrow';
+}
+
+/** The page that somebody will see in a moment. */
+export const goalOf = ({ at, next, by }: Now): number => (next === null || by === 'hand' ? at : next);
+
+const flat = (at: number): Now => ({ at, next: null, by: 'arrow' });
+
+/** A finger pulls. Whoever leafs quickly does not wait for the last page: it lies down as soon as the next one is pulled. */
+export function lift(now: Now, step: number, count: number): Now {
+  const at = goalOf(now);
+  const next = at + step;
+  if (next >= 0 && next < count) return { at, next, by: 'hand' };
+  // the finger has stopped whatever was still moving
+  return now.next === null ? now : flat(at);
+}
+/** The finger has let go, and the page goes over. */
+export const goOver = (now: Now): Now => (now.next !== null && now.by === 'hand' ? { ...now, by: 'over' } : now);
+/** The finger has let go too early, and the page lies down where it was. */
+export const fallBack = (now: Now): Now => (now.next !== null && now.by === 'hand' ? flat(now.at) : now);
+/** The page has gone over. */
+export const land = (now: Now): Now => (now.next !== null && now.by !== 'hand' ? flat(now.next) : now);

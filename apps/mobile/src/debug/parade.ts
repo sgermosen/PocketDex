@@ -29,6 +29,11 @@ const screen =
     await pause(4_000);
   };
 
+function welcome({ nav }: GameControls): void {
+  nav.reset('globe');
+  nav.reset('welcome');
+}
+
 async function goForAWalk(g: GameControls): Promise<void> {
   if (!g.state().player.outing) g.run({ type: 'outing.start', together: true });
   await g.move('steps');
@@ -111,6 +116,26 @@ export const PARADE: Record<string, Step> = {
     g.parent(true);
     return screen('placeGlobe')(g);
   },
+  // how a second phone comes into the family: for a guest, so nobody needs a server
+  'screen-join': (g) => {
+    g.grownUp('yes');
+    return screen('joinFamily')(g);
+  },
+  'screen-pair': (g) => {
+    g.grownUp('yes');
+    return screen('pairPhone')(g);
+  },
+  // the first five minutes, as far as they can be reached without a finger
+  'welcome-keeper': welcome,
+  'welcome-friends': (g) => {
+    g.run({ type: 'flag', key: 'ui:welcome', value: 5 });
+    welcome(g);
+  },
+  'welcome-door': async (g) => {
+    g.run({ type: 'starter.choose', speciesId: 'plumpo' });
+    welcome(g);
+    await pause(5_000);
+  },
   // the eight games as a meeting plays them, with a gesture
   'game-big-breaths': screen('gallery', { page: 'games/big-breaths' }),
   'game-warm-heart': screen('gallery', { page: 'games/warm-heart' }),
@@ -120,12 +145,17 @@ export const PARADE: Record<string, Step> = {
   'game-tippy-tap': screen('gallery', { page: 'games/tippy-tap' }),
   'game-copycat': screen('gallery', { page: 'games/copycat' }),
   'game-lullaby': screen('gallery', { page: 'games/lullaby' }),
-  /** The last one, because whoever is in the middle of a meeting is taken back to it from everywhere. */
+  /** Behind all other screens, because whoever is in the middle of a meeting is taken back to it from everywhere. */
   'screen-encounter': (g) => {
     if (!g.state().player.outing) g.run({ type: 'outing.start', together: true });
     g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call('snoozle') }, mode: 'steps' });
     g.nav.reset('globe');
     g.nav.push('encounter');
+  },
+  /** The very last one, because it takes the player away. The hand with its label comes after four seconds. */
+  'welcome-lantern': async (g) => {
+    await g.stores.game.getState().forget();
+    await pause(8_000);
   },
 };
 

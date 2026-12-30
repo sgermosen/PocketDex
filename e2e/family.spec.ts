@@ -146,7 +146,11 @@ test('small fingers drum on everything, and nothing opens that nobody wanted', a
   await expect(at(game, 'jar-next')).toBeVisible();
   await game.at('family');
   expect((await game.state()).player.wallet.buttons).toBe(before + 150);
-  // faces, glass and teacup at once
+  // they stand exactly where the finger was
+  const door = (await at(game, 'door-gift').boundingBox())!;
+  expect(door.y).toBeLessThan(y + height / 2);
+  expect(door.y + door.height).toBeGreaterThan(y + height / 2);
+  // faces and the glass, all at once
   for (const id of ['me', 'jar', 'member-p1', 'jar', 'jar', 'member-p2', 'me', 'me']) await at(game, id).click();
   await game.at('family');
   // two doors, one right after the other: the second one is out of reach as soon as the first one opens

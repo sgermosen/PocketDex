@@ -68,7 +68,7 @@ _Checked by every build_ = a machine has read the finished app (`tools/native-pr
 - [ ] **5.2 It ends.** After 25 minutes, after 60 minutes of the day, and at 20:00. Only a grown-up can add 15 minutes.
 - [ ] **5.3 It does not call.** No notification can be switched on in a child's profile.
 - [ ] **5.4 The child knows who can see what.** "Your grown-ups can see how far you walked" stands on the child's own page, not only in the notice. (G27)
-- [ ] **5.5 The charter holds.** On GitHub *CI* is green for exactly this commit. It compares the table of [ENGAGEMENT.md](../ENGAGEMENT.md) with the tests that it names (`tools/test/charter.test.ts`) and runs all of them, also those in the browser. *Release to test tracks* asks the same once more by itself before it builds something that is sent (`release.yml`, job *Store texts and charter*).
+- [ ] **5.5 The charter holds.** On GitHub *CI* is green for exactly this commit. It compares the table of [ENGAGEMENT.md](../ENGAGEMENT.md) with the tests that it names (`tools/test/charter.test.ts`) and runs all of them, also those in the browser. *Release to test tracks* asks the same once more by itself before it builds something that is sent (`release.yml`, jobs *Store texts and charter* and *Charter in a browser*).
 - [ ] **5.6 A child cannot change the rules.** The rules refuse `safety.update` without a grown-up.
 
 ## 6. Playing with other families

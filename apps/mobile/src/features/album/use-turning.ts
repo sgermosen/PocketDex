@@ -5,6 +5,8 @@ import type { SharedValue } from 'react-native-reanimated';
 import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { feel, glide, useTheme } from '../../ui/index.ts';
+import type { Now } from './turning.ts';
+import { fallBack, goalOf, goOver, land, lift } from './turning.ts';
 
 /** So far, or with a flick, and it goes over by itself. Otherwise it falls back. */
 const OVER = 0.35;
@@ -13,16 +15,6 @@ const TURN_MS = 480;
 /** Calm mode: one page fades into the other. */
 const FADE_MS = 160;
 
-interface Now {
-  /** The page on top. */
-  at: number;
-  /** The page that is coming. */
-  next: number | null;
-  /** hand = a finger holds the page and may change its mind; over = it goes over by itself; arrow = the same, from the beginning. */
-  by: 'hand' | 'over' | 'arrow';
-}
-/** The page that somebody will see in a moment. */
-const goalOf = ({ at, next, by }: Now): number => (next === null || by === 'hand' ? at : next);
 export interface Turn {
   /** The page that is being turned. All others lie flat, also in the moment when the next one takes over. */
   page: SharedValue<number>;
@@ -44,29 +36,34 @@ export function useTurning(first: number, count: number, width: number) {
   const amount = useSharedValue(0);
   const way = useSharedValue(1);
 
-  /** The page that the finger has begun to pull, and its direction: 0 = nothing that turns a page. */
-  const held = useSharedValue(first);
+  /**
+   * Where the reader is going, known at once on the thread of the fingers. The next picture of the screen knows it as well, but on a slow
+   * phone the next finger is there before it, and its touch was lost.
+   */
+  const aim = useSharedValue(first);
+  /** The direction in which a finger pulls: 0 = nothing that turns a page. */
   const pull = useSharedValue(0);
   /** A finger pulls sideways, but nobody knows yet which way. */
   const asked = useSharedValue(false);
 
-  // in all of these a quicker finger or arrow may have begun another turn in the meantime
-  const isStill = (from: number, to: number): boolean => latest.current.at === from && latest.current.next === to;
-  const land = (from: number, to: number): void => {
-    if (isStill(from, to)) put({ at: to, next: null, by: 'arrow' });
+  // `seen` = where the finger thought it was. An arrow may have been quicker, and then the finger is told
+  const lifted = (seen: number, step: number): void => {
+    const change = lift(latest.current, step, count);
+    if (goalOf(change) !== seen) {
+      page.value = change.at;
+      aim.value = change.at;
+    }
+    put(change);
   };
-  const goOver = (from: number, to: number): void => {
-    if (!isStill(from, to) || latest.current.by !== 'hand') return;
+  const wentOver = (seen: number): void => {
+    const change = goOver(latest.current);
+    if (goalOf(change) !== seen) aim.value = goalOf(change);
+    if (change === latest.current) return;
     feel.page();
-    put({ at: from, next: to, by: 'over' });
+    put(change);
   };
-  const fallBack = (from: number, to: number): void => {
-    if (isStill(from, to) && latest.current.by === 'hand') put({ at: from, next: null, by: 'arrow' });
-  };
-  const lift = (from: number, to: number): void => {
-    if (goalOf(latest.current) === from) put({ at: from, next: to, by: 'hand' });
-    else pull.value = 0;
-  };
+  const fellBack = (): void => put(fallBack(latest.current));
+  const landed = (): void => put(land(latest.current));
 
   /** To any page. Whoever drums on the arrow gets there just as fast as the finger. */
   const turnTo = (to: number): void => {
@@ -78,15 +75,16 @@ export function useTurning(first: number, count: number, width: number) {
     pull.value = 0;
     page.value = from;
     way.value = to > from ? 1 : -1;
+    aim.value = to;
     put({ at: from, next: to, by: 'arrow' });
   };
   // only now the page beneath is there
-  const finish = useRef(land);
-  finish.current = land;
+  const finish = useRef(landed);
+  finish.current = landed;
   useEffect(() => {
-    const { at, next, by } = now;
+    const { next, by } = now;
     if (next === null || by !== 'arrow') return;
-    const done = (): void => finish.current(at, next);
+    const done = (): void => finish.current();
     amount.value = withTiming(
       1,
       { duration: calm ? FADE_MS : TURN_MS, easing: Easing.inOut(Easing.quad) },
@@ -98,9 +96,6 @@ export function useTurning(first: number, count: number, width: number) {
   }, [now, calm, amount]);
 
   const { at, next } = now;
-  const goal = goalOf(now);
-  /** Whoever leafs quickly does not wait for the last page: it lies down as soon as the next one is pulled. */
-  const free = next === null || now.by !== 'hand';
   const drag = usePanGesture({
     activeOffsetX: [-14, 14],
     failOffsetY: [-20, 20],
@@ -108,20 +103,20 @@ export function useTurning(first: number, count: number, width: number) {
     onActivate: () => {
       'worklet';
       pull.value = 0;
-      asked.value = free;
+      asked.value = true;
     },
     onUpdate: ({ translationX }) => {
       'worklet';
       if (asked.value && translationX !== 0) {
         asked.value = false;
         const step = translationX < 0 ? 1 : -1;
+        const goal = aim.value;
         if (goal + step < 0 || goal + step >= count) return;
         pull.value = step;
-        held.value = goal;
         page.value = goal;
         way.value = step;
         amount.value = 0;
-        scheduleOnRN(lift, goal, goal + step);
+        scheduleOnRN(lifted, goal, step);
       }
       if (pull.value) amount.value = Math.min(0.98, Math.max(0, (-translationX * pull.value) / (width * 0.85)));
     },
@@ -131,25 +126,21 @@ export function useTurning(first: number, count: number, width: number) {
       asked.value = false;
       if (!step) return;
       pull.value = 0;
-      const from = held.value;
-      const to = from + step;
       // a flick back is a change of mind, however far the page has come
       const flick = -event.velocityX * step;
       if (flick < -FLICK || (amount.value < OVER && flick < FLICK)) {
-        amount.value = glide(0, calm, 'settle', () => {
-          'worklet';
-          scheduleOnRN(fallBack, from, to);
-        });
+        amount.value = glide(0, calm, 'settle', fellBack);
         return;
       }
-      scheduleOnRN(goOver, from, to);
+      aim.value = aim.value + step;
+      scheduleOnRN(wentOver, aim.value);
       const rest = Math.max(0.35, 1 - amount.value);
       amount.value = withTiming(
         1,
         { duration: calm ? FADE_MS : TURN_MS * rest, easing: Easing.out(Easing.quad) },
         (finished) => {
           'worklet';
-          if (finished) scheduleOnRN(land, from, to);
+          if (finished) scheduleOnRN(landed);
         },
       );
     },
@@ -159,7 +150,7 @@ export function useTurning(first: number, count: number, width: number) {
     at,
     next,
     /** Where the reader is, or is going to be in a moment. */
-    aim: goal,
+    aim: goalOf(now),
     turnTo,
     drag,
     turn: { page, amount, way } satisfies Turn,
