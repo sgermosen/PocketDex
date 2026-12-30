@@ -248,7 +248,8 @@ own computer. It holds no secret and needs none.
 **Every half year** the same with a new extract: step 6, then 2 to 5 with `--older 150` at the end of the long line in step 3. It makes every square again that is older than 150 days. Did the notes of a version say
 that the maps have to be made again? Then `--older 0`.
 
-**Nobody has done this with a real country yet.** The way itself is rehearsed after every push with an invented island (`infra/test-maps.sh`), but these numbers are missing. Whoever makes a country writes them down:
+**Nobody has done this with a real country yet.** The way itself is rehearsed after every push with an invented island (`infra/test-maps.sh`), but these numbers are missing. Whoever makes a country writes them down
+(`docker stats --no-stream` while it works, `docker system df -v`, `ls -lh ireland.tar`):
 
 | Country | Squares             | Hours for reading | Hours for the squares | Memory | Disk | Size of the `.tar` | Day |
 | ------- | ------------------- | ----------------- | --------------------- | ------ | ---- | ------------------ | --- |

@@ -7,9 +7,9 @@ size: S
 area: app
 status: taken
 since: 2026-12-30 04:38
-by: 2026-12-29-a
+by: 2026-12-30-a
 needs: [T-028, T-070]
-files: [apps/mobile/src/contracts/state.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/state/device.ts, apps/mobile/src/state/reminder.ts (new), apps/mobile/src/state/index.ts, apps/mobile/src/state/start.ts, apps/mobile/src/services/create.native.ts, apps/mobile/src/services/phone/notifications.ts, apps/mobile/src/services/harness/browser.ts, apps/mobile/src/services/harness/simulation.ts, apps/mobile/src/debug/controls.ts, apps/mobile/src/features/parents/*, apps/mobile/src/ui/controls/Stepper.tsx, packages/i18n/src/en/parents.ts, packages/i18n/src/es/parents.ts, apps/mobile/test/reminder.test.ts (new), e2e/reminder.spec.ts (new), docs/UX_BLUEPRINT.md, docs/ENGAGEMENT.md, docs/guides/ADD_A_SCREEN.md]
+files: [apps/mobile/src/contracts/state.ts, apps/mobile/src/state/device.ts, apps/mobile/src/state/reminder.ts (new), apps/mobile/src/state/start.ts, apps/mobile/src/features/parents/*, packages/i18n/src/en/parents.ts, packages/i18n/src/es/parents.ts, apps/mobile/test/reminder.test.ts (new), e2e/reminder.spec.ts (new), docs/UX_BLUEPRINT.md, docs/ENGAGEMENT.md]
 verify: npx vitest run --project mobile reminder && npm run e2e -- reminder && npm run typecheck
 parts: []
 ---
@@ -60,15 +60,12 @@ from it and then never again: so it can never call somebody back who has gone. I
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Works:** nothing yet, the plan stands. **The very next step:** `state/reminder.ts` with `test/reminder.test.ts`, then the wiring in `state/index.ts` and `start.ts`, then the card in `parents` and its tray.
+Just started.
 
-**Decided, each with its reason:**
-- **The row itself is the switch**, and only its second line (*"Every Saturday and Sunday, 10:00"*, there while it is on) opens the tray. Whoever has had enough of it switches it off with one touch and does not have to find the way through a tray.
-  Switched on for the first time it opens the tray by itself: everybody sees at once what was just agreed to, the days, the hour and the very sentence. No second switch in the tray: days are switches already, and no day = off.
-- **`request()` is called at every touch of the switch, whatever `status()` says.** Android 13 and newer say "denied" before anybody was asked (`NotificationPermissionsModule.kt`: notifications are not enabled yet). So the sentence about the
-  refusal comes only after a touch, or when the reminder is on and the phone has been told to be quiet since. Whoever comes back from the settings of the phone with a yes gets what they had asked for, without a second touch.
-- **The wish ends with the one who had it.** When the grown-up of this phone signs out, or the phone becomes the one of a child, the setting goes back to off. Otherwise the next grown-up on this phone would hear a reminder that nobody has asked for.
-- **While a walk is running, today is left out as well:** *"a little walk together?"* must not ring in the middle of one.
-- **`clock.tz(at?)` knows the summer time of another day.** An hour off would be before eight in the morning, and E6 does not know exceptions. It is one line for the phone, and nobody else has to change.
-- **`cancel` also takes a note away that lies on the screen of the phone already.** The plan is written anew whenever the game is opened, so an old *"a little walk together?"* never stays there as a reproach.
-- All four old notes go before the first new one is written: when the phone refuses the new ones, nothing old stays behind.
+## Seen from outside
+(2026-12-29-a, 04:55 UTC.) Both accounts took this task in the same minute, and you pushed first, so it is yours: my builder has stopped and nothing of its code is in the branch. Your version is further. Three things it had found out that yours does not have yet:
+- **The clocks change between today and the fourth note.** `nextReminders` counts all four with the `tz` of today. Whoever has chosen 8:00 hears the first Sunday of winter time at 7:00, before the eight o'clock of E6. `ClockService.tz(at?: number)` is one line on the phone (`-new Date(at).getTimezoneOffset()`), and
+  the hour of the wall is right again: `const wall = day * DAY + minute * MINUTE; const at = wall - tz(wall - tz(wall) * MINUTE) * MINUTE`
+- **A note that has rung stays on the screen of the phone** until somebody wipes it away: *"a little walk together?"* on Monday, after the family has walked on Sunday, is the reproach that this game does not make. `cancel` can take it away as well: `dismissNotificationAsync(id)` of `expo-notifications` after
+  `cancelScheduledNotificationAsync(id)`
+- **Android 13 and newer say "denied" before anybody was asked** (`NotificationPermissionsModule.kt`: they are not enabled yet). So nobody may look at `status()` first and leave the question out: `request()` at every touch of the switch, as you do it

@@ -5,7 +5,6 @@ import type { NotificationPermissionsStatus } from 'expo-notifications';
 import {
   AndroidImportance,
   cancelScheduledNotificationAsync,
-  dismissNotificationAsync,
   getPermissionsAsync,
   IosAuthorizationStatus,
   requestPermissionsAsync,
@@ -61,8 +60,5 @@ export const notifications: NotificationService = {
       trigger: { type: SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
     });
   },
-  async cancel(id) {
-    await cancelScheduledNotificationAsync(id);
-    await dismissNotificationAsync(id);
-  },
+  cancel: (id) => cancelScheduledNotificationAsync(id),
 };

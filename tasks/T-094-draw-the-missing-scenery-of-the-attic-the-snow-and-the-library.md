@@ -105,8 +105,8 @@ colours and one clear shape.
 - Create only new files here. Finished recipes with mistakes belong to T-019. Two builds at the same time on one computer overwrite each other's `build/assets/index.json`.
 
 ## Done when
-- [ ] The verify command ends without an error and without a warning
-- [ ] Every thing passed the four looks of step 4, and one sheet per globe shows all its things together
+- [x] The verify command ends without an error and without a warning
+- [x] Every thing passed the four looks of step 4, and one sheet per globe shows all its things together
 - [ ] All files are tidy, have a `memory`, and are pushed
 
 ## Where it stands

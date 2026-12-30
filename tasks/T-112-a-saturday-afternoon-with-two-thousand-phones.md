@@ -58,5 +58,10 @@ All families go out when the sun shines: on Saturday between three and six. `doc
 - [ ] The restart of one server in the middle of `walk` cost nobody a command: at the end the state of each phone and of the server are the same (`samePlayer` in `apps/mobile/src/state/game/same.ts` shows how the app compares)
 - [ ] `npm run check` is green, `load.yml` has run once
 
+## Seen from outside
+**Seen from outside** (2026-12-29-a, T-117). Two things that are new since today and that `infra/load.sh` can stumble over:
+- `compose.base.yml` extends `compose.maps.yml` (the service `maps`). A copy for a rehearsal needs both files, as in `infra/test.sh`. Without the second one Compose stops at once.
+- A server with `APP_ENV=production` refuses the invented town. `APP_ENV=staging` still takes it, so pretended phones that ask for squares get some there. The example for production reads a folder (`ATLAS_PROVIDER=files`), and without maps in it every square is a 404.
+
 ## Where it stands
 Just started.

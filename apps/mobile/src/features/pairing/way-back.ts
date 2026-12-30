@@ -1,36 +1,33 @@
+/** Leads a grown-up on who had to look for our letter in another app. No React: everything comes from outside. */
 import { MINUTE } from '@game/core';
-import { createTranslator } from '@game/i18n';
 import type { SessionStore } from '../../contracts/state.ts';
-import { nav } from '../../nav/index.ts';
-import { services } from '../../services/index.ts';
-import { useDevice, useSession } from '../../state/index.ts';
-import { ask } from '../../ui/index.ts';
 
 /** Later than this it is another evening, and nobody shall be asked in the middle of a walk. */
-const PATIENCE_MS = 15 * MINUTE;
+const PATIENCE_MS = 30 * MINUTE;
 
 export interface WayBackDeps {
-  subscribe(listener: (session: Pick<SessionStore, 'emailVerified'>) => void): () => void;
+  follow(listener: (session: Pick<SessionStore, 'emailVerified'>) => void): () => void;
   now(): number;
   /** Then the next page comes by itself. */
   areRoomsOpen(): boolean;
   lead(): void;
 }
-
-/**
- * Our letter is read in another app, and that takes longer than the rooms of the grown-ups stay open while nobody is here. Whoever comes back
- * from there has done everything right, and stands on the globe without a way in sight. So the way comes to them.
- */
-export function createWayBack({ subscribe, now, areRoomsOpen, lead }: WayBackDeps): {
+export interface WayBack {
   /** From now on somebody may be reading it. */
   wait(): void;
-} {
+}
+
+/**
+ * The rooms of the grown-ups close when nobody is here for a minute, and a letter takes longer than that. Whoever comes back has done
+ * everything right and would stand on the globe without a way in sight. So the way comes to them.
+ */
+export function createWayBack({ follow, now, areRoomsOpen, lead }: WayBackDeps): WayBack {
   let until = 0;
   let stop: (() => void) | null = null;
   return {
     wait() {
       until = now() + PATIENCE_MS;
-      stop ??= subscribe(({ emailVerified }) => {
+      stop ??= follow(({ emailVerified }) => {
         if (!emailVerified) return;
         stop?.();
         stop = null;
@@ -39,20 +36,3 @@ export function createWayBack({ subscribe, now, areRoomsOpen, lead }: WayBackDep
     },
   };
 }
-
-export const wayBack = createWayBack({
-  subscribe: (listener) => useSession.subscribe(listener),
-  now: () => services.clock.now(),
-  areRoomsOpen: () => services.clock.now() < useDevice.getState().parentUntil,
-  async lead() {
-    const t = createTranslator(useDevice.getState().locale);
-    const goesOn = await ask({
-      icon: 'phone-pair',
-      title: t('pairing.letter.onTitle'),
-      text: t('pairing.letter.onText'),
-      yes: { label: t('common.button.continue'), icon: 'sign-next' },
-      no: true,
-    });
-    if (goesOn) nav.push('pairPhone');
-  },
-});

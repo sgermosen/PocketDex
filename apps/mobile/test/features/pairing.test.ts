@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { CreateKidRequest, DeviceSession, FamilyInfo, MemberInfo } from '@game/core';
-import { DEFAULT_AVATAR, FAMILY_CHAIRS, newProfile, nickname, ONBOARDED_FLAG } from '@game/core';
+import { DEFAULT_AVATAR, FAMILY_CHAIRS, MINUTE, newProfile, nickname, ONBOARDED_FLAG } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { describe, expect, it, vi } from 'vitest';
 import { NetError } from '../../src/contracts/services.ts';
@@ -26,6 +26,7 @@ import {
   spelt,
   strayLetter,
 } from '../../src/features/pairing/pairing.ts';
+import { createWayBack } from '../../src/features/pairing/way-back.ts';
 
 const member = (playerId: string, role: MemberInfo['role'] = 'kid', more: Partial<MemberInfo> = {}): MemberInfo => ({
   playerId,
@@ -312,6 +313,63 @@ describe('adding a child', () => {
     await expect(adding.add(kid)).rejects.toBe(full);
     expect(refresh).not.toHaveBeenCalled();
     expect(adding.isUnsure()).toBe(false);
+  });
+});
+
+describe('the way back from our letter', () => {
+  function setUp() {
+    const listeners = new Set<(session: { emailVerified: boolean }) => void>();
+    const phone = { now: 1_000_000, open: false };
+    const lead = vi.fn();
+    const wayBack = createWayBack({
+      follow(listener) {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+      now: () => phone.now,
+      areRoomsOpen: () => phone.open,
+      lead,
+    });
+    const hear = (emailVerified: boolean): void => {
+      for (const listener of [...listeners]) listener({ emailVerified });
+    };
+    return { listeners, phone, lead, wayBack, hear };
+  }
+
+  it('leads whoever stands outside of the rooms by now, and only once', () => {
+    const { listeners, lead, wayBack, hear } = setUp();
+    wayBack.wait();
+    // the page is seen again and again while somebody looks for the letter
+    wayBack.wait();
+    hear(false);
+    expect(lead).not.toHaveBeenCalled();
+    hear(true);
+    hear(true);
+    expect(lead).toHaveBeenCalledTimes(1);
+    expect(listeners.size).toBe(0);
+  });
+
+  it('is silent where the next page comes by itself', () => {
+    const { phone, lead, wayBack, hear } = setUp();
+    phone.open = true;
+    wayBack.wait();
+    hear(true);
+    expect(lead).not.toHaveBeenCalled();
+  });
+
+  it('asks nobody on another evening, and counts from the last time that somebody saw the page', () => {
+    const { phone, lead, wayBack, hear } = setUp();
+    wayBack.wait();
+    phone.now += 31 * MINUTE;
+    hear(true);
+    expect(lead).not.toHaveBeenCalled();
+
+    wayBack.wait();
+    phone.now += 20 * MINUTE;
+    wayBack.wait();
+    phone.now += 20 * MINUTE;
+    hear(true);
+    expect(lead).toHaveBeenCalledTimes(1);
   });
 });
 

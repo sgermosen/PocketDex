@@ -31,15 +31,13 @@ export interface WalkOptions {
   /** One pretend second takes one real second. For watching, and for pictures of somebody who walks. */
   live?: boolean;
 }
-type Asked = 'steps' | 'location' | 'camera' | 'notes';
+type Asked = 'steps' | 'location' | 'camera';
 export interface Simulation {
   clock: ClockService;
   steps: StepService;
   compass: CompassService;
   location: LocationService;
   camera: CameraService;
-  /** The question whether the phone may ring. */
-  notes: Pick<CameraService, 'status' | 'request'>;
   /** Metres of one step, set by the harness from the age of the player. */
   stride(metres: number): void;
   /** Where the pretend phone is, for placing a globe there. */
@@ -65,14 +63,8 @@ export function createSimulation(realNow: () => number = Date.now): Simulation {
   const headingListeners = createListeners<[number]>();
   const fixListeners = createListeners<[GpsFix]>();
   const seconds = createListeners<[]>();
-  const answers: Record<Asked, Permission> = {
-    steps: 'granted',
-    location: 'granted',
-    camera: 'granted',
-    notes: 'granted',
-  };
-  // nobody rings before a grown-up has asked for it
-  const permissions: Record<Asked, Permission> = { ...answers, notes: 'unasked' };
+  const permissions: Record<Asked, Permission> = { steps: 'granted', location: 'granted', camera: 'granted' };
+  const answers: Record<Asked, Permission> = { ...permissions };
   let offset = 0;
   let heading = 0;
   let strideM: number = BALANCE.movement.strideM.kid;
@@ -127,7 +119,6 @@ export function createSimulation(realNow: () => number = Date.now): Simulation {
       once: async () => ({ ...place }),
     },
     camera: sensor('camera'),
-    notes: sensor('notes'),
     stride(metres) {
       strideM = metres;
     },

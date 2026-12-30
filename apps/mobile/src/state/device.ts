@@ -35,7 +35,6 @@ export const DEFAULT_SETTINGS: DeviceSettings = {
   leftHanded: false,
   arEncounters: true,
   batterySaver: false,
-  reminder: null,
 };
 
 export interface DeviceDeps {

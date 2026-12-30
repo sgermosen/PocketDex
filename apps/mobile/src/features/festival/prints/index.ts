@@ -1,7 +1,9 @@
 /** One print for each festival. Who draws a new one: docs/guides/ADD_A_FESTIVAL.md. */
-import type { EventId } from '@game/core';
+import type { EventDef, EventId, RealmTheme } from '@game/core';
+import { DRAWINGS, iconOr } from '../../../ui/icons/names.ts';
 import { colorDay } from './color-day.ts';
 import { firstDayBrave } from './first-day-brave.ts';
+import { generalPrint } from './general.ts';
 import { harvestThanks } from './harvest-thanks.ts';
 import { homeLights } from './home-lights.ts';
 import { icePopParade } from './ice-pop-parade.ts';
@@ -39,3 +41,9 @@ export function printOf(id: EventId): Print | null {
   return print;
 }
 export const PRINTED: readonly EventId[] = Object.keys(PRESSES);
+
+/** The same, and for a festival that the operators have made up one with its sign in the middle. */
+export const printFor = (
+  { id, theme }: Pick<EventDef, 'id' | 'theme'>,
+  look: Pick<RealmTheme, 'accent' | 'sky'>,
+): Print => printOf(id) ?? generalPrint(DRAWINGS[iconOr(theme.icon, 'sun')], look);

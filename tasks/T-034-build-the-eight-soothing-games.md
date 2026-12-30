@@ -115,6 +115,9 @@ All eight were looked at on 320, 390 and 820 points, normal, big and calm, in bo
 Nobody has held a game in the hand on a real phone yet: whether the frames are smooth there and how the touches feel is not known.
 
 **Next step:** `npm run check`; what is red there and belongs to `games` is repaired. Then somebody else plays all eight from the gallery (`games/<id>/<helper>/<rarity>`), best on an old phone.
+The real apps can show the games as soon as `PARADE` in `apps/mobile/src/debug/parade.ts` has a line for each of them (T-261 has that file at the moment): `'game-lullaby': screen('gallery', { page: 'games/lullaby' })`. Then
+`npm run look -- phone -g game` and `npm run look -- iphone -g game` bring the pictures. What to look for: night and warm light (`backgroundImage` with `radial-gradient`), the glow of the small lights (`boxShadow`), and the Mist of
+the statue up to the edges.
 
 ### Decisions
 - **One clock for the picture and for the rules.** It runs on the UI thread, counts frames of at most 100 ms and tells the same milliseconds to the model. What moves is drawn as a function of this clock
