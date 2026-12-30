@@ -1,6 +1,378 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
+diff --git a/apps/mobile/src/features/creature/CreatureScreen.tsx b/apps/mobile/src/features/creature/CreatureScreen.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..1a4d860cc3c78bf75c9ff9d244434230c24511cd
+--- /dev/null
++++ b/apps/mobile/src/features/creature/CreatureScreen.tsx
+@@ -0,0 +1,352 @@
++import type { Creature, GameEvent, ItemDef, Species } from '@game/core';
++import { FESTIVAL_REALM, heartsOf } from '@game/core';
++import type { ComponentRef } from 'react';
++import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
++import type { Screens } from '../../contracts/nav.ts';
++import { playFx } from '../../fx/index.ts';
++import { nav, useInFront, useMusic } from '../../nav/index.ts';
++import { OnStage, useStageApi, useStageMissing } from '../../stage/index.ts';
++import { useGame } from '../../state/index.ts';
++import type { IconName, Spot } from '../../ui/index.ts';
++import {
++  Button,
++  colours,
++  EmptyState,
++  feel,
++  Icon,
++  IconButton,
++  Page,
++  realmColours,
++  SPACE,
++  ThemeProvider,
++  toast,
++  useText,
++  useTheme,
++  Words,
++} from '../../ui/index.ts';
++import { bigStep, eatenToday, glowSteps, levelStep, TREATS_A_DAY, teamWith } from './care.ts';
++import { Carried, FLIGHT_MS, useCarry } from './carry.tsx';
++import { Growing } from './Growing.tsx';
++import { LevelButton } from './LevelButton.tsx';
++import type { Move } from './Painted.tsx';
++import { PaintedFriend } from './Painted.tsx';
++import { BreakTray, GlowTray, MoreTray } from './Trays.tsx';
++import { Treats } from './Treats.tsx';
++import { readClock, useClock } from './use-clock.ts';
++
++/** Points around the middle of the friend that count as its mouth. Children aim at the whole creature. */
++const MOUTH = 110;
++/** Below this the round buttons, the treats and the big step get smaller, so that the friend keeps its room. */
++const LOW = 640;
++const BUDDY_TIP = 'tip:buddy';
++
++/** The page of one friend: how it is, what it likes, and what it could need next. */
++export function CreatureScreen({ params: { uid } }: { params: Screens['creature'] }) {
++  const inFront = useInFront();
++  const now = useGame((g) => g.player.creatures[uid]);
++  // whoever has just been sent home is still seen while the page goes away
++  const last = useRef(now);
++  if (now) last.current = now;
++  const creature = now ?? (inFront ? undefined : last.current);
++  const species = useGame((g) => (creature ? g.content.speciesById.get(creature.speciesId) : undefined));
++  const theme = useMemo(
++    () => realmColours({ accent: species?.tint[0] ?? colours.honey, sky: ['#4d5aa8', '#ffc58f'], ground: '#e9b98a' }),
++    [species],
++  );
++  useMusic('album');
++  if (!creature || !species) return <Gone />;
++  return (
++    <ThemeProvider realm={theme}>
++      {/* after a Glow-Up it is somebody new: nothing of the picture before may stay */}
++      <Friend key={uid + species.id} creature={creature} species={species} />
++    </ThemeProvider>
++  );
++}
++
++/** It was traded or has moved out while this page was open. */
++export function Gone() {
++  const t = useText();
++  const garden = nav.has('garden');
++  return (
++    <Page title={t('common.word.brumigo')} onBack={nav.back} testID="creature-gone">
++      <EmptyState
++        icon="tab-garden"
++        title={t('creature.gone.title')}
++        text={t('creature.gone.text')}
++        action={{
++          label: t(garden ? 'shell.tabs.garden' : 'common.button.back'),
++          icon: garden ? 'tab-garden' : 'sign-back',
++          onPress: () => (garden ? nav.reset('garden') : nav.back()),
++        }}
++      />
++    </Page>
++  );
++}
++
++const middleOf = (box: ComponentRef<typeof View> | null): Spot | null => {
++  if (!box) return null;
++  const { left, top, width, height } = box.getBoundingClientRect();
++  return width ? { x: left + width / 2, y: top + height / 2 } : null;
++};
++
++function Friend({ creature, species }: { creature: Creature; species: Species }) {
++  const t = useText();
++  const { calm } = useTheme();
++  const { height, fontScale } = useWindowDimensions();
++  const low = height < LOW;
++  const stage = useStageApi();
++  const noPicture = useStageMissing();
++  const player = useGame((g) => g.player);
++  const content = useGame((g) => g.content);
++  const run = useGame((g) => g.run);
++  const clock = useClock();
++  const carry = useCarry();
++  const { uid } = creature;
++  const name = creature.nickname ?? species.name;
++
++  const free = useRef<ComponentRef<typeof View>>(null);
++  const painted = useRef<ComponentRef<typeof View>>(null);
++  const mouth = (): Spot | null => (noPicture ? middleOf(painted.current) : null) ?? middleOf(free.current);
++
++  const [move, setMove] = useState<Move>({ times: 0, what: 'hop' });
++  const act = (what: Move['what']): void => setMove(({ times }) => ({ times: times + 1, what }));
++  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
++  useEffect(() => {
++    const all = timers.current;
++    return () => {
++      for (const one of all) clearTimeout(one);
++      all.clear();
++    };
++  }, []);
++  const later = useCallback((then: () => void, ms: number): void => {
++    const timer = setTimeout(() => {
++      timers.current.delete(timer);
++      then();
++    }, ms);
++    timers.current.add(timer);
++  }, []);
++
++  /** It is glad: a jump, and hearts when one of its own is full now. */
++  function cheer(events: readonly GameEvent[]): void {
++    const heartUp = events.some((event) => event.type === 'love' && event.uid === uid && event.heartUp);
++    stage.cue({ cue: 'clip', key: uid, clip: 'happy' });
++    act('hop');
++    if (!heartUp) return;
++    if (noPicture) playFx('hearts', { at: mouth() ?? undefined });
++    else stage.cue({ cue: 'hearts', key: uid });
++  }
++  function refuse(text: string, icon: IconName): void {
++    feel.softNo();
++    toast({ text, icon, key: 'creature' });
++  }
++
++  function feed(item: ItemDef, from?: Spot): void {
++    const at = mouth();
++    const allHearts = heartsOf(creature.love) >= 5;
++    const result = run({ type: 'creature.feed', uid, item: item.id });
++    if (!result.ok) {
++      if (at) carry.eat(item, at, from);
++      return refuse(
++        result.error === 'dailyCap' ? t('creature.treats.full') : t(`common.error.${result.error}`),
++        'treats',
++      );
++    }
++    if (at) carry.eat(item, at, from);
++    later(() => cheer(result.events), calm ? 0 : FLIGHT_MS);
++    // where there is no room for words beside the treats
++    if (low && allHearts) toast({ text: t('creature.treats.allHearts'), icon: 'heart', key: 'creature' });
++    const after = useGame.getState().player.creatures[uid];
++    const have = after ? eatenToday(after, readClock()) : 0;
++    AccessibilityInfo.announceForAccessibility(
++      have >= TREATS_A_DAY ? t('creature.treats.full') : t('creature.treats.eaten', { have, need: TREATS_A_DAY }),
++    );
++  }
++  function grow(): void {
++    const result = run({ type: 'creature.level', uid });
++    if (!result.ok) return refuse(t(`common.error.${result.error}`), 'medal');
++    cheer(result.events);
++    playFx('burst', { at: mouth() ?? undefined, tints: [species.tint[1], '#fff3cf', species.tint[0]] });
++    AccessibilityInfo.announceForAccessibility(t('common.word.level', { level: creature.level + 1 }));
++  }
++  function trick(): void {
++    stage.cue({ cue: 'trick', key: uid, trick: species.trick.id });
++    act('trick');
++  }
++
++  const isBuddy = player.buddy === uid;
++  function buddy(): void {
++    const result = run({ type: 'creature.buddy', uid: isBuddy ? null : uid });
++    if (!result.ok) return refuse(t(`common.error.${result.error}`), 'buddy');
++    let text = t(isBuddy ? 'creature.buddy.off' : 'creature.buddy.on', { name });
++    if (!isBuddy) {
++      cheer(result.events);
++      if (!player.flags[BUDDY_TIP]) {
++        run({ type: 'flag', key: BUDDY_TIP, value: 1 });
++        text = t('creature.buddy.tip');
++      }
++    }
++    toast({ text, icon: 'buddy', key: 'creature' });
++  }
++  const inTeam = player.team.includes(uid);
++  function team(): void {
++    const uids = teamWith(player.team, uid);
++    if (!uids) return nav.tray(BreakTray, { uid });
++    const result = run({ type: 'creature.team', uids });
++    if (!result.ok) return refuse(t(`common.error.${result.error}`), 'team');
++    if (!inTeam) cheer(result.events);
++    toast({ text: t(inTeam ? 'creature.team.off' : 'creature.team.on', { name }), icon: 'team', key: 'creature' });
++  }
++
++  const step = useMemo(() => bigStep(player, creature, content, clock), [player, creature, content, clock]);
++  const level = useMemo(() => levelStep(player, creature, content, clock), [player, creature, content, clock]);
++  const ready = step === 'glowUp';
++  const twoThumbs = useMemo(
++    () => glowSteps(player, creature, content, clock)?.some(({ kind }) => kind === 'together') ?? false,
++    [player, creature, content, clock],
++  );
++  const { missing, keeperLevel, refusal } = level;
++  const why: { icon: IconName; text: string } | null =
++    refusal === null
++      ? null
++      : refusal === 'lifetimeCap'
++        ? { icon: 'star', text: t('creature.level.most') }
++        : keeperLevel !== undefined
++          ? { icon: 'keeper', text: t('creature.level.keeper', { level: keeperLevel }) }
++          : missing
++            ? {
++                icon: missing.thread > 0 ? 'thread' : 'buttons',
++                text:
++                  missing.thread > 0 && missing.buttons > 0
++                    ? t('creature.level.both', {
++                        thread: t.number(missing.thread),
++                        buttons: t.number(missing.buttons),
++                      })
++                    : missing.thread > 0
++                      ? t('creature.level.thread', { thread: t.number(missing.thread) })
++                      : t('creature.level.buttons', { count: missing.buttons }),
++              }
++            : { icon: 'medal', text: t(`common.error.${refusal}`) };
++
++  return (
++    <View style={styles.screen} pointerEvents="box-none">
++      <OnStage
++        testID="creature"
++        scene={{
++          kind: 'showcase',
++          subject: {
++            creature: { key: uid, speciesId: species.id, prismatic: creature.prismatic, size: creature.size },
++          },
++          ...(species.realm === FESTIVAL_REALM ? {} : { realm: species.realm }),
++        }}
++        title={name}
++        onBack={nav.back}
++        action={
++          <IconButton
++            icon="sign-dots"
++            label={t('common.button.more')}
++            feeling="open"
++            onPress={() => nav.tray(MoreTray, { uid })}
++            testID="more"
++          />
++        }
++        under={
++          <Growing creature={creature} species={species} ready={ready} onNext={() => nav.tray(GlowTray, { uid })} />
++        }
++        side={
++          <>
++            <IconButton
++              icon="spark"
++              label={t('creature.trick', { name: species.trick.name })}
++              onPress={trick}
++              testID="trick"
++            />
++            <IconButton
++              icon="buddy"
++              label={t(isBuddy ? 'creature.buddy.stop' : 'creature.buddy.make')}
++              held={isBuddy}
++              {...(isBuddy ? { kind: 'primary' as const } : {})}
++              onPress={buddy}
++              testID="buddy"
++            />
++            <IconButton
++              icon="team"
++              label={t(inTeam ? 'creature.team.leave' : 'creature.team.join')}
++              held={inTeam}
++              {...(inTeam ? { kind: 'primary' as const } : {})}
++              onPress={team}
++              testID="team"
++            />
++          </>
++        }
++        instead={<PaintedFriend creature={creature} species={species} move={move} place={painted} />}
++        panel={
++          <>
++            <Treats
++              creature={creature}
++              species={species}
++              clock={clock}
++              carry={carry}
++              low={low && fontScale < 1.3}
++              reaches={(at) => {
++                const middle = mouth();
++                return !!middle && Math.hypot(at.x - middle.x, at.y - middle.y) <= MOUTH;
++              }}
++              onFeed={feed}
++            />
++            {why && !ready ? (
++              <View style={styles.why} testID="level-why">
++                <Icon name={why.icon} size={low ? 30 : 40} />
++                <Words kind={low ? 'label' : 'body'} style={styles.words}>
++                  {why.text}
++                </Words>
++              </View>
++            ) : null}
++          </>
++        }
++        footer={
++          step ? (
++            <View style={styles.steps}>
++              {ready ? (
++                <>
++                  <Button
++                    label={t('creature.glow.go')}
++                    icon={twoThumbs ? 'thumbs' : 'glow-up'}
++                    size={low ? 'normal' : 'big'}
++                    colour={species.tint[1]}
++                    onPress={() => nav.push('glowUp', { uid })}
++                    style={styles.great}
++                    testID="glow-up"
++                  />
++                  {refusal === null ? <LevelButton level={creature.level} size="small" low={low} onPress={grow} /> : null}
++                </>
++              ) : (
++                <LevelButton level={creature.level} size="big" low={low} onPress={grow} />
++              )}
++            </View>
++          ) : null
++        }
++      >
++        <View ref={free} collapsable={false} style={styles.free} pointerEvents="none" testID="creature-middle" />
++      </OnStage>
++      <Carried carry={carry} />
++    </View>
++  );
++}
++
++const styles = StyleSheet.create({
++  screen: { flex: 1 },
++  free: { ...StyleSheet.absoluteFill },
++  why: {
++    flexDirection: 'row',
++    alignItems: 'center',
++    gap: SPACE.medium,
++    paddingTop: SPACE.small,
++    borderTopWidth: 2,
++    borderStyle: 'dashed',
++    borderColor: colours.paperEdge,
++  },
++  words: { flex: 1 },
++  steps: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small },
++  great: { flex: 1 },
++});
+diff --git a/apps/mobile/src/features/creature/index.ts b/apps/mobile/src/features/creature/index.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..3dc6b1aa34d452a1d3290c331f44601979173eb0
+--- /dev/null
++++ b/apps/mobile/src/features/creature/index.ts
+@@ -0,0 +1,8 @@
++import type { ScreenTable } from '../../contracts/nav.ts';
++import { CreatureScreen } from './CreatureScreen.tsx';
++import { GlowUpScreen } from './GlowUpScreen.tsx';
++
++export const screens = {
++  creature: { component: CreatureScreen, presentation: 'full', hud: 'thread' },
++  glowUp: { component: GlowUpScreen, presentation: 'full' },
++} satisfies ScreenTable;
 diff --git a/e2e/garden.spec.ts b/e2e/garden.spec.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..74efadc58cfc44a857c620530f95a56747a47a26

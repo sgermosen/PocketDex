@@ -123,7 +123,7 @@ function Treat({ treat: { item, count, favourite }, size, resting, carry, reache
   });
   const name = { name: item.name, count };
   return (
-    <GestureDetector gesture={drag}>
+    <GestureDetector gesture={drag} touchAction="pan-x">
       <View ref={box} collapsable={false}>
         <Plate
           label={t(favourite ? 'creature.treats.favourite' : 'creature.treats.plate', name)}
