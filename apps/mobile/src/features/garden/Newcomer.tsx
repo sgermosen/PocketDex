@@ -4,15 +4,14 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { services } from '../../services/index.ts';
 import { colours, Portrait, SPACE, say, Tag, toSay, useText, useTheme, Words } from '../../ui/index.ts';
 import type { Friend } from './friends.ts';
-
-/** On lower phones the words need the room, and the friend itself stands right above them. */
-const LOW = 640;
+import { LOW_PHONE } from './places.ts';
 
 /** Who has climbed out of the pot, and the little moment that it was born from. */
 export function Newcomer({ friend: { creature, species, name }, isNew }: { friend: Friend; isNew: boolean }) {
   const t = useText();
   const { calm, language, readAloud } = useTheme();
-  const low = useWindowDimensions().height < LOW;
+  // the words need the room there, and the friend itself stands right above them
+  const low = useWindowDimensions().height < LOW_PHONE;
   const words = toSay(name, isNew ? t('garden.hatched.newPage') : '', species.moment);
   const first = useRef({ words, language, readAloud, isNew });
   useEffect(() => {

@@ -3,12 +3,26 @@ import type { LiveConfig, OfferDef, OfferId, OrderInfo } from '@game/core';
 import { HOUR } from '@game/core';
 import type { StorePrice } from '../../contracts/services.ts';
 import type { SessionStore } from '../../contracts/state.ts';
+import type { OnItsWay } from '../../state/payments.ts';
 
-type Order = Pick<OrderInfo, 'id' | 'offerId' | 'forPlayerId' | 'price' | 'status' | 'createdAt'>;
+type Order = Pick<OrderInfo, 'id' | 'offerId' | 'forPlayerId' | 'price' | 'status' | 'createdAt'> & {
+  /** Somebody still has to agree. The server has forgotten the order after an hour, this phone has not. */
+  waits?: boolean;
+};
+
+/** Puts what this phone knows beside what the server knows: a payment in cash may take days, and a receipt may be on its way. */
+export const withNews = <O extends Order>(orders: readonly O[], onItsWay: Readonly<Record<string, OnItsWay>>): O[] =>
+  orders.map((order) => {
+    const news = onItsWay[order.id];
+    if (!news || (order.status !== 'created' && order.status !== 'expired')) return order;
+    return news === 'paid' ? { ...order, status: 'paid' } : { ...order, status: 'created', waits: true };
+  });
 
 /** The server counts an order that nobody has paid yet for so long. */
 const OPEN_MS = HOUR;
 const isOpen = (order: Order, now: number): boolean => order.status === 'created' && now - order.createdAt < OPEN_MS;
+/** Not paid and not given up either. */
+const isWaiting = (order: Order, now: number): boolean => order.waits === true || isOpen(order, now);
 /** Paid, or perhaps about to be paid. */
 const counts = (order: Order, now: number): boolean =>
   order.status === 'paid' || order.status === 'granted' || isOpen(order, now);
@@ -22,6 +36,13 @@ export const spentThisMonth = (orders: readonly Order[], now: number): number =>
     .filter((order) => counts(order, now) && monthOf(order.createdAt) === monthOf(now))
     .reduce((sum, { price }) => sum + (price.currency === 'real' ? price.cents : 0), 0);
 export const left = (cap: number, spent: number): number => Math.max(0, cap - spent);
+/** Does it fit into the limit? An order for the very same thing that nobody has paid yet makes room: the server puts the new one in its place. */
+export function fits(offer: OfferDef, playerId: string, orders: readonly Order[], cap: number, now: number): boolean {
+  const others = orders.filter(
+    (one) => !(one.status === 'created' && one.offerId === offer.id && one.forPlayerId === playerId),
+  );
+  return offer.price.currency === 'real' && offer.price.cents <= left(cap, spentThisMonth(others, now));
+}
 
 export type Kind = 'look' | 'pass' | 'ride';
 export const kindOf = (offer: OfferDef): Kind =>
@@ -49,6 +70,12 @@ export const enoughToday = (offer: OfferDef, buyer: Buyer, orders: readonly Orde
   boughtBy(offer, buyer, orders, now).filter((one) => one.status !== 'created' && dayOf(one.createdAt) === dayOf(now))
     .length >= offer.dailyCap;
 
+/** The same thing for the same person is not finished yet: whoever touches the price again would pay twice. */
+export const onItsWay = (offer: OfferDef, playerId: string, orders: readonly Order[], now: number): boolean =>
+  orders.some(
+    (one) => one.offerId === offer.id && one.forPlayerId === playerId && (one.status === 'paid' || isWaiting(one, now)),
+  );
+
 /** What lies here: in the order of the content, without a "most popular". The one that somebody came for lies on top. */
 export const shown = (
   offers: readonly OfferDef[],
@@ -68,7 +95,8 @@ export type Bought<O extends Order> = O & { status: Exclude<Order['status'], 'ex
 export const latest = <O extends Order>(orders: readonly O[], now: number): Bought<O>[] =>
   orders
     .filter(
-      (order): order is Bought<O> => order.status !== 'expired' && (order.status !== 'created' || isOpen(order, now)),
+      (order): order is Bought<O> =>
+        order.status !== 'expired' && (order.status !== 'created' || isWaiting(order, now)),
     )
     .sort((a, b) => b.createdAt - a.createdAt);
 

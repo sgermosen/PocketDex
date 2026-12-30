@@ -1,5 +1,5 @@
 import type { OfferDef, OfferId } from '@game/core';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { NetError } from '../../contracts/services.ts';
 import { nav } from '../../nav/index.ts';
@@ -8,6 +8,7 @@ import { payments, useGame, useSession } from '../../state/index.ts';
 import type { PurchaseResult } from '../../state/payments.ts';
 import { useAbout } from '../../state/use-about.ts';
 import {
+  ask,
   Button,
   Card,
   feel,
@@ -19,15 +20,16 @@ import {
   Rows,
   SPACE,
   tell,
+  toast,
   useText,
   Words,
 } from '../../ui/index.ts';
 import { Below } from './Below.tsx';
 import { OfferCard, OfferPicture } from './OfferCard.tsx';
 import type { Buyer } from './store.ts';
-import { enoughToday, kindOf, left, mine, shown, spentThisMonth } from './store.ts';
+import { enoughToday, fits, kindOf, mine, onItsWay, shown, spentThisMonth } from './store.ts';
 import type { Books, Till } from './use-till.ts';
-import { usePrices } from './use-till.ts';
+import { booksNow, usePrices } from './use-till.ts';
 import { Who } from './Who.tsx';
 
 type Refusal = { offer: OfferId; is: 'limit' | 'notOnSale' } | { offer: OfferId; is: 'problem'; error: unknown };
@@ -41,14 +43,16 @@ export function Open({ books, till, wanted }: { books: Books; till: Till; wanted
   const owned = useGame((g) => g.player.wardrobe.owned);
   const passDays = useGame((g) => g.player.passDays);
   const people = useSession((s) => s.family?.members) ?? [];
-  const [chosen, choose] = useState<string | null>(null);
+  const [picked, choose] = useState<string | null>(null);
+  // whoever is alone is not asked for whom
+  const chosen = picked ?? (people.length === 1 ? people[0]!.playerId : null);
   const [busy, setBusy] = useState<OfferId | null>(null);
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   /** Two quick touches come before the page knows that it is busy. */
   const paying = useRef(false);
 
   const now = services.clock.now();
-  const { orders, capCents } = books;
+  const { orders } = books;
   const offers = shown(content.offers, prices, content.live.flags, wanted);
   const person = people.find((one) => one.playerId === chosen);
   const buyer = (id: string): Buyer => ({ playerId: id, ...(id === playerId ? { owned } : {}) });
@@ -61,23 +65,41 @@ export function Open({ books, till, wanted }: { books: Books; till: Till; wanted
     return null;
   }
 
+  /** Is there room in the limit? With the clock and the orders of this moment: the page may lie open since last month. */
+  const hasRoom = (offer: OfferDef, forId: string): boolean => {
+    const { orders, capCents } = booksNow() ?? books;
+    return fits(offer, forId, orders, capCents, services.clock.now());
+  };
+
   async function buy(offer: OfferDef, forId: string): Promise<void> {
     const one = people.find(({ playerId: id }) => id === forId);
     const price = prices[offer.id];
-    if (!one || !price || paying.current || offer.price.currency !== 'real') return;
+    if (!one || !price || paying.current) return;
     setRefusal(null);
-    const who = buyer(forId);
-    if (mine(offer, who, orders, now) || enoughToday(offer, who, orders, now)) return;
-    if (offer.price.cents > left(capCents, spentThisMonth(orders, now))) {
-      feel.softNo();
-      setRefusal({ offer: offer.id, is: 'limit' });
-      // another grown-up may have changed it a moment ago
-      return till.look();
-    }
+    const { orders } = booksNow() ?? books;
+    const [who, at] = [buyer(forId), services.clock.now()];
+    if (mine(offer, who, orders, at) || enoughToday(offer, who, orders, at)) return;
     paying.current = true;
     setBusy(offer.id);
     const name = t.nickname(one.nickname);
     try {
+      // another grown-up may have changed the limit a moment ago, or money came back: only a no with new numbers is a no
+      if (!hasRoom(offer, forId)) await till.look();
+      if (!hasRoom(offer, forId)) {
+        feel.softNo();
+        return setRefusal({ offer: offer.id, is: 'limit' });
+      }
+      if (onItsWay(offer, forId, orders, at)) {
+        const again = await ask({
+          title: t('familyStore.again.title'),
+          text: t('familyStore.again.text', { offer: offer.name, name }),
+          picture: <OfferPicture offer={offer} size={112} />,
+          yes: { label: t('familyStore.again.yes'), kind: 'secondary' },
+          no: { label: t('familyStore.again.no'), kind: 'primary' },
+          grownUp: true,
+        });
+        if (!again) return;
+      }
       const reason = t('familyStore.reason', { offer: offer.name, name, price: price.text });
       const result = await payments.buy(offer.id, forId, reason);
       void till.look();
@@ -123,6 +145,14 @@ export function Open({ books, till, wanted }: { books: Books; till: Till; wanted
     }
   }
 
+  // the operators may take something off the shelf while somebody decides: then there is no card any more that could say why nothing happens
+  const homeless = refusal !== null && !offers.some(({ id }) => id === refusal.offer);
+  useEffect(() => {
+    if (!homeless) return;
+    toast({ text: t('familyStore.notOnSale'), key: 'refused' });
+    setRefusal(null);
+  }, [homeless, t]);
+
   function touch(offer: OfferDef): void {
     if (paying.current) return;
     if (chosen) return void buy(offer, chosen);
@@ -161,6 +191,15 @@ export function Open({ books, till, wanted }: { books: Books; till: Till; wanted
           key={offer.id}
           offer={offer}
           price={prices[offer.id]!.text}
+          said={
+            person
+              ? t('familyStore.reason', {
+                  offer: offer.name,
+                  name: t.nickname(person.nickname),
+                  price: prices[offer.id]!.text,
+                })
+              : `${offer.name}, ${prices[offer.id]!.text}`
+          }
           instead={instead(offer)}
           more={
             kindOf(offer) === 'pass' && chosen === playerId && passDays > 0
@@ -175,6 +214,9 @@ export function Open({ books, till, wanted }: { books: Books; till: Till; wanted
             <View style={styles.refusal}>
               <Words kind="strong" align="center" accessibilityLiveRegion="polite" testID="store-refusal">
                 {refusal.is === 'problem' ? problemText(t, refusal.error) : t(`familyStore.${refusal.is}`)}
+              </Words>
+              <Words align="center" color="soft">
+                {t('familyStore.nothingPaid')}
               </Words>
               {refusal.is === 'limit' ? (
                 <Button
@@ -195,7 +237,7 @@ export function Open({ books, till, wanted }: { books: Books; till: Till; wanted
           <Button label={t('common.button.tryAgain')} icon="sign-again" kind="secondary" onPress={again} />
         </Card>
       ) : null}
-      <Below books={books} till={till} />
+      <Below books={books} till={till} resting={busy !== null} />
     </Page>
   );
 }

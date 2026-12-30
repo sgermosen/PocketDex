@@ -2,7 +2,7 @@
 import type { OrderInfo } from '@game/core';
 import type { Locator } from '@playwright/test';
 import { largeLetters } from './support/evening.ts';
-import { addKid, confirm, pair, signUp } from './support/family.ts';
+import { addKid, confirm, joinAsGrownUp, pair, signUp } from './support/family.ts';
 import type { Game, Size } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 
@@ -434,6 +434,184 @@ test('no connection, and a store that does not answer', async ({ game: mum }) =>
   await mum.do((g) => (g as unknown as { repair(): void }).repair());
   await mum.tap('Try again');
   await expect(at(mum, 'buy-keeper-pass-30')).toBeVisible();
+});
+
+test('a tired mother presses twice, closes the app, and pays once', async ({ game: mum }) => {
+  test.setTimeout(150_000);
+  await mum.open();
+  await signUp(mum);
+  await mum.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  const leo = await addKid(mum, { name: 'Brave Lantern' });
+  await openShelves(mum);
+  await touch(mum, `store-who-${leo.id}`);
+  await mum.do((g) => g.pay('later'));
+  await touch(mum, 'buy-keeper-pass-30');
+  await isSeen(mum, 'Primero tiene que aceptar otra persona');
+  await mum.picture('later-story', { also: ['small'], languages: ['es'] });
+  await touch(mum, 'dialog-yes');
+  await isSeen(mum, 'Todavía no termina');
+
+  // the same once more: the page knows about the first one, and waiting is the easy answer
+  await touch(mum, 'buy-keeper-pass-30');
+  await isSeen(mum, 'El primero todavía está en camino');
+  await isSeen(mum, /Farol Valiente llega solo en cuanto esté pagado/);
+  await mum.picture('again', { also: ['small', 'tablet'], languages: ['es'] });
+  await touch(mum, 'dialog-no');
+  await expect(mum.page.getByTestId('dialog')).toHaveCount(0);
+  expect(await orders(mum)).toHaveLength(1);
+
+  // the app was closed meanwhile, and a payment in cash takes days: the list still knows it when the server has given up
+  await mum.reopen();
+  await mum.page.route('**/v1/shop/orders', async (route) => {
+    const response = await route.fetch();
+    const list = (await response.json()) as OrderInfo[];
+    await route.fulfill({ response, json: list.map((one) => ({ ...one, status: 'expired' })) });
+  });
+  await openStore(mum);
+  await isSeen(mum, 'Todavía no termina');
+  await mum.page.unroute('**/v1/shop/orders');
+  await mum.do((g) => g.agreeLater());
+  await expect(at(mum, 'store-order')).toContainText('Ya está aquí');
+  await expect(at(mum, 'store-order')).toHaveCount(1);
+
+  // paid, and the app is closed before our server has seen the receipt
+  await mum.page.route('**/v1/shop/orders/*/confirm', (route) => route.abort());
+  await mum.do((g) => g.pay('approve'));
+  await touch(mum, `store-who-${leo.id}`);
+  await touch(mum, 'buy-family-outfit-bee');
+  await isSeen(mum, 'Pagado');
+  await mum.picture('checking-story', { languages: ['es'] });
+  await touch(mum, 'dialog-yes');
+  await expect(at(mum, 'store-order').first()).toBeVisible();
+  await isSeen(mum, 'Pagado y en camino');
+  await expect(at(mum, 'buy-family-outfit-bee')).toHaveCount(0);
+  await show(mum, 'on-its-way', 'store-orders', { also: ['small'] });
+  await mum.page.unroute('**/v1/shop/orders/*/confirm');
+  await mum.reopen();
+  await expect
+    .poll(async () => (await orders(mum)).map(({ status }) => status), { timeout: 30_000 })
+    .toEqual(['granted', 'granted']);
+});
+
+test('a child of nine with the unlocked phone of a grown-up sees a question, and buys nothing', async ({
+  game: mum,
+}) => {
+  await mum.open();
+  await signUp(mum);
+  await openShelves(mum);
+  await mum.do((g) => {
+    g.pay('approve');
+    g.grownUp('ask');
+    // the room of the grown-ups is still open from a moment ago
+    g.parent(true);
+  });
+  const question = mum.page.getByTestId('grown-up-question');
+  await touch(mum, 'buy-family-outfit-dragon');
+  await expect(question).toBeVisible();
+  for (const digit of '123') await mum.page.getByTestId(`grown-up-key-${digit}`).click();
+  await mum.page.getByTestId('grown-up-key-sign-check').click();
+  await mum.page.waitForTimeout(500);
+  if (await question.isVisible()) await mum.tap('Cancel');
+  await expect(question).toHaveCount(0);
+  expect(await orders(mum)).toEqual([]);
+  expect((await mum.state()).player.wardrobe.owned).not.toContain('outfit-dragon');
+  // more than the limit: that waits for a day, and the phone of the mother says so
+  await touch(mum, 'store-switch-off');
+  await expect(at(mum, 'store-on')).toBeVisible();
+  for (let i = 0; i < 20; i++) await mum.tap('More');
+  await expect(at(mum, 'store-limit')).toContainText('US$30');
+  await touch(mum, 'store-on');
+  await isSeen(mum, 'This month: about €0 of €10');
+  // and when the room closes, the store is gone with it
+  await mum.do((g) => g.parent(false));
+  await mum.do((g) => g.nav.reset('globe'));
+  await mum.do((g) => {
+    g.grownUp('no');
+    g.nav.push('familyStore');
+  });
+  await mum.page.waitForTimeout(500);
+  expect((await mum.state()).screen).toBe('globe');
+});
+
+test('a father in Mexico reaches the limit in the middle of a purchase, and reads that nothing was paid', async ({
+  game: mum,
+  anotherPhone,
+}) => {
+  test.setTimeout(150_000);
+  await mum.open();
+  await signUp(mum);
+  const dad = await anotherPhone({ size: 'small' });
+  await joinAsGrownUp(mum, dad);
+  for (const phone of [mum, dad]) await inPesos(phone);
+  await openShelves(mum);
+  await openStore(dad);
+  const own = (await dad.state()).session.playerId!;
+  await touch(dad, `store-who-${own}`);
+  await dad.do((g) => {
+    g.pay('approve');
+    g.grownUp('ask');
+  });
+  await touch(dad, 'buy-supporter-pack');
+  await expect(dad.page.getByTestId('grown-up-question')).toBeVisible();
+  // the mother is quicker: her look counts for the same limit
+  await mum.do((g) => g.pay('approve'));
+  await touch(mum, 'buy-family-outfit-bee');
+  await touch(mum, `store-who-first-${(await mum.state()).session.playerId!}`);
+  await isSeen(mum, 'It is there');
+  await answer(dad);
+  await isSeen(dad, 'This would be more than your limit for this month.');
+  await isSeen(dad, 'Nothing was paid.');
+  await isSeen(dad, 'This month: about MX$59 of MX$200');
+  await show(dad, 'father-limit', 'offer-supporter-pack', { also: ['phone'] });
+  expect(await orders(dad)).toHaveLength(1);
+  await expect(dad.page.getByTestId('sandbox-payment')).toHaveCount(0);
+  await touch(dad, 'store-rules');
+  await dad.at('safety');
+});
+
+test('something that is taken off the shelf while somebody decides says so', async ({ game: mum }) => {
+  await mum.open();
+  await signUp(mum);
+  const leo = await addKid(mum);
+  await openShelves(mum);
+  await sellShortcuts(mum, true);
+  await touch(mum, 'buy-cloud-rides-5');
+  await expect(at(mum, `store-who-first-${leo.id}`)).toBeVisible();
+  await sellShortcuts(mum, false);
+  await touch(mum, `store-who-first-${leo.id}`);
+  await isSeen(mum, 'Not on sale right now, or already there.');
+  await expect(mum.page.getByTestId('offer-cloud-rides-5')).toHaveCount(0);
+  expect(await orders(mum)).toEqual([]);
+});
+
+test('a grandfather with the largest letters, who listens to the screen and loses the network while he pays', async ({
+  game: grandpa,
+}) => {
+  await grandpa.open({ size: 'small' });
+  await signUp(grandpa);
+  await inPesos(grandpa);
+  await grandpa.do((g) => g.stores.device.getState().change({ locale: 'es', bigButtons: true }));
+  await openShelves(grandpa);
+  await expect(grandpa.page.getByTestId(/^store-who/)).toHaveCount(0);
+  // the ear hears what it is, for whom and for how much
+  const price = grandpa.page.getByRole('button', { name: /^Traje de abejorro para .+: MX\$59\.00$/ });
+  await expect(price).toBeVisible();
+  await price.click();
+  await expect(grandpa.page.getByTestId('sandbox-payment')).toBeVisible();
+  await grandpa.do((g) => g.offline(true));
+  await grandpa.page.getByTestId('sandbox-approve').click();
+  await isSeen(grandpa, 'Todavía esperamos el recibo. Llega solo.');
+  await largeLetters(grandpa);
+  await grandpa.picture('grandpa-paid', { languages: ['es'] });
+  await touch(grandpa, 'dialog-yes');
+  await grandpa.do((g) => g.offline(false));
+  await expect
+    .poll(async () => (await grandpa.state()).player.wardrobe.owned, { timeout: 30_000 })
+    .toContain('outfit-bee');
+  await expect(at(grandpa, 'offer-family-outfit-bee')).toContainText('ya lo tiene.');
+  await largeLetters(grandpa);
+  await show(grandpa, 'grandpa-has', 'offer-family-outfit-bee');
+  await expect(at(grandpa, 'store-order')).toContainText('Ya está aquí');
 });
 
 test('no screen that everybody can open shows a price in real money', async ({ game: mum, anotherPhone }) => {

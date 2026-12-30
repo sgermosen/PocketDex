@@ -35,7 +35,7 @@ import { Painted } from './Painted.tsx';
 import { PotChips } from './PotChips.tsx';
 import { PotTray } from './PotTray.tsx';
 import type { Box } from './places.ts';
-import { chipsAt, EDGE, ROUND_BUTTON, sideAt } from './places.ts';
+import { chipsAt, EDGE, LOW_PHONE, ROUND_BUTTON, sideAt } from './places.ts';
 import type { PotNow, Step } from './pots.ts';
 import { nextStep, potsOf } from './pots.ts';
 import { useArrival } from './use-arrival.ts';
@@ -140,7 +140,7 @@ export function GardenScreen() {
   const chips = useChips(star ? 0 : pots.length, room, painted);
   const buttons = star ? 1 : doors.length + 1;
   const side = room ? sideAt(buttons, room, chips, leftHanded) : null;
-  const beside = ROUND_BUTTON + EDGE + SPACE.small;
+  const beside = (side?.columns ?? 1) * (ROUND_BUTTON + SPACE.small) + EDGE;
 
   return (
     <OnStage
@@ -285,6 +285,7 @@ function NextStep({ step, onOpen, onPlant }: NextStepProps) {
   const t = useText();
   const player = useGame((g) => g.player);
   const content = useGame((g) => g.content);
+  const low = useWindowDimensions().height < LOW_PHONE;
   const friend = 'uid' in step ? friendOf(player, content, step.uid) : null;
   const name = friend?.name ?? '';
   const face = friend ? (
@@ -298,7 +299,9 @@ function NextStep({ step, onOpen, onPlant }: NextStepProps) {
         : step.do === 'walk'
           ? { label: t('common.button.letsGo'), icon: 'walk', onPress: () => nav.reset('globe') }
           : { label: t(`garden.step.${step.do}`, { name }), picture: face, onPress: () => visit(step.uid) };
-  return <Button {...button} size="big" wide testID={`step-${step.do}`} />;
+  // a second line would push the round buttons onto the friends and pots of a low phone; longer names need it all the same
+  const oneLine = low && button.label.length <= 18;
+  return <Button {...button} size="big" wide lines={oneLine ? 1 : 2} testID={`step-${step.do}`} />;
 }
 
 const styles = StyleSheet.create({

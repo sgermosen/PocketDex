@@ -2,6 +2,7 @@ import type { MemberInfo, OrderInfo } from '@game/core';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import brand from '../../../../../brand.json';
+import { services } from '../../services/index.ts';
 import { payments, useGame } from '../../state/index.ts';
 import { Button, Icon, Rows, SPACE, toast, useText, Words } from '../../ui/index.ts';
 import { OfferPicture } from './OfferCard.tsx';
@@ -9,6 +10,7 @@ import type { Bought } from './store.ts';
 
 /** So many are enough for most questions. The others are one touch away. */
 const FEW = 3;
+const yearOf = (at: number): number => new Date(at).getUTCFullYear();
 
 export interface OrdersProps {
   orders: readonly Bought<OrderInfo>[];
@@ -48,7 +50,7 @@ export function Orders({ orders, people, look }: OrdersProps) {
           const person = people.find((one) => one.playerId === order.forPlayerId);
           const line = t('familyStore.bought.line', {
             name: person ? t.nickname(person.nickname) : t('familyStore.bought.somebody'),
-            date: t.date(order.createdAt, 'full'),
+            date: t.date(order.createdAt, yearOf(order.createdAt) === yearOf(services.clock.now()) ? 'long' : 'full'),
           });
           return (
             <View key={order.id} style={styles.order} testID="store-order">

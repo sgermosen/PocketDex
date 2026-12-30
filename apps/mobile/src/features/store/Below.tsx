@@ -9,7 +9,7 @@ import type { Books, Till } from './use-till.ts';
 import { changeRules } from './use-till.ts';
 
 /** Below everything, also while purchases are off: what was bought, how the money comes back, and the way out. */
-export function Below({ books, till }: { books: Books; till: Till }) {
+export function Below({ books, till, resting = false }: { books: Books; till: Till; resting?: boolean }) {
   const t = useText();
   const people = useSession((s) => s.family?.members) ?? [];
   const bought = latest(books.orders, services.clock.now());
@@ -49,6 +49,7 @@ export function Below({ books, till }: { books: Books; till: Till }) {
           label={t('familyStore.switchOff')}
           kind="quiet"
           busy={busy}
+          disabled={resting}
           onPress={() => void switchOff()}
           testID="store-switch-off"
         />

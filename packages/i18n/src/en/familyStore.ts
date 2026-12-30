@@ -52,7 +52,20 @@ export const familyStore = {
   },
   pending: { title: 'Somebody else has to agree first', text: 'Then it comes by itself.' },
   checking: { title: 'Paid', text: 'We are still waiting for the receipt. It comes by itself.' },
-  failed: { title: 'This did not work', text: 'It costs nothing.' },
+  /** The store has said no. Should it have taken money all the same, the payment is found and delivered by itself. */
+  failed: {
+    title: 'This did not work',
+    text: 'It costs nothing. If the store took money all the same, what you bought comes by itself.',
+  },
+  /** The same thing for the same person is not finished yet, and somebody touches the price once more. */
+  again: {
+    title: 'The first one is still on its way',
+    text: '{offer} for {name} comes by itself as soon as it is paid. If you pay again, you pay for it twice.',
+    yes: 'Pay again',
+    no: 'I will wait',
+  },
+  /** Below every reason why nothing was bought. */
+  nothingPaid: 'Nothing was paid.',
   limit: 'This would be more than your limit for this month.',
   rules: 'To the rules',
   notOnSale: 'Not on sale right now, or already there.',

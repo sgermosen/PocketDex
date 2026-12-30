@@ -118,7 +118,7 @@ and half a ribbon are still there.
 ## 10. Together · `family`, `friends`, `trades`, `gifts`, `festival`, `quests`
 
 - `family`: the kitchen table with every member's keeper. In the middle the family jar: everybody's metres or helped creatures fill it together, and it waits until it is full. Buttons: gift, trade, Cheer-Off, friends.
-  A guest sees the table with empty chairs and an envelope for the grown-up.
+  A guest sees the table with empty chairs and an envelope for the grown-up. On the phone of a child one quiet line says what its grown-ups can see. The teacup beside the name of the family leads to `parents`.
 - `gifts`: choose somebody, one picture message, one treat. Opening: a paper parcel that must be shaken twice.
 - `trades`: two hands with a creature each. Both see the same screen. Steps as four lights: show, answer, both nod, grown-up nods. No value, no "good deal" sign.
 - `friends`: code of eight characters, picture of who asks, waiting for the grown-ups. No search, no list of strangers.

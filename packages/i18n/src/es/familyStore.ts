@@ -46,7 +46,17 @@ export const familyStore = {
   },
   pending: { title: 'Primero tiene que aceptar otra persona', text: 'Después llega solo.' },
   checking: { title: 'Pagado', text: 'Todavía esperamos el recibo. Llega solo.' },
-  failed: { title: 'Esto no funcionó', text: 'No cuesta nada.' },
+  failed: {
+    title: 'Esto no funcionó',
+    text: 'No cuesta nada. Si la tienda cobró de todos modos, lo que compraste llega solo.',
+  },
+  again: {
+    title: 'El primero todavía está en camino',
+    text: '{offer} para {name} llega solo en cuanto esté pagado. Si pagas otra vez, lo pagas dos veces.',
+    yes: 'Pagar otra vez',
+    no: 'Voy a esperar',
+  },
+  nothingPaid: 'No se pagó nada.',
   limit: 'Con esto pasarías tu límite de este mes.',
   rules: 'Ir a las reglas',
   notOnSale: 'Ahora no está a la venta, o ya lo tienen.',

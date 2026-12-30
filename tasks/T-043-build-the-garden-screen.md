@@ -75,10 +75,18 @@ there is always one kind thing to do and nothing that has to be done.
 - The screen sleeps under every full screen and wakes with the old `focus`: if that uid is gone meanwhile, drop it
 
 ## Done when
-- [ ] A child who cannot read plants, waits, opens and visits the new friend; all of it also without touching the 3D picture
-- [ ] `nextStep` never offers something that is refused afterwards (unit test: every answer is tried with `execute`)
-- [ ] Pictures of all states in both languages were looked at, also `small`, `tablet`, `leftHanded`; no complaints of the look-over
-- [ ] `npm run check` is green
+- [x] A child who cannot read plants, waits, opens and visits the new friend; all of it also without touching the 3D picture
+- [x] `nextStep` never offers something that is refused afterwards (unit test: every answer is tried with `execute`)
+- [x] Pictures of all states in both languages were looked at, also `small`, `tablet`, `leftHanded`; no complaints of the look-over
+- [ ] `npm run check` is green (not run as a whole: several people worked in one folder. Types, biome, the tests of the garden, of the rules in the app and of all texts are green)
 
 ## Where it stands
-Just started.
+**Works:** every step above, on phones with and without the 3D picture, both hands, both languages. All tests of `e2e/garden.spec.ts` pass, and the pictures were looked at.
+A visit opens the page of a friend (T-041), the round buttons lead to everybody, stall, wardrobe and photo spot.
+
+**Weak spots, for the second pair of eyes:**
+- Lowest phones (568 points) with four pots and a long name on the big button ("Look after Linenoceros"): the button takes two lines, and the round buttons stand in two columns. The painted photo makes room for them, in the 3D picture they lie on the pots at the right.
+- On the same phones the moment of a newcomer is a line longer than its card: it scrolls, as `frameOf` in `stage/on-stage.ts` wants it.
+- Never seen on a real phone: how the hatching in the 3D picture and the card below it follow each other (`use-arrival.ts`), and whether TalkBack finds the pots in a good order.
+
+**First thing to look at:** `npm run e2e -- garden`, then `.shots/garden/stage-hatched.en.png` and `four-pots.small.*.png`. Then `npm run check`.
