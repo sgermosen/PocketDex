@@ -112,8 +112,15 @@ Repaired. The tests are *a quick finger never undoes what it has just done*, *a 
 - An old refusal ("Nobody has these pictures") was said again to somebody who then laid a table. Friends that were changed while "We are ready" was on its way stay the changed ones (this one has no test of its own)
 - Lovelier: the door shows the table with four empty plates, and *I know the four pictures* shows four pictures and no dice; the small loudspeaker stands beside the last letter and no longer on the edge of the wood; three faces move together on a small phone where the Spanish plate touched them
 
-**The check on GitHub** for 61d415e6 (08:43 UTC), which has the last change of the code of this task: types, recipes, content, backlog, privacy and licences are green, 6122 tests pass. Red are three things that this task never touched:
-the lint of `e2e/store/shoot.ts` (T-113, repaired since), `apps/server/test/console/rubbish.test.ts` (changed again at 08:45, passes since) and `tools/test/documents.test.ts` (`docs/legal/RELEASE_CHECKLIST.md` names
-`released-ids.json` of T-118, which is not built. On this machine at 08:47 it also said that `docs/legal/SAFETY_CONCEPT.md` names a T-205 that does not exist).
+**Checked on the last code of this task (5efe8ca, 08:43 UTC):** all 12 tests of `coop.spec.ts`, in two runs; the unit tests of the task and of the live line; of `everybody` the left hand, the quick finger, ears only, without colours and the folded phone. Large letters and the calm switch
+passed there before the last change of the door. `everybody` sees only the door without a line: the table and the match as five people are in `coop.spec.ts` alone. Calm that comes from the phone was not run to its end.
+
+**Missing:** only a green `npm run check`, so the last box is open. No run of GitHub since 08:43 UTC was green as a whole. Each time it was something else, in files that this task never touched:
+- 61d415e6: lint of `e2e/store/shoot.ts`, `console/rubbish.test.ts`, `tools/test/documents.test.ts`
+- 30d394e3: only `documents.test.ts` (two documents, repaired since), 6151 tests passed
+- 1a76ca84: format of `PairPhoneScreen.tsx`, `festival-print.test.ts`, `accounts/limits.test.ts`, `console/support-storm.test.ts`
+- 3fdb727e: only `test/public.test.ts` and `console/support-storm.test.ts`, 6191 tests passed
+
+**The very next step:** when *Types, lint, tests, content* is green for a commit after 5efe8ca, tick the box and `node tools/tasks.mjs done T-052`. No code is waiting.
 
 **Known and kept:** a new host without any Cheer-Off reads "Whoever has a Cheer-Off open lays the table": the others have to get up for that, and they sit in the same room.

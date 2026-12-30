@@ -68,13 +68,13 @@ eye, and it does not hurt when it happens. The page for families already promise
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Built, played by a second pair of eyes and repaired.** All nine browser tests `rest` are green on GitHub since the last change (09:05 UTC), and so are `outing` and `reminder` there and `globe` on the machine here.
+**Built, played by a second pair of eyes and repaired.** All nine browser tests `rest` are green on GitHub with the last version of the code, and so are `outing` and `reminder` there and `globe` on the machine here.
 
 **Looked at by 2026-12-30-a:** what was wrong, and is repaired
-- **The largest letters on the smallest phone:** while the battery (or the evening) was being said, "Say hello" lay behind the shelf, and of the sentence about the sun only two lines could be read, not the one about the glasses. Now the globe says one thing there: `tight` in `GlobeScreen.tsx` and `Edges.tsx`. The first part of the test with the largest letters measures both
+- **The largest letters on the smallest phone:** while the battery (or the evening) was being said, "Say hello" lay behind the shelf, and of the sentence about the sun only two lines could be read, not the one about the glasses. Now the globe says one thing there: `tight` in `GlobeScreen.tsx` and `Edges.tsx`. The test with the largest letters measures both
 - **The door asked the rules only once.** Whoever stood there when the moon reached the sun (or at eight in the evening) held two thumbs for three heartbeats and heard "no" then, and whoever was too early had to go out and come back. Now the answer changes by itself, and a thumb whose place has gone counts as lifted
 - **A reminder could ring a few minutes before an eclipse.** It is left out when a whole walk from then on would run into one
-- Fine as it was: drumming on the big button, the voice (says the sentence about the sun once), left hand, sentence and sign of the battery for a screen reader, the sandbox, a loose cable. By memory of the usual tables the middle of all ten eclipses fits
+- Fine as it was: drumming on the big button, the voice (says the sentence about the sun once), left hand, sentence and sign of the battery for a screen reader, the sandbox, a loose cable.
 
 What is there
 - Rules: ten eclipses from 2027 to 2030 in `packages/core/src/eclipses.ts`. `outing.start`, `outing.extend` and `tick` know them, before quiet hours and a full day. The server needs no list of codes: it takes the type, and `ui/text/problem.ts` says "Something wobbled" for a code that an app does not know

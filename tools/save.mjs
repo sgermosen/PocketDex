@@ -151,7 +151,20 @@ async function saveNow({ root, notes, trailers = [], patience = PATIENCE }) {
     for (const name of pages) rmSync(join(notes, name));
   }
 
-  const result = { commit: null, files, unfinished, patch, large, brokenBefore, warnings: [] };
+  const result = { commit: null, files, unfinished, patch, large, brokenBefore, news: 0, warnings: [] };
+  /** Whoever changes nothing for a while, and only reads or waits, needs the work of the others as well. */
+  const takeOver = (to) => {
+    try {
+      const both = catchUp(root, commit, to);
+      if (both.length)
+        result.warnings.push(
+          `Others have changed the same lines in files that are open here: ${both.join(', ')}. When yours are finished: git pull --no-rebase`,
+        );
+      else result.news = Number(git('rev-list', '--count', '--no-merges', `${commit}..${to}`));
+    } catch (problem) {
+      result.warnings.push(`This folder did not get what others have pushed: ${problem.stderr || problem.message}`);
+    }
+  };
   const known = () => {
     try {
       git('merge-base', '--is-ancestor', commit, `origin/${branch}`);
@@ -160,20 +173,23 @@ async function saveNow({ root, notes, trailers = [], patience = PATIENCE }) {
       return false;
     }
   };
-  if (known()) return result;
+  if (known()) {
+    try {
+      git('fetch', '--quiet', 'origin', branch);
+    } catch {
+      // without network nothing is lost: the next save asks again
+      return result;
+    }
+    if (!known()) throw new Error(`Somebody has rewritten the history of ${branch} on GitHub. Ask before you go on.`);
+    const newest = git('rev-parse', `origin/${branch}`);
+    if (newest !== commit) takeOver(newest);
+    return result;
+  }
   const published = await publish(copy, commit, branch, patience);
   if (published !== commit) {
     const { ok, output } = run('typecheck.mjs', copy.folder);
     if (!ok) result.warnings.push(`Together with what others have pushed there are type errors:\n${output}`);
-    try {
-      const both = catchUp(root, commit, published);
-      if (both.length)
-        result.warnings.push(
-          `Others have changed the same lines in files that are open here: ${both.join(', ')}. When yours are finished: git pull --no-rebase`,
-        );
-    } catch (problem) {
-      result.warnings.push(`This folder did not get what others have pushed: ${problem.stderr || problem.message}`);
-    }
+    takeOver(published);
   }
   const backlog = run('tasks.mjs', copy.folder, 'check');
   if (!backlog.ok) result.warnings.push(`The backlog has mistakes that stop everybody:\n${backlog.output}`);
@@ -188,7 +204,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const time = new Date().toISOString().slice(11, 16);
     try {
       const done = await save({ notes: all('--notes')[0], trailers: all('--trailer') });
-      console.log(done.commit ? `${time} ${done.commit} is on GitHub, ${done.files.length} files` : `${time} no news`);
+      if (done.commit) console.log(`${time} ${done.commit} is on GitHub, ${done.files.length} files`);
+      else console.log(`${time} no news${done.news ? ' from here, and what the others have pushed came in' : ''}`);
       if (done.patch) console.log(`      with type errors, so only in ${done.patch}: ${done.unfinished.join(', ')}`);
       if (done.large.length) console.log(`      too large, only here: ${done.large.join(', ')}`);
       if (done.brokenBefore) console.log(`      The branch had type errors before:\n${done.brokenBefore}`);
