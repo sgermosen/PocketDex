@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-30 14:00
+by: 2026-12-30-a
 needs: []
 files: [apps/mobile/src/features/album/use-turning.ts, apps/mobile/src/features/album/turning.ts, apps/mobile/test/features/album-turning.test.ts, e2e/album.spec.ts]
 verify: npm run e2e -- album
@@ -28,3 +30,6 @@ A child that drums through the album gets one page for every finger, always. Tod
 ## Done when
 - [ ] It is known why the page is lost, and it stands here
 - [ ] 48 repetitions on a busy machine are green
+
+## Where it stands
+Just started.
