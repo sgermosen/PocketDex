@@ -80,8 +80,11 @@ function wordProblems(where: string, text: string, language: string, whys?: read
   return [{ level: 'error', where, message: `uses "${bad.word}", which is on ${list} of forbidden words: it ${WHY_NOT[bad.why]}` }];
 }
 
-/** Of a page, a mailbox or a chat: "https://…", "www.…", "name@…", "somewhere.com", "t.me/somebody". Not "2.30", "e.g." or "4.99". */
-const ADDRESS = /\S@\S|:\/\/|\bwww\.|[\p{L}\d-]{3,}\.\p{L}{2,}|\S\.\p{L}{2,}\//iu;
+/**
+ * Of a page, a mailbox or a chat: "https://…", "www.…", "name@…", "somewhere.com", "t.me/somebody". Not "2.30", "e.g." or "4.99".
+ * A name is only looked at from its first letter on: in one word of 500 letters everything else takes a hundred times as long.
+ */
+const ADDRESS = /\S@\S|:\/\/|\bwww\.|(?<![\p{L}\d-])[\p{L}\d-]{3,}\.\p{L}{2,}|\S\.\p{L}{2,}\//iu;
 /** Somebody to call, however the digits are grouped. The eight digits of a day are not enough. */
 const TELEPHONE = /[+(]?\p{Nd}(?:[\s()./-]{0,2}\p{Nd}){8,}/u;
 
@@ -260,7 +263,8 @@ export function checkLive(live: LiveConfig, raw: RawContent, now: number): LiveC
     ...twice('offer', live.offers),
     ...twice('announcement', live.announcements),
     ...multiplierProblems(live),
-    ...newProblems(raw, changed),
+    // it reads every creature again and takes a tenth of a second: who only types news or turns a switch does not wait for it
+    ...(live.events.length || live.offers.length ? newProblems(raw, changed) : []),
     ...typedTexts(live),
     ...changed.events.flatMap((e) =>
       byId(live.events, e.id) || e.species.some((id) => live.disabledSpecies.includes(id)) ? festivalProblems(e, raw, live) : [],

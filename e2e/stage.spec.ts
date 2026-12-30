@@ -471,6 +471,16 @@ test.describe('the globe from outside', () => {
     expect(there, `${realm} should be there, but these files are not: ${awaited.join()}`).toBe(true);
   };
 
+  /** Between the lightest and the darkest place of the picture, 0 to 255. In thick mist there is next to nothing. */
+  const contrast = async (game: Game): Promise<number> => {
+    const points = await colours(game, [12, 18]);
+    const spread = [0, 1, 2].map((which) => {
+      const those = points.filter((_, i) => i % 3 === which);
+      return Math.max(...those) - Math.min(...those);
+    });
+    return Math.max(...spread);
+  };
+
   for (const realm of GLOBES)
     test(`the globe is a little world: ${realm}`, async ({ game }) => {
       test.setTimeout(240_000);
@@ -598,26 +608,17 @@ test.describe('the globe from outside', () => {
       g.run({ type: 'outing.start', together: true });
       g.scene({ kind: 'globe', view: 'follow' }, { top: 20, bottom: 40 });
     });
-    /** Between the lightest and the darkest place of the picture, 0 to 255. */
-    const contrast = async (): Promise<number> => {
-      const points = await colours(game, [12, 18]);
-      const spread = [0, 1, 2].map((which) => {
-        const those = points.filter((_, i) => i % 3 === which);
-        return Math.max(...those) - Math.min(...those);
-      });
-      return Math.max(...spread);
-    };
     const inTheStreets = () => game.do((g) => g.touchables().some(({ tap }) => tap.on === 'keeper'));
-    const seen = [await contrast()];
+    const seen = [await contrast(game)];
     for (let i = 0; i < 120 && !(await inTheStreets()); i++) {
       await pass(game, 0.08);
-      seen.push(await contrast());
+      seen.push(await contrast(game));
     }
     expect(seen[0]).toBeGreaterThan(60);
     // the last picture of the globe and the first one of the streets
     expect(Math.max(...seen.slice(-2)), seen.map(Math.round).join()).toBeLessThan(6);
     await pass(game, 1.2);
-    expect(await contrast()).toBeGreaterThan(60);
+    expect(await contrast(game)).toBeGreaterThan(60);
   });
 
   test('a walk begins outside of the globe, and the camera flies through the glass', async ({ game }) => {
@@ -644,7 +645,10 @@ test.describe('the globe from outside', () => {
     };
     await alone(game);
     await game.do(async (g) => {
+      // no sparks fly by here, and nothing darkens the picture as much as this glass
       g.quality('low');
+      g.give([{ type: 'cosmetic', id: 'globe-starry' }]);
+      g.run({ type: 'wardrobe.equip', slot: 'globe', id: 'globe-starry' });
       await g.place();
     });
     await holdTime(game);
@@ -665,10 +669,14 @@ test.describe('the globe from outside', () => {
     // they would pull the camera out of the mist in which it turns, and nobody has asked for the way back afterwards
     await pinch();
     expect(await flying()).toBe(true);
-    await expect(async () => {
-      await pass(game, 0.4);
-      expect(await flying()).toBe(false);
-    }).toPass({ timeout: 60_000 * PATIENCE });
+    const seen: number[] = [];
+    for (let i = 0; i < 300 && (await flying()); i++) {
+      await pass(game, 0.08);
+      seen.push(await contrast(game));
+    }
+    expect(await flying()).toBe(false);
+    // in the middle of the way there is nothing but mist: no world that turns into the other one, and no dark glass
+    expect(Math.min(...seen), seen.map(Math.round).join()).toBeLessThan(8);
     expect(await answers()).toContain('keeper');
     await game.picture('globe-begun', { languages: ['en'] });
     const arrived = await toTheGate();

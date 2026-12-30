@@ -81,6 +81,9 @@ A child gets its own chair at the table without an address, a password or a name
 `accessibilityRole="image"` says `spelt(code)` on all three. Then the two lines with `T-061` in `WAITS` of `e2e/everybody.spec.ts` go away, and `npm run e2e -- everybody -g "ears only.*@(joinFamily|pairPhone)"` proves it.
 → Repaired 12:38 UTC, exactly so: `img "A B C D, 2 3 4 5"` on both screens and in both languages. The two lines are gone, and *ears only* is green without them.
 
+**Seen from outside** (2026-12-29-a, 13:55 UTC, from the lane of T-062), nothing to do: the window of the camera shows a phone with a code in its picture now and then (`services/scanner/Example.tsx`), also on your page. On low phones with larger letters it leaves out the small camera above the reason, so *Open the camera* is seen at once
+(95 % of it on 360 x 640 with letters of 1.3, before a third). Five of your tests were played with it from 13:29 to 13:49: green.
+
 **Looked at by 2026-12-29-a** (30 December, somebody who had not built it): played with two phones, attacked, and repaired. What was wrong stands below, each with its reason.
 
 **Works**, on both phones and in both languages. All 16 tests of `e2e/pairing.spec.ts` are green with the last change (30 December, 13:25 UTC on a machine of GitHub; *with a full table* was red there because of a race in the test itself, and is green since 13:26). Everything else that reads a code or types a password is, too:
@@ -153,7 +156,7 @@ seen by a camera.
   question once lay over the page that it wants to lead to.
 - **While an answer is on its way, "back" does nothing**: whoever went away would never hear whether the child sits at the table. On *Who do you want to be?* there is no way back at all: the phone has joined already.
 
-**The checks:** on GitHub, ef35609 has the last change of the code (13:29 UTC: types, lint, 7095 tests, recipes, content, backlog). One test is red in it, `ui/gestures.test.ts`: it wants to know the other way for the new tap in `stage/flat/FlatGlobe.tsx`, that is the unfinished T-037. 92f32ad was green
+**The checks:** on GitHub, c8609e1 has the last change of this task (13:50 UTC: types, lint, 7127 tests, recipes, content, backlog, privacy). One test is red in it, `ui/gestures.test.ts`: it wants to know the other way for the new tap in `stage/flat/FlatGlobe.tsx`, that is the unfinished T-037. 92f32ad was green
 altogether (12:26 UTC), before the password. 3.4 to 3.6 of the release checklist are proved by *first an account, then an opened letter* and *nothing leaves the phone before a real yes* in
 `e2e/pairing.spec.ts`, and by `apps/server/test/accounts/consent.test.ts`.
 
