@@ -83,7 +83,7 @@ It is also better for privacy. Today the folder of the server shows in which squ
 - **Nobody has seen yet:** the real map service (`wiktorn/overpass-api`) with a real extract. In the rehearsal a small program with one street in every square stands in for it.
 
 **Looked at by 2026-12-29-a** (somebody who did not build it, against a pretended map service that lies, falls silent, starts again and knows only a part). It held: two commands at once in one folder that were killed three times (400 squares, none broken, no leftovers), a full disk, half answers, forged numbers of squares,
-21 strange outlines. These holes were open, and each has a test now:
+21 strange outlines. These holes were open, and each one in the code has a test now:
 - **An extract that is smaller than its outline left towns without streets for ever.** The first run said "300 without anything in them: right on the open sea only" and ended well; the next one, with the right extract, kept them and said "0". Now they are counted every time, and the command prints three of them as links to openstreetmap.org. No program can know what is
   sea, so a person has to look. The way out is a new folder and not "make the empty ones again": the squares at the border of the small extract are half full, and nothing tells which ones.
 - **Two seconds without the map service ended the work of a night:** ten questions into the void take 24 ms. After the second one in a row it rests for 30 seconds now, so the service has four minutes to come back.

@@ -19,6 +19,7 @@ import {
   useText,
   Words,
 } from '../../ui/index.ts';
+import { EmptyTable } from './EmptyTable.tsx';
 import { Somebody, useFacts } from './Somebody.tsx';
 import { lineOf, sidesOf, sortTrades } from './trades.ts';
 
@@ -36,6 +37,7 @@ export function TradeList({ me, trades, faces, state, error, again, onOpen, onBe
   const t = useText();
   const off = useGame((g) => g.player.safety.trading === 'off');
   const { mine, running, over } = sortTrades(trades, me);
+  const free = !off && state === 'ready' && !mine.length && !running.length;
   return (
     <Page
       title={t('trade.title')}
@@ -82,6 +84,7 @@ export function TradeList({ me, trades, faces, state, error, again, onOpen, onBe
           </Rows>
         </View>
       ) : null}
+      {free ? <EmptyTable other={null} /> : null}
     </Page>
   );
 }

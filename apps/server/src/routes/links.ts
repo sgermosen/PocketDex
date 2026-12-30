@@ -95,9 +95,9 @@ const dayOf = (at) => new Date(at).toLocaleDateString(language, { dateStyle: 'lo
 
 let steps = 0;
 /** Everything that stands on the page. choices: what can be pressed, each with what it does. */
-function show({ title, text: words, field = false, choices = [] }) {
+function show({ title, text: sentence, field = false, choices = [] }) {
   heading.textContent = title;
-  text.textContent = words;
+  text.textContent = sentence;
   problem.textContent = '';
   document.title = title + ' · ' + ${JSON.stringify(brand.game)};
   if (form) form.hidden = !field;
@@ -132,6 +132,8 @@ async function send(path, body) {
     main.className = '';
   }
 }
+/** Too old or used. A link that a mail program has cut off is not even a token. */
+const isDead = (error) => error === 'token' || error === 'invalid';
 const say = (error, own = {}) => { problem.textContent = own[error] || words[error === 'slowDown' ? 'slow' : 'problem']; };
 const end = (title) => show({ title, text: words.close });
 
@@ -141,20 +143,20 @@ const pages = {
     const confirm = async () => {
       const { error } = await send('/v1/auth/verify-email', { token: secret });
       if (!error) show(done);
-      else if (error === 'token') show(words.old);
+      else if (isDead(error)) show(words.old);
       else say(error);
     };
     show({ title, text: ask, choices: [[button, confirm]] });
   },
 
-  reset({ title, intro, done, wrong }) {
+  reset({ title, intro, done }) {
     if (!secret) return show({ title, text: words.again });
     show({ title, text: intro, field: true });
     return async (password) => {
       const { error } = await send('/v1/auth/reset', { token: secret, password });
       if (!error) show(done);
-      else if (error === 'token') show(words.old);
-      else say(error, { weakPassword: words.weak, invalid: wrong });
+      else if (isDead(error)) show(words.old);
+      else say(error, { weakPassword: words.weak });
     };
   },
 
@@ -163,7 +165,7 @@ const pages = {
     show({ title, text: words.wait });
     const { error, answer } = await send('/v1/auth/consent', { token: secret });
     const gone = () => show({ title: words.old.title, text: old });
-    if (error === 'token') return gone();
+    if (isDead(error)) return gone();
     if (error) {
       show({ title, text: '', choices: [[words.retry, () => pages.consent(words.consent)]] });
       return say(error);
@@ -172,7 +174,7 @@ const pages = {
     const erase = async () => {
       const { error } = await send('/v1/auth/consent/take-back', { token: secret });
       if (!error) end(done);
-      else if (error === 'token') gone();
+      else if (isDead(error)) gone();
       else say(error);
     };
     const ask = () => show({
@@ -192,7 +194,7 @@ const pages = {
     const erase = async () => {
       const { error, answer } = await send('/v1/auth/leave', { token: secret });
       if (!error) show({ title: fill(done.title, { date: dayOf(answer.deleteAfter) }), text: done.text });
-      else if (error === 'token') show({ title: words.old.title, text: old, field: true });
+      else if (isDead(error)) show({ title: words.old.title, text: old, field: true });
       else say(error);
     };
     if (secret) show({ ...sure, choices: [[sure.keep, () => show(kept)], [sure.erase, erase]] });
