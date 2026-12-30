@@ -12,7 +12,7 @@ xcrun simctl boot "$device" && xcrun simctl bootstatus "$device" -b
 xcrun simctl install "$device" "$app"
 picture() { xcrun simctl io "$device" screenshot "smoke/$1.png"; }
 # the number of its process, nothing when there is none
-process() { xcrun simctl spawn "$device" launchctl list | awk -v app="UIKitApplication:$bundle[" 'index($3, app) == 1 && $1 != "-" { print $1 }'; }
+process() { xcrun simctl spawn "$device" launchctl list | awk -v app="UIKitApplication:$bundle[" 'index($3, app) == 1 && $1 != "-" { print $1 }' || true; }
 # the opening is one small drawing on one colour and weighs a quarter of this, the first page with its 3D picture several times as much
 is_a_page() { [ "$(stat -f %z "smoke/$1.png")" -gt 800000 ]; }
 xcrun simctl launch --console-pty "$device" "$bundle" > smoke/console.txt 2>&1 &
@@ -73,7 +73,7 @@ if grep "Stumble " smoke/game.txt smoke/console.txt; then echo "--- the app show
 if grep -q "Unknown Material Name" smoke/game.txt smoke/console.txt; then echo "--- a view asked for a material that the engine did not know yet"; exit 1; fi
 is_a_page 3-later || { echo "--- the app never got further than its opening"; exit 1; }
 [ "$opened" = yes ] || { echo "--- the app does not open its own links: scheme in apps/mobile/app.config.ts"; exit 1; }
-{ [ -n "$first" ] && [ "$same" = "$first" ]; } || { echo "--- the app has ended before the first invitation or with it, and the link has started it again"; exit 1; }
+{ [ -n "$first" ] && [ "$same" = "$first" ]; } || { echo "--- the app has ended before the first invitation or with it: process ${first:-none} before, ${same:-none} after"; exit 1; }
 [ -n "$second" ] || { echo "--- the app is no longer running"; exit 1; }
 [ "$before" = nothing ] || { echo "--- something that looks like the question was there before the first invitation (${before:-no picture}): smoke/3-later.png"; exit 1; }
 [ "$asked" != badly ] || { echo "--- a button takes all the room there is and squeezes the question: Layout in apps/mobile/src/ui/controls/Toy.tsx"; exit 1; }

@@ -482,6 +482,8 @@ describe('who may sit together', () => {
       return yes;
     };
     b.talks[0]!.say({ t: 'party.join', code });
+    // sits down, because the answer was yes, and gets up again when the news arrives
+    await b.talks[0]!.next('party');
     await b.talks[0]!.next('party.closed');
     await b.talks[0]!.answered(world);
     expect(seen(b.talks[0]!)).toBeNull();

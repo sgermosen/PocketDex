@@ -95,7 +95,8 @@ export function iosProblems(config: NativeConfig, rules: Rules['ios']): string[]
   const problems: string[] = [];
   const { infoPlist, entitlements } = config._internal.modResults.ios;
   for (const [key, text] of Object.entries(infoPlist)) {
-    if (!/^NS\w+UsageDescription$/.test(key)) continue;
+    // NFC does not begin with NS, and the exact position for a moment ends in another way
+    if (!/UsageDescription/.test(key)) continue;
     if (!(key in rules.usageDescriptions) && !NEVER_ASKED.has(key)) problems.push(`asks for ${key}`);
     if (String(text).includes('$(PRODUCT_NAME)'))
       problems.push(`explains ${key} with the text of a library instead of ours`);

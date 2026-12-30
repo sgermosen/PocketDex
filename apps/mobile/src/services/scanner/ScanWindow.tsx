@@ -14,7 +14,7 @@ import { askOnce, useAwake, useInFront } from '../../nav/index.ts';
 import { watchForeground } from '../../state/foreground.ts';
 import { useSession } from '../../state/index.ts';
 import type { ButtonProps } from '../../ui/index.ts';
-import { Button, colours, Icon, ROUND, SHADOW, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
+import { Button, colours, Icon, ROUND, SHADOW, SPACE, useSaid, useText, useTheme, Words } from '../../ui/index.ts';
 import { services } from '../index.ts';
 import { sleep } from '../shared/timing.ts';
 // a phone has another file for this, so the import has no ending
@@ -38,11 +38,13 @@ const share = (height: number): number => (height < 640 ? 0.38 : 0.45);
 const PATIENCE_MS = 20_000;
 /** A new try has to be seen, even when it ends like the last one. */
 const BREATH_MS = 350;
+/** What the window says as long as it cannot look. */
+const SHUT = { unasked: 'why', denied: 'locked', unavailable: 'stuck', stuck: 'stuck' } as const;
 
 /**
  * A window that looks for a code through the camera, with everything that can happen to a camera. It asks for the camera
- * only after a finger has touched the button, and closes it while another screen lies above. Offer a second way beside
- * it that needs no camera.
+ * only after a finger has touched the button, and closes it while another screen lies above. It also says its words aloud
+ * for whoever cannot read. Offer a second way beside it that needs no camera.
  */
 export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowProps) {
   const t = useText();
@@ -97,7 +99,15 @@ export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowPro
     if (useSession.getState().role === 'kid' && !(await askOnce())) return;
     services.device.openSettings();
   }
-  const useful = said !== undefined || camera === 'granted' || camera === 'unasked';
+  const buttons = {
+    why: { label: t('shell.scan.open'), icon: 'sign-camera', busy: asking, onPress: () => void ask() },
+    locked: { label: t('shell.scan.settings'), icon: 'sign-unlock', onPress: () => void unlock() },
+    stuck: { label: t('common.button.tryAgain'), icon: 'sign-again', onPress: () => void again() },
+  } as const satisfies Record<string, ButtonProps>;
+  const shut = camera && camera !== 'granted' ? SHUT[camera] : null;
+  /** Nobody can point anything at a window that is locked or does not open. */
+  const points = camera === 'granted' || shut === 'why';
+  useSaid(said ?? (shut ? t(`shell.scan.${shut}`) : slow ? tip : camera ? hint : null));
 
   const wide = Math.floor(Math.min(Math.max(SIDE, width / 2), width - 2 * SPACE.normal));
   const side = Math.floor(Math.min(wide, height * share(height)));
@@ -113,31 +123,12 @@ export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowPro
       ) : (
         <View style={[styles.window, styles.shut, { width: wide, minHeight: side }]}>
           <Stitches colour={colours.stitch} inset={10} />
-          {camera === 'unasked' ? (
-            <Shut
-              text={t('shell.scan.why')}
-              button={{
-                label: t('shell.scan.open'),
-                icon: 'sign-camera',
-                busy: asking,
-                onPress: () => void ask(),
-              }}
-            />
-          ) : camera === 'denied' ? (
-            <Shut
-              locked
-              text={t('shell.scan.locked')}
-              button={{
-                label: t('shell.scan.settings'),
-                icon: 'sign-unlock',
-                onPress: () => void unlock(),
-              }}
-            />
-          ) : camera === 'unavailable' || camera === 'stuck' ? (
-            <Shut
-              text={t('shell.scan.stuck')}
-              button={{ label: t('common.button.tryAgain'), icon: 'sign-again', onPress: () => void again() }}
-            />
+          {shut ? (
+            <>
+              <Lens locked={shut === 'locked'} />
+              <Words align="center">{t(`shell.scan.${shut}`)}</Words>
+              <Button {...buttons[shut]} />
+            </>
           ) : camera ? (
             <Lens />
           ) : null}
@@ -145,7 +136,7 @@ export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowPro
       )}
       <View style={styles.below}>
         {/* both have their place from the beginning, so nothing jumps under a finger */}
-        <Words kind="strong" align="center" style={{ opacity: useful ? 1 : 0 }} aria-hidden={!useful}>
+        <Words kind="strong" align="center" style={{ opacity: said || points ? 1 : 0 }} aria-hidden={!(said || points)}>
           {said ?? hint}
         </Words>
         <Words align="center" color="soft" style={{ opacity: slow ? 1 : 0 }} aria-hidden={!slow}>
@@ -155,19 +146,6 @@ export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowPro
     </View>
   );
 }
-
-interface ShutProps {
-  locked?: boolean;
-  text: string;
-  button: ButtonProps;
-}
-const Shut = ({ locked = false, text, button }: ShutProps) => (
-  <>
-    <Lens locked={locked} />
-    <Words align="center">{text}</Words>
-    <Button {...button} />
-  </>
-);
 
 const Lens = ({ locked = false }: { locked?: boolean }) => (
   <View>

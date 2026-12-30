@@ -81,12 +81,16 @@ try it by hand once. By hand it will be forgotten. After this task every push pr
 - `apps/server/test/accounts/leaving.test.ts:89` once: friends with the same time come in another order. Say an order in the query, or compare without one
 
 ## Where it stands
-**Works (11:55 UTC on 30 December):**
-- The job `database` in `ci.yml` runs on the shared branch and is green when nobody's half of something else is on its way: runs 52741268273, 52741892129 and 52742475134, each 1,322 tests passed and none skipped, among them the three "on a real PostgreSQL". Three minutes in all.
-- `db.test.ts`: two transactions are open at the same moment, a real deadlock ends well, and whoever waits is counted. `orders.test.ts`: the month belongs to the family, also when four orders arrive at once. `tables.test.ts`: both places are repaired.
-- The README of the server, `ARCHITECTURE.md` and `e2e/support/stand.mjs`.
+**Works (12:20 UTC on 30 December):**
+- The job `database` in `ci.yml` runs on the shared branch, three to four minutes each time, and is green when nobody's half of something else is on its way: 52741268273 was the first one, and by 12:04 UTC eight were green, with 1,322 tests passed and none skipped, among them the three "on a real PostgreSQL".
+- `db.test.ts`: two transactions are open at the same moment, a real deadlock ends well, and whoever waits is counted. `orders.test.ts`: the month belongs to the family, also when four orders arrive at once. `tables.test.ts`: both places from below are repaired.
+- The README of the server, `ARCHITECTURE.md` and `e2e/support/stand.mjs`. Tried with a server that stands beside a `.env` with a foreign `DATABASE_URL`: before it went there, with the empty one it does not.
+- The fast check of everybody no longer waits for a slow server of Ubuntu: run 52738517346 hung for 40 minutes in the download of ffmpeg, and all others behind it. Now it gives up after four minutes and goes on with the tests.
 
-**Next step:** every test against a slow and moody network (each question and each notice waits a random time), because it finds what a slower machine of GitHub would find by luck. The first run found one more in `tables.test.ts`. Then the number of the last run into the journal, `npm run check`, done.
+**All tests against a slow and moody network**, in which each question and each notice waits a random time (a setup file outside of this folder, which changes `pg`): 1,330 of 1,331 green. That found three tests which a slower machine would have turned red by luck, all three repaired: "comes with the next step of anybody"
+(`family-jar.test.ts`), "keeps the chair for three minutes" and "notices a friendship that ends while somebody sits down" (`tables.test.ts`). None of them was a mistake of the server: each began before the news of what came before had arrived, or waited for a message that it had already heard.
+
+**Next step:** the number of the last run into the journal, `npm run check`, done.
 
 **Decided, each with its reason:**
 - *A line is broken on purpose only in memory, never in this folder*: about twelve people work here, and every few minutes a script pushes what lies there. A plugin of Vite changes the text of the file while the tests load it.

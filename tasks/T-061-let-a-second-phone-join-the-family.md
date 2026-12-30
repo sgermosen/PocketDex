@@ -108,6 +108,7 @@ seen by a camera.
 - **Who came in with the last code is said before there is a new one** (`Arrival.remember`): "New code" forgot about them, and they counted as somebody who has always been there.
 - **A full table says so before three pages are filled in**, also behind *Add a child* on the page of the account.
 - **Four-year-olds hear *Who do you want to be?***: it is the one page of this way that belongs to the child.
+- **Until somebody has answered it, the child stays who it was** (`become` in `joining.tsx`). An app that was closed on this page opened with the name and the face from the table, nobody had asked, and no dice ever finds a lost name again.
 - *Go on with the other phone?* asks grown-ups only: the server calls every child's address confirmed.
 - **"Back" is no trap while the camera still points at the code** (`LastCode` in `ReadCode.tsx`). A real camera reads a picture several times a second, the one of the tests only when it is told to: so nobody had seen that "back" and *Another code* led forward again at once.
   A code leads on by itself the first time. After that the page says *This is the code from before*, and *Next* leads on. The same for a grown-up who comes back from the page of the account.

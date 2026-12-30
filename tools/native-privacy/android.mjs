@@ -9,7 +9,12 @@ const SCRIPT = 'assets/index.android.bundle';
 /** What a phone with a processor of 64 bit loads. Older phones have small memory pages for ever. */
 const LIBRARY = /^lib\/arm64-v8a\/.+\.so$/;
 const LOCATION = /\.ACCESS_\w*LOCATION$/;
-const FEATURES = 'NOT_NEEDED in apps/mobile/plugins/family-game.ts';
+const PLUGIN = 'apps/mobile/plugins/family-game.ts';
+const FEATURES = `NOT_NEEDED in ${PLUGIN}`;
+const BACKUPS = 'apps/mobile/plugins/backup-rules.ts';
+/** What else hides a game in Google Play or cannot be installed everywhere. An app that says nothing about screens names all four of them here. */
+const FILTERS =
+  /^(?:(?:maxSdkVersion|uses-library|uses-native-library|uses-configuration|compatible-screens|supports-gl-texture):.*|supports-screens:(?! 'small' 'normal' 'large' 'xlarge'$).*)$/gm;
 
 function permissionProblems(asked, rules) {
   if (!asked.length)
@@ -33,7 +38,7 @@ function storeProblems({ badging, manifest }, rules, link) {
   const version = (name) => badging.match(new RegExp(`^(?:${name})Version:'([^']+)'`, 'm'))?.[1];
   const openGl = Number(badging.match(/uses-gl-es: '(0x[0-9a-f]+)'/)?.[1] ?? 0);
   // also what the system concludes from a permission stands here as needed
-  const needed = [...badging.matchAll(/^\s*uses-feature: name='([^']+)'/gm)].map(([, name]) => name);
+  const needed = [...badging.matchAll(/^\s*uses-feature(?:-sdk-23)?: name='([^']+)'/gm)].map(([, name]) => name);
   return [
     ...decided('starts from API level', version('sdk|minSdk'), rules.minSdk, `minSdkVersion in ${CONFIGURATION}`),
     ...decided('is made for API level', version('targetSdk'), rules.targetSdk, 'an update of React Native changes it'),
@@ -41,6 +46,10 @@ function storeProblems({ badging, manifest }, rules, link) {
     ...needed
       .filter((name) => !(name in rules.features))
       .map((name) => `needs ${name}, so phones without it do not find the game: add it to ${FEATURES}`),
+    ...(badging.match(FILTERS) ?? []).map(
+      (line) =>
+        `is not for every phone (${line}), and the others do not find it: take that out of its manifest in ${PLUGIN}`,
+    ),
     ...(says(manifest, 'com.google.ar.core', 'optional')
       ? []
       : [
@@ -85,10 +94,17 @@ export function androidProblems({ permissions, manifest, badging, classes, scrip
   }
   for (const [name, why] of Object.entries(rules.mustBeOff))
     if (!says(manifest, name, 'false')) problems.push(`does not switch off ${name} (${why}): ${CONFIGURATION}`);
-  if (/android:allowBackup[^\n]*=true/.test(manifest))
-    problems.push(`lets the system copy its data to a cloud backup: allowBackup in ${CONFIGURATION}`);
+  // who says nothing allows it
+  if (!/android:allowBackup[^\n]*=false/.test(manifest))
+    problems.push(`lets the system copy its data to a cloud backup: allowBackup in ${BACKUPS}`);
+  if (!/android:dataExtractionRules[^\n]*=@/.test(manifest))
+    problems.push(`lets Android 12 copy its data to another phone: dataExtractionRules in ${BACKUPS}`);
   if (/android:usesCleartextTraffic[^\n]*=true/.test(manifest))
     problems.push(`allows connections without encryption: usesCleartextTraffic in ${CONFIGURATION}`);
+  if (/android:networkSecurityConfig/.test(manifest))
+    problems.push(
+      `has rules of its own for connections (networkSecurityConfig), and with them usesCleartextTraffic counts no more: ${TAKE_IT_OUT}`,
+    );
   if (/android:debuggable[^\n]*=true/.test(manifest))
     problems.push('can be debugged: only :app:assembleRelease makes a real one');
   return [
@@ -113,7 +129,9 @@ export function withoutLocationProblems(manifest, { android }) {
 
 /** For the person who looks at a green build and ticks the list. */
 export const androidFacts = ({ badging, libraries }) => [
-  ...badging.split('\n').filter((line) => /^\s*(package:|\w*[sS]dkVersion:|uses-)/.test(line)),
+  ...badging
+    .split('\n')
+    .filter((line) => /^\s*(package:|\w*[sS]dkVersion:|uses-|supports-|compatible-screens:)/.test(line)),
   ...libraries.map(
     ({ name, align, place }) => `${name}: pages of ${align}, ${place === null ? 'packed' : `at ${place}`}`,
   ),

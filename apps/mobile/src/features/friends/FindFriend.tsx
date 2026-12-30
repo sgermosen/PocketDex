@@ -7,7 +7,7 @@ import { ScanWindow } from '../../services/scanner/index.ts';
 import { useGame, useSession } from '../../state/index.ts';
 import { useFriends } from '../../state/people.ts';
 import type { IconName } from '../../ui/index.ts';
-import { Button, EmptyState, FirstMoments, feel, Icon, Page, useSaid, useText } from '../../ui/index.ts';
+import { Button, EmptyState, FirstMoments, feel, Icon, Page, useText } from '../../ui/index.ts';
 import type { Outcome } from './friends.ts';
 import { mayTryAgain, outcomeOf, readCode, whyNot } from './friends.ts';
 import { OtherPhone } from './OtherPhone.tsx';
@@ -153,9 +153,6 @@ interface LookingProps {
 }
 function Looking({ step, note, letter, onType }: LookingProps) {
   const t = useText();
-  const hint = t('friends.find.hint');
-  const said = step === 'sending' ? t('common.network.loading') : note?.text;
-  useSaid(said ?? hint);
   return (
     <Page
       title={t('friends.find.title')}
@@ -186,7 +183,12 @@ function Looking({ step, note, letter, onType }: LookingProps) {
         )
       }
     >
-      <ScanWindow hint={hint} said={said} onCode={(text) => letter(text)} paused={step !== null} />
+      <ScanWindow
+        hint={t('friends.find.hint')}
+        said={step === 'sending' ? t('common.network.loading') : note?.text}
+        onCode={(text) => letter(text)}
+        paused={step !== null}
+      />
       <OtherPhone />
     </Page>
   );

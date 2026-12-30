@@ -6,6 +6,7 @@ import { complaints } from './support/friendly.ts';
 import type { Game, Size } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { takeTime } from './support/meet.ts';
+import { listen } from './support/voice.ts';
 
 const LANGUAGES = ['en', 'es'] as const;
 const openPage = (game: Game, page: string): Promise<void> =>
@@ -19,7 +20,11 @@ const lookAway = (game: Game, away: boolean): Promise<void> =>
   }, away);
 
 test('the window of the scanner knows everything that can happen to a camera', async ({ game }) => {
+  const said = await listen(game);
+  /** Whoever cannot read hears what the window shows. */
+  const hears = (words: RegExp) => expect.poll(async () => (await said()).at(-1)).toMatch(words);
   await game.open();
+  await game.do((g) => g.stores.device.getState().change({ readAloud: true }));
   const scanner = game.page.getByTestId('code-scanner');
   const hint = game.text('Hold a code in front of it');
 
@@ -28,16 +33,19 @@ test('the window of the scanner knows everything that can happen to a camera', a
   await openPage(game, 'pieces/scanner');
   await expect(game.text('No picture is kept, and none leaves the phone.')).toBeVisible();
   await expect(scanner).toHaveCount(0);
+  await hears(/^To read the code this phone looks through its camera\./);
   await game.picture('asks', { also: ['small', 'tablet'] });
   // twenty seconds are one second from now on
   await takeTime(game, 0.05);
   await game.tap('Open the camera');
   await expect(scanner).toBeVisible();
+  await expect.poll(said).toContain('Hold a code in front of it');
 
   // a while without a code, then one that stays in front of the camera
   const tip = game.text('Hold it a hand’s width away.');
   await expect(tip).toHaveCSS('opacity', '0');
   await expect(tip).toHaveCSS('opacity', '1');
+  await hears(/^Hold it a hand’s width away\./);
   await takeTime(game, 1);
   await game.picture('looks', { also: ['small', 'tablet'] });
   expect(await game.do((g) => g.scan('https://example.com/a-stranger'))).toBe(true);
@@ -57,6 +65,7 @@ test('the window of the scanner knows everything that can happen to a camera', a
   await openPage(game, 'pieces/scanner');
   await expect(game.control('Open the settings')).toBeVisible();
   await expect(hint, 'there is nothing to point').toHaveCSS('opacity', '0');
+  await hears(/^The camera is locked for this app\.$/);
   await game.picture('locked', { also: ['small'] });
   // a child goes there with its grown-up, everybody else at once
   const visits = () => game.do((g) => g.diary().opened.length);
@@ -86,6 +95,7 @@ test('the window of the scanner knows everything that can happen to a camera', a
   await openPage(game, 'pieces/scanner');
   await expect(game.text('The camera does not open right now.')).toBeVisible();
   await expect(hint).toHaveCSS('opacity', '0');
+  await hears(/^The camera does not open right\snow\.$/);
   await game.picture('stuck', { also: ['small'] });
   await game.tap('Try again');
   await expect(game.control('Try again')).toHaveCount(0);

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the app on the running emulator, starts it, takes pictures, opens an invitation and fails when it stumbles, crashes or asks no grown-up.
+# Installs the app on the running emulator, starts it, takes pictures, opens an invitation and fails when it stumbles, crashes, ends or asks no grown-up.
 set -euo pipefail
 mkdir -p smoke
 apk=$(ls apps/mobile/android/app/build/outputs/apk/release/*.apk | head -1)
@@ -75,7 +75,7 @@ fi
 # a painted sky is not enough: the app hides a broken 3D engine kindly (apps/mobile/src/nav/Backdrop.tsx)
 grep -q "Acquired sRGB framebuffer" smoke/logcat.txt || { echo "--- the 3D view got no surface"; exit 1; }
 grep -q "Status: ok" smoke/link.txt || { echo "--- the app does not open its own links: scheme in apps/mobile/app.config.ts"; exit 1; }
-{ [ -n "$first" ] && [ "$same" = "$first" ]; } || { echo "--- the app has ended before the first invitation or with it, and the link has started it again"; exit 1; }
+{ [ -n "$first" ] && [ "$same" = "$first" ]; } || { echo "--- the app has ended before the first invitation or with it: process ${first:-none} before, ${same:-none} after"; exit 1; }
 [ -n "$second" ] || { echo "--- the app is no longer running"; exit 1; }
 [ "$before" = nothing ] || { echo "--- something that looks like the question was there before the first invitation (${before:-no picture}): smoke/3-later.png"; exit 1; }
 [ "$asked" != badly ] || { echo "--- a button takes all the room there is and squeezes the question: Layout in apps/mobile/src/ui/controls/Toy.tsx"; exit 1; }

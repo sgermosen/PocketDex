@@ -94,13 +94,23 @@ describe('the check of the finished iPhone app', () => {
   });
 
   it('refuses questions that nobody has decided on, background work, open connections and trackers', () => {
-    expect(withPlist({ NSContactsUsageDescription: 'x' }).join()).toContain('asks for NSContactsUsageDescription');
+    const questions = ['NSContactsUsageDescription', 'NFCReaderUsageDescription'];
+    for (const key of [...questions, 'NSLocationTemporaryUsageDescriptionDictionary'])
+      expect(wrongIn(withPlist({ [key]: 'x' }))).toEqual([`asks for ${key}`]);
     expect(wrongIn(withPlist({ UIBackgroundModes: ['location'] }))).toEqual(['works in the background (location)']);
-    expect(wrongIn(withPlist({ NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } }))).toEqual([
-      'allows connections without encryption',
-    ]);
     const frameworks = ['/System/Library/Frameworks/AdSupport.framework/AdSupport'];
     expect(wrongIn(check({ frameworks }))).toEqual(['contains AdSupport']);
+  });
+
+  it('refuses every way around the encryption, and not what Expo allows for devices in the same Wi-Fi', () => {
+    const allows = (rules: Record<string, unknown>) => wrongIn(withPlist({ NSAppTransportSecurity: rules }));
+    expect(allows({ NSAllowsArbitraryLoads: false, NSAllowsLocalNetworking: true })).toEqual([]);
+    for (const rule of [
+      { NSAllowsArbitraryLoads: true },
+      { NSAllowsArbitraryLoadsInWebContent: true },
+      { NSExceptionDomains: { 'example.org': { NSExceptionAllowsInsecureHTTPLoads: true } } },
+    ])
+      expect(allows(rule)).toEqual([`allows connections without encryption (${Object.keys(rule)[0]})`]);
   });
 
   it('finds trackers that were built into the program itself', () => {

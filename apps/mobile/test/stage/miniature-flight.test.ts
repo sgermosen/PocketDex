@@ -3,6 +3,7 @@ import type { Shot } from '../../src/stage/camera/shots.ts';
 import {
   fogIn,
   hazeAt,
+  isLow,
   isThrough,
   shotOnWay,
   VEIL_S,
@@ -106,6 +107,18 @@ describe('the way through the glass', () => {
       expect(begins).toBeGreaterThan(radiusM * 2.5);
       const [, ends] = hazeAt(Math.min(...above), radiusM, glass);
       expect(ends).toBeLessThan(200);
+    }
+  });
+
+  it('brings the shadows of the streets while everything still moves', () => {
+    for (const flight of flights) {
+      const low = frames(flight).map(({ distance }) => isLow(distance, flight.glass));
+      const down = flight.from.distance > flight.to.distance;
+      expect(low[0]).toBe(!down);
+      expect(low.at(-1)).toBe(down);
+      expect(low.filter((is, i) => i > 0 && is !== low[i - 1])).toHaveLength(1);
+      // the camera stands still at both ends
+      expect(low.filter(Boolean).length / 60).toBeGreaterThan(0.5);
     }
   });
 
