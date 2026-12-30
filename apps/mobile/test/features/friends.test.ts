@@ -16,6 +16,7 @@ import {
   shake,
   treatsOf,
 } from '../../src/features/friends/gifts.ts';
+import { createHands, handsOf } from '../../src/features/friends/hands.ts';
 import { inviteLink } from '../../src/nav/invite.ts';
 
 const en = createTranslator('en');
@@ -130,7 +131,9 @@ describe('a no of the server', () => {
   it('has the words of all pages for everything else', () => {
     expect(said('offline', 0)).toBe(en('problems.offline'));
     expect(said('slowDown', 429)).not.toContain('slowDown');
-    expect(whyNot(es, new NetError('code', 'For developers', 404))).toBe('Nadie tiene este código. Mira la imagen otra vez.');
+    expect(whyNot(es, new NetError('code', 'For developers', 404))).toBe(
+      'Nadie tiene este código. Mira la imagen otra vez.',
+    );
   });
 });
 
@@ -201,6 +204,76 @@ describe('a parcel', () => {
   });
   it('stays open, whatever comes', () => {
     for (const late of ['shake', 'answer', 'problem'] as const) expect(opening('open', late)).toBe('open');
+  });
+});
+
+describe('the parcel in the hands', () => {
+  const parcel: GiftInfo = {
+    id: 'g1',
+    from: { playerId: 'p2', nickname: 'Kind Kite' },
+    emote: 'hi',
+    grants: [],
+    createdAt: 0,
+  };
+  /** A server that answers when the test says so. */
+  function withServer() {
+    const waiting: { id: string; answer(): void; refuse(error: unknown): void }[] = [];
+    const hands = createHands(
+      (id) => new Promise((answer, refuse) => waiting.push({ id, answer: () => answer(null), refuse })),
+    );
+    const settle = () => new Promise((done) => setTimeout(done, 0));
+    return { hands, waiting, settle, now: (playerId = 'me') => handsOf(hands.store.getState(), playerId) };
+  }
+
+  it('asks the server once, with the first shake, however often it is shaken', async () => {
+    const { hands, waiting, settle, now } = withServer();
+    for (let i = 0; i < 4; i++) hands.shake('me', parcel);
+    expect(waiting.map(({ id }) => id)).toEqual(['g1']);
+    expect(now().state).toBe('wait');
+    waiting[0]!.answer();
+    await settle();
+    expect(now()).toMatchObject({ state: 'open', parcel });
+  });
+
+  it('is still there with loose paper when somebody has left after the first shake', async () => {
+    const { hands, waiting, settle, now } = withServer();
+    hands.shake('me', parcel);
+    waiting[0]!.answer();
+    await settle();
+    expect(now()).toMatchObject({ state: 'ready', parcel });
+    hands.shake('me', parcel);
+    expect(now().state).toBe('open');
+    hands.putAway(parcel.id);
+    expect(now()).toMatchObject({ parcel: null, state: 'closed' });
+    expect(lyingThere([parcel], now().away)).toEqual([]);
+  });
+
+  it('is closed again when the postman sleeps, says why, and asks anew at the next shake', async () => {
+    const { hands, waiting, settle, now } = withServer();
+    const offline = new NetError('offline', 'For developers');
+    hands.shake('me', parcel);
+    waiting[0]!.refuse(offline);
+    await settle();
+    expect(now()).toMatchObject({ state: 'closed', error: offline, parcel });
+    hands.shake('me', parcel);
+    expect(now()).toMatchObject({ state: 'loose', error: null });
+    expect(waiting).toHaveLength(2);
+  });
+
+  it('is put away without a word when the friendship has ended in the meantime', async () => {
+    const { hands, waiting, settle, now } = withServer();
+    hands.shake('me', parcel);
+    waiting[0]!.refuse(new NetError('notFound', 'For developers', 404));
+    await settle();
+    expect(now()).toMatchObject({ parcel: null, error: null });
+    expect(now().away.has(parcel.id)).toBe(true);
+  });
+
+  it('is never seen by somebody else on the same phone', () => {
+    const { hands, now } = withServer();
+    hands.shake('me', parcel);
+    expect(now('sister')).toMatchObject({ parcel: null, state: 'closed' });
+    expect(now('me').parcel).toBe(parcel);
   });
 });
 

@@ -5,10 +5,12 @@ phase: 2
 tier: opus
 size: M
 area: tools
-status: open
+status: taken
+since: 2026-12-30 03:31
+by: 2026-12-29-a
 needs: [T-261]
-files: [.github/workflows/native.yml, .github/scripts/ios-parade.sh (new), .github/scripts/pictures-to-log.py]
-verify: bash -n .github/scripts/ios-parade.sh
+files: [tools/parade-iphone.mjs (new), tools/look.mjs, .github/workflows/look.yml, .github/workflows/native.yml, tools/test/look.test.ts, AGENTS.md]
+verify: npx vitest run --project tools look
 parts: []
 ---
 
@@ -17,14 +19,16 @@ parts: []
 built, so what a simulator shows is the first look that anybody gets.
 
 ## How it works
-- The app for the simulator is a folder. `main.jsbundle` in it is exchanged for one with `EXPO_PUBLIC_HARNESS=1` and `EXPO_PUBLIC_PARADE`, then the app is signed again without a name (`codesign --force --sign -`). That takes one minute, a second build with Xcode a quarter of an hour
-- The app shows itself with `apps/mobile/src/debug/parade.ts` of T-261 and says `PARADE photo <name>` in the log. `log stream` with the subsystem `com.facebook.react.log` hears it
-- It runs in `native.yml` behind the first start, which stays as it is: a store build must start without any of this
+- `npm run look -- iphone -g "garden|encounter"`, the same command as for Android with another word
+- The app for the simulator is a folder. "Native apps" keeps it (`mirabrilla-ios-simulator`). `main.jsbundle` in it is exchanged for one with `EXPO_PUBLIC_HARNESS=1` and `EXPO_PUBLIC_PARADE`, then the app is signed again without a name
+  (`codesign --force --sign -`). That takes two minutes, a build with Xcode a quarter of an hour
+- The app shows itself with `apps/mobile/src/debug/parade.ts` of T-261 and says `PARADE photo <name>`. `log stream` with the subsystem `com.facebook.react.log` hears it
+- Pictures and models are files in that folder, so new ones go in with the bundle. On Android they cannot (T-261)
 
 ## Steps
-1. `ios-parade.sh`: bundle (`npx expo export:embed --platform ios --dev false --reset-cache`), compile it with the Hermes compiler of the app, exchange, sign, install, start, take pictures, tell what the engine complained about.
-2. A step in `native.yml` behind "Start it once", also when that one was red.
-3. `pictures-to-log.py` prints the pictures of the parade too.
+1. `tools/parade-iphone.mjs --pack` (bundle, compile, exchange, sign) and `--play` (simulator, start, pictures, what the engine complained about).
+2. `look.yml`: a job `iphone` for the wish of that name, on the machine that `IOS_RUNNER` names. `look.mjs` sends it there.
+3. One line under *Commands* in `AGENTS.md`.
 4. Look at each picture beside the one of the browser and the one of Android. What is different becomes a task or a line in the task of its owner.
 
 ## Easy to get wrong
@@ -37,4 +41,5 @@ built, so what a simulator shows is the first look that anybody gets.
 - [ ] Every picture was compared, and every difference is written down
 
 ## Where it stands
-Waits for `apps/mobile/src/debug/parade.ts` of T-261. The script can be written before.
+**In work** since 03:31 UTC. `tools/parade-iphone.mjs` is written. **Missing:** the first app in the store of GitHub (run 52671161532 makes it), the job in `look.yml` and the word in `look.mjs`. Both files are in the hands of T-261 (page 2026-12-30-a) until its first run was green.
+Decided: a look of its own instead of a step in `native.yml`, because then it can be repeated within minutes, by both accounts, without a build.

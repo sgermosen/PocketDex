@@ -99,7 +99,8 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 ## Seen on GitHub
 Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: seven games are green, also the pictures with a negative size are gone. Still red: "a game waits while something else lies over it" (`e2e/games.spec.ts:110`): "Rest a finger here" is never found (`e2e/support/games.ts:87`), four and a
 half minutes.
-Repaired: the test laid the settings over the game, and that screen (T-073) does not exist yet, so its "back" closed the game itself. It takes a page of the gallery now and looks whether the game is really covered.
+Repaired: the test laid the settings over the game, and that screen (T-073) does not exist yet, so its "back" closed the game itself. It takes a page of the gallery now and looks whether the game is really covered. Then it
+found a real fault, see *A screen that wakes up* below.
 Run 52661397443 (commit `a2a0556`, 02:16 UTC) was red at the same place, but it still had the old test. All other games are green there.
 
 ## Where it stands
@@ -158,5 +159,10 @@ All eight were looked at on 320, 390 and 820 points, normal, big and calm, in bo
 - **Calm motion:** feet lift only a quarter, and what bursts lights up and fades instead of flying
 - **A sentence of Wick has at most two lines** on 320 points, in both languages, and no last word stands alone
 - **statue** hides behind a Mist of 1 instead of 0.9: with less the edge of the painted friend shone through, and the two eyes promise that nobody can be seen
+- **The glove is seen with its whole hand** (`glove.ts`): at the lower edge its finger points up to a quarter of its size higher, which is still at the same thing. The edge of the screen cut its wrist off in three games
+- **A screen that wakes up drew a picture that was thrown away.** When something lies over a screen, it sleeps (React's `Activity`), and Skia deletes the pictures of its canvases. In the browser Skia then draws the old one once more, and
+  the whole screen stumbled. It was found by "a game waits while something else lies over it", but it concerned every screen with Mist or stars on it. `src/fx/forget-pictures.ts`, called in `boot.ts`, lets each canvas forget its
+  picture when it falls asleep: one place for all canvases, also for those that are still to come. On phones
+  the picture belongs to the view and stays with it (`Container.native.ts` of Skia; read, not tried on a phone)
 - **The browser test holds the time.** The games count drawn frames, and a busy computer draws few of them, so a hand that plays in real time would sometimes fail. `holdTime` stops the clock of the page, `pass` lets it run in exact
   portions, and the real mouse plays in between. The hands watch what is shown (`game-shows-<n>`) and repeat it like a child, so they also work in a real meeting, where nobody knows the seed

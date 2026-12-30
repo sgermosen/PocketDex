@@ -153,6 +153,17 @@ describe('moving a guest into a family account', () => {
     expect(adopt(p.state).personal).toEqual([]);
   });
 
+  it('keeps a walking goal that was fitted to the own legs, but a family has one goal for everybody', () => {
+    const p = played();
+    p.set((s) => {
+      for (const q of [...s.quests.walk, ...s.quests.family])
+        if (q.objective.kind === 'walk') q.objective = { kind: 'walk', meters: 600 };
+    });
+    const { walk, family } = adopt(p.state, p.now).quests;
+    expect(walk.find((q) => q.id === 'walk')?.objective).toEqual({ kind: 'walk', meters: 600 });
+    expect(family).toMatchObject([{ id: 'family-walk', objective: { kind: 'walk', meters: 2000 } }]);
+  });
+
   it('takes the board of a running festival, never of an invented one', () => {
     const p = new Play({ now: '2026-12-24T12:00:00Z' }).outside();
     p.walk(300);
