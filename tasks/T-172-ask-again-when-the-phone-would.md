@@ -27,7 +27,7 @@ The same happens to the steps after a single *Don't allow*. The camera had this 
 1. `steps.ts` and `location.ts` answer with `permissionOnTouch`. `permissionOf` stays for the reminders.
 2. `start(mode, { ask: boolean })` in the store: with `ask: false` it takes `'unasked'` as `'denied'` and never calls `request()`.
 3. `useSensors`: the first start of a walk asks, once. `again()`, which runs whenever the app comes back to the front, starts with `ask: false`. `choose` in `useWay` is a touch, so it asks.
-4. While somebody said "no" but the phone would ask again, the big button of `WaysOut` is *"Ask once more"* / *"Pregunta otra vez"* (`choose(mode)`), and the settings stay the quiet way below it. When it would not: as today.
+4. While somebody said "no" but the phone would ask again, the big button of `WaysOut` is *"Ask once more"* / *"Preguntar otra vez"* (`choose(mode)`), and nobody needs the settings of the phone yet. When it would not: as today.
 5. The live map has words of its own. Today it says *"The phone asks if I may feel your steps"* and *"I cannot feel your steps"* while it is about the position: *"The phone asks if the map may see where we are."* and *"The map cannot see where we are."*, with the sign `map` instead of `steps`.
 
 ## Easy to get wrong
@@ -41,4 +41,9 @@ The same happens to the steps after a single *Don't allow*. The camera had this 
 - [ ] `npm run check` is green.
 
 ## Where it stands
-Just started.
+**Works, with unit tests** (`world-loop`, `permission`, `simulation`, `globe`): all five steps. `start(mode, { ask })` keeps in `askable` whether one touch would bring the question of the phone back. `simulation.setPermission(which, permission, answer)` is a phone that says
+"no, but ask me again", `diary.asked` counts its questions.
+**Different from the plan:** *who* asks at the beginning of a walk. `useSensors` begins to listen also after a new start of the app in the middle of a walk, and that is not the first start of a walk. So a walk only asks by itself while it is younger than two minutes
+(`hasJustBegun`); later the big button *Ask once more* does it. The words for the live map are `home.trouble.place`.
+**In work:** two browser tests in `e2e/globe.spec.ts` with pictures of both modes (`ask-again`, `ask-again-for-the-map`).
+**Next step:** play them, look at the pictures in both languages, then `done`.

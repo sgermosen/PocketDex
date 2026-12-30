@@ -62,14 +62,34 @@
       ]
     },
     {
-      "id": "armR", "bone": "body", "joint": true, "at": [0, 1.3, 0.06], "move": ["sway", 8, 0.4], "shape": "tube",
-      "path": [[0, 0, 0], [0.16, 0.1, 0.14], [0.34, 0.26, 0.16]], "r": [0.08, 0.075, 0.1], "c": ["g", "m"],
-      "mat": "jelly", "nu": 14
+      "id": "armR", "bone": "body", "joint": true, "at": [-0.3, 1.5, 0.02], "move": ["sway", 8, 0.4], "shape": "tube",
+      "path": [[0, 0, 0], [0.24, -0.03, 0.16], [0.46, 0.06, 0.24], [0.6, 0.24, 0.24]], "r": [0.12, 0.09, 0.08, 0.11],
+      "c": ["g", "m"], "mat": "jelly", "nu": 14
     },
     {
-      "id": "armL", "bone": "body", "joint": true, "at": [-0.72, 1.62, 0], "move": ["sway", 8, 0.4, 0.5],
-      "shape": "tube", "path": [[0, 0, 0], [-0.2, 0.02, 0.06], [-0.34, 0.2, 0.1]], "r": [0.08, 0.075, 0.1],
-      "c": ["g", "m"], "mat": "jelly", "nu": 14
+      "id": "armL", "bone": "body", "joint": true, "at": [-0.6, 1.52, -0.08], "move": ["sway", 8, 0.4, 0.5],
+      "shape": "tube", "path": [[0, 0, 0], [-0.24, -0.04, 0.1], [-0.42, 0.06, 0.16], [-0.52, 0.26, 0.18]],
+      "r": [0.12, 0.09, 0.08, 0.11], "c": ["g", "m"], "mat": "jelly", "nu": 14
+    },
+    {
+      "id": "cheekFin", "mirror": false, "bone": "head", "at": [0.4, 2.02, 0.16], "rot": [0, -24, -72],
+      "move": ["flap", 10, 0.6],
+      "parts": [
+        {
+          "shape": "slab", "out": "shell", "petals": 4, "size": [0.36, 0.34], "depth": 0.06, "bevel": 0.024,
+          "at": [0, 0.12, 0], "c": ["o-4", "y"], "mat": "satin", "nu": 30
+        }
+      ]
+    },
+    {
+      "id": "cheekFinL", "mirror": false, "bone": "head", "at": [-0.27, 2, 0.22], "rot": [0, 24, 78],
+      "move": ["flap", 10, 0.6, 0.3],
+      "parts": [
+        {
+          "shape": "slab", "out": "shell", "petals": 4, "size": [0.36, 0.34], "depth": 0.06, "bevel": 0.024,
+          "at": [0, 0.12, 0], "c": ["o-4", "y"], "mat": "satin", "nu": 30
+        }
+      ]
     }
   ],
   "face": {

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedReaction, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { feel } from '../feel.ts';
@@ -43,11 +43,17 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
     away.value = open ? glide(0, calm, 'settle') : glide(own.value + 40, calm, 'settle', () => scheduleOnRN(gone));
   }, [open, calm, away, own, onGone]);
 
-  /** When it began to come up. */
-  const since = useRef(0);
-  useEffect(() => {
-    if (open) since.current = Date.now();
-  }, [open]);
+  /** When it could be seen for the first time. A slow phone needs a while until the first picture of it, and small fingers do not wait. */
+  const since = useRef(Number.POSITIVE_INFINITY);
+  const seen = (): void => {
+    since.current = Date.now();
+  };
+  useAnimatedReaction(
+    () => away.value < own.value * 0.3,
+    (up, before) => {
+      if (up && !before) scheduleOnRN(seen);
+    },
+  );
 
   const latest = useRef(open);
   latest.current = open;
