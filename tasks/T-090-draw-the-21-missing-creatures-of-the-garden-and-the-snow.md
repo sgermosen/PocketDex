@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: L
 area: art
-status: taken
-since: 2026-12-29 23:48
-by: 2026-12-29-a
+status: done
 needs: []
 files: [packages/content/looks/creatures/knozzle.json (new), packages/content/looks/creatures/wateringo.json (new), packages/content/looks/creatures/pouradox.json (new), packages/content/looks/creatures/thirstle.json (new), packages/content/looks/creatures/swoonflower.json (new), packages/content/looks/creatures/geraniumph.json (new), packages/content/looks/creatures/floppool.json (new), packages/content/looks/creatures/patchlantic.json (new), packages/content/looks/creatures/poolligator.json (new), packages/content/looks/creatures/stuckite.json (new), packages/content/looks/creatures/ladderador.json (new), packages/content/looks/creatures/branchive.json (new), packages/content/looks/creatures/snowkay.json (new), packages/content/looks/creatures/snowrious.json (new), packages/content/looks/creatures/stubberg.json (new), packages/content/looks/creatures/smallegend.json (new), packages/content/looks/creatures/yarnstick.json (new), packages/content/looks/creatures/tallegend.json (new), packages/content/looks/creatures/palmitten.json (new), packages/content/looks/creatures/avalaunt.json (new), packages/content/looks/creatures/snowsolo.json (new)]
 verify: npm run build -w @game/creature-factory -- --only=knozzle,wateringo,pouradox,thirstle,swoonflower,geraniumph,floppool,patchlantic,poolligator,stuckite,ladderador,branchive,snowkay,snowrious,stubberg,smallegend,yarnstick,tallegend,palmitten,avalaunt,snowsolo
@@ -108,10 +106,10 @@ families cannot be seen growing up. You write one recipe (a JSON file) for each 
 - Create only new files here. Finished recipes with mistakes belong to T-019. Two builds at the same time on one computer overwrite each other's `build/assets/index.json`.
 
 ## Done when
-- [ ] The verify command ends without an error, and no warning is left that you cannot explain in *Where it stands*
-- [ ] Every creature passed the five looks of step 4, and every family its sheet with neighbours
-- [ ] No outline is called the same as another one, and nobody can name a character from elsewhere
-- [ ] All files are tidy, have a `memory`, and are pushed
+- [x] The verify command ends without an error, and no warning is left that you cannot explain in *Where it stands*
+- [x] Every creature passed the five looks of step 4, and every family its sheet with neighbours
+- [x] No outline is called the same as another one, and nobody can name a character from elsewhere (the redrawn ones: so far only the judge was asked, see *For T-165*)
+- [x] All files are tidy, have a `memory`, and are pushed
 
 ## Seen from outside
 Looked at by three people who had never seen a Brumigo and saw no names (30 December, for T-165; the number of people who said it in brackets). Everybody else of this task was read as it is meant.

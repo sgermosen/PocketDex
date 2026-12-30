@@ -74,7 +74,7 @@ Full screen, creature in the middle, everything else at the edges. Music gets it
 1. **Meet.** Mist rolls in, something giggles. *"Somebody is in there."* Button for the real room (AR) when possible.
 2. **Feel.** Three big faces with one word each. The creature acts its feeling. Wrong face: Wick gives a hint, that face lies down. Grown-up line: *"How can you tell?"*
 3. **Soothe.** Three charms as toys (a cocoa mug, a paper boat, a flower...). The hint is about *needs*: *"Hot cocoa needs..."*. A treat may be added from a small tray.
-   Then the mini game of its feeling (15 to 25 s, one gesture, one sentence, one picture of the gesture). Result: charm lights circle the creature, Mist rolls away. Its
+   Then the mini game of its feeling (14 to 20 s, one gesture, one sentence, one picture of the gesture). Result: charm lights circle the creature, Mist rolls away. Its
    gauge is the Mist itself plus a small lantern row for the rounds, no numbers for children under seven.
 4. **Ribbon.** The shape glows on the glass, the finger draws light. **Duet:** two halves, two fingers. Too wobbly: *"Lovely. Once more, slowly."*
 5. **True colours.** One second of silence. The ribbon closes, the Mist bursts into sparks, colours run over the creature, it laughs and does its trick. The name appears

@@ -71,7 +71,7 @@ and far away from throw-a-ball games (see [`research/01`](research/01-references
 |---|---|---|---|
 | **Meet** | Stands still, sees it in 3D or in the real room (AR) | Hold the phone | Costs 1-3 Light by rarity |
 | **1 Feel** | "How does it feel?" picks one of 3 faces | Ask "how can you tell?" | Right first time: 20 Mist less. Wrong: a hint, no penalty |
-| **2 Soothe** | Picks one of 3 charms: what does it *need*? Then a 15-25 s mini game that fits its feeling | Read the hint, offer a treat | See formula |
+| **2 Soothe** | Picks one of 3 charms: what does it *need*? Then a 14-20 s mini game that fits its feeling | Read the hint, offer a treat | See formula |
 | **3 Ribbon** | Draws one shape on the glass | **Duet:** each draws one half | Never fails. If it is too wobbly it is drawn again |
 | **4 True colours** | Watches the burst, meets the creature, learns its moment | Answer the question together | Album page, rewards |
 

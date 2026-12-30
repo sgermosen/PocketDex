@@ -87,9 +87,11 @@ export function sysFamily(g: Engine, cmd: CommandOf<'sys.family'>): void {
   const others = Math.max(0, Math.floor(finite(cmd.others, 'others')));
   const board = g.s.quests;
   if (!Number.isInteger(cmd.number) || cmd.number < 0) fail('invalid', 'Unknown family quest');
-  // A family only goes on when the jar was full. A phone that had no network brings the last walk and the next week at
-  // once, and then nobody else ever heard that it was
-  if (cmd.number > board.familyNumber) for (const q of board.family) q.others = targetOf(q.objective);
+  // A family only goes on when the jar was full, in a later week. A phone that had no network brings the last walk and
+  // the next week at once, and then nobody else ever heard that it was. In the same week it is somebody who came to the
+  // family and has begun alone
+  const wasFull = cmd.number > board.familyNumber && cmd.week > board.familyWeek;
+  if (wasFull) for (const q of board.family) q.others = targetOf(q.objective);
   if (cmd.number !== board.familyNumber || !board.family.length) showFamilyQuest(g, cmd.number, cmd.week);
   board.familyWeek = cmd.week;
   for (const q of board.family) {

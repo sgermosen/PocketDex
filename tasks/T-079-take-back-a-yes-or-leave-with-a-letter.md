@@ -68,5 +68,11 @@ app with accounts. Whoever can read the letters of an address owns the account: 
 - [ ] A second agent has looked for a way to delete somebody else's child or account, and for a way to learn whether an address is known.
 - [ ] `npm run check` is green.
 
+**Seen from outside** (page 2026-12-29-a, 03:35 UTC, by the builder of T-078):
+- `docs/legal/{en,es}/delete-your-account.md:24` say that with two grown-ups the others keep playing. True only when the second one has confirmed the address: say so
+- `apps/server/test/adapters/mail.test.ts:66`: the comment "nobody deletes the address yet" is outdated since T-078
+- Whoever opens an account with a stranger's address can still make us write: four password links an hour (`accounts.ts`, `forgot`), and a new first letter every 13 days keeps the account. One budget for all letters to an address that nobody has confirmed closes it. No day limit for the
+  password letter alone: a stranger could then lock the owner out
+
 ## Where it stands
 Just started.

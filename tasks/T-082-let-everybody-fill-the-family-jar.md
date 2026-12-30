@@ -74,6 +74,9 @@ jar of the daughter, on every phone, without anybody doing anything for it. The 
 - [ ] A walk of an hour with four phones causes fewer than a hundred extra saves (count them in a test with the clock of the world)
 - [ ] `npm run status -- --details` no longer names the route, and `npm run check` is green
 
+**Seen from outside** (page 2026-12-29-a, 03:35 UTC, by the builder of T-078): `apps/server/src/services/families.ts:208`, `pairCode`, does not lock the family first, as `invite()` does. When the family is erased in the same second, the request ends with an error 500 (foreign key of `pair_codes`),
+shown on a real PostgreSQL. `await this.lock(t, session.familyId);` as the first line of the transaction cures it. Please repair it with a test.
+
 ## Where it stands
 In work since 2026-12-30 02:22. **Works:** all seven steps: the rules (`family-quest.ts`, also what the route answers: `familyQuestInfo`), `services/family-news.ts` and all its callers, `LiveStore.contentIn`, the route, `test/family-jar.test.ts` in memory and on a real PostgreSQL, the documents. `npm run simulate` printed the same lines before and after
 (both runs from one copy of the checkout, with and without the change), `FAMILIES=200 npx vitest run --project server same-result` is green. **Missing:** all server tests once more together, on both databases. The very next step: that run, then somebody else attacks it.
@@ -83,8 +86,10 @@ In work since 2026-12-30 02:22. **Works:** all seven steps: the rules (`family-q
 - **Full for one is full for all.** `others` is rounded down and metres have fractions, so one phone could see a full jar and another one 5,999 of 6,000 m, and that child would lose the reward when the family goes on. As soon as anybody sees it full, everybody with this quest hears a number that fills it.
 - **Less is told at once**, whatever the step: when somebody leaves, the others must not go on with a jar that is fuller than it is. It happens so rarely that it costs nothing.
 - **A phone without network must not eat the reward of the others.** It can send the Sunday walk that fills the jar and the Monday tick in one sync. This player goes to the next number inside of one transaction, nobody ever saw the full jar, and the others lost their reward. So `sysFamily`
-  (`packages/core/src/rules/quest-board.ts`, not in the list above, nobody works on it) hands the old one over when the family is one number further: the family only goes on when the jar was full. This follows from the data alone, so it also heals after a crash.
+  (`packages/core/src/rules/quest-board.ts`, not in the list above, nobody works on it) hands the old one over when the family is further *and in a later week*: the family only goes on when the jar was full. This follows from the data alone, so it also heals after a crash. In the same week it is
+  somebody who came to the family and has begun quest 0 alone before `look` was there: no reward for a quest that nobody did.
 - **A guest never brings a family quest along when somebody in the family has one.** An honest guest at quest 5, or a forged one at 10,000, would otherwise move the whole family on and wipe the running jar.
+- **A guest cannot bring an easier jar.** The walking goal of a family quest now comes from the content like every other one (`takeQuests` in `packages/core/src/guest.ts`, not in the list above, nobody works on it; test in `saves.test.ts`). Before, a save could say 1,500 instead of 6,000 m, and full for one is full for all.
 - The rule how full the jar is and who counts lives once, in `family-quest.ts`; `familyNews` and the route both use it.
 - **The deletion of a family locks its players by id first** (`Farewell.eraseFamily`). A `DELETE` takes them as they lie on the disk, and a `look` at the same moment waited in a circle with it: seen on the real PostgreSQL, a test holds it now. The database resolves such a circle after a second, but nobody has to wait for that.
 - **News does not bring back what was deleted.** Every save wrote the numbers of the last day again, also for a child who has been away for months, so `look` would have undone the 90 days of `player_days` with every walk of the mother. `DayBook.record` (`services/day-book.ts`, `players.ts`, not in the list above, nobody works on them) now only writes a day that has changed.

@@ -1,6 +1,7 @@
 import type { Command } from '@game/core';
 import { DAY } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { duringChange } from '../support/during.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { child, person, startWorld } from '../support/world.ts';
@@ -47,6 +48,23 @@ describe("children's phones", () => {
     expect(await pair(first.code)).toMatchObject({ error: 'code' });
     world.clock.advance(10 * 60_000);
     expect(await pair(second.code)).toMatchObject({ error: 'code' });
+  });
+
+  it('get no code for somebody who is deleted in the same second, and nothing breaks', async () => {
+    const gone = "AND set_config('game.erase', 'on', TRUE) = 'on'";
+    for (const erase of [
+      `DELETE FROM players WHERE id = $1 ${gone}`,
+      `DELETE FROM families WHERE id = (SELECT family_id FROM players WHERE id = $1) ${gone}`,
+    ]) {
+      const parent = await world.parent();
+      const { playerId: id } = await parent.ok('POST /v1/family/kids', { body: child() });
+      await world.settled();
+      await duringChange(world.db, [erase, [id]], async () => {
+        const { status } = await parent.call('POST /v1/family/players/:id/pair-code', { params: { id } });
+        // in memory the family is gone before the question arrives, and its phones are signed out
+        expect([401, 404]).toContain(status);
+      });
+    }
   });
 
   it('get no rights of grown-ups', async () => {

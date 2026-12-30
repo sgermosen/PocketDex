@@ -86,7 +86,13 @@ export function useSaid(text: string | null): void {
 }
 
 const styles = StyleSheet.create({
-  trouble: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: SPACE.medium },
+  trouble: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACE.medium,
+  },
   words: { flexGrow: 1, flexShrink: 1, flexBasis: 180 },
   sign: {
     position: 'absolute',

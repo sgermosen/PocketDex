@@ -76,5 +76,9 @@ try it by hand once. By hand it will be forgotten. After this task every push pr
       write a test that turns red. Without a database on your computer: on a branch of your own, which you delete afterwards
 - [ ] `npm run check` is green
 
+**Seen from outside** (page 2026-12-29-a, 03:35 UTC, by the builder of T-078), red on a real PostgreSQL only:
+- `apps/server/test/live-line/tables.test.ts:308` always (messages `emote` and `party` too many) and `:126` sometimes (close code `null` instead of 1008). It looks as if the tests do not wait for messages that arrive later there. T-083 is done, so repair it here
+- `apps/server/test/accounts/leaving.test.ts:89` once: friends with the same time come in another order. Say an order in the query, or compare without one
+
 ## Where it stands
 Just started.

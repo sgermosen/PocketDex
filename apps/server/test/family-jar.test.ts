@@ -350,6 +350,24 @@ describe('who comes', () => {
     ]);
   });
 
+  it('somebody who was quicker than the news gets no present for a quest that nobody did', async () => {
+    const [mum] = (await family()) as [Phone];
+    await walk(mum, 1200);
+    let dad!: Phone;
+    await silently(async () => {
+      dad = await world.parent({ familyCode: (await mum.ok('POST /v1/family/invite')).code });
+      await send(dad, [{ type: 'tick', activeMs: 0 }]);
+    });
+    const alone = await questsOf(dad);
+    expect(alone.familyNumber).toBe(0);
+    await walk(dad, 300);
+    expect(await jars(mum, dad)).toEqual([
+      [1200, 0],
+      [0, 1200],
+    ]);
+    expect(await rewards(dad, alone.family[0]!.id)).toBe(0);
+  });
+
   it('somebody with an old game leaves the own family quest behind, also when the news was late', async () => {
     const [mum] = (await family()) as [Phone];
     await walk(mum, 1200);

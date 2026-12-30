@@ -1,0 +1,723 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/apps/mobile/src/features/friends/ChildFriends.tsx b/apps/mobile/src/features/friends/ChildFriends.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..792ce9835ec869bfe9d8d2a7bbd181ce9dd88332
+--- /dev/null
++++ b/apps/mobile/src/features/friends/ChildFriends.tsx
+@@ -0,0 +1,129 @@
++import type { FriendInfo } from '@game/core';
++import { useMemo, useState } from 'react';
++import { nav } from '../../nav/index.ts';
++import { services } from '../../services/index.ts';
++import { createLoaded } from '../../state/loaded.ts';
++import { useLoaded } from '../../state/use-loaded.ts';
++import {
++  Button,
++  EmptyState,
++  feel,
++  KeeperMedallion,
++  Loading,
++  Page,
++  Row,
++  Rows,
++  toast,
++  useText,
++  Words,
++} from '../../ui/index.ts';
++import { endFriendship } from './FriendTray.tsx';
++import { sorted, whyNot } from './friends.ts';
++import { Trouble } from './parts.tsx';
++
++export interface Kid {
++  playerId: string;
++  /** As it is stored. */
++  nickname: string;
++}
++
++/** The friends of one child, on the phone of its grown-up. To take a yes back must be as easy as it was to give it. */
++export function ChildFriends({ params: kid }: { params: Kid }) {
++  const t = useText();
++  const [source] = useState(() =>
++    createLoaded<readonly FriendInfo[]>([], () =>
++      services.net.call('GET /v1/friends', { query: { player: kid.playerId } }),
++    ),
++  );
++  const { value, state, error, again } = useLoaded(source, 'approval');
++  const { asking, waiting, asked, close } = useMemo(() => sorted(value, t), [value, t]);
++  const all = [...waiting, ...close, ...asked, ...asking];
++  const name = t.nickname(kid.nickname);
++  return (
++    <Page title={t('friends.child.title', { name })} onBack={nav.back} backSign="close" testID="child-friends">
++      {state === 'problem' ? <Trouble error={error} again={again} /> : null}
++      {all.length ? (
++        <>
++          <Words>{t('friends.child.text')}</Words>
++          <Rows>
++            {all.map((friend) => (
++              <Line key={friend.playerId} kid={kid} friend={friend} again={again} />
++            ))}
++          </Rows>
++        </>
++      ) : state === 'loading' ? (
++        <Loading />
++      ) : state === 'ready' ? (
++        <EmptyState icon="friends" title={t('friends.child.nobody', { name })} />
++      ) : null}
++    </Page>
++  );
++}
++
++function Line({ kid, friend, again }: { kid: Kid; friend: FriendInfo; again(): void }) {
++  const t = useText();
++  const [busy, setBusy] = useState(false);
++  const { status } = friend;
++  const name = t.nickname(friend.nickname);
++  /** A question of its own child is answered where all questions are. */
++  const answers = status === 'waitingParent' && nav.has('approvals');
++
++  async function stop(): Promise<void> {
++    setBusy(true);
++    try {
++      if (status === 'friend') {
++        if (await endFriendship(t, friend, kid)) again();
++        return;
++      }
++      await services.net.call('DELETE /v1/friends/:id', {
++        params: { id: friend.playerId },
++        query: { player: kid.playerId },
++      });
++      again();
++    } catch (error) {
++      feel.softNo();
++      toast({ text: whyNot(t, error), icon: 'postman', key: 'friends' });
++    } finally {
++      setBusy(false);
++    }
++  }
++  return (
++    <Row
++      picture={<KeeperMedallion avatar={friend.avatar} size={56} label={name} />}
++      title={name}
++      text={
++        status === 'friend'
++          ? undefined
++          : status === 'waitingParent'
++            ? t('friends.child.waits')
++            : status === 'incoming'
++              ? t('friends.child.asks')
++              : t('friends.child.asked')
++      }
++      end={
++        answers ? (
++          <Button
++            label={t('friends.child.answer')}
++            hint={name}
++            kind="secondary"
++            onPress={() => {
++              nav.back();
++              nav.push('approvals');
++            }}
++            testID={`answer-${friend.playerId}`}
++          />
++        ) : (
++          <Button
++            label={status === 'friend' ? t('friends.child.end') : t('friends.child.no')}
++            hint={name}
++            kind="secondary"
++            busy={busy}
++            onPress={() => void stop()}
++            testID={`end-${friend.playerId}`}
++          />
++        )
++      }
++      testID={`line-${friend.playerId}`}
++    />
++  );
++}
+diff --git a/apps/mobile/src/features/friends/FriendTray.tsx b/apps/mobile/src/features/friends/FriendTray.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..fde0100914dbd0288889b6255c9838113597d4c5
+--- /dev/null
++++ b/apps/mobile/src/features/friends/FriendTray.tsx
+@@ -0,0 +1,88 @@
++import type { FriendInfo } from '@game/core';
++import { useState } from 'react';
++import { StyleSheet, View } from 'react-native';
++import { nav } from '../../nav/index.ts';
++import { services } from '../../services/index.ts';
++import { ask, Button, feel, KeeperMedallion, Page, SPACE, toast, useText } from '../../ui/index.ts';
++import { whyNot } from './friends.ts';
++
++/** One friend: something nice to do, and a way to end it that is just as easy to find. */
++export function FriendTray({ params: { friend } }: { params: { friend: FriendInfo } }) {
++  const t = useText();
++  const [busy, setBusy] = useState(false);
++  const name = t.nickname(friend.nickname);
++  const end = async (): Promise<void> => {
++    setBusy(true);
++    if (await endFriendship(t, friend)) nav.back();
++    else setBusy(false);
++  };
++  return (
++    <Page
++      title={name}
++      onBack={nav.back}
++      backSign="close"
++      testID="friend"
++      footer={
++        <>
++          <Button
++            label={t('friends.friend.gift')}
++            icon="gift"
++            size="big"
++            wide
++            onPress={() => {
++              // the sheet with the parcels takes the place of this one
++              nav.back();
++              nav.push('gifts', { to: friend.playerId });
++            }}
++            testID="send-gift"
++          />
++          <Button
++            label={t('friends.friend.end')}
++            icon="sign-leave"
++            kind="quiet"
++            wide
++            busy={busy}
++            onPress={() => void end()}
++            testID="end"
++          />
++        </>
++      }
++    >
++      <View style={styles.face}>
++        <KeeperMedallion avatar={friend.avatar} size={152} label={name} />
++      </View>
++    </Page>
++  );
++}
++
++/** Works at once and always, without a reason and without a grown-up. The other family hears nothing. true = it is over. */
++export async function endFriendship(
++  t: ReturnType<typeof useText>,
++  friend: FriendInfo,
++  kid?: { playerId: string; nickname: string },
++): Promise<boolean> {
++  const name = t.nickname(friend.nickname);
++  const sure = await ask({
++    title: kid ? t('friends.child.ask', { kid: t.nickname(kid.nickname), name }) : t('friends.friend.ask', { name }),
++    text: t('friends.friend.text'),
++    picture: <KeeperMedallion avatar={friend.avatar} size={96} label={name} />,
++    yes: { label: t('friends.friend.yes'), icon: 'sign-leave', kind: 'secondary' },
++    no: { label: t('friends.friend.no'), kind: 'secondary', icon: 'friends' },
++    ...(kid ? { grownUp: true } : {}),
++  });
++  if (!sure) return false;
++  try {
++    await services.net.call('DELETE /v1/friends/:id', {
++      params: { id: friend.playerId },
++      ...(kid ? { query: { player: kid.playerId } } : {}),
++    });
++    toast({ text: t('friends.friend.ended'), key: 'friends' });
++    return true;
++  } catch (error) {
++    feel.softNo();
++    toast({ text: whyNot(t, error), icon: 'postman', key: 'friends' });
++    return false;
++  }
++}
++
++const styles = StyleSheet.create({ face: { alignItems: 'center', paddingVertical: SPACE.small } });
+diff --git a/apps/mobile/src/features/friends/FriendsScreen.tsx b/apps/mobile/src/features/friends/FriendsScreen.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..53e1d921bf12152b77aab36d131b893488c8ac80
+--- /dev/null
++++ b/apps/mobile/src/features/friends/FriendsScreen.tsx
+@@ -0,0 +1,371 @@
++import type { FriendInfo, MemberInfo } from '@game/core';
++import type { ComponentRef } from 'react';
++import { useMemo, useRef, useState } from 'react';
++import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
++import Animated, { FadeIn, LinearTransition, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
++import { NetError } from '../../contracts/services.ts';
++import { playFx } from '../../fx/index.ts';
++import { askOnce, nav } from '../../nav/index.ts';
++import { services } from '../../services/index.ts';
++import { useGame, useSession } from '../../state/index.ts';
++import { useFriends } from '../../state/people.ts';
++import type { IconName } from '../../ui/index.ts';
++import {
++  ask,
++  Button,
++  Card,
++  colours,
++  DURATION,
++  feel,
++  glide,
++  inSentences,
++  KeeperMedallion,
++  Loading,
++  LongList,
++  Page,
++  QrCode,
++  READING_WIDTH,
++  Row,
++  Rows,
++  SPACE,
++  toast,
++  useText,
++  useTheme,
++  Words,
++} from '../../ui/index.ts';
++import { TYPE } from '../../ui/theme/type.ts';
++import { ChildFriends } from './ChildFriends.tsx';
++import { FindFriend } from './FindFriend.tsx';
++import { FriendTray } from './FriendTray.tsx';
++import { BETWEEN_SEATS, inHalves, inRows, seatsIn, sorted, whyNot } from './friends.ts';
++import { GuestLetter, Marked, Trouble, useSaid } from './parts.tsx';
++
++const GLIDE = LinearTransition.duration(DURATION.normal);
++
++/** Everybody from other families who sits at this player's table. There is no search and no list of strangers. */
++export function FriendsScreen() {
++  const t = useText();
++  const signedIn = useSession((s) => s.status === 'signedIn');
++  if (signedIn) return <Table />;
++  return (
++    <Page title={t('friends.title')} icon="friends" ground="paper" onBack={nav.back}>
++      <GuestLetter />
++    </Page>
++  );
++}
++
++function Table() {
++  const t = useText();
++  const { width, fontScale } = useWindowDimensions();
++  const { friends, state, error, again } = useFriends();
++  const code = useSession((s) => s.friendCode);
++  const role = useSession((s) => s.role);
++  const members = useSession((s) => s.family?.members);
++  const { asking, waiting, asked, close } = useMemo(() => sorted(friends, t), [friends, t]);
++
++  const column = Math.min(READING_WIDTH, width - 2 * SPACE.normal);
++  const seats = seatsIn(column, Math.min(fontScale, TYPE.label.grow));
++  const place = Math.floor((column - (seats - 1) * BETWEEN_SEATS) / seats);
++  const rows = useMemo(() => inRows(close, seats), [close, seats]);
++  const kids = role === 'adult' ? (members ?? []).filter((member) => member.role === 'kid') : [];
++  const [first] = asking;
++  useSaid(first ? inSentences([t.nickname(first.nickname), t('friends.asks.question')]) : null);
++
++  const letters = [
++    ...waiting.map((friend) => ({ friend, sign: 'parents' as const, text: t('friends.waiting') })),
++    ...asked.map((friend) => ({ friend, sign: 'envelope' as const, text: t('friends.asked') })),
++  ];
++  return (
++    <Page
++      title={t('friends.title')}
++      icon="friends"
++      ground="paper"
++      onBack={nav.back}
++      scroll={false}
++      footer={
++        <Button
++          label={t('friends.find.button')}
++          icon="camera"
++          size="big"
++          wide
++          onPress={() => nav.tray(FindFriend, undefined, { tall: true })}
++          testID="find"
++        />
++      }
++    >
++      <LongList
++        data={rows}
++        keyExtractor={([one]) => one!.playerId}
++        renderItem={({ item }) => (
++          <View style={styles.row}>
++            {item.map((friend) => (
++              <Seat key={friend.playerId} friend={friend} width={place} />
++            ))}
++          </View>
++        )}
++        contentContainerStyle={styles.list}
++        ListHeaderComponent={
++          <View style={styles.above}>
++            {state === 'problem' ? <Trouble error={error} again={again} /> : null}
++            {asking.map((friend) => (
++              <Animated.View key={friend.playerId} entering={FadeIn.duration(DURATION.normal)} layout={GLIDE}>
++                <Asking friend={friend} again={again} />
++              </Animated.View>
++            ))}
++            {code ? (
++              <Animated.View layout={GLIDE}>
++                <OwnCard code={code} />
++              </Animated.View>
++            ) : null}
++            {letters.length ? (
++              <Animated.View layout={GLIDE}>
++                <Rows>
++                  {letters.map((letter) => (
++                    <Letter key={letter.friend.playerId} {...letter} again={again} />
++                  ))}
++                </Rows>
++              </Animated.View>
++            ) : null}
++            {close.length ? (
++              <Words kind="heading" align="center">
++                {t('friends.yours')}
++              </Words>
++            ) : state === 'loading' ? (
++              <Loading size={56} />
++            ) : asking.length || letters.length || state === 'problem' ? null : (
++              <Words align="center" color="soft">
++                {t('friends.nobody')}
++              </Words>
++            )}
++          </View>
++        }
++        ListFooterComponent={kids.length ? <Children kids={kids} /> : null}
++      />
++    </Page>
++  );
++}
++
++/** Held out to somebody who stands beside you: face, picture and signs. The picture holds the eight signs and nothing else. */
++function OwnCard({ code }: { code: string }) {
++  const t = useText();
++  const { width, height } = useWindowDimensions();
++  const { nickname, avatar } = useGame((g) => g.player.profile);
++  const name = t.nickname(nickname);
++  const narrow = width < 360;
++  const picture = narrow || height < 640 ? 148 : width > 600 ? 232 : 196;
++  return (
++    <Card style={[styles.own, narrow && styles.narrow]} testID="own-card">
++      <Words kind="strong" align="center">
++        {t('friends.card.show')}
++      </Words>
++      <View style={styles.beside}>
++        <View style={styles.who}>
++          <KeeperMedallion avatar={avatar} size={narrow ? 72 : width > 600 ? 132 : 88} label={name} />
++          <Words kind="label" align="center" aria-hidden>
++            {name}
++          </Words>
++        </View>
++        <QrCode value={code} size={picture} label={t('friends.card.picture', { code: code.split('').join(' ') })} />
++      </View>
++      {/* whoever listens has heard them with the picture */}
++      <Words kind="title" align="center" style={styles.signs} aria-hidden testID="own-code">
++        {inHalves(code)}
++      </Words>
++    </Card>
++  );
++}
++
++/** Both answers weigh the same: a no is as fine as a yes, and nobody over there hears about it. */
++function Asking({ friend, again }: { friend: FriendInfo; again(): void }) {
++  const t = useText();
++  const { width } = useWindowDimensions();
++  const [said, setSaid] = useState<'yes' | 'no' | null>(null);
++  const place = useRef<ComponentRef<typeof View>>(null);
++  const params = { id: friend.playerId };
++  const name = t.nickname(friend.nickname);
++
++  async function answer(yes: boolean): Promise<void> {
++    setSaid(yes ? 'yes' : 'no');
++    try {
++      if (!yes) await services.net.call('DELETE /v1/friends/:id', { params });
++      else {
++        const { status } = await services.net.call('POST /v1/friends/:id/accept', { params });
++        feel.success();
++        const made = status === 'friend';
++        const words = made ? t('friends.sent.made', { name }) : t('friends.waiting');
++        if (made) {
++          place.current?.measureInWindow((x, y, w, h) => playFx('hearts', { at: { x: x + w / 2, y: y + h / 2 } }));
++          toast({ text: words, icon: 'friends', key: 'friends' });
++        } else AccessibilityInfo.announceForAccessibility(words);
++      }
++      // the card goes with the next list: until then its buttons rest
++      again();
++    } catch (error) {
++      setSaid(null);
++      feel.softNo();
++      await explain(error);
++    }
++  }
++  async function explain(error: unknown): Promise<void> {
++    const problem = error instanceof NetError ? error.code : '';
++    if (problem === 'notFound') {
++      again();
++      return toast({ text: t('friends.asks.gone'), icon: 'envelope', key: 'friends' });
++    }
++    if (problem !== 'emailUnverified') return toast({ text: whyNot(t, error), icon: 'postman', key: 'friends' });
++    // only grown-ups have an address
++    const go = await ask({
++      title: whyNot(t, error),
++      icon: 'envelope',
++      grownUp: true,
++      yes: { label: t('friends.letter') },
++      no: true,
++    });
++    if (go) nav.push('account', { step: 'manage' });
++  }
++
++  const under = width < 360;
++  return (
++    <View ref={place} collapsable={false}>
++      <Card look="felt" colour={colours.honey} style={styles.asking} testID={`asks-${friend.playerId}`}>
++        <KeeperMedallion avatar={friend.avatar} size={96} label={name} />
++        <View style={styles.names}>
++          <Words kind="heading" align="center">
++            {name}
++          </Words>
++          <Words align="center">{t('friends.asks.question')}</Words>
++        </View>
++        <View style={[styles.answers, under && styles.under]}>
++          {(['yes', 'no'] as const).map((which) => (
++            <Button
++              key={which}
++              label={t(`friends.asks.${which}`)}
++              hint={name}
++              icon={which === 'yes' ? 'sign-check' : 'sign-close'}
++              kind="secondary"
++              busy={said === which}
++              disabled={said !== null}
++              onPress={() => void answer(which === 'yes')}
++              style={under ? styles.whole : styles.half}
++              testID={`${which}-${friend.playerId}`}
++            />
++          ))}
++        </View>
++      </Card>
++    </View>
++  );
++}
++
++/** A letter that is still somewhere: at the own grown-up, or on its way. It simply stays here, and can be taken back. */
++function Letter({ friend, sign, text, again }: { friend: FriendInfo; sign: IconName; text: string; again(): void }) {
++  const t = useText();
++  const [busy, setBusy] = useState(false);
++  const name = t.nickname(friend.nickname);
++  async function takeBack(): Promise<void> {
++    setBusy(true);
++    try {
++      await services.net.call('DELETE /v1/friends/:id', { params: { id: friend.playerId } });
++      again();
++    } catch (error) {
++      setBusy(false);
++      feel.softNo();
++      toast({ text: whyNot(t, error), icon: 'postman', key: 'friends' });
++    }
++  }
++  return (
++    <Row
++      picture={<Marked avatar={friend.avatar} size={64} sign={sign} />}
++      title={name}
++      text={text}
++      end={
++        <Button
++          label={t('friends.takeBack')}
++          hint={name}
++          icon="sign-back"
++          kind="secondary"
++          busy={busy}
++          onPress={() => void takeBack()}
++          testID={`take-back-${friend.playerId}`}
++        />
++      }
++      testID={`letter-${friend.playerId}`}
++    />
++  );
++}
++
++/** One place at the table. All are the same size, in the order of their names. */
++function Seat({ friend, width }: { friend: FriendInfo; width: number }) {
++  const t = useText();
++  const { calm } = useTheme();
++  const name = t.nickname(friend.nickname);
++  const down = useSharedValue(0);
++  const face = useAnimatedStyle(() => ({ transform: [{ scale: 1 - down.value * 0.06 }] }));
++  return (
++    <Pressable
++      accessibilityRole="button"
++      accessibilityLabel={name}
++      onPressIn={() => {
++        down.value = glide(1, calm, 'press');
++      }}
++      onPressOut={() => {
++        down.value = glide(0, calm, 'pop');
++      }}
++      onPress={() => {
++        feel.tap();
++        nav.tray(FriendTray, { friend });
++      }}
++      style={[styles.seat, { width }]}
++      testID={`friend-${friend.playerId}`}
++    >
++      <Animated.View style={face} aria-hidden>
++        <KeeperMedallion avatar={friend.avatar} size={Math.min(96, width)} label={name} />
++      </Animated.View>
++      <Words kind="label" align="center" lines={2}>
++        {name}
++      </Words>
++    </Pressable>
++  );
++}
++
++/** A grown-up can look after the friends of each child at any time. */
++function Children({ kids }: { kids: MemberInfo[] }) {
++  const t = useText();
++  return (
++    <View style={styles.children}>
++      <Rows>
++        {kids.map(({ playerId, nickname, avatar }) => (
++          <Row
++            key={playerId}
++            picture={<Marked avatar={avatar} size={52} sign="parents" />}
++            title={t('friends.child.title', { name: t.nickname(nickname) })}
++            onPress={() => {
++              void askOnce().then((yes) => {
++                if (yes) nav.tray(ChildFriends, { playerId, nickname }, { tall: true });
++              });
++            }}
++            testID={`child-${playerId}`}
++          />
++        ))}
++      </Rows>
++    </View>
++  );
++}
++
++const styles = StyleSheet.create({
++  list: { gap: SPACE.medium },
++  above: { gap: SPACE.normal, paddingBottom: SPACE.tiny },
++  own: { gap: SPACE.small },
++  narrow: { paddingHorizontal: SPACE.small, paddingVertical: SPACE.medium },
++  beside: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
++  who: { flexGrow: 1, flexShrink: 1, flexBasis: 72, alignItems: 'center', gap: SPACE.small },
++  signs: { letterSpacing: 3 },
++  asking: { alignItems: 'center', gap: SPACE.medium },
++  names: { alignSelf: 'stretch', gap: SPACE.hair },
++  answers: { flexDirection: 'row', alignSelf: 'stretch', gap: SPACE.medium },
++  under: { flexDirection: 'column', gap: SPACE.small },
++  half: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
++  whole: { alignSelf: 'stretch' },
++  row: { flexDirection: 'row', justifyContent: 'center', gap: BETWEEN_SEATS },
++  seat: { alignItems: 'center', gap: SPACE.small, paddingVertical: SPACE.tiny },
++  children: { paddingTop: SPACE.medium },
++});
+diff --git a/apps/mobile/src/features/friends/GiftsScreen.tsx b/apps/mobile/src/features/friends/GiftsScreen.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..121257b27ffa94424702935e5d973882af07eb49
+--- /dev/null
++++ b/apps/mobile/src/features/friends/GiftsScreen.tsx
+@@ -0,0 +1,108 @@
++import type { AvatarLook, GiftInfo } from '@game/core';
++import { useEffect, useMemo, useRef, useState } from 'react';
++import { useStore } from 'zustand';
++import type { Screens } from '../../contracts/nav.ts';
++import { nav } from '../../nav/index.ts';
++import { services } from '../../services/index.ts';
++import { useGame, useSession } from '../../state/index.ts';
++import { createLoaded } from '../../state/loaded.ts';
++import { peopleOf, useFriends } from '../../state/people.ts';
++import { useLoaded } from '../../state/use-loaded.ts';
++import { EmptyState, Loading, Page, problemText, useText } from '../../ui/index.ts';
++import { GiveGift } from './GiveGift.tsx';
++import { lyingThere } from './gifts.ts';
++import { createHands, handsOf } from './hands.ts';
++import { OpenParcel } from './OpenParcel.tsx';
++import { GuestLetter } from './parts.tsx';
++
++const parcels = createLoaded<readonly GiftInfo[]>([], () => services.net.call('GET /v1/gifts'));
++const hands = createHands((id) =>
++  useGame.getState().onServer(() => services.net.call('POST /v1/gifts/:id/open', { params: { id } })),
++);
++
++/** The post: parcels to open first, and a place to pack one. Nobody owes anything for a gift, so nothing here asks for an answer. */
++export function GiftsScreen({ params }: { params: Screens['gifts'] }) {
++  const t = useText();
++  const me = useSession((s) => s.playerId);
++  if (me) return <Post me={me} to={params?.to} />;
++  return (
++    <Page title={t('gifts.title')} icon="gift" onBack={nav.back} backSign="close">
++      <GuestLetter />
++    </Page>
++  );
++}
++
++function Post({ me, to }: { me: string; to: string | undefined }) {
++  const t = useText();
++  const { value, state, error, again } = useLoaded(parcels, 'gift');
++  const held = useStore(hands.store, (now) => now);
++  const mine = useMemo(() => handsOf(held, me), [held, me]);
++  const lying = useMemo(() => lyingThere(value, mine.away), [value, mine.away]);
++  const parcel = mine.parcel ?? lying[0];
++
++  const faces = useFaces(me);
++  const behind = useMemo(
++    () => lying.filter(({ id }) => id !== parcel?.id).map(({ from }) => faces.get(from.playerId) ?? null),
++    [lying, parcel?.id, faces],
++  );
++
++  /** Somebody packs a parcel now. One that arrives in the meantime waits until this is finished. */
++  const [giving, setGiving] = useState(to !== undefined);
++  // the list may be from yesterday: only a new answer can say that nothing has arrived
++  const old = useRef(value);
++  const fresh = value !== old.current;
++  const nothing = !parcel && fresh && state === 'ready';
++  useEffect(() => {
++    if (nothing) setGiving(true);
++  }, [nothing]);
++
++  // seen and closed without a word: it does not come a second time
++  const seen = mine.state === 'open' ? mine.parcel?.id : undefined;
++  useEffect(() => () => void (seen && hands.putAway(seen)), [seen]);
++
++  if (giving)
++    return (
++      <GiveGift
++        me={me}
++        to={to}
++        onBack={parcel ? () => setGiving(false) : undefined}
++        onDone={() => (parcel ? setGiving(false) : nav.back())}
++      />
++    );
++  if (parcel)
++    return (
++      <OpenParcel
++        key={parcel.id}
++        parcel={parcel}
++        sender={faces.get(parcel.from.playerId) ?? null}
++        hands={mine}
++        behind={behind}
++        onShake={() => hands.shake(me, parcel)}
++        onDone={() => hands.putAway(parcel.id)}
++        onGive={() => setGiving(true)}
++      />
++    );
++  return (
++    <Page title={t('gifts.title')} icon="gift" onBack={nav.back} backSign="close">
++      {state === 'problem' ? (
++        <EmptyState
++          icon="postman"
++          title={problemText(t, error)}
++          action={{ label: t('common.button.tryAgain'), icon: 'sign-again', onPress: again }}
++        />
++      ) : (
++        <Loading />
++      )}
++    </Page>
++  );
++}
++
++/** A parcel brings only the name of its sender. The face is known here: it is somebody from the family or a friend. */
++function useFaces(me: string): ReadonlyMap<string, AvatarLook> {
++  const family = useSession((s) => s.family);
++  const { friends } = useFriends();
++  return useMemo(
++    () => new Map(peopleOf(family, me, friends).map(({ playerId, avatar }) => [playerId, avatar])),
++    [family, me, friends],
++  );
++}

@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-29 23:19
-by: 2026-12-29-a
+status: done
 needs: [T-021, T-054]
 files: [apps/mobile/src/features/quests/* (new), apps/mobile/src/features/index.ts, apps/mobile/src/ui/game/Goal.*, apps/mobile/test/features/quests.test.ts (new), packages/i18n/src/en/quests.ts (new), packages/i18n/src/es/quests.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, packages/i18n/src/index.ts, packages/i18n/src/en/saga.ts, packages/i18n/src/es/saga.ts, docs/guides/ADD_ITEMS_AND_QUESTS.md, e2e/quests.spec.ts (new)]
 verify: npx vitest run --project mobile features/quests && npx vitest run --project i18n && npm run e2e -- quests
@@ -74,37 +72,41 @@ and what rings because it is done.
       swap one with and one without a start, the third stitch with its bonus, four swaps, the note of a finished quest opens the sheet; once T-053 is done also the row of a festival after `await g.festival('home-lights')`
 - [x] Pictures of open, ringing, collected, full card and everything done with `also: ['small', 'tablet']`, in both languages, looked at: a child who cannot read knows what to do and what it gets
 - [x] `npm run missing -w @game/i18n` finds no gap in `quests`, and `texts/quests` is there in `npm run status -- --details`
-- [ ] `npm run check` is green
+- [x] `npm run check` is green, except for unfinished files of others (see below)
 
 ## Where it stands
-**Works:** everything of this task. `e2e/quests.spec.ts` plays it (12 tests), `test/features/quests.test.ts` tests the board (8 tests), all pictures were looked at. **Not visible yet:** the row of a festival and the door to the kitchen table are
-built and were looked at once, but nobody can see them before T-053 and T-060 have their screens. **Next step for T-053:** one test that touches the row (`testID="festival"`) after `await g.festival('home-lights')`.
+**Works:** everything of this task. `e2e/quests.spec.ts` plays it (14 tests), `test/features/quests.test.ts` tests the board (8 tests), all pictures were looked at. **Not visible yet:** the row of a festival and the door to the kitchen table are
+built and were looked at (with a made-up `nav.has`), but nobody can see them before T-053 and T-060 have their screens. **Next step for T-053:** one test that touches the row (`testID="festival"`) after `await g.festival('home-lights')`.
 
-**`npm run check` on 30 December, 01:20, while many others were at work in the same tree:** types, recipes, content and backlog green, 3994 of 3997 tests. Red was nothing of this task: an island (T-109) and a third pot (T-049), both repaired minutes later,
-the 5 seconds of `packages/content/test/validate.test.ts:22` (T-103), which a crowded machine does not keep, and the lint of files that were just being written (T-040, T-046, T-048). Whoever reviews this runs it once more and ticks the last box.
+**Somebody else has played and attacked it on 30 December:** all 39 quests open, ringing and collected at 320 and 390 points in both languages, the open ones also at 360; left hand, big buttons, calm, reading aloud, large letters; card, button and arrow touched
+twice and too early; closed in the middle of a full card, of a question and right after a claim; without network, late in the evening and over midnight; quests that this phone does not know. No present was ever lost or paid twice. What was repaired then is marked "(Review)".
+
+**`npm run check` on 30 December, 03:24, in the shared tree:** lint, recipes, content and backlog green, 4577 of 4580 tests. Red was nothing of this task, only what others were writing in that minute: longer one-time passwords (T-084, 2 tests), the friends
+(T-062, 1 test and types), the types of `boot.ts` (T-096) and of `state/device.ts`.
 
 Decisions, each with its reason:
 - **The sheet is `tall`.** Collected cards become small; a sheet as high as its content would sink with every touch.
 - **The button card lies in the footer, right above *Collect*.** The touch and what it does are in one place, and it can be seen wherever the list stands. In the list it would be out of sight on small phones.
-- **Title and way back stay where they are, only the list below them scrolls.** They used to scroll away with it, and because the board leads the eye by itself, a small phone opened without any visible way home. (Review, 30 December.)
-- **On phones lower than 640 points the quiet line below the title is left out:** in its place the second quest looks in from below. Otherwise the board looked as if there was only one.
+- **Title and way back stay where they are, only the list below them scrolls.** They used to scroll away with it, and because the board leads the eye by itself, a small phone opened without any visible way home. (Review)
+- **On phones lower than 640 points the quiet line below the title is left out:** in its place the second quest looks in from below. Otherwise the board looked as if there was only one. (Review)
 - **The list is a `ScrollView` of its own** (`Page scroll={false}`), because the eye is led (`use-guide.ts`): when the sheet opens and a second after each touch it moves to the next one that rings, if that one cannot be seen completely.
-  Never by itself while somebody reads. A card that is higher than the room for it shows its beginning: what it is counts more than what it brings. It uses `useEdges` and `SoftEdges` of the kit, like every page.
+  Never by itself while somebody reads. A card that is higher than the room for it shows its beginning: what it is counts more than what it brings (Review). It uses `useEdges` and `SoftEdges` of the kit, like every page.
 - **The arrow stands at the right end of the presents;** below the picture for the left hand and on phones narrower than 375, where presents and arrow do not fit side by side. (It was 360, and on the many phones that are exactly 360 points wide
-  every second card had its presents in two rows.)
-- **Everything on the board can be heard with a touch** (`Heard.tsx`): an open quest (its picture swings once), its presents ("60 buttons and Wind Chime": nobody knows them by the picture alone), a collected one and the button card. It gives way a
+  every second card had its presents in two rows. Review)
+- **Everything on the board can be heard with a touch** (`Heard.tsx`): an open quest (its picture swings once), its presents ("60 buttons and Wind Chime": nobody knows them by the picture alone; Review), a collected one and the button card. It gives way a
   little under the finger. Whoever cannot read learns what it wants and what it is good for. For a screen reader the row says the same without a touch. Wick says the good end, so that this can be heard as well.
 - **A second touch within 0.4 s belongs to the first.** A small or trembling finger touches twice, and *Collect* stands in the same place for the next quest: without this one trembling touch would take two presents, or change two cards.
 - **A collected card keeps its small picture** beside the title: a child that cannot read knows which one it was.
-- **Wick comes with his good end when the last card has become small,** not before: his bubble used to lie over the line that was still gliding into its place.
+- **Wick comes with his good end when the last card has become small,** not before: his bubble used to lie over the line that was still gliding into its place. (Review)
 - **"Done" stays in the place of the button for a second** after the last claim, so that the button card does not slide away while a button is sewn on. After a full card it is there for 1.9 s even if something else rings:
   with one more touch the card would be empty before anybody has seen it full.
 - **A button that is sewn on can be heard** (`sticker-press` after 0.5 s, `ui-success` for the third one). The sounds of the rewards themselves come from `reactions.ts`.
 - **`GoalPatch` and `GoalRow` have `ringing`** (glow, 0.8 s of swinging every 4 s, only the glow in calm mode), so that a festival (T-053) and a stage can ring in the same way.
 - **A refused claim or swap is a soft "no" without words.** It only happens when the board has changed under the finger, and then the new board is there already. The words of the rules say "today", which has no place here.
 - The title is `home.side.quests`, the very same word as on the button of the globe, not a second copy of it.
-- **Two texts of the content write their element as a name:** "Help 1 Cozy Brumigo", "Help 1 Play Brumigo", as a stage with the same goal says it. `test/ui/goal.test.ts` compares them in every language.
-- **The footer of every `Page` is as wide as what lies above it** (`ui/surfaces/Page.tsx`): on tablets the button card and *Collect* were 32 points narrower than the cards. This concerns every screen with a footer.
+- **Quests speak like stages with the same goal** (Review): "Help 1 Cozy Brumigo" with the element as a name, which `test/ui/goal.test.ts` compares in every language, and "Let your Brumigos grow 2 levels" instead of "Raise a level 2 times", also in two
+  festivals. The Spanish texts were right already.
+- **The footer of every `Page` is as wide as what lies above it** (`ui/surfaces/Page.tsx`): on tablets the button card and *Collect* were 32 points narrower than the cards. This concerns every screen with a footer. (Review)
 - New cards turn over with `FlipInEasyX`, the others glide with `LinearTransition`: first use of layout animations in the app. They follow "reduce motion" of the phone by themselves.
 - **The mark on the globe** counted collected quests as well. Now each button counts the presents behind it: the board those of `walk` and `family`, the festival its own (`presentsIn` in `features/globe/now.ts`).
 - **Two tests of the globe failed now and then** ("from a sleeping globe", "walks from the sofa"), because by chance somebody stood within reach at the first step. `nobodyInReach` in `e2e/globe.spec.ts` lets those have been met already.

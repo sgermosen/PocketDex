@@ -291,6 +291,6 @@ describe('one parcel a day for each person', () => {
   it('is forgotten on the next day', () => {
     const given = giveTo(NOTHING_GIVEN, '2026-05-30', 'ana');
     expect(hadEnough(given, '2026-05-31', 'ana')).toBe(false);
-    expect(giveTo(given, '2026-05-31', 'zoe')).toEqual({ day: '2026-05-31', to: ['zoe'] });
+    expect(giveTo(given, '2026-05-31', 'zoe')).toEqual({ page: '2026-05-31', to: ['zoe'] });
   });
 });

@@ -5,7 +5,9 @@ phase: 1
 tier: opus
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 03:34
+by: 2026-12-29-a
 needs: [T-029]
 files: [apps/mobile/src/stage/globe/Miniature.tsx (new), apps/mobile/src/stage/globe/miniature.ts (new), apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/test/stage/miniature.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_GLOBE.md]
 verify: npx vitest run --project mobile stage/miniature && npm run typecheck -- mobile && npm run e2e -- stage -g globe
@@ -45,3 +47,7 @@ door to the edge, two or three things that exist only in this globe. A child wan
 - [ ] The way into the walk has no gap, no flash and no moment with two worlds
 - [ ] It stays fluent: the numbers of the picture per second and triangles before and after stand here
 - [ ] Somebody who did not build it has looked at the pictures
+
+## Where it stands
+**In work** since 03:33 UTC, 30 December (page 2026-12-29-a, lane "little-world"). Nothing is written yet, the builder reads.
+**The very next step:** step 1.

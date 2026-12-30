@@ -61,15 +61,17 @@ export function opening(state: Opening, action: 'shake' | 'answer' | 'problem'):
 
 // ---------------------------------------------------------------- giving
 
+export const limitPerDay = BALANCE.limits.giftsPerDay;
 /** Who got a parcel from this phone today. The server decides, this only says it before somebody has packed for nothing. */
 export interface Given {
-  day: string;
+  /** One page for each player and day. */
+  page: string;
   to: readonly string[];
 }
-export const NOTHING_GIVEN: Given = { day: '', to: [] };
-export const giveTo = (given: Given, day: string, to: string): Given => ({
-  day,
-  to: [...(given.day === day ? given.to : []), to],
+export const NOTHING_GIVEN: Given = { page: '', to: [] };
+export const giveTo = (given: Given, page: string, to: string): Given => ({
+  page,
+  to: [...(given.page === page ? given.to : []), to],
 });
-export const hadEnough = (given: Given, day: string, to: string): boolean =>
-  given.day === day && (given.to.includes(to) || given.to.length >= BALANCE.limits.giftsPerDay);
+export const hadEnough = (given: Given, page: string, to: string): boolean =>
+  given.page === page && (given.to.includes(to) || given.to.length >= limitPerDay);

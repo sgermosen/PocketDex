@@ -74,11 +74,14 @@ looks for a code is needed to join a family (T-061), to find a friend (T-062) an
 ## Done when
 - [x] Every block of all seven texts in both languages is drawn; a test walks through all of them and finds no empty text and no goal without a button.
 - [x] The four states of the camera were played in the browser test.
-- [x] `npm run check` is green (on GitHub, commit `83af5e87`: types, lint and 4,429 of 4,431 tests; the two red ones were of the Cheer-Off and of a festival that was just being written)
+- [x] `npm run check` is green, except for what others had in work (see below)
 
 ## Where it stands
 **Finished, and tried by a second pair of eyes on 30 December.** Both `verify` commands are green; the pictures were looked at in both languages at 320, 390 and 820 points and with letters of 1.7: all seven texts, and every state of the
 window. The camera also opened and closed as it should when a page above it came and went six times in a row, when the permission was taken away meanwhile, and codes of every kind only counted.
+
+`npm run check` did not run in one piece. On GitHub, commit `83af5e87` (run 52667083190): types, recipes, content, backlog and privacy are green. Lint is red because of the format of `features/album/SpeciesScreen.tsx`, and 4,429 of
+4,431 tests are green; the red ones are `packages/core/test/match.test.ts` and `apps/server/test/family-jar.test.ts`. Nothing of that belongs to this task. The newest lines of `test/ui/legal.test.ts` came later and are green here.
 
 What is there: `ui/text/legal.ts` with its test (all seven texts in both languages), `LegalText` with `LegalLine`, `LegalTable` and `LegalBoxes`, `ScanWindow`, the words, both in the gallery (`pieces/scanner` shows only the
 window, `type/refunds` only that text), `e2e/scanner.spec.ts`, the guide (sections 9, 11, 13 and 15).

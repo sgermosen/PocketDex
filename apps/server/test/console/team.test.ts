@@ -21,7 +21,7 @@ describe('a new colleague', () => {
         disabled: false,
         createdAt: world.clock.now(),
       });
-      expect(oneTimePassword).toHaveLength(16);
+      expect(oneTimePassword).toHaveLength(23);
 
       const phone = world.phone();
       const session = await phone.ok('POST /admin/api/login', { body: { email, password: oneTimePassword } });
@@ -174,7 +174,7 @@ describe('changing somebody', () => {
       const [boss, mia] = [await colleague(world, 'owner'), await colleague(world, 'viewer')];
       const { body } = await change(boss, mia.id, { newPassword: true });
       const password = body.oneTimePassword!;
-      expect(password).toHaveLength(16);
+      expect(password).toHaveLength(23);
       expect((await change(boss, mia.id, { role: 'viewer' })).body).not.toHaveProperty('oneTimePassword');
       const phone = world.phone();
       expect((await signIn(phone, mia.email, mia.password, mia.code())).status).toBe(401);

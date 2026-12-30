@@ -188,6 +188,36 @@ export class Game {
     await this.page.waitForTimeout(ms);
   }
 
+  /** After a red test: what was on the screen. Nobody can look at a machine of GitHub, and "not found" alone explains nothing. */
+  async whatWasThere(title: string): Promise<void> {
+    const name = `red-${
+      title
+        .toLowerCase()
+        .match(/[a-z0-9]+/g)
+        ?.join('-')
+        .slice(0, 60) ?? 'test'
+    }`;
+    mkdirSync(this.#folder, { recursive: true });
+    await this.page.screenshot({ path: join(this.#folder, `${name}.png`), timeout: 20_000 }).catch(() => {});
+    const seen = await Promise.race([
+      this.page
+        .evaluate(() => ({
+          screen: globalThis.__game?.state().screen,
+          marks: [...document.querySelectorAll('[data-testid]')]
+            .filter((one) => one.checkVisibility())
+            .map((one) => one.getAttribute('data-testid')),
+          words: document.body.innerText,
+        }))
+        .catch((error: Error) => error.message),
+      new Promise<string>((done) => setTimeout(done, 20_000, 'the page does not answer')),
+    ]);
+    const said =
+      typeof seen === 'string'
+        ? seen
+        : `${seen.screen} · ${[...new Set(seen.marks)].join(' ')} · ${seen.words.replace(/\s+/g, ' ').slice(0, 600)}`;
+    console.log(`✘ When "${title}" stopped: ${said}`);
+  }
+
   /** The newest mail of the test server for this address, for links that confirm something. */
   mail(address: string): string {
     const folder = join(folders.server, 'mail');
@@ -212,6 +242,7 @@ export const test = base.extend<Fixtures>({
   game: async ({ page }, use, info) => {
     const game = new Game(page, join(root, '.shots', basename(info.file, '.spec.ts')));
     await use(game);
+    if (info.status !== info.expectedStatus) await game.whatWasThere(info.title);
     expect(game.trouble, 'nothing may go wrong behind the scenes').toEqual([]);
   },
   anotherPhone: async ({ browser }, use, info) => {
@@ -225,6 +256,8 @@ export const test = base.extend<Fixtures>({
       await game.open(options);
       return game;
     });
+    if (info.status !== info.expectedStatus)
+      for (const [i, game] of games.entries()) await game.whatWasThere(`${info.title}, phone ${i + 2}`);
     for (const context of contexts) await context.close();
     expect(
       games.flatMap((g) => g.trouble),
