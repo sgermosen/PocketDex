@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:24
 by: 2026-12-29-a
 needs: [T-021, T-066, T-069, T-077]
-files: [apps/mobile/src/features/settings/index.ts (new), apps/mobile/src/features/settings/SettingsScreen.tsx (new), apps/mobile/src/features/settings/MeCard.tsx (new), apps/mobile/src/features/settings/CreditsScreen.tsx (new), apps/mobile/src/features/settings/LegalScreen.tsx (new), apps/mobile/src/features/settings/ChildrensPrivacy.tsx (new), apps/mobile/src/features/settings/settings.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/settings.ts, packages/i18n/src/es/settings.ts, apps/mobile/test/features/settings.test.ts (new), e2e/settings.spec.ts (new)]
+files: [apps/mobile/src/features/settings/index.ts (new), apps/mobile/src/features/settings/SettingsScreen.tsx (new), apps/mobile/src/features/settings/MeCard.tsx (new), apps/mobile/src/features/settings/CreditsScreen.tsx (new), apps/mobile/src/features/settings/LegalScreen.tsx (new), apps/mobile/src/features/settings/ChildrensPrivacy.tsx (new), apps/mobile/src/features/settings/settings.ts (new), apps/mobile/src/features/settings/BrokenCard.tsx (new), apps/mobile/src/features/settings/HelpTray.tsx (new), apps/mobile/src/features/settings/LanguageGroup.tsx (new), apps/mobile/src/features/settings/Licences.tsx (new), apps/mobile/src/features/settings/Line.tsx (new), apps/mobile/src/features/settings/Picture.tsx (new), apps/mobile/src/ui/game/Heard.tsx (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/settings.ts, packages/i18n/src/es/settings.ts, apps/mobile/test/features/settings.test.ts (new), e2e/settings.spec.ts (new)]
 verify: npx vitest run --project mobile features/settings && npm run e2e -- settings
 parts: [screens/settings, screens/credits, screens/legal, texts/settings]
 ---
@@ -67,14 +67,14 @@ of `docs/legal`, one of them made for children, and `credits` says thank you and
 - [ ] All pages were looked at in both languages, at 320 and 390 points, on a tablet and with letters of 200 %. `npm run check` is green.
 
 ## Where it stands
-**In work** since 03:24 UTC, 30 December (page 2026-12-29-a, lane "settings"). Everything was read, now it is written in this order: words, `settings.ts` with its test, the three screens, a scratch test with all pictures, `e2e/settings.spec.ts`, the documents.
-**The very next step:** the words in `packages/i18n/src/en/settings.ts` and `es/settings.ts`.
+**In work** since 03:24 UTC, 30 December (page 2026-12-29-a, lane "settings"). The words, `settings.ts` with its test (24 tests) and all three screens are written and registered; types, lint and unit tests are green.
+**The very next step:** look at every state in pictures (scratch test `e2e/zz-settings-look.spec.ts`, not in git), repair, then write `e2e/settings.spec.ts`, then the documents (`docs/COMPLIANCE.md` G6, G13, `docs/UX_BLUEPRINT.md`, `Heard` in `docs/guides/ADD_A_SCREEN.md`).
 
 Decisions, each with its reason (they count from the moment they stand here, also where the code does not exist yet):
 - **`settings` is a `tall` sheet.** Another language or larger letters would change the height of a normal sheet, and the switch under the finger would move away.
 - **The titles come out of the texts themselves** (`titleIn(blocks)`), for the ribbon of the page and for the rows that lead there. The steps wanted `titleOf(id)` with seven words of its own: they would be a second copy, and one day the row would promise another page than the
   one that opens.
 - **"How much help?" is one row that opens a tray with three cards**, instead of three cards in the page: each of them needs its sentence, three sentences do not fit side by side on a phone, and whoever chooses wants to compare them.
-- **The three answers are really answers:** *A lot · A little · Only when I ask*. No order, no praise, and a grown-up knows at once what a child gets.
+- **The three answers are really answers:** *A lot · A little · When I ask*. No order, no praise, and a grown-up knows at once what a child gets. (Not "only when I ask": in the Cheer-Off a hint comes by itself after a while with this answer, too.)
 - **Language is a group of plates instead of `Segmented`:** "Como el teléfono" does not fit into a third of 320 points, and with letters of 170 % nothing does. Plates get a second line and a second row, also when there are five languages.
 - **Money never appears for a child:** `LegalScreen` itself asks before it shows *Purchases and refunds*, no matter which way led there. Until the answer is there the page only says that it is for grown-ups.

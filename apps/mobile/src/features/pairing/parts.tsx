@@ -21,7 +21,7 @@ import {
   useTheme,
   Words,
 } from '../../ui/index.ts';
-import { spelt } from './pairing.ts';
+import { halves, spelt } from './pairing.ts';
 
 /** Less than this: pictures get smaller, so that the words and the next step stand on the screen together. */
 const LOW = 700;
@@ -140,39 +140,32 @@ export function Note({ icon, text, important = false }: { icon: IconName; text: 
 
 /** Space between two letters, and between the two halves of a code. */
 const GAP = 6;
-const MIDDLE = 20;
+const MIDDLE = 18;
 const WIDEST = 48;
 /** The letters of a code like wooden tiles, so that two people can compare them one by one. */
-export function Letters({ code, label }: { code: string; label?: string }) {
+export function Letters({ code }: { code: string }) {
   const { width, high } = useRoomFor();
-  const tile = Math.min(
-    high ? WIDEST * 1.25 : WIDEST,
-    Math.floor((width - MIDDLE - (code.length - 2) * GAP) / code.length),
-  );
+  const fits = Math.floor((width - MIDDLE - (code.length - 2) * GAP) / code.length);
+  const tile = Math.min(high ? WIDEST * 1.25 : WIDEST, fits);
+  const size = { width: tile, height: Math.round(tile * 1.28), borderRadius: Math.round(tile * 0.24) };
+  const letters = { fontSize: Math.round(tile * 0.7), lineHeight: Math.round(tile * 0.95) };
   return (
     <View
-      style={styles.letters}
+      style={styles.halves}
       accessible
       accessibilityRole="text"
-      accessibilityLabel={label ? `${label} ${spelt(code)}` : spelt(code)}
+      accessibilityLabel={spelt(code)}
       testID="pairing-letters"
     >
-      {[...code].map((letter, i) => (
-        <View
-          key={i}
-          style={[
-            styles.tile,
-            { width: tile, height: Math.round(tile * 1.28), borderRadius: Math.round(tile * 0.24) },
-            i === code.length / 2 && { marginLeft: MIDDLE - GAP },
-          ]}
-        >
-          <Words
-            kind="title"
-            maxFontSizeMultiplier={1}
-            style={{ fontSize: Math.round(tile * 0.7), lineHeight: Math.round(tile * 0.95) }}
-          >
-            {letter}
-          </Words>
+      {halves(code).map((half, i) => (
+        <View key={i} style={styles.half}>
+          {[...half].map((letter, k) => (
+            <View key={k} style={[styles.tile, size]}>
+              <Words kind="title" maxFontSizeMultiplier={1} style={letters}>
+                {letter}
+              </Words>
+            </View>
+          ))}
         </View>
       ))}
     </View>
@@ -234,7 +227,8 @@ const styles = StyleSheet.create({
   patch: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderStyle: 'dashed' },
   note: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   grow: { flex: 1, minWidth: 0 },
-  letters: { flexDirection: 'row', justifyContent: 'center', gap: GAP },
+  halves: { flexDirection: 'row', justifyContent: 'center', gap: MIDDLE },
+  half: { flexDirection: 'row', gap: GAP },
   tile: {
     alignItems: 'center',
     justifyContent: 'center',

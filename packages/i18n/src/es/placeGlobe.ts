@@ -1,0 +1,108 @@
+/** Spanish texts for the page on which a grown-up puts the globe over the own streets. */
+import type { placeGlobe as source } from '../en/placeGlobe.ts';
+import type { Translation } from '../types.ts';
+
+export const placeGlobe = {
+  title: 'Dónde está el globo',
+
+  first: {
+    title: 'Un globo sobre tus calles',
+    text: 'Desde entonces, las calles de afuera son las calles del juego. En el borde del cristal termina el juego.',
+    promise: 'El lugar se queda en este teléfono. Nosotros nunca lo sabremos.',
+    here: 'Aquí, donde estamos',
+    town: 'Buscar mi ciudad',
+    copy: 'Copiar de otro teléfono',
+  },
+  leaves: {
+    open: '¿Qué sale de este teléfono?',
+    title: 'Nunca el lugar de tu globo',
+    text: 'Para dibujar las calles, este teléfono pide a nuestro servidor cuadrados grandes del mapa, de unos 5 a 10 kilómetros de lado. Eso dice qué ciudad es, no qué calle. La petición no lleva nombre ni cuenta.',
+    more: 'Leer todo',
+  },
+
+  here: {
+    title: 'Aquí, donde estamos',
+    once: 'Este teléfono mira una sola vez dónde está, y después ya no.',
+    stays: 'Lo que averigua se queda en él. El mapa se abre ahí, y tú eliges el punto exacto.',
+    look: 'Mirar una vez',
+    looking: 'Mirando…',
+    window: 'Va más rápido cerca de una ventana o al aire libre.',
+  },
+  town: {
+    title: 'Buscar mi ciudad',
+    denied: 'No pasa nada',
+    deniedText: 'Con tu ciudad basta. Búscala en esta lista.',
+    lost: 'Esta vez no',
+    lostText: 'Este teléfono no sabe ahora mismo dónde está. Con tu ciudad basta.',
+    settings: 'Permitirlo en los ajustes',
+    field: 'La ciudad, o una más grande cerca',
+    quiet: 'La lista está en este teléfono. Nadie se entera de lo que buscas.',
+    near: '{country}, cerca de {town}',
+    nothing: 'No está en nuestra lista',
+    nothingText: 'Elige la ciudad más grande que tengas cerca. Desde ahí puedes mover el mapa.',
+  },
+
+  map: {
+    find: 'Ahora mueve el mapa hasta que tu calle quede en el centro.',
+    middle: 'El centro es donde suelen empezar los paseos. No tiene que ser la puerta de tu casa.',
+    stands: 'Aquí está. Mueve el mapa si debe estar en otro lugar.',
+    picture: 'Mapa con el cristal en el centro',
+    north: 'Más al norte',
+    east: 'Más al este',
+    south: 'Más al sur',
+    west: 'Más al oeste',
+    coming: 'Las calles vienen en camino.',
+    missing: 'Las calles todavía no llegan. Puedes poner el globo de todas formas.',
+    size: 'Tamaño del globo',
+    reach: {
+      one: '{distance}, más o menos {count} minuto del centro al borde',
+      other: '{distance}, unos {count} minutos del centro al borde',
+    },
+    own: 'Para {name}, el globo termina a {distance}. Puedes cambiarlo en las reglas.',
+    place: 'Ponerlo aquí',
+    leave: 'Dejarlo donde estaba',
+    elsewhere: 'En otro lugar',
+    show: 'Mostrar el código',
+  },
+
+  stands: {
+    title: 'Tu globo ya está en su lugar.',
+    text: 'Ahora te esperan tus propias calles.',
+    meadow: 'Las calles llegan en cuanto haya conexión. Hasta entonces es una pradera.',
+    others: 'Los otros teléfonos de la familia todavía tienen el lugar anterior. Muéstrales el código nuevo.',
+    go: 'Ir al globo',
+  },
+  enough: {
+    title: 'Se queda donde estaba',
+    text: 'El globo ya se movió tres veces hoy. Mañana puede moverse otra vez.',
+  },
+
+  code: {
+    title: 'Para otro teléfono',
+    careful:
+      'Este código sabe dónde está tu globo. Deja que lo lean solo los teléfonos de tu familia, y no le tomes fotos.',
+    how: 'El otro teléfono abre esta misma página y toca “Copiar de otro teléfono”.',
+    label: 'Código con el lugar de tu globo',
+    covered: 'El código está tapado, para que nadie lo lea de paso.',
+    again: 'Mostrarlo otra vez',
+  },
+  copy: {
+    title: 'Copiar de otro teléfono',
+    hint: 'Apunta al código del otro teléfono',
+    where: 'El otro teléfono abre esta misma página y toca “Mostrar el código”.',
+    not: 'Esto no es un globo.',
+    ask: '¿Poner el mismo globo en este teléfono?',
+    askText: 'Así los dos teléfonos caminan por las mismas calles y se encuentran con los mismos Brumigos.',
+    yes: 'Sí, el mismo',
+    without: 'Sin código',
+  },
+
+  away: {
+    button: 'Quitar el globo',
+    ask: '¿Quitar el globo?',
+    text: 'Este teléfono olvida el lugar y tú juegas en la pradera. Todos los amigos se quedan.',
+    yes: 'Quitarlo',
+    title: 'Ahora juegas en la pradera.',
+    done: 'Todos los amigos se quedan.',
+  },
+} as const satisfies Translation<typeof source>;

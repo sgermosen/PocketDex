@@ -201,7 +201,7 @@ export class Friends {
         // a request that nobody here can see counts like none: one ask more than usual would betray it
         const isNew = !this.seen(pair, pair.side);
         if (isNew && !mayBegin) return null;
-        return { isNew, view: await this.say(t, pair, { asking: true }) };
+        return { isNew, view: await this.say(t, pair, { asking: isNew }) };
       });
     let answer = await attempt(false);
     if (answer) return answer.view;

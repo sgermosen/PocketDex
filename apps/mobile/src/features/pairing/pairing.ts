@@ -72,11 +72,13 @@ export const phonesOf = (sessions: readonly DeviceSession[], playerId: string): 
 
 // ---------------------------------------------------------------- codes
 
-/** "BCDFGHJK" as people read it aloud: BCDF GHJK. */
-export const split = (code: string): string => `${code.slice(0, 4)} ${code.slice(4)}`;
+/** Two groups of four: nobody can keep eight letters in mind on the way from one phone to the other. */
+export const halves = (code: string): [string, string] => [code.slice(0, 4), code.slice(4)];
 /** For the ear: letter by letter, with a breath in the middle. */
 export const spelt = (code: string): string =>
-  [code.slice(0, 4), code.slice(4)].map((half) => [...half].join(' ')).join(', ');
+  halves(code)
+    .map((half) => [...half].join(' '))
+    .join(', ');
 
 /** Letters that are easily taken for another one are in no code. Typed ones make the whole word wrong, and nobody would find out why. */
 const NEVER = /[^BCDFGHJKMNPQRSTVWXYZ2-9\s-]/i;

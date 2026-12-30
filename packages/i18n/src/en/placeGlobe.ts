@@ -1,0 +1,110 @@
+/** Texts for the page on which a grown-up puts the globe over the own streets, and decides whether to trust us. Calm and exact. Same keys in src/es/placeGlobe.ts. */
+export const placeGlobe = {
+  title: 'Where the globe stands',
+
+  first: {
+    title: 'A globe over your streets',
+    text: 'From then on, the streets outside are the streets in the game. At the edge of the glass the game ends.',
+    promise: 'The place stays on this phone. We never get to know it.',
+    here: 'Here, where we are',
+    town: 'Find our town',
+    copy: 'Copy from another phone',
+  },
+  /** Exactly what docs/legal/en/privacy-notice.md says, in fewer words. */
+  leaves: {
+    open: 'What leaves this phone?',
+    title: 'Never the place of your globe',
+    text: 'To draw the streets, this phone asks our server for large squares of the map, each about 5 to 10 kilometres wide. That says which town, not which street. The question carries no name and no account.',
+    more: 'Read all about it',
+  },
+
+  here: {
+    title: 'Here, where we are',
+    once: 'This phone looks once where it is, and then not again.',
+    stays: 'What it finds out stays in it. The map opens there, and you choose the exact spot.',
+    look: 'Look once',
+    looking: 'Looking …',
+    window: 'It is quicker by a window or outside.',
+  },
+  town: {
+    title: 'Find our town',
+    /** The question of the phone was answered with "no". */
+    denied: 'No problem',
+    deniedText: 'Your town is enough. Find it in this list.',
+    lost: 'Not this time',
+    lostText: 'This phone cannot tell where it is right now. Your town is enough.',
+    settings: 'Allow it in the settings',
+    field: 'The town, or a larger one close by',
+    /** The list is inside of the app. */
+    quiet: 'The list is on this phone. Nobody hears what you look for.',
+    near: '{country}, near {town}',
+    nothing: 'It is not in our list',
+    nothingText: 'Take the next larger town. From there you can move the map.',
+  },
+
+  map: {
+    find: 'Now move the map until your street is in the middle.',
+    middle: 'The middle is where you usually start. It does not have to be your front door.',
+    stands: 'Here it stands. Move the map if it should stand somewhere else.',
+    /** For the ear. */
+    picture: 'Map with the glass in the middle',
+    north: 'Further north',
+    east: 'Further east',
+    south: 'Further south',
+    west: 'Further west',
+    coming: 'The streets are on their way.',
+    missing: 'The streets are not here yet. You can place the globe all the same.',
+    size: 'Size of the globe',
+    reach: {
+      one: '{distance}, about {count} minute from the middle to the edge',
+      other: '{distance}, about {count} minutes from the middle to the edge',
+    },
+    own: 'For {name} the globe ends at {distance}. You can change that in the rules.',
+    place: 'Place it here',
+    leave: 'Leave it where it was',
+    elsewhere: 'Somewhere else',
+    show: 'Show the code',
+  },
+
+  stands: {
+    title: 'Your globe stands.',
+    text: 'Now your own streets are waiting for you.',
+    meadow: 'The streets come as soon as there is a connection. Until then it is a meadow.',
+    others: 'The other phones of the family still have the old place. Show them the new code.',
+    go: 'To the globe',
+  },
+  /** The fourth move of a day. Nothing has changed. */
+  enough: {
+    title: 'It stays where it was',
+    text: 'The globe has moved three times today. Tomorrow it can move again.',
+  },
+
+  code: {
+    title: 'For another phone',
+    careful: 'This code knows where your globe is. Only let phones of your family scan it, and take no photo of it.',
+    how: 'The other phone opens the same page and touches “Copy from another phone”.',
+    /** For the ear. */
+    label: 'Code with the place of your globe',
+    covered: 'The code is covered, so that nobody reads it by the way.',
+    again: 'Show it again',
+  },
+  copy: {
+    title: 'Copy from another phone',
+    hint: 'Hold it over the code on the other phone',
+    where: 'The other phone opens the same page and touches “Show the code”.',
+    not: 'This is not a globe.',
+    ask: 'Put the same globe on this phone?',
+    askText: 'Then both phones walk in the same streets and meet the same Brumigos.',
+    yes: 'Yes, the same one',
+    without: 'Without a code',
+  },
+
+  away: {
+    button: 'Take the globe away',
+    ask: 'Take the globe away?',
+    text: 'This phone forgets the place, and you play in the meadow. All friends stay.',
+    yes: 'Take it away',
+    title: 'Now you play in the meadow.',
+    done: 'All friends stay.',
+  },
+} as const;

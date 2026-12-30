@@ -12,6 +12,7 @@ import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync 
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { catchUp } from './catch-up.mjs';
 import { cleanCopy } from './clean-copy.mjs';
 import { gitIn } from './git.mjs';
 import { isNamed, readTasks, tasksOf } from './tasks.mjs';
@@ -188,11 +189,13 @@ async function saveNow({ root, notes, trailers = [], patience = PATIENCE }) {
     const { ok, output } = run('typecheck.mjs', copy.folder);
     if (!ok) result.warnings.push(`Together with what others have pushed there are type errors:\n${output}`);
     try {
-      git('merge', '--quiet', '--ff-only', published);
-    } catch {
-      result.warnings.push(
-        'Others have changed files that are open here. When yours are finished: git pull --no-rebase',
-      );
+      const both = catchUp(root, commit, published);
+      if (both.length)
+        result.warnings.push(
+          `Others have changed the same lines in files that are open here: ${both.join(', ')}. When yours are finished: git pull --no-rebase`,
+        );
+    } catch (problem) {
+      result.warnings.push(`This folder did not get what others have pushed: ${problem.stderr || problem.message}`);
     }
   }
   const backlog = run('tasks.mjs', copy.folder, 'check');
