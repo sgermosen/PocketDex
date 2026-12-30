@@ -418,7 +418,7 @@ export const realm: RealmDef = {
   stages: [
     {
       id: 'dl-01', title: 'Once Upon a Walk', kind: 'walk',
-      goals: [{ kind: 'walk', meters: 1400 }],
+      goals: [{ kind: 'walk', meters: 900 }],
       bonus: [{ kind: 'purify', count: 2 }, { kind: 'together', count: 1 }],
       intro: [{ speaker: 'wick', face: 'happy', text: 'Every story starts with a first step. I hold the light, you do the feet.' }],
       rewards: [{ type: 'buttons', amount: 130 }, { type: 'item', id: 'honey-toast', qty: 3 }],
@@ -466,7 +466,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'dl-06', title: 'Across the Bookmark Bridge', kind: 'walk',
-      goals: [{ kind: 'walk', meters: 3800 }, { kind: 'purify', count: 4 }],
+      goals: [{ kind: 'walk', meters: 1900 }, { kind: 'purify', count: 4 }],
       bonus: [{ kind: 'well', count: 4 }, { kind: 'ribbon', count: 2, seal: 'moon' }],
       intro: [{ speaker: 'wick', face: 'worried', text: 'A ribbon over a canyon of books! I would close my eyes, but then it gets dark for both of us.' }],
       outro: [{ speaker: 'nana', face: 'proud', text: 'That robe suits you. It has twenty pockets, and all of them are for questions.' }],
@@ -481,7 +481,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'dl-08', title: 'The Fastest Reader in the World', kind: 'match',
-      goals: [{ kind: 'walk', meters: 2200 }, { kind: 'match', count: 1 }],
+      goals: [{ kind: 'walk', meters: 1000 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'purify', count: 4 }, { kind: 'feeling', count: 3 }],
       match: { id: 'dl-08-m', name: 'Reading Room Cheer-Off', foes: [{ speciesId: 'syllabug', level: 27 }, { speciesId: 'shineanigan', level: 27 }, { speciesId: 'pageturnip', level: 28 }] },
       intro: [
@@ -497,7 +497,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'dl-09', title: 'A Shelf Full of Friends', kind: 'album',
-      goals: [{ kind: 'discover', count: 6 }],
+      goals: [{ kind: 'discover', count: 2 }],
       bonus: [{ kind: 'purify', count: 1, ring: 2 }, { kind: 'ribbon', count: 2, seal: 'infinity' }],
       rewards: [{ type: 'item', id: 'star-bookmark', qty: 2 }, { type: 'item', id: 'looking-glass', qty: 1 }],
       outro: [
@@ -507,9 +507,9 @@ export const realm: RealmDef = {
     },
     {
       id: 'dl-10', title: 'At the Foot of the Tower', kind: 'match',
-      goals: [{ kind: 'walk', meters: 2600 }, { kind: 'match', count: 1 }],
+      goals: [{ kind: 'walk', meters: 1100 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'softspot', count: 4 }, { kind: 'levelup', count: 3 }],
-      match: { id: 'dl-10-m', name: 'Tick-Tock Cheer-Off', foes: [{ speciesId: 'justaminnow', level: 30 }, { speciesId: 'promisunday', level: 31 }, { speciesId: 'nowhal', level: 31 }] },
+      match: { id: 'dl-10-m', name: 'Tick-Tock Cheer-Off', foes: [{ speciesId: 'justaminnow', level: 28 }, { speciesId: 'promisunday', level: 29 }, { speciesId: 'nowhal', level: 29 }] },
       intro: [
         { speaker: 'hurry', face: 'worried', text: 'Not the tower! There is nothing up there! Only an old clock and... and nothing else!' },
         { speaker: 'wick', face: 'worried', text: 'His voice wobbled. I know all about wobbling. I am a flame.' },
@@ -522,7 +522,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'dl-11', title: 'When He Was Little', kind: 'together',
-      goals: [{ kind: 'together', count: 3 }, { kind: 'walk', meters: 2000 }],
+      goals: [{ kind: 'together', count: 3 }, { kind: 'walk', meters: 1100 }],
       bonus: [{ kind: 'purify', count: 5 }, { kind: 'hearts', count: 2 }],
       intro: [
         { speaker: 'nana', face: 'calm', text: 'He was seven, with a clock under his arm. It was broken, and they were never late. Not once.' },
@@ -533,11 +533,11 @@ export const realm: RealmDef = {
     },
     {
       id: 'dl-12', title: 'The Hour That Would Not End', kind: 'guardian',
-      goals: [{ kind: 'walk', meters: 3000 }, { kind: 'match', count: 1 }, { kind: 'purify', count: 1, speciesId: 'chronocle' }],
+      goals: [{ kind: 'walk', meters: 1800 }, { kind: 'match', count: 1 }, { kind: 'purify', count: 1, speciesId: 'chronocle' }],
       bonus: [{ kind: 'softspot', count: 5 }, { kind: 'together', count: 2 }],
       match: {
         id: 'dl-12-m', name: 'Chronocle', guardian: true,
-        foes: [{ speciesId: 'artichapter', level: 31 }, { speciesId: 'wattaknight', level: 31 }, { speciesId: 'monotome', level: 32 }, { speciesId: 'chronocle', level: 34, toughness: 2 }],
+        foes: [{ speciesId: 'artichapter', level: 28 }, { speciesId: 'wattaknight', level: 28 }, { speciesId: 'monotome', level: 28 }, { speciesId: 'chronocle', level: 30, toughness: 1.5 }],
       },
       intro: [
         { speaker: 'hurry', face: 'grumpy', text: 'One Count, three Rushlings, one enormous clock! Let us finish this! Quickly!' },

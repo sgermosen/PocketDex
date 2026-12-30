@@ -232,6 +232,27 @@ export function asleep(theme: RealmTheme, options: { near?: number; far?: number
   };
 }
 
+export type RoomLight = 'dim' | 'normal' | 'bright';
+const ROOM_LIGHT: Record<RoomLight, { all: number; window: number }> = {
+  dim: { all: 0.34, window: 0.8 },
+  normal: { all: 0.72, window: 1.7 },
+  bright: { all: 0.98, window: 2.4 },
+};
+/** 1000 = a normal room. `before` holds on a little: a cloud in front of the sun must not switch the light on and off. */
+export function roomLightOf(measured: number, before: RoomLight): RoomLight {
+  const [low, high] = [before === 'dim' ? 520 : 420, before === 'bright' ? 1250 : 1450];
+  return measured < low ? 'dim' : measured > high ? 'bright' : 'normal';
+}
+/** The light of a real room. No colour of a globe: the wall behind a friend has a colour of its own, and nobody knows it. */
+export function realRoom(level: RoomLight): Pick<Mood, 'name' | 'studio'> & { key: Mood['key'] } {
+  const { all, window } = ROOM_LIGHT[level];
+  return {
+    name: `room-${level}`,
+    key: { color: '#fff4e2', intensity: 540, from: lampAt(32, 58), shadow: 0.5 },
+    studio: studioOf('#f6f4f1', '#ded9d3', '#a89a8c', all, { color: '#fff6e8', strength: window, azimuth: 32 }),
+  };
+}
+
 /** Nana's attic. The lantern is the only warm light. */
 export function attic(lit: boolean): Mood {
   const warm = lit ? 1 : 0.12;

@@ -3,9 +3,11 @@
  *
  * - Many readers have never seen snow and celebrate December in the heat. The snow stays, but every moment is about people: the shared
  *   gloves, the visit that never leaves, the aunt at the door. A "snow day" is said as what it means: "hoy no hay clases".
- * - "Calle" is a street and "callar" is to hush: when it snows, even the street goes quiet. Hence Calle Callada.
+ * - "Calle" is a street and "callar" is to hush: when it snows, even the street goes quiet. Hence Calle Callada. The name does not
+ *   say snow, but it never stands alone: the line below it begins with "Nevó".
  * - A mitten is a "guante", because the keepsake is the "Guante solitario". The aunt brings "paquetes".
- * - The Count's "In a moment" is "ahorita": in Latin America that is any time between now and never. From him it is a small miracle.
+ * - The Count's "In a moment" is "en un ratito", from him a small miracle. Not "ahorita": it means now, later or never, depending on
+ *   the country.
  */
 import type { GlobeText } from '../translate.ts';
 
@@ -98,7 +100,7 @@ export const globe: GlobeText = {
       outro: [
         /* hurry */ '¡Cuatro relojes congelados! ¡Ya no sé ni lo tarde que es! ¿Saben lo que se siente?',
         /* wick */ '¿Tranquilo? ¿Lindo? ¿Como un día sin clases?',
-        /* hurry */ 'Me voy, me voy... Ahorita.',
+        /* hurry */ 'Me voy, me voy... En un ratito.',
       ],
     },
     'sl-11': {
@@ -317,6 +319,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ ice-cold feet
     toesicle: {
+      // helados + dedos
+      name: 'Heladedos',
       moment: 'Nació a medianoche, debajo de la misma manta, cuando dos pies de hielo fueron a visitar a unas piernas calentitas.',
       mischief: 'Te sube por la espalda en puntitas y pregunta: "¿Ya te dormiste?". Ya no.',
       gift: 'Se descongela en un minuto, apenas encuentra a su persona.',
@@ -324,6 +328,8 @@ export const globe: GlobeText = {
       trick: 'Baile en puntitas',
     },
     slosheep: {
+      // oveja + agua
+      name: 'Ovejagua',
       moment: 'Nació la noche siguiente, cuando las piernas calentitas llegaron con refuerzos: una bolsa de agua caliente.',
       mischief: 'Cuenta ovejas. Solo hay una. Vuelve a empezar.',
       gift: 'Hace gluglú bajito, para que siempre encuentres el lado calentito de la cama.',
@@ -356,6 +362,8 @@ export const globe: GlobeText = {
       trick: 'Nevada de bolsillo',
     },
     frousers: {
+      // pantalón + tieso
+      name: 'Pantatieso',
       moment: 'Nació cuando uno de esos pantalones volvió del tendedero, tieso de frío, y se quedó de pie en la cocina, como una visita.',
       mischief: 'No se atreve a sentarse. Dice: "Qué frío, ¿no?". Una hora después dice: "Sí, qué frío".',
       gift: 'Camina delante de ti por la nieve honda y te deja huellas justo de tu tamaño.',
@@ -398,7 +406,7 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ singles: already exactly right
     mistacle: {
-      moment: 'Nació cuando alguien entró del frío con los anteojos empañados y le dio un gran abrazo... al perchero.',
+      moment: 'Nació cuando alguien entró del frío con los lentes empañados y le dio un gran abrazo... al perchero.',
       mischief: 'Les dice "¡qué grande estás!" a las lámparas, a los abrigos y a una planta altísima.',
       gift: 'Se da una limpiadita y ahí estás otra vez, hasta la última pestaña.',
       askTogether: 'Con los ojos cerrados, ¿cómo sabrías que soy yo?',

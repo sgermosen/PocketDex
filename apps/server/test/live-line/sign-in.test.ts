@@ -101,6 +101,19 @@ describe('signing in', () => {
     await second.hangUp();
   });
 
+  it('keeps the newest of several lines that arrive at the same moment', async () => {
+    const phone = await world.parent();
+    const talks: Talk[] = [];
+    for (let i = 0; i < 6; i++) talks.push(await new Talk(world.url).opened());
+    // the last one is the quickest
+    for (const talk of [...talks].reverse()) talk.say(auth(phone));
+    const newest = talks.pop()!;
+    for (const talk of talks) expect(await talk.end()).toBe(1000);
+    await newest.answered(world);
+    expect(world.services.lines.of(phone.id)).toHaveLength(1);
+    await newest.hangUp();
+  });
+
   it('ends a line whose session has ended, and only this one', async () => {
     const parent = await world.parent();
     const kid = await world.kid(parent);

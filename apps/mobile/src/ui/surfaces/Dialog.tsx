@@ -33,6 +33,8 @@ export interface Question {
   picture?: React.ReactNode;
   /** A <TextField> for grown-ups. Lies between the text and the answers. */
   field?: React.ReactNode;
+  /** A quiet way to more words, below the text. The question stays open. */
+  link?: { label: string; onPress: () => void };
   /** Default: "OK" with a tick. */
   yes?: Answer;
   /** Left out: there is only one answer. */
@@ -191,6 +193,15 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
                     </Words>
                   ) : null}
                 </Pressable>
+                {asked.link ? (
+                  <Button
+                    label={asked.link.label}
+                    icon="sign-next"
+                    kind="quiet"
+                    onPress={asked.link.onPress}
+                    testID="dialog-link"
+                  />
+                ) : null}
                 {asked.field}
               </ScrollWindow>
             </TypingProvider>

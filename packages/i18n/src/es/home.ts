@@ -4,9 +4,9 @@ import type { Translation } from '../types.ts';
 
 export const home = {
   asleep: {
-    hello: 'Shhh, aquí dentro todos duermen. ¿Despertamos el farol y salimos a caminar?',
+    hello: 'Shhh, aquí adentro todo el mundo duerme. ¿Despertamos el farol y salimos a caminar?',
     fullDay: 'Fue un día completo. ¡Buenas noches!',
-    go: 'Vamos a caminar',
+    go: '¡A caminar!',
     garden: 'Al jardín',
   },
   walk: {
@@ -25,7 +25,7 @@ export const home = {
     here: 'justo a tu lado',
     hello: 'Saludar',
     closer: 'Unos pasos más cerca',
-    goThere: 'Ir hasta allí',
+    goThere: 'Ir hasta allá',
     nobody: 'Camina un poquito. Siempre aparece alguien.',
     wander: 'Pasear un poco',
     standStill: 'Primero nos paramos. Luego jugamos.',
@@ -42,10 +42,10 @@ export const home = {
     steps: 'El teléfono cuenta tus pasos. No sabe dónde estás.',
     gps: 'El mapa te sigue por tus calles de verdad. El lugar donde estás no sale de este teléfono.',
     stroll: 'Toca el mapa y tu Guardafarol camina. Para días de lluvia.',
-    locked: 'Una persona adulta puede activarlo',
+    locked: 'Un adulto puede activarlo',
   },
   trouble: {
-    tooFast: 'Esperamos hasta que vuelvas a caminar. Nunca juegues al conducir ni en bicicleta.',
+    tooFast: 'Esperamos hasta que vuelvas a caminar. Nunca juegues al volante ni en bicicleta.',
     outside: 'Aquí termina nuestro globo. ¿Damos la vuelta?',
     asking: 'El teléfono pregunta si puedo sentir tus pasos.',
     denied: 'No puedo sentir tus pasos.',
@@ -63,6 +63,6 @@ export const home = {
   side: {
     quests: 'Misiones',
     bag: 'Bolsa',
-    letter: 'Una carta para tu persona adulta',
+    letter: 'Una carta para tu adulto',
   },
 } as const satisfies Translation<typeof source>;

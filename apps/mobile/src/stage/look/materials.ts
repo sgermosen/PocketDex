@@ -71,6 +71,8 @@ const TABLE = {
   ribbon: [{ ...THROUGH, blendMode: 'Add', cullMode: 'None', bloomThreshold: 0.5 }, { surface: shaders.ribbonSurface }],
   glass: [THROUGH, { fragment: shaders.glassFragment }],
   dome: [{ ...THROUGH, cullMode: 'None' }, { fragment: shaders.domeFragment }],
+  /** Nobody sees it, but a finger in the real room finds it: only its colour is clear, because the engine skips what is not there at all. */
+  touch: [{ ...THROUGH, diffuseColor: '#ffffff00' }, {}],
   sky: [
     { lightingModel: 'Constant', diffuseColor: '#ffffff', writesToDepthBuffer: false, readsFromDepthBuffer: false },
     { fragment: shaders.skyFragment },

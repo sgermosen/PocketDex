@@ -417,7 +417,7 @@ export const realm: RealmDef = {
   stages: [
     {
       id: 'ph-01', title: 'Boots On', kind: 'walk',
-      goals: [{ kind: 'walk', meters: 900 }],
+      goals: [{ kind: 'walk', meters: 700 }],
       bonus: [{ kind: 'purify', count: 2 }, { kind: 'together', count: 1 }],
       intro: [{ speaker: 'wick', face: 'worried', text: 'That is a lot of water for one small flame. Hold me high, please, and splash gently!' }],
       rewards: [{ type: 'buttons', amount: 80 }, { type: 'item', id: 'apple-slice', qty: 3 }],
@@ -461,7 +461,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'ph-06', title: 'To the End of the Pier', kind: 'walk',
-      goals: [{ kind: 'walk', meters: 2800 }, { kind: 'purify', count: 4 }],
+      goals: [{ kind: 'walk', meters: 1700 }, { kind: 'purify', count: 4 }],
       bonus: [{ kind: 'well', count: 3 }, { kind: 'ribbon', count: 2, seal: 'moon' }],
       intro: [{ speaker: 'nana', face: 'calm', text: 'The pier is as long as your longest story. Tell it on the way. Slowly, please.' }],
       outro: [{ speaker: 'wick', face: 'happy', text: 'That hat suits you, Captain! The ducks are waiting for orders.' }],
@@ -476,7 +476,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'ph-08', title: 'Ten Minutes per Castle', kind: 'match',
-      goals: [{ kind: 'walk', meters: 1200 }, { kind: 'match', count: 1 }],
+      goals: [{ kind: 'walk', meters: 900 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'purify', count: 3 }, { kind: 'levelup', count: 2 }],
       match: { id: 'ph-08-m', name: 'Sandcastle Cheer-Off', foes: [{ speciesId: 'spadoodle', level: 10 }, { speciesId: 'grittle', level: 11 }, { speciesId: 'castlump', level: 11 }] },
       intro: [
@@ -495,7 +495,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'ph-10', title: 'Nineteen Verses', kind: 'match',
-      goals: [{ kind: 'walk', meters: 1600 }, { kind: 'match', count: 1 }],
+      goals: [{ kind: 'walk', meters: 1000 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'softspot', count: 3 }, { kind: 'purify', count: 2, element: 'tune' }],
       match: { id: 'ph-10-m', name: 'Shanty Cheer-Off', foes: [{ speciesId: 'hummit', level: 12 }, { speciesId: 'muchlonger', level: 12 }, { speciesId: 'crabaret', level: 13 }] },
       intro: [
@@ -507,14 +507,14 @@ export const realm: RealmDef = {
     },
     {
       id: 'ph-11', title: 'Two People in Step', kind: 'together',
-      goals: [{ kind: 'together', count: 3 }, { kind: 'walk', meters: 1800 }],
+      goals: [{ kind: 'together', count: 3 }, { kind: 'walk', meters: 1000 }],
       bonus: [{ kind: 'purify', count: 4 }, { kind: 'hearts', count: 2 }],
       intro: [{ speaker: 'nana', face: 'calm', text: 'The captain does not listen to shouting. But he always hears two people who walk in step.' }],
       rewards: [{ type: 'item', id: 'firefly-jar', qty: 3 }, { type: 'buttons', amount: 180 }],
     },
     {
       id: 'ph-12', title: 'The Captain in the Boot', kind: 'guardian',
-      goals: [{ kind: 'walk', meters: 2200 }, { kind: 'match', count: 1 }, { kind: 'purify', count: 1, speciesId: 'bootswain' }],
+      goals: [{ kind: 'walk', meters: 1500 }, { kind: 'match', count: 1 }, { kind: 'purify', count: 1, speciesId: 'bootswain' }],
       bonus: [{ kind: 'softspot', count: 4 }, { kind: 'together', count: 2 }],
       match: {
         id: 'ph-12-m', name: 'Bootswain', guardian: true,

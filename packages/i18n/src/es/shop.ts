@@ -33,7 +33,7 @@ export const shop = {
       one: 'Falta {count} botón. Un paseo trae algunos.',
       other: 'Faltan {count} botones. Un paseo trae algunos.',
     },
-    far: 'Cada Brumigo que ayudas trae algunos.',
+    far: 'Cada Brumigo al que ayudas trae algunos.',
     asleep: 'Despierta cuando seas Guardafarol de nivel {level}',
     yours: 'Esto ya es tuyo',
     inBag: 'Ya está en tu bolsa.',

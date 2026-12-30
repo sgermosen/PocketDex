@@ -5,9 +5,7 @@ phase: 2
 tier: haiku
 size: S
 area: ops
-status: taken
-since: 2026-12-30 01:18
-by: 2026-12-30-a
+status: done
 needs: []
 files: [infra/pages.css, infra/README.md]
 verify: npm run legal && npx vitest run --project tools legal-texts
@@ -53,8 +51,8 @@ The page for families is made for the door of the fridge: read it together, tick
 - The word "draft" is hidden on paper. That is right, because a draft is never published; `pages.mjs` without `--draft` refuses it
 
 ## Done when
-- [ ] The page is one sheet of A4 and one of US Letter in both languages, and you have looked at them
-- [ ] The privacy page still prints completely, on several sheets
+- [x] The page is one sheet of A4 and one of US Letter in both languages, and you have looked at them
+- [x] The privacy page still prints completely, on several sheets
 
 ## Where it stands
-Just started.
+Done and looked at: one sheet of A4 and of US Letter in both languages, the privacy notice on four. A heading stays with its table, and no row of a table is cut in two.

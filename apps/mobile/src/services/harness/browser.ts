@@ -102,6 +102,12 @@ export async function temporary(name: string, bytes: Uint8Array): Promise<AssetS
   return { uri };
 }
 
+export async function discard(name: string): Promise<void> {
+  const uri = made.get(name);
+  made.delete(name);
+  if (uri) URL.revokeObjectURL(uri);
+}
+
 // ---------------------------------------------------------------- touch and reminders
 
 export const haptics: HapticsService = {

@@ -28,6 +28,7 @@ export interface Parts extends Omit<Services, 'net' | 'realtime' | 'assets' | 'a
   random(bytes: number): Uint8Array;
   packFiles: PackFiles;
   temporary: AssetService['temporary'];
+  discard: AssetService['discard'];
   audio(sounds: (id: string) => ReturnType<AssetService['model']>[]): Services['audio'];
 }
 
@@ -44,7 +45,7 @@ export interface Backstage {
 const client = (device: DeviceService): string => `${device.platform}/${device.version}`;
 
 export function assemble(parts: Parts): { services: Services; backstage: Backstage } {
-  const { fetch, socket, random, packFiles, temporary, audio, correctClock, ...rest } = parts;
+  const { fetch, socket, random, packFiles, temporary, discard, audio, correctClock, ...rest } = parts;
   const { clock, device, integrity } = rest;
   // looked up at call time, so that setServices() in a test reaches the inner parts too
   const secure = (): SecureStorage => services.secure;
@@ -84,6 +85,7 @@ export function assemble(parts: Parts): { services: Services; backstage: Backsta
     net: () => services.net,
     now: () => clock.now(),
     temporary,
+    discard,
   });
   const realtime = createRealtime({
     url: config.realtimeUrl,

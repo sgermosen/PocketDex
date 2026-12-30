@@ -1,6 +1,7 @@
 import { fromBase64 } from './bytes.ts';
 import { type LoadedModel, loadModel } from './model.ts';
-import { cropped, photograph, type Shot, silhouette } from './portrait.ts';
+import { photograph, type Shot, silhouette } from './portrait.ts';
+import { stickerOf } from './sticker.ts';
 import type { Studio } from './studio.ts';
 
 /** One picture of a contact sheet. */
@@ -109,15 +110,17 @@ async function draw(c: CanvasRenderingContext2D, studio: Studio, guest: Guest, c
   }
   if (!cell.glb) return;
   const model = await guest.invite(cell.glb);
-  // drawn larger for smooth edges
-  const picture = photograph(studio, model, { ...cell.shot, size: Math.round(size * (cell.as ? 2.5 : 1.5)) });
-  if (cell.as === 'mist') c.drawImage(silhouette(cropped(picture, size)), x, y);
+  if (cell.as === 'mist') c.drawImage(silhouette(stickerOf(studio, model, { ...cell.shot, size })), x, y);
   else if (cell.as === 'small') {
-    const little = cropped(picture, SMALL);
+    const little = stickerOf(studio, model, { ...cell.shot, size: SMALL });
     const top = y + (size - SMALL) / 2;
     c.drawImage(little, x + size / 4 - SMALL / 2, top);
     c.drawImage(shadow(little), x + (size * 3) / 4 - SMALL / 2, top);
-  } else c.drawImage(picture, x, y, size, size);
+  } else {
+    // drawn larger for smooth edges
+    const picture = photograph(studio, model, { ...cell.shot, size: Math.round(size * 1.5) });
+    c.drawImage(picture, x, y, size, size);
+  }
 }
 
 /** Contact sheet for artists: pictures of the exported files with names, numbers and warnings. */

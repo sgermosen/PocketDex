@@ -2,7 +2,7 @@
   "id": "yawnder",
   "name": "Yawnder",
   "memory": "One yawn, once around the whole table, and suddenly it is bedtime.",
-  "pal": { "a": "#f4a3b8", "b": "#7d86d8", "c": "#fff3ea", "d": "#7a2f57", "e": "#ffd98a", "f": "#e0688c", "k": "#4a1f3c" },
+  "pal": { "a": "#86d3c6", "b": "#7d86d8", "c": "#fff3ea", "d": "#7a2f57", "e": "#ffd98a", "f": "#e0688c", "k": "#4a1f3c" },
   "mat": "vinyl",
   "yaw": -14,
   "spine": [0.1, 0.3],

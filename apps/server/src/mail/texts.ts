@@ -179,7 +179,7 @@ const es: MailWords = {
   approval: ({ nickname, kind }) => {
     const wish = {
       friend: `${nickname} quiere hacer una nueva amistad.`,
-      trade: `${nickname} quiere intercambiar una criatura con una amistad.`,
+      trade: `${nickname} quiere intercambiar una criatura con alguien de sus amistades.`,
       purchase: `${nickname} quiere algo de la tienda familiar.`,
     }[kind];
     return {
@@ -199,7 +199,7 @@ const es: MailWords = {
     title: 'Adiós, si tú quieres',
     body: [
       'Nos pediste borrar tu cuenta familiar: todos los perfiles, criaturas, álbumes y esta dirección de correo.',
-      `Lo haremos el ${date}. Hasta entonces puedes cambiar de idea: entra y elige «Conservar mi cuenta».`,
+      `Lo haremos el ${date}. Hasta entonces puedes cambiar de idea: entra y elige “Conservar mi cuenta”.`,
     ],
     button: 'Conservar mi cuenta',
     notes: [

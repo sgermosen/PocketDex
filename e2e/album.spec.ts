@@ -4,8 +4,12 @@ import { expect, test } from './support/game.ts';
 
 const heard = async (game: Game, sound: string): Promise<number> =>
   (await game.do((g) => g.diary().sounds)).filter((id) => id === sound).length;
-const befriend = (game: Game, ids: string[]) =>
-  game.do((g, all) => g.give(all.map((speciesId) => ({ type: 'creature' as const, speciesId }))), ids);
+/** In the real game the page has told it long ago when somebody opens the album. */
+const befriend = async (game: Game, ids: string[]): Promise<void> => {
+  await game.do((g, all) => void g.give(all.map((speciesId) => ({ type: 'creature' as const, speciesId }))), ids);
+  await expect(game.page.getByText(/moves into your garden/).first()).toBeVisible();
+  await expect(game.page.getByText(/moves into your garden/)).toHaveCount(0, { timeout: 30_000 });
+};
 const album = (game: Game) => game.do((g) => g.nav.reset('album'));
 const sticker = (game: Game, id: string) => game.page.getByTestId(`sticker-${id}`).filter({ visible: true });
 const bookmark = (game: Game, id: string) => game.page.getByTestId(`bookmark-${id}`);
@@ -17,9 +21,11 @@ const looked = (game: Game) => game.do((g) => g.run({ type: 'flag', key: 'ui:alb
 /** Somebody was seen in the Mist, and goes on. */
 const meetInTheMist = (game: Game, speciesId: string) =>
   game.do((g, species) => {
-    g.run({ type: 'outing.start', together: false });
+    // children start with two
+    g.run({ type: 'outing.start', together: true });
     const id = g.call(species);
-    g.run({ type: 'purify.start', from: { kind: 'personal', id }, mode: 'steps' });
+    const met = g.run({ type: 'purify.start', from: { kind: 'personal', id }, mode: 'steps' });
+    if (!met.ok) throw new Error(met.message);
     g.run({ type: 'purify.leave' });
   }, speciesId);
 
@@ -84,21 +90,21 @@ test('pages are turned with two arrows, nine bookmarks or a finger', async ({ ga
 
   const book = (await game.page.getByTestId('book').boundingBox())!;
   const y = book.y + book.height - 14;
-  const drag = async (from: number, to: number, steps = 8): Promise<void> => {
-    await game.page.mouse.move(book.x + book.width * from, y);
-    await game.page.mouse.down();
-    await game.page.mouse.move(book.x + book.width * to, y, { steps });
-  };
+  const move = (to: number, steps = 1) => game.page.mouse.move(book.x + book.width * to, y, { steps });
   // the lower left corner, half way
-  await drag(0.05, 0.4, 20);
+  await move(0.05);
+  await game.page.mouse.down();
+  await move(0.4, 20);
   await game.page.waitForTimeout(200);
   await game.page.screenshot({ path: '.shots/album/turning.png' });
-  await drag(0.4, 0.75);
+  await move(0.75, 8);
   await game.page.mouse.up();
   await expect(game.text('Page 4 of 5')).toBeVisible();
   await game.settled();
   // a little is not enough: the page falls back, and no sticker was meant
-  await drag(0.95, 0.8, 30);
+  await move(0.95);
+  await game.page.mouse.down();
+  await move(0.8, 30);
   await game.page.waitForTimeout(300);
   await game.page.mouse.up();
   await game.settled();
@@ -131,6 +137,9 @@ test('somebody in the Mist shows its feeling and what it is up to', async ({ gam
   await game.open({ age: 'kid' });
   await looked(game);
   await meetInTheMist(game, 'soxolo');
+  // going out together was a quest
+  await expect(game.text(/^Done: /)).toBeVisible();
+  await expect(game.page.getByText(/^Done: /)).toHaveCount(0, { timeout: 30_000 });
   await album(game);
   const place = game.control(/^Somebody in the Mist\. /);
   await expect(place).toBeVisible();

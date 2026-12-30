@@ -5,7 +5,7 @@ import type { StageApi, StageScene } from '../contracts/stage.ts';
 import type { Margins } from './camera/shots.ts';
 import { NO_MARGINS } from './camera/shots.ts';
 import { director } from './director.ts';
-import { takePicture } from './picture';
+import { forgetPicture, takePicture } from './picture';
 
 export interface StageOptions {
   /**
@@ -46,6 +46,7 @@ export const stageApi: StageApi = {
   onTap: director.onTap,
   ready: director.ready,
   snapshot: takePicture,
+  forgetPicture,
 };
 export const useStageApi = (): StageApi => stageApi;
 

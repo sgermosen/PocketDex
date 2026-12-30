@@ -8,6 +8,8 @@
  *   a joke names its saying. Change the sentence and the joke is gone. A child must enjoy the sentence without the saying.
  * - Food has another name in every country. We write pan, miel, helado, pastel, papa, banana, refrigerador. Only the peas
  *   keep all three of their names, because that is the joke.
+ *   Two foods follow the picture, not the English word: the river is amber, so it is honey (few of us grew up with maple syrup), and
+ *   the golden triangle that Swapwich got for his sandwich is an empanada.
  * - Some innocent kitchen sentences make grown-ups laugh for the wrong reason. Read a new one twice before it stays.
  */
 import type { GlobeText } from '../translate.ts';
@@ -181,6 +183,8 @@ export const globe: GlobeText = {
       trick: 'Sin salsa, por favor',
     },
     undercarrot: {
+      // zanahoria + espía
+      name: 'Zanaespía',
       moment: 'Nació en la salsa de tomate: una zanahoria chiquita, de incógnito. Nadie se dio cuenta. Yo no te dije nada.',
       mischief: 'Se pone un fideo de bigote y pregunta: "¿Zanahoria? ¿Qué zanahoria?".',
       gift: 'Con el último bocado se quita el bigote. ¡Sorpresa! Te gusta la zanahoria.',
@@ -360,7 +364,7 @@ export const globe: GlobeText = {
       trick: '¿Qué techo fue?',
     },
     falsalarma: {
-      moment: 'Nació en un desayuno, cuando el pan hizo sonar la alarma y un padrastro, una bisabuela y un perro bailaron debajo con trapos de cocina.',
+      moment: 'Nació en un desayuno, cuando el pan hizo sonar la alarma y el esposo de mamá, una bisabuela y un perro bailaron debajo con trapos de cocina.',
       mischief: 'Les grita "¡FUEGO!" al pan tostado, a las velitas y a un tomate muy rojo.',
       gift: 'Prefiere equivocarse cien veces antes que callarse la única vez que importa.',
       askTogether: '¿Qué te dio un susto enorme y al final no era nada?',
@@ -369,6 +373,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ leftovers
     wasagna: {
+      // ex + lasaña
+      name: 'Exlasaña',
       moment: 'Nació al fondo del refrigerador, en esa cajita que abrimos, olemos y volvemos a guardar. Alguna vez fue lasaña.',
       mischief: 'Jura que está fresca como una lechuga. Fresca, no. Verde, sí.',
       gift: 'Nunca se queja si alguien más huele un poco raro.',

@@ -14,6 +14,18 @@ Texts live in two places: the interface in `packages/i18n/src/<language>/`, and 
 6. Give every player a name in your language: `packages/i18n/src/nicknames.ts`. The English pair (*Brave Lantern*) is what is stored and sent, so nobody ever compares yours: it is only shown.
    Every noun appears once, a pair has at most 22 characters, and no word may be rude in any country that speaks your language.
 7. A new language? Run `npm run towns` once and commit `apps/mobile/assets/towns.data`: the list of towns has the name of every country in every language.
+8. **The places outside of the two packages.** No check finds them when they are forgotten:
+
+   | File | What it says |
+   |---|---|
+   | `apps/mobile/src/services/grown-up/number-words.ts` | the numbers of the question for grown-ups, in words (a test tells when a language is missing) |
+   | `apps/mobile/plugins/texts/<language>.json` | the questions of the phone: camera, steps, place, photos, face |
+   | `apps/server/src/services/letters.ts`, `apps/server/src/mail/texts.ts` | letters to the family. The letter that asks for the consent repeats `docs/legal`: change both or neither |
+   | `apps/server/src/routes/link-texts.ts` | the pages behind the links in those letters |
+   | `infra/pages.mjs`, `WORDS` | the frame around the legal pages |
+   | `tools/playable/words.json`, `tools/album-page/words.json` | the game and the album as a web page |
+   | `packages/i18n/src/nicknames.ts` | the invented names of the players, see 6 |
+   | `docs/store/LISTING_<LANGUAGE>.md`, `docs/store/notes/` | the pages in the stores. They repeat names of globes and festivals |
 
 ```bash
 npm run typecheck && npm test -- --project i18n && npm run content:check -- --language=es
@@ -38,9 +50,35 @@ Finished things in the simple past, as in Latin America: "Me tropecé", not "He 
 | handshake | apretón de manos | stage, festival | etapa, festival |
 | wind chime | campanilla | do something together | con alguien que quieres |
 | Count Hurry, Rushlings | el Conde Prisas, las Prisitas | Wick, Nana Mira, Tock | the same |
-| your grown-up | tu adulto | album | álbum |
+| your grown-up, a grown-up | tu adulto, un adulto | album, sticker | álbum, sticker |
+| to talk about it | hablar, contarnos (not "conversar") | to stop, to drive | detenerse, manejar |
 
-- "Persona grande" means an elderly person in some countries: say "un adulto", "una persona adulta" or turn the sentence.
+**Things that every country calls something else.** One word everywhere, so that a child finds the same thing under the same name:
+
+| English | We write | Not |
+|---|---|---|
+| bucket | balde | cubo, cubeta |
+| car, bumper car | auto, carrito chocón | coche, carro |
+| zip | cremallera | cierre |
+| flip-flop (a sandal is a "sandalia") | chancla | ojota, cholas |
+| fridge | refrigerador | nevera, heladera |
+| remote control, game controller | control remoto, control | mando |
+| jumper | suéter | jersey, chompa |
+| battery, in a toy too | batería | pila |
+| glasses | lentes | anteojos, gafas |
+| computer, phone | computadora, teléfono | ordenador, móvil, celular |
+| lift | ascensor | elevador |
+| kite | cometa | papalote, barrilete |
+| potato | papa | patata |
+| ice lolly | helado | paleta, polo |
+| for the photo | "queso" | "patata", "whisky". Only the family of Días de Mesa Larga says both, that is its joke |
+
+- "Persona grande" means an elderly person in some countries: say "un adulto" or turn the sentence. "Una persona adulta" sounds like a form: only the legal
+  texts say it.
+- "Adentro", "afuera" and "allá", not "dentro", "fuera" and "allí", when they stand alone: "aquí adentro", "Ir hasta allá".
+- Never "ahorita" (now, later or never, depending on the country), never "al conducir".
+- "Para jugar, nos paramos" is the sentence of the safety concept and of `docs/legal`. In half of America "pararse" is to stand up. Whoever changes it changes it in
+  all places at once, together with the version of the legal text.
 - Count Hurry says "¡No hay tiempo!" and "Muy eficiente." and always leaves with "¡Me voy, me voy, me fui!". When his Prisitas play, the P falls
   off and only "risitas" are left.
 - The reference for the voice is `packages/content/src/es/cozy-hollow.ts`. Read it before you write a line.

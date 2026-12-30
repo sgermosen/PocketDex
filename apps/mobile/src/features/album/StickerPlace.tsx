@@ -13,6 +13,8 @@ export interface StickerPlaceProps {
   size: number;
   /** Width of its place in the row, for the name. */
   room: number;
+  /** Size of the letters below it, the same for all in a row. */
+  letters: number;
   /** Not stuck in yet: only its empty place is there. */
   waiting: boolean;
   /** Milliseconds until it presses itself in. null = not now. */
@@ -30,6 +32,7 @@ export const StickerPlace = memo(function StickerPlace({
   label,
   size,
   room,
+  letters,
   waiting,
   press,
   onOpen,
@@ -66,7 +69,7 @@ export const StickerPlace = memo(function StickerPlace({
         down.value = glide(0, calm, 'pop');
       }}
       onPress={() => onOpen(species.id)}
-      style={styles.touch}
+      style={[styles.touch, { width: room }]}
       testID={`sticker-${species.id}`}
     >
       <View style={{ width: size, height: size }} aria-hidden>
@@ -96,7 +99,7 @@ export const StickerPlace = memo(function StickerPlace({
         lines={1}
         maxFontSizeMultiplier={NAME_GROWS}
         color={friend ? 'ink' : 'soft'}
-        style={[styles.name, { width: friend ? room + 6 : room }]}
+        style={[styles.name, { fontSize: letters, width: room + OVERLAP }]}
         aria-hidden
       >
         {friend ? species.name : species.no}
@@ -104,6 +107,9 @@ export const StickerPlace = memo(function StickerPlace({
     </Pressable>
   );
 });
+
+/** A long name may use the gap to the next one. */
+const OVERLAP = 12;
 
 /** A line of its own below each sticker. Larger letters only grow a little: otherwise the leaf would have to scroll. */
 export const NAME = { line: 20, gap: 2 } as const;
@@ -127,5 +133,11 @@ const styles = StyleSheet.create({
     backgroundColor: colours.paperLight,
     boxShadow: SHADOW.low,
   },
-  name: { fontSize: 15, lineHeight: NAME.line, marginTop: NAME.gap },
+  name: { lineHeight: NAME.line, marginTop: NAME.gap },
 });
+
+/** The longest name decides for all: four in a row on a small phone would run into each other in big letters. */
+export const lettersFor = (names: readonly string[], room: number): number => {
+  const longest = Math.max(1, ...names.map((name) => name.length));
+  return Math.min(15, Math.max(11.6, (room + OVERLAP / 2) / (longest * 0.54)));
+};

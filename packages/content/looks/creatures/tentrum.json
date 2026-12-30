@@ -4,7 +4,7 @@
   "memory": "It came out of that little bag. Nobody on earth has ever got it back in.",
   "pal": { "a": "#d94a2b", "b": "#9fd06a", "n": "#26315f", "c": "#fff0d2", "m": "#dbe2ea", "s": "#4a5fae", "y": "#ffc64a" },
   "mat": "cloth",
-  "yaw": -16,
+  "yaw": -15,
   "life": { "speed": 1.25, "hop": 0.44 },
   "parts": [
     {

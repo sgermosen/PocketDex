@@ -23,6 +23,8 @@ import { Scenery } from './Scenery.tsx';
 import { stageHeight } from './sizes.ts';
 import { useFit, useShot } from './use-shot.ts';
 
+/** How much of the picture the group fills. The rest is for the frame. */
+const SHARE = 0.85;
 const GROUND = { radius: 9, flat: 2.2 };
 /** A long tail may reach out of the picture, a face may not. */
 const sizeOf = (creature: StageCreature): Size => {
@@ -43,9 +45,10 @@ export function PhotoScene({ scene }: { scene: Extract<StageScene, { kind: 'phot
   const ground = useMemo(() => groundOf(group), [group]);
 
   // the picture is never wider than it is high, so a wide group needs its width upwards as well: on a tablet the free middle is wider than that
-  const distance = useFit(group.width, Math.max(group.height, group.width), 34, 0.9);
+  const distance = useFit(group.width, Math.max(group.height, group.width), 34, SHARE);
   useShot(
-    { target: [0, group.height * 0.48, 0], yaw: 0, pitch: 7, distance, fov: 34 },
+    // a wide group leaves room above and below: most of it belongs to the sky, not to the ground in front of the feet
+    { target: [0, Math.max(group.height * 0.48, group.width * 0.38), 0], yaw: 0, pitch: 7, distance, fov: 34 },
     { yaw: 40, pitch: [3, 30], zoom: [0.55, 1.35] },
   );
   const clear = Math.round(distance + 1.5);

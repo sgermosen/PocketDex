@@ -4,8 +4,9 @@ import { buildModel, type ModelOptions } from '../export/model.ts';
 import type { Look } from '../look/types.ts';
 import { fromBase64, toBase64 } from './bytes.ts';
 import { loadModel } from './model.ts';
-import { cropped, photograph, type Shot, silhouette } from './portrait.ts';
+import { type Shot, silhouette } from './portrait.ts';
 import { drawSheet, type SheetPlan } from './sheet.ts';
+import { stickerOf } from './sticker.ts';
 import { openStudio, type Studio } from './studio.ts';
 
 /** Runs inside a headless browser page: painting needs a canvas and portraits a graphics driver. */
@@ -34,8 +35,7 @@ const factory = {
     studio ??= openStudio();
     const model = await loadModel(fromBase64(glb).buffer);
     try {
-      // drawn larger than needed, for smooth edges and because the border is cut away
-      const canvas = cropped(photograph(studio, model, { ...shot, size: shot.size * 2.5 }), shot.size);
+      const canvas = stickerOf(studio, model, shot);
       return {
         picture: await encoded(canvas, 'image/webp', 0.9),
         ...(mist ? { mist: await encoded(silhouette(canvas), 'image/webp', 0.86) } : {}),

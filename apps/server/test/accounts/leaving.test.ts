@@ -294,7 +294,7 @@ describe('the letter that a deletion is done', () => {
     [
       'es',
       'Todo está borrado',
-      'Hoy hemos borrado tu cuenta familiar: perfiles, criaturas, álbumes y esta dirección. Las copias de seguridad cifradas lo olvidan en un máximo de 14 días. Los recibos se quedan el tiempo que pide la ley fiscal, sin ninguna relación contigo. Puedes volver cuando quieras.',
+      'Hoy borramos tu cuenta familiar: perfiles, criaturas, álbumes y esta dirección. Las copias de seguridad cifradas lo olvidan en un máximo de 14 días. Los recibos se quedan el tiempo que pide la ley fiscal, sin ninguna relación contigo. Puedes volver cuando quieras.',
     ],
   ])('goes to the last grown-up: %s', async (locale, subject, words) => {
     const parent = await world.parent({ locale });

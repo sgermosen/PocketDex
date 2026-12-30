@@ -110,14 +110,88 @@ describe('a table', () => {
     kid.say({ t: 'emote', id: 'hug' });
     for (const talk of [mum, second, kid])
       expect(await talk.next('emote')).toEqual({ t: 'emote', from: phones[1]!.id, id: 'hug' });
-    // one of them may go to sleep
+    // one of them may go to sleep, or log out for good
     await mum.hangUp();
-    await pass(world, 4 * MINUTE, 50 * SECOND);
-    expect(world.services.parties.needs(phones[0]!.id)).toBe(true);
-    await world.settled();
-    const again = await call(world, phones[1]!);
-    expect((await again.next('party')).members).toHaveLength(2);
-    await Promise.all([second.hangUp(), kid.hangUp(), again.hangUp()]);
+    for (let i = 0; i < 6; i++) {
+      await pass(world, MINUTE);
+      await second.answered(world);
+    }
+    expect(seen(second)).toHaveLength(1);
+    const [here, child] = [await call(world, phones[0]!), await call(world, phones[1]!)];
+    child.say({ t: 'party.join', code: codes[0]! });
+    await child.next('party', (p) => p.members.length === 2);
+    await here.answered(world);
+    await tablet.ok('POST /v1/auth/logout');
+    await here.answered(world);
+    expect(second.code).toBe(1008);
+    expect(seen(here)).toHaveLength(2);
+    await Promise.all([kid.hangUp(), child.hangUp()]);
+    await bye(here);
+  });
+
+  it('stays while another phone of the player has come back, whatever happens to the old one', async () => {
+    const phone = await world.parent();
+    const old = await call(world, phone);
+    await sitDown(old);
+    await old.hangUp();
+    await gone(world, phone);
+    const tablet = world.phone();
+    tablet.session = await tablet.ok('POST /v1/auth/login', {
+      body: { email: phone.email, password: phone.password, deviceId: tablet.deviceId, work: await tablet.work() },
+    });
+    const talk = await call(world, tablet);
+    await talk.next('party');
+    await phone.ok('POST /v1/auth/logout');
+    await talk.answered(world);
+    expect(seen(talk)).toEqual([phone.id]);
+    await bye(talk);
+  });
+
+  it('is one table, also when two phones of a player lay it while the database is slow', async () => {
+    const phone = await world.parent();
+    const tablet = world.phone();
+    tablet.session = await tablet.ok('POST /v1/auth/login', {
+      body: { email: phone.email, password: phone.password, deviceId: tablet.deviceId, work: await tablet.work() },
+    });
+    const talks = [await call(world, phone), await call(world, tablet)];
+    const { players } = world.services;
+    const read = players.read.bind(players);
+    let waiting = 0;
+    let bothAreHere = (): void => {};
+    const both = new Promise<void>((resolve) => {
+      bothAreHere = resolve;
+    });
+    players.read = async (db, id) => {
+      if (++waiting === 2) bothAreHere();
+      await both;
+      return read(db, id);
+    };
+    const before = tables();
+    for (const talk of talks) talk.say({ t: 'party.create' });
+    for (const talk of talks) await talk.next('party');
+    players.read = read;
+    for (const talk of talks) await talk.answered(world);
+    expect(tables()).toBe(before + 1);
+    expect(new Set(talks.flatMap((t) => t.heard.flatMap((m) => (m.t === 'party' ? [m.code] : [])))).size).toBe(1);
+    await bye(...talks);
+  });
+
+  it('is gone when the last one gets up while somebody is on the way', async () => {
+    const { phones, talks } = await home(1);
+    const [mum, kid] = talks as [Talk, Talk];
+    const code = await sitDown(mum);
+    const { players } = world.services;
+    const read = players.read.bind(players);
+    players.read = async (db, id) => {
+      players.read = read;
+      expect(id).toBe(phones[1]!.id);
+      await getUp(mum);
+      return read(db, id);
+    };
+    kid.say({ t: 'party.join', code });
+    expect(await kid.no()).toBe('code');
+    expect(seen(kid)).toBeNull();
+    await bye(...talks);
   });
 
   it('lets somebody move to another table, and only when that one says yes', async () => {

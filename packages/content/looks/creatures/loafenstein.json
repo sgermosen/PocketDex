@@ -2,7 +2,7 @@
   "id": "loafenstein", "name": "Loafenstein",
   "memory": "Somebody got up at four in the morning so that there would be bread for all.",
   "pal": { "a": "#c98a4e", "b": "#fff3dc", "c": "#8f5426", "d": "#e0433f", "e": "#a5652f", "w": "#d59a5c", "g": "#6fa053", "k": "#3d2212" },
-  "mat": "matte", "yaw": -14, "spine": [0.3, 1.0],
+  "mat": "matte", "yaw": -13, "spine": [0.3, 1.0],
   "parts": [
     { "id": "body", "shape": "lathe", "sec": 2.15, "stretch": [1, 1, 0.84], "nu": 52, "nv": 26, "c": ["c+4", "a+6", 0.0, 0.62],
       "prof": [[0, 0], [0.58, 0.0, 0.1], [0.84, 0.26, 0.2], [0.86, 0.7, 0.35], [0.66, 1.26, 0.35], [0.3, 1.5, 0.2], [0, 1.54]],

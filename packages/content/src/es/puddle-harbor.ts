@@ -5,8 +5,10 @@
  * - Many jokes here are sayings that every grandparent knows, bent a little: "al mal tiempo, buenas botas", "poner su
  *   granito de arena", "el mundo es un pañuelo", "llegar a buen puerto". Change the sentence and the joke is gone.
  * - Two old nursery songs hide in Skippaper (the little boat that could not sail) and Dunevan (the keys at the bottom of the sea).
+ *   They are sung on both shores, and both sentences are funny without the song: a boat that will not sail, keys in a dune.
  * - A bucket is a "balde", because of Pailgrim: "en balde" means "in vain".
  * - Ducks are always "patitos" and shells always "caracolas". The shorter words are rude in some countries.
+ *   A caracola is what one holds to the ear. The flat shell on top of Castlump is not one, so it is "un regalito del mar".
  */
 import type { GlobeText } from '../translate.ts';
 
@@ -131,6 +133,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ are we there yet?
     yetyet: {
+      // ¿ya llegamos? It grows up into ¿falta mucho?
+      name: 'Yallegamos',
       moment: 'Nació en el primer semáforo, a dos minutos de casa: "¿Ya llegamos?".',
       mischief: 'Lo pregunta otra vez en el siguiente poste. Y en el siguiente. Y de noche, en la bañera.',
       gift: 'Hasta en la parte más aburrida del camino encuentra un perro con suéter.',
@@ -158,7 +162,7 @@ export const globe: GlobeText = {
     castlump: {
       moment: 'Nació debajo de un balde que alguien levantó muy, muy despacito. Medio castillo se quedó adentro.',
       mischief: 'Dice que es un palacio. Todo el mundo ve una papa, pero nadie se lo dice.',
-      gift: 'Se cae, se levanta y se pone una caracola de corona.',
+      gift: 'Se cae, se levanta y se pone de corona un regalito del mar.',
       askTogether: '¿Qué te salió muy distinto de como lo imaginabas?',
       trick: 'Derrumbito',
     },
@@ -186,6 +190,8 @@ export const globe: GlobeText = {
       trick: 'Canción pegajosa',
     },
     crabaret: {
+      // cangrejo + jazz. A "cabaret" is a place for grown-ups
+      name: 'Cangrejazz',
       moment: 'Nació con el "¡otra vez!" número veintitrés, cuando quien manejaba se dio cuenta de que también estaba cantando.',
       mischief: 'Aprieta "otra vez" con la pinza grande. El botón ya se rindió.',
       gift: 'Encuentra la única canción del mundo que le gusta a todo el auto.',
@@ -221,6 +227,8 @@ export const globe: GlobeText = {
       trick: '¡No mires!',
     },
     soggabond: {
+      // mojado + vagabundo
+      name: 'Mojabundo',
       moment: 'Nació en la mochila de natación que se quedó en el pasillo de un jueves al siguiente.',
       mischief: 'Abre la cremallera un centímetro, y la familia se va a vivir a la cocina.',
       gift: 'Se cuelga al sol hasta que vuelve a oler a vacaciones.',
@@ -262,6 +270,8 @@ export const globe: GlobeText = {
       trick: 'Es para ti',
     },
     clamute: {
+      // silencio + ostra. It grows out of Holostra: first it says hola, then nobody can hear it. ("Callostra" sounds like calostro)
+      name: 'Silenciostra',
       moment: 'Nació al final de la mejor historia de la tía, cuando toda la pantalla gritó: "¡No se te oye!".',
       mischief: 'Habla diez minutos sin sonido y luego pregunta: "¿Quedó claro?".',
       gift: 'Te oye hasta cuando no te sale la voz.',
@@ -396,6 +406,8 @@ export const globe: GlobeText = {
       trick: 'Voltereta en cámara lenta',
     },
     foghankie: {
+      // trompa + pañuelo
+      name: 'Trompañuelo',
       moment: 'Nació el día en que el abuelo se sonó la nariz en el puerto y dos barcos le contestaron.',
       mischief: 'Suena como un barco en el momento más callado, y después se dobla con toda elegancia.',
       gift: 'El mundo es un pañuelo, y te guarda la esquinita seca.',
@@ -403,6 +415,8 @@ export const globe: GlobeText = {
       trick: 'Contestan dos barcos',
     },
     wheezebra: {
+      // cebra + ¡uf!
+      name: 'Cebruf',
       moment: 'Nació después de cuatrocientos soplidos, cuando quien soplaba ya veía estrellas y la cebra todavía no tenía patas.',
       mischief: 'Se quita el tapón y sale volando por el cuarto con un ruido tontísimo.',
       gift: 'Respira contigo, adentro y afuera, hasta que el mundo deja de dar vueltas.',

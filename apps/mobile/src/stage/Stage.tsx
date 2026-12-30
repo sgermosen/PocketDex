@@ -1,12 +1,17 @@
-/** The one 3D view of the app. It is mounted once behind all screens and stays for ever; screens only change what it shows. */
+/**
+ * The one 3D view of the app. It is mounted once behind all screens; screens only change what it shows. While somebody looks into the
+ * real room its engine makes way for the one with the camera, and comes back afterwards.
+ */
 import { Viro3DSceneNavigator, ViroTelemetry } from '@reactvision/react-viro';
-import type { ComponentProps, ComponentRef } from 'react';
+import type { ComponentProps, ComponentRef, RefObject } from 'react';
 import { useEffect, useRef } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { useStore } from 'zustand';
+import { RealRoom } from './ar/RealRoom.tsx';
 import { Curtain } from './Curtain.tsx';
 import { cameraNow } from './camera/now.ts';
 import { rig } from './camera/rig.ts';
+import { keepGoing } from './clock.ts';
 import { director } from './director.ts';
 import { Fingers } from './Fingers.tsx';
 import { registerMaterials } from './look/materials.ts';
@@ -31,10 +36,10 @@ export interface StageProps {
 
 export function Stage({ covered = false }: StageProps) {
   const view = useRef<ComponentRef<typeof View>>(null);
-  const navigator = useRef<Viro3DSceneNavigator>(null);
+  const navigator = useRef<unknown>(null);
   const quality = useQuality();
   const calm = useCalm();
-  const away = useStore(director.store, (state) => state.away);
+  const engine = useStore(director.store, (state) => state.engine);
 
   useEffect(() => {
     setPictureRefs({ view, navigator });
@@ -46,6 +51,7 @@ export function Stage({ covered = false }: StageProps) {
     const subscription = AppState.addEventListener('change', listen);
     return () => subscription.remove();
   }, [covered]);
+  useEffect(keepGoing, []);
   useEffect(() => loop.limit(quality.fps), [quality.fps]);
   useEffect(() => rig.setCalm(calm), [calm]);
 
@@ -54,29 +60,32 @@ export function Stage({ covered = false }: StageProps) {
       <View
         ref={view}
         collapsable={false}
-        style={[StyleSheet.absoluteFill, away && styles.hidden]}
+        style={StyleSheet.absoluteFill}
         onLayout={({ nativeEvent: { layout } }) => {
           if (layout.width < 1 || layout.height < 1) return;
           cameraNow.screen = { width: layout.width, height: layout.height };
           screenStore.setState(cameraNow.screen);
         }}
       >
-        <Viro3DSceneNavigator
-          ref={navigator}
-          style={styles.fill}
-          initialScene={FIRST_SCENE}
-          hdrEnabled
-          pbrEnabled
-          bloomEnabled={quality.bloom}
-          shadowsEnabled={quality.shadowMap > 0}
-          multisamplingEnabled
-          {...HARNESS}
-        />
+        {engine === 'stage' ? (
+          <Viro3DSceneNavigator
+            ref={navigator as RefObject<Viro3DSceneNavigator | null>}
+            style={styles.fill}
+            initialScene={FIRST_SCENE}
+            hdrEnabled
+            pbrEnabled
+            bloomEnabled={quality.bloom}
+            shadowsEnabled={quality.shadowMap > 0}
+            multisamplingEnabled
+            {...HARNESS}
+          />
+        ) : null}
+        {engine === 'room' ? <RealRoom navigator={navigator} /> : null}
       </View>
-      <Fingers />
+      {engine === 'stage' ? <Fingers /> : null}
       <Curtain />
     </View>
   );
 }
 
-const styles = StyleSheet.create({ fill: { flex: 1 }, hidden: { opacity: 0 } });
+const styles = StyleSheet.create({ fill: { flex: 1 } });

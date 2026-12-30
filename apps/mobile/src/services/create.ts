@@ -5,9 +5,10 @@ import type { Backstage } from './assemble.ts';
 import { assemble } from './assemble.ts';
 import { grownUpGate } from './grown-up/gate.ts';
 import { airplane } from './harness/airplane.ts';
-import { haptics, local, notifications, packFiles, secure, temporary } from './harness/browser.ts';
+import { discard, haptics, local, notifications, packFiles, secure, temporary } from './harness/browser.ts';
 import { write } from './harness/diary.ts';
 import { grownUpAnswer } from './harness/grown-up.ts';
+import { pretendRoom } from './harness/room.ts';
 import { createSandboxStore } from './harness/sandbox-store.ts';
 import { simulation } from './harness/simulation.ts';
 import { createDevIntegrity } from './net/dev-integrity.ts';
@@ -25,7 +26,7 @@ const device: Services['device'] = {
   platform: 'web',
   version: '0.0.0',
   locales: () => [...navigator.languages],
-  arSupport: async () => 'none',
+  arSupport: async () => pretendRoom.getState().support,
   keepAwake: (on) => write('awake', on),
   confirmGrownUp: async (reason) =>
     grownUpAnswer.current === 'ask' ? grownUpGate.ask(reason) : grownUpAnswer.current === 'yes',
@@ -42,7 +43,7 @@ const device: Services['device'] = {
     write('shared', uri);
     return true;
   },
-  openSettings: () => undefined,
+  openSettings: () => write('opened', 'settings'),
 };
 
 /** The real mixer and player, plus a note of what was played. */
@@ -76,6 +77,7 @@ export function createServices(): { services: Services; backstage: Backstage } {
     device,
     audio,
     temporary,
+    discard,
     store: createSandboxStore(local),
     integrity: createDevIntegrity('web'),
     packFiles: packFiles(airplane.fetch),

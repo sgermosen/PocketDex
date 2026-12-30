@@ -4,7 +4,7 @@ import type { Translation } from '../types.ts';
 
 export const encounter = {
   meet: {
-    somebody: 'Ahí dentro hay alguien.',
+    somebody: 'Ahí adentro hay alguien.',
   },
 
   feel: {

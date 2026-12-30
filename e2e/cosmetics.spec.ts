@@ -87,3 +87,40 @@ test('our own edge from close by', async ({ game }) => {
     await game.picture(`edge-${id}`, { languages: ['en'] });
   }
 });
+
+test('in calm motion the aurora stands still', async ({ game }) => {
+  test.setTimeout(150_000);
+  await game.open({ age: 'kid', stage: true });
+  await game.do((g) => {
+    g.stores.device.getState().change({ calmMotion: true });
+    g.give([{ type: 'cosmetic', id: 'globe-aurora' }]);
+    g.run({ type: 'wardrobe.equip', slot: 'globe', id: 'globe-aurora' });
+    g.scene({ kind: 'globe', view: 'overview' });
+  });
+  expect(await game.do((g) => g.stage(40_000, true)), 'the scene should be ready').toBe(true);
+  await game.picture('globe-aurora-calm', { languages: ['en'] });
+  // the upper edge of the ball, where nothing else moves
+  const edge = () => game.page.screenshot({ clip: { x: 120, y: 270, width: 150, height: 50 } });
+  const before = await edge();
+  await game.page.waitForTimeout(3_000);
+  expect((await edge()).equals(before)).toBe(true);
+});
+
+test('on the keeper, from the front and from behind', async ({ game }) => {
+  test.setTimeout(150_000);
+  await game.open({ age: 'kid', stage: true });
+  await game.do((g) => {
+    const equipped = { hat: 'hat-bobble', pack: 'pack-leaf', lantern: 'lantern-quilt', ribbon: 'ribbon-hearts' };
+    const { avatar } = g.state().player.profile;
+    g.scene({ kind: 'showcase', subject: { keeper: { avatar, equipped } }, realm: 'cozy-hollow' });
+  });
+  expect(await game.do((g) => g.stage(40_000, true)), 'the scene should be ready').toBe(true);
+  await game.picture('worn-front', { languages: ['en'] });
+  const { mouse } = game.page;
+  await mouse.move(60, 400);
+  await mouse.down();
+  await mouse.move(330, 400, { steps: 12 });
+  await mouse.up();
+  await game.page.waitForTimeout(1_500);
+  await game.picture('worn-back', { languages: ['en'] });
+});

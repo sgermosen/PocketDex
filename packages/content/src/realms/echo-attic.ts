@@ -417,7 +417,7 @@ export const realm: RealmDef = {
   stages: [
     {
       id: 'ea-01', title: 'Mind Your Head', kind: 'walk',
-      goals: [{ kind: 'walk', meters: 1200 }],
+      goals: [{ kind: 'walk', meters: 800 }],
       bonus: [{ kind: 'purify', count: 2 }, { kind: 'together', count: 1 }],
       intro: [{ speaker: 'wick', face: 'surprised', text: 'Bonk! That was a beam. Do flames get bumps? Walk slowly, please. I need a moment.' }],
       rewards: [{ type: 'buttons', amount: 100 }, { type: 'item', id: 'jam-sandwich', qty: 3 }],
@@ -468,7 +468,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'ea-06', title: 'Over the Suitcase Cliffs', kind: 'walk',
-      goals: [{ kind: 'walk', meters: 3400 }, { kind: 'purify', count: 4 }],
+      goals: [{ kind: 'walk', meters: 1800 }, { kind: 'purify', count: 4 }],
       bonus: [{ kind: 'well', count: 4 }, { kind: 'purify', count: 1, ring: 2 }],
       intro: [{ speaker: 'nana', face: 'calm', text: 'Every suitcase up here has been somewhere. Walk slowly, and they will tell you where.' }],
       outro: [{ speaker: 'wick', face: 'happy', text: 'This little one wants to come with you! It smells of trains, sea and somebody else’s sandwiches.' }],
@@ -483,7 +483,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'ea-08', title: 'A Box in His Own Writing', kind: 'match',
-      goals: [{ kind: 'walk', meters: 1600 }, { kind: 'match', count: 1 }],
+      goals: [{ kind: 'walk', meters: 900 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'purify', count: 2, mood: 'grumpy' }, { kind: 'levelup', count: 2 }],
       match: { id: 'ea-08-m', name: 'Nothing Fits Cheer-Off', foes: [{ speciesId: 'cablamari', level: 20 }, { speciesId: 'outgrowl', level: 21 }, { speciesId: 'packodile', level: 22 }] },
       intro: [
@@ -499,7 +499,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'ea-09', title: 'Faces in the Lake', kind: 'album',
-      goals: [{ kind: 'discover', count: 6 }],
+      goals: [{ kind: 'discover', count: 4 }],
       bonus: [{ kind: 'purify', count: 1, rarity: 'rare' }, { kind: 'ribbon', count: 2, seal: 'heart' }],
       intro: [
         { speaker: 'wick', face: 'surprised', text: 'The lake is full of photos! Somebody down there laughs exactly like you!' },
@@ -509,7 +509,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'ea-10', title: 'It Is Only Me', kind: 'match',
-      goals: [{ kind: 'walk', meters: 2000 }, { kind: 'match', count: 1 }],
+      goals: [{ kind: 'walk', meters: 1000 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'softspot', count: 3 }, { kind: 'purify', count: 2, element: 'zap' }],
       match: { id: 'ea-10-m', name: 'Ring-Ring Cheer-Off', foes: [{ speciesId: 'modemoiselle', level: 22 }, { speciesId: 'toldyousocket', level: 23 }, { speciesId: 'answerling', level: 24 }] },
       intro: [
@@ -525,18 +525,18 @@ export const realm: RealmDef = {
     },
     {
       id: 'ea-11', title: 'It Rained. It Did Not Rain.', kind: 'together',
-      goals: [{ kind: 'together', count: 3 }, { kind: 'walk', meters: 2400 }],
+      goals: [{ kind: 'together', count: 3 }, { kind: 'walk', meters: 1100 }],
       bonus: [{ kind: 'purify', count: 4 }, { kind: 'hearts', count: 2 }],
       intro: [{ speaker: 'nana', face: 'calm', text: 'The old owl up there collects stories. Tell each other one on the way. It may have two versions. The good ones do.' }],
       rewards: [{ type: 'item', id: 'firefly-jar', qty: 3 }, { type: 'buttons', amount: 210 }],
     },
     {
       id: 'ea-12', title: 'Every Name but Her Own', kind: 'guardian',
-      goals: [{ kind: 'walk', meters: 2800 }, { kind: 'match', count: 1 }, { kind: 'purify', count: 1, speciesId: 'memorabelle' }],
+      goals: [{ kind: 'walk', meters: 1600 }, { kind: 'match', count: 1 }, { kind: 'purify', count: 1, speciesId: 'memorabelle' }],
       bonus: [{ kind: 'softspot', count: 4 }, { kind: 'together', count: 2 }],
       match: {
         id: 'ea-12-m', name: 'Memorabelle', guardian: true,
-        foes: [{ speciesId: 'postalgia', level: 24 }, { speciesId: 'heirloomy', level: 25 }, { speciesId: 'memorabelle', level: 26, toughness: 2.5 }],
+        foes: [{ speciesId: 'postalgia', level: 24 }, { speciesId: 'heirloomy', level: 25 }, { speciesId: 'memorabelle', level: 26, toughness: 2 }],
       },
       intro: [
         { speaker: 'hurry', face: 'worried', text: 'She has a story for every single photo! So: Mist! Now her own name is gone, too. That was... not the plan. Must dash!' },

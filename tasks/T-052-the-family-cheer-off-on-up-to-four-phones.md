@@ -30,16 +30,19 @@ A family cheers at the same moment, everybody on the own phone, at one table. No
 
   | The phone sends | Everybody at the table hears |
   |---|---|
-  | `auth`, signed, as the first message | Only this phone: `ready`, then always where it sits: `party` or `party.closed`, with an open Cheer-Off also `coop.room`, or `coop.start` with the match as it is now |
-  | `party.create` | `party {code, members}`. The code has four signs of `apps/server/src/lib/codes.ts`. Whoever sits at a table already hears that one again |
-  | `party.join {code}` | `party`, the new one also `coop.room` (while a match runs it waits for the next one). Or only the sender `error`: `code` (nobody knows it), `forbidden` (neither family nor approved friend of the host), `full`, `slowDown` |
-  | `party.leave`, or three minutes without a line | `party` with the others. If it was the host, the one who sits there longest is host now. In a match its lane is `out` and nobody has it harder (`leaveLane`) |
-  | `emote {id}` | `emote {from, id}`, the sender too |
-  | `coop.open {stage}`, host only | `coop.room {stage, ready: []}` |
-  | `coop.ready {uids}`, one to three own friends; `[]` = not ready | `coop.room {stage, ready}` |
-  | `coop.begin`, host only | `coop.start {stage, match, lane}`, each phone its own lane. Not before everybody is ready: `error notReady` |
-  | `coop.act {action}` | `coop.update {match, events}`. The server sets `action.lane`. A move that is not possible (any more): `error notReady`, only the sender |
-  | | At the end `coop.update` with the event `end`, then `coop.end {stage, won}`. Won: `sys.match` for every player at the table, then `notify state` |
+  | `auth`, signed, as the first message | Only this phone: `ready`, then always where it sits: `party` or `party.closed`, with an open Cheer-Off also `coop.room`, or `coop.start` with the match as it is now. Then `notify state`. Refused: `error`, and the line closes |
+  | `party.create` | `party {code, members}`, the host is the first one. The code has four signs of `apps/server/src/lib/codes.ts`. Whoever sits at a table already hears that one again |
+  | `party.join {code}` | `party`, the new one also `coop.room` (while a match runs it hears nothing about it and waits for the next one). Who sat at another table first hears `party.closed`. Or only the sender `error`: `code` (nobody knows it), `forbidden` (somebody at the table is neither family nor an approved friend, not only the host), `full`, `slowDown`; then the old table stays |
+  | `party.leave`, or three minutes without a line | `party` with the others, `party.closed` for all phones of whoever left. If it was the host, the one who sits there longest is host now. In a match its lane is `out` and nobody has it harder (`leaveLane`) |
+  | `emote {id}` | `emote {from, id}`, the sender too. More than ten in ten seconds vanish without a word |
+  | `coop.open {stage}`, host only | `coop.room {stage, ready: []}`. Or `error`: `forbidden`, `notFound` (no Cheer-Off there), `notReady` (not open for the host) |
+  | `coop.ready {uids}`, one to three own friends; `[]` = not ready | `coop.room {stage, ready}`. It also comes when somebody who was ready leaves. Or `error invalid` |
+  | `coop.begin`, host only | `coop.start {stage, match, lane}`, each phone its own lane. Two have to be ready, and everybody who has a line: otherwise `error notReady`. Who is in a tunnel and was not ready has no lane and hears only `party` when it comes back. If a friend has moved out meanwhile, a new `coop.room` shows who has to choose again. A new host opens the stage once more: `coop.begin` for one that is only open for the old host is `notReady` |
+  | `coop.act {action}` | `coop.update {match, events}`, everybody with a lane. The server sets `action.lane`. A move that is not possible (any more): `error notReady`, only the sender. If only one lane can still cheer and nobody has moved there for a minute, the server plays for it: the same `coop.update` |
+  | | At the end `coop.update` with the event `end`, then `coop.end {stage, won}`, both for everybody with a lane. Won: `sys.match` for all of them who still sit there, then `notify state`. Then nothing is open and nobody is ready |
+
+  A table belongs to a **player**, not to a phone: a second phone of the same player hears the same and sits on the same chair. A logout frees the chair at once. The line closes by itself after ten minutes without a table
+  (code 1001), and the phone is back within two seconds: show nothing. Everything that somebody sends without sitting anywhere is `error notReady`, only `party.leave` gets `party.closed`.
 
 ## Steps
 1. **Three small repairs**, each with a test. In `store.ts`: `coop.room` and `coop.start` set `problem: null` (the contract says "null again after the next success"); the message `ready` (a new line) sets `coop: null`, because the server tells

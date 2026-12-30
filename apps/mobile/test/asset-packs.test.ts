@@ -255,6 +255,7 @@ describe('the age of the list', () => {
       net: () => ({ call: async () => seal(JSON.stringify(list)) }) as unknown as NetService,
       now: () => 0,
       temporary: async () => 0,
+      discard: async () => undefined,
     });
     await assets.open();
     return assets;

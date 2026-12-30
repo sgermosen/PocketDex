@@ -7,7 +7,8 @@
  *   grammar is in a hurry. When he is sad, the line breaks off.
  * - His helpers are "las Prisitas". When they play, the P falls off and only "risitas" (giggles) are left.
  * - Quotes: a capital letter after a colon, a small one inside the sentence, the full stop after the closing mark.
- * - A new name only where a child would miss the joke or could not say the old one. At most one in four, with the pun beside it.
+ * - A new name only where a child would miss the joke or could not say the old one, with the pun beside it. That is about one in
+ *   three. The others are left alone because they work: Mallowink, Triplop and Escargogo are as silly in Spanish as in English.
  * - "Una persona adulta" sounds like a form to fill in. Say what is seen: "alguien de pies grandes", "quien leía el cuento".
  * - Words with a rude cousin somewhere stay out, however innocent they look: palito, bolita (except for rice), pija-, chorrito.
  */

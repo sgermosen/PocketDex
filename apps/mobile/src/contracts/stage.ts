@@ -1,6 +1,6 @@
 /**
  * The stage is one 3D view that stays mounted behind all screens. A screen describes what it wants to see;
- * the stage loads models, moves the camera and plays clips. AR replaces it while it is open.
+ * the stage loads models, moves the camera and plays clips. The real room (stage/ar) replaces it while it is open.
  */
 import type { AvatarLook, CosmeticSlot, ElementId, RealmId, SizeClass, SpeciesId, TrickId, Vec2 } from '@game/core';
 import type { Unsubscribe } from './services.ts';
@@ -83,12 +83,14 @@ export interface StageApi {
   onTap(listener: (tap: StageTap) => void): Unsubscribe;
   /** true when everything of the current scene is loaded and visible. */
   ready(): boolean;
-  /** Picture of the stage without the UI, for the album. */
+  /** Picture of the stage without the UI, for the album. The next one takes its place: there is never more than one. */
   snapshot(): Promise<string | null>;
+  /** Throws the last picture away: when nobody wants it, when it is saved, and when the screen goes. */
+  forgetPicture(): Promise<void>;
 }
 
 /** What the AR view shows. It only opens while standing still and after the safety note. */
 export type ArMode =
-  | { mode: 'encounter'; creature: StageCreature; mist: number }
+  | { mode: 'encounter'; creature: StageCreature; mist: number; charm?: ElementId }
   | { mode: 'photo'; creatures: StageCreature[] }
   | { mode: 'tabletop' };

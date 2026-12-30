@@ -255,7 +255,7 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ letters
     inkvisible: {
       moment: 'Nació de una carta invisible, escrita con jugo de limón. Al día siguiente llegó la respuesta: "Se te olvidó escribir algo".',
-      mischief: 'Te enseña una hoja en blanco y pregunta si necesitas anteojos.',
+      mischief: 'Te enseña una hoja en blanco y pregunta si necesitas lentes.',
       gift: 'Cuando alguien le da un poco de calor, le salen todas las palabras.',
       askTogether: '¿Qué existe de verdad, aunque no se vea?',
       trick: 'A contraluz',
@@ -327,7 +327,7 @@ export const globe: GlobeText = {
       trick: '¿Y este de qué es?',
     },
     toldyousocket: {
-      // te lo dije + enchufe
+      // te lo dije + enchufe. The longest name we have, 14 letters: too good to shorten
       name: 'Telodijenchufe',
       moment: 'Nació el día en que llegó "algún día". Era miércoles, y hacía falta justo ese cable.',
       mischief: 'No dice nada. Solo te mira. Un rato muy, muy largo.',

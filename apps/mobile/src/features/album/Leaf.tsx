@@ -20,7 +20,7 @@ import {
 import type { Group, Side, Sticker } from './book.ts';
 import { gridFor, STICKER } from './book.ts';
 import { coveredGlobe } from './little-globe.ts';
-import { NAME, NAME_GROWS, StickerPlace } from './StickerPlace.tsx';
+import { lettersFor, NAME, NAME_GROWS, StickerPlace } from './StickerPlace.tsx';
 
 /** One after the other, quick enough for eight of them. */
 const NEXT_MS = 90;
@@ -131,9 +131,22 @@ export const Leaf = memo(function Leaf({
             {box.width
               ? leaf.groups.map((group) =>
                   group.festival ? (
-                    <View key={group.festival.id} style={styles.festival}>
+                    <View
+                      key={group.festival.id}
+                      style={[
+                        styles.festival,
+                        !tight && {
+                          paddingVertical: PANEL,
+                          backgroundColor: mix(
+                            group.festival.def?.theme.accent ?? colours.honey,
+                            colours.paperLight,
+                            0.84,
+                          ),
+                        },
+                      ]}
+                    >
                       <FestivalHead group={group} tight={tight} height={head} />
-                      {draw(group, group.stickers.length, half - head)}
+                      {draw(group, group.stickers.length, half - head - (tight ? 0 : 2 * PANEL))}
                     </View>
                   ) : (
                     <View key="globe" style={styles.whole}>
@@ -166,6 +179,10 @@ function Stickers({ stickers, places, width, height, news, open, labelOf, onOpen
   const name = Math.ceil(NAME.gap + NAME.line * Math.min(fontScale, NAME_GROWS));
   const { rows, sticker: size } = useMemo(() => gridFor(width, height, name, places), [width, height, name, places]);
   const room = Math.min(width / Math.max(...rows), STICKER.most + SPACE.large);
+  const letters = lettersFor(
+    stickers.filter(({ look }) => look === 'friend').map(({ species }) => species.name),
+    room,
+  );
   const firstOf = (row: number): number => rows.slice(0, row).reduce((sum, count) => sum + count, 0);
   return (
     <View style={styles.rows}>
@@ -181,6 +198,7 @@ function Stickers({ stickers, places, width, height, news, open, labelOf, onOpen
                   label={labelOf(sticker)}
                   size={size}
                   room={room}
+                  letters={letters}
                   waiting={turn >= 0}
                   press={open && turn >= 0 ? FIRST_MS + turn * NEXT_MS : null}
                   onOpen={onOpen}
@@ -194,7 +212,9 @@ function Stickers({ stickers, places, width, height, news, open, labelOf, onOpen
   );
 }
 
-const HEAD = { tight: 38, roomy: 56 } as const;
+/** Air inside of the coloured patch of a festival. */
+const PANEL = 10;
+const HEAD = { tight: 36, roomy: 56 } as const;
 
 function FestivalHead({ group: { festival }, tight, height }: { group: Group; tight: boolean; height: number }) {
   const t = useText();
@@ -277,8 +297,8 @@ const styles = StyleSheet.create({
   rows: { flex: 1, justifyContent: 'space-evenly' },
   row: { flexDirection: 'row', justifyContent: 'center' },
   place: { alignItems: 'center' },
-  festival: { flex: 1 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, paddingHorizontal: SPACE.tiny },
+  festival: { flex: 1, borderRadius: ROUND.medium },
+  head: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, paddingHorizontal: SPACE.small },
   medal: { alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
   words: { flex: 1 },
   low: { lineHeight: 17 },

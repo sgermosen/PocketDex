@@ -417,7 +417,7 @@ export const realm: RealmDef = {
   stages: [
     {
       id: 'sl-01', title: 'Listen to the Snow', kind: 'walk',
-      goals: [{ kind: 'walk', meters: 1300 }],
+      goals: [{ kind: 'walk', meters: 800 }],
       bonus: [{ kind: 'purify', count: 2 }, { kind: 'together', count: 1 }],
       intro: [{ speaker: 'wick', face: 'surprised', text: 'Snow eats every noise. I can hear my own flame! It goes fff. I always thought it was more of a roar.' }],
       rewards: [{ type: 'buttons', amount: 110 }, { type: 'item', id: 'cinnamon-star', qty: 3 }],
@@ -467,7 +467,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'sl-06', title: 'The Long Way Up', kind: 'walk',
-      goals: [{ kind: 'walk', meters: 3400 }, { kind: 'purify', count: 4 }],
+      goals: [{ kind: 'walk', meters: 1900 }, { kind: 'purify', count: 4 }],
       bonus: [{ kind: 'well', count: 3 }, { kind: 'ribbon', count: 2, seal: 'zigzag' }],
       intro: [{ speaker: 'nana', face: 'laughing', text: 'On the way there, everybody wants to pull the sledge. On the way home, everybody wants to sit on it.' }],
       outro: [{ speaker: 'wick', face: 'happy', text: 'A snowsuit! It takes ten minutes to put on. Have you been to the toilet? I am only asking.' }],
@@ -475,14 +475,14 @@ export const realm: RealmDef = {
     },
     {
       id: 'sl-07', title: 'Behind the Gold Windows', kind: 'album',
-      goals: [{ kind: 'discover', count: 5 }],
+      goals: [{ kind: 'discover', count: 4 }],
       bonus: [{ kind: 'purify', count: 2, ring: 2 }, { kind: 'ribbon', count: 2, seal: 'infinity' }],
       intro: [{ speaker: 'wick', face: 'happy', text: 'Every gold window is somebody’s kitchen. That one has pancakes. I am not looking. I am only glowing.' }],
       rewards: [{ type: 'item', id: 'looking-glass', qty: 1 }, { type: 'thread', amount: 160 }],
     },
     {
       id: 'sl-08', title: 'The Twenty-Minute Winter', kind: 'match',
-      goals: [{ kind: 'walk', meters: 1600 }, { kind: 'match', count: 1 }],
+      goals: [{ kind: 'walk', meters: 1000 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'purify', count: 3 }, { kind: 'levelup', count: 2 }],
       match: {
         id: 'sl-08-m', name: 'Winter Cheer-Off',
@@ -526,18 +526,18 @@ export const realm: RealmDef = {
     },
     {
       id: 'sl-11', title: 'One Bag Each', kind: 'together',
-      goals: [{ kind: 'together', count: 4 }, { kind: 'walk', meters: 2200 }],
+      goals: [{ kind: 'together', count: 4 }, { kind: 'walk', meters: 1200 }],
       bonus: [{ kind: 'purify', count: 5 }, { kind: 'hearts', count: 2 }],
       intro: [{ speaker: 'nana', face: 'calm', text: 'She always brings twelve bags and never lets anybody help. So do not ask. Just take one.' }],
       rewards: [{ type: 'item', id: 'firefly-jar', qty: 3 }, { type: 'buttons', amount: 210 }],
     },
     {
       id: 'sl-12', title: 'The Aunt at the Door', kind: 'guardian',
-      goals: [{ kind: 'walk', meters: 2600 }, { kind: 'match', count: 1 }, { kind: 'purify', count: 1, speciesId: 'avalaunt' }],
+      goals: [{ kind: 'walk', meters: 1700 }, { kind: 'match', count: 1 }, { kind: 'purify', count: 1, speciesId: 'avalaunt' }],
       bonus: [{ kind: 'softspot', count: 5 }, { kind: 'together', count: 3 }],
       match: {
         id: 'sl-12-m', name: 'Avalaunt', guardian: true,
-        foes: [{ speciesId: 'stubberg', level: 28 }, { speciesId: 'goosebye', level: 28 }, { speciesId: 'avalaunt', level: 30, toughness: 2.8 }],
+        foes: [{ speciesId: 'stubberg', level: 26 }, { speciesId: 'goosebye', level: 26 }, { speciesId: 'avalaunt', level: 27, toughness: 1.7 }],
       },
       intro: [
         { speaker: 'hurry', face: 'grumpy', text: 'Three hugs per person! And one for the dog! She needs an hour for one doorstep! I had to use Mist. A lot of Mist.' },

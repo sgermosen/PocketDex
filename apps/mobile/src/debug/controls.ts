@@ -14,6 +14,8 @@ import { airplane } from '../services/harness/airplane.ts';
 import { pretendCodes } from '../services/harness/codes.ts';
 import { diary } from '../services/harness/diary.ts';
 import { grownUpAnswer } from '../services/harness/grown-up.ts';
+import type { PretendRoom } from '../services/harness/room.ts';
+import { pretendRoom } from '../services/harness/room.ts';
 import type { Decision } from '../services/harness/sandbox-store.ts';
 import { sandboxTill } from '../services/harness/sandbox-store.ts';
 import type { WalkOptions } from '../services/harness/simulation.ts';
@@ -160,6 +162,11 @@ export const controls = {
     }
     return false;
   },
+  /**
+   * The real room of the pretend phone. { support: 'full' } before a screen opens: this phone can show friends in the room. floor and table:
+   * what it finds; light: 1000 = a normal room; sight: 'good' 'fast' 'bare' 'dark' 'none'.
+   */
+  room: (change: Partial<PretendRoom>): void => pretendRoom.setState(change),
   /** Opens a keyboard of this height, as a phone does when somebody types. 0 closes it. */
   keyboard: (points: number): void => pretendKeyboard(points),
   /** What the phone answers when it asks for a grown-up: 'ask' shows the real question. */

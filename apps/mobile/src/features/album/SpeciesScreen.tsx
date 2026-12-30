@@ -1,6 +1,7 @@
-import type { Species } from '@game/core';
+import type { ElementId, Species } from '@game/core';
 import { SOFT_SPOTS } from '@game/core';
 import { useMemo, useState } from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { Screens } from '../../contracts/nav.ts';
 import { playFx } from '../../fx/index.ts';
@@ -27,6 +28,7 @@ import {
   Row,
   Rows,
   realmColours,
+  SHADOW,
   SPACE,
   Tag,
   ThemeProvider,
@@ -44,6 +46,8 @@ import { ReadAloud } from './ReadAloud.tsx';
 
 /** From this width on the sticker stands beside its story. */
 const WIDE = 520;
+/** Four words do not fit beside each other. */
+const NARROW = 360;
 
 /** The page of one Brumigo: the little moment it was born from, and something to talk about. Its family opens in the same sheet. */
 export function SpeciesScreen({ params }: { params: Screens['species'] }) {
@@ -111,10 +115,17 @@ function Spread({ picture, children }: { picture: React.ReactNode; children: Rea
 /** The sticker on a round piece of felt in its own colour. */
 function Hero({ species, colour, children }: { species: Species; colour: string; children: React.ReactNode }) {
   const t = useText();
-  const soft = mix(colour, colours.paper, 0.62);
   return (
     <View style={styles.hero}>
-      <View style={[styles.felt, { backgroundColor: soft, borderColor: mix(colour, colours.paper, 0.35) }]} />
+      <View
+        style={[
+          styles.felt,
+          {
+            borderColor: mix(colour, colours.paper, 0.4),
+            backgroundImage: `radial-gradient(circle at 50% 50%, ${colours.paperLight} 30%, ${mix(colour, colours.paper, 0.52)} 100%)`,
+          },
+        ]}
+      />
       {children}
       <View style={styles.number}>
         <Tag label={t('album.species.number', { number: species.no })} colour={colour} />
@@ -129,6 +140,8 @@ function Friend({ species, look, onOpen }: BodyProps) {
   const realms = useGame((g) => g.player.realms);
   const content = useGame((g) => g.content);
   const treat = content.itemById.get(species.treat);
+  const { width } = useWindowDimensions();
+  const mark = [styles.mark, { width: width < NARROW || width >= WIDE ? '50%' : '25%' } as const];
   const [shimmer, setShimmer] = useState(false);
   const home = homeOf(species, { realms }, content);
   const [first, second] = SOFT_SPOTS[species.element];
@@ -142,16 +155,10 @@ function Friend({ species, look, onOpen }: BodyProps) {
             <Portrait species={species} size={170} prismatic={shimmer} />
           </Hero>
           <View style={styles.marks}>
-            <ElementBadge
-              element={element}
-              label={t(`common.element.${element}`)}
-              named
-              size={46}
-              style={styles.mark}
-            />
-            <RarityButton rarity={rarity} label={t(`common.rarity.${rarity}`)} named size={46} style={styles.mark} />
-            <RibbonShape seal={seal} label={t(`common.ribbon.${seal}`)} named size={46} style={styles.mark} />
-            <Feeling mood={mood} />
+            <ElementBadge element={element} label={t(`common.element.${element}`)} named size={46} style={mark} />
+            <RarityButton rarity={rarity} label={t(`common.rarity.${rarity}`)} named size={46} style={mark} />
+            <RibbonShape seal={seal} label={t(`common.ribbon.${seal}`)} named size={46} style={mark} />
+            <Feeling mood={mood} style={mark} />
           </View>
           {entry?.prismatic ? (
             <Rows>
@@ -181,18 +188,10 @@ function Friend({ species, look, onOpen }: BodyProps) {
         <Words kind="strong" align="center">
           {t('album.species.softSpots')}
         </Words>
-        <Rows>
-          <Row
-            icon={`element-${first.needs}`}
-            title={t(`common.element.${first.needs}`)}
-            text={t(`common.because.${element}.first`)}
-          />
-          <Row
-            icon={`element-${second.needs}`}
-            title={t(`common.element.${second.needs}`)}
-            text={t(`common.because.${element}.second`)}
-          />
-        </Rows>
+        <View style={styles.spots}>
+          <SoftSpot needs={first.needs} text={t(`common.because.${element}.first`)} />
+          <SoftSpot needs={second.needs} text={t(`common.because.${element}.second`)} />
+        </View>
       </View>
       <Rows>
         {treat ? <Row icon={iconOr(treat.icon, 'treats')} title={treat.name} text={t('album.species.treat')} /> : null}
@@ -259,11 +258,11 @@ function Stranger({ species, look, onOpen }: BodyProps) {
   );
 }
 
-const Feeling = ({ mood }: Pick<Species, 'mood'>) => {
+const Feeling = ({ mood, style = styles.mark }: Pick<Species, 'mood'> & { style?: StyleProp<ViewStyle> }) => {
   const t = useText();
   const label = t(`common.mood.${mood}`);
   return (
-    <View style={styles.mark} accessible accessibilityRole="image" accessibilityLabel={label}>
+    <View style={style} accessible accessibilityRole="image" accessibilityLabel={label}>
       <View style={[styles.face, { backgroundColor: mix(MOOD_COLOURS[mood], colours.paperLight, 0.7) }]}>
         <Icon name={`mood-${mood}`} size={42} />
       </View>
@@ -273,6 +272,21 @@ const Feeling = ({ mood }: Pick<Species, 'mood'>) => {
     </View>
   );
 };
+
+function SoftSpot({ needs, text }: { needs: ElementId; text: string }) {
+  const t = useText();
+  return (
+    <View style={styles.spot}>
+      <Icon name={`element-${needs}`} size={60} />
+      <Words kind="strong" align="center">
+        {t(`common.element.${needs}`)}
+      </Words>
+      <Words kind="label" color="soft" align="center">
+        {text}
+      </Words>
+    </View>
+  );
+}
 
 /** What it did, and what it does now: the same place in the picture book twice. */
 function Then({ species, look, title, text }: { species: Species; look: Look; title: string; text: string }) {
@@ -304,7 +318,7 @@ function Talk({ species, talked }: { species: Species; talked: boolean }) {
   };
   return (
     <Card look="felt" style={styles.talk}>
-      <Icon name="talk" size={48} />
+      <GrownUpLine text={t('album.species.talk')} />
       <Words kind="story" align="center">
         {species.askTogether}
       </Words>
@@ -323,7 +337,6 @@ function Talk({ species, talked }: { species: Species; talked: boolean }) {
           testID="talk"
         />
       )}
-      <GrownUpLine text={t('album.species.talk')} />
     </Card>
   );
 }
@@ -364,8 +377,9 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
   },
   number: { position: 'absolute', left: SPACE.small, top: SPACE.huge },
-  marks: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', rowGap: SPACE.small },
-  mark: { width: '25%', minWidth: 82, alignItems: 'center', gap: 2 },
+  marks: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', rowGap: SPACE.medium },
+  // four in a row, or two and two: never three and one
+  mark: { minWidth: 82, alignItems: 'center', gap: 2 },
   face: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   moment: { gap: SPACE.small, paddingVertical: SPACE.large - 4 },
   listen: { alignItems: 'center' },
@@ -373,6 +387,17 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   words: { flex: 1 },
   group: { gap: SPACE.small },
+  spots: { flexDirection: 'row', gap: SPACE.medium },
+  spot: {
+    flex: 1,
+    alignItems: 'center',
+    gap: SPACE.tiny,
+    paddingVertical: SPACE.medium,
+    paddingHorizontal: SPACE.small,
+    borderRadius: ROUND.large,
+    backgroundColor: colours.paperLight,
+    boxShadow: SHADOW.low,
+  },
   clue: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   talk: { alignItems: 'center', gap: SPACE.medium },
   after: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, minHeight: 56 },

@@ -417,7 +417,7 @@ export const realm: RealmDef = {
   stages: [
     {
       id: 'hf-01', title: 'A Queue for Everything', kind: 'walk',
-      goals: [{ kind: 'walk', meters: 1100 }],
+      goals: [{ kind: 'walk', meters: 800 }],
       bonus: [{ kind: 'purify', count: 2 }, { kind: 'together', count: 1 }],
       intro: [{ speaker: 'wick', face: 'surprised', text: 'I asked what they are queueing for. Nobody knows! They saw a queue, so they stood in it.' }],
       rewards: [{ type: 'buttons', amount: 100 }, { type: 'item', id: 'popcorn', qty: 3 }],
@@ -461,7 +461,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'hf-06', title: 'Up the Helter-Skelter', kind: 'walk',
-      goals: [{ kind: 'walk', meters: 2600 }, { kind: 'purify', count: 4 }],
+      goals: [{ kind: 'walk', meters: 1800 }, { kind: 'purify', count: 4 }],
       bonus: [{ kind: 'well', count: 4 }, { kind: 'ribbon', count: 2, seal: 'star' }],
       intro: [{ speaker: 'nana', face: 'calm', text: 'A helter-skelter is a staircase with a reward. Take your time. The slide will still be there.' }],
       outro: [{ speaker: 'wick', face: 'happy', text: 'Ladies, gentlemen and popcorn! Make way for the new ringmaster!' }],
@@ -469,7 +469,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'hf-07', title: 'Bumpers and Pardons', kind: 'match',
-      goals: [{ kind: 'walk', meters: 1400 }, { kind: 'match', count: 1 }],
+      goals: [{ kind: 'walk', meters: 900 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'purify', count: 3 }, { kind: 'levelup', count: 2 }],
       match: { id: 'hf-07-m', name: 'Bumper Car Cheer-Off', foes: [{ speciesId: 'bumpardon', level: 17 }, { speciesId: 'pushalala', level: 17 }, { speciesId: 'conicorn', level: 18 }] },
       intro: [
@@ -481,14 +481,14 @@ export const realm: RealmDef = {
     },
     {
       id: 'hf-08', title: 'New Faces, Painted Faces', kind: 'album',
-      goals: [{ kind: 'discover', count: 6 }],
+      goals: [{ kind: 'discover', count: 4 }],
       bonus: [{ kind: 'purify', count: 1, ring: 2 }, { kind: 'feeling', count: 3 }],
       intro: [{ speaker: 'wick', face: 'surprised', text: 'That tiger over there said hello to me. And that hat sneezed! Look twice, please!' }],
       rewards: [{ type: 'item', id: 'looking-glass', qty: 1 }, { type: 'thread', amount: 160 }],
     },
     {
       id: 'hf-09', title: 'I Spy in the Queue', kind: 'together',
-      goals: [{ kind: 'together', count: 3 }, { kind: 'walk', meters: 1800 }],
+      goals: [{ kind: 'together', count: 3 }, { kind: 'walk', meters: 1000 }],
       bonus: [{ kind: 'purify', count: 2, mood: 'shy' }, { kind: 'hearts', count: 2 }],
       intro: [{ speaker: 'nana', face: 'calm', text: 'The best talks of my life were in queues. Stand next to somebody you like and begin with: I spy...' }],
       rewards: [{ type: 'item', id: 'paper-ticket', qty: 2 }, { type: 'buttons', amount: 180 }],
@@ -510,7 +510,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'hf-11', title: 'Grown a Little Louder', kind: 'care',
-      goals: [{ kind: 'glowup', count: 1 }, { kind: 'walk', meters: 1600 }],
+      goals: [{ kind: 'glowup', count: 1 }, { kind: 'walk', meters: 900 }],
       bonus: [{ kind: 'levelup', count: 3 }, { kind: 'ribbon', count: 3 }],
       intro: [{ speaker: 'nana', face: 'proud', text: 'First somebody sings in the bathroom. Then in the kitchen. And one day the whole street claps.' }],
       outro: [
@@ -521,11 +521,11 @@ export const realm: RealmDef = {
     },
     {
       id: 'hf-12', title: 'A Day Off for Carouselle', kind: 'guardian',
-      goals: [{ kind: 'walk', meters: 3200 }, { kind: 'match', count: 1 }, { kind: 'purify', count: 1, speciesId: 'carouselle' }],
+      goals: [{ kind: 'walk', meters: 1700 }, { kind: 'match', count: 1 }, { kind: 'purify', count: 1, speciesId: 'carouselle' }],
       bonus: [{ kind: 'softspot', count: 5 }, { kind: 'together', count: 3 }],
       match: {
         id: 'hf-12-m', name: 'Carouselle', guardian: true,
-        foes: [{ speciesId: 'halfalion', level: 20 }, { speciesId: 'jamboreep', level: 21 }, { speciesId: 'carouselle', level: 22, toughness: 2.2 }],
+        foes: [{ speciesId: 'halfalion', level: 20 }, { speciesId: 'jamboreep', level: 21 }, { speciesId: 'carouselle', level: 22, toughness: 1.9 }],
       },
       intro: [
         { speaker: 'hurry', face: 'grumpy', text: 'That horse runs all day and never arrives! So: Mist! And the longest queue of them all!' },

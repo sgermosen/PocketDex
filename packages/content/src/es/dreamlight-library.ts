@@ -6,7 +6,7 @@
  * - "¡Siguiente!" is the Count's word until the stories take it away from him: "el capítulo siguiente".
  * - His exit line breaks at the foot of the tower: "Me voy, me voy... a caminar un poco". In the end he knows why he was
  *   always leaving: "solo me quedó la prisa".
- * - Nobodear, Somebodear and Everybodear keep their names, so their tricks tell the joke: nadie, alguien, todo el mundo.
+ * - Nadiecito, Alguiencito and Todomundito are what a child calls them. "Nadie" with a capital letter is the oldest joke of all: it is a name.
  * - The torch under the covers is a flashlight, so here "linterna" is the right word. Wick still lives in a "farol".
  */
 import type { GlobeText } from '../translate.ts';
@@ -182,6 +182,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ imaginary friends
     nobodear: {
+      // nadie, but a very dear one
+      name: 'Nadiecito',
       moment: 'Nació de una pregunta: "¿Con quién hablas?". "¡Con nadie!". Y Nadie saludó con el sombrero.',
       mischief: 'Está justo detrás de ti. No, del otro lado. No, del OTRO otro lado.',
       gift: 'Siempre quiere jugar a lo mismo que tú. ¡Qué casualidad!',
@@ -189,6 +191,8 @@ export const globe: GlobeText = {
       trick: 'Aquí no hay nadie',
     },
     somebodear: {
+      // alguien, no longer nobody
+      name: 'Alguiencito',
       moment: 'Nació en el autobús, cuando quien manejaba miró el asiento vacío y dijo: "Y buenos días a usted también".',
       mischief: 'Siempre elige la silla donde tu tío se está sentando.',
       gift: 'Cuando te toca ir a un lugar nuevo, camina a tu otro lado.',
@@ -196,6 +200,8 @@ export const globe: GlobeText = {
       trick: 'Aquí hay alguien',
     },
     everybodear: {
+      // todo el mundo, in small
+      name: 'Todomundito',
       moment: 'Nació la noche en que la abuela dijo: "El mío se llamaba Capitán Sopa". Y dos amigos imaginarios se dieron la mano.',
       mischief: 'Suben al autobús tres sombreros. Piden diecisiete boletos.',
       gift: 'Se sienta al lado de quien no tiene a nadie al lado.',
@@ -278,6 +284,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ reading aloud
     skipgoat: {
+      // salta + cabra: it skips pages, and jumps like a goat
+      name: 'Saltacabra',
       moment: 'Nació cuando una voz cansada se saltó dos páginas y una vocecita dijo: "Falta la cabra".',
       mischief: 'Se come las páginas que te querías saltar. Así nadie puede probar nada.',
       gift: 'Se encarga de que en el cuento todo el mundo llegue bien a casa. La cabra también.',
@@ -285,6 +293,8 @@ export const globe: GlobeText = {
       trick: 'Estornudo de papel',
     },
     lullawolf: {
+      // arrullo + lobo
+      name: 'Arrullobo',
       moment: 'Nació de un "¡haz las voces!", la noche en que el lobo feroz sonó igualito al abuelo.',
       mischief: 'Sopla y sopla, y a la casa... le pide perdón.',
       gift: 'Tiene una voz para cada personaje, y una muy suavecita solo para ti.',
@@ -361,6 +371,8 @@ export const globe: GlobeText = {
       trick: 'Gravedad cero',
     },
     soapiter: {
+      // jabón + Júpiter
+      name: 'Jabúpiter',
       moment: 'Nació en el borde de la bañera, cuando alguien con las mangas mojadas escuchó: "¿Y detrás de ESO qué hay?".',
       mischief: 'Deja un anillo en la bañera. Dice que todos los planetas importantes tienen uno.',
       gift: 'Te sopla un planeta entero para ti. Es pequeño, pero el nombre se lo pones tú.',
@@ -370,6 +382,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ just a minute
     justaminnow: {
+      // minuti(to) + tiburón: the smallest shark, and the longest minute
+      name: 'Minutiburón',
       moment: 'Nació de un "¡un minutito!" que alguien dijo a las tres. Ya casi es hora de dormir.',
       mischief: 'Le da la vuelta al reloj de arena justo antes del final. Siempre.',
       gift: 'Te regala un minuto de verdad. Es más largo de lo que crees.',
@@ -407,7 +421,8 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ singles: already exactly right
     squintillion: {
       moment: 'Nació en un restaurante, cuando alguien alejó el menú, y lo alejó más, y más, hasta que le faltó brazo.',
-      mischief: 'Lee "sapo del día" y pide dos platos.',
+      // sopa (soup), sapo (toad)
+      mischief: 'Donde dice "sopa del día" lee "sapo del día". Pide dos platos.',
       gift: 'Te sostiene el mundo justo a la distancia que necesitas.',
       askTogether: '¿Qué ves tú mejor que yo?',
       trick: 'Más lejos, más lejos',

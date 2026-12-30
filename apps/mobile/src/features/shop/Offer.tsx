@@ -52,7 +52,7 @@ export function OfferPlate({ offer, state, selected, low, onPress }: OfferPlateP
         : t('shop.plate.price', { name, price: t('common.count.buttons', { count: price }) });
   return (
     <Plate label={label} selected={selected} onPress={onPress} style={styles.plate} testID={`offer-${offer.id}`}>
-      <OfferPicture offer={offer} size={low ? 48 : 60} />
+      <OfferPicture offer={offer} size={low ? 48 : 56} />
       {low ? null : (
         <View style={styles.name}>
           <Words kind="label" align="center" lines={3}>
@@ -107,7 +107,7 @@ export function Chosen({ offer, low }: { offer: OfferDef; low: boolean }) {
     <View style={styles.chosen} testID="chosen">
       <View style={styles.line}>
         <View style={styles.tray}>
-          <OfferPicture offer={offer} size={56} />
+          <OfferPicture offer={offer} size={52} />
         </View>
         <View style={styles.words}>
           <Words kind="heading">{offer.name}</Words>
@@ -137,17 +137,17 @@ function Pictures({ inside, size }: { inside: readonly Inside[]; size: number })
   );
 }
 
-/** Instead of a button: one friendly line. Always on honey: the colour of a globe can be red, and this is no warning. */
+/** Always honey: the colour of a globe can be red, and nothing here is a warning. */
+const Honey = ({ children }: { children: React.ReactNode }) => (
+  <Card look="felt" colour={colours.honey} stitched={false} round={ROUND.large} style={styles.kind} testID="kind-line">
+    {children}
+  </Card>
+);
+
+/** Instead of a button: one friendly line. */
 export function KindLine({ icon, text, children }: { icon: IconName; text: string; children?: React.ReactNode }) {
   return (
-    <Card
-      look="felt"
-      colour={colours.honey}
-      stitched={false}
-      round={ROUND.large}
-      style={styles.kind}
-      testID="kind-line"
-    >
+    <Honey>
       {children}
       <View style={styles.line} accessible accessibilityLiveRegion="polite">
         <Icon name={icon} size={34} color={colours.ink} />
@@ -155,7 +155,7 @@ export function KindLine({ icon, text, children }: { icon: IconName; text: strin
           {text}
         </Words>
       </View>
-    </Card>
+    </Honey>
   );
 }
 
@@ -163,15 +163,26 @@ export function KindLine({ icon, text, children }: { icon: IconName; text: strin
 const FAR = 200;
 
 /** Too few buttons: the way outside. Never a way to pay. */
-export function Saving({ offer, missing }: { offer: OfferDef; missing: number }) {
+export function Saving({ offer, missing, low }: { offer: OfferDef; missing: number; low: boolean }) {
   const t = useText();
   if (missing <= FAR) return <KindLine icon="walk" text={t('shop.line.missing', { count: missing })} />;
   const need = priceOf(offer);
   const have = need - missing;
   const progress = t('common.progress', { have: t.number(have), need: t.number(need) });
+  const ribbon = <ProgressRibbon value={have / need} label={progress} text={progress} icon="buttons" />;
+  // a shoe, a way and a button at its end: on a small phone the picture says it, and the keeper keeps its place
+  if (low)
+    return (
+      <Honey>
+        <View style={styles.line}>
+          <Icon name="walk" size={34} label={t('shop.line.far')} />
+          <View style={styles.words}>{ribbon}</View>
+        </View>
+      </Honey>
+    );
   return (
     <KindLine icon="walk" text={t('shop.line.far')}>
-      <ProgressRibbon value={have / need} label={progress} text={progress} icon="buttons" />
+      {ribbon}
     </KindLine>
   );
 }
@@ -194,9 +205,9 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   words: { flex: 1, gap: 2 },
   tray: {
-    width: 72,
-    height: 72,
-    borderRadius: 24,
+    width: 64,
+    height: 64,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colours.paperLight,

@@ -186,6 +186,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ watering day
     knozzle: {
+      // manguera + rumba
+      name: 'Manguerumba',
       moment: 'Nació dentro de la manguera, justo cuando alguien se asomó a ver por qué no salía agua.',
       mischief: 'En cuanto llega el agua, baila como una serpiente loca. Y entonces baila todo el mundo.',
       gift: 'Te regala un arcoíris pequeñito. ¡Pero no te muevas!',
@@ -212,15 +214,19 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the plant that everyone forgot
     thirstle: {
+      // seco + cardo, and it sounds like a Ricardo with no water
+      name: 'Secardo',
       moment: 'Nació en un balcón, en la maceta que nadie regó, porque todo el mundo pensó: "Seguro que ya la regó alguien".',
       mischief: 'Está tan seco que cruje cuando se enoja. Cruje todo el día.',
       gift: 'Te recuerda que un día con espinas también puede terminar en flor.',
       askTogether: '¿Quién se acuerda de lo que a todo el mundo se le olvida?',
-      trick: '¡Cof, cof!',
+      trick: 'Tos de desierto',
     },
     swoonflower: {
+      // flor + soponcio: the fainting fit of every grandmother and every telenovela
+      name: 'Floponcio',
       moment: 'Nació cuando una planta con sed se desmayó como en las telenovelas, bebió un vaso de agua y se levantó como si nada.',
-      mischief: 'Se desmaya. Abre un ojo para ver si estás mirando. Se vuelve a desmayar.',
+      mischief: 'Le da un soponcio. Abre un ojo para ver si estás mirando. Le da otro soponcio.',
       gift: 'Siempre se vuelve a levantar. Y de paso te levanta a ti.',
       askTogether: '¿Quién hace más teatro en nuestra familia?',
       trick: '¡Ay, me desmayo!',

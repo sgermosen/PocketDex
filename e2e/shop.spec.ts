@@ -19,7 +19,8 @@ const player = async (game: Game) => (await game.state()).player;
 test('with 36 buttons: everything can be looked at, and the way outside is shown', async ({ game }) => {
   await game.open({ age: 'little', at: MAY });
   await buttons(game, 36);
-  await open(game);
+  await game.tap('36 buttons');
+  await game.at('shop');
   await expect(game.text(/Guess who loves popcorn/)).toBeVisible();
   await game.picture('treats', { also: ['small', 'tablet'] });
   await game.tap(/^Treat Basket/);

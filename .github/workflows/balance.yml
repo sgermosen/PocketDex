@@ -1,0 +1,42 @@
+# Two hundred model families play for 60 days whenever a number of the game changes. Red means: a target of
+# docs/GAME_DESIGN.md, section 16, is missed. Repair the number, not the target. The whole table stands in the summary of the run.
+name: Balance
+on:
+  push:
+    branches: [master, main, "claude/**"]
+    paths:
+      - packages/core/src/**
+      - packages/content/src/**
+      - packages/content/test/family/**
+      - tools/simulate.ts
+      - tools/simulate/**
+      - .github/workflows/balance.yml
+  workflow_dispatch:
+concurrency:
+  group: balance-${{ github.ref }}
+  # as in ci.yml: a run that is always stopped by the next push never says anything
+  cancel-in-progress: false
+permissions:
+  contents: read
+env:
+  CI: 1
+
+jobs:
+  simulate:
+    name: Twelve targets, two hundred families
+    runs-on: ubuntu-latest
+    # it takes about two minutes, most of them for the installation
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: npm run simulate
+        run: |
+          set -o pipefail
+          trap 'echo "\`\`\`" >> "$GITHUB_STEP_SUMMARY"' EXIT
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          npm run --silent simulate | tee -a "$GITHUB_STEP_SUMMARY"

@@ -9,7 +9,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { befriend, end as endFriendship, noticesOf } from '../friends/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { LineWorld, Talk } from './support.ts';
-import { call, gone, pass, prepare, SECOND, STAGE, startLineWorld } from './support.ts';
+import { call, gone, MINUTE, pass, prepare, SECOND, STAGE, startLineWorld } from './support.ts';
 
 const ROUNDS = Number(process.env.ROUNDS ?? 100);
 const SEED = Number(process.env.SEED ?? 1);
@@ -78,18 +78,21 @@ it(`tells everybody the same story in ${ROUNDS} waves (seed ${SEED})`, async () 
       const { match } = screen(talk);
       const lane = match?.lanes.findIndex((l) => l.playerId === player.phone.id) ?? -1;
       const action = match && lane >= 0 ? autoAction(match, lane, random()) : null;
-      const message = pick<ClientMessage>([
-        { t: 'party.create' },
-        { t: 'party.join', code: codes.length ? pick(codes) : 'BBBB' },
-        { t: 'party.join', code: codes.length ? pick(codes) : 'BBBB' },
-        ...(random() < 0.3 ? [{ t: 'party.leave' } as const] : []),
-        { t: 'emote', id: 'hi' },
-        { t: 'coop.open', stage: STAGE },
-        { t: 'coop.ready', uids: random() < 0.9 ? uids : [] },
-        { t: 'coop.ready', uids },
-        { t: 'coop.begin' },
-        ...(action ? [1, 2, 3, 4, 5, 6, 7, 8].map(() => ({ t: 'coop.act', action }) as const) : []),
-      ]);
+      // somebody who plays mostly plays, otherwise no Cheer-Off would ever end
+      const message: ClientMessage =
+        action && random() < 0.9
+          ? { t: 'coop.act', action }
+          : pick<ClientMessage>([
+              { t: 'party.create' },
+              { t: 'party.join', code: codes.length ? pick(codes) : 'BBBB' },
+              { t: 'party.join', code: codes.length ? pick(codes) : 'BBBB' },
+              ...(random() < 0.3 ? [{ t: 'party.leave' } as const] : []),
+              { t: 'emote', id: 'hi' },
+              { t: 'coop.open', stage: STAGE },
+              { t: 'coop.ready', uids: random() < 0.9 ? uids : [] },
+              { t: 'coop.ready', uids },
+              { t: 'coop.begin' },
+            ]);
       talk.say(message);
     }
     if (random() < 0.15) {
@@ -146,6 +149,13 @@ it(`tells everybody the same story in ${ROUNDS} waves (seed ${SEED})`, async () 
   // a storm in which nothing happens proves nothing
   if (ROUNDS >= 100) for (const [what, count] of Object.entries(seen)) expect([what, count > 0]).toEqual([what, true]);
   for (const p of players) await p.talk?.hangUp();
+  for (const p of players) await gone(world, p.phone);
+  // when everybody is gone nothing stays in memory
+  await pass(world, 3 * MINUTE);
+  const { lines, parties } = world.services;
+  expect([lines.size, parties.size]).toEqual([0, 0]);
+  expect(Reflect.get(lines, 'byPlayer')).toEqual(new Map());
+  expect(Reflect.get(parties, 'tableOf')).toEqual(new Map());
   const mistakes = world.log.filter((line) => (JSON.parse(line) as { level: number }).level >= 50);
   expect(mistakes).toEqual([]);
 }, 600_000);
