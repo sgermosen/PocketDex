@@ -119,6 +119,13 @@ describe.each(['android', 'ios'] as const)('the copies of the 3D engine on %s', 
     expect(left()).toEqual([]);
   });
 
+  it('go away at once when the phone has no room left', async () => {
+    const { noRoom } = await import('../src/services/shared/room-left.ts');
+    phone.files.set(drawn, Date.now() - 10_000);
+    noRoom.emit(1);
+    expect(left()).toEqual([drawn]);
+  });
+
   it('do no harm when the folder cannot be read', async () => {
     phone.files.clear();
     phone.hear('background');

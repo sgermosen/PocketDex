@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SECURE } from '../src/services/shared/keys.ts';
-import { emptyVaultOfFreshInstallation } from '../src/state/fresh-installation.ts';
+import { emptyVaultOfFreshInstallation, startOver } from '../src/state/fresh-installation.ts';
 import { MemoryLocal, MemorySecure } from './support/memory.ts';
 
 async function vaultOfOldOwner(): Promise<MemorySecure> {
@@ -39,4 +39,20 @@ describe('a new installation', () => {
     await emptyVaultOfFreshInstallation(local, secure);
     expect(secure.items.size).toBe(0);
   });
+});
+
+it('a vault that does not open any more is emptied at the next start, when a grown-up wants that, and the game stays', async () => {
+  const local = new MemoryLocal();
+  const secure = new MemorySecure();
+  await emptyVaultOfFreshInstallation(local, secure);
+  await local.set('game', { friends: 12 });
+  await secure.set(SECURE.session, 'nobody can read this any more');
+  await startOver(local);
+  await emptyVaultOfFreshInstallation(local, secure);
+  expect(secure.items.size).toBe(0);
+  expect(await local.get('game')).toEqual({ friends: 12 });
+  // and only once
+  await secure.set(SECURE.session, 'mine');
+  await emptyVaultOfFreshInstallation(local, secure);
+  expect(await secure.get(SECURE.session)).toBe('mine');
 });

@@ -39,9 +39,9 @@ What can go wrong when families walk with our game, what we do about it, and who
 | **Falling, in AR** | Designed: AR is a choice, never needed | Look around first: steps, tables. Then stand still | **G10:** two sentences each time AR opens |
 | **Tired legs** | Built: goals fit the age and wait until next time, so nobody has to finish one today. For children 60 minutes a day are the end. The globe of a small child ends after 400 m | The youngest legs decide | - |
 | **Walking alone too early** | Built: ages 4 to 9 start with the handshake of two people | [Doctors in the USA](../research/05-health-learning-value.md#3-safe-walking) want an adult with most children under ten | **G25:** also switch the handshake on by default for 7 to 9 |
-| **Empty battery** | Designed: battery saver. Offline play works | Charged phone. Keep the rest for calling | Say it at 15 %: sentence 7 below |
+| **Empty battery** | Built: below 15 % the globe says once in a walk that the rest is for calling (sentence 7), then a small sign stays beside the metres and the screen may go dark. The door says it before the walk begins. It is a hint and never a ban. Battery saver in the settings. Offline play works | Charged phone. Keep the rest for calling | - |
 | **We lose each other** | On purpose **no** "where is my child": the position would have to leave the phone | "Stay there and wait for me" | - |
-| **Eclipse** | See section 4 | Phone away, special glasses | **G12** |
+| **Eclipse** | Built: no walk and no camera while the moon covers the sun, see section 4 | Phone away, special glasses | The list ends with 2030 |
 | **Flashing light** | Designed: calm mode. Never more than [three flashes a second](https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold) | - | Test: [checklist 9.8](RELEASE_CHECKLIST.md#9-outside) |
 | **Cannot stop** | Built: end of the day, no streaks, no loss. [Charter](../ENGAGEMENT.md) | Minutes are your decision | - |
 
@@ -71,15 +71,30 @@ What can go wrong when families walk with our game, what we do about it, and who
 
 Looking at the sun can destroy the eye, and nobody feels it when it happens. Our game makes people hold up a phone and look past it. So it takes a break.
 
-| Day | Where | What we do |
-|---|---|---|
-| Saturday **6 February 2027** | South America, West Africa ([source](https://www.space.com/stargazing/solar-eclipses/annular-solar-eclipse-2027-everything-you-need-to-know-about-the-ring-of-fire-on-feb-6)) | Before our first public test. If the app starts later, take this day out of the page for families |
-| Monday **2 August 2027** | Total in southern Spain and North Africa. Partial in Europe, Africa, the Middle East and southern Asia. In Spain between about 9:40 and 12:20, on the Canary Islands from 8:30 to 10:45 ([IGN](https://astronomia.ign.es/en/eclipses-de-sol-y-luna/eclipse-total-sol-de-2-de-agosto-2027)) | **Eclipse pause** ([roadmap](../ROADMAP.md#5-under-the-hood), G12): the globe sleeps while the sun is covered at this place, computed on the phone |
-| Wednesday **26 January 2028** | Spain and Portugal, from about 16:30 (Portugal 15:30) until sunset ([ESA](https://www.esa.int/media/2026-2028-solar-eclipses-crossing-spain)) | Same |
+**Built, the simple pause:** while the shadow of the moon touches the Earth, no walk begins, everywhere and for everybody, also from the sofa. A walk that is running ends like every evening, with sentence 9
+instead of sentence 6 and without fifteen minutes more. The camera for the real room stays closed, and an open one closes. Everything else goes on, and nothing is lost: metres, friends and the campfire count.
+The scanner for QR codes stays, it is used at the kitchen table. The hours are inside the app (`packages/core/src/eclipses.ts`), because phones play without our server, too.
 
-The hours are our own calculation; for the south of Spain it agrees with IGN to the minute. **If the exact pause is not finished by 1 July 2027,** the release of July gets the
-simple one: no outing and no camera on 2 August from 7:30 to 12:45 UTC, everywhere (in
-mainland Spain from 9:30 to 14:45). That is the whole time in which the shadow touches the Earth. It has to be inside the app, because phones also play without our server.
+**Simple on purpose.** The exact pause, for this place and to the minute, would have to know where a family is that only counts steps, and a mistake of ours could cost a child its eyes. The
+[roadmap](../ROADMAP.md#5-under-the-hood) may bring it one day, on top of this one.
+
+| Day | Where the sun is covered | First and last contact of the half shadow (UTC) | The pause (UTC) |
+|---|---|---|---|
+| Saturday **6 February 2027** | South America, West Africa ([source](https://www.space.com/stargazing/solar-eclipses/annular-solar-eclipse-2027-everything-you-need-to-know-about-the-ring-of-fire-on-feb-6)) | 12:57:34 to 19:01:38 ([E](https://eclipsewise.com/solar/SEprime/2001-2100/SE2027Feb06Aprime.html), [M](https://moonblink.info/Eclipse/eclipse/2027_02_06)) | 12:45 to 19:15 |
+| Monday **2 August 2027** | Total in southern Spain and North Africa. Partial in Europe, Africa, the Middle East and southern Asia. In Spain between about 9:40 and 12:20 local time, on the Canary Islands from 8:30 to 10:45 ([IGN](https://astronomia.ign.es/en/eclipses-de-sol-y-luna/eclipse-total-sol-de-2-de-agosto-2027)) | 7:30:09 to 12:43:08 ([E](https://eclipsewise.com/solar/SEprime/2001-2100/SE2027Aug02Tprime.html), [M](https://moonblink.info/Eclipse/eclipse/2027_08_02)) | 7:30 to 12:45. In mainland Spain 9:30 to 14:45 |
+| Wednesday **26 January 2028** | South America. Spain and Portugal from about 16:30 (Portugal 15:30) until sunset ([ESA](https://www.esa.int/media/2026-2028-solar-eclipses-crossing-spain)) | 12:06:39 to 18:08:47 ([E](https://eclipsewise.com/solar/SEprime/2001-2100/SE2028Jan26Aprime.html), [M](https://moonblink.info/Eclipse/eclipse/2028_01_26)) | 12:00 to 18:15 |
+| Saturday **22 July 2028** | Total in Australia and New Zealand | 0:27:31 to 5:23:09 ([E](https://eclipsewise.com/solar/SEprime/2001-2100/SE2028Jul22Tprime.html), [M](https://moonblink.info/Eclipse/eclipse/2028_07_22)) | 0:15 to 5:30 |
+| Sunday **14 January 2029** | Partial: North America | 15:01:55 to 19:23:04 ([E](https://eclipsewise.com/solar/SEprime/2001-2100/SE2029Jan14Pprime.html), [K](https://astro.kasi.re.kr/kor/post/se2021_2030/70951)) | 15:00 to 19:30 |
+| Tuesday **12 June 2029** | Partial: the far north | 2:26:27 to 5:43:29 ([E](https://eclipsewise.com/solar/SEprime/2001-2100/SE2029Jun12Pprime.html), [K](https://astro.kasi.re.kr/kor/post/se2021_2030/70950)) | 2:15 to 5:45 |
+| Wednesday **11 July 2029** | Partial: the south of South America | 14:27:43 to 16:44:07 ([E](https://eclipsewise.com/solar/SEprime/2001-2100/SE2029Jul11Pprime.html), [M](https://moonblink.info/Eclipse/eclipse/2029_07_11)) | 14:15 to 16:45 |
+| Wednesday **5 December 2029** | Partial: Antarctica and around it | 13:06:39 to 16:58:51 ([E](https://eclipsewise.com/solar/SEprime/2001-2100/SE2029Dec05Pprime.html), [M](https://moonblink.info/Eclipse/eclipse/2029_12_05)) | 13:00 to 17:00 |
+| Saturday **1 June 2030** | Ring from North Africa to Japan, partial in Europe and Asia | 3:34:39 to 9:21:16 ([E](https://eclipsewise.com/solar/SEprime/2001-2100/SE2030Jun01Aprime.html), [M](https://moonblink.info/Eclipse/eclipse/2030_06_01)) | 3:30 to 9:30 |
+| Monday **25 November 2030** | Total in southern Africa and Australia | 4:16:41 to 9:24:01 ([E](https://eclipsewise.com/solar/SEprime/2001-2100/SE2030Nov25Tprime.html), [M](https://moonblink.info/Eclipse/eclipse/2030_11_25)) | 4:15 to 9:30 |
+
+The seconds are those of E, EclipseWise by Fred Espenak. M (Moonblink) and K (the Korean institute for astronomy, KASI) calculate for themselves and differ by less than half a minute. A calculation of our own found the same ten days
+and the same minutes. The pause is rounded outwards to a quarter of an hour. **Careful with Wikipedia:** its tables say "UTC", but the times are those of the astronomers (TD), 73 seconds later.
+
+**The list ends with 2030, and an old app does not know a longer one.** Once a year somebody looks at it: [checklist, 9.9](RELEASE_CHECKLIST.md#9-outside). The first public test comes after 6 February 2027: then this day leaves the page for families.
 
 Only glasses with the mark ISO 12312-2 are safe ([American Astronomical Society](https://eclipse.aas.org/eye-safety/iso12312-2)). Sunglasses are not.
 
@@ -96,6 +111,8 @@ Only glasses with the mark ISO 12312-2 are safe ([American Astronomical Society]
 | Quiet hours | 20:00 to 07:00 for children, none for grown-ups | `limits.quietFrom`, `quietTo` |
 | Distance to water | 5 m | `WATER_CLEAR_M` in `packages/globe/src/map/ground.ts` |
 | It gets dark soon | 20 minutes before sunset | `limits.duskMinutes` |
+| The battery is for calling | Below 15 %, until it is charged or back at 20 % | `limits.batterySleepy`, `batteryRested` |
+| The moon covers the sun | Ten days until 2030, in UTC | `ECLIPSES` in `packages/core/src/eclipses.ts` |
 | The way home after a walk | 15 minutes, added at the door | `limits.wayHomeMinutes` |
 | Distance to big roads | 10 m, public places 15 m | `packages/globe/src/map/places.ts`, `apps/server/src/atlas/osm/spots.ts` |
 | Which ground is closed | List | `isClosedGround` in `apps/server/src/atlas/osm/rules.ts` |
@@ -121,7 +138,8 @@ Ready for `packages/i18n`. Short, calm, never a threat.
 | 11 | At the handshake, after sunset and before it gets light in the morning | The sun is asleep. Only where the street is bright, and with something that shines. | El sol duerme. Solo por calles con luz, y con algo que brille. |
 | 12 | On the way, once, 20 minutes before sunset | Soon it gets dark. Shall we walk home? | Pronto será de noche. ¿Volvemos a casa? |
 
-Sentences 4 and 6 are from the UX blueprint. The sentence for AR is in [STORE_FORMS.md](STORE_FORMS.md#6-words-that-a-store-wants-to-see-inside-the-app).
+Sentences 4 and 6 are from the UX blueprint. Sentence 7 is said on the globe, once in a walk, and at the handshake, where it takes the place of sentence 5. Sentence 9 is said wherever a walk would begin (globe, handshake), instead of sentence 6
+when it catches a family on the way, and when somebody wants to open the camera. The sentence for AR is in [STORE_FORMS.md](STORE_FORMS.md#6-words-that-a-store-wants-to-see-inside-the-app).
 
 ## 7. When something happens
 

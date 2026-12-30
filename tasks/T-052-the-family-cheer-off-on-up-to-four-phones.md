@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 05:53
 by: 2026-12-30-a
 needs: [T-021, T-051, T-064, T-083]
-files: [apps/mobile/src/features/match/index.ts (new), apps/mobile/src/features/match/coop/CoopScreen.tsx (new), apps/mobile/src/features/match/coop/Table.tsx (new), apps/mobile/src/features/match/coop/CodePictures.tsx (new), apps/mobile/src/features/match/coop/EmoteTray.tsx (new), apps/mobile/src/features/match/coop/room.ts (new), apps/mobile/src/features/match/coop/signs.ts (new), apps/mobile/src/features/match/coop/use-line.ts (new), apps/mobile/src/state/party/store.ts, apps/mobile/src/services/realtime/client.ts, packages/i18n/src/en/together.ts, packages/i18n/src/es/together.ts, apps/mobile/test/features/coop.test.ts (new), apps/mobile/test/party.test.ts, apps/mobile/test/realtime.test.ts, e2e/coop.spec.ts (new)]
+files: [apps/mobile/src/features/match/index.ts (new), apps/mobile/src/features/match/coop/CoopScreen.tsx (new), apps/mobile/src/features/match/coop/Table.tsx (new), apps/mobile/src/features/match/coop/CodePictures.tsx (new), apps/mobile/src/features/match/coop/EmoteTray.tsx (new), apps/mobile/src/features/match/coop/room.ts (new), apps/mobile/src/features/match/coop/signs.ts (new), apps/mobile/src/features/match/coop/use-line.ts (new), apps/mobile/src/features/match/coop/use-match.ts (new), apps/mobile/src/features/match/coop/behind.ts (new), apps/mobile/src/features/match/coop/people.ts (new), apps/mobile/src/features/match/coop/refusal.ts (new), apps/mobile/src/features/match/coop/Door.tsx (new), apps/mobile/src/features/match/coop/TablePage.tsx (new), apps/mobile/src/features/match/coop/MyTeam.tsx (new), apps/mobile/src/features/match/coop/Play.tsx (new), apps/mobile/src/features/match/coop/Others.tsx (new), apps/mobile/src/features/match/coop/Bubble.tsx (new), apps/mobile/src/features/match/coop/End.tsx (new), apps/mobile/src/state/party/store.ts, apps/mobile/src/services/realtime/client.ts, packages/i18n/src/en/together.ts, packages/i18n/src/es/together.ts, apps/mobile/test/features/coop.test.ts (new), apps/mobile/test/party.test.ts, apps/mobile/test/realtime.test.ts, e2e/coop.spec.ts (new)]
 verify: npx vitest run --project mobile features/coop party realtime && npm run e2e -- coop
 parts: [screens/coop, texts/together]
 ---
@@ -86,10 +86,24 @@ A family cheers at the same moment, everybody on the own phone, at one table. No
 - After `adoptGuest` friends have new uids: read them after `signUp`, not before
 
 ## Done when
-- [ ] Two phones in the test find each other without a keyboard, win, and each gets what belongs to it
-- [ ] Reloading, a tunnel of five seconds and a leaving player end neither the match nor the good mood
-- [ ] Four players with long names fit on the small phone, in both languages, with the ring in reach of a thumb
+- [x] Two phones in the test find each other without a keyboard, win, and each gets what belongs to it
+- [x] Reloading, a tunnel of five seconds and a leaving player end neither the match nor the good mood
+- [x] Four players with long names fit on the small phone, in both languages, with the ring in reach of a thumb
 - [ ] Every state above has a picture that was looked at; `npm run check` is green
 
 ## Where it stands
-Just started.
+**Works:** everything of the steps. The postcard of a Cheer-Off and the kitchen table lead here by themselves since `coop` is registered. Two real phones find each other by four pictures and win against the real server; a closed app, a tunnel and somebody who
+gets up end nothing; a stranger and a wrong code are refused; four long names, the largest letters and the 3D picture have their own tests.
+
+How it hangs together, in `features/match/coop/`:
+- `CoopScreen.tsx` is the only one that knows which page is seen (`phaseOf` in `room.ts`). One Cheer-Off is a `Round`: it stays until somebody has read the last card, whatever the host has opened since
+- `use-match.ts` listens to the store and shows the moves of the server; what it does with each of them is decided in `behind.ts`, which is pure and tested
+- `Play.tsx` takes `PlayTable` and `Duo` of T-051 as they are. New there: `instead`, `moved` and `onRing` (a ring that opens again), and three waiting friends stay clear of the guest in `Duo`
+
+**Different from the steps, and why:** the touched postcard comes before the own open stage; leaving an empty table has its own sentence; an end that nobody has seen has a card without a verdict (journal of 2026-12-30-a). On a low phone the twelve pictures lie over
+the toys while they are open, and go away by themselves when a wind comes.
+
+**Missing:** `npm run check` as a whole, nobody of this computer may run it now. Types, lint, the unit tests of this task, `rules`, `match` and `i18n` are green, and every test of `e2e/coop.spec.ts` was green since its last change.
+
+**What the next one should look at first:** two phones at the same time with the ring instead of the big buttons: the tests win with big buttons, the ring alone was only seen on a table that a test had laid. Then a host who changes the stage while the others
+are ready, a third and fourth real phone, and a table whose host leaves before the start.

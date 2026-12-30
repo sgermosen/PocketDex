@@ -47,7 +47,8 @@ Está en Familia → Personas adultas → Tienda familiar. Los menores no ven pr
 - **Unión Europea y Reino Unido:** puedes desistir de una compra en línea durante 14 días sin dar motivos. Es posible que la tienda te pida aceptar que la entrega empieza
   enseguida y que con eso pierdes este derecho. Pregunta igualmente: estamos de tu lado.
 - **¿Un menor compró algo sin tu permiso?** Díselo a la tienda y a nosotros. Apoyamos la devolución del precio completo.
-- **¿Se pagó dos veces la misma prenda?** Solo llega una vez. Google devuelve el segundo pago por sí solo a los tres días. En un iPhone o iPad, pídeselo a Apple como explicamos arriba. Te ayudamos.
+- **¿Dos pagos por la misma prenda o accesorio?** Llega una sola vez. Google devuelve el segundo pago por sí solo a los tres días. En un iPhone o iPad, pídeselo a Apple como
+  explicamos arriba. Te ayudamos.
 - **¿Algo no funciona?** Cuéntanoslo. Lo arreglamos o recuperas tu dinero. Este derecho no termina a los 14 días.
 
 Por favor, envíanos el número de pedido que aparece en el correo de la tienda. Contestamos en 3 días laborables.
