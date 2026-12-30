@@ -5,7 +5,9 @@ phase: 4
 tier: opus
 size: M
 area: tools
-status: open
+status: taken
+since: 2026-12-30 14:47
+by: 2026-12-30-a
 needs: [T-113]
 files: [e2e/store/film.ts (new), e2e/store/scenes.ts (new), e2e/store/mix.ts (new), e2e/store/film.film.ts (new), tools/test/film.test.ts (new), docs/store/PICTURES.md, docs/store/README.md, .github/workflows/film.yml (new), package.json]
 verify: npx vitest run --project tools film && npm run typecheck
@@ -59,3 +61,6 @@ that the game really plays at these moments, in English and in Spanish, upright 
 - [ ] Every line is readable for as long as it takes to read it aloud slowly, in both languages, on a phone
 - [ ] Tests: the scenes fill 25 seconds without a gap, every line of the boxes is used once, no scene is longer than its line needs, loudness and size of the files
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.
