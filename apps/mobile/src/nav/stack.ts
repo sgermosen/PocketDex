@@ -77,4 +77,8 @@ export function pop(stack: Stack, key = front(stack)?.key): Stack {
 export const dropGrownUp = (stack: Stack): Stack =>
   alive(stack).some((one) => one.grownUp) ? close(stack, (one) => one.grownUp) : stack;
 
+/** Was that the last page of the grown-ups? A page for everybody above one of them, such as a legal text, does not count: the way back leads into the room. */
+export const leftTheRoom = (before: Stack, now: Stack): boolean =>
+  alive(before).some((one) => one.grownUp) && !alive(now).some((one) => one.grownUp);
+
 export const gone = (stack: Stack, key: number): Stack => stack.filter((one) => one.key !== key || !one.leaving);

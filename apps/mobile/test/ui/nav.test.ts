@@ -15,6 +15,8 @@ const TABLE = {
   bag: page({ presentation: 'sheet' }),
   settings: page(),
   parents: page({ grownUp: true }),
+  account: page({ grownUp: true }),
+  legal: page(),
 } as ScreenTable;
 const PotTray = ({ params }: { params: { pot: number } }): string => `pot ${params.pot}`;
 const Everybody = (): null => null;
@@ -25,6 +27,7 @@ let missing: ReturnType<typeof vi.fn<(id: ScreenId) => void>>;
 let nav: Navigator;
 let moves: Moves;
 let state: () => NavState;
+let store: ReturnType<typeof createNav>['store'];
 const open = (): string[] => pile.alive(state().stack).map((one) => one.id);
 const all = (): string[] => state().stack.map((one) => `${one.leaving ? '-' : ''}${one.id}`);
 /** What the frame of the screens does when an animation is over. */
@@ -38,7 +41,8 @@ beforeEach(() => {
   const made = createNav({ table: () => TABLE, allow: async () => answer, missing });
   nav = made.nav;
   moves = made.moves;
-  state = made.store.getState;
+  store = made.store;
+  state = store.getState;
   nav.reset('globe');
 });
 
@@ -210,6 +214,79 @@ describe('screens for grown-ups', () => {
     const before = state().stack;
     moves.dropGrownUp();
     expect(state().stack).toBe(before);
+  });
+});
+
+describe('the door of the grown-ups', () => {
+  /** How often the door is locked, as useGrownUpDoor() does it. */
+  let locked: number;
+  beforeEach(() => {
+    locked = 0;
+    store.subscribe((now, before) => {
+      if (pile.leftTheRoom(before.stack, now.stack)) locked++;
+    });
+  });
+  const goIn = async (): Promise<void> => {
+    nav.push('parents');
+    await later();
+    expect(open().at(-1)).toBe('parents');
+    expect(locked).toBe(0);
+  };
+
+  it('is locked by whoever leaves the last page with "back"', async () => {
+    await goIn();
+    nav.back();
+    expect(locked).toBe(1);
+    // the page has played its way out: nothing happens a second time
+    finish();
+    expect(locked).toBe(1);
+  });
+
+  it('is locked by the way home, by the way back of the phone, and when the phone is given back', async () => {
+    await goIn();
+    nav.reset('globe');
+    expect(locked).toBe(1);
+    finish();
+    nav.push('parents');
+    await later();
+    expect(nav.systemBack()).toBe(true);
+    expect(locked).toBe(2);
+    finish();
+    nav.push('parents');
+    await later();
+    moves.dropGrownUp();
+    expect(locked).toBe(3);
+  });
+
+  it('stays open from one room to the next, and is locked behind the last one', async () => {
+    await goIn();
+    nav.push('account');
+    await later();
+    nav.back();
+    finish();
+    expect(open()).toEqual(['globe', 'parents']);
+    expect(locked).toBe(0);
+    nav.back();
+    expect(locked).toBe(1);
+  });
+
+  it('stays open below a page for everybody, and is locked when both go', async () => {
+    await goIn();
+    nav.push('legal', { text: 'privacy-notice' });
+    expect(open()).toEqual(['globe', 'parents', 'legal']);
+    nav.back();
+    finish();
+    expect(locked).toBe(0);
+    nav.push('legal', { text: 'privacy-notice' });
+    nav.reset('garden');
+    expect(locked).toBe(1);
+  });
+
+  it('is no matter of pages for everybody', () => {
+    nav.push('settings');
+    nav.back();
+    nav.reset('garden');
+    expect(locked).toBe(0);
   });
 });
 

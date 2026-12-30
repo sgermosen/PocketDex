@@ -3,7 +3,7 @@
   "name": "Vocabulorry",
   "memory": "The whole family had been speaking Family for years without noticing.",
   "pal": {
-    "a": "#f6c22f",
+    "a": "#fbcb35",
     "b": "#3fa58a",
     "c": "#fff4de",
     "d": "#4a3a52",
@@ -36,7 +36,7 @@
         4.4
       ],
       "c": [
-        "a-8",
+        "a-4",
         "a+6"
       ],
       "deform": [
@@ -105,9 +105,9 @@
         0.6
       ],
       "pivot": [
-        0,
-        0.8,
-        -0.4
+        0.2,
+        1.05,
+        -0.42
       ],
       "parts": [
         {
@@ -786,7 +786,7 @@
       "mirror": false,
       "at": [
         -0.27,
-        1.13,
+        1.1,
         0.26
       ],
       "rot": [
@@ -796,7 +796,7 @@
       ],
       "size": 0.8,
       "c": "r",
-      "sole": "c",
+      "sole": "r-26",
       "lip": "r+14",
       "bone": "body"
     }

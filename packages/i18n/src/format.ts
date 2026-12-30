@@ -38,6 +38,11 @@ const MONTHS: Record<Locale, readonly string[]> = {
     'diciembre',
   ],
 };
+/** Sunday first, as computers count. */
+const WEEKDAYS: Record<Locale, readonly string[]> = {
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  es: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+};
 const SYMBOLS: Record<string, string> = { EUR: '€', USD: '$', GBP: '£', MXN: '$', BRL: 'R$', JPY: '¥' };
 /** Spanish-speaking regions that write 1,234.5 like English does. */
 const POINT_REGIONS = ['MX', 'US', 'PR', 'GT', 'HN', 'NI', 'PA', 'PE', 'SV', 'DO', 'CU'];
@@ -64,6 +69,8 @@ export interface Formats {
    * In the order of the region. short: 'Dec 24' or '24 dic', long: 'December 24' or '24 de diciembre', full: with the year.
    */
   date(day: string | number, style?: DateStyle): string;
+  /** A local day '2026-12-27' -> 'Sunday' or 'domingo', short: 'Sun' or 'dom'. */
+  weekday(day: string, style?: 'long' | 'short'): string;
   /** ['a', 'b', 'c'] -> 'a, b and c'. */
   list(parts: readonly string[]): string;
 }
@@ -132,6 +139,10 @@ export function createFormats(tag: string): Formats {
     return new Intl.DateTimeFormat(tag, options);
   });
 
+  const weekdays = remember(
+    (style) => new Intl.DateTimeFormat(tag, { weekday: style === 'short' ? 'short' : 'long', timeZone: 'UTC' }),
+  );
+
   const number = (value: number, digits = 1): string => {
     const v = Number.isFinite(value) ? value : 0;
     return numbers(String(digits))?.format(v) ?? plainNumber(v, digits, group!, point!, groupFrom);
@@ -183,6 +194,17 @@ export function createFormats(tag: string): Formats {
       const name = style === 'short' ? month.slice(0, 3) : month;
       const parts = [String(d.day), name, ...(withYear ? [String(d.year)] : [])];
       return parts.join(language === 'es' && style !== 'short' ? ' de ' : ' ');
+    },
+    weekday(value, style = 'long') {
+      const d = readDay(value);
+      // '12-24' is another weekday every year
+      if (!d || d.year === null) return value;
+      const at = new Date(Date.UTC(d.year, d.month - 1, d.day));
+      // some regions write "dom.", which looks like the end of a sentence below a picture
+      const nice = weekdays(style)?.format(at).replace(/\.$/, '');
+      if (nice) return nice;
+      const name = WEEKDAYS[language][at.getUTCDay()]!;
+      return style === 'short' ? name.slice(0, 3) : name;
     },
     list(parts) {
       const last = parts[parts.length - 1];

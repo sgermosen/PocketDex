@@ -150,6 +150,21 @@ describe.each([
     expect(en.date('someday')).toBe('someday');
   });
 
+  it('weekdays', () => {
+    const [en, es, mx] = [formats('en'), formats('es'), formats('es-MX')];
+    expect([en.weekday('2026-12-27'), es.weekday('2026-12-27'), mx.weekday('2026-12-27')]).toEqual([
+      'Sunday',
+      'domingo',
+      'domingo',
+    ]);
+    const days = ['2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02'];
+    expect(days.map((day) => en.weekday(day, 'short'))).toEqual(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
+    for (const f of [es, mx])
+      expect(days.map((day) => f.weekday(day, 'short'))).toEqual(['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']);
+    // a yearly day has no weekday, and nothing breaks on a wrong one
+    expect([en.weekday('12-24'), en.weekday('someday')]).toEqual(['12-24', 'someday']);
+  });
+
   it('lists', () => {
     const [en, es] = [formats('en'), formats('es')];
     expect(en.list([])).toBe('');
