@@ -474,6 +474,15 @@ for (const { tongue, words, leftHanded } of [
     const watched = coveredByTheNote(game);
     await game.do((g, ms) => g.passTime(ms), 22 * MINUTE);
     await expect(game.text(words)).toBeVisible();
+    // a slow machine still counts the minutes of the walk while the note comes in
+    await expect
+      .poll(() =>
+        game.page
+          .getByTestId('toast')
+          .locator('..')
+          .evaluate((note) => Number(getComputedStyle(note).opacity) === 1 && note.getBoundingClientRect().top > 6),
+      )
+      .toBe(true);
     await game.picture('dusk-note', { languages: [tongue] });
     expect(await watched).toEqual([]);
   });

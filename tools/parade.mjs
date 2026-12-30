@@ -16,7 +16,7 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BUNDLE = 'assets/index.android.bundle';
 const SHOTS = process.env.PARADE_SHOTS ?? join(ROOT, '.shots', 'phone');
 /** Half the points of the phone in each direction: the emulator draws on the processor, and this is four times less work. */
-export const SMALL = { size: '540x1200', density: '210' };
+const SMALL = { size: '540x1200', density: '210' };
 /** The whole parade. The job of GitHub ends after 50 minutes. */
 const MINUTES = 40;
 /** The app speaks at least every five minutes (PATIENCE in parade.ts). Longer than this means that it has stopped somewhere. */
@@ -175,7 +175,7 @@ export const fate = (line, app, pid) =>
     : null;
 
 /** Makes an emulator ready for it. Returns the name of the app. */
-export function install(apk) {
+export function install(apk, { size, density } = SMALL) {
   adb('install', '-r', apk);
   const app = adb('shell', 'pm', 'list', 'packages', '-3').match(/package:(\S*mirabrilla\S*)/i)[1];
   // the AR library asks for an sRGB surface, which only this driver of the emulator has (native.yml)
@@ -184,8 +184,8 @@ export function install(apk) {
   // The emulator has apps of its own, and "isn't responding" of one of them twice lay over every picture. The phone reads this wish only when its
   // screen changes, which is in the next two lines, and a message that is there already goes away together with its app
   adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
-  adb('shell', 'wm', 'size', SMALL.size);
-  adb('shell', 'wm', 'density', SMALL.density);
+  adb('shell', 'wm', 'size', size);
+  adb('shell', 'wm', 'density', density);
   for (const home of ask('pm list packages launcher').matchAll(/package:(\S+)/g)) ask(`am force-stop ${home[1]}`);
   adb('shell', 'svc', 'power', 'stayon', 'true');
   adb('logcat', '-G', '16M');

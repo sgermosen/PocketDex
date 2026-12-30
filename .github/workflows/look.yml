@@ -87,6 +87,8 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_7
+          # all four of the machine, usual are two: the app, its JavaScript and the 3D engine each have a thread of their own
+          cores: 4
           ram-size: 4096M
           disable-animations: false
           emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim"

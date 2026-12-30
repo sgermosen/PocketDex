@@ -1,5 +1,5 @@
 /** The phone around the app: it opens and closes apps, has a button "back", and it is morning on it. */
-import { adb, ask, install, SMALL } from '../parade.mjs';
+import { adb, ask, install } from '../parade.mjs';
 
 /** Places without summer time, one for every hour of the day in which it can be morning somewhere. */
 const PLACES: Record<number, string> = {
@@ -49,6 +49,9 @@ export interface Phone {
   copies(): { all: number; old: number };
 }
 
+/** A third of the points of the phone in each direction. The pictures of the parade are the ones to judge by, here everything has to be quick. */
+const TINY = { size: '360x800', density: '140' };
+
 const PAUSE_MS = 2_000;
 const pause = (): unknown => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, PAUSE_MS);
 /** A phone that has just been switched on hangs up now and then, and always when somebody asks for more rights. */
@@ -90,11 +93,10 @@ const BUSIEST = 4;
 export const busiest = (top: string): string =>
   top
     .split('\n')
-    .flatMap((line) => line.match(/^\s*(\d+(?:\.\d+)?)\s+(\S.*?)\s*$/)?.slice(1, 3) ?? [])
-    .reduce<string[]>(
-      (all, word, i) => (i % 2 ? [...all, `${all.pop()} % ${word.replace(/\s+/g, ' ')}`] : [...all, word]),
-      [],
-    )
+    .flatMap((line) => {
+      const [, share, who] = line.match(/^\s*(\d+(?:\.\d+)?)\s+(\S.*?)\s*$/) ?? [];
+      return who ? [`${share} % ${who.replace(/\s+/g, ' ')}`] : [];
+    })
     // the first list is about the whole time since each of them began
     .slice(-BUSIEST)
     .join(', ');
@@ -103,17 +105,17 @@ export const busy = (): string => busiest(ask(`top -H -b -q -n 2 -d 3 -m ${BUSIE
 export function phone(apk: string): Phone {
   answers();
   if (!turnTheClock(wakingPlace(new Date()))) console.log('  this phone keeps its own time');
-  const app = install(apk);
+  const app = install(apk, TINY);
   // A touch that waits for five seconds means "not responding", and then Android takes the app away. An emulator needs longer than that for one
   // picture of a new scene. The app of a developer may take its time
   adb('shell', 'am', 'set-debug-app', '--persistent', app);
   console.log(`  on the phone it is ${ask('date')}, and we are ${ask('id -un')}`);
-  const [width, height] = SMALL.size.split('x').map(Number) as [number, number];
+  const [width, height] = TINY.size.split('x').map(Number) as [number, number];
   return {
     app,
     width,
     height,
-    density: Number(SMALL.density) / 160,
+    density: Number(TINY.density) / 160,
     open: () => void adb('shell', 'am', 'start', '-n', `${app}/.MainActivity`),
     close: () => void adb('shell', 'am', 'force-stop', app),
     back: () => void adb('shell', 'input', 'keyevent', '4'),
