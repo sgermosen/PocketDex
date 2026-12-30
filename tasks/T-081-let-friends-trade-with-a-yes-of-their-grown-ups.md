@@ -80,10 +80,10 @@ or be shown one and given another. The screens are T-063.
 - No value, no "fair" or "unfair", no countdown. `wants` is a wish and is never checked against the answer
 
 ## Done when
-- [ ] Release checklist 6.2, 6.4 and 6.5 are played by tests for trades
+- [x] Release checklist 6.2, 6.4 and 6.5 are played by tests for trades
 - [ ] The tests are green on a real PostgreSQL, twice in a row
 - [ ] A second agent has read `atTheTable`, `check` and `finish` and looked for a way to double or lose a Brumigo
-- [ ] T-063 has been read again: `getUid` in the nod, a trade that comes back as `cancelled`, `notReady` for "not possible right now"
+- [x] T-063 has been read again: `getUid` in the nod, a trade that comes back as `cancelled`, `notReady` for "not possible right now"
 - [ ] `npm run check` is green
 
 ## Seen from outside
@@ -95,13 +95,15 @@ or be shown one and given another. The screens are T-063.
 or make the dice friendlier: a storm in which eight trades are finished proves little.
 
 ## Where it stands
-**Works** (seen in tests, in memory): all five routes, the question to the grown-ups and the yes of each family; both move in one moment or nobody does (`trades/trades.test.ts`, `trades/changes.test.ts`). The kind `purchase` is gone.
-On a real PostgreSQL `trades` and `changes` were green once, and so were the races for the second nod and the last yes; the other races in `same-moment.test.ts` had a mistake in the test, not in the rules, and run again now.
+**Works,** seen in tests in memory and on a real PostgreSQL (30 December, 06:22 UTC): all five routes, the question to the grown-ups and the yes of each family; both move in one moment or nobody does; every race of step 9 twenty times (`same-moment.test.ts`);
+the jobs, the export, somebody who leaves (`afterwards.test.ts`); what a grown-up reads, and the names of checklist 6.2 (`questions.test.ts`). The kind `purchase` is gone. The documents of step 10 say it, and so do `COMPLIANCE` (G4, G23), `MASTER_PLAN`, `DEPLOYMENT` 8 and the guide of the server.
 
-**Missing, in this order:** the races green twice in a row on PostgreSQL; the jobs in `jobs/cleaning.ts` (what has run out becomes `expired`, 90 days after the end it is deleted); `storm.test.ts` (hundreds of random steps); the names test of checklist 6.2;
-tests for cleaning, export and deletion of a player; the documents of step 10; the second pair of eyes.
+**Missing:** `storm.test.ts` is right about the Brumigos, the books and the circles, but its people did not finish enough trades to be called a storm: it is being made stronger. Then everything once more on PostgreSQL, twice in a row, the whole check, and the second pair of eyes.
 
-**The very next step:** `jobs/cleaning.ts`: in `removeExpired` running trades whose time is over become `expired` and their open questions go; in `forgetOldContacts` trades that ended 90 days ago go. Tests next to `test/friends/cleaning.test.ts`.
+**The very next step:** `ROUNDS=40 SEED=1 TEST_DATABASE_URL=... npx vitest run --project server trades/storm`: the last lines of the test say how many trades were finished.
+
+**For whoever attacks it:** `check` (before somebody lies on a table), `pair` (can both still move?) and `finish` in `services/trades.ts`. Ideas: a `uid` that means somebody else, a nod that arrives late, a yes for something that has changed, the limit of a day, two tables of the same two people,
+somebody who is deleted meanwhile, what the other family learns from an error, a time or an order.
 
 **Which file has what:** `services/trades-table.ts` the row and its picture for the players, `services/trades.ts` the rules (`check` before anybody lies on the table, `pair` whether both can still move, `finish` the moment itself),
 `services/approval-texts.ts` the sentence for a grown-up, `routes/trades.ts` the five routes, `test/trades/support.ts` everything that a test needs.
@@ -120,3 +122,6 @@ tests for cleaning, export and deletion of a player; the documents of step 10; t
 - **`create` with the same Brumigo for the same person is the same table; `answer` with one that is still as it was shown changes nothing,** so the nods stay. A phone may repeat both after a bad connection
 - **To leave a trade whose time is over is fine and changes nothing:** the job writes the end, and nobody gets an error for tidying up
 - **The mail to a grown-up says only "would like to trade a creature"**: the other one may be the mother herself or a brother, so "with a friend" would be wrong
+- **The job never waits for anybody** (`FOR UPDATE SKIP LOCKED`, two statements of their own). It would hold a trade and wait for a question while somebody who deletes a player holds the question and waits for the trade. Whoever is left out comes a few minutes later, and everybody sees `expired` already
+- **Open questions about trades that have gone with a player** go in the same job, not once a day: no foreign key leads from a question to a trade
+- **`CLOSED_PATHS=/v1/trades …` alone does not stop everything:** the yes under `/v1/approvals` finishes a trade to which both have nodded. `docs/DEPLOYMENT.md`, 8, says so now
