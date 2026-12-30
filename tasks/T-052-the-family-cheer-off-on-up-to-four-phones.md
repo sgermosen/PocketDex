@@ -103,7 +103,7 @@ How it hangs together, in `features/match/coop/`:
 **Different from the steps, and why:** the touched postcard comes before the own open stage; leaving an empty table has its own sentence; an end that nobody has seen has a card without a verdict (journal of 2026-12-30-a). On a low phone the twelve pictures lie over
 the toys while they are open, and go away by themselves when a wind comes.
 
-**Looked at by 2026-12-30-a:** played on four phones of the browser test at one table against the real server: one child drums on everything, one is in a hurry with the ring, one has big buttons, and the host has to go in the middle. All of it is in `e2e/coop.spec.ts` now, with the ring instead of big buttons.
+**Looked at by 2026-12-30-a:** played on four phones of the browser test at one table against the real server: one child drums on everything, one is in a hurry with the ring, one has big buttons, and the host has to go in the middle. All of it is in `e2e/coop.spec.ts` now.
 Repaired. The tests are *a quick finger never undoes what it has just done*, *a line that loses words and takes its time* and *four phones at one table*, and one more in `party.test.ts` and in `cheer-offs.test.ts`:
 - A knock at the door, the guests of the host and "We are ready" could get lost in a tunnel, and then nobody got any further. The door says it after six seconds, the host lays the guests again by itself, buttons wait four seconds at the most
 - A slow server that needed more than half a second after a tunnel made "The Cheer-Off is over" out of a match that was running. `use-line.ts` waits for the sentence about the table now, not for a time
@@ -111,5 +111,9 @@ Repaired. The tests are *a quick finger never undoes what it has just done*, *a 
 - The second touch of a quick finger: it undid "We are ready", closed the twelve pictures, sent a friend away behind *Swap*, wrote a second picture on the pad, and "Done" took the last card away from a child that drummed on. `FirstMoments`, `useTray`, `TWICE_MS` and `DRUMS_MS` hold that
 - An old refusal ("Nobody has these pictures") was said again to somebody who then laid a table. Friends that were changed while "We are ready" was on its way stay the changed ones (this one has no test of its own)
 - Lovelier: the door shows the table with four empty plates, and *I know the four pictures* shows four pictures and no dice; the small loudspeaker stands beside the last letter and no longer on the edge of the wood; three faces move together on a small phone where the Spanish plate touched them
+
+**The check on GitHub** for 61d415e6 (08:43 UTC), which has the last change of the code of this task: types, recipes, content, backlog, privacy and licences are green, 6122 tests pass. Red are three things that this task never touched:
+the lint of `e2e/store/shoot.ts` (T-113, repaired since), `apps/server/test/console/rubbish.test.ts` (changed again at 08:45, passes since) and `tools/test/documents.test.ts` (`docs/legal/RELEASE_CHECKLIST.md` names
+`released-ids.json` of T-118, which is not built. On this machine at 08:47 it also said that `docs/legal/SAFETY_CONCEPT.md` names a T-205 that does not exist).
 
 **Known and kept:** a new host without any Cheer-Off reads "Whoever has a Cheer-Off open lays the table": the others have to get up for that, and they sit in the same room.

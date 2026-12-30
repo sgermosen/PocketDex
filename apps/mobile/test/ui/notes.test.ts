@@ -66,6 +66,9 @@ it('has less room over a sheet that a keyboard has pushed up', () => {
 it('lies over the HUD where the buttons of the screen itself begin right below it', () => {
   expect(noteSpot(GLOBE), 'the toys of a low globe or garden').toBe('hud');
   expect(noteSpot({ ...GLOBE, ...PHONE }), 'a high phone has a free sky below the bar').toBe('below');
+  expect(noteSpot({ ...GLOBE, width: 360, height: 720 }), 'the board hangs up there while somebody is near').toBe(
+    'hud',
+  );
   expect(noteSpot({ ...GLOBE, ...PHONE, letters: 2 }), 'large letters need that sky').toBe('hud');
   expect(noteSpot({ ...GLOBE, ...PHONE, stage: false }), 'the kitchen table, the album, the journey').toBe('hud');
   expect(noteSpot({ ...GLOBE, ...TABLET, stage: false }), 'there the middle of the HUD is empty').toBe('hud');

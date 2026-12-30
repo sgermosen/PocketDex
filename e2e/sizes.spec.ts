@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import type { TestInfo } from '@playwright/test';
 import type { ScreenId } from '../apps/mobile/src/contracts/nav.ts';
 import { ALL_SCREENS, everywhere, openAs } from './support/everybody.ts';
-import type { Game } from './support/game.ts';
+import type { Game, OpenOptions } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { root } from './support/ports.mjs';
 import type { Thing } from './support/sizes.ts';
@@ -29,37 +29,54 @@ function wanted(mine: readonly ScreenId[], { title, config }: TestInfo): ScreenI
 }
 
 /** What lies on every screen, once everything has come to rest. */
-async function visit(game: Game, screens: readonly ScreenId[], phone: string): Promise<Map<ScreenId, Thing[]>> {
+async function visit(
+  game: Game,
+  screens: readonly ScreenId[],
+  phone: OpenOptions,
+  kind: string,
+): Promise<Map<ScreenId, Thing[]>> {
   const seen = new Map<ScreenId, Thing[]>();
-  await game.open(openAs({ size: 'phone' }));
+  await game.open(openAs(phone));
   await game.do((g) => g.stores.device.getState().change({ calmMotion: true }));
   await everywhere(game, screens, async (screen) => {
+    // the glove comes after four seconds
+    if (screen === 'welcome') await expect(game.text('Wake the light')).toBeVisible();
     await game.settled(900);
-    await game.page.screenshot({ path: join(SHOTS, `${screen}${phone}.png`) });
+    await game.page.screenshot({ path: join(SHOTS, `${screen}${kind}.png`) });
     seen.set(screen, await thingsOn(game));
   });
   return seen;
 }
 
+/** Breathes, or shows how it goes, also in calm mode: no two pictures of it are alike. `by` = so many points. */
+const MOVES: Partial<Record<ScreenId, { what: RegExp; by: number }>> = {
+  encounter: { what: /· (Flaplet|\?)$/, by: 16 },
+  gifts: { what: /^(box|svg) · screen-gifts$/, by: 64 },
+};
+
 const PARTS = 4;
-for (let part = 0; part < PARTS; part++) {
-  const mine = ALL_SCREENS.filter((_, i) => i % PARTS === part);
-  test(`every screen is whole although the phone tells no size, ${part + 1} of ${PARTS}`, {
-    tag: mine.map((id) => `@${id}`),
-  }, async ({ game }) => {
-    test.setTimeout(420_000);
-    mkdirSync(SHOTS, { recursive: true });
-    const screens = wanted(mine, test.info());
-    await sameDice(game);
-    const told = await visit(game, screens, '.told');
-    await loseSizes(game);
-    const untold = await visit(game, screens, '');
-    const wrong = [...told].flatMap(([screen, things]) =>
-      unlike(things, untold.get(screen) ?? []).map((what) => `${screen}, ${what}`),
-    );
-    expect(wrong).toEqual([]);
-  });
-}
+for (const [who, phone, kind] of [
+  ['', { size: 'phone' }, ''],
+  [' with large letters on a small phone', { size: 'small', letters: 2 }, '.letters'],
+] as const)
+  for (let part = 0; part < PARTS; part++) {
+    const mine = ALL_SCREENS.filter((_, i) => i % PARTS === part);
+    test(`every screen is whole although the phone tells no size${who}, ${part + 1} of ${PARTS}`, {
+      tag: mine.map((id) => `@${id}`),
+    }, async ({ game }) => {
+      test.setTimeout(420_000);
+      mkdirSync(SHOTS, { recursive: true });
+      const screens = wanted(mine, test.info());
+      await sameDice(game);
+      const told = await visit(game, screens, phone, `${kind}.told`);
+      await loseSizes(game);
+      const untold = await visit(game, screens, phone, kind);
+      const wrong = [...told].flatMap(([screen, things]) =>
+        unlike(things, untold.get(screen) ?? [], MOVES[screen]).map((what) => `${screen}, ${what}`),
+      );
+      expect(wrong).toEqual([]);
+    });
+  }
 
 /** A phone that has never told a size, in front of this screen. */
 async function openSilent(game: Game, screen: ScreenId): Promise<void> {

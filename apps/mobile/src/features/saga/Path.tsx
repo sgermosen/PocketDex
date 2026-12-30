@@ -1,13 +1,14 @@
 import type { RealmDef } from '@game/core';
 import type { ComponentRef } from 'react';
 import { Fragment, useEffect, useMemo, useRef } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import type { ScrollView } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Path as Line } from 'react-native-svg';
 import { MistVeil } from '../../fx/index.ts';
 import { nav, useArrived, useInFront } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import { markerOf } from '../../state/stories.ts';
-import { IconButton, mix, READING_WIDTH, useText, useTheme } from '../../ui/index.ts';
+import { IconButton, mix, READING_WIDTH, Scroller, useText, useTheme } from '../../ui/index.ts';
 import { Landscape, Thing, thingsOf } from './Landscape.tsx';
 import { onlyOn } from './one-touch.ts';
 import { friendsBeside, STEP, stopsOf, untoldIn, wayThrough } from './path.ts';
@@ -101,7 +102,7 @@ export function Path({ realm, height, sign }: PathProps) {
   );
 
   return (
-    <ScrollView
+    <Scroller
       ref={list}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ height: tall }}
@@ -165,7 +166,7 @@ export function Path({ realm, height, sign }: PathProps) {
           </View>
         </View>
       ) : null}
-    </ScrollView>
+    </Scroller>
   );
 }
 

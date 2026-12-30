@@ -100,14 +100,15 @@ export interface NotePlace {
   typing: boolean;
   leftHanded: boolean;
   width: number;
+  /** Between the safe edges. */
   height: number;
   /** The text size of the phone. */
   letters: number;
 }
 /** From here on a note in the middle reaches no button at an edge. */
 const WIDE = 600;
-/** Below this the round buttons reach up to the notes. Large letters make every phone lower. */
-const LOW = 700;
+/** Below this the round buttons reach up to the notes while somebody waits in front of the family. Large letters make every phone lower. */
+const LOW = 750;
 const isLow = ({ height, letters }: NotePlace): boolean => height / Math.max(1, letters) < LOW;
 
 /**

@@ -8,6 +8,7 @@ import { connect } from 'node:net';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import type { Legs } from './body.ts';
 
 const GRAVITY = 9.81;
 /** An easy walk: two steps in a second. */
@@ -17,15 +18,6 @@ const HERTZ = 25;
 
 /** What the sensor feels when the phone hangs upright in a hand that walks: up with each step, down between two. */
 export const swing = (ms: number): number => GRAVITY * (1 + 0.4 * Math.sin((2 * Math.PI * ms) / STEP_MS));
-
-export interface Legs {
-  /** Steps since the beginning. */
-  steps(): number;
-  /** Walks until stand(). */
-  walk(): void;
-  stand(): Promise<void>;
-  end(): void;
-}
 
 export async function legs(port = 5554): Promise<Legs> {
   const console_: Socket = connect(port, '127.0.0.1');

@@ -3,7 +3,6 @@ import type { Vec2 } from '@game/core';
 import type { TextKey } from '@game/i18n';
 import { createTranslator, LANGUAGES } from '@game/i18n';
 import { LULLABY } from '../../apps/mobile/src/games/numbers.ts';
-import { busy } from './phone.ts';
 import type { Player } from './player.ts';
 import type { Thing } from './reading.ts';
 import { find, middle } from './reading.ts';
@@ -60,12 +59,13 @@ const ROUNDS = 4;
 const MOST = 14;
 
 /** Plays until the game is gone. */
-export async function soothe(player: Player, density: number): Promise<void> {
+export async function soothe(player: Player): Promise<void> {
+  const { density, busy } = player.phone;
   for (let round = 0; round < MOST; round++) {
     const things = await player.things();
     const glass = find(things, 'game-glass');
     if (!glass) return;
-    if (round === 0) player.say(`  · in a game: ${busy()}`);
+    if (round === 0) player.say(`  · in a game ${busy()}`);
     const enough = find(things, 'game-enough');
     const toy = toyOn(things);
     if (enough && (!toy || round >= ROUNDS)) await player.touch(enough);

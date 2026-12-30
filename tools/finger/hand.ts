@@ -7,6 +7,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import type { Vec2 } from '@game/core';
 import { adb } from '../parade.mjs';
+import type { Hand } from './body.ts';
 import type { Pane } from './reading.ts';
 
 const SOURCE = fileURLToPath(new URL('Finger.java', import.meta.url));
@@ -40,15 +41,6 @@ function build(): string {
 const line = (points: readonly Vec2[]): string => points.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 export const order = (ms: number, lines: readonly (readonly Vec2[])[]): string =>
   `draw ${Math.round(ms)} ${lines.map(line).join(' / ')}`;
-
-export interface Hand {
-  look(): Promise<Pane[]>;
-  /** Every line has a finger of its own, and all of them are on the glass from the beginning to the end. */
-  draw(ms: number, ...lines: (readonly Vec2[])[]): Promise<void>;
-  /** All looks so far, and how long they took together. A busy phone needs seconds for one. */
-  readonly looks: { count: number; ms: number };
-  end(): void;
-}
 
 /** A crash of Android itself is told to nobody but the log of the phone. */
 function lastWords(): string {

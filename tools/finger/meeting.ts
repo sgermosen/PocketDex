@@ -34,7 +34,7 @@ const RIBBON_MS = 2_600;
 const LONGEST_MS = 20 * 60_000;
 
 /** From the Mist to the end of the ribbon. `end` = what comes then. */
-export async function comfort(player: Player, end: string, density: number, pictures = true): Promise<void> {
+export async function comfort(player: Player, end: string, pictures = true): Promise<void> {
   const seen = new Set<string>();
   /** Only the first time that something is there. */
   const look = async (name: string): Promise<void> => {
@@ -61,10 +61,10 @@ export async function comfort(player: Player, end: string, density: number, pict
       const pane = await player.still(id);
       const seal = sealIn(pane.label ?? '') ?? player.stuck(`nobody knows the shape of "${pane.label}"`);
       await look('ribbon');
-      await player.hand.draw(RIBBON_MS, onGlass(seal, pane, density));
+      await player.hand.draw(RIBBON_MS, onGlass(seal, pane, player.phone.density));
     } else if (GAME.test(id)) {
       await look('game');
-      await soothe(player, density);
+      await soothe(player);
     } else if (CHARM.test(id)) {
       await look('charms');
       await next(CHARM);

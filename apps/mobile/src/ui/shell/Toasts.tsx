@@ -63,7 +63,8 @@ export function Toasts({ top = 0, sheet = false, hud = false, asking = false, qu
   const { leftHanded } = useTheme();
   const { width, height, fontScale } = useWindowDimensions();
   const typing = useKeyboard() > 0;
-  const place: NotePlace = { sheet, hud, stage, typing, leftHanded, width, height, letters: fontScale };
+  const free = height - insets.top - insets.bottom;
+  const place: NotePlace = { sheet, hud, stage, typing, leftHanded, width, height: free, letters: fontScale };
   const line = noteSpot(place) === 'below' ? own : 0;
   return (
     <View style={[styles.place, { top: insets.top + line + SPACE.small }]} pointerEvents="box-none">
