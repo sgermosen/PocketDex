@@ -16,6 +16,8 @@ async function home(kids: number): Promise<{ phones: Phone[]; talks: Talk[] }> {
   const parent = await world.parent();
   const phones = [parent];
   for (let i = 0; i < kids; i++) phones.push(await world.kid(parent));
+  // that the family has grown may arrive later than the answer: nobody here should hear it in the middle of something else
+  await noticesOf(world, async () => {});
   const talks: Talk[] = [];
   for (const phone of phones) talks.push(await call(world, phone));
   return { phones, talks };

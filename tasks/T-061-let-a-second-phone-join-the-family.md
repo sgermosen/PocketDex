@@ -80,11 +80,13 @@ A child gets its own chair at the table without an address, a password or a name
 
 **Looked at by 2026-12-29-a** (30 December, somebody who had not built it): played with two phones, attacked, and repaired. What was wrong stands below, each with its reason.
 
-**Works**, on both phones and in both languages. All 14 tests of `e2e/pairing.spec.ts` are green with the last change (on a machine of GitHub, 30 December, 11:26 UTC), and so is everything else that reads a code: `friends`, `place-globe`, `scanner` (28 tests, 11:20 UTC). They play the whole way
+**Works**, on both phones and in both languages. All 14 tests of `e2e/pairing.spec.ts` are green with the last change (on a machine of GitHub, 30 December, 11:26 UTC), and so is everything else that reads a code: `friends`, `place-globe`, `scanner` (28 tests, with the change of the scanner). They play the whole way
 with two phones (picture, typing, a guest whose game comes along, a second grown-up, a disconnected child that comes back), everything that can go wrong on it (no account yet, a letter that was not opened, a code that is too old, a wrong code, a lost answer, no network, a full table, the
 wrong phone, a finger that touches everything twice), and the whole way once more with the largest letters and big buttons on 320 x 568.
-**Every picture was looked at** on a small phone, a phone and a tablet, those of the main way also on a phone that folds. All 29 states were laid out a second time as a real phone does it (`unlikeOnAPhone`, on 320 points with letters of 2, on 360, on 390 with 1.3, and on a tablet): nothing is
-different. With the bars of six real phones everything that can be touched stands above the lower edge.
+**Every picture was looked at** on a small phone, a phone and a tablet, and every page also with the bars of eight real phones and on three that fold (closed, square, like a book): what can be touched stands above the lower edge. Two exceptions: the consent is read to its end anyway, and *Or type the letters* (see
+"Most phones show one way at a time"). All 29 states were laid out a second time as a real phone does it (`unlikeOnAPhone`, on 320 points with letters of 2, on 360, on 390 with 1.3, and on a tablet): nothing is different. The first page of both screens was also seen in the real Android app.
+
+**Waits in T-062**, which holds `ScanWindow.tsx`: on a phone of 640 points with bars (cheap Android phones, one that folds) two buttons at the lower edge cover the sentence below the window of the camera. The remark there says which line, and what was tried.
 
 **Missing, and only a hand can find it out:** nobody has held two real phones side by side yet. That is line S4 of the sheet in [`apps/mobile/README.md`](../apps/mobile/README.md#the-sheet). Look there also: does the camera find the picture on a screen that is turned down in the evening, does the
 way back come after the mails (`AppState` of a real phone, not of a browser), and does a parent need more than two minutes for a new child?
