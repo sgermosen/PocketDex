@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: M
 area: ops
-status: taken
-since: 2026-12-30 14:18
-by: 2026-12-30-a
+status: done
 needs: []
 files: [README.md, infra/setup.sh, infra/deploy.sh, infra/production.env.example, infra/test.sh, infra/test-production.sh (new), infra/compose.base.yml, infra/compose.staging.yml, .github/workflows/containers.yml, infra/README.md, docs/DEPLOYMENT.md, docs/store/REVIEW_NOTES.md, docs/store/README.md, tools/release/play-upload.mjs, tools/release/ios-rights.sh (new), tools/test/ios-rights.test.ts (new), tools/release/ready.mjs (new), tools/test/ready.test.ts (new), tools/test/first-start.test.ts, tools/test/play-upload.test.ts, .github/workflows/release.yml, apps/mobile/eas.json, tasks/T-119-settle-what-only-the-owner-can-settle.md, .env.example]
 verify: node tools/tasks.mjs check && npx vitest run --project tools play-upload documents first-start ios-rights ready
@@ -54,7 +52,7 @@ something was ready although it was not. An owner who stumbles here loses days, 
 - The owner reads this once and under pressure. A tool that says what is missing is worth more than a further sentence. Nothing is said twice
 
 ## Done when
-- [ ] Somebody who did not write it follows `docs/DEPLOYMENT.md` on a fresh clone, up to the first place that needs a real account, and stops nowhere
+- [x] Somebody who did not write it follows `docs/DEPLOYMENT.md` on a fresh clone, up to the first place that needs a real account, and stops nowhere
 - [x] `infra/test.sh` starts production, changes the version and comes back from a broken one, green on GitHub
 - [x] Every sentence about a store or GitHub in 3, 10, 14, 16 and 20 has its source beside it, or says that nobody has tried it
 
@@ -77,6 +75,9 @@ In `eas.json` the number is a sentence now: whoever forgets to replace it is sto
 - **`release.yml`:** a line break behind a password was found after an hour or two ("keystore password was incorrect", tried). `tools/release/ready.mjs` names it in the first minute, with everything else that is missing or cannot be right. A waiting *send* was thrown out by the next push: it has a group of its own now.
 - **`setup.sh`, `deploy.sh`:** a name with capital letters (this project has some) passed as "you can start it"; "APPLE_..." names each empty line now; the private key of the backups on the server is noticed; a full disk stops before any server is touched and says so. Each with a test.
 - **`infra/test-production.sh`** proved less than it said: a server that did not answer was left out of the comparison, "nothing is built here" was also green for any other mistake, and so was "the broken version is stopped". It switches a server off at its end now and wants to be told.
+  [Run of 14:56 UTC](https://github.com/sgermosen/PocketDex/actions/runs/52775139841), log read on Intel and ARM: 51 to 81 questions during each update, none without an answer.
+
+**Still open, and where:** the two files of T-106 are [T-319](T-319-tell-the-running-of-the-servers-what-the-way.md). Nobody has an account, so signing for Apple, the first upload to Google and the "yes" of GitHub are unseen. `ios-rights.sh` has not run on a Mac: the next rehearsal shows it (T-173).
 
 ## What the pages say
 Looked up on 30 December 2026. *Page* was read. *Excerpt* is an official page that only a search engine showed us (`support.google.com`, `developers.google.com`): open it once before you repeat it. *Reported* is said by developers.
