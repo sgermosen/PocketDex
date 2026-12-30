@@ -5,7 +5,9 @@ phase: 2
 tier: opus
 size: M
 area: server
-status: open
+status: taken
+since: 2026-12-30 12:24
+by: 2026-12-30-a
 needs: []
 files: [apps/server/src/atlas/osm/rules.ts, apps/server/src/atlas/osm/query.ts, apps/server/src/atlas/osm/sort.ts, apps/server/src/atlas/osm/land.ts, apps/server/src/atlas/osm/convert.ts, apps/server/src/atlas/osm/edges.ts (new), apps/server/test/adapters/atlas-safety.test.ts, apps/server/test/adapters/atlas-rules.test.ts, apps/server/test/adapters/atlas-osm.test.ts, docs/legal/SAFETY_CONCEPT.md, docs/legal/RELEASE_CHECKLIST.md, docs/DEPLOYMENT.md]
 verify: npx vitest run --project server adapters/ && npx vitest run --project tools documents
