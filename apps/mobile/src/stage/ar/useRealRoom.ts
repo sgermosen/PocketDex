@@ -8,7 +8,7 @@ import { askOnce, openOutside, useInFront } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { watchForeground } from '../../state/foreground.ts';
 import { useDevice, useGame, useWorld } from '../../state/index.ts';
-import { ask, say, tell, toast, toSay } from '../../ui/index.ts';
+import { ask, readerIsOn, say, tell, toast, toSay } from '../../ui/index.ts';
 import { useStageMissing } from '../hooks.ts';
 import type { EntranceTools } from './entrance.ts';
 import { createEntrance } from './entrance.ts';
@@ -41,7 +41,8 @@ async function safety(): Promise<boolean> {
   const { locale, settings } = useDevice.getState();
   const [title, text] = [t('ar.safety.title'), t('ar.safety.words')];
   const little = useGame.getState().player.profile.ageBand === 'little';
-  const stop = little && !settings.readAloud ? say({ text: toSay(title, text), language: locale }) : null;
+  const stop =
+    little && !settings.readAloud && !readerIsOn() ? say({ text: toSay(title, text), language: locale }) : null;
   const clear = await ask({
     title,
     text,

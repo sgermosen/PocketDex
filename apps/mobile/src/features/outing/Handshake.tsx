@@ -248,7 +248,6 @@ export function HandshakeScreen() {
                 accessible
                 accessibilityLabel={t('outing.handshake.beats', { have: beats, need: BEATS })}
                 says={t('outing.handshake.beats', { have: beats, need: BEATS })}
-                how="assertive"
               >
                 {Array.from({ length: BEATS }, (_, i) => (
                   <View key={i} style={styles.beat}>
