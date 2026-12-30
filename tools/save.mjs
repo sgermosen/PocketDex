@@ -140,10 +140,11 @@ async function saveNow({ root, notes, trailers = [], patience = PATIENCE }) {
 
   const files = changed(saved);
   let commit = head;
-  if (files.length) {
-    const pages = notes && existsSync(notes) ? readdirSync(notes).filter((name) => name.endsWith('.md')) : [];
-    const said = pages.map((name) => readFileSync(join(notes, name), 'utf8').trim());
-    const message = [subject([...files, ...unfinished], tasks), ...said, trailers.join('\n')];
+  const pages = notes && existsSync(notes) ? readdirSync(notes).filter((name) => name.endsWith('.md')) : [];
+  const said = pages.map((name) => readFileSync(join(notes, name), 'utf8').trim());
+  // a wish for a machine of GitHub (look.mjs) travels alone when everything else is there already
+  if (files.length || said.some((text) => text.startsWith('Look '))) {
+    const message = [files.length && subject([...files, ...unfinished], tasks), ...said, trailers.join('\n')];
     commit = git('commit-tree', saved, '-p', head, ...message.filter(Boolean).flatMap((part) => ['-m', part]));
     git('update-ref', '-m', 'save', `refs/heads/${branch}`, commit, head);
     git('reset', '--quiet');

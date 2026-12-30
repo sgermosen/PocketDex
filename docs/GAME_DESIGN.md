@@ -189,7 +189,7 @@ fresh ones appear when the next walk begins, never at midnight. One that does no
 finished sews a button on the **button card**. The third button fills it: 40 buttons and 40 thread more, and an empty card begins.
 
 **The family quest** has one goal for everybody: all metres or all helped creatures add up, however long it takes. The next one comes in the week after the
-old one was finished. **Walking goals** are three rings that fill again and again; what was walked today still counts tomorrow.
+old one was finished, once for everybody, wherever they are on the Earth. **Walking goals** are three rings that fill again and again; what was walked today still counts tomorrow.
 
 Festivals bring five quests of their own, and the same festival returns every year. Skipping a day, a week or a whole festival has no effect at all.
 
@@ -227,7 +227,8 @@ changes on "pay to progress" for minors (EU Digital Fairness Act proposal). Reas
 
 - **Guest:** everything offline on one phone. Progress can be moved into a family account once: album, friends, stages, quests, bag and
   looks. Nobody checked that phone, so amounts are cut far above honest play, things that are sold for money only come along in the
-  number that is given for free, and friends of a guest can never be traded. Trails and passers-by stay behind.
+  number that is given for free, and friends of a guest can never be traded. Trails and passers-by stay behind, and so does the own
+  family quest when the family is working on one already. A jar that was full is opened first.
 - **Family account:** created by a grown-up. Children join with a pairing code, without email. Settings per child: minutes, radius, quiet
   hours, modes, trading, purchases, gentle.
 

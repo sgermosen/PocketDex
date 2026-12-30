@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: M
 area: server
-status: taken
-since: 2026-12-30 03:50
-by: 2026-12-29-a
+status: done
 needs: [T-078]
 files: [apps/server/src/services/devices.ts, apps/server/src/services/settlement.ts, apps/server/src/services/orders.ts, apps/server/src/adapters.ts, apps/server/src/store/google.ts, apps/server/src/config.ts, apps/server/test/adapters/google-store.test.ts, apps/server/test/adapters/fake-google.ts, apps/server/test/accounts/login.test.ts, apps/server/test/shop/settlement.test.ts, apps/server/test/config.test.ts, apps/server/test/db.test.ts, apps/server/test/build.test.ts, apps/server/README.md]
 verify: npx vitest run --project server adapters shop config accounts/login && npm run typecheck
@@ -44,7 +42,7 @@ Three small holes, all found by reading the code. A family that has paid must ke
 - [x] The verify command is green, and both tests of step 4 are green three times in a row while something else uses all processors
 
 ## Where it stands
-**All five steps work.** Built by 2026-12-29-a, then attacked by somebody else of 2026-12-29-a on 30 December, 05:03 to 06:40 UTC. The verify command is green (428 tests, types clean), 237 of these tests also on a real PostgreSQL. `test/db` and `test/build` were green three times in a row with a load of 21 to 24 on 4 processors.
+**All five steps work.** Built by 2026-12-29-a, then attacked by somebody else of 2026-12-29-a on 30 December, 05:03 to 07:01 UTC. The verify command is green (428 tests, types clean), 237 tests about purchases, phones and settings also on a real PostgreSQL, and six purchases of `e2e/store.spec.ts` in the browser. `test/db` and `test/build` were green three times in a row with a load of 21 to 24 on 4 processors.
 
 **What only the real Google can show:** that it sends the message "bought" for our products at all. [T-003](T-003-create-the-store-accounts-and-products.md) looks at it with the first real account (step 6); `docs/DEPLOYMENT.md` 3.4 and 5 say how.
 
