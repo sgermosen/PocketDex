@@ -7,7 +7,7 @@ size: M
 area: app
 status: open
 needs: [T-042, T-176, T-180]
-files: [apps/mobile/src/stage/scenes/scenery.ts, apps/mobile/src/stage/look/materials.ts, packages/globe/src/models/props.ts, packages/globe/src/models/layers.ts, packages/globe/src/models/plants.ts, packages/globe/src/models/garden.ts, packages/content/src/realms/dreamlight-library.ts, packages/globe/test/*, apps/mobile/test/stage/*, e2e/on-stage.spec.ts, e2e/globe-near.spec.ts]
+files: [apps/mobile/src/stage/scenes/scenery.ts, apps/mobile/src/stage/look/materials.ts, apps/mobile/src/stage/globe/MapLayer.tsx, packages/globe/src/models/props.ts, packages/globe/src/models/layers.ts, packages/globe/src/models/plants.ts, packages/globe/src/models/garden.ts, packages/content/src/realms/dreamlight-library.ts, packages/globe/test/*, apps/mobile/test/stage/*, e2e/on-stage.spec.ts, e2e/globe-near.spec.ts]
 verify: npx vitest run --project globe && npx vitest run --project mobile stage && npm run e2e -- on-stage globe-near
 parts: []
 ---
@@ -55,7 +55,9 @@ the game shows the same thing twice side by side and hides others, makes some of
 **The light through the roofs has a cure that was tried in the engine**, and it needs no threshold: paint what glows after everything solid. The engine does that with everything that is not quite solid. Then a window that stands behind a roof fails the
 depth test, and nothing of it gets into the picture of the glow. In the little world of the globe this is done (`Miniature.tsx`: the windows lie in a `ViroNode` with `opacity={0.98}`), and the four fuzzy balls on the roof are gone.
 - **The streets need one line:** `<ViroNode visible={visible} opacity={piece.glow ? 0.98 : 1}>` in `Piece` of `stage/globe/MapLayer.tsx`. Tried in a copy, an evening street at quality `normal`: the second row of windows no longer burns through the roofs in front
-  of it, and the windows that one sees are sharper. It is not in the shared tree, because T-098 of the other account names this file, too
+  of it, and the windows that one sees are sharper. It is not in the shared tree, because T-098 held this file, and at 14:07 UTC T-037 does. When that one is done, it is yours
+- **In the same `Piece`:** the old and the new version of a square stand together until the new one is ready, both at the same height, so grass and water can flicker in stripes for that moment (found by T-280, in `globe-water` of two of three runs on GitHub). Let the old one lie a few centimetres lower
+  as soon as a new one is on its way
 - **A lamp inside a model of the factory** has no node of its own, so the same has to be tried at the material `lamp` (`materials.ts`, T-176)
 - What stays: far away the fog swallows the houses, but not the glow of their windows. A row of soft lights hangs in front of the hill then. It looks like a town at night, so look at it before you repair it
 

@@ -171,6 +171,13 @@ describe('goals as pictures', () => {
     expect(sentenceOf(goal, content, en)).toBe('Help 1 Brumigo');
     expect(pictureOf({ kind: 'purify', count: 1, eventId: 'from-the-future' }, content).about).toBe('spark');
   });
+
+  it('a kind of goal that this phone does not know yet is a small light: a newer server sends the festivals', () => {
+    const picture = (goal: object) => pictureOf(goal as Objective, content);
+    expect(picture({ kind: 'juggle', count: 3 })).toEqual({ icon: 'spark', need: 3, metres: false, place: 'globe' });
+    expect(picture({ kind: 'feeling', count: 1, mood: 'from-the-future' }).icon).toBe('spark');
+    expect(picture({ kind: 'purify', count: 1, element: 'from-the-future' }).about).toBe('spark');
+  });
 });
 
 describe('the progress of a goal', () => {
@@ -252,5 +259,7 @@ describe('rewards as pictures', () => {
     const meet = rewardOf({ type: 'meet', speciesId: 'from-the-future' }, content, en);
     expect(meet.speciesId).toBeUndefined();
     expectWords(meet.label);
+    const stardust = { type: 'stardust', amount: 5 } as unknown as Grant;
+    expect(rewardOf(stardust, content, en)).toEqual({ icon: 'gift', amount: 1, label: 'A present' });
   });
 });

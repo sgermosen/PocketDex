@@ -94,8 +94,10 @@ Begun 30 December, 12:20 UTC, after everything named above was read. Order of wo
   of a signed-in family after 11 seconds, with its poster; a shipped festival that was switched off was gone from it after 31 (a notice for everybody goes out over half a minute). A guest has no open line and sees it when the app comes to the front again
 - 54 lines spoiled on purpose, one after the other and only in memory: the shared check, the form, the routes, the numbers, the jobs and the letters. Two were not noticed at first (a creature that is met again on a day that was added up already, and a first day on which people only join); both have their test now
 - Green on 30 December, 13:55 UTC: `console/ live jobs public test/lib` with 390 tests on PostgreSQL, the console with 367, the shared check with 69, and the whole walk through the console with its 22 parts (`npm run walk -w @game/admin`)
-- Missing: one run of `npm run check`
-- Next step: `npm run check`, then somebody else attacks it
+- `npm run check` at 14:04 UTC: types, lint, recipes, content and backlog are green, and 7,142 tests. Four are red, and all four belong to tasks that others have in hand: `apps/mobile/test/ui/gestures.test.ts:96` (T-037, the flat globe is not in its list yet) and three of `tools/test/parade.test.ts` (T-265: `parade.mjs:197` reads the log of the
+  kernel, and this machine has an old line about full memory in it). The five routes are there (84 of 84). `status -- --details` names them under "begun" until this task is done: that is why the last box is still open
+- Missing: nothing of the nine steps
+- Next step: somebody else attacks it, ticks the last box and says "done"
 
 Decided:
 - **`translations` moves into `packages/content/src/languages.ts`**, and `index.ts` hands it on. The check names the other languages of the app, and an import back into `index.ts` would go in a circle, which the bundler of the phones complains about. Nothing of the check may run while the package is loaded: a phone loads it, too, and has no `Intl.DisplayNames`.
