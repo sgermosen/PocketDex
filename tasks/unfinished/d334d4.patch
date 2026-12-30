@@ -1,6 +1,26 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
+diff --git a/apps/mobile/src/features/safety/index.ts b/apps/mobile/src/features/safety/index.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e4b91e89a555d4032c91acc3aeccf52dc861122a
+--- /dev/null
++++ b/apps/mobile/src/features/safety/index.ts
+@@ -0,0 +1,14 @@
++import type { ScreenTable } from '../../contracts/nav.ts';
++import { useSession } from '../../state/index.ts';
++import { SafetyScreen } from './SafetyScreen.tsx';
++
++/** What a grown-up decides for each player. Whoever may change something is asked at the door; a child only reads its own page and needs no key for that. */
++export const screens = {
++  safety: {
++    component: SafetyScreen,
++    presentation: 'full',
++    get grownUp() {
++      return useSession.getState().role !== 'kid';
++    },
++  },
++} satisfies ScreenTable;
 diff --git a/apps/mobile/src/features/safety/rules.ts b/apps/mobile/src/features/safety/rules.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..3b78a051d2bd9bc7d3aba2f31110bbba2f285aae

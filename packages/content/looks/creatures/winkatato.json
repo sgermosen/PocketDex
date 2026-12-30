@@ -609,12 +609,12 @@
   "faces": [
     {
       "on": "body",
-      "x": 0.1,
-      "y": 1.2,
+      "x": 0.08,
+      "y": 1.17,
       "eyes": 1,
       "eye": {
-        "kind": "asleep",
-        "size": 0.13,
+        "kind": "smiling",
+        "size": 0.125,
         "ink": "#3a2018"
       },
       "mouth": false,

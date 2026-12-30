@@ -1,8 +1,9 @@
-import type { RealmTheme } from '@game/core';
+import type { RealmDef, RealmTheme } from '@game/core';
+import { Image } from 'expo-image';
 import { memo, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { mix } from '../../ui/index.ts';
+import { mix, usePicture } from '../../ui/index.ts';
 import { luminance } from '../../ui/theme/colour-math.ts';
 
 export interface LandscapeProps {
@@ -55,6 +56,21 @@ export const Landscape = memo(function Landscape({ theme, width, height, sky }: 
   );
 });
 
+/** What stands on the ground of a globe. Boats need water, and there is none beside the way. */
+export const thingsOf = ({ props }: RealmDef): string[] => props.flatMap(({ id, on }) => (on === 'water' ? [] : [id]));
+
+/** One of these things, on its shadow. */
+export function Thing({ id, size, x, y }: { id: string; size: number; x: number; y: number }) {
+  const source = usePicture(id);
+  if (!source) return null;
+  return (
+    <View style={[styles.thing, { left: x, top: y, width: size, height: size }]} pointerEvents="none" aria-hidden>
+      <View style={styles.shade} />
+      <Image source={source} style={{ width: size, height: size }} contentFit="contain" contentPosition="bottom" />
+    </View>
+  );
+}
+
 /** In front of everything, like in a puppet theatre: the hill on which the big step lies. */
 export function FrontHill({ theme, height }: { theme: RealmTheme; height: number }) {
   const { width } = useWindowDimensions();
@@ -78,6 +94,16 @@ export function FrontHill({ theme, height }: { theme: RealmTheme; height: number
 const RISE = 26;
 
 const styles = StyleSheet.create({
+  thing: { position: 'absolute' },
+  shade: {
+    position: 'absolute',
+    left: '14%',
+    right: '14%',
+    bottom: -4,
+    height: 14,
+    borderRadius: 40,
+    backgroundColor: 'rgba(60,32,14,0.2)',
+  },
   front: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   sky: { position: 'absolute', left: 0, right: 0, top: 0 },
 });
