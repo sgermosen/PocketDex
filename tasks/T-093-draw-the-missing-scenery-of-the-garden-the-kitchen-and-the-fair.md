@@ -107,39 +107,54 @@ fields today: on the map, behind every meeting and in every match. You write one
 - [ ] All files are tidy, have a `memory`, and are pushed
 
 ## Where it stands
-- **Backyard Wilds is finished** (grass-blade-tree, daisy-parasol, flowerpot-house): four looks passed, no warnings, tidy. Nothing left to repair.
+- **Backyard Wilds is finished** (grass-blade-tree, daisy-parasol, flowerpot-house): four looks passed, no warnings, tidy.
+- **All 21 were judged on 30 December by somebody who had not drawn them**: from 1 to 5 for outline, idea, softness, all round and on its ground, and everything below 4 was repaired. 14 recipes were changed:
+  three of the garden, broccoli, shaker, castle, toaster, biscuit well, popcorn, sugar cloud, tent, bulb post, swan and slide. The reasons stand below.
 - *The ladybird walks up the longest blade towards the drop* instead of sitting at the root: red next to blue high up is what one sees when the tree is small, and it tells a story.
 - *The blades fade from #2f8055 to #d6f47e*, not in the greens of the brief: those are the colour of the ground, and the tree melted into it.
 - *`nu` and `nv` are used after all*, but only to take triangles **away** from small parts and long tubes. Everything shares 3,600 triangles; without this the factory builds at 40 % and big round things get corners.
   Aim at a quality of 0.75 or more. Petals and biscuits: a `row` of `ball`s on a path of five points from u 0 to u 1 (with `closed` and four points it runs back and leaves a gap).
 - *A part that bends towards the viewer or away needs no `up`*: with one the blade folds where the path turns into its direction.
 - *The clover is three `heart`s with a pale moon each, and the daisy has round leaves at its foot*: the outline `flower` with three petals was a saucer, and a stem that simply stands on the lawn looks stuck in.
+- *Blades and petals end round* (`caps` 1.3 at the tip, last radius 0.03 to 0.05; petals are `ball`s with `sq` 2.7): pointed tips get two or three corners and look chipped. The tall blade sways and is turned by 35
+  degrees, otherwise it is a spike from the front and a thin line from the side.
 - **Crumb Kingdom is finished** (broccoli-tree, whisk-bush, butter-boulder, salt-shaker-lamp, waiting-chair, toast-raft, loaf-castle, toaster-volcano): four looks passed, one sheet with all eight looked at, no
   warnings, tidy.
-- *The bite of the broccoli is one soft `dent` with round pale spots painted into it* (`icons`, `circle`: one big, six small around it, and the same a little larger in light green below). A painted `flower` had
-  ragged points when seen from the front, two sharp dents tore the skin, and a bowl of its own looked like an ear, later like a hibiscus.
+- *The broccoli has no bite any more.* Somebody has cut off its left branch, and the floret sits on a fork that sticks in the ground: the same joke, and one can read it at 96 pixels. Bites were tried in
+  several ways; between so many round lumps they became a mushroom, a flower and an orchid.
+- *The bite belongs to the castle*: a smooth loaf has a clear edge, so three round arcs in its outline are a bite at once, even in the black outline. The loaf is cut plainly, and a second `slab` (`crumb`) with the
+  fine arcs lies over it, because the `side` of a slab has only one colour. With two windows above the gate the castle had a face, and the cracker was its tongue: now there is one window.
 - *The paper of the butter is a striped tray with four flaps folded outwards*, not a crumpled skirt: foil became a tin tub with holes. In the butter
   sticks a knife, like the sword in the stone (from `looks/briefs/crumb-kingdom.json`). Melted butter looked like a leg, and as a puddle it told nothing.
 - *The chair has begun to grow cherries.* The twig leaves its back in the red of the chair and turns green; without it the chair was only a chair. The napkin is one flat `tube` that bends over the back: two `sheet`s
   looked like a roll of kitchen paper.
-- *The jam of the toaster runs down in five tongues of different length*: three equal ones were braces.
-- *The shaker leans a little and stands in a red saucer*, its lower third is filled with salt: upright and in one colour it was a pudding.
+- *The jam of the toaster runs down in five tongues of different length*: three equal ones were braces. The body is one calm chrome bell (folds made it a crumpled skirt), and it has one lever on its short side and
+  never two round knobs: those would be eyes.
+- *The shaker is the lamp, and the salt is its light*: amber glass (`gel`, `alpha` 0.36), white glowing salt in it, a chrome lid with holes. In two flat colours it was vanilla pudding. It leans a little and stands in a
+  red saucer; the lid is `"loose": true`, because the check does not see that glass holds it.
 - *Windows and gates have their own four corners* (`[[-0.5,-0.5,0.03],[0.5,-0.5,0.03],[0.5,0.5,0.48],[-0.5,0.5,0.48]]`): the outline `arch` loses its lower left corner as soon as it has fewer than about 35 points.
 - *Boats keep their underside at -0.03*: `y = 0` is the water line, but the check warns from -0.04 on. The app may lower them by a few centimetres.
-- *Four small bushes stand at the foot of the toaster*: they make a mountain out of it, and they keep it apart from the creature `toastuvius`.
+- *Three small bushes stand at the foot of the toaster*: they make a mountain out of it, and they keep it apart from the creature `toastuvius`.
 - **Hullabaloo Fair is finished** (popcorn-tree, sugar-cloud-bush, striped-tent, little-carousel, bulb-garland-post, queue-rope, swan-boat, helter-skelter): four looks passed, one sheet with all eight looked at,
   no warnings, tidy.
 - *The jokes come from `looks/briefs/hullabaloo-fair.json`* wherever they do not contradict the lines above: the clown's shoe on the doormat, the empty pole of the carousel, the firefly, the boot that is first in line,
   the popcorn on the bench of the swan, the cushions at the end of the slide. The colours and shapes are those of this task.
 - *The popcorn is nine small `fluff`s with yellow hull spots*, not the kit part `smoke`: they look like popcorn and cost less. What lies on the ground is `"loose": true`, otherwise the check calls it floating.
 - *No bite in the sugar cloud*: a `dent` in pink wool looks like a bruise. The piece on the ground tells the same story.
-- *Five lights hang on the post, but the fifth is a firefly.* It sits on the dark bulb on top; the bulbs have leaves, because they grow. The arms come forward a little, so that the side is not one thin line.
+- *Five lights hang on the post, but the fifth is a firefly.* It hangs in the fifth socket itself; on a dark bulb it was a bee on a grey pear. The arms are flat and the pole is striped, so that arms and cable are no
+  hoop. The colours of the bulbs are deeper than wanted: light washes them out.
 - *The boot is teal and carries the ticket*: yellow vanished between the brass posts, and a ticket on the ground cannot be seen from a child's height.
-- *The slide consists of two tubes*, a flat floor and a standing rim: one flat band is a thin line from the side. It begins inside the gallery and ends 0.3
-  above the ground, in the cushions.
+- *The slide consists of two tubes on one spiral* (625 degrees, from 1.83 down to 0.6), a flat floor and a thick standing rim: one flat band is a thin line from the side. It ends above a heap of three fat cushions
+  (`ball` with `sq`) that really lie on each other; the pink one still has the dent of the last landing.
+- *The swan is one line from beak to belly*: neck and chest are one tube, the feathers lie on each other like roof tiles, the tail is one drop, and the eyes are painted with `oval` and two
+  radii of their own: `icons` near the middle of a `ball` come out twice as wide as high.
+- *The clown's shoe is a thick `slab` with the side view of a shoe*: built from balls it was a gravy boat, later a beer beside a croissant. It stands beside the door, not in front of it.
 - *The popcorn sits on the far seat of the swan, and the wings are lower than the back of the bench*: otherwise neck and wing hide the joke. A black band at the beak instead of a black knob: the knob was a dog's nose.
 - *A `smooth` lathe with few points instead of rounded corners* wherever a round thing is big: `nv` hardly limits the rows of rounded corners, and then everything else gets corners.
 - **The two wells are finished** (well-crumb-kingdom, well-hullabaloo-fair): four looks passed, no warnings, tidy.
-- *A biscuit lies with its pole towards the viewer* (`ball`, flat in y, `rot` [77, angle, 0]): the round rim then costs few triangles, and the jam is simply one `bands`.
+- *A biscuit is half a `ball`* (`half`, `nv` 3) that leans on the barrel: six triangles for each column, so it can be really round. Three chips must not lie like two eyes and a mouth.
+- *The lid of the barrel needs its inner face although the lining covers it*: the baked shadow counts open shapes that look to the front as full, and paints a dark smudge on everything in front of them.
 - *The lid of the biscuit barrel is lined with red checks*: plain and with a red rim it was a hand mirror.
 - *The ice cubes are pale blue `slab`s with edges*: in `glass` they were invisible, as white `ball`s they were snowballs.
+- *Large soft parts have a lower `density`* (0.5 to 0.85) in the slide, the popcorn, the sugar cloud and the biscuit well: a thing has one texture of 1024 x 512, and the real build (not the check) warns when all
+  patterns together are less than 70 % sharp. What is large and plain gives its room to what is small and painted.

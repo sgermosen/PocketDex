@@ -1,12 +1,13 @@
 import type { ElementId, Encounter, ItemId, Species } from '@game/core';
 import { BALANCE, miniGameFor } from '@game/core';
 import type { MusicId } from '@game/sound-factory/ids';
-import { Activity, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { StageCue, StageScene } from '../../contracts/stage.ts';
 import { SoothingGame } from '../../games/index.ts';
 import type { Room } from '../../meet/index.ts';
 import { CharmTable, FeelingQuestion, Middle, Painted, RibbonBoard, usePainted } from '../../meet/index.ts';
+import { Covered } from '../../nav/Covered.tsx';
 import { nav, useAwake, useInFront, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage, useStageApi, useStageMissing } from '../../stage/index.ts';
@@ -85,7 +86,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
     ...(scene.charm ? { charm: scene.charm } : {}),
   };
   const footer = walksOn ? (
-    <StandStill />
+    says && <StandStill />
   ) : says ? (
     <>
       {beat === 'answer' && scene.answer ? <Answer round={scene.answer.round} treat={scene.treat} /> : null}
@@ -177,8 +178,8 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
             testID="encounter-friend"
           />
         ) : null}
-        {/* half a game and half a ribbon are still there afterwards */}
-        <Activity mode={waits ? 'hidden' : 'visible'}>
+        {walksOn && !says ? <StandStill over /> : null}
+        <Covered on={waits}>
           {beat === 'game' ? (
             <SoothingGame
               key={e.round}
@@ -197,7 +198,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
               onDone={({ quality, duet }) => seal(quality, duet)}
             />
           ) : null}
-        </Activity>
+        </Covered>
         {beat === 'colours' && scene.friend ? (
           <Colours species={species} friend={scene.friend} creature={e.id} music={music} cue={cue} onEnd={go} />
         ) : null}

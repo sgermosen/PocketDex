@@ -106,7 +106,8 @@ Decisions, each with its reason:
 - *The camera is computed from the corners of everything* (`wholeGarden`), not from a width and a height: only so all four screens are full and nothing is cut. A tall screen looks more from above. 60 points below the pots stay free for the
   chips of T-043
 - *Own clay seedling in the empty pot* instead of `dream-pot-sprout`: that model contains the pot, which would shrink with the plant. The bud is pink for everybody and tells nothing about who is inside
-- *Letters "z" rise from sleepers*, and mushrooms shine at night: a child who cannot read sees at once that everybody sleeps, and nobody is in the dark
+- *Letters "z" rise from sleepers*, and mushrooms shine at night: a child who cannot read sees at once that everybody sleeps, and nobody is in the dark. The letters live 4.5 s and rise slowly: that is calmer, and the engine does not show a particle in
+  its very first frame, so on a computer that paints one picture in two seconds short ones are never seen
 - *Without a buddy the oldest friend stands in front*: somebody always looks at us
 - *A hatched friend stays standing in its pot* as long as we look at it (at least 5 s), and goes home later: this is the moment that everybody waited for, nothing hides it there, and everybody sees where it came from
 - *A focus looks for the free side* (`freeView`): up to 36 degrees around the friend, or a little more from above

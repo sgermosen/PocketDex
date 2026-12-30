@@ -107,6 +107,23 @@ const silently = async (work: () => Promise<unknown>): Promise<void> => {
   look.mockRestore();
 };
 
+/** How often two transactions waited for each other: only then one of them runs a second time (db/client.ts). */
+async function circlesOf(work: () => Promise<unknown>): Promise<number> {
+  let circles = 0;
+  const { tx } = world.db;
+  world.db.tx = (inside) => {
+    let runs = 0;
+    return tx((t) => {
+      if (runs++) circles++;
+      return inside(t);
+    });
+  };
+  await work().finally(() => {
+    world.db.tx = tx;
+  });
+  return circles;
+}
+
 describe('a walk', () => {
   it('fills the jar of everybody, and is no news for whoever walks and for other families', async () => {
     const [mum, kid] = (await family()) as [Phone, Phone];
@@ -196,31 +213,22 @@ describe('a walk', () => {
 describe('at the same moment', () => {
   it('three phones, twenty times: nobody waits in a circle, and all sums are right', async () => {
     const phones = await family(2);
-    // a transaction only runs a second time when two of them have waited for each other (db/client.ts)
-    let circles = 0;
-    const { tx } = world.db;
-    world.db.tx = (work) => {
-      let runs = 0;
-      return tx((t) => {
-        if (runs++) circles++;
-        return work(t);
-      });
-    };
     const together = async (meters: number): Promise<void> => {
       world.clock.advance(pace(meters));
       await Promise.all(phones.map((phone) => send(phone, onFoot(meters))));
     };
-    for (let round = 0; round < 20; round++) await together(95);
-    await world.settled();
-    for (const [progress, others] of await jars(...phones)) {
-      expect(progress).toBe(1900);
-      expect(others).toBeLessThanOrEqual(3800);
-      expect(others).toBeGreaterThan(3800 - STEP);
-    }
-    expect(await full(...phones)).toEqual([false, false, false]);
-    await together(100);
-    await world.settled();
-    world.db.tx = tx;
+    const circles = await circlesOf(async () => {
+      for (let round = 0; round < 20; round++) await together(95);
+      await world.settled();
+      for (const [progress, others] of await jars(...phones)) {
+        expect(progress).toBe(1900);
+        expect(others).toBeLessThanOrEqual(3800);
+        expect(others).toBeGreaterThan(3800 - STEP);
+      }
+      expect(await full(...phones)).toEqual([false, false, false]);
+      await together(100);
+      await world.settled();
+    });
     expect(await full(...phones)).toEqual([true, true, true]);
     expect(circles).toBe(0);
   }, 60_000);
@@ -238,15 +246,30 @@ describe('at the same moment', () => {
   });
 
   it('a family that is just being deleted is left in peace', async () => {
-    const [mum] = (await family()) as [Phone];
+    const phones = await family(3);
+    const [mum] = phones as [Phone];
+    const { base, familyNews, farewell } = world.services;
     const { family: home } = await mum.ok('GET /v1/me');
     await silently(() => walk(mum, 900));
-    const erase = "DELETE FROM families WHERE id = $1 AND set_config('game.erase', 'on', TRUE) = 'on'";
-    await duringChange(world.db, [erase, [home.id]], async () => {
-      world.services.familyNews.look(home.id);
-      await world.settled();
-    });
-    expect(await world.db.query('SELECT 1 FROM players WHERE family_id = $1', [home.id])).toHaveLength(0);
+    // the order on the disk, which is the one of a DELETE, begins with somebody else than the order of the ids
+    const [first] = idsOf(phones).sort();
+    const onDisk = async (): Promise<string> =>
+      (await base.db.query<{ id: string }>('SELECT id FROM players WHERE family_id = $1 ORDER BY ctid', [home.id]))[0]!
+        .id;
+    while ((await onDisk()) === first) await base.db.query('UPDATE players SET rev = rev WHERE id = $1', [first]);
+    const held = await onDisk();
+    const circles = await circlesOf(() =>
+      // a phone syncs, so both have to wait: first the deletion, then the look
+      duringChange(base.db, ['SELECT 1 FROM players WHERE id = $1 FOR UPDATE', [held]], async () => {
+        const gone = base.db.tx((t) => farewell.eraseFamily(t, home.id));
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        familyNews.look(home.id);
+        await gone;
+        await world.settled();
+      }),
+    );
+    expect(await base.db.query('SELECT 1 FROM players WHERE family_id = $1', [home.id])).toHaveLength(0);
+    expect(circles).toBe(0);
   });
 });
 

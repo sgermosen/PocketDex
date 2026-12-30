@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 03:07
+by: 2026-12-29-a
 needs: [T-021, T-064, T-081]
 files: [apps/mobile/src/features/trades/index.ts (new), apps/mobile/src/features/trades/TradesScreen.tsx (new), apps/mobile/src/features/trades/TradeTable.tsx (new), apps/mobile/src/features/trades/ChooseFriend.tsx (new), apps/mobile/src/features/trades/ApprovalsScreen.tsx (new), apps/mobile/src/features/trades/trades.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/trade.ts, packages/i18n/src/es/trade.ts, packages/i18n/src/en/approvals.ts (new), packages/i18n/src/es/approvals.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/trades.test.ts (new), e2e/support/family.ts, e2e/trades.spec.ts (new)]
 verify: npx vitest run --project mobile features/trades && npm run e2e -- trades
@@ -74,3 +76,6 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 - [ ] A test proves that a favourite, a team member, the buddy, the first friend and a friend from guest times can never be chosen.
 - [ ] *Not this time* can be reached in every state before `done`.
 - [ ] All states were looked at in both languages; `npm run check` is green.
+
+## Where it stands
+Just started.

@@ -202,6 +202,7 @@ export function StoryCard({ story, inFront }: { story: StoryRef; inFront: boolea
           label={t('outing.campfire.story.more')}
           icon="story"
           kind="secondary"
+          lines={1}
           onPress={() => nav.push('story', story)}
           testID="campfire-story"
         />

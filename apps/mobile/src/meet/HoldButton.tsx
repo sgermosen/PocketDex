@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { useInFront } from '../nav/index.ts';
 import type { IconName } from '../ui/index.ts';
 import { glide, Icon, SHADOW, SPACE, useTheme, vinyl, Words } from '../ui/index.ts';
 
@@ -31,10 +32,13 @@ export function HoldButton({ label, icon, colour, onHold, onActivate, testID }: 
     down.value = glide(on ? 1 : 0, calm, on ? 'press' : 'pop');
     onHold(on);
   };
-  // when the button goes away under a finger, because somebody walks on, nobody else tells that it was lifted
+  // something lies over the button, for example because somebody walks on: the finger below it has let go
+  const inFront = useInFront();
   const latest = useRef(hold);
   latest.current = hold;
-  useEffect(() => () => latest.current(false), []);
+  useEffect(() => {
+    if (!inFront) latest.current(false);
+  }, [inFront]);
   const finger = usePanGesture({
     runOnJS: true,
     minDistance: 0,

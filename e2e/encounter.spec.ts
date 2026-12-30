@@ -334,7 +334,9 @@ test('it waits while somebody walks on, and half a ribbon is still there afterwa
   await stopTime(game);
   await game.do((g) => g.walk(12));
   await expect(game.text('First we stand still. Then we play.')).toBeVisible();
-  await expect(part(game, 'ribbon-glass')).toBeHidden();
+  // nothing is left to touch but the way out
+  await expect(game.control(/./)).toHaveCount(1);
+  await expect(game.control('Later')).toBeVisible();
   await game.page.mouse.up();
   await game.picture('stand-still', { also: ['small', 'tablet'] });
   await goOn(game);

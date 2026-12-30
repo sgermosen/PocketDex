@@ -6,6 +6,7 @@ import { useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import type { RibbonPoint } from '../fx/index.ts';
 import { addPoint } from '../fx/index.ts';
+import { useInFront } from '../nav/index.ts';
 
 /** One line that waits for a finger, or follows one. */
 interface Hand {
@@ -113,19 +114,18 @@ export function useFingers({ lines, reach, onBegin, onTick, onLift }: FingersPro
     scheduleOnRN(tell.lift, line, ribbon.value);
   };
 
-  // when the pane goes away under a finger, because somebody walks on, nobody else tells that it was lifted
+  // something lies over the pane, for example because somebody walks on: the finger below it has let go
+  const inFront = useInFront();
   const letGo = useRef(up);
   letGo.current = up;
-  useEffect(
-    () => () => {
-      const lift = letGo.current;
-      scheduleOnUI(() => {
-        'worklet';
-        for (const { finger } of hands.value) if (finger !== NOBODY) lift(finger);
-      });
-    },
-    [hands],
-  );
+  useEffect(() => {
+    if (inFront) return;
+    const lift = letGo.current;
+    scheduleOnUI(() => {
+      'worklet';
+      for (const { finger } of hands.value) if (finger !== NOBODY) lift(finger);
+    });
+  }, [inFront, hands]);
 
   return useManualGesture({
     onTouchesDown: (event) => {

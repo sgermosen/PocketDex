@@ -5,7 +5,9 @@ phase: 1
 tier: opus
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 03:07
+by: 2026-12-29-a
 needs: [T-021, T-069, T-076]
 files: [apps/mobile/src/features/place-globe/index.ts (new), apps/mobile/src/features/place-globe/PlaceGlobeScreen.tsx (new), apps/mobile/src/features/place-globe/MapView.tsx (new), apps/mobile/src/features/place-globe/FindTown.tsx (new), apps/mobile/src/features/place-globe/CopyGlobe.tsx (new), apps/mobile/src/features/place-globe/placing.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/contracts/state.ts, apps/mobile/src/state/device.ts, apps/mobile/src/state/regions.ts, apps/mobile/src/state/index.ts, packages/core/src/balance.ts, packages/i18n/src/en/placeGlobe.ts (new), packages/i18n/src/es/placeGlobe.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/device.test.ts, apps/mobile/test/features/place-globe.test.ts (new), e2e/place-globe.spec.ts (new)]
 verify: npx vitest run --project mobile features/place-globe device && npm run e2e -- place-globe
@@ -68,3 +70,6 @@ phone.** Whoever does not want to give a position finds the town in a list. Whoe
 - [ ] The credit for the map can be seen on every picture of the map (G13).
 - [ ] The whole way works without location permission, without camera and without a network.
 - [ ] All states were looked at in both languages at 320 and 390 points and on a tablet; `npm run check` is green.
+
+## Where it stands
+Just started.

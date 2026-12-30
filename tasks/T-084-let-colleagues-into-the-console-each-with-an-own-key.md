@@ -95,6 +95,11 @@ log that you build here, so both have to be right the first time.
 
 Is each protection proven? In a copy of the server 63 of them were taken away one at a time (a nonce, a lock, a condition in a statement, a limit, a rule of the database): a test notices every single one, the lock of the owners only on PostgreSQL. Six had no test before, among them a password change that began before an owner gave out a new password, and a sealed column that is missing in `jobs/keys.ts`.
 
+**Decided by the page 2026-12-29-a (30 December, 03:05 UTC), for whoever attacks this task to build:**
+- **Another app needs the password.** When an app is linked already, `POST otp/confirm` asks for the current password as well and refuses with `credentials` without it. A stolen session could otherwise lock out the person it belongs to. The first visit stays as it
+  is: there is no app yet, and the password was typed a minute ago. The page asks for it only in that case.
+- **One-time passwords without look-alikes.** People read them to each other on the phone: the same letters as `newCode()` for friend codes, long enough for the same strength.
+
 What to know when you attack: with a **stolen session** somebody can link another app without the password, because the contract of `otp/confirm` does not ask for one; the log says `otp.linked`, and without the password nobody gets in later. With a **stolen password** somebody can try 20 codes in an hour from many networks, of which three are right at any moment: about one chance in 700 for each day, and each try stands in the log.
 
 The service has three files, because one had 500 lines: `staff-door.ts` (guard, log-in: read this one when you attack), `staff.ts` (own account, team), `staff-table.ts` (rows, and how their sealed parts are opened). `audit.ts` asks the last one for addresses, so nobody waits in a circle.
