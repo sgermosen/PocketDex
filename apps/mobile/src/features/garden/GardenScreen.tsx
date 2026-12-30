@@ -30,12 +30,13 @@ import {
 import { Everybody } from './Everybody.tsx';
 import type { Friend } from './friends.ts';
 import { friendOf, inFrontOf } from './friends.ts';
+import { Meadow } from './Meadow.tsx';
 import { Newcomer } from './Newcomer.tsx';
 import { Painted } from './Painted.tsx';
 import { PotChips } from './PotChips.tsx';
 import { PotTray } from './PotTray.tsx';
 import type { Box } from './places.ts';
-import { chipsAt, EDGE, LOW_PHONE, ROUND_BUTTON, sideAt } from './places.ts';
+import { chipsAt, LOW_PHONE, onGrass, ROUND_BUTTON } from './places.ts';
 import type { PotNow, Step } from './pots.ts';
 import { nextStep, potsOf } from './pots.ts';
 import { useArrival } from './use-arrival.ts';
@@ -55,7 +56,8 @@ type Door = (typeof DOORS)[number]['to'];
 /** Home: everybody in one meadow, the dream pots in front, and always one kind thing that can be done next. */
 export function GardenScreen() {
   const t = useText();
-  const { language, leftHanded, readAloud } = useTheme();
+  const { language, readAloud } = useTheme();
+  const { height } = useWindowDimensions();
   const inFront = useInFront();
   const stage = useStageApi();
   const painted = useStageMissing();
@@ -63,7 +65,7 @@ export function GardenScreen() {
   const content = useGame((g) => g.content);
   useMusic('garden');
 
-  const { arrival, begin, end } = useArrival(painted);
+  const { arrival, begin, end, isComing } = useArrival(painted);
   const [touched, setTouched] = useState<string | null>(null);
   const [room, setRoom] = useState<Box | null>(null);
   // traded or sent home meanwhile: whoever is gone is not looked at any more
@@ -76,6 +78,7 @@ export function GardenScreen() {
     setTouched(null);
   }, [end]);
   const lookAt = (uid: string): void => {
+    if (isComing()) return;
     if (uid === (arrival?.uid ?? touched)) return visit(uid);
     const friend = friendOf(player, content, uid);
     if (!friend) return;
@@ -100,6 +103,8 @@ export function GardenScreen() {
   );
 
   const open = (pot: number): void => {
+    // the other pot waits: nobody comes out of it without a hello
+    if (isComing()) return;
     // whoever drums on the button has opened it already
     if (!potsOf(useGame.getState().player).some(({ id, state }) => id === pot && state === 'ready')) return;
     const opened = useGame.getState().run({ type: 'pot.open', pot });
@@ -121,7 +126,7 @@ export function GardenScreen() {
   };
 
   const onTap = (tap: StageTap): void => {
-    if (!inFront || arrival?.beat === 'climbs') return;
+    if (!inFront || isComing()) return;
     if (tap.on === 'creature') return lookAt(tap.key);
     if (tap.on === 'ground') return star ? everybodyAgain() : undefined;
     // a finger beside the friend ends the look at it, whatever stands there
@@ -136,109 +141,114 @@ export function GardenScreen() {
   useEffect(() => stage.onTap((tap) => latest.current(tap)), [stage]);
 
   const step = nextStep(player, content, readClock());
-  const doors = DOORS.filter(({ to }) => nav.has(to));
   const chips = useChips(star ? 0 : pots.length, room, painted);
-  const buttons = star ? 1 : doors.length + 1;
-  const side = room ? sideAt(buttons, room, chips, leftHanded) : null;
-  const beside = (side?.columns ?? 1) * (ROUND_BUTTON + SPACE.small) + EDGE;
+  const low = !onGrass(height);
+  const nobody = Object.keys(player.creatures).length === 0;
 
   return (
-    <OnStage
-      scene={{ kind: 'garden', ...(star ? { focus: star.creature.uid } : {}) }}
-      panel={
-        newcomer && star ? (
-          newcomer.beat === 'climbs' ? null : (
-            <Newcomer friend={star} isNew={newcomer.isNew} />
-          )
-        ) : star ? (
-          <Who friend={star} />
-        ) : null
-      }
-      footer={
-        newcomer && star ? (
-          newcomer.beat === 'greets' ? (
+    <>
+      {painted ? <Meadow /> : null}
+      <OnStage
+        scene={{ kind: 'garden', ...(star ? { focus: star.creature.uid } : {}) }}
+        panel={
+          newcomer && star ? (
+            newcomer.beat === 'climbs' ? null : (
+              <Newcomer friend={star} isNew={newcomer.isNew} />
+            )
+          ) : star ? (
+            <Who friend={star} />
+          ) : nobody ? (
+            <Words align="center">{t('garden.everybody.empty.text')}</Words>
+          ) : null
+        }
+        side={
+          star ? (
+            <IconButton icon="tab-garden" label={t('garden.back')} onPress={everybodyAgain} testID="back-to-garden" />
+          ) : null
+        }
+        footer={
+          newcomer && star ? (
+            newcomer.beat === 'greets' ? (
+              <Button
+                label={t('garden.hatched.hello', { name: star.name })}
+                icon="emote-hi"
+                size="big"
+                wide
+                onPress={() => visit(star.creature.uid)}
+                testID="hello"
+              />
+            ) : (
+              // the picture keeps its place until the button comes
+              <View style={styles.wait} />
+            )
+          ) : star ? (
             <Button
-              label={t('garden.hatched.hello', { name: star.name })}
-              icon="emote-hi"
+              label={t('garden.visit', { name: star.name })}
+              icon="paw"
               size="big"
               wide
               onPress={() => visit(star.creature.uid)}
-              testID="hello"
+              testID="visit"
             />
           ) : (
-            // the picture keeps its place until the button comes
-            <View style={styles.wait} />
+            <>
+              {low ? null : <Ways />}
+              <NextStep step={step} onOpen={open} onPlant={(pot) => onPot({ id: pot, state: 'empty' })} />
+            </>
           )
-        ) : star ? (
-          <Button
-            label={t('garden.visit', { name: star.name })}
-            icon="paw"
-            size="big"
-            wide
-            onPress={() => visit(star.creature.uid)}
-            testID="visit"
-          />
-        ) : (
-          <NextStep step={step} onOpen={open} onPlant={(pot) => onPot({ id: pot, state: 'empty' })} />
-        )
-      }
-      testID="garden"
-    >
-      <View
-        style={StyleSheet.absoluteFill}
-        pointerEvents="box-none"
-        onLayout={({ nativeEvent: { layout } }) => setRoom({ width: layout.width, height: layout.height })}
+        }
+        testID="garden"
       >
-        {room && painted ? (
-          <Painted
-            room={{
-              left: leftHanded ? beside : EDGE,
-              width: room.width - beside - EDGE,
-              height: (chips.length ? chips[0]!.y : room.height) - SPACE.small,
-            }}
-            friends={inFrontOf(player, content)}
-            star={star}
-            onFriend={lookAt}
-            onGround={everybodyAgain}
-          />
-        ) : null}
-        {chips.length ? <PotChips pots={pots} places={chips} onPot={onPot} /> : null}
-        {side ? (
-          <View
-            style={[
-              styles.side,
-              leftHanded ? styles.left : styles.right,
-              { bottom: side.bottom, gap: side.gap, width: side.columns * (ROUND_BUTTON + SPACE.small) - SPACE.small },
-              side.columns > 1 && (leftHanded ? styles.twoLeft : styles.two),
-            ]}
-            pointerEvents="box-none"
-            testID="garden-side"
-          >
-            {star ? (
-              <IconButton icon="tab-garden" label={t('garden.back')} onPress={everybodyAgain} testID="back-to-garden" />
-            ) : (
-              <>
-                <IconButton
-                  icon="brumigo"
-                  label={t('garden.side.everybody')}
-                  onPress={() => nav.tray(Everybody, { visit }, { tall: true })}
-                  testID="everybody"
-                />
-                {doors.map(({ to, icon }: { to: Door; icon: IconName }) => (
-                  <IconButton
-                    key={to}
-                    icon={icon}
-                    label={t(`garden.side.${to}`)}
-                    onPress={() => nav.push(to)}
-                    testID={`door-${to}`}
-                  />
-                ))}
-              </>
-            )}
-          </View>
-        ) : null}
-      </View>
-    </OnStage>
+        <View
+          style={StyleSheet.absoluteFill}
+          pointerEvents="box-none"
+          onLayout={({ nativeEvent: { layout } }) => setRoom({ width: layout.width, height: layout.height })}
+        >
+          {room && painted ? (
+            <Painted
+              room={{
+                top: low && !star ? ROUND_BUTTON : 0,
+                width: room.width,
+                height: chips[0]?.y ?? room.height,
+              }}
+              friends={inFrontOf(player, content)}
+              star={star}
+              onFriend={lookAt}
+              onGround={() => {
+                if (!isComing()) everybodyAgain();
+              }}
+            />
+          ) : null}
+          {low && !star ? <Ways /> : null}
+          {chips.length ? <PotChips pots={pots} places={chips} onPot={onPot} /> : null}
+        </View>
+      </OnStage>
+    </>
+  );
+}
+
+/** Everybody, stall, wardrobe and photo spot in one row that covers nobody. "Everybody" is the one closest to the thumb. */
+function Ways() {
+  const t = useText();
+  const { leftHanded } = useTheme();
+  return (
+    <View style={[styles.ways, leftHanded && styles.left]} pointerEvents="box-none" testID="garden-ways">
+      <IconButton
+        icon="brumigo"
+        label={t('garden.side.everybody')}
+        onPress={() => nav.tray(Everybody, { visit }, { tall: true })}
+        testID="everybody"
+      />
+      {DOORS.filter(({ to }) => nav.has(to)).map(({ to, icon }: { to: Door; icon: IconName }) => (
+        <IconButton
+          key={to}
+          icon={icon}
+          label={t(`garden.side.${to}`)}
+          onPress={() => nav.push(to)}
+          testID={`door-${to}`}
+        />
+      ))}
+    </View>
   );
 }
 
@@ -299,18 +309,14 @@ function NextStep({ step, onOpen, onPlant }: NextStepProps) {
         : step.do === 'walk'
           ? { label: t('common.button.letsGo'), icon: 'walk', onPress: () => nav.reset('globe') }
           : { label: t(`garden.step.${step.do}`, { name }), picture: face, onPress: () => visit(step.uid) };
-  // a second line would push the round buttons onto the friends and pots of a low phone; longer names need it all the same
+  // on a low phone a second line takes room from the picture; longer names need it all the same
   const oneLine = low && button.label.length <= 18;
   return <Button {...button} size="big" wide lines={oneLine ? 1 : 2} testID={`step-${step.do}`} />;
 }
 
 const styles = StyleSheet.create({
-  side: { position: 'absolute', flexDirection: 'column-reverse' },
-  /** On the lowest phones with four pots. */
-  two: { flexDirection: 'row-reverse', flexWrap: 'wrap-reverse', justifyContent: 'space-between' },
-  twoLeft: { flexDirection: 'row', flexWrap: 'wrap-reverse', justifyContent: 'space-between' },
-  right: { right: EDGE },
-  left: { left: EDGE },
+  ways: { flexDirection: 'row-reverse', justifyContent: 'center', gap: SPACE.normal },
+  left: { flexDirection: 'row' },
   wait: { height: TOUCH_BIG },
   who: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: SPACE.medium, rowGap: SPACE.hair },
   name: { flexGrow: 1, flexShrink: 1 },

@@ -237,8 +237,11 @@ test('a grown-up says that a place is not safe: nobody waits there any more, at 
   await game.tap(/Is a place here not safe/);
   await expect(game.text('Who waits there?')).toBeHidden();
   await game.do((g) => g.grownUp('yes'));
-  await game.tap(/Is a place here not safe/);
+  // the button lies where this line was: the second tap of a quick finger must not choose anybody
+  await game.control(/Is a place here not safe/).dblclick();
   await expect(game.text('Who waits there?')).toBeVisible();
+  await game.settled();
+  await expect(game.text('Done, on this phone')).toBeHidden();
   await expect(game.text('Wishing well').last()).toBeVisible();
   await game.settled();
   await game.picture('not-here', { also: ['small', 'tablet'] });
@@ -250,8 +253,9 @@ test('a grown-up says that a place is not safe: nobody waits there any more, at 
     }));
     return all.sort((a, b) => a.away - b.away)[0]!.pos;
   });
-  await game.tap('Nobody waits here');
+  await game.control('Nobody waits here').dblclick();
   await expect(game.text('Done, on this phone')).toBeVisible();
+  await game.at('ways');
   await game.picture('not-here-done', { also: ['small'] });
   const left = await game.do((g, bad) => {
     const { near, wells, map, mode, sensors } = g.stores.world.getState();
@@ -285,6 +289,61 @@ test('a grown-up says that a place is not safe: nobody waits there any more, at 
   await expect(game.control(/Forget my quiet places/)).toBeHidden();
   expect(await game.do((g) => g.stores.world.getState().map?.quiet)).toEqual([]);
   expect(sent.join()).not.toMatch(/quiet/);
+});
+
+test('a place that is not safe, without a network, on the smallest phone with large letters', async ({ game }) => {
+  await game.open({ age: 'adult', size: 'small' });
+  await game.do(async (g) => {
+    g.run({ type: 'flag', key: 'tip:map', value: 1 });
+    g.stores.device.getState().change({ locale: 'es', bigButtons: true, calmMotion: true, leftHanded: true });
+    await g.place();
+    g.parent(false);
+    g.run({ type: 'safety.update', patch: { modes: { steps: true, stroll: true, gps: true } } }, { parent: true });
+    g.run({ type: 'outing.start', together: true });
+    g.befriend('snoozle');
+    g.call('snoozle');
+    g.grownUp('yes');
+  });
+  await game.at('globe');
+  await game.tap('¿Cómo caminamos?');
+  await game.tap(/^Mapa en vivo/);
+  await game.do((g) => g.offline(true));
+
+  // nobody is close by: that is good news, and no empty list
+  await expect(async () => {
+    await game.do((g) => g.nav.reset('globe'));
+    await game.tap('¿Cómo caminamos?');
+    await game.do((g) => g.stores.world.setState({ near: [], wells: [] }));
+    await game.tap(/¿Hay aquí un lugar que no es seguro/);
+    await expect(game.text('Nadie espera cerca')).toBeVisible({ timeout: 2_000 });
+  }).toPass();
+  await game.picture('not-here-nobody', { also: ['phone'] });
+
+  await expect(async () => {
+    await game.do((g) => g.nav.reset('globe'));
+    await game.tap('¿Cómo caminamos?');
+    await game.tap(/¿Hay aquí un lugar que no es seguro/);
+    await expect(game.control(/^Snoozle\. a unos/)).toBeVisible({ timeout: 2_000 });
+  }).toPass();
+  await game.settled();
+  await largeLetters(game);
+  await game.settled(300);
+  await game.page.screenshot({ path: '.shots/globe/not-here-large-letters.es.png' });
+  await game.control(/^Snoozle\. a unos/).click();
+  await game.tap('Que nadie espere aquí');
+  await expect(game.text('Listo, en este teléfono')).toBeVisible();
+  await game.settled();
+  await largeLetters(game);
+  await game.settled(300);
+  await game.page.screenshot({ path: '.shots/globe/not-here-done-large-letters.es.png' });
+  await expect(game.control('Volver al paseo')).toBeInViewport({ ratio: 1 });
+  const { quiet, live } = await game.do((g) => {
+    const { map, mode, sensors } = g.stores.world.getState();
+    return { quiet: map?.quiet.length, live: mode === 'gps' && /ok|weak/.test(sensors) };
+  });
+  expect({ quiet, live }).toEqual({ quiet: 1, live: true });
+  await game.tap('Contarnos');
+  await game.at('legal');
 });
 
 test('what our server has taken out of the map is empty on the next day, on a phone that had the map before', async ({

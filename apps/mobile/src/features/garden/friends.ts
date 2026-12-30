@@ -23,7 +23,11 @@ export function sorted(player: Home, content: GameContent, by: Order, locale: st
   const newest = (a: Friend, b: Friend): number =>
     b.creature.metAt - a.creature.metAt || (a.creature.uid < b.creature.uid ? -1 : 1);
   if (by === 'newest') return all.sort(newest);
-  if (by === 'name') return all.sort((a, b) => a.name.localeCompare(b.name, locale) || newest(a, b));
+  if (by === 'name') {
+    // one for all of them: on a phone, localeCompare builds a new one for every pair
+    const { compare } = new Intl.Collator(locale);
+    return all.sort((a, b) => compare(a.name, b.name) || newest(a, b));
+  }
   // festival friends belong to no globe: they come last
   const globes = new Map(content.realms.map(({ id, order }) => [id, order]));
   const page = new Map(content.species.map(({ id }, i) => [id, i]));

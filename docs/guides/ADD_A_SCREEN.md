@@ -338,6 +338,7 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 | Component | For | Important props |
 |---|---|---|
 | `Page` | Frame of a screen or sheet: safe edges, header, scrolling, room for HUD and tabs. What has `flexGrow: 1` on it gets the rest of the page | `title icon onBack backSign`, `action` (one small button), `footer` (the big next step, stays at the bottom), `ground` 'clear' 'paper', `scroll={false}` |
+| `FirstMoments` | Screens and dialogs have it. When one tray shows another page of its own: the last child, with a new `key` for each page. Otherwise the second tap of a quick finger touches what lies there now | `key` |
 | `LongList` | Hundreds of rows: a `FlatList` that fills a page with `scroll={false}` and runs out under the tab bar. In a sheet only when it is `tall` | everything of a `FlatList` |
 | `SoftEdges` | What scrolls on paper runs out softly while there is more. `Page`, `LongList` and the panel of `OnStage` have it; for a `ScrollView` of your own | `const { above, below, scrolls } = useEdges()`: `scrolls` belongs to the `ScrollView`, `above below` to `<SoftEdges>`, both in one `View` |
 | `Card`, `Swiper` | A group · cards side by side with dots and arrows | `look` 'paper' 'felt' 'vinyl' (one per screen), `colour selected`, `onPress` with `label` · one child per card, `onCard(index)`. With `flexShrink: 1` and a `ScrollView` in it a card scrolls when large letters need more room than there is; the arrows and the button below stay where they are |

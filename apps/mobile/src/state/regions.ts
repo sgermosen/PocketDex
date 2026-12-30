@@ -68,12 +68,19 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
   const tags = new WeakMap<AtlasPack, string>();
   /** Counts whatever changes which squares belong here. A slow answer never brings back a square that has gone. */
   let turn = 0;
+  /** The squares of the globe that stands now. Nothing else is written down, however late it arrives. */
+  let wanted: readonly string[] = [];
 
   const known = async (): Promise<string[]> => (await local().get<string[]>(regionListKey)) ?? [];
   const news = async (): Promise<Record<string, News>> =>
     (await local().get<Record<string, News>>(regionNewsKey)) ?? {};
-  const note = async (id: string, what: Omit<News, 'asked'>): Promise<void> =>
-    local().set(regionNewsKey, { ...(await news()), [id]: { ...what, asked: now() } satisfies News });
+  /** On a phone without room it stays unsaid, and the square is asked for once more the next time. */
+  const note = async (id: string, what: Omit<News, 'asked'>): Promise<void> => {
+    const all = { ...(await news()), [id]: { ...what, asked: now() } satisfies News };
+    await local()
+      .set(regionNewsKey, all)
+      .catch(() => undefined);
+  };
   const keyOf = (id: string): string => {
     const [, x, y] = id.split('/').map(Number);
     return regionKey(x!, y!);
@@ -83,7 +90,6 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
     const pack = await local().get<AtlasPack>(keyOf(id));
     return pack?.id === id ? pack : null;
   }
-  /** A phone without room shows the square all the same, and asks for it once more the next time. */
   async function write(fresh: AtlasPack): Promise<void> {
     const { id } = fresh;
     try {
@@ -91,8 +97,8 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
       if (!ids.includes(id)) await local().set(regionListKey, [...ids, id]);
       await local().set(keyOf(id), fresh);
       await note(id, { tag: tags.get(fresh) ?? null });
-    } catch (error) {
-      if (__DEV__) console.info('A square was not written down:', error);
+    } catch {
+      // a full phone. The map is in memory, that is enough for today, and it is asked for once more the next time
     }
   }
   /** null = still the same as the one with this tag. */
@@ -126,12 +132,12 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
     try {
       fresh ??= await fetched(id);
     } catch (error) {
-      if (isNone(error)) await note(id, { tag: null, none: true }).catch(() => undefined);
       // without a network it is what it was
-      else if (!last?.none) throw error;
+      if (!isNone(error) && !last?.none) throw error;
+      if (isNone(error) && wanted.includes(id)) await note(id, { tag: null, none: true });
       return null;
     }
-    await write(fresh);
+    if (wanted.includes(id)) await write(fresh);
     return fresh;
   }
 
@@ -160,6 +166,7 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
     async load(globe, seen = []) {
       turn++;
       const needed = packsFor(globe);
+      wanted = needed;
       let packs: AtlasPack[] = [];
       // the streets of the other squares are better than a meadow. When there is no other, it is asked for in any case
       for (const mayWait of [true, false]) {
@@ -171,15 +178,14 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
         if (packs.length) break;
       }
       if (!packs.length) throw new NetError('notFound', 'Nobody has made a map of this region yet', 404);
+      // there is another globe by now, or none: whatever lies here belongs to that one
+      if (wanted !== needed) return withOwn(packs);
       const old = (await known()).filter((id) => !needed.includes(id));
       for (const id of old) await local().remove(keyOf(id));
-      if (old.length) {
-        await local().set(regionListKey, needed);
-        await local().set(
-          regionNewsKey,
-          Object.fromEntries(Object.entries(await news()).filter(([id]) => needed.includes(id))),
-        );
-      }
+      if (old.length) await local().set(regionListKey, needed);
+      const all = Object.entries(await news());
+      const rest = all.filter(([id]) => needed.includes(id));
+      if (rest.length < all.length) await local().set(regionNewsKey, Object.fromEntries(rest));
       const spots = await quiet();
       const here = spots.filter(({ id }) => needed.some((one) => isNear(id, one)));
       if (here.length < spots.length) await keepQuiet(here);
@@ -219,6 +225,7 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
     keepQuiet,
     async forget() {
       turn++;
+      wanted = [];
       for (const id of await known()) await local().remove(keyOf(id));
       await local().remove(regionListKey);
       await local().remove(regionNewsKey);

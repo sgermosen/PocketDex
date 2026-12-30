@@ -270,6 +270,20 @@ describe('the map of a phone', () => {
     expect(maps.flat()).toEqual([]);
   });
 
+  it('that was still on its way is not written down any more when the globe has gone', async () => {
+    await now().removeGlobe();
+    let arrive = (): void => undefined;
+    phone.server.before = () => new Promise<void>((done) => void (arrive = done));
+    const placing = now().placeGlobe(GLOBE);
+    await expect.poll(() => asked()).toBe(1);
+    await now().removeGlobe();
+    phone.server.before = () => undefined;
+    arrive();
+    await placing;
+    expect([...phone.local.items.keys()].filter((key) => key.startsWith('region/'))).toEqual([]);
+    expect(now()).toMatchObject({ globe: null, region: 'none' });
+  });
+
   it('is asked for again when the clock of the phone was years ahead once', async () => {
     later(900 * DAY);
     await device.renewRegions();

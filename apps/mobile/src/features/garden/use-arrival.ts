@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { playFx } from '../../fx/index.ts';
 
 /** In the picture somebody climbs out of the pot first, and nobody has to read meanwhile. */
@@ -17,7 +17,10 @@ export interface Arrival {
 export function useArrival(painted: boolean) {
   const [arrival, setArrival] = useState<Arrival | null>(null);
   const beat = arrival?.beat;
+  /** Known at once and not with the next picture: two fingers can touch two pots in the same moment. */
+  const moving = useRef(false);
   useEffect(() => {
+    if (beat === 'greets') moving.current = false;
     if (!beat || beat === 'greets') return;
     const next = beat === 'climbs' ? 'seen' : 'greets';
     const timer = setTimeout(
@@ -27,12 +30,18 @@ export function useArrival(painted: boolean) {
     return () => clearTimeout(timer);
   }, [beat]);
   // nobody comes back to a card from an hour ago
-  useEffect(() => () => setArrival(null), []);
+  const end = useCallback((): void => {
+    moving.current = false;
+    setArrival(null);
+  }, []);
+  useEffect(() => end, [end]);
 
   const begin = (uid: string, isNew: boolean, tints: [string, string] | undefined): void => {
+    moving.current = true;
     if (painted) playFx('burst', tints ? { tints } : {});
     setArrival({ uid, isNew, beat: painted ? 'seen' : 'climbs' });
   };
-  const end = useCallback(() => setArrival(null), []);
-  return { arrival, begin, end };
+  /** Somebody is just coming out: whatever a finger hits in the picture meanwhile does not count. */
+  const isComing = useCallback((): boolean => moving.current, []);
+  return { arrival, begin, end, isComing };
 }
