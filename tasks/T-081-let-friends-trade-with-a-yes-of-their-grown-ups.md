@@ -90,6 +90,10 @@ or be shown one and given another. The screens are T-063.
 **Seen from outside** (2026-12-29-a, lane of T-063, 30 December 04:33 UTC): the screens needed four small things of your first step, so they are in the code already, exactly as this task describes them: `body: { getUid }` of `POST /v1/trades/:id/confirm` in `routes.ts` with its example in
 `privacy-gate.test.ts`, `BALANCE.limits.tradesOpen` and `tradeDays`, and `tradesWith` in `creature.ts` with a test in `core/test/friends.test.ts`. `stillAsShown` is not there yet. The screens treat a trade that comes back as `cancelled` from any call as normal.
 
+## Seen from outside
+**Seen from outside** (2026-12-29-a, 06:22 UTC): `test/trades/storm.test.ts` was red on GitHub (run 52692749143, `4f2a770`): `{"expired":7,"cancelled":2,"done":8}`, *expected 8 to be greater than 10*. All books were right, only the number of finished trades hangs on how quick the machine is. Play until enough of them are done (with an end), instead of a fixed number of rounds,
+or make the dice friendlier: a storm in which eight trades are finished proves little.
+
 ## Where it stands
 **Works** (seen in tests, in memory): all five routes, the question to the grown-ups and the yes of each family; both move in one moment or nobody does (`trades/trades.test.ts`, `trades/changes.test.ts`). The kind `purchase` is gone.
 On a real PostgreSQL `trades` and `changes` were green once, and so were the races for the second nod and the last yes; the other races in `same-moment.test.ts` had a mistake in the test, not in the rules, and run again now.

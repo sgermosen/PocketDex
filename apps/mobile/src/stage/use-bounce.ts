@@ -1,10 +1,12 @@
 /** The answer of a thing to a touch: it is squeezed and swings back. */
 import type { ViroNode } from '@reactvision/react-viro';
 import type { RefObject } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { loop } from './loop.ts';
+import { movesOf } from './moves.ts';
 import { size } from './place.ts';
 import { createSpring } from './spring.ts';
+import { useCalm } from './use-quality.ts';
 
 export interface Bounce {
   /** For the node around the thing. Its own scale has to be 1. */
@@ -15,10 +17,9 @@ export interface Bounce {
 
 export function useBounce(): Bounce {
   const node = useRef<ViroNode>(null);
-  const [{ spring, bounce }] = useState(() => {
-    const swing = createSpring(170, 11);
-    return { spring: swing, bounce: (strength = 1): void => swing.push(3.4 * strength) };
-  });
+  const push = movesOf(useCalm()).bounce;
+  const [spring] = useState(() => createSpring(170, 11));
+  const bounce = useCallback((strength = 1): void => spring.push(push * strength), [spring, push]);
   useEffect(
     () =>
       loop.onFrame(({ dt }) => {

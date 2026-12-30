@@ -369,6 +369,7 @@ export interface ApprovalInfo {
   trade?: { give: OfferedCreature; get: OfferedCreature };
 }
 
+/** The jar of the whole family. It names nobody: who did how much of it is nobody's business (charter E12). */
 export interface FamilyQuestInfo {
   /** Week in which this quest came. It has no end and waits until the jar is full: never show it. */
   weekKey: string;
@@ -376,9 +377,7 @@ export interface FamilyQuestInfo {
   text: string;
   objective: Objective;
   progress: number;
-  byMember: Record<string, number>;
   rewards: Grant[];
-  claimedBy: string[];
 }
 
 export interface ReportDay {

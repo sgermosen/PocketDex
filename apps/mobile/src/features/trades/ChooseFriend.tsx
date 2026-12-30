@@ -169,7 +169,8 @@ function Choice({ creature, chosen, width, onPress }: ChoiceProps) {
           <Icon name="sign-check" size={20} color={accent.on} />
         </Animated.View>
       </Animated.View>
-      <Words kind="label" align="center" lines={2} aria-hidden>
+      {/* every species is one long word: in two lines it would be torn apart */}
+      <Words kind="label" align="center" lines={1} style={styles.name} aria-hidden>
         {name}
       </Words>
       <Words kind="label" color="soft" align="center" lines={1} aria-hidden>
@@ -184,6 +185,7 @@ const styles = StyleSheet.create({
   few: { justifyContent: 'center' },
   stay: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, paddingBottom: SPACE.small },
   words: { flexShrink: 1 },
+  name: { alignSelf: 'stretch' },
   choice: { alignItems: 'center', gap: 2, paddingTop: SPACE.small },
   ring: { borderWidth: 6 },
   tick: {

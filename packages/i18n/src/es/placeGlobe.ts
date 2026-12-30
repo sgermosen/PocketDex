@@ -16,7 +16,7 @@ export const placeGlobe = {
   leaves: {
     open: '¿Qué se envía?',
     title: 'Nunca el lugar de tu globo',
-    text: 'Para dibujar las calles, este teléfono pide a nuestro servidor cuadrados grandes del mapa, de unos 5 a 10 kilómetros de lado, sin nombre ni cuenta. Eso dice qué ciudad es, no qué calle. Una cuenta solo recibe un número del 0 al 63: dice qué criaturas son comunes ahí.',
+    text: 'Para dibujar las calles, este teléfono pide a nuestro servidor cuadrados grandes del mapa, de unos 5 a 10 kilómetros de lado, sin dar nombre ni cuenta. Eso dice qué ciudad es, no qué calle. Una cuenta solo recibe un número del 0 al 63: dice qué criaturas son comunes ahí.',
     more: 'Leer todo',
   },
 
@@ -31,10 +31,10 @@ export const placeGlobe = {
   town: {
     title: 'Buscar mi ciudad',
     denied: 'No pasa nada',
-    deniedText: 'Con tu ciudad basta. Escribe su nombre.',
+    deniedText: 'Con tu ciudad basta. Escribe su\u00a0nombre.',
     lost: 'Esta vez no',
     lostText: 'Este teléfono no sabe ahora mismo dónde está. Con tu ciudad basta.',
-    settings: 'Permitirlo en los ajustes',
+    settings: 'Permitirlo en ajustes',
     field: 'La ciudad, o una más grande cerca',
     quiet: 'La lista está en este teléfono. Nadie se entera de lo que buscas.',
     near: '{country}, cerca de {town}',
@@ -78,7 +78,7 @@ export const placeGlobe = {
   },
   enough: {
     title: 'Se queda donde estaba',
-    text: 'El globo ya se movió tres veces hoy. Mañana puede moverse otra vez.',
+    text: 'El globo ya se movió tres veces hoy. Mañana puede moverse otra\u00a0vez.',
   },
 
   code: {

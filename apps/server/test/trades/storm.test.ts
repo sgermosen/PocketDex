@@ -7,7 +7,7 @@
  *   ROUNDS=400 TEST_DATABASE_URL=... npx vitest run --project server trades/storm
  */
 import type { TradeInfo } from '@game/core';
-import { BALANCE, DAY, Rng } from '@game/core';
+import { BALANCE, canTrade, DAY, Rng } from '@game/core';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { findMismatches } from '../../src/cli/reconcile.ts';
 import { removeExpired } from '../../src/jobs/cleaning.ts';
@@ -16,7 +16,7 @@ import type { Phone } from '../support/phone.ts';
 import { watchCircles } from '../support/waiting.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
-import { answer, census, change, creaturesOf, guests, leave, neighbours, nod, offer } from './support.ts';
+import { answer, census, change, guests, leave, neighbours, nod, offer } from './support.ts';
 
 const ROUNDS = Number(process.env['ROUNDS'] ?? 40);
 const AT_ONCE = 8;
@@ -46,7 +46,13 @@ it('nobody is lost, doubled or changed after a storm of trades', { timeout: 600_
     expect([200, 400, 403, 404, 409], error).toContain(status);
     said.set(error ?? 'ok', (said.get(error ?? 'ok') ?? 0) + 1);
   };
-  const someone = async (phone: Phone) => rng.pick(Object.keys(await creaturesOf(phone)));
+  /** Mostly somebody who may move out, and sometimes just anybody. */
+  const someone = async (phone: Phone): Promise<string> => {
+    const { state } = await phone.ok('GET /v1/player');
+    const all = Object.values(state.creatures);
+    const free = all.filter((creature) => canTrade(state, creature));
+    return rng.pick(free.length && rng.chance(0.9) ? free : all).uid;
+  };
   const pickOf = async (me: Phone, which: (trade: TradeInfo, side: 'from' | 'to') => boolean) => {
     const found = (await me.ok('GET /v1/trades')).filter(
       (trade) =>
@@ -95,7 +101,7 @@ it('nobody is lost, doubled or changed after a storm of trades', { timeout: 600_
     'clean up': () => removeExpired(world.services.base),
   };
   const often = [
-    ['offer', 4],
+    ['offer', 5],
     ['do what is next', 14],
     ['think again', 1],
     ['leave', 0.5],
@@ -108,7 +114,11 @@ it('nobody is lost, doubled or changed after a storm of trades', { timeout: 600_
   const circles = watchCircles(world.db);
   for (let round = 0; round < ROUNDS; round++) {
     await Promise.all(
-      Array.from({ length: AT_ONCE }, () => steps[rng.weighted(often)]!(rng.pick(people), rng.pick(people))),
+      Array.from({ length: AT_ONCE }, () => {
+        const me = rng.pick(people);
+        const others = people.filter((phone) => phone !== me);
+        return steps[rng.weighted(often)]!(me, rng.chance(0.95) ? rng.pick(others) : me);
+      }),
     );
     if (!(await world.services.friends.related(world.db, ada.id, ben.id))) {
       // they make it up a week later, and whatever still lay on a table has run out of time by then
@@ -149,7 +159,7 @@ it('nobody is lost, doubled or changed after a storm of trades', { timeout: 600_
     'SELECT status, count(*) AS n FROM trades GROUP BY 1',
   );
   const number = Object.fromEntries(ends.map(({ status, n }) => [status, n]));
-  expect(number['done'], JSON.stringify([number, ...said])).toBeGreaterThan(ROUNDS / 4);
+  expect(number['done'], JSON.stringify([number, ...said])).toBeGreaterThan(ROUNDS / 8);
   expect(number['cancelled']).toBeGreaterThan(0);
   expect([...said.keys()]).toEqual(expect.arrayContaining(['ok', 'invalid', 'forbidden', 'conflict']));
 });

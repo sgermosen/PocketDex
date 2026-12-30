@@ -102,13 +102,13 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 
 ### E. Playing with others
 
-Friends, questions and gifts are built, trades and playing on several phones not yet. The rules below are the promise of the notice: build them like this.
+Friends, questions, gifts and trades are built, playing on several phones not yet. The rules below are the promise of the notice: build them like this.
 
 | Data | Why | Basis | Kept | Sees |
 |---|---|---|---|---|
 | Friends: which two players, who wants it, which grown-up said yes, when (`friendships`) | Only known families meet | C / P | Until somebody ends it. A yes that waits for the others: 90 days, on each side for itself | Both families that they are friends. Who said yes and when: only the own family, in the export. A request to which the grown-ups of whoever asks have not agreed yet: nobody else, also not in the export of the other family |
 | Questions to parents and their answer (`approvals`), day of the last mail about one (`accounts.asked_on`) | Consent for each friend and trade, at most one mail a day | C / P | 90 days after the answer. An open one goes with the request. The day: with the account | Parents |
-| Trades: two creatures without their names, state | Trade safely | C / P | 90 days after the end | Both sides, parents |
+| Trades (`trades`): which two players, a picture of both creatures without their names, the kind that somebody wishes for, both nods, the state, the day on which they moved | Trade safely, a few a day | C / P | 90 days after the end. What nobody finishes ends by itself after a week, and once more a week when grown-ups are asked | Both sides, parents: in the question and in the export. The other side sees the day, never the time |
 | Gifts: one of twelve fixed pictures, perhaps a treat, the day (`gifts`) | Joy | C / P | 90 days after it was opened. What nobody has opened waits, at most until the friendship ends | Both sides. Never at what time the other one plays |
 | Playing on several phones, picture messages there | One Cheer-Off | C / P | Only in memory, until it ends | Members |
 
@@ -189,7 +189,7 @@ above the 3 km² which [Google calls "approximate"](https://developer.android.co
 | Moves: 8 days, seeds: 30 days, codes: minutes to 72 hours, counters: up to 7 days | `removeExpired`, `removeOld` | Yes |
 | Orders: 10 years | `settlement.forgetOld` | Yes, if the tax adviser agrees |
 | Logins of colleagues: 8 hours. What they did: 24 months, and then who has left | `removeExpired`, `AUDIT_DAYS` in `jobs/cleaning.ts` | Yes |
-| Opened gifts, answered questions, requests that nobody has finished: 90 days | `CONTACT_DAYS` | Yes. Trades are not built yet |
+| Opened gifts, trades that are over, answered questions, requests that nobody has finished: 90 days | `CONTACT_DAYS` | Yes |
 | Logs: 7 days | The weekly line in the `crontab`, [DEPLOYMENT 6.3](../DEPLOYMENT.md#63-the-first-start): fresh containers, so the old lines are gone | Only if somebody has added this line. The checklist asks for it |
 
 COPPA wants a written rule like this one [inside the notice for parents](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.10). It is section 2 of our privacy notice.

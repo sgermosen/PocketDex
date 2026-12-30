@@ -19,6 +19,7 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] }) 
   const { status, role, problem } = useSession();
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [code, setCode] = useState<string | null>(params?.code ?? null);
+  const [byHand, setByHand] = useState(false);
   const { now, join, choose, forget } = useJoining();
 
   if (now.at === 'faces')
@@ -41,7 +42,7 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] }) 
   const back = status === 'guest' ? () => setAnswer(null) : null;
   if (step === 'grownUp')
     return (
-      <ReadCode back={back} onCode={asGrownUp}>
+      <ReadCode back={back} byHand={byHand} onByHand={setByHand} onCode={asGrownUp}>
         <Button
           label={t('pairing.join.have')}
           icon="lantern"
@@ -51,7 +52,8 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] }) 
         />
       </ReadCode>
     );
-  if (!code) return <ReadCode back={back} onCode={setCode} again={status !== 'guest'} />;
+  if (!code)
+    return <ReadCode back={back} byHand={byHand} onByHand={setByHand} onCode={setCode} again={status !== 'guest'} />;
   return (
     <IsItRight
       code={code}

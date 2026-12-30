@@ -82,13 +82,10 @@ export function familyNews(members: readonly Member[], content?: GameContent): A
 }
 
 /**
- * The quest of the family for somebody who looks at everybody at once. The members keep the order in which they come:
- * nobody is first here, and nobody last. null: there is none, or the content does not know it any more.
+ * The quest of the family for somebody who looks at everybody at once: how full the jar is, and never who did how much
+ * of it. null: there is none, or the content does not know it any more.
  */
-export function familyQuestInfo(
-  members: ReadonlyArray<Member & { id: string }>,
-  content: GameContent,
-): FamilyQuestInfo | null {
+export function familyQuestInfo(members: readonly Member[], content: GameContent): FamilyQuestInfo | null {
   const ahead = furthest(members);
   const quest = ahead?.family[0];
   const def = quest && content.questById.get(quest.id);
@@ -101,8 +98,6 @@ export function familyQuestInfo(
     text: def.text,
     objective: quest.objective,
     progress: full ? targetOf(quest.objective) : Math.floor(fullest),
-    byMember: Object.fromEntries(members.map(({ id }, i) => [id, Math.floor(shares[i]!)])),
     rewards: def.rewards,
-    claimedBy: members.filter((_, i) => quests[i]?.claimed).map(({ id }) => id),
   };
 }

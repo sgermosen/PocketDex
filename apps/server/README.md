@@ -157,6 +157,8 @@ These decisions are younger than some documents and task texts. They count.
 | Unseen | A request that waits for the grown-ups over there is not there for anybody here. It must not show in an order, a number, a limit, a day or an error either. `test/friends/attacks.test.ts` lets two children do the same at random, only one of them is asked in secret, and compares everything that both get |
 | Names | Words that a child typed never reach another family. A trade shows `offeredCreature(creature)`, a Cheer-Off team carries only species. One test for each |
 | How long | Gifts: 90 days after they were opened. Trades: 90 days after the end. Approvals: 90 days after the answer. Friends: until somebody ends it; a yes that waits for the others: 90 days, on each side for itself. Shared rooms: only in memory. Add the tables to `jobs/cleaning.ts`: [DATA_MAP](../../docs/legal/DATA_MAP.md), part E, is a promise |
+| A few a day | Counted in the own table, by `dayOf(guard, now)` of `services/guard.ts`: gifts and trades. Not in `player_days`: that book has a page only for days on which somebody has played, and gifts and trades also reach people who have not |
+| What was shown | Nobody moves who looks different from what the others have agreed to. A trade keeps the picture, `stillAsShown` in core compares it with the living one, and a `uid` alone is not enough: after a Glow-Up it is somebody else. A difference is no attack, because phones play offline |
 | Pressure | No countdown in a lobby, no "last chance", no message that a friend is waiting for a child. A grown-up may get a mail about an approval, at most one a day |
 
 ## Tests

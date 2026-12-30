@@ -12,8 +12,10 @@ import type { MaterialName } from '../look/materials.ts';
 import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
+import { movesOf } from '../moves.ts';
 import { size, turn } from '../place.ts';
 import { createSpring } from '../spring.ts';
+import { useCalm } from '../use-quality.ts';
 import type { Clip, ClipPlayer } from './clips.ts';
 import { createClipPlayer } from './clips.ts';
 import { Model } from './Model.tsx';
@@ -75,6 +77,7 @@ export function Body({
   const [broken, setBroken] = useState(false);
   const body = useRef<ViroNode>(null);
   const model = useRef<Viro3DObject>(null);
+  const { hop, wind } = movesOf(useCalm());
   const [spring] = useState(() => createSpring(190, 13));
   const [sway] = useState(() => createSpring(60, 5));
   const where = useRef(feet);
@@ -108,13 +111,13 @@ export function Body({
         show(TRICK_EFFECTS[trick]);
       },
       hearts: () => show(HEARTS),
-      hop: () => spring.push(4.5),
-      push: (strength) => sway.push(-170 * strength),
+      hop: () => spring.push(hop),
+      push: (strength) => sway.push(-wind * strength),
     };
     return () => {
       actor.current = null;
     };
-  }, [actor, player, spring, sway, height, tint]);
+  }, [actor, player, spring, sway, height, tint, hop, wind]);
 
   useEffect(
     () =>

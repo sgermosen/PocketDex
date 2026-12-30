@@ -1,3 +1,4 @@
+import { daypart } from '@game/core';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
@@ -22,6 +23,8 @@ import {
 } from '../../ui/index.ts';
 import { Meadow } from './Meadow.tsx';
 import { PictureButton } from './PictureButton.tsx';
+import type { Question } from './question.ts';
+import { questionAt } from './question.ts';
 import { Wings } from './Wings.tsx';
 
 /** Sentence 1 of the safety concept, one picture for each part. The pictures are for whoever cannot read it. */
@@ -38,13 +41,17 @@ const ASK_MS = FIRST_MS + EACH_MS * RULES.length;
 /** A phone without a voice for this language never says that it has finished. */
 const VOICE_MOST_MS = 9_000;
 /** Points that the question and its buttons will need, so that nothing jumps when they come. */
-const ANSWER = { walk: 188, late: 152 } as const;
+const ANSWER = { walk: 188, late: 152, early: 152 } as const;
 /** How often the door looks whether it has become late, or morning. */
 const LOOK_MS = 30_000;
 
-const isLate = (): boolean => useGame.getState().wouldRefuse({ type: 'outing.start', together: true }) === 'quietHours';
+const questionNow = (): Question =>
+  questionAt(
+    useGame.getState().wouldRefuse({ type: 'outing.start', together: true }) === 'quietHours',
+    daypart({ now: services.clock.now(), tz: services.clock.tz() }),
+  );
 
-/** Beat 7. The door opens. Both answers are good ones, and late in the evening nobody is asked at all. */
+/** Beat 7. The door opens. Both answers are good ones, and while the globe sleeps nobody is asked at all. */
 export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
   const t = useText();
   const { calm, readAloud, language } = useTheme();
@@ -54,13 +61,13 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
   const species = useGame((g) => (friend ? g.content.speciesById.get(friend.speciesId) : undefined));
   const missing = useStageMissing();
   const inFront = useInFront();
-  const [late, setLate] = useState(isLate);
+  const [question, setQuestion] = useState(questionNow);
   const [asks, setAsks] = useState(false);
 
   // whoever has read the text for grown-ups comes back later than they went
   useEffect(() => {
     if (!inFront) return;
-    const look = (): void => setLate(isLate());
+    const look = (): void => setQuestion(questionNow());
     look();
     const timer = setInterval(look, LOOK_MS);
     return () => clearInterval(timer);
@@ -96,10 +103,17 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
     };
   }, []);
 
+  const walk = (): void => {
+    const now = questionNow();
+    // it has struck eight while they looked for their shoes
+    if (now === 'walk') onLeave(true);
+    else setQuestion(now);
+  };
+  const night = question === 'late';
   const picture = height < 620 ? 40 : 54;
   return (
     <>
-      {missing ? <Meadow light={late ? 'night' : 'day'} /> : null}
+      {missing ? <Meadow light={night ? 'night' : 'day'} /> : null}
       <OnStage
         scene={
           friend
@@ -146,21 +160,18 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
                 <GrownUpLine text={t('onboarding.door.read')} />
               </Pressable>
             ) : null}
-            <View style={{ minHeight: late ? ANSWER.late : ANSWER.walk }}>
+            <View style={{ minHeight: ANSWER[question] }}>
               {asks ? (
                 <Animated.View entering={calm ? FadeIn.duration(200) : FadeInDown.duration(360)} style={styles.asks}>
-                  <Speaker
-                    face={late ? 'calm' : 'happy'}
-                    text={t(late ? 'onboarding.door.late' : 'onboarding.door.walk')}
-                  />
-                  {late ? (
+                  <Speaker face={question === 'walk' ? 'happy' : 'calm'} text={t(`onboarding.door.${question}`)} />
+                  {question !== 'walk' ? (
                     <Button
-                      label={t('onboarding.door.goodNight')}
-                      icon="moon"
+                      label={t(night ? 'onboarding.door.goodNight' : 'home.asleep.garden')}
+                      icon={night ? 'moon' : 'tab-garden'}
                       size="big"
                       wide
                       onPress={() => onLeave(false)}
-                      testID="door-good-night"
+                      testID={night ? 'door-good-night' : 'door-garden'}
                     />
                   ) : (
                     <View style={styles.buttons}>
@@ -175,7 +186,7 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
                         label={t('common.button.letsGo')}
                         icon="walk"
                         kind="primary"
-                        onPress={() => onLeave(true)}
+                        onPress={walk}
                         testID="door-lets-go"
                       />
                     </View>

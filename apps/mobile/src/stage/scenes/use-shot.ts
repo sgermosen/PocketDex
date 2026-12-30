@@ -9,6 +9,7 @@ import { rig, STILL } from '../camera/rig.ts';
 import type { Margins, Screen, Shot } from '../camera/shots.ts';
 import { fitDistance } from '../camera/shots.ts';
 import { director } from '../director.ts';
+import { movesOf } from '../moves.ts';
 import { screenStore } from '../screen.ts';
 import { useCalm } from '../use-quality.ts';
 
@@ -27,11 +28,9 @@ export const useFit = (width: number, height: number, fov: number, share = 0.8):
   return fitDistance({ width, height }, fov, screen, margins, share);
 };
 
-const COME_IN = 0.34;
-const FOLLOW = 0.2;
-
 export function useShot(home: Shot, limits: Limits = STILL, from: Partial<Shot> = {}): void {
   const calm = useCalm();
+  const { comeIn, follow } = movesOf(calm);
   const width = useStore(screenStore, (screen) => screen.width);
   const last = useRef(width);
   const wish = useRef(home);
@@ -45,7 +44,7 @@ export function useShot(home: Shot, limits: Limits = STILL, from: Partial<Shot> 
     );
     const come = (): void => {
       open.current = true;
-      rig.aim(wish.current, COME_IN);
+      rig.aim(wish.current, comeIn);
     };
     if (director.store.getState().phase === 'open') come();
     return director.store.subscribe(({ phase }) => {
@@ -58,7 +57,7 @@ export function useShot(home: Shot, limits: Limits = STILL, from: Partial<Shot> 
     const turned = last.current !== width;
     last.current = width;
     if (!open.current) return;
-    rig.aim(wish.current, FOLLOW);
+    rig.aim(wish.current, follow);
     if (turned) rig.arrive();
-  }, [x, y, z, yaw, pitch, distance, fov, width]);
+  }, [x, y, z, yaw, pitch, distance, fov, width, follow]);
 }
