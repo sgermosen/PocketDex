@@ -1,8 +1,9 @@
 import { dayKey } from '@game/core';
 import type { Translator } from '@game/i18n';
 import { StyleSheet, View } from 'react-native';
+import brand from '../../../../../brand.json';
 import type { SessionStore } from '../../contracts/state.ts';
-import { nav } from '../../nav/index.ts';
+import { nav, openOutside } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useSession } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
@@ -42,9 +43,18 @@ function say(t: Translator, news: News, { approvals, deleteAfter }: SessionStore
         onPress: () => nav.push('account', { step: 'manage' }),
       };
     case 'suspended':
-      return { icon: 'account', title: problemText(t, 'suspended') };
+      return {
+        icon: 'envelope',
+        title: problemText(t, 'suspended'),
+        onPress: () => void openOutside(`mailto:${brand.supportEmail}`),
+      };
     case 'expired':
-      return { icon: 'phone', title: problemText(t, 'expired'), onPress: () => nav.push('account') };
+      return {
+        icon: 'phone',
+        title: problemText(t, 'expired'),
+        text: t('parents.news.expiredText'),
+        onPress: () => nav.push('account'),
+      };
   }
 }
 

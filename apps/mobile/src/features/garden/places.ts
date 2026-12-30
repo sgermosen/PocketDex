@@ -56,7 +56,9 @@ export interface Seat extends Point {
   /** Degrees. Nobody sticks stickers on a wall quite straight. */
   turn: number;
 }
-const BIGGEST = 116;
+/** Whoever lives here alone fills the meadow all the same. On a tablet everybody is larger. */
+const biggest = (count: number, width: number): number =>
+  (count === 1 ? 184 : count === 2 ? 140 : 116) * (width > 500 ? 1.4 : 1);
 const GAP = 10;
 /** How much of a row the next one covers: they stand behind each other, as for a family photo. */
 const OVERLAP = 0.1;
@@ -68,7 +70,7 @@ export function familyPhoto(count: number, { width, height }: Box): Seat[] {
   const sizeWith = (columns: number): number => {
     const rows = Math.ceil(count / columns);
     const wide = (width - GAP * (columns - 1)) / (columns + (rows > 1 && count > 2 ? 0.1 : 0));
-    return Math.min(BIGGEST, wide, height / (rows - (rows - 1) * OVERLAP + 0.12));
+    return Math.min(biggest(count, width), wide, height / (rows - (rows - 1) * OVERLAP + 0.12));
   };
   const columns = [1, 2, 3, 4].reduce((best, one) => (sizeWith(one) > sizeWith(best) + 1 ? one : best));
   const size = Math.max(0, sizeWith(columns));

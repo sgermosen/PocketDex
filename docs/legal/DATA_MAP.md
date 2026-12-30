@@ -154,7 +154,7 @@ A guest, also a child, causes only these. None of them carries a name, a device 
 |---|---|---|
 | News and switches, `GET /v1/live` | That somebody, somewhere, opened the game | Time and shortened address |
 | 3D figures, `/v1/assets` | Which globe or festival somebody plays | Same, without the name of the file |
-| Map, `GET /v1/atlas/12/x/y` | One square with sides of 5 to 10 km (4 to 5 km in the far north) | **Time only.** No address and no square, neither at the front door nor in the server |
+| Map, `GET /v1/atlas/12/x/y` | When the globe is placed, afterwards **once a day** on days on which the app is opened: one square with sides of 5 to 10 km (4 to 5 km in the far north) | **Time only.** No address and no square, neither at the front door nor in the server. A place that a grown-up has marked as "not safe" stays on the phone |
 
 **Four squares at once?** That happens near a corner of the squares and says more: the globe lies within 2 km of this corner. Even then the area is 4 x 4 km. That is
 above the 3 km² which [Google calls "approximate"](https://developer.android.com/privacy-and-security/declare-data-use).

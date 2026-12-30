@@ -10,7 +10,13 @@ const ALL: { also: Size[] } = { also: ['small', 'tablet'] };
 const FAMILY = ['snoozle', 'soxolo', 'mallowink', 'plumpo', 'fortling', 'grandoze', 'pillowatt'];
 
 const garden = (game: Game) => game.do((g) => g.nav.reset('garden'));
-const id = (game: Game, name: string) => game.page.getByTestId(name);
+/** While one garden goes and the next one comes both are there for a moment. */
+const id = (game: Game, name: string) => game.page.getByTestId(name).last();
+/** A small finger drums. Not dblclick(): in a browser that marks the words. */
+const drum = async (game: Game, name: string): Promise<void> => {
+  const { x, y, width, height } = (await id(game, name).boundingBox())!;
+  for (let i = 0; i < 3; i++) await game.page.mouse.click(x + width / 2, y + height / 2);
+};
 const seeds = (game: Game, qty: number, item = 'seed-small') =>
   game.do((g, grant) => void g.give([{ type: 'item', ...grant }]), { id: item, qty });
 /** One more pot is a present of the journey or of the stall. */
@@ -100,8 +106,8 @@ test('a child plants, walks, opens and visits: every step is the big button', as
   await expect(game.text(/^Somebody of these/)).not.toHaveText(words!);
   await id(game, 'choose-seed-small').click();
   // a small finger drums: one seed is planted, and nobody goes for a walk by accident
-  await id(game, 'plant').dblclick();
-  await expect(id(game, 'left')).toHaveText('Another 800 m');
+  await drum(game, 'plant');
+  await expect(id(game, 'left')).toHaveText(/^Another 800\sm$/);
   await game.settled();
   await game.at('garden');
   await game.picture('planted', ALL);
@@ -122,7 +128,7 @@ test('a child plants, walks, opens and visits: every step is the big button', as
   const left = await leftIn(game);
   expect(left).toBeLessThan(500);
   await garden(game);
-  await expect(id(game, 'pot-1')).toHaveAttribute('aria-label', /^Dream pot, another \d+ m$/);
+  await expect(id(game, 'pot-1')).toHaveAttribute('aria-label', /^Dream pot, another \d+\sm$/);
   await game.do((g) => void g.run({ type: 'outing.end' }));
 });
 
@@ -141,7 +147,7 @@ test('a ready pot waits, and whoever was inside says hello', async ({ game }) =>
   await game.picture('ready', ALL);
 
   // drumming opens it once and skips nothing
-  await id(game, 'step-open').dblclick();
+  await drum(game, 'step-open');
   await expect(id(game, 'newcomer')).toContainText('Grandoze');
   await expect(id(game, 'newcomer')).toContainText('A new page in your album');
   await expect(id(game, 'hello')).toHaveAttribute('aria-label', 'Hello, Grandoze!');
@@ -170,7 +176,7 @@ test('four pots: empty, growing, nearly there and ready, for both hands', async 
   await seeds(game, 1);
   await grow(game, [null, 380, 12, 0]);
   await garden(game);
-  await expect(id(game, 'pot-3')).toHaveAttribute('aria-label', 'Dream pot, another 12 m');
+  await expect(id(game, 'pot-3')).toHaveAttribute('aria-label', /^Dream pot, another 12\sm$/);
   await game.settled(4_000);
   await game.picture('four-pots', ALL);
   await game.do((g) => g.stores.device.getState().change({ leftHanded: true, bigButtons: true }));
@@ -178,7 +184,7 @@ test('four pots: empty, growing, nearly there and ready, for both hands', async 
   await game.do((g) => g.stores.device.getState().change({ leftHanded: false, bigButtons: false }));
 
   await id(game, 'pot-2').click();
-  await expect(id(game, 'left')).toHaveText('Another 380 m');
+  await expect(id(game, 'left')).toHaveText(/^Another 380\sm$/);
   await expect(game.text('The pot counts your steps outside, not the sofa.')).toBeVisible();
   await game.picture('growing', ALL);
   // legs that need rest: no word about the sofa
@@ -202,7 +208,7 @@ test('a seed with a name on it shows who sleeps inside', async ({ game }) => {
   await expect(game.text('Soxolo is asleep inside.')).toBeVisible();
   await game.picture('named', ALL);
   await id(game, 'plant').click();
-  await expect(id(game, 'left')).toHaveText('Another 800 m');
+  await expect(id(game, 'left')).toHaveText(/^Another 800\sm$/);
   await expect(game.text('Soxolo is asleep inside.')).toBeVisible();
 });
 
