@@ -7,6 +7,9 @@ import type { V3 } from '../math.ts';
 import { clamp, mix } from '../math.ts';
 import { LITTLE_STANDS } from './flight.ts';
 
+/** From here somebody who waits is seen out of the Mist, and from there nobody is any more. */
+export const PEEK_M = 85;
+export const HIDE_M = 100;
 export const FOLLOW_M = 27;
 export const FOLLOW_ZOOM: [near: number, far: number] = [0.42, 2.25];
 const FOLLOW_FOV = 52;
