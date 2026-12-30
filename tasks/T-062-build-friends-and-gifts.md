@@ -82,12 +82,12 @@ strangers, and nobody ever has to answer. Every sentence here is written for som
     that is high and has nothing else on it.
 
 ## Where it stands
-2026-12-30, 10:45 UTC (page 2026-12-29-a, lane "friends"). Both screens are complete.
+2026-12-30, 12:10 UTC (page 2026-12-29-a, lane "friends"). Both screens are complete, and every remark from outside is repaired.
 
 **Works and was looked at** in both languages, on a small phone, a phone and a tablet, on the common Android phones of 360 points, and with letters of 1.3, 1.4 and 2.0: the page of the friends with nobody, few and many; letters and their trays; a friend, and the end of it; guest and unconfirmed
 address; the rules; the scanner and its refusals; the code by hand; a parcel that arrives, is shaken, opened and read; the big box; giving in three pages with every refusal; the longest invented names.
-**Played with two families** in the browser, against the real server, with the newest state: all six tests of `e2e/friends.spec.ts` and all five of `e2e/gifts.spec.ts` (in parts, 09:26 to 10:08), all four of `e2e/scanner.spec.ts` (08:03, because `ScanWindow.tsx` has changed). `features/friends` is green.
-**Tried as other people** (`everybody` with these two screens, once more with the newest state from 10:36 to 10:40): large letters in both languages, ears only, calm, one hand with big buttons, without colours, a quick finger, a folded phone.
+**Played with two families** in the browser, against the real server, with the newest state: all seven tests of `e2e/friends.spec.ts` (in parts, 11:36 to 12:15), all six of `e2e/gifts.spec.ts` (11:22 to 11:26), and of `e2e/scanner.spec.ts` the two about the camera (11:39; the two about texts 08:03). `ScanWindow.tsx` has changed: the tests of T-061 and T-071 that lock a camera still pass (12:05). `features/friends` is green.
+**Tried as other people** (`everybody` with these two screens, 10:36 to 10:40): large letters in both languages, ears only, calm, one hand with big buttons, without colours, a quick finger, a folded phone. Once more with the newest state at 12:03: large letters in both languages, the most common phone, one hand, ears only.
 **Laid out a second time as a real phone does it** (`unlikeOnAPhone`, 10:12 to 10:31): every state of both screens, on 320 points with letters of 2 and on 360 with usual ones, and the longest names. Nothing is wrong there; the one place that differs is explained in T-271.
 **Release checklist:** 6.1 and 6.4 are played there with two and three phones, 6.3 is what the page offers (twelve pictures and a treat, nothing to type), 6.2 is proved by the server tests of T-080 (`test/friends/gifts.test.ts`, "Zebra123" and "Quagga456").
 **The documents** say that friends and gifts exist: `STORE_FORMS.md`, `SAFETY_CONCEPT.md` section 3, `docs/store/README.md`, `docs/UX_BLUEPRINT.md` section 10; the new shared parts stand in `docs/guides/ADD_A_SCREEN.md`.
@@ -105,7 +105,11 @@ address; the rules; the scanner and its refusals; the code by hand; a parcel tha
 - A letter is a low row on the page and opens a page of its own, with the picture of its way: who has said yes, and who decides now. *Take it back* is there. With a button in each row one letter was 150 points high and pushed the friends out of sight.
 - Friends sit as faces in a grid, not in rows: pictures first, twelve people on a page instead of four, and one touch opens the page of a friend.
 - A no takes the letter away on both phones, without a word (T-080 decided it: *no*, *take it back* and *end it* are one and the same for the server). The page of a letter therefore closes by itself as soon as somebody has answered: after a yes, a late touch on *Take it back* would have ended the new friendship.
-- *Yes, please* and *No, thanks* have the same kind and the same size: a no is as fine as a yes, and nothing pulls to one side. The question says what a yes means: *"Would like to be friends. Do you know each other?"*
+- *Yes, please* and *No, thanks* have the same kind and the same size: a no is as fine as a yes, and nothing pulls to one side. The question says what a yes means: *"Would like to be friends. Do you know each other?"* On every phone they stand below each other, on a tablet side by side:
+  one line each needs 440 points beside each other (`SIDE_BY_SIDE` in `Asking.tsx`), and no phone has them. Both are seen without scrolling on seven sizes with letters of 1 to 2 (measured 11:43 to 11:54). Before, they lay behind *Find somebody you know* on 320 x 568 with letters of 1.15 to 1.3.
+- **A yes on the phone of a grown-up** needs the question for grown-ups: before *Yes, please*, and before the letter to somebody whose picture was scanned. That yes counts at once, and a child often has this phone in its hands. The phone of a child asks nothing, because its grown-up is asked anyway;
+  a no, *Take it back* and an end are free everywhere. The same letter is not asked about twice when the postman was asleep. Whoever closes the question reads *This one is for your grown-up. Call them over!*, and the button is the teacup with *Ask your grown-up*, not *Try again*: nothing went wrong.
+- **A parcel with a picture that this version does not know** (from a newer one) is not shown (`lyingThere` in `gifts.ts`). It stays with the server until the phone has the next version: opened now, nobody would ever see what it says. Before 11:17 it made the page stumble.
 - Nobody at the table yet: three pictures (camera, teacup, two friends) tell the way instead of a sentence about emptiness.
 - The rules begin with the first rule. The line with the day of the text stands at the end: it is for grown-ups who look for it.
 - Below the window of the scanner another phone rises again and again, with the page and the QR picture on it: a child who cannot read sees what has to be held where. *Try again* and *A grown-up can type the code* stay at the bottom, also on a small phone.
@@ -119,7 +123,7 @@ address; the rules; the scanner and its refusals; the code by hand; a parcel tha
 - **A second touch never does something that nobody has seen:** each screen here has pages that take each other's place, and *Only the picture* (which sends the parcel) lies where *Next* was. `<FirstMoments key={page}>` at the end of `GiveGift`, `OpenParcel`, `FindFriend`, `FriendsScreen` and `ChildFriends` catches
   what a quick or trembling finger does in the first 0.4 seconds. `tremble()` in `e2e/support/tremble.ts` plays such a hand.
   **For everybody:** the page below a question that has just been answered rests as well (`BetweenScreens` in `nav/Screens.tsx`). On phones of 320 x 568 and 360 x 640 *Send a gift* lies below *Stay friends*, and the second touch opened the parcels (measured; played in `e2e/friends.spec.ts`).
-- **With very large letters on a small phone** *Find somebody you know* moves to the end of the page while somebody asks (`ROOM_FOR_BOTH` in `FriendsScreen.tsx`): at the bottom it lay over the two answers.
+- **With larger letters on a small phone** *Find somebody you know* moves to the end of the page while somebody asks (`ROOM_FOR_BOTH` in `FriendsScreen.tsx`, 500 points counted in the letters of the owner): at the bottom it lay over the two answers.
 - **A name is said once.** Where it stands beside the face, the face has none for the ear (`<KeeperMedallion label="">`).
 - **Questions stay in the order in which they came** (`sorted` in `friends.ts`; the server tells them in this order), everybody else sits by name: a new question that pushes the first one down would get a *Yes, please* that was meant for somebody else.
 - **Whoever asks comes first:** while a question waits on the page, *Find somebody you know* is paper-coloured. A page has only one next step.
@@ -131,7 +135,7 @@ address; the rules; the scanner and its refusals; the code by hand; a parcel tha
 - **For everybody:** a `<LongList>` above a footer now runs out softly at its lower edge, as a page does (`ui/surfaces/room.ts`, `Page.tsx`, `LongList.tsx`). Before, faces and cards were cut hard there; this also concerns `garden/Everybody.tsx` and `match/TeamTable.tsx`. The window of the scanner takes half of
   the screen on a tablet, before it was a stamp of 320 points there.
 - The tag of a parcel hangs **in front of** the picture of the inside, and a refusal takes the place of the line below the parcel, so nothing jumps.
-- On a phone lower than 640 points (`isLow`) the parcel, the satchel and long words are smaller: the treat must never be cut, because it is what a child looks for.
+- On a phone lower than 640 points (`isLow`) the parcel, the satchel and long words are smaller, and the name below them grows by a quarter at most: the treat must never be cut, because it is what a child looks for. Measured 11:16 to 11:22 with letters of 1, 1.3 and 2: nothing of it is cut on 320 x 568 and 360 x 640.
 - On the scanner page *Try again* takes the place of *A grown-up can type the code* while there is something to try again: the code was read already, and typing it finds no answer either.
 - Four parts moved into the interface kit because trades need them as well: `<MarkedFace>` (a face with a small sign), `useSaid` (a question that is read aloud), `<Trouble>` (a list that did not come, with *Try again*), `<Note>` (why something was not possible).
 
@@ -142,14 +146,18 @@ an end (T-104, last remarks). `style={{ lineHeight: 17 }}` on that `<Words>` is 
 
 **Seen from outside** (2026-12-30-a, 10:18 UTC, the complete run 52718295866 on GitHub): `gifts.spec.ts:43` *a parcel is packed on one phone and shaken open on the other* needed more than its 450 seconds there (150 with the patience of a slow machine, two phones and many pictures at once), and the browser was closed in the middle of a picture.
 Two tests of half the length are better than a larger number: the packing with its pictures, and the opening, which begins with a parcel that the server has already.
+**Repaired** 11:12: there are two now, 36 and 31 seconds here. Why it was so slow there: a switch of the browser let SwiftShader draw every page (T-268, "Seen from outside"). It is out of `e2e/playwright.config.ts` since 10:56.
 
 **Seen from outside** (2026-12-29-a, 10:53 UTC, from the builder of T-061): `services/scanner/ScanWindow.tsx`, about line 137: when the camera is `unavailable` or `stuck`, the hint for a working one (*hold it above the picture*) still stands below the shut window.
+**Repaired** 11:29, also for a camera that is locked. `ScanWindow` has a new `said`: what came of the last code. It takes the place of the hint and stays, whatever the camera does. The place below the window is always there, so nothing jumps.
 
 **Seen from outside** (2026-12-30-a, 11:12 UTC, from the look at everything that protects a child), please before you say `done`: **on the phone of a grown-up, a yes to another family is a matter for the question for grown-ups.** A child often has that phone in its hand, and a yes given there is the yes of the grown-up. So `askOnce()` before
 `POST /v1/friends/:id/accept` in `Asking.tsx`, and before the first `POST /v1/friends` in `FindFriend.tsx`, also after a scan, as it is already there for a typed code. On the phone of a child nothing changes, because the grown-up is asked anyway. A no, taking back and ending stay free. One test: without the answer nothing leaves the phone.
 Smaller, in `services/scanner/ScanWindow.tsx`: the button to the settings of the phone (camera refused) asks first when the profile is the one of a child.
+**Repaired** 11:29, all of it: `answer` in `Asking.tsx`, `mayGo` in `FindFriend.tsx`, `unlock` in `ScanWindow.tsx`. Played in `e2e/friends.spec.ts` (*a yes on the phone of a grown-up needs the grown-up*) and `e2e/scanner.spec.ts`. See *A yes on the phone of a grown-up* under *Decisions*.
 
 **Seen from outside** (2026-12-30-a, 11:25 UTC, `npm run e2e -- everybody -g "most common phone"`, 360 points and letters of 1.3): in `features/friends/Asking.tsx:59` the two answers lie side by side from 360 points on, so *Sí, por favor* needs three lines there. `useCrowded()` does not help (277 points). `width / fontScale < 360` would put them below each other.
+**Repaired** 11:41, and further: they stand below each other on every phone now, see *Yes, please* under *Decisions*.
 
 **Seen from outside** (2026-12-29-a, 11:40 UTC, from the look at T-061): in `services/scanner/ScanWindow.tsx` `share` counts the whole height of the phone. A cheap Android phone has 360 x 640 points and a closed one that folds 400 x 640, and the bars at both ends take 48 to 72 of them. With two buttons at the lower edge (a grown-up who joins a
 family) the window is 288 points high there, and the sentence below it, *This is the code from before*, lies behind the buttons. `share(height - top - bottom)` with `useSafeAreaInsets()` makes it 243: tried with a window of 639 points, and the sentence stands free in all four states. On an iPhone SE (667, one bar of 20) nothing changes.

@@ -255,7 +255,9 @@ test('during a festival the board leads to its poster', async ({ game }) => {
   await game.at('quests');
 });
 
-test('after a flight to the west the board knows the festivals of the game, not those of the clock', async ({ game }) => {
+test('after a flight to the west the board knows the festivals of the game, not those of the clock', async ({
+  game,
+}) => {
   await game.open({ age: 'kid' });
   const door = game.page.getByTestId('screen-quests').getByTestId('festival');
   await game.do((g) => g.setTime('2028-01-07T23:20+01:00'));

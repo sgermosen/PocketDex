@@ -33,9 +33,6 @@ export const PACE = {
   found: 1_100,
   /** The charm is lifted, then its game begins. */
   chosen: 650,
-  /**
-   * So long everybody sees why it helped, and who comes along, before a touch leads on. A game and a ribbon end in the middle of a touch, and
-   * the fingers of a child go on for a while.
-   */
+  /** From here on a touch leads on from the reason why it helped. A game ends in the middle of its touches, and fingers go on for a while. */
   seen: 1_200,
 } as const;

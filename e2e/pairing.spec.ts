@@ -561,17 +561,19 @@ test('nobody asks for a grown-up while the other phone reads the code', async ({
   await mum.at('globe');
 });
 
-test('a child who cannot read hears the question about the two faces', async ({ game: kid, anotherPhone }) => {
+test('a child who cannot read hears the question about the two faces, and stays who it is until it answers', async ({
+  game: kid,
+  anotherPhone,
+}) => {
   test.setTimeout(150_000);
   const spoken = await hear(kid);
   await kid.open({ age: 'little' });
-  await kid.do(
-    (g, avatar) => {
-      g.run({ type: 'profile.update', patch: { avatar } });
-      g.stores.device.getState().change({ readAloud: false });
-    },
-    { ...DEFAULT_AVATAR, hair: 'curly' as const },
-  );
+  const curls = { ...DEFAULT_AVATAR, hair: 'curly' as const };
+  await kid.do((g, avatar) => {
+    g.run({ type: 'profile.update', patch: { avatar } });
+    g.stores.device.getState().change({ readAloud: false });
+  }, curls);
+  const { nickname: before } = (await kid.state()).player.profile;
   const mum = await anotherPhone();
   await signUp(mum);
   const { code } = await addKid(mum, { ageBand: 'little' });
@@ -580,6 +582,11 @@ test('a child who cannot read hears the question about the two faces', async ({ 
   await touch(kid, 'pairing-yes');
   await isSeen(kid, 'Who do you want to be?');
   await expect.poll(async () => (await spoken()).at(-1)).toBe('Who do you want to be?');
+
+  // a battery is empty right now
+  await kid.reopen();
+  await kid.at('globe');
+  expect((await kid.state()).player).toMatchObject({ guest: false, profile: { nickname: before, avatar: curls } });
 });
 
 test('a code gets old without any hurry, and a new one is one touch away', async ({ game, anotherPhone }) => {
@@ -779,6 +786,7 @@ test('two people with weak eyes find each other: the largest letters and big but
   await fits(mum, 'the code');
   const code = await readAloud(mum);
   expect(await throughCamera(mum)).toBe(link(code));
+  const { nickname: name, avatar } = (await children(mum))[0]!;
 
   const kid = await anotherPhone({ age: 'kid', ...eyes });
   await help(kid);
@@ -818,7 +826,8 @@ test('two people with weak eyes find each other: the largest letters and big but
   await fits(kid, 'two faces');
   await kid.picture('large-faces', { languages: ['es'] });
   await touch(kid, 'pairing-theirs');
-  await isSeen(kid, /^Hello, /);
+  await isSeen(kid, `Hello, ${name}!`);
+  expect((await kid.state()).player.profile).toMatchObject({ nickname: name, avatar });
   await expect(at(mum, 'pairing-here')).toBeVisible();
   await fits(mum, 'somebody is here');
   await touch(mum, 'done');

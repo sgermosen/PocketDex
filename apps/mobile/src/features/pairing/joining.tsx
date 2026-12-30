@@ -51,14 +51,20 @@ export function useJoining(): Joiner {
       const theirs: Face = { nickname: profile.nickname, avatar: profile.avatar };
       // a guest is still here when the connection broke in between: then the player of the table comes later, by itself
       const asks = mine && !guest && useSession.getState().problem !== 'importRefused' && !sameFace(mine, theirs);
-      if (asks) setNow({ at: 'faces', mine, theirs });
-      else await sitDown();
+      if (!asks) return sitDown();
+      // until somebody has answered: the app may be closed on this page, and no dice ever finds a lost name again
+      become(mine);
+      setNow({ at: 'faces', mine, theirs });
     },
     async choose(face) {
-      useGame.getState().run({ type: 'profile.update', patch: { nickname: face.nickname, avatar: face.avatar } });
+      become(face);
       await sitDown();
     },
   };
+}
+
+function become({ nickname, avatar }: Face): void {
+  useGame.getState().run({ type: 'profile.update', patch: { nickname, avatar } });
 }
 
 /** The rooms of the grown-ups close, the phone goes back to the child, and the game says hello. */
