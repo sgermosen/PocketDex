@@ -102,6 +102,21 @@ export const busiest = (top: string): string =>
     .join(', ');
 const busy = (): string => busiest(ask(`top -H -b -q -n 2 -d 3 -m ${BUSIEST} -s 1 -o %CPU,CMD,NAME`));
 
+/** From everything that Android knows about its sensors: who listens to the pushes and how often, and the last pushes. */
+export function pushes(sensors: string, app: string): string[] {
+  const lines = sensors.split('\n').map((line) => line.trim());
+  const felt: string[] = [];
+  let ours = false;
+  for (const line of lines) {
+    if (/: last \d+ events$/.test(line)) ours = /accelerometer/i.test(line);
+    else if (ours && /^\d+ \(/.test(line)) felt.push(line);
+  }
+  return [
+    ...lines.filter((line) => line.includes(app) && line.includes('samplingPeriod')).slice(0, 8),
+    ...felt.slice(-12),
+  ];
+}
+
 export function phone(apk: string): RealPhone {
   answers();
   if (!turnTheClock(wakingPlace(new Date()))) console.log('  this phone keeps its own time');
@@ -124,6 +139,7 @@ export function phone(apk: string): RealPhone {
     back: () => void adb('shell', 'input', 'keyevent', '4'),
     photo: () => execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e9 }),
     busy,
+    felt: () => pushes(ask('dumpsys sensorservice'), app),
     gone: () => !isThere(5),
     // whoever listens to this phone at the moment is cut off
     copies() {

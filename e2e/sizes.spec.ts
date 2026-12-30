@@ -70,6 +70,7 @@ for (const [who, phone, kind] of [
       test.setTimeout(420_000);
       mkdirSync(SHOTS, { recursive: true });
       const screens = wanted(mine, test.info().title);
+      expect(screens, 'nothing would be looked at').not.toEqual([]);
       await sameDice(game);
       const told = await visit(game, screens, phone, `${kind}.told`);
       await loseSizes(game);

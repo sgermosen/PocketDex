@@ -39,7 +39,7 @@ import { EncounterCast } from '../scenes/EncounterCast.tsx';
 import { useCue } from '../scenes/use-cue.ts';
 import { useQuality } from '../use-quality.ts';
 import type { Spot } from './floor.ts';
-import { arcOf, fromPlace } from './floor.ts';
+import { arcOf, floatTo, fromPlace } from './floor.ts';
 import { room, roomStore } from './room.ts';
 import { TableGlobe, TableMap } from './TableGlobe.tsx';
 
@@ -205,12 +205,12 @@ function Place({ spot }: { spot: Spot }) {
         shadowCastingBitMask={0}
         {...(tabletop ? { ignoreEventHandling: true } : { onClick: (at) => comeHere(at as V3) })}
       />
-      {mode ? <Guests mode={mode} middle={middle} floor={spot.position[1]} distance={distance} /> : null}
+      {mode ? <Guests mode={mode} middle={middle} spot={spot} distance={distance} /> : null}
     </>
   );
 }
 
-function Guests({ mode, ...where }: { mode: ArMode; middle: Pose2; floor: number; distance: number }) {
+function Guests({ mode, ...where }: { mode: ArMode; middle: Pose2; spot: Spot; distance: number }) {
   switch (mode.mode) {
     case 'encounter':
       return <Encounter key={mode.creature.key} mode={mode} {...where} />;
@@ -226,12 +226,18 @@ const LEAVES: EncounterCastProps['leaveTo'] = { x: 0.7, z: -1.75, yaw: 158, afte
 
 interface Where {
   middle: Pose2;
-  floor: number;
+  spot: Spot;
 }
-function Encounter({ mode, middle, floor }: Where & { mode: Extract<ArMode, { mode: 'encounter' }> }) {
+function Encounter({ mode, middle, spot }: Where & { mode: Extract<ArMode, { mode: 'encounter' }> }) {
   const { creature, mist, charm } = mode;
   const height = trueHeight(creature);
   useShared([{ creature, height }]);
+  const floor = spot.position[1];
+  const floats = useCallback(
+    (from: Readonly<Pose2>): V3 =>
+      floatTo(from, { ...fromPlace(spot, cameraNow.position), y: cameraNow.position[1] - floor }, height),
+    [spot, floor, height],
+  );
   return (
     <>
       <EncounterCast
@@ -243,6 +249,7 @@ function Encounter({ mode, middle, floor }: Where & { mode: Extract<ArMode, { mo
         at={middle}
         floor={floor}
         leaveTo={LEAVES}
+        floats={floats}
         onReady={() => arrive({ creature, height })}
       />
       <Touch creature={creature} height={height} />
@@ -292,10 +299,7 @@ interface Guest {
   creature: StageCreature;
   height: number;
 }
-const feetOf = ({ creature }: Guest): V3 => {
-  const at = castMember(creature.key)?.pilot.at;
-  return at ? [at.x, 0, at.z] : [0, 0, 0];
-};
+const feetOf = ({ creature }: Guest): V3 => castMember(creature.key)?.feet() ?? [0, 0, 0];
 /** Somebody does not simply appear on a carpet: a puff of Mist, and there it is, with a little hop. */
 function arrive(guest: Guest): void {
   burst({ recipe: MIST_PUFF, at: feetOf(guest), height: guest.height });
@@ -317,8 +321,8 @@ function Touch({ creature: { key }, height }: Guest) {
   useEffect(
     () =>
       loop.onFrame(() => {
-        const at = castMember(key)?.pilot.at;
-        if (at) place(node, [at.x, height * 0.5, at.z]);
+        const feet = castMember(key)?.feet();
+        if (feet) place(node, [feet[0], feet[1] + height * 0.5, feet[2]]);
       }),
     [key, height],
   );

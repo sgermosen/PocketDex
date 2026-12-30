@@ -155,6 +155,29 @@ export function fromPlace({ position, yaw }: Spot, [x, , z]: V3): { x: number; z
   return { x: dx * Math.cos(a) - dz * Math.sin(a), z: dx * Math.sin(a) + dz * Math.cos(a) };
 }
 
+/** How near somebody comes in the air for its great moment, and how far above the middle of the picture. Nobody runs into the phone. */
+const NEAR = 0.62;
+const NEAREST_M = 1;
+const ABOVE = (9 * Math.PI) / 180;
+const HIGHEST_M = 0.9;
+/**
+ * A friend in its true size is small on a carpet two metres away. Where it floats so that a family sees it large, above the card that comes
+ * then. Both places are seen from the spot; the phone's `y` is its height above the floor.
+ */
+export function floatTo(
+  friend: { x: number; z: number },
+  phone: { x: number; y: number; z: number },
+  height: number,
+): V3 {
+  const away = Math.hypot(phone.x - friend.x, phone.z - friend.z);
+  const near = Math.min(away, Math.max(NEAREST_M, away * NEAR));
+  const middle = height / 2;
+  const down = Math.atan2(phone.y - middle, away) - ABOVE;
+  const up = clamp(phone.y - near * Math.tan(down) - middle, 0.05, HIGHEST_M);
+  const share = away > 0.01 ? 1 - near / away : 0;
+  return [friend.x + (phone.x - friend.x) * share, up, friend.z + (phone.z - friend.z) * share];
+}
+
 /** Friends stand this far from each other when there is room. */
 const GAP = 0.12;
 /** Metres that an upright phone sees from left to right, one metre away. A little less, for the edge. */

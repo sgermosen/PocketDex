@@ -116,4 +116,9 @@ another name, a game without an end, a page that waits for somebody) is found th
 
 10. **(10:25 to 10:32 UTC)** The emulator switched itself off after six minutes, in the attic. Since then `tools/parade.mjs` and `tools/finger/command.ts` switch it on again, three times at most, and the day begins anew
 
-**Next step:** read the eleventh try (sent 10:38 UTC, playing since 10:41, `node tools/look.mjs --answer finger-mya05igu`). If a look during a meeting takes much less than half a minute now, the walk with the second friend fits into the day.
+11. **(10:41 to 11:34 UTC, `finger-mya05igu`) Seven of eight chapters are green in the real Android app:** the attic, the first friend from the Mist to its page, two thumbs, opened again, everybody in the garden, the five tabs, and Spanish after a new start. No crash, no copy of a model left for too long, no thing without a name. The repair of `stage/quality.ts` helped:
+   a look during the meeting took 23 seconds instead of 32. **Red is the walk: 20 steps are 11 m, and the app says 0 m.** That is a fault of the game and not of the finger. A phone without a step counter gives us every push of the ground through `expo-sensors`, and its part for Android leaves out what is handed over less than 40 ms after the push before it, *by our clock and
+   in the moment in which it hands it over* (`SensorSubscription.kt`). A phone that is busy drawing hands over a whole second at once, so only the first push of it arrived, and out of one push in a second nobody can hear steps. **Repaired (11:39 UTC)** in `services/phone/steps.ts`: on Android nothing is left out any more. `apps/mobile/test/steps.test.ts` pretends that library and that phone
+   now: 0 of 40 steps without the repair, all of them with it. When steps are missing the finger writes down what the sensor felt and who listens to it (`pushes` in `phone.ts`)
+
+**Next step:** read the twelfth try (sent 11:40 UTC). It has the walk, the second friend in the Mist and the campfire to show.

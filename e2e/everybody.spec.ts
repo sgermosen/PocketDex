@@ -285,19 +285,19 @@ for (let hand = 0; hand < HANDS; hand++) {
   });
 }
 
+const FOLDS = ['closed', 'book', 'square'] as const;
+const fold = async (game: Game, size: (typeof FOLDS)[number]): Promise<void> => {
+  await game.page.setViewportSize(SIZES[size]);
+  await settled(game);
+};
+/** Nobody scrolls in between: whoever does has chosen another place, and the app is right to keep that one. */
 test('a phone that is folded while they play', everyScreen, async ({ game }) => {
   await goAs(
     game,
     { size: 'closed' },
-    async (screen, place) => {
+    async (screen) => {
       const wrong: string[] = [];
-      const look = async (size: 'closed' | 'book' | 'square'): Promise<void> => {
-        await game.page.setViewportSize(SIZES[size]);
-        await settled(game);
-        await shoot(game, `fold-${size}`, place);
-        wrong.push(...(await beyond(game)).map((what) => `${size}, ${what}`));
-      };
-      await look('closed');
+      await fold(game, 'closed');
       const typed = await front(game).locator('input:visible').all();
       for (const field of typed) if ((await field.inputValue()) === '') await field.fill('lantern');
       const written = await front(game)
@@ -311,10 +311,11 @@ test('a phone that is folded while they play', everyScreen, async ({ game }) => 
       const stood = await scrollTo(game, 0.6);
       // the finger is gone before anybody folds: in the same picture the app would never hear of the way
       await game.page.waitForTimeout(250);
-      await look('book');
-      await look('square');
-      await game.page.setViewportSize(SIZES.closed);
-      await settled(game);
+      for (const size of ['book', 'square', 'closed'] as const) {
+        await fold(game, size);
+        // longer than the app holds its place after a fold: whoever plays leaves the phone open for a while
+        await game.page.waitForTimeout(300);
+      }
       if ((await game.state()).screen !== screen) wrong.push(`afterwards "${(await game.state()).screen}" is open`);
       const left = await front(game)
         .locator('input')
@@ -328,6 +329,24 @@ test('a phone that is folded while they play', everyScreen, async ({ game }) => 
     () => calm(game),
   );
 });
+test('a phone that folds: closed, open like a book, and bent', everyScreen, async ({ game }) => {
+  await goAs(
+    game,
+    { size: 'closed' },
+    async (_, place) => {
+      const wrong: string[] = [];
+      for (const size of FOLDS) {
+        await fold(game, size);
+        await shoot(game, `fold-${size}`, place);
+        wrong.push(...(await beyond(game)).map((what) => `${size}, ${what}`));
+      }
+      await fold(game, 'closed');
+      return wrong;
+    },
+    () => calm(game),
+  );
+});
+
 /** Lays something bad at the end of a page, below everything that can be seen at once. It comes back when the page is opened anew. */
 const spoil = (game: Game, screen: ScreenId, bad: string): Promise<void> =>
   game.page.evaluate(
