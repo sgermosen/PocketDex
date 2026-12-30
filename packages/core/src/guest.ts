@@ -386,8 +386,9 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
     reached,
     meters: number(old.walkGoal['meters'], round[reached]! - 1, reached ? round[reached - 1]! : 0),
   };
+  // whole names as the rules write them: one that was cut could end with half a sign, and no database keeps that
   for (const [key, n] of Object.entries(dict(old.day['uses'])).slice(0, 200))
-    next.day.uses[key.slice(0, 80)] = whole(n, 1e4);
+    if (/^[\w.:-]{1,80}$/.test(key)) next.day.uses[key] = whole(n, 1e4);
 
   next.safety = clampSafety({
     ...next.safety,

@@ -139,6 +139,8 @@ On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 2
 - `coop.spec.ts:589` (part 2): the child of four drummed on when the last page had been there for seconds, touched *Done* and was gone. **Repaired:** the hand looks before every touch
 - `creature-people.spec.ts:58` (part 2): from outside, three taps took more than the second in which the button rests, so the second level was right. **Repaired:** this finger lives inside the page.
   And then it found a real one (10:29 UTC): the rest of a second was counted from the touch. While a slow phone is busy with the new page, the touches of a drumming finger wait, come after that second, and buy a second level. Now the rest counts from the picture in which the new level was seen (`features/creature/rest.ts`, with a test)
+- `creature-people.spec.ts:95`, *drumming through a Glow-Up* (red at 10:47 UTC, only on GitHub): the same fault once more, two pages later. The time to look at the new form and to read its words began with the change of the page and not with the picture in which they could be seen, so 60 ms after the words there was already the button that ends it.
+  **Repaired** in `GlowUpScreen.tsx` (`onceSeen` in `rest.ts`), and the test looks once in every picture now. Green on GitHub at 10:57 UTC
 - `welcome.spec.ts:369` (part 12): in the hands of T-030, which knows why
 
 - `match.spec.ts:186` (part 6): the same trap as `less-motion`: the shield of the first moments ends by the clock that this test has stopped. **Repaired** (10:43 UTC): it lets time pass until the shield is gone
