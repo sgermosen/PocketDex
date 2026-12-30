@@ -1,5 +1,5 @@
 /** Whose turn it is at a table where two people trade, and who may lie on it. Nothing here knows React. */
-import type { Creature, GameContent, OfferedCreature, PlayerState, SafetySettings, TradeInfo } from '@game/core';
+import type { Creature, GameContent, PlayerState, SafetySettings, TradeInfo } from '@game/core';
 import { canTrade, tradesWith } from '@game/core';
 import type { Person } from '../../state/people-of.ts';
 
@@ -96,9 +96,6 @@ export function sortTrades(trades: readonly TradeInfo[], me: string): Tables {
 /** A table as it stands now, at its old place in the list. A new one is the newest. */
 export const laid = (trades: readonly TradeInfo[], now: TradeInfo): TradeInfo[] =>
   trades.some(({ id }) => id === now.id) ? trades.map((one) => (one.id === now.id ? now : one)) : [now, ...trades];
-
-/** Is it still the one that was looked at? A nod is for exactly this one. */
-export const isSame = (a: OfferedCreature | null, b: OfferedCreature | null): boolean => a?.uid === b?.uid;
 
 /** Whoever has just moved in with this player: of this species, by a trade, and not there before. */
 export function movedIn(

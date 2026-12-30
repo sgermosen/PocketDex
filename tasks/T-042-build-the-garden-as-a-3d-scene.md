@@ -86,7 +86,7 @@ ready. In calm mode nobody moved a single point in 8 seconds (measured with `__g
 **Works in unit tests** (`test/stage/garden.test.ts`, 38 tests; `rig.test.ts`, `stream.test.ts`): places, guests, five minutes of daily life for four families, camera on four screens, close-up of every size of friend at every place, furniture closed
 and small, lawn green in every globe by day and at night.
 **Works in the browser with a real finger:** two friends, three pots, three doors and the grass (`-g answers`, passed at 02:33 in 1.2 minutes).
-**Written, but not yet seen:** the close-ups after their last change (nobody large in front, rather from the side than from above), the remaining globes.
+**Written, but not yet seen:** the globes `crumb-kingdom`, `hullabaloo-fair` and `dreamlight-library`.
 **Next step:** play the five browser tests one after the other (each needs up to 170 s without a graphics card) and look at their pictures. `e2e/zz-garden-scene-look.spec.ts` is a scratch file for the other looks: delete it at the end.
 
 **Seen on GitHub** (01:13 UTC, commit `d0b84dd`): "garden by day" did everything right until its very last line, the touch on the bare ground. Nobody ever stands in front of the pots, so it was not a friend: on a slow computer the answer of a

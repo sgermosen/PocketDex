@@ -6,7 +6,7 @@ tier: sonnet
 size: S
 area: app
 status: taken
-since: 2026-12-29 23:02
+since: 2026-12-30 04:47
 by: 2026-12-29-a
 needs: [T-021, T-032]
 files: [apps/mobile/src/features/story/* (new), apps/mobile/src/features/index.ts, apps/mobile/src/state/stories.ts (new), apps/mobile/src/features/outing/Campfire.tsx, apps/mobile/src/features/outing/Cards.tsx, packages/i18n/src/en/story.ts, packages/i18n/src/es/story.ts, packages/i18n/src/en/outing.ts, packages/i18n/src/es/outing.ts, apps/mobile/test/features/story.test.ts (new), e2e/story.spec.ts (new)]

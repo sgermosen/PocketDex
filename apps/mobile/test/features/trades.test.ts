@@ -1,10 +1,16 @@
 import { content } from '@game/content';
-import type { Creature, OfferedCreature, PlayerState, TradeInfo } from '@game/core';
-import { DEFAULT_AVATAR, newPlayer, offeredCreature } from '@game/core';
+import type { ApprovalInfo, Creature, OfferedCreature, PlayerState, TradeInfo } from '@game/core';
+import { BALANCE, DEFAULT_AVATAR, newPlayer, offeredCreature } from '@game/core';
+import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
+import { NetError } from '../../src/contracts/services.ts';
+import { cardsOf, isStranger } from '../../src/features/trades/questions.ts';
+import { refusal } from '../../src/features/trades/refusal.ts';
+import { hopAt, LOWEST, tableIn } from '../../src/features/trades/table.ts';
 import {
-  isSame,
+  laid,
   lights,
+  lineOf,
   movedIn,
   myTurn,
   offers,
@@ -82,6 +88,24 @@ describe('whose turn it is', () => {
   it('knows which side is mine', () => {
     expect(sidesOf(begun(), 'me')).toMatchObject({ mine: { playerId: 'me' }, other: { playerId: 'you' } });
     expect(sidesOf(asked(both), 'me')).toMatchObject({ mine: { playerId: 'me' }, other: { playerId: 'you' } });
+  });
+});
+
+describe('the one sentence about a table', () => {
+  const answered = { status: 'answered', ...both } as const;
+  it('says what comes next, and to each side something else', () => {
+    expect(lineOf(begun(), 'me')).toBe('waitAnswer');
+    expect(lineOf(asked(), 'me')).toBe('answer');
+    expect(lineOf(begun(answered), 'me')).toBe('nod');
+    // whoever was asked has just chosen: now both look at it
+    expect(lineOf(asked(answered), 'me')).toBe('look');
+    for (const table of [begun, asked]) {
+      expect(lineOf(table({ ...answered, nods: [table === begun, table !== begun] }), 'me')).toBe('waitNod');
+      expect(lineOf(table({ ...answered, nods: [table !== begun, table === begun] }), 'me')).toBe('nodToo');
+      for (const status of ['done', 'cancelled', 'expired'] as const)
+        expect(lineOf(table({ ...answered, status }), 'me')).toBe(status);
+      expect(lineOf(table({ ...answered, status: 'waitingParent' }), 'me')).toBe('grownUp');
+    }
   });
 });
 
@@ -175,12 +199,127 @@ describe('the list of the tables', () => {
   });
 });
 
-describe('what a nod is for', () => {
-  it('is this one and no other, however alike they are', () => {
-    expect(isSame(THEIRS, { ...THEIRS })).toBe(true);
-    expect(isSame(THEIRS, { ...THEIRS, uid: 't2' })).toBe(false);
-    expect(isSame(THEIRS, null)).toBe(false);
-    expect(isSame(null, null)).toBe(true);
+describe('a table that has changed', () => {
+  it('keeps its place in the list, and a new one is the newest', () => {
+    const [first, second] = [begun(), asked({ status: 'answered', ...both })];
+    const now: TradeInfo = { ...second, status: 'cancelled' };
+    expect(laid([first, second], now)).toEqual([first, now]);
+    expect(laid([first], second)).toEqual([second, first]);
+    expect(laid([], first)).toEqual([first]);
+  });
+});
+
+describe('what lies on the table', () => {
+  const rooms = [
+    [320, 200],
+    [320, 330],
+    [390, 470],
+    [430, 560],
+    [820, 700],
+    [1180, 460],
+  ] as const;
+
+  it('fits into every room, and both Brumigos are equally large', () => {
+    for (const [width, height] of rooms) {
+      const table = tableIn(width, height);
+      const where = `${width} x ${height}`;
+      expect(table.row, where).toBe(Math.max(LOWEST, height) / 2);
+      // the head stays below the edge of its own side, and the hand above the other one
+      expect(table.at.y, where).toBeGreaterThanOrEqual(0);
+      expect(table.at.y + table.sticker, where).toBeLessThanOrEqual(table.row);
+      expect(table.at.x, where).toBeGreaterThanOrEqual(0);
+      expect(table.at.x + table.sticker, where).toBeLessThanOrEqual(table.hand);
+      // the words never have less room than half of the width
+      expect(table.words, where).toBeGreaterThanOrEqual(width / 2);
+      expect(table.words + table.hand, where).toBe(width);
+    }
+  });
+
+  it('hops to exactly the place where the other one stood, and the two never touch on the way', () => {
+    for (const [width, height] of rooms) {
+      const table = tableIn(width, height);
+      const near = { x: table.at.x, y: table.row + table.at.y };
+      const far = { x: width - table.at.x - table.sticker, y: table.at.y };
+      const where = (t: number) => {
+        const [up, down] = [hopAt(t, table, width, true), hopAt(t, table, width, false)];
+        return [
+          { x: near.x + up.x, y: near.y + up.y },
+          { x: far.x + down.x, y: far.y + down.y },
+        ] as const;
+      };
+      const [mine, theirs] = where(0);
+      expect(mine).toEqual(near);
+      expect(theirs).toEqual(far);
+      // (the way of a hand is the way of its sticker: both hands are one mirror picture)
+      const [arrived, left] = where(1);
+      expect(arrived.y).toBeCloseTo(far.y);
+      expect(left.y).toBeCloseTo(near.y);
+      for (let t = 0; t <= 1; t += 0.05) {
+        const [a, b] = where(t);
+        const apart = Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+        expect(apart, `${width} x ${height} at ${t.toFixed(2)}`).toBeGreaterThan(table.sticker * 0.75);
+      }
+    }
+  });
+});
+
+describe('what was not possible at a table', () => {
+  const en = createTranslator('en');
+  const said = (code: string, status = 409): string =>
+    refusal(en, new NetError(code, 'For developers', status), 'Kind Kite');
+
+  it('has a sentence of its own that says what one can do', () => {
+    expect(said('busy')).toContain(String(BALANCE.limits.tradesOpen));
+    expect(said('dailyCap')).toContain(String(BALANCE.limits.tradesPerDay));
+    expect(said('notReady')).toContain('Kind Kite');
+    const all = ['busy', 'dailyCap', 'notReady', 'conflict', 'notFound'].map((code) => said(code));
+    expect(new Set(all).size).toBe(all.length);
+  });
+  it('is a tired server, not five tables, when everything there is busy', () => {
+    expect(said('busy', 503)).not.toBe(said('busy'));
+    expect(said('busy', 503)).toContain('There is a lot going on right now.');
+  });
+  it('has the words of all pages for everything else', () => {
+    expect(said('offline', 0)).toBe(en('problems.offline'));
+    expect(refusal(en, new Error('something else'), 'Kind Kite')).toBe(refusal(en, null, 'Kind Kite'));
+  });
+});
+
+describe('the questions for a grown-up', () => {
+  const question = (id: string, createdAt: number, other?: string): ApprovalInfo => ({
+    id,
+    kind: 'friend',
+    kid: { playerId: 'kid', nickname: 'Brave Lantern' },
+    title: '',
+    detail: '',
+    createdAt,
+    ...(other ? { other: { playerId: other, nickname: other, avatar: DEFAULT_AVATAR } } : {}),
+  });
+
+  it('come oldest first, and one that was answered stays in its place', () => {
+    const [first, second, third] = [question('a', 1), question('b', 2), question('c', 3)];
+    expect(cardsOf([third, first, second], []).map(({ question: { id } }) => id)).toEqual(['a', 'b', 'c']);
+    // the server has not heard of the answer yet, or has forgotten the question already: it is the same page
+    for (const open of [
+      [third, first, second],
+      [third, first],
+    ]) {
+      const cards = cardsOf(open, [{ question: second, said: 'no' }]);
+      expect(cards.map(({ question: { id }, said }) => [id, said])).toEqual([
+        ['a', undefined],
+        ['b', 'no'],
+        ['c', undefined],
+      ]);
+    }
+  });
+
+  it('warn about everybody who does not sit at the own table', () => {
+    const family = { members: [{ playerId: 'mum' }, { playerId: 'kid' }] } as Parameters<typeof isStranger>[1];
+    expect(isStranger(question('a', 1, 'somebody'), family)).toBe(true);
+    expect(isStranger(question('a', 1, 'mum'), family)).toBe(false);
+    expect(isStranger(question('a', 1), family)).toBe(false);
+    // as long as nobody knows who belongs to the family, everybody is a stranger
+    expect(isStranger(question('a', 1, 'mum'), null)).toBe(true);
   });
 });
 

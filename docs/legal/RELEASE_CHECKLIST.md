@@ -22,7 +22,7 @@ _Checked by every build_ = a machine has read the finished app (`tools/native-pr
       server and Apple. Android: read the names of the servers in your router or with a recorder: only ours and Google.
 - [ ] **1.4 Google's code scanner is out, or declared.** _Checked by every build:_ it searches the finished Android app for `com.google.mlkit`. It found it in the first one, although the settings were right.
 - [ ] **1.5 No version for programmers.** _Checked by every build:_ `EXPO_PUBLIC_HARNESS` was empty, so neither app holds a test panel, a pretend store or pretend sensors.
-- [ ] **1.6 The build with `LOCATION=off`** asks for no location: _checked by every build_ of _Native apps_, for Android. And the game is complete: that needs a person with a phone (line A5 of [the sheet](../../apps/mobile/README.md#the-sheet)).
+- [ ] **1.6 The build with `LOCATION=off`** asks for no location: _checked by every build_ of _Native apps_, for Android. And the game is complete: that needs a person with a phone (line M5 of [the sheet](../../apps/mobile/README.md#the-sheet)).
 - [ ] **1.7 The server has every model.** `node infra/smoke.mjs https://ADDRESS --packs KEY` names all packs and finds our signature under the list. `KEY` is the public key of this build, `ASSET_PUBLIC_KEY`.
       Then a new phone without the game's memory: at the first meeting stands a Brumigo, not the soft stand-in for one that never came.
 

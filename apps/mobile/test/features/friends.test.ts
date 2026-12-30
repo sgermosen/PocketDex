@@ -9,6 +9,7 @@ import {
   inHalves,
   inRows,
   isLarge,
+  isLow,
   mayTryAgain,
   outcomeOf,
   readCode,
@@ -96,6 +97,7 @@ describe('the table of the friends', () => {
     ]);
     expect(inRows([], 3)).toEqual([]);
     expect([320, 430, 700, 744, 1024].map(isLarge)).toEqual([false, false, false, true, true]);
+    expect([480, 568, 640, 844].map(isLow)).toEqual([true, true, false, false]);
   });
 });
 

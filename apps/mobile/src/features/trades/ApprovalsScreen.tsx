@@ -42,7 +42,13 @@ export function ApprovalsScreen() {
     said === 'gone' ? t('approvals.answered') : t(said === 'yes' ? 'approvals.saidYes' : 'approvals.saidNo', { kid });
 
   return (
-    <Page title={t('parents.door.questions.title')} icon="approvals" ground="paper" onBack={nav.back} testID="questions">
+    <Page
+      title={t('parents.door.questions.title')}
+      icon="approvals"
+      ground="paper"
+      onBack={nav.back}
+      testID="questions"
+    >
       {problem ? <Trouble error={problem} again={look} /> : null}
       {cards.map(({ question, said }) => (
         <Animated.View key={question.id} entering={FadeIn.duration(DURATION.normal)} layout={GLIDE}>

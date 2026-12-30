@@ -364,7 +364,7 @@ Also the plan for the day on which the machine is gone.
 4. [Restore](#backups-and-restore), without `forget`: the empty database does not know who has left. It does not know either who has confirmed the address after the backup. So
    `restore` gives everybody who has not 14 new days before the address is forgotten; these parents need a new link before they can add a child or buy something.
    And it does not know who has changed their mind: a family that chose "Keep my account" after the backup is still deleted on the day in its letter, unless somebody chooses it again.
-5. The maps. They are in no backup, but their `.tar` files lie on the same machine. Fetch them, and for each country:
+5. The maps. They are in no backup, but their `.tar` files lie on the machine with the backups. Fetch them, and for each country:
 
    ```bash
    sh infra/stack.sh production exec -T server-1 sh -c "mkdir -p /data/maps && tar -xf - -C /data/maps" <ireland.tar

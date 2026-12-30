@@ -35,8 +35,8 @@ npx expo run:android --device                               # on a Mac also: npx
 - *Android with its cable:* `adb reverse tcp:8787 tcp:8787`, again each time the cable was pulled out.
 - *iPhone, or Android without a cable:* phone and computer in the same Wi-Fi, and `export EXPO_PUBLIC_API_URL=http://192.168.0.10:8787` with the address of the computer before the last line.
 
-Only a debug build may talk to an address without `https`, has the pretend shop, and shows a pretend proof that it is genuine ([`src/config.ts`](src/config.ts)). An iPhone may ask whether it may look for devices in this
-network: yes, because this app fetches its program from the computer. No other build asks that.
+Only a debug build may talk to an address without `https`, and only this one brings the pretend shop and a pretend proof of being genuine by itself ([`src/config.ts`](src/config.ts)). An iPhone may ask whether the app may look
+for devices in this network: yes, because it fetches its program from the computer. No other build asks that.
 
 **The menu for programmers:** shake the phone (Android with a cable: `adb shell input keyevent 82`). *Real room* opens the camera view for one friend or three, before the screens have doors to it
 ([T-098](../../tasks/T-098-open-the-real-room-and-put-the-globe-on-the-table.md)). *Gallery* shows every part of the game in all its states, one button for each page.
@@ -86,35 +86,35 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | R2 | Away and back in every moment: press the side button while the curtain closes, while Wick looks for the floor, and with a friend on the carpet. A phone call. The control centre | The app is still there, and the normal picture comes back | – | – | – |
 | R3 | Five times in and out | Nobody is white or grey, the Mist still thins, and the memory does not grow (Xcode: *Memory*, Android Studio: *Profiler*) | – | – | – |
 | R4 | Google's service for the camera view is missing. It is too old. Say *no* in the Play Store | The notice for grown-ups comes first, and after a *no* it comes again with the next touch. Never the store for a child who is alone | iPhones do not need it | – | – |
-| R5 | A phone that cannot do it at all | No button, and no word that something is missing | – | – | – |
+| R5 | A phone that cannot do it at all (after T-098) | No button, and no word that something is missing | – | – | – |
 | R6 | Write down the seconds until a friend can come: in a bright room / in a dark one / outdoors | In the dark Wick asks for some light, after a while for a carpet or a patterned floor | – | – | – |
 | R7 | Walk once around a friend | 35 cm to one metre tall (a tiny one less, a big one up to 1.30 m), feet on the floor, always in the same place | – | – | – |
 | R8 | Look at the floor below it and at the air around it. Touch it | A soft shadow and no black square. The box that feels your finger cannot be seen, and the friend answers | – | – | – |
 | R9 | Hand on the lens for five seconds, ten times | It stands where it was, at most a hand beside it | – | – | – |
 | R10 | From the Mist to the true colours, once with *Save battery* switched on | The Mist is silver, never like soot | – | – | – |
-| R11 | Three friends for a photo, then save it | The room **and** the friends are on the picture | – | – | – |
+| R11 | *Photo spot*: three friends in the real room, then save the picture (after T-098) | The room **and** the friends are on the picture | – | – | – |
 | R12 | Take the camera away in the settings of the phone while the game is open. Then give it back | Wick says who can switch it on. Afterwards it opens | – | – | – |
 | R13 | Walk a few steps while the camera is open | It closes: first we stand still | – | – | – |
 | R14 | The globe on the table (after T-098) | 40 cm wide, its streets can be made out, and it stays on the table | – | – | – |
 
-### B. Body
+### H. Hand, ear and pocket
 
-*Why a phone:* this is what a machine does not feel. Never with B or D.
+*Why a phone:* this is what a machine does not feel. With app A, C or E, never with B or D.
 
 | | Do this | Right is | iPhone | Good | Cheap |
 |---|---|---|---|---|---|
-| B1 | Ten minutes of real room with three friends (after T-098) | At most 5 % of the battery, warm like a hand, no warning of the system | – | – | – |
-| B2 | Thirty minutes of walking with *Steps*. Write down percent and warmth | The limits stand in [T-105](../../tasks/T-105-run-smoothly-on-a-cheap-phone.md) | – | – | – |
-| B3 | Count 100 steps: phone in the hand, in a trouser pocket, in a bag, each time with the screen off | Between 90 and 110 arrive, at the latest when the game is open again | – | – | – |
-| B4 | Turn around once to the right, with the phone upright and lying flat | The Keeper turns once to the right. On the *Live map* north is north | – | – | – |
-| B5 | *Vibration* on and off | It can be felt, it frightens nobody, and off is off | – | – | – |
-| B6 | A meeting with the right hand, then *Left hand* and the same with the left one | The thumb reaches all that is important | – | – | – |
-| B7 | The largest letters of the phone: welcome, globe, a meeting, album, settings | No word is cut, every button can be reached | – | – | – |
-| B8 | VoiceOver or TalkBack: welcome, first walk, a meeting, the pots in the garden | It can be played without looking, and the order makes sense | – | – | – |
-| B9 | *Read to me*, in both languages of the game | Each language has its own voice, and the music goes on below it | – | – | – |
-| B10 | Your own music before the game starts. An iPhone switched to silent | Your music goes on. A silent iPhone keeps the game silent | – | – | – |
-| B11 | Walk for ten minutes without touching the phone. Lay it down for six minutes in the middle of a walk. Look at the globe without a walk | On while you walk, off after about five minutes in which it lies still, and without a walk as always | – | – | – |
-| B12 | A walk of ten minutes with the open game in a trouser pocket, the glass to the leg | At most one page is open afterwards that nobody has opened. If there are more, a task is missing for it | – | – | – |
+| H1 | Ten minutes of real room with three friends (after T-098) | At most 5 % of the battery, warm like a hand, no warning of the system | – | – | – |
+| H2 | Thirty minutes of walking with *Steps*. Write down percent and warmth | The limits stand in [T-105](../../tasks/T-105-run-smoothly-on-a-cheap-phone.md) | – | – | – |
+| H3 | Count 100 steps: phone in the hand, in a trouser pocket, in a bag, each time with the screen off | Between 90 and 110 arrive, at the latest when the game is open again | – | – | – |
+| H4 | Turn around once to the right, with the phone upright and lying flat | The Keeper turns once to the right. On the *Live map* north is north | – | – | – |
+| H5 | *Vibration* on and off | It can be felt, it frightens nobody, and off is off | – | – | – |
+| H6 | A meeting with the right hand, then *Left hand* and the same with the left one | The thumb reaches all that is important | – | – | – |
+| H7 | The largest letters of the phone: welcome, globe, a meeting, album, settings | No word is cut, every button can be reached | – | – | – |
+| H8 | VoiceOver or TalkBack: welcome, first walk, a meeting, the pots in the garden | It can be played without looking, and the order makes sense | – | – | – |
+| H9 | *Read to me*, in both languages of the game | Each language has its own voice, and the music goes on below it | – | – | – |
+| H10 | Your own music before the game starts. An iPhone switched to silent | Your music goes on. A silent iPhone keeps the game silent | – | – | – |
+| H11 | Walk for ten minutes without touching the phone. Lay it down for six minutes in the middle of a walk. Look at the globe without a walk | On while you walk, off after about five minutes in which it lies still, and without a walk as always | – | – | – |
+| H12 | A walk of ten minutes with the open game in a trouser pocket, the glass to the leg | At most one page is open afterwards that nobody has opened. If there are more, a task is missing for it | – | – | – |
 
 ### S. System
 
@@ -147,15 +147,15 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | V8 | Count the seconds from the touch on the icon to the first page, and on to the globe | The limits stand in T-105 | – | – | – |
 | V9 | Fingers that are quicker than the glass: touch the Light at the top twice as fast as you can, *Back* twice, the ground beside a sheet twice | Each time one thing happens, not two. On Android no friend hops behind it and no slider moves in the first moment | – | – | – |
 
-### A. Only with the store accounts
+### M. Money and proofs, only with the store accounts
 
 | | Do this | Right is | iPhone | Good | Cheap |
 |---|---|---|---|---|---|
-| A1 | E, on a server with `INTEGRITY_MODE=enforce`: a trade and a purchase. Then the same with C | E may, C may not. Behind it are App Attest and Play Integrity | – | – | – |
-| A2 | Buy with a test account: each kind once, once broken off, once without network in the middle, once for a second child | The right thing arrives once, and after a break nothing was paid or it arrives later | – | – | – |
-| A3 | Record who the phone talks to: [release checklist, 1.3](../../docs/legal/RELEASE_CHECKLIST.md#1-the-build) | Only our server, Apple and Google | – | – | – |
-| A4 | An update from the store over the version before | As P2 | – | – | – |
-| A5 | A version with `LOCATION=off` (release checklist, 1.6) | It never asks for the position, and nothing is missing but the *Live map* | – | – | – |
+| M1 | E, on a server with `INTEGRITY_MODE=enforce`: a trade and a purchase. Then the same with C | E may, C may not. Behind it are App Attest and Play Integrity | – | – | – |
+| M2 | Buy with a test account: each kind once, once broken off, once without network in the middle, once for a second child | The right thing arrives once, and after a break nothing was paid or it arrives later | – | – | – |
+| M3 | Record who the phone talks to: [release checklist, 1.3](../../docs/legal/RELEASE_CHECKLIST.md#1-the-build) | Only our server, Apple and Google | – | – | – |
+| M4 | An update from the store over the version before | As P2 | – | – | – |
+| M5 | A version with `LOCATION=off` (release checklist, 1.6) | It never asks for the position, and nothing is missing but the *Live map* | – | – | – |
 
 ### When a line is wrong, look here first
 
@@ -166,7 +166,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | R8 | The materials `shade` and `touch` in `src/stage/look/materials.ts` |
 | R10 | `colorWriteMask` in `src/stage/look/materials.ts` and `sprite-materials.ts` |
 | R11 | Android draws the camera into a surface that a copy of the view may leave black. The engine has its own way: `sceneNavigator.takeScreenshot(name, false)` in `src/stage/picture.native.ts`, never `true`, which would save it at once |
-| B1 | The shadow first: `shadowMap` in `src/stage/quality.ts` |
+| H1 | The shadow first: `shadowMap` in `src/stage/quality.ts` |
 | S3 | `src/ui/keyboard-room.ts` and `src/ui/keyboard.ts` |
 | V1 | `src/stage/look/sprite-materials.ts` for sheets. The holes were seen in the simulator of iPhones only, where a surface reaches beyond the picture ([T-096](../../tasks/T-096-make-the-native-builds-green.md)) |
 | V9 | `src/ui/surfaces/FirstMoments.tsx`: a gesture on Android looks for its goal without asking what lies above it |
