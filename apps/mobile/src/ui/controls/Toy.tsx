@@ -67,6 +67,8 @@ export function Toy({
       accessibilityLabel={label}
       {...(hint ? { accessibilityHint: hint } : {})}
       accessibilityState={{ disabled, ...state }}
+      // browsers only understand this one
+      {...(state?.selected === undefined ? {} : { 'aria-selected': state.selected })}
       disabled={disabled}
       onPressIn={() => {
         down.value = glide(1, calm, 'press');

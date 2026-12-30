@@ -55,12 +55,20 @@ from it and then never again: so it can never call somebody back who has gone. I
   So `start.ts` and the screen call functions of `reminder.ts` and do not hand the service over
 
 ## Done when
-- [ ] `apps/mobile/test/reminder.test.ts` proves E6: off at first, for grown-ups only, two a week at most, silent after the fourth time. The names of these tests stand in the row E6 of `docs/ENGAGEMENT.md` instead of `T-027`
-- [ ] Both languages were looked at, also with the permission refused
+- [x] `apps/mobile/test/reminder.test.ts` proves E6: off at first, for grown-ups only, two a week at most, silent after the fourth time. The names of these tests stand in the row E6 of `docs/ENGAGEMENT.md` instead of `T-027`
+- [x] Both languages were looked at, also with the permission refused
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+**Works, everything of the steps:** `state/reminder.ts` (which moments, who may hear them, the plan), called from `state/start.ts`; the row *Remind me of a walk* in `ParentsScreen.tsx`; the sheet `RemindTray.tsx` with its words in `remind.ts`;
+`DeviceSettings.reminder`; `g.permit('notes', now, answer)`. 18 tests in `reminder.test.ts`, 5 in `e2e/reminder.spec.ts`, and `e2e/parents.spec.ts` is green with the new row. The row E6 of the charter names five of the tests.
+
+**Different from the steps, and why:** `nextReminders` takes a fourth value, the moment of the last one that rang (kept as `reminders` in the storage of the phone), so that a clock that goes back does not bring two on one day. `createReminders`
+listens to the stores itself, so that a test can hold it; `start.ts` has only three lines. While a walk is on, today is left out as well. Without a day the switch goes off, but the days stay open for another choice.
+
+**Missing:** the whole `npm run check` (types, biome on these files, mobile, i18n and the charter are green). Nobody has seen the note on a real phone: T-099, *System*, "reminder on the next day".
+
+**Look first at:** the sheet at 320 points in Spanish with *Wed* chosen, and the phone that was silenced later (`silenced`), where the switch stays on and the yellow note says why nothing comes.
 
 ## Seen from outside
 (2026-12-29-a, 04:55 UTC.) Both accounts took this task in the same minute, and you pushed first, so it is yours: my builder has stopped and nothing of its code is in the branch. Your version is further. Three things it had found out that yours does not have yet:

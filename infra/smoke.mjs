@@ -130,6 +130,11 @@ if (list && options.replaces !== undefined) {
     // the same rule as in apps/mobile/src/services/assets/service.ts
     if (known.version !== list.version && known.createdAt > list.createdAt)
       throw new Error(`no: ${made(list)}, but theirs was ${made(known)}. Build this version again with a new number`);
+    // what has not changed keeps its bytes from version to version: tools/last-release.mjs
+    const theirs = new Set(known.packs.flatMap(({ files }) => files.map(({ sha256 }) => sha256)));
+    const news = models.filter(({ sha256 }) => !theirs.has(sha256));
+    const megabytes = (news.reduce((sum, { bytes }) => sum + bytes, 0) / 1e6).toFixed(1);
+    return `${news.length} of ${models.length} files are new for them, ${megabytes} MB`;
   });
 }
 if (models.length) {

@@ -193,7 +193,11 @@ test('four doors have room beside each other on the smallest phone', async ({ ga
   await game.do((g) => Object.assign(g.nav, { has: () => true }));
   await toTheTable(game);
   await expect(at(game, 'doors').getByRole('button')).toHaveCount(4);
+  // a finger's width of tab bar may only stand at the bottom
+  await expect(game.page.getByTestId('tab-bar').filter({ visible: true })).toHaveCount(1);
+  await game.settled();
   await game.picture('four-doors', ALL);
+  await game.picture('four-doors-again', { languages: ['en'] });
 });
 
 test('a real family: mum sees her child sit down, and a parcel waits', async ({ game: mum, anotherPhone }) => {

@@ -35,6 +35,7 @@ export const familyStore = {
     other: 'El pase todavía tiene {count} días con paseo.',
   },
   has: '{name} ya lo tiene.',
+  coming: 'Pagado y en camino para {name}.',
   enough: '{name} ya lo recibió hoy. Con eso basta por un día.',
 
   reason: '{offer} para {name}: {price}',
@@ -52,7 +53,7 @@ export const familyStore = {
   },
   again: {
     title: 'El primero todavía está en camino',
-    text: '{offer} para {name} llega solo en cuanto esté pagado. Si pagas otra vez, lo pagas dos veces.',
+    text: 'A {name} le llega solo en cuanto esté pagado. Si pagas otra vez, lo pagas dos veces.',
     yes: 'Pagar otra vez',
     no: 'Voy a esperar',
   },

@@ -39,6 +39,19 @@ const player = async (game: Game) => (await game.state()).player;
 const equipped = async (game: Game) => (await player(game)).wardrobe.equipped;
 const at = (game: Game, id: string) => game.page.getByTestId(id);
 const about = (game: Game) => at(game, 'about');
+/** A touch that comes later than the second one of a double tap. */
+const notDouble = (game: Game) => game.page.waitForTimeout(500);
+/** Two taps on the same place, without looking where things have gone in between. */
+const twice = async (game: Game, id: string, ms: number) => {
+  await game.settled();
+  const box = (await at(game, id).boundingBox())!;
+  const x = Math.min(box.x + box.width / 2, game.page.viewportSize()!.width - 40);
+  const y = box.y + box.height / 2;
+  await game.page.mouse.click(x, y);
+  await game.page.waitForTimeout(ms);
+  await game.page.mouse.click(x, y);
+  await game.settled();
+};
 
 test('everything new: the keeper itself is open, and all drawers say where their things wait', async ({ game }) => {
   await game.open({ age: 'little', at: MAY });
@@ -57,7 +70,7 @@ test('everything new: the keeper itself is open, and all drawers say where their
   await expect(about(game)).toContainText('From keeper level 6');
   await game.picture('waits-level', { also: ['small'] });
   await at(game, 'thing-hat-acorn').click();
-  await expect(about(game)).toContainText('Waits at the end of “The Long Way Round the Pond” in Backyard Wilds');
+  await expect(about(game)).toContainText('At the end of “The Long Way Round the Pond” in Backyard Wilds');
   await game.picture('waits-stage', { also: ['small', 'tablet'] });
   await at(game, 'thing-hat-space-helmet').click();
   await expect(about(game)).toContainText('Comes every year with “The Moon’s Journey”');
@@ -102,6 +115,7 @@ test('one thing from every drawer: on and off, and everything is kept', async ({
   await game.picture('hat-on', { also: ['small', 'tablet'] });
   await game.tap('Party Hat');
   await expect.poll(() => equipped(game)).toEqual({ hat: 'hat-party' });
+  await notDouble(game);
   await game.tap(/^Party Hat/);
   await expect.poll(() => equipped(game)).toEqual({});
   await expect(about(game)).toContainText('Tap one and try it on!');
@@ -176,6 +190,29 @@ test('a small finger that drums, and one that is gone at once', async ({ game })
   await expect.poll(() => equipped(game)).toEqual({ hat: 'hat-frog' });
 });
 
+test('whoever taps everything twice gets it once', async ({ game }) => {
+  await game.open({ age: 'little', at: MAY });
+  await give(game);
+  await wardrobe(game);
+  for (const ms of [40, 200, 330]) {
+    // the lantern peeks in at the edge, and its shelf moves on after the first tap
+    await twice(game, 'drawer-lantern', ms);
+    await expect(at(game, 'drawer-lantern')).toHaveAttribute('aria-selected', 'true');
+    await twice(game, 'drawer-hat', ms);
+    await expect(at(game, 'drawer-hat')).toHaveAttribute('aria-selected', 'true');
+    await twice(game, 'thing-hat-frog', ms);
+    expect(await equipped(game)).toEqual({ hat: 'hat-frog' });
+    await twice(game, 'thing-hat-sun', ms);
+    await expect(about(game)).toContainText('Big Sun Hat');
+    await at(game, 'thing-hat-frog').click();
+    await expect.poll(() => equipped(game)).toEqual({});
+  }
+  // two fingers at once
+  await game.hold(['Surprise me', 'Frog Hat'], 80);
+  await game.hold(['Outfits', 'Hats'], 80);
+  await game.at('wardrobe');
+});
+
 test('me: everything about the keeper, with glasses and a wheelchair', async ({ game }) => {
   await game.open({ age: 'little', at: MAY });
   await wardrobe(game);
@@ -208,11 +245,19 @@ test('the dice, and back to what was there before', async ({ game }) => {
   for (let i = 0; i < 4; i++) await game.tap('Surprise me');
   await game.picture('dice', { also: ['small', 'tablet'] });
   await expect.poll(() => equipped(game)).not.toEqual({ hat: 'hat-frog' });
+  const thrown = await equipped(game);
   const { avatar } = (await player(game)).profile;
   await game.tap(/^Me$/);
+  await expect(at(game, 'undo')).toHaveCount(0);
   await game.tap('Surprise me');
   await expect.poll(async () => (await player(game)).profile.avatar.hair).not.toBe(avatar.hair);
   expect((await player(game)).profile.avatar).toMatchObject({ body: avatar.body, skin: avatar.skin, aid: avatar.aid });
+  // the hair goes back, and nobody loses the clothes because of a haircut
+  await game.tap('Like before');
+  await expect.poll(async () => (await player(game)).profile.avatar).toEqual(avatar);
+  expect(await equipped(game)).toEqual(thrown);
+  await expect(at(game, 'undo')).toHaveCount(0);
+  await game.tap('Outfits');
   await game.tap('Like before');
   await expect.poll(() => equipped(game)).toEqual({ hat: 'hat-frog' });
   expect((await player(game)).profile.avatar).toEqual(avatar);
@@ -277,10 +322,27 @@ test('everything is read aloud to whoever wishes it', async ({ game }) => {
   await give(game);
   await game.do((g) => g.stores.device.getState().change({ readAloud: true }));
   await wardrobe(game);
+  await expect.poll(spoken).toContain('Hats. Tap one and try it on!');
   await game.tap('Frog Hat');
   await expect.poll(spoken).toContain('Frog Hat. Two eyes on top see twice as much.');
+  await notDouble(game);
+  await game.tap(/^Frog Hat/);
+  await expect.poll(spoken).toContain('Frog Hat: back in the drawer.');
+  await game.tap('Party Hat');
+  await game.tap('Surprise me');
+  await game.tap('Like before');
+  await expect.poll(spoken).toContain('Party Hat. Nana’s Lantern.');
+  await game.tap(/^Me$/);
+  await at(game, 'look-aid').click();
+  await expect.poll(spoken).toContain('Helpers');
+  await at(game, 'look-aid-glasses').click();
+  await expect.poll(spoken).toContain('Glasses');
+  await game.tap('Surprise me');
+  await expect
+    .poll(async () => (await spoken()).at(-1))
+    .toMatch(/^Hair\. .+\. Hair colour\. .+\. Favourite colour\. .+\.$/);
   await game.tap('Footprints');
-  await expect.poll(spoken).toContain('Footprints');
+  await expect.poll(spoken).toContain('Footprints. Tap one and try it on!');
   await at(game, 'thing-trail-stars').click();
   await expect.poll(spoken).toContain('Star Steps. From keeper level 10.');
 });
@@ -299,6 +361,24 @@ test('large letters on the smallest phone: nothing is cut', async ({ game }) => 
     await at(game, 'back').click();
     await expect(at(game, 'wardrobe')).toHaveCount(0);
   }
+});
+
+test('without network, on a tablet: everything is owned, and all drawers lie side by side', async ({ game }) => {
+  await game.open({ age: 'kid', at: MAY, size: 'tablet' });
+  await give(game, await game.do((g) => g.stores.game.getState().content.cosmetics.map(({ id }) => id)));
+  await game.page.context().setOffline(true);
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await wardrobe(game);
+  const drawers = ['hat', 'outfit', 'pack', 'lantern', 'ribbon', 'trail', 'globe'];
+  await game.settled();
+  for (const drawer of ['me', ...drawers]) await expect(at(game, `drawer-${drawer}`)).toBeInViewport({ ratio: 1 });
+  for (const drawer of drawers) {
+    await at(game, `drawer-${drawer}`).click();
+    await at(game, 'things').getByRole('radio').last().click();
+  }
+  await expect.poll(async () => Object.keys(await equipped(game)).length).toBe(drawers.length);
+  await game.picture('everything', { also: ['small'], languages: ['es'] });
+  await game.page.context().setOffline(false);
 });
 
 test('on the podium: a hat', async ({ game }) => {
@@ -322,9 +402,11 @@ test('on the podium: a wheelchair with an outfit, and the glass beside it', asyn
   await game.tap('Yellow Raincoat');
   await game.do((g) => g.stage(undefined, true));
   await game.picture('podium-wheelchair', { also: ['small'], languages: ['en'] });
+  // hat and raincoat hang beside the keeper: hair and the favourite colour can be seen
   await game.tap(/^Me$/);
+  await expect(at(game, 'hung')).toBeVisible();
   await game.do((g) => g.stage(undefined, true));
-  await game.picture('podium-me', { languages: ['en'] });
+  await game.picture('podium-me', { also: ['small'], languages: ['en'] });
   await game.tap('Globes');
   await game.tap('Berry Glass');
   await game.do((g) => g.stage(undefined, true));

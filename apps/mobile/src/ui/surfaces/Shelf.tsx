@@ -46,6 +46,9 @@ export function Shelf<T>({
   const list = useRef<FlatList<T>>(null);
   const [room, setRoom] = useState(0);
   const [at, setAt] = useState<'fits' | 'start' | 'middle' | 'end'>('fits');
+  /** On its way: the second tap of a small finger would land on the neighbour. */
+  const [moving, setMoving] = useState(false);
+  const now = useRef(0);
 
   const plate = typeof wish === 'number' ? wish : plateWidth(room, items.length, SPACE.small, wish);
   const step = plate + SPACE.small;
@@ -54,8 +57,10 @@ export function Shelf<T>({
   const index = chosen === null ? -1 : items.findIndex((item) => keyOf(item) === chosen);
   const place = index < 0 ? null : Math.min(furthest, Math.max(0, EDGE + index * step - (room - plate) / 2));
 
-  const see = (x: number): void =>
+  const see = (x: number): void => {
+    now.current = x;
     setAt(furthest <= MORE ? 'fits' : x <= MORE ? 'start' : x >= furthest - MORE ? 'end' : 'middle');
+  };
   const latest = useRef(see);
   latest.current = see;
   // the first time it simply lies there, later everybody sees it move
@@ -64,8 +69,14 @@ export function Shelf<T>({
     if (room <= 0) return;
     if (place !== null) list.current?.scrollToOffset({ offset: place, animated: opened.current && !calm });
     if (!opened.current) latest.current(place ?? 0);
+    else if (place !== null && Math.abs(place - now.current) > MORE) setMoving(true);
     opened.current = true;
   }, [place, room, calm]);
+  useEffect(() => {
+    if (!moving) return;
+    const timer = setTimeout(() => setMoving(false), ON_ITS_WAY_MS);
+    return () => clearTimeout(timer);
+  }, [moving]);
 
   const layout = useMemo(
     () => (_: unknown, i: number) => ({ length: step, offset: EDGE + i * step, index: i }),
@@ -74,6 +85,8 @@ export function Shelf<T>({
   return (
     <View
       style={styles.window}
+      // a touch ends here and does not fall through to what lies below
+      pointerEvents={moving ? 'box-only' : 'auto'}
       testID={testID}
       accessibilityRole={role}
       {...(label ? { accessibilityLabel: label } : {})}
@@ -185,6 +198,8 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 /** Less than this is nothing that anybody would push for. */
 const MORE = 4;
+/** Until the shelf has come to rest, and the second tap of a double tap is over. */
+const ON_ITS_WAY_MS = 420;
 /** Room for a plate that comes up, for its tick and for its shadow. */
 const AIR = 8;
 const clear = alpha(colours.paper, 0);

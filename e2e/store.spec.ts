@@ -454,7 +454,7 @@ test('a tired mother presses twice, closes the app, and pays once', async ({ gam
   // the same once more: the page knows about the first one, and waiting is the easy answer
   await touch(mum, 'buy-keeper-pass-30');
   await isSeen(mum, 'El primero todavía está en camino');
-  await isSeen(mum, /Farol Valiente llega solo en cuanto esté pagado/);
+  await isSeen(mum, 'A Farol Valiente le llega solo en cuanto esté pagado.');
   await mum.picture('again', { also: ['small', 'tablet'], languages: ['es'] });
   await touch(mum, 'dialog-no');
   await expect(mum.page.getByTestId('dialog')).toHaveCount(0);
@@ -484,6 +484,7 @@ test('a tired mother presses twice, closes the app, and pays once', async ({ gam
   await touch(mum, 'dialog-yes');
   await expect(at(mum, 'store-order').first()).toBeVisible();
   await isSeen(mum, 'Pagado y en camino');
+  await isSeen(mum, 'Pagado y en camino para Farol Valiente.');
   await expect(at(mum, 'buy-family-outfit-bee')).toHaveCount(0);
   await show(mum, 'on-its-way', 'store-orders', { also: ['small'] });
   await mum.page.unroute('**/v1/shop/orders/*/confirm');

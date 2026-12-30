@@ -1,6 +1,6 @@
 import type { AvatarLook } from '@game/core';
 import type { TextKey } from '@game/i18n';
-import { memo, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { toyColour } from '../controls/Button.tsx';
 import { Toy } from '../controls/Toy.tsx';
@@ -12,6 +12,7 @@ import { useText } from '../text/useText.ts';
 import { colours, vinyl } from '../theme/colours.ts';
 import { useTheme } from '../theme/theme.tsx';
 import { SPACE, TOUCH } from '../theme/tokens.ts';
+import { say } from '../voice.ts';
 import type { LookChoice, LookPart } from './look.ts';
 import { LOOK_CHOICES, LOOK_PARTS } from './look.ts';
 import { Drawn } from './Portrait.tsx';
@@ -35,7 +36,7 @@ const BODY: Record<AvatarLook['body'], number> = { small: 0.62, medium: 0.79, ta
  */
 export function LookPicker({ look, onChange }: LookPickerProps) {
   const t = useText();
-  const { accent, bigButtons } = useTheme();
+  const { accent, bigButtons, readAloud, language } = useTheme();
   const [part, setPart] = useState<LookPart>('skin');
   const [width, setWidth] = useState(0);
   const gaps = gapFor(width) * (LOOK_PARTS.length - 1);
@@ -45,6 +46,11 @@ export function LookPicker({ look, onChange }: LookPickerProps) {
   const choices: ReadonlyArray<LookChoice> = LOOK_CHOICES[part];
   const chosen = choices.find(({ value }) => value === look[part])?.id ?? null;
   const name = t(`onboarding.look.parts.${part}`);
+  const hush = useRef<() => void>(undefined);
+  useEffect(() => () => hush.current?.(), []);
+  const speak = (text: string): void => {
+    if (readAloud) hush.current = say({ text, language });
+  };
   return (
     <View testID="look-picker">
       <View
@@ -65,7 +71,10 @@ export function LookPicker({ look, onChange }: LookPickerProps) {
                 round={Math.round(tab * 0.32)}
                 thick={5}
                 feeling="tab"
-                onPress={() => setPart(one)}
+                onPress={() => {
+                  setPart(one);
+                  speak(t(`onboarding.look.parts.${one}`));
+                }}
                 style={{ width: tab, minWidth: tab, height: tab + 5, minHeight: tab + 5 }}
                 testID={`look-${one}`}
               >
@@ -86,7 +95,10 @@ export function LookPicker({ look, onChange }: LookPickerProps) {
             label={`${name}: ${t(`onboarding.look.${part}.${id}` as LookText)}`}
             selected={id === chosen}
             tick={id === chosen}
-            onPress={() => onChange({ ...look, [part]: value })}
+            onPress={() => {
+              onChange({ ...look, [part]: value });
+              speak(t(`onboarding.look.${part}.${id}` as LookText));
+            }}
             style={{ height: size }}
             testID={`look-${part}-${id}`}
           >
@@ -143,7 +155,8 @@ const Face = memo(
 );
 
 const styles = StyleSheet.create({
-  tabs: { flexDirection: 'row', justifyContent: 'space-between', minHeight: 49 },
+  // the tick of a chosen plate reaches over its edge
+  tabs: { flexDirection: 'row', justifyContent: 'space-between', minHeight: 49, marginBottom: SPACE.tiny },
   patch: { alignItems: 'center', justifyContent: 'center', backgroundColor: colours.paperLight },
   face: { flex: 1, justifyContent: 'flex-end' },
 });

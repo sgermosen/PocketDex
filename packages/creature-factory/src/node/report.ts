@@ -8,6 +8,8 @@ export interface Reported {
   problems: Problem[];
   /** false when the files of the last time are still right. */
   built: boolean;
+  /** Byte for byte what the last published version has. */
+  published?: boolean;
   entry?: AssetEntry;
 }
 
@@ -34,11 +36,13 @@ export function printReport({ reported, entries, packs, version, seconds }: Repo
 
   const largest = [...entries].sort((a, b) => b.bytes - a.bytes).slice(0, 3);
   const built = reported.filter((r) => r.built).length;
+  const published = reported.filter((r) => r.published).length;
   const broken = reported.filter((r) => r.problems.some((p) => p.level === 'error')).length;
   console.log(
     [
       '',
-      `${built} built, ${reported.length - built - reported.filter((r) => !r.entry).length} unchanged, ` +
+      `${built} built, ${reported.length - built - reported.filter((r) => !r.entry).length} unchanged` +
+        `${published ? ` (${published} from the published version)` : ''}, ` +
         `${broken} with errors, ${warnings.length} warnings, ${seconds.toFixed(1)} s`,
       `${entries.length} models: typically ${Math.round(middle(entries.map((e) => e.bytes)) / 1000)} KB and ` +
         `${middle(entries.map((e) => e.triangles))} triangles; largest ` +

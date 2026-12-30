@@ -415,6 +415,9 @@ test('the round buttons lead to the stall, the wardrobe and the photo spot', asy
     await garden(game);
     await id(game, `door-${door}`).click();
     await game.at(door);
+    await game.settled();
+    await game.do((g) => g.nav.back());
+    await game.at('garden');
   }
 });
 

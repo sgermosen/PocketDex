@@ -17,11 +17,12 @@ export const wardrobe = {
     wearing: '{name}. Es lo que llevas puesto',
     using: '{name}. Va contigo',
   },
+  off: '{name}: de vuelta al cajón.',
   nextWalk: 'Lo verás en tu próximo paseo.',
   waits: {
     stall: 'En el puesto de Nana',
     level: 'Desde el nivel {level} de Guardafarol',
-    stage: 'Espera al final de “{stage}”, en {globe}',
+    stage: 'Al final de “{stage}”, en {globe}',
     festival: 'Llega cada año con “{festival}”',
   },
   toStall: 'Al puesto de Nana',

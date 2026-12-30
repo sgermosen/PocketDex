@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { StoreApi } from 'zustand/vanilla';
 import { createStore } from 'zustand/vanilla';
 import type { DeviceSettings, DeviceStore, Reminder } from '../src/contracts/state.ts';
-import { remindText } from '../src/features/parents/remind.ts';
+import { movesMore, remindText } from '../src/features/parents/remind.ts';
 import { DEFAULT_SETTINGS } from '../src/state/device.ts';
 import type { Reminders } from '../src/state/reminder.ts';
 import {
@@ -74,6 +74,12 @@ describe('the next four times', () => {
     expect(nextReminders({ days: [9, -1, Number.NaN], minute: 600 }, at('2026-12-30'))).toEqual([]);
   });
 
+  it('are none, instead of a search without an end, when what is written on the phone is broken', () => {
+    expect(nextReminders({ days: [1.5], minute: 600 }, at('2026-12-30'))).toEqual([]);
+    expect(nextReminders({ days: [6, 0] } as Reminder, at('2026-12-30'))).toEqual([]);
+    expect(nextReminders({ days: [6], minute: Number.NaN }, at('2026-12-30'))).toEqual([]);
+  });
+
   it('two a week at most, between 8:00 and 19:00, on school days not before 16:00', () => {
     const everyDay = [0, 1, 2, 3, 4, 5, 6];
     for (const days of [everyDay, [...everyDay].reverse(), [6, 0], [1], [5, 6]])
@@ -106,6 +112,16 @@ describe('days and hours to choose from', () => {
     expect(daysWith([6, 0], 3)).toEqual([0, 3]);
     expect(daysWith([0, 3], 0)).toEqual([3]);
     expect(daysWith([3], 3)).toEqual([]);
+  });
+
+  it('somebody who listens is told when a touch has moved more than that day', () => {
+    const weekend = { days: [6, 0], minute: 600 };
+    expect(movesMore({ days: [6], minute: 600 }, weekend, 0)).toBe(false);
+    expect(movesMore(weekend, { days: [6], minute: 600 }, 0)).toBe(false);
+    // a third day sends Saturday away
+    expect(movesMore({ days: [6, 0], minute: 1020 }, { days: [0, 3], minute: 1020 }, 3)).toBe(true);
+    // a school day has no mornings
+    expect(movesMore({ days: [6], minute: 600 }, { days: [6, 3], minute: 960 }, 3)).toBe(true);
   });
 
   it('are written down as people say them', () => {

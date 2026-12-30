@@ -3,7 +3,7 @@ import { dirname } from 'node:path';
 import type { ModelInfo } from '../export/info.ts';
 import { KINDS, type Kind } from '../look/types.ts';
 import { sha256 } from './hash.ts';
-import { OUTPUT } from './paths.ts';
+import { OUTPUT, PUBLISHED } from './paths.ts';
 import { type AssetKey, assetKey } from './signing.ts';
 
 export interface FileEntry {
@@ -36,13 +36,11 @@ export interface AssetIndex {
   assets: AssetEntry[];
 }
 
-const INDEX = `${OUTPUT}index.json`;
-
-/** What the last build has left, without entries whose files are gone or damaged. */
-export function readIndex(): Map<string, AssetEntry> {
-  if (!existsSync(INDEX)) return new Map();
-  const { assets } = JSON.parse(readFileSync(INDEX, 'utf8')) as AssetIndex;
-  const there = ({ file, bytes }: FileEntry) => existsSync(OUTPUT + file) && statSync(OUTPUT + file).size === bytes;
+/** What a build has left in its folder, without entries whose files are gone or damaged. */
+export function readIndex(folder = OUTPUT): Map<string, AssetEntry> {
+  if (!existsSync(`${folder}index.json`)) return new Map();
+  const { assets } = JSON.parse(readFileSync(`${folder}index.json`, 'utf8')) as AssetIndex;
+  const there = ({ file, bytes }: FileEntry) => existsSync(folder + file) && statSync(folder + file).size === bytes;
   return new Map(
     assets
       .filter(there)
@@ -57,11 +55,42 @@ export function readIndex(): Map<string, AssetEntry> {
 
 export const nameOf = ({ id, kind }: { id: string; kind: Kind }): string => `${kind}/${id}`;
 
+type Finished = ReadonlyMap<string, AssetEntry>;
+
+/**
+ * The files that a model can keep, or nothing when it has to be made. A phone knows a file by the hash of its bytes, and another computer
+ * never draws the same bytes again. So the published ones come first, byte for byte, and only then those of the last build.
+ */
+export function keep(
+  name: string,
+  key: string,
+  { published, before }: { published: Finished; before: Finished },
+  ...folders: [from?: string, to?: string]
+): { entry: AssetEntry; published: boolean } | undefined {
+  const [known, last] = [published.get(name), before.get(name)];
+  const taken = known?.key === key ? takeOver(known, ...folders) : undefined;
+  if (taken) return { entry: taken, published: true };
+  return last?.key === key ? { entry: last, published: false } : undefined;
+}
+
+/** Copies the files of a published model, those that are what the list says. Nothing without the model itself. */
+export function takeOver(entry: AssetEntry, from = PUBLISHED, to = OUTPUT): AssetEntry | undefined {
+  const { picture, mist, ...model } = entry;
+  const take = (wanted: FileEntry | undefined): FileEntry | undefined => {
+    if (!wanted) return undefined;
+    const data = readFileSync(from + wanted.file);
+    return sha256(data) === wanted.sha256 ? writeOutput(wanted.file, data, to) : undefined;
+  };
+  if (!take(model)) return undefined;
+  const [front, shape] = [take(picture), take(mist)];
+  return { ...model, ...(front ? { picture: front } : {}), ...(shape ? { mist: shape } : {}) };
+}
+
 /** In one step: whoever stops a build in the middle leaves the old file behind, and never half a new one. */
-export function writeOutput(file: string, data: string | Uint8Array): FileEntry {
-  mkdirSync(dirname(OUTPUT + file), { recursive: true });
-  writeFileSync(`${OUTPUT}${file}.new`, data);
-  renameSync(`${OUTPUT}${file}.new`, OUTPUT + file);
+export function writeOutput(file: string, data: string | Uint8Array, folder = OUTPUT): FileEntry {
+  mkdirSync(dirname(folder + file), { recursive: true });
+  writeFileSync(`${folder}${file}.new`, data);
+  renameSync(`${folder}${file}.new`, folder + file);
   return { file, sha256: sha256(data), bytes: Buffer.byteLength(data) };
 }
 

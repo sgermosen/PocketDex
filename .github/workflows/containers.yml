@@ -85,6 +85,7 @@ jobs:
   assets:
     name: Models and sounds
     if: startsWith(github.ref, 'refs/tags/v')
+    permissions: { contents: read, packages: read }
     uses: ./.github/workflows/assets.yml
     with: { environment: stores }
     secrets: inherit

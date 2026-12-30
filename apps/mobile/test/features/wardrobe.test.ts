@@ -195,6 +195,14 @@ describe('the dice', () => {
     expect(dressUp(player(), content, 1)).toEqual({ hat: null, outfit: null, pack: null, lantern: 'lantern-classic' });
   });
 
+  it('do not throw away what only a newer version of the app knows', () => {
+    const later = player(['hat-sun', 'hat-of-tomorrow'], { hat: 'hat-of-tomorrow' });
+    expect(canDressUp(later, content)).toBe(false);
+    expect(dressUp(player([...some, 'hat-of-tomorrow'], { hat: 'hat-of-tomorrow' }), content, 5)).not.toHaveProperty(
+      'hat',
+    );
+  });
+
   it('leave the person alone', () => {
     const own = { ...DEFAULT_AVATAR, aid: 'wheelchair', skin: 's7', body: 'tall' } as const;
     for (let seed = 0; seed < 200; seed++) {

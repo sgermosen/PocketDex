@@ -355,16 +355,114 @@ test('after sunset everybody is asleep, and a full doorstep comes first', async 
 });
 
 test('large letters, a left hand and a voice', async ({ game }) => {
+  test.setTimeout(150_000);
   const spoken = await listen(game);
   await game.open({ age: 'little', at: MAY });
   await fill(game, EVERYTHING);
   await game.do((g) => g.stores.device.getState().change({ readAloud: true, calmMotion: true, leftHanded: true }));
   await open(game);
+  // what lies in the hand already is told as well
+  await expect.poll(async () => (await spoken()).at(-1)).toMatch(/^Firefly Jar\. Five friendly fireflies/);
   await pick(game, 'wind-chime');
   await expect
     .poll(async () => (await spoken()).at(-1))
     .toMatch(/^Wind Chime\. Someone new hears it.*First we go for a walk\. Then it can help\.$/);
+  // whoever has forgotten it touches the thing or the reason once more
+  await chosen(game).click();
+  await expect.poll(async () => (await spoken()).at(-1)).toMatch(/^Wind Chime\. Someone new hears it.*walking!$/);
+  await game.page.getByTestId('why').click();
+  await expect.poll(async () => (await spoken()).at(-1)).toBe('First we go for a walk. Then it can help.');
   await game.settled();
   await largeLetters(game);
   await game.picture('large-letters', { languages: ['en'] });
+  // as little room as the smallest phone has with its largest letters: there is still a pocket to choose from
+  await game.page.setViewportSize({ width: 320, height: 490 });
+  await expect(chosen(game)).not.toContainText('Someone new hears it');
+  await expect(game.page.getByTestId('why')).toBeVisible();
+  await game.settled();
+  await game.picture('no-room', { languages: ['en'] });
+  const pockets = (await game.page.getByTestId('chosen').boundingBox())!.y;
+  expect(pockets).toBeGreaterThan(200);
+});
+
+test('five helpers are one row of badges, and a touch says what each of them does', async ({ game }) => {
+  const spoken = await listen(game);
+  await game.open({ age: 'little', at: MAY });
+  await fill(game, EVERYTHING);
+  await walk(game);
+  const helpers = ['wind-chime', 'looking-glass', 'silver-thimble', 'picnic-blanket', 'story-lamp'];
+  for (const item of helpers) await game.do((g, id) => void g.run({ type: 'item.use', item: id }), item);
+  await open(game);
+  await game.picture('five-helpers', { also: ['small', 'tablet'] });
+  const tops = await Promise.all(
+    helpers.map(async (id) => (await game.page.getByTestId(`helper-${id}`).boundingBox())!.y),
+  );
+  expect(new Set(tops.map(Math.round)).size).toBe(1);
+  await game.page.getByTestId('helper-story-lamp').click();
+  await expect.poll(async () => (await spoken()).at(-1)).toBe('Story Lamp is helping you.');
+});
+
+test('a full bag that is opened for one thing shows its plate', async ({ game }) => {
+  await game.open({ age: 'kid', at: MAY, size: 'small' });
+  await fill(game, EVERYTHING);
+  await open(game, 'memory-lantern');
+  const plate = game.page.getByTestId('thing-memory-lantern');
+  await expect(plate).toBeInViewport({ ratio: 1 });
+  await expect
+    .poll(async () => {
+      const [box, hand] = [await plate.boundingBox(), await chosen(game).boundingBox()];
+      return box!.y + box!.height < hand!.y;
+    })
+    .toBe(true);
+  await game.picture('opened-for-one', { languages: ['en'] });
+});
+
+test('a small child drums on everything, and nothing is lost', async ({ game }) => {
+  test.setTimeout(180_000);
+  const spoken = await listen(game);
+  await game.open({ age: 'little', at: MAY, size: 'small' });
+  await makeFriends(game, ['snoozle', 'plumpo']);
+  await fill(game, EVERYTHING);
+  await game.do((g) => g.stores.device.getState().change({ readAloud: true }));
+  await walk(game);
+  await open(game);
+  // twice on the button: one tray, and the second touch chooses nobody
+  await pick(game, 'cloud-ride');
+  await button(game).dblclick();
+  await expect.poll(async () => (await spoken()).at(-1)).toBe('Who shall come? Touch the one you would like to see.');
+  await expect(game.page.getByTestId('guests')).toHaveCount(1);
+  await expect(game.page.getByTestId('invite')).toHaveCount(0);
+  const guest = game.page.getByTestId(/^guest-/).first();
+  const name = content.speciesById.get((await guest.getAttribute('data-testid'))!.replace('guest-', ''))!.name;
+  await guest.dblclick();
+  await expect.poll(async () => (await spoken()).at(-1)).toMatch(new RegExp(`^${name}\\. `));
+  // back while it is still on its way in
+  await game.do((g) => g.nav.back());
+  await expect(game.page.getByTestId('guests')).toHaveCount(0);
+  await button(game).click();
+  await game.page.waitForTimeout(90);
+  await game.do((g) => g.nav.back());
+  await expect(game.page.getByTestId('guests')).toHaveCount(0);
+  await game.at('bag');
+  // plates, cards, ribbons and pockets, in any order: no plate uses anything
+  const before = (await player(game)).bag;
+  const area = (await chosen(game).boundingBox())!;
+  let seed = 7;
+  const random = (): number => {
+    seed = (seed * 16_807) % 2_147_483_647;
+    return seed / 2_147_483_647;
+  };
+  for (let i = 0; i < 70; i++) {
+    await game.page.touchscreen.tap(40 + random() * 270, 175 + random() * (area.y + area.height - 185));
+    await game.page.waitForTimeout(30 + random() * 90);
+  }
+  await game.at('bag');
+  expect((await player(game)).bag).toEqual(before);
+  // twice on the friend: one page of the friend, and the treat is still there
+  await pick(game, 'marshmallow');
+  await button(game).dblclick();
+  await game.at('creature');
+  await game.do((g) => g.nav.back());
+  await game.at('bag');
+  expect((await player(game)).bag).toEqual(before);
 });

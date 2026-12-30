@@ -19,13 +19,15 @@ export const wardrobe = {
     /** A lantern, a ribbon, footprints or the glass of the globe. */
     using: '{name}. It comes along',
   },
+  /** For the ear, when something was taken off. */
+  off: '{name}: back in the drawer.',
   /** Footprints and the glass of the globe cannot be seen on the keeper. */
   nextWalk: 'You will see it on your next walk.',
   /** Where something waits that nobody has here yet. */
   waits: {
     stall: 'At Nana’s stall',
     level: 'From keeper level {level}',
-    stage: 'Waits at the end of “{stage}” in {globe}',
+    stage: 'At the end of “{stage}” in {globe}',
     festival: 'Comes every year with “{festival}”',
   },
   toStall: 'To Nana’s stall',

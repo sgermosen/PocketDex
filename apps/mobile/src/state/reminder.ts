@@ -42,10 +42,12 @@ const weekdayOf = (day: number): number => (day + 4) % 7;
  * has travelled, or the end of summer time, must not bring the same morning twice.
  */
 export function nextReminders(reminder: Reminder | null, { now, tz }: Clock, lastDay = '', rang = 0): number[] {
-  // whatever is written on the phone, there are never more than two a week
-  const days = (reminder?.days ?? []).filter((day) => day >= 0 && day <= 6).slice(-DAYS_A_WEEK);
-  if (!reminder || days.length === 0) return [];
-  const minute = minuteFor(days, reminder.minute);
+  // whatever is written on the phone, there are never more than two a week, and nobody looks for a day that never comes
+  const days = (reminder?.days ?? [])
+    .filter((day) => Number.isInteger(day) && day >= 0 && day <= 6)
+    .slice(-DAYS_A_WEEK);
+  const minute = minuteFor(days, reminder?.minute ?? Number.NaN);
+  if (days.length === 0 || !Number.isFinite(minute)) return [];
   const today = Math.floor((now + tz * MINUTE) / DAY);
   const over = [lastDay, dayKey({ now: rang, tz })].includes(dayKey({ now, tz }));
   const moments: number[] = [];

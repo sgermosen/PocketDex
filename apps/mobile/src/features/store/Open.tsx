@@ -60,7 +60,8 @@ export function Open({ books, till, wanted }: { books: Books; till: Till; wanted
   function instead(offer: OfferDef): string | null {
     if (!person) return null;
     const name = t.nickname(person.nickname);
-    if (mine(offer, buyer(person.playerId), orders, now)) return t('familyStore.has', { name });
+    if (mine(offer, buyer(person.playerId), orders, now))
+      return t(onItsWay(offer, person.playerId, orders, now) ? 'familyStore.coming' : 'familyStore.has', { name });
     if (enoughToday(offer, buyer(person.playerId), orders, now)) return t('familyStore.enough', { name });
     return null;
   }
@@ -92,7 +93,7 @@ export function Open({ books, till, wanted }: { books: Books; till: Till; wanted
       if (onItsWay(offer, forId, orders, at)) {
         const again = await ask({
           title: t('familyStore.again.title'),
-          text: t('familyStore.again.text', { offer: offer.name, name }),
+          text: t('familyStore.again.text', { name }),
           picture: <OfferPicture offer={offer} size={112} />,
           yes: { label: t('familyStore.again.yes'), kind: 'secondary' },
           no: { label: t('familyStore.again.no'), kind: 'primary' },

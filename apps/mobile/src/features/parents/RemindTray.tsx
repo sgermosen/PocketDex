@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
+import type { Reminder } from '../../contracts/state.ts';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { watchForeground } from '../../state/foreground.ts';
@@ -29,7 +30,7 @@ import {
   useText,
   Words,
 } from '../../ui/index.ts';
-import { capital, SCHOOL_DAYS, WEEKEND, weekdayName } from './remind.ts';
+import { capital, movesMore, remindText, SCHOOL_DAYS, WEEKEND, weekdayName } from './remind.ts';
 
 /** One or two days a week and an hour. Everything counts at once, as in the rules: "Done" only closes. */
 export function RemindTray() {
@@ -38,7 +39,7 @@ export function RemindTray() {
   const reminder = useDevice((d) => d.settings.reminder);
   const isOn = reminder !== null;
   /** What was chosen last. Whoever takes the last day away or switches it off and on again finds the rest as it was. */
-  const wish = useRef(reminder ?? SUGGESTION);
+  const [wish, setWish] = useState(reminder ?? SUGGESTION);
   /** Without a day it is off, but the days stay where they are: somebody is about to choose another one. */
   const [open, setOpen] = useState(isOn);
   const [quiet, setQuiet] = useState(false);
@@ -59,37 +60,55 @@ export function RemindTray() {
     };
   }, []);
 
-  /** The phone asks only now, when somebody has said that they want it. */
-  async function save(days: readonly number[]): Promise<void> {
+  /** The phone asks only now, when somebody has said that they want it. One question at a time. */
+  async function mayWe(): Promise<boolean> {
+    asking.current = true;
+    const may = await askToRemind(services).finally(() => {
+      asking.current = false;
+    });
+    setQuiet(!may);
+    return may;
+  }
+  /** Read from the store and not from the last picture: two fingers can touch two days at once. */
+  const latest = (): Reminder | null => useDevice.getState().settings.reminder;
+
+  async function save(days: number[], touched?: number): Promise<void> {
     if (asking.current) return;
-    if (!isOn) {
-      asking.current = true;
-      const may = await askToRemind(services).finally(() => {
-        asking.current = false;
-      });
-      setQuiet(!may);
-      if (!may) {
-        feel.softNo();
-        AccessibilityInfo.announceForAccessibility(t('parents.remind.quiet'));
-        return;
-      }
+    if (!latest() && !(await mayWe())) {
+      feel.softNo();
+      AccessibilityInfo.announceForAccessibility(t('parents.remind.quiet'));
+      return;
     }
-    wish.current = { ...wish.current, days: [...days] };
+    const before = latest() ?? { days: [], minute: minuteFor([], wish.minute) };
+    const next = { days, minute: minuteFor(days, wish.minute) };
+    setWish((old) => ({ ...old, days }));
     setOpen(true);
-    useDevice.getState().change({ reminder: { days: [...days], minute: minuteFor(days, wish.current.minute) } });
+    useDevice.getState().change({ reminder: next });
+    // for the ear: what else has moved, because nobody sees it from here
+    if (touched !== undefined && movesMore(before, next, touched))
+      AccessibilityInfo.announceForAccessibility(remindText(t, next));
   }
   function switchOff(): void {
     useDevice.getState().change({ reminder: null });
   }
   function touch(day: number): void {
-    const days = daysWith(reminder?.days ?? [], day);
-    if (days.length > 0) return void save(days);
+    const days = daysWith(latest()?.days ?? [], day);
+    if (days.length > 0) return void save(days, day);
     switchOff();
+  }
+  function changeHour(minute: number): void {
+    setWish((old) => ({ ...old, minute }));
+    const now = latest();
+    if (now) useDevice.getState().change({ reminder: { ...now, minute: minuteFor(now.days, minute) } });
+  }
+  /** A new phone with the settings of the old one was never asked, and has nothing to change in its settings yet. */
+  async function letUsSpeak(): Promise<void> {
+    if (asking.current || (isOn && (await mayWe()))) return;
+    services.device.openSettings();
   }
 
   const days = reminder?.days ?? [];
   const { from, to } = hoursFor(days);
-  const minute = reminder?.minute ?? wish.current.minute;
   const plate = (day: number, style: 'long' | 'short') => (
     <Plate
       key={day}
@@ -125,7 +144,7 @@ export function RemindTray() {
               value={isOn}
               label={t('parents.remind.switch')}
               onChange={(on) => {
-                if (on) return void save(wish.current.days);
+                if (on) return void save(wish.days);
                 switchOff();
                 setOpen(false);
               }}
@@ -142,7 +161,7 @@ export function RemindTray() {
             label={t('common.button.settings')}
             icon="settings"
             kind="secondary"
-            onPress={() => services.device.openSettings()}
+            onPress={() => void letUsSpeak()}
             testID="remind-phone"
           />
         </Card>
@@ -156,26 +175,25 @@ export function RemindTray() {
             <View style={styles.days}>{SCHOOL_DAYS.map((day) => plate(day, 'short'))}</View>
           </View>
           <View style={styles.part}>
-            <Words kind="strong">{t('parents.remind.hour')}</Words>
             <View style={styles.hour}>
-              <Stepper
-                value={minute}
-                min={from}
-                max={to}
-                step={REMINDER_STEP}
-                format={(value) => t.time(value)}
-                label={t('parents.remind.hour')}
-                lessLabel={t('parents.remind.earlier')}
-                moreLabel={t('parents.remind.later')}
-                onChange={(next) => {
-                  wish.current = { ...wish.current, minute: next };
-                  if (isOn) useDevice.getState().change({ reminder: { days, minute: next } });
-                }}
-                testID="remind-hour"
-              />
+              <Words kind="strong">{t('parents.remind.hour')}</Words>
+              <View style={styles.beside}>
+                <Stepper
+                  value={minuteFor(days, wish.minute)}
+                  min={from}
+                  max={to}
+                  step={REMINDER_STEP}
+                  format={(value) => t.time(value)}
+                  label={t('parents.remind.hour')}
+                  lessLabel={t('parents.remind.earlier')}
+                  moreLabel={t('parents.remind.later')}
+                  onChange={changeHour}
+                  testID="remind-hour"
+                />
+              </View>
             </View>
             {from > hoursFor([]).from ? (
-              <Words kind="label" color="soft" align="center">
+              <Words kind="label" color="soft">
                 {t('parents.remind.school', { time: t.time(from) })}
               </Words>
             ) : null}
@@ -203,10 +221,12 @@ export function RemindTray() {
 }
 
 const styles = StyleSheet.create({
-  part: { gap: SPACE.small },
+  part: { gap: SPACE.medium },
   days: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.small },
   day: { flexGrow: 1, flexShrink: 1 },
-  hour: { alignItems: 'center' },
+  // beside its question, and below it where the letters are too large for that
+  hour: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: SPACE.small },
+  beside: { marginLeft: 'auto' },
   quiet: { gap: SPACE.medium },
   note: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   words: { flex: 1, gap: 2 },

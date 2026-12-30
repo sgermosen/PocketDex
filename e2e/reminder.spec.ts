@@ -29,6 +29,25 @@ const planned = (game: Game): Promise<string[]> =>
 const isPlanned = (game: Game, moments: string[]): Promise<void> => expect.poll(() => planned(game)).toEqual(moments);
 const isSwitched = (game: Game, on: boolean): Promise<void> =>
   expect(at(game, 'remind-switch')).toHaveAttribute('aria-checked', String(on));
+/** Everything that can be touched, in the order in which a screen reader comes to it. */
+const inOrder = (game: Game): Promise<string[]> =>
+  at(game, 'remind').evaluate((sheet) =>
+    [...sheet.querySelectorAll('[role=button],[role=switch],[role=checkbox]')].map(
+      (one) => `${one.getAttribute('role')}: ${one.getAttribute('aria-label')}`,
+    ),
+  );
+/** A part further down on the smallest phone. Another size or language brings the page back to its top, so the hand comes last. */
+async function below(game: Game, id: string, name: string, locale: 'en' | 'es' = 'es'): Promise<void> {
+  const before = await game.do((g) => g.stores.device.getState().settings.locale);
+  await game.page.setViewportSize({ width: 320, height: 568 });
+  await game.do((g, tongue) => g.stores.device.getState().change({ locale: tongue }), locale);
+  await game.settled();
+  await at(game, id).evaluate((part) => part.scrollIntoView({ block: 'center' }));
+  await game.picture(name, { languages: [locale] });
+  await game.do((g, tongue) => g.stores.device.getState().change({ locale: tongue }), before);
+  await game.page.setViewportSize({ width: 390, height: 844 });
+  await game.settled();
+}
 const WEEKENDS = ['2026-05-31T10:00', '2026-06-06T10:00', '2026-06-07T10:00', '2026-06-13T10:00'];
 
 test('a grown-up switches it on, chooses days and an hour, and walks', async ({ game }) => {
@@ -41,7 +60,8 @@ test('a grown-up switches it on, chooses days and an hour, and walks', async ({ 
   await game.at('parents');
   await expect(at(game, 'remind-row')).toHaveAttribute('aria-label', 'Remind me of a walk. Off');
   await at(game, 'remind-row').evaluate((row) => row.scrollIntoView({ block: 'center' }));
-  await game.picture('row-off', { also: ['small'] });
+  await game.picture('row-off');
+  await at(game, 'remind-row').evaluate((row) => row.scrollIntoView({ block: 'center' }));
   await at(game, 'remind-row').click();
   await isSwitched(game, false);
   await game.settled();
@@ -76,10 +96,7 @@ test('a grown-up switches it on, chooses days and an hour, and walks', async ({ 
     game,
     WEEKENDS.map((moment) => moment.replace('10:00', '10:30')),
   );
-  await game.page.setViewportSize({ width: 320, height: 568 });
-  await at(game, 'remind-note').evaluate((note) => note.scrollIntoView({ block: 'center' }));
-  await game.picture('below', { languages: ['es'] });
-  await game.page.setViewportSize({ width: 390, height: 844 });
+  await below(game, 'remind-note', 'below');
   await game.tap('Done');
   await game.at('parents');
   await expect(at(game, 'remind-row')).toHaveAttribute(
@@ -87,7 +104,8 @@ test('a grown-up switches it on, chooses days and an hour, and walks', async ({ 
     /^Remind me of a walk\. Saturday and Sunday, 10:30.AM$/,
   );
   await at(game, 'remind-row').evaluate((row) => row.scrollIntoView({ block: 'center' }));
-  await game.picture('row-on', { also: ['small'] });
+  await game.picture('row-on');
+  await below(game, 'remind-row', 'row-on-below');
 
   // Sunday morning: whoever is out already is not asked to go out
   await game.do(async (g) => {
@@ -124,8 +142,16 @@ test('without a day it is off, and the days stay for another choice', async ({ g
   await isSwitched(game, false);
   await isPlanned(game, []);
   await game.picture('no-day');
+  // the hour can still be chosen, and stays for the next day
+  await game.tap('Later');
+  await expect(at(game, 'remind-hour')).toContainText('10:30');
   await day(game, 5).click();
   await isSwitched(game, true);
+  await isPlanned(game, ['2026-06-05T16:00', '2026-06-12T16:00', '2026-06-19T16:00', '2026-06-26T16:00']);
+  await day(game, 5).click();
+  await isSwitched(game, false);
+  await expect(at(game, 'remind-hour')).toContainText('10:30');
+  await at(game, 'remind-switch').click();
   await isPlanned(game, ['2026-06-05T16:00', '2026-06-12T16:00', '2026-06-19T16:00', '2026-06-26T16:00']);
 });
 
@@ -184,9 +210,74 @@ test('it is still there after a night, and large letters fit on the smallest pho
   await game.do((g) => g.stores.device.getState().change({ locale: 'es', bigButtons: true, calmMotion: true }));
   await openTray(game);
   await isSwitched(game, true);
+  // this phone has the old settings, but was never asked: the button asks, instead of leading to a page without that switch
+  await expect(at(game, 'remind-quiet')).toBeVisible();
+  await at(game, 'remind-phone').click();
+  await expect(at(game, 'remind-quiet')).toBeHidden();
+  expect(await game.do((g) => [g.diary().asked, g.diary().opened])).toEqual([['notes'], []]);
+  await isPlanned(game, WEEKENDS);
   await largeLetters(game);
   await game.picture('large', { languages: ['es'], also: ['small'] });
   await game.page.setViewportSize({ width: 320, height: 568 });
   await at(game, 'remind-note').scrollIntoViewIfNeeded();
   await game.picture('large-below', { languages: ['es'] });
+});
+
+test('fingers that drum on everything leave a plan that somebody could have wished for', async ({ game }) => {
+  await game.open();
+  await openTray(game);
+  // on and off again, and the phone has asked once
+  await at(game, 'remind-switch').dblclick();
+  await isSwitched(game, false);
+  await isPlanned(game, []);
+  expect(await game.do((g) => g.diary().asked)).toEqual(['notes']);
+  await at(game, 'remind-switch').click();
+  await isPlanned(game, WEEKENDS);
+
+  // two days in the same moment: both count
+  await game.hold(['Monday', 'Tuesday'], 80);
+  await expect(day(game, 1)).toHaveAttribute('aria-checked', 'true');
+  await expect(day(game, 2)).toHaveAttribute('aria-checked', 'true');
+  await expect(game.page.locator('[data-testid^="remind-day-"][aria-checked="true"]')).toHaveCount(2);
+  await isPlanned(game, ['2026-06-01T16:00', '2026-06-02T16:00', '2026-06-08T16:00', '2026-06-09T16:00']);
+  for (let i = 0; i < 6; i++) await game.tap('Later');
+  await expect(game.control('Later')).toBeDisabled();
+  await isPlanned(game, ['2026-06-01T19:00', '2026-06-02T19:00', '2026-06-08T19:00', '2026-06-09T19:00']);
+
+  // a double tap on "Done" closes the sheet, and not the room behind it as well
+  await at(game, 'remind-done').dblclick();
+  await expect(at(game, 'remind-switch')).toBeHidden();
+  await game.at('parents');
+  await at(game, 'remind-row').dblclick();
+  await expect(at(game, 'remind-switch')).toBeVisible();
+  await expect(game.page.getByTestId('remind')).toHaveCount(1);
+  await isPlanned(game, ['2026-06-01T19:00', '2026-06-02T19:00', '2026-06-08T19:00', '2026-06-09T19:00']);
+});
+
+test('without network, in Spanish, for the left hand and for the ear', async ({ game }) => {
+  await game.open();
+  await game.do((g) => {
+    g.offline(true);
+    g.stores.device.getState().change({ locale: 'es', leftHanded: true });
+  });
+  await openTray(game);
+  await at(game, 'remind-switch').click();
+  await isPlanned(game, WEEKENDS);
+  expect(await inOrder(game)).toEqual([
+    'button: Cerrar',
+    'switch: Recuérdame',
+    'checkbox: Sábado',
+    'checkbox: Domingo',
+    'checkbox: Lunes',
+    'checkbox: Martes',
+    'checkbox: Miércoles',
+    'checkbox: Jueves',
+    'checkbox: Viernes',
+    'button: Más temprano',
+    'button: Más tarde',
+    'button: Listo',
+  ]);
+  await game.picture('left-hand', { languages: ['es'] });
+  await game.reopen();
+  await isPlanned(game, WEEKENDS);
 });
