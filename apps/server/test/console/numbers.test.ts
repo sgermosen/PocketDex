@@ -182,6 +182,7 @@ describe('the numbers of two families', () => {
     await play(world, dan, day(6), { meters: 500, purified: 2, talks: 1, species: { [rare]: 2 } });
     const before = await numbers(400);
     expect(before.days.at(-1)).toMatchObject({ activePlayers: 2, activeFamilies: 2, kilometres: 1.5, purified: 3 });
+    expect(before.topSpecies[0]).toEqual({ speciesId: rare, count: 4 });
     const [family] = await world.db.query<{ family_id: string }>('SELECT family_id FROM players WHERE id = $1', [
       ana.id,
     ]);
