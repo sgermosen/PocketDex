@@ -16,6 +16,8 @@ parts: []
 Whoever opens the repository, a person or an agent of a new account, starts on the default branch. That is `master`, the demo of 2020. It knows nothing about this game, about the shared branch or about `AGENTS.md`, so the first minutes of every
 new account go into searching. GitHub also reads *Run workflow*, the weekly look for weak libraries and `dependabot.yml` only from the default branch: today none of the three works.
 
+**The owner on 30 December 2026: not yet.** Everybody goes on on `claude/hopeful-lamport-b1xenn` for now.
+
 ## Steps
 **One of these two is enough. The first is one click and can be taken back.**
 

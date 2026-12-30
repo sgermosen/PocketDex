@@ -76,7 +76,7 @@ Leave such an offer out of the shelf, and say nothing about it.
 ## Where it stands
 **PAUSED since 30 December, 17:11 UTC: the owner goes on on Saturday, 2 January 2027.** Nobody works here now. Everything is on GitHub, and `npm run check` is green with it (17:29 UTC).
 
-**The very next step:** the pictures of `e2e/newer.spec.ts`. `npm run look -- --answer web-bag-myaer39n` brings them into `.shots/newer/` (31 of them, both languages, phone, small and tablet; nobody has looked at them yet). Then the paragraph "Old apps" in `docs/ARCHITECTURE.md` (decision 25 below is its text), the letters about the release (steps 8 and 9), the two new tasks that *Missing* names, and the second pair of eyes. After it T-144, then T-163.
+**The very next step:** the pictures of `e2e/newer.spec.ts`. [The journal](../docs/journal/2026-12-29-a.md#an-answer-from-before-the-history-was-rewritten) has the command that brings them into `.shots/newer/` (31 of them, both languages, phone, small and tablet; nobody has looked at them yet). One of its tests was red in that run, `newer.spec.ts:57`: it wants to hear *Version 1.3.0 is in the app store. The one on this phone works as well.* and hears *A newer version. 1.3.0 is in the app store. This one works as well.* Then the paragraph "Old apps" in `docs/ARCHITECTURE.md` (decision 25 below is its text), the letters about the release (steps 8 and 9), the two new tasks that *Missing* names, and the second pair of eyes. After it T-144, then T-163.
 
 Begun 30 December, 16:00 UTC. T-086 had built `live-check.ts` and `live-schema.ts` already, so nothing in them is "new".
 
