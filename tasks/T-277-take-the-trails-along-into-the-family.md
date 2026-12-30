@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: S
 area: server
-status: open
+status: taken
+since: 2026-12-30 10:29
+by: 2026-12-30-a
 needs: [T-068]
 files: [packages/core/src/guest.ts, packages/core/test/saves.test.ts]
 verify: npx vitest run --project core saves && npx vitest run --project server play/import
