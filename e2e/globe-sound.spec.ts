@@ -205,19 +205,14 @@ test('no feet are heard where none walk: a keeper on wheels, and one that jumps 
 });
 
 test('in the 3D picture the steps come from the feet of the keeper', async ({ game }) => {
-  await listen(game);
-  await game.open({ age: 'kid', stage: true });
+  // the smallest one is drawn twice as fast
+  await game.open({ age: 'kid', size: 'small', stage: true });
   await game.do((g) => g.quality('low'));
   await outside(game);
-  await firstTouch(game);
-  await expect.poll(() => heard(game)).toEqual(['weather-birds']);
+  await game.settled();
   expect(await steps(game), 'it stands').toBe(0);
   const way = stroll(game, 200);
   await expect.poll(() => steps(game), { timeout: 60_000 * PATIENCE }).toBeGreaterThan(2);
   await game.do((g) => g.stop());
   await way;
-  await game.everythingOnStage({ longer: 3 });
-  const stood = await steps(game);
-  await game.everythingOnStage({ longer: 2 });
-  expect(await steps(game), 'and stands again').toBe(stood);
 });

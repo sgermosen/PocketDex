@@ -22,10 +22,10 @@ export function perform(assembly: Assembly, skeleton: Skeleton, nature: Nature):
   const calm = alive ? 1 : 0;
   const life = { breath: calm, sway: calm, hop: 0.34, speed: 1, float: 0, ...look.life };
   const pose = look.pose ?? {};
-  const arms = greeters(skeleton);
-  const greetings = new Map(arms.map((bone) => [bone.name, greetingOf(bone, pieces, restOf(bone, pose))]));
+  const greetings = new Map(
+    greeters(skeleton).map((bone) => [bone.name, greetingOf(bone, pieces, restOf(bone, pose))]),
+  );
   const rig: RigContext = { skeleton, middle: (top + Math.max(0, base)) / 2, life, pose, greetings };
-  const arm = arms.find(({ kind }) => kind === 'arm');
   const character: Character = {
     mood,
     trick,
@@ -33,7 +33,7 @@ export function perform(assembly: Assembly, skeleton: Skeleton, nature: Nature):
     breath: life.breath,
     sway: life.sway,
     float: life.float,
-    arm: arm ? (greetings.get(arm.name)?.side ?? 0) : 0,
+    arms: [...greetings.values()].map(({ side }) => side),
     hasFeet: skeleton.joints.some(({ bone }) => bone.kind === 'foot'),
   };
   const clips = clipsFor(character);

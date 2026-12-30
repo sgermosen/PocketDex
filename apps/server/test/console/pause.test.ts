@@ -123,7 +123,7 @@ describe('the letter about a pause', () => {
     expect(lettersTo(partner)[0]!.subject).toMatch(/^Pusimos en pausa la cuenta de /);
     expect((await linesOf(kid)).at(-1)).toEqual({
       action: 'player.suspend',
-      detail: { reason: REASON, why: 'contact', letters: 2 },
+      detail: { reason: REASON, why: 'contact', family: expect.any(String), letters: 2 },
     });
   });
 
@@ -342,7 +342,10 @@ describe('a pause for a whole family', () => {
     for (const phone of everybody) {
       expect(await phone.call('GET /v1/player')).toMatchObject({ status: 403, error: 'suspended' });
       expect(await linesOf(phone)).toEqual([
-        { action: 'family.suspend', detail: { reason: REASON, why: 'contact', letters: 2 } },
+        {
+          action: 'family.suspend',
+          detail: { reason: REASON, why: 'contact', family: expect.any(String), letters: 2 },
+        },
       ]);
     }
     expect(world.mails).toHaveLength(2);
@@ -460,7 +463,7 @@ describe('a grown-up who is paused', () => {
     expect(own.devices.map((d) => d.playerId)).toEqual([parent.id]);
     expect(own.family.lastDay).toBeUndefined();
     expect(own.family.members.filter((m) => m.lastDay)).toEqual([]);
-    expect(own.onlyYou).toContain('Another grown-up');
+    expect(own.onlyYou).toContain('only your own part');
     expect(JSON.stringify(own.players)).not.toContain(kid.id);
     expect(new Set((await fileOf(partner)).players.map((p) => p.playerId))).toEqual(new Set([partner.id, kid.id]));
     // nobody else can do it now
@@ -538,8 +541,8 @@ describe('the export', () => {
   type Player = {
     playerId: string;
     pausedAt?: string;
-    pausedWhy?: string | null;
-    support: { done: Array<{ action: string; reason: string | null }>; looked: unknown[] };
+    pausedWhy?: string;
+    support: { waiting: unknown[]; done: Array<{ action: string; reason: string | null }>; looked: unknown[] };
     endedFriends: unknown[];
   };
   const fileOf = async (phone: Phone) =>
@@ -548,53 +551,82 @@ describe('the export', () => {
   const partOf = async (reader: Phone, who: Phone): Promise<Player> =>
     (await fileOf(reader)).players.find((p) => p.playerId === who.id)!;
 
-  it('says why, but after a danger neither the words nor that somebody has looked', async () => {
-    const parent = await confirmed();
-    const kid = await world.kid(parent);
-    const stranger = await world.parent();
-    await befriend(world, kid, stranger);
-    await end(kid, stranger);
-    await mia.phone.ok('GET /admin/api/players/:id', params(kid));
-    await pause(kid);
-    const before = await partOf(parent, kid);
-    expect([before.pausedWhy, before.support.done[0]!.reason, before.support.looked.length]).toEqual([
-      'robot',
-      REASON,
-      1,
-    ]);
-    expect(before.endedFriends).toEqual([{ since: '2027-03-10', until: '2027-03-10' }]);
-    const { about } = await fileOf(parent);
-    await goOn(kid);
+  /** What a reader can compare: every name, and how many there are of everything. Not when, who and how much. */
+  const shape = (value: unknown): unknown =>
+    Array.isArray(value)
+      ? value.map(shape)
+      : value && typeof value === 'object'
+        ? Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, shape(inner)]))
+        : typeof value;
+  const THREE = ['robot', 'contact', 'danger'] as const;
 
-    await pause(parent, 'danger');
-    await goOn(parent);
-    const file = await fileOf(parent);
-    // the same first lines as always: they betray nothing about this family
-    expect(file.about).toBe(about);
-    expect(about).toContain('We leave out');
-    expect(file.players.map((p) => p.support.looked)).toEqual([[], []]);
-    expect((await partOf(parent, kid)).endedFriends).toEqual([]);
-    expect((await partOf(parent, parent)).support.done).toEqual([
-      { at: expect.any(String), action: 'player.suspend', reason: null },
-      { at: expect.any(String), action: 'player.resume', reason: null },
-    ]);
-    expect(JSON.stringify(file.players)).not.toMatch(/danger/);
+  it('says the same about a paused child, whatever the reason is: neither why nor that we have looked, but whom to ask', async () => {
+    const files = [];
+    for (const why of THREE) {
+      const parent = await confirmed();
+      // the file goes by when somebody came, and then by their number
+      world.clock.advance(1);
+      const kid = await world.kid(parent);
+      const stranger = await world.parent();
+      await befriend(world, kid, stranger);
+      await end(kid, stranger);
+      await mia.phone.ok('GET /admin/api/players/:id', params(kid));
+      const before = await partOf(parent, kid);
+      expect([before.support.looked.length, before.endedFriends]).toEqual([
+        1,
+        [{ since: '2027-03-10', until: '2027-03-10' }],
+      ]);
+      await pause(kid, why);
+      const during = await fileOf(parent);
+      const part = during.players.find((p) => p.playerId === kid.id)!;
+      expect(part.pausedWhy).toContain('Write to us');
+      expect(part.support).toEqual({
+        waiting: [],
+        done: [{ at: expect.any(String), action: 'player.suspend', reason: null }],
+        looked: [],
+      });
+      expect(part.endedFriends).toEqual([]);
+      await goOn(kid);
+      const after = await fileOf(parent);
+      expect((await partOf(parent, kid)).support).toMatchObject({
+        done: [
+          { action: 'player.suspend', reason: null },
+          { action: 'player.resume', reason: null },
+        ],
+        looked: [],
+      });
+      expect(JSON.stringify([during.players, after.players])).not.toMatch(/Zebra|robot|danger/);
+      files.push([during, after]);
+    }
+    for (const file of files) expect(shape(file)).toEqual(shape(files[0]));
   });
-});
 
-describe('the export after a danger', () => {
-  it('keeps silent for the others as well when the one it was about has left', async () => {
+  it('and about a paused grown-up, while the other one decides', async () => {
+    const files = [];
+    for (const why of THREE) {
+      const parent = await confirmed();
+      const partner = await partnerOf(parent);
+      world.clock.advance(1);
+      await world.kid(parent);
+      await pause(parent, why);
+      files.push([await fileOf(parent), await fileOf(partner)]);
+      await goOn(parent);
+      files.at(-1)!.push(await fileOf(parent), await fileOf(partner));
+    }
+    for (const file of files) expect(shape(file)).toEqual(shape(files[0]));
+    // the first lines are the same for everybody, also where nobody was ever paused, so they tell nothing about a family
+    const { about } = await fileOf(await confirmed());
+    expect(about).toContain('after a pause of an account nothing stands here about its reason');
+    for (const file of files.flat()) expect(file.about).toBe(about);
+  });
+
+  it.each(['robot', 'danger'] as const)('keeps silent when the one who was paused has left: %s', async (why) => {
     const parent = await confirmed();
     const [kid, sibling] = [await world.kid(parent), await world.kid(parent)];
     await mia.phone.ok('GET /admin/api/players/:id', params(sibling));
-    const looked = async () => {
-      const { players } = (await parent.ok('GET /v1/account/export')) as unknown as {
-        players: Array<{ playerId: string; support: { looked: unknown[] } }>;
-      };
-      return players.find((p) => p.playerId === sibling.id)!.support.looked.length;
-    };
+    const looked = async () => (await partOf(parent, sibling)).support.looked.length;
     expect(await looked()).toBe(1);
-    await pause(kid, 'danger');
+    await pause(kid, why);
     expect(await looked()).toBe(0);
     await parent.ok('DELETE /v1/family/players/:id', { ...params(kid), body: { password: parent.password } });
     expect(await looked()).toBe(0);

@@ -178,12 +178,12 @@ describe('a pause', () => {
       {
         staff_id: tom.id,
         action: 'player.resume',
-        detail: { reason: 'Plays around the clock', why: expect.any(String), letters: 0 },
+        detail: { reason: 'Plays around the clock', why: expect.any(String), family: expect.any(String), letters: 0 },
       },
       {
         staff_id: tom.id,
         action: 'risk.suspend',
-        detail: { note: 'Three accounts in turns', why: 'app', letters: 0 },
+        detail: { note: 'Three accounts in turns', why: 'app', family: expect.any(String), letters: 0 },
       },
     ]);
     for (const answer of [await suspend(NOBODY), await settle(NOBODY, 'suspend'), await settle(NOBODY, 'clear')])
@@ -191,14 +191,16 @@ describe('a pause', () => {
     expect(await doneTo(NOBODY)).toEqual([]);
   });
 
-  it('keeps nobody here: the export says why, and everything can be deleted', async () => {
+  it('keeps nobody here: the export says whom to ask, and everything can be deleted', async () => {
     const parent = await world.parent();
     await suspend(parent, true, mia, 'Two hundred trades in an hour');
     expect(await parent.ok('GET /v1/account/export')).toMatchObject({
       players: [
         {
           suspended: true,
-          support: { waiting: [], done: [{ action: 'player.suspend', reason: 'Two hundred trades in an hour' }] },
+          // the colleague writes for the team. The family has read the reason in our letter
+          pausedWhy: expect.stringContaining('Write to us'),
+          support: { waiting: [], done: [{ action: 'player.suspend', reason: null }] },
         },
       ],
     });

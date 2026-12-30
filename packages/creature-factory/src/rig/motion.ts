@@ -28,7 +28,7 @@ export interface Drive {
   droop: number;
   /** Strength of the small motions of ears, tails, wings. */
   energy: number;
-  /** 0..1, the first arm or wing goes up to greet; -1..1 while it waves. */
+  /** 0..1, the arm goes up to greet; -1..1 while it waves, 1 is higher. */
   hand: number;
   beat: number;
   /** Height of the two feet above the ground. */

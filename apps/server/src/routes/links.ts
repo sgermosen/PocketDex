@@ -39,6 +39,7 @@ const page = (kind: LinkPurpose): string => `<!doctype html>
 <p class="game">${brand.game}</p>
 <h1 tabindex="-1"></h1>
 <p id="text" role="status"></p>
+<p id="more"></p>
 ${
   FIELDS[kind]
     ? `<form hidden>
@@ -67,6 +68,9 @@ main { max-width: 440px; margin: 8vh auto 0; padding: 28px; border-radius: 22px;
 h1 { margin: 4px 0 16px; font-size: 26px; line-height: 1.25 }
 h1:focus { outline: 0 }
 #text { margin: 0; white-space: pre-line }
+#more { margin: 14px 0 0 }
+#more:empty { display: none }
+a { display: inline-block; padding: 9px 0; color: inherit; font-weight: bold; text-underline-offset: 3px }
 label { display: block; margin: 18px 0 6px; font-weight: bold }
 input { box-sizing: border-box; width: 100%; padding: 12px 14px; border: 2px solid var(--soft); border-radius: 12px; background: transparent; color: inherit; font: inherit }
 button { display: block; box-sizing: border-box; width: 100%; margin-top: 14px; padding: 13px 20px; border: 0; border-radius: 27px; background: var(--accent); color: #fff; font: inherit; font-weight: bold; line-height: 1.4; cursor: pointer }
@@ -82,8 +86,9 @@ const TEXTS = ${JSON.stringify(LINK_TEXTS)};
 const language = navigator.language.startsWith('es') ? 'es' : 'en';
 const words = TEXTS[language];
 const kind = document.body.dataset.page;
-const [main, heading, text, form, buttons, problem] = ['main', 'h1', '#text', 'form', '#buttons', '#problem'].map((one) => document.querySelector(one));
-const secret = location.hash.slice(1);
+const [main, heading, text, more, form, buttons, problem] = ['main', 'h1', '#text', '#more', 'form', '#buttons', '#problem'].map((one) => document.querySelector(one));
+// behind the secret of somebody who was invited stands one more word, see accounts.ts
+const [secret, invited] = location.hash.slice(1).split('.');
 // the secret must not stay in the history of a shared computer: from here on only this script knows it
 history.replaceState(null, '', location.pathname);
 // somebody copies the link of another letter into the same page
@@ -94,11 +99,15 @@ const fill = (sentence, values) => sentence.replace(/{(\\w+)}/g, (_, name) => va
 const dayOf = (at) => new Date(at).toLocaleDateString(language, { dateStyle: 'long' });
 
 let steps = 0;
-/** Everything that stands on the page. choices: what can be pressed, each with what it does. */
-function show({ title, text: sentence, field = false, choices = [] }) {
+/** Everything that stands on the page. choices: what can be pressed, each with what it does. link: words and address. */
+function show({ title, text: sentence, field = false, link, choices = [] }) {
   heading.textContent = title;
   text.textContent = sentence;
   problem.textContent = '';
+  const anchor = document.createElement('a');
+  // in a page of its own: whoever comes back to this one with the button of the browser finds it without its secret
+  if (link) [anchor.textContent, anchor.href, anchor.target, anchor.rel] = [...link, '_blank', 'noopener'];
+  more.replaceChildren(...(link ? [anchor] : []));
   document.title = title + ' · ' + ${JSON.stringify(brand.game)};
   if (form) form.hidden = !field;
   buttons.replaceChildren(...choices.map(([label, press]) => {
@@ -144,7 +153,7 @@ const say = (error, own) => { problem.textContent = reason(error, own); };
 const end = (title) => show({ title, text: words.close });
 
 const pages = {
-  verify({ title, ask, button, done }) {
+  verify({ title, ask, askInvited, button, done }) {
     if (!secret) return show({ title, text: words.again });
     const confirm = async () => {
       const { error } = await send('/v1/auth/verify-email', { token: secret });
@@ -152,12 +161,12 @@ const pages = {
       else if (isDead(error)) show(words.old);
       else say(error);
     };
-    show({ title, text: ask, choices: [[button, confirm]] });
+    show({ title, text: invited ? askInvited : ask, choices: [[button, confirm]] });
   },
 
-  reset({ title, intro, done }) {
+  reset({ title, intro, introInvited, done }) {
     if (!secret) return show({ title, text: words.again });
-    show({ title, text: intro, field: true });
+    show({ title, text: invited ? introInvited : intro, field: true });
     return async (password) => {
       const { error } = await send('/v1/auth/reset', { token: secret, password });
       if (!error) show(done);
@@ -166,30 +175,31 @@ const pages = {
     };
   },
 
-  async consent({ title, yours, theirs, thanks, sure, kept, done, old }) {
+  async consent({ title, from, read, thanks, renewed, sure, kept, done, old, closed }) {
     if (!secret) return show({ title, text: words.again });
     show({ title, text: words.wait });
     const { error, answer } = await send('/v1/auth/consent', { token: secret });
     const gone = () => show({ title: words.old.title, text: old });
     if (isDead(error)) return gone();
+    if (error === 'suspended') return show({ title, text: closed });
     if (error) return show({ title, text: reason(error), choices: [[words.retry, () => pages.consent(words.consent)]] });
     const names = { nickname: answer.nickname, date: dayOf(answer.at) };
-    const erase = async () => {
-      const { error } = await send('/v1/auth/consent/take-back', { token: secret });
-      if (!error) end(done);
+    const filled = (step) => ({ title: fill(step.title, names), text: fill(step.text, names) });
+    const decide = async (path, more, then) => {
+      const { error } = await send('/v1/auth/consent/' + path, { token: secret, ...more });
+      if (!error) then();
       else if (isDead(error)) gone();
-      else say(error);
+      else say(error, { suspended: closed });
     };
-    const ask = () => show({
-      title: sure.title,
-      text: fill(sure.text, names),
-      choices: [[sure.keep, () => end(kept)], [sure.erase, erase]],
-    });
-    const first = answer.yours ? yours : theirs;
+    const erase = () => decide('take-back', {}, () => end(done));
+    const renew = () => decide('renew', { version: answer.version }, () => show(filled(renewed)));
+    const ask = () => show({ ...filled(sure), choices: [[sure.keep, () => end(kept)], [sure.erase, erase]] });
+    const first = from[answer.from];
+    const isAsked = answer.from === 'nobody';
     show({
-      title: fill(first.title, names),
-      text: fill(first.text, names),
-      choices: [[first.fine, () => end(thanks)], [first.takeBack, ask]],
+      ...filled(first),
+      link: isAsked && [read, ${JSON.stringify(brand.website)} + (language === 'es' ? '/es' : '') + '/consent/' + answer.version],
+      choices: [[fill(first.fine, names), isAsked ? renew : () => end(thanks)], [first.takeBack, ask]],
     });
   },
 

@@ -21,9 +21,12 @@ export function AccountScreen({ params }: { params: Screens['account'] }) {
   const { problem } = who;
   const [trail, setTrail] = useState<Trail>([params?.step]);
   /** Not in Manage: that is not on the screen while somebody signs in again. */
-  const [opened, setInside] = useState<Inside>(params?.leave ? { page: 'leave', who: params.leave } : null);
+  const [opened, setInside] = useState<Inside>(() => {
+    const leaves = params?.letter?.leave;
+    return leaves ? { page: 'leave', who: leaves } : null;
+  });
   /** Somebody has asked here for a letter with a new password. */
-  const [letter, setLetter] = useState(params?.leave !== undefined);
+  const [letter, setLetter] = useState(params?.letter !== undefined);
   const inside = whose(opened, who) ? opened : null;
   const shown = onScreen(who, trail, { inside, letter });
   const go = (step: Step): void => setTrail(onward(who, shown, step));
@@ -43,7 +46,7 @@ export function AccountScreen({ params }: { params: Screens['account'] }) {
     await askForNewPassword(email, () => {
       // whoever has left that page meanwhile is not led to it again
       const last = latest.current;
-      nav.push('account', { step: 'login', ...(last?.page === 'leave' ? { leave: last.who } : {}) });
+      nav.push('account', { step: 'login', letter: last?.page === 'leave' ? { leave: last.who } : {} });
     });
     setLetter(true);
   }

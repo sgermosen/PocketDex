@@ -5,22 +5,20 @@ import type { Skeleton } from './skeleton.ts';
 
 type Turn = readonly [axis: Vec3, angle: number];
 
-/** How the first arm of a creature greets. */
+/** How an arm greets. */
 export interface Greeting {
-  /** -1: the arm on the left of the viewer. */
+  /** -1: the arm is on the left of the viewer. */
   side: -1 | 1;
   /** From its rest into the air. */
   raise: readonly Turn[];
-  /** Radians to both sides while it waves, and the middle between them. */
+  /** Radians up and down while it waves. */
   sway: number;
-  middle: number;
 }
 
-/** A greeting hand points up and out: beside the face, never in front of it. */
-const RAISED = radians(50);
+/** A greeting hand is beside the face, never in front of it: so many radians above the horizon, on its own side, a little forwards. */
+const LOW = radians(50);
+const HIGH = radians(62);
 const FORWARD = 0.25;
-/** Whoever holds a hand this high already keeps it there and only waves. */
-const HIGH = radians(38);
 const SWAY = radians(18);
 /** The hand of a long arm would sweep through the whole picture. */
 const WIDEST = 0.36;
@@ -47,27 +45,28 @@ export function greetingOf(bone: Bone, pieces: readonly Piece[], rest: Quaternio
   const arm = subtract(tipOf(bone, pieces), bone.pivot);
   const from = normalize(rotate(rest, arm));
   const side = (Math.abs(bone.pivot[0]) > 0.05 ? bone.pivot[0] : from[0]) < 0 ? -1 : 1;
-  const sway = Math.min(SWAY, WIDEST / (Math.hypot(...arm) || 1));
-  // an arm that is up already waves a little to the outside, away from its own face
-  if (from[1] > Math.sin(HIGH)) return { side, raise: [], sway, middle: -side * sway * 0.5 };
-  const to = normalize([side * Math.cos(RAISED), Math.sin(RAISED), FORWARD]);
-  // around the shoulder first, so that a hanging arm goes up on the outside and not through the face; then the rest of the way
-  const hangs = Math.hypot(from[0], from[1]) > 0.55;
-  const first: Turn = [[0, 0, side], hangs ? RAISED - Math.atan2(from[1], from[0] * side) : 0];
+  const flat = Math.hypot(from[0], from[1]);
+  const now = Math.atan2(from[1], from[0] * side);
+  const wanted = clamp(now, LOW, HIGH);
+  // around the shoulder first, so that a hanging arm goes up on the outside and not through the face
+  const first: Turn = [[0, 0, side], flat > 0.55 ? wanted - now : 0];
   const there = rotate(aroundAxis(...first), from);
+  // whoever keeps a hand in the air already holds it as it was drawn
+  const forward = now < LOW ? FORWARD : from[2] / flat;
+  const to = normalize([side * Math.cos(wanted), Math.sin(wanted), forward]);
   const second: Turn = [normalize(cross(there, to)), Math.acos(clamp(dot(there, to), -1))];
-  return { side, raise: [first, second], sway, middle: 0 };
+  return { side, raise: [first, second], sway: Math.min(SWAY, WIDEST / (Math.hypot(...arm) || 1)) };
 }
 
-/** The arms and wings that greet: the first of every pair, when it knows how to cheer. */
+/** The arms that greet: the first of every pair, when it knows how to cheer. */
 export const greeters = ({ joints }: Skeleton): Bone[] =>
   joints
     .map(({ bone }) => bone)
-    .filter(({ kind, cheer, mirrored, links }) => /^(arm|wing)$/.test(kind) && cheer && !mirrored && !links);
+    .filter(({ kind, cheer, mirrored, links }) => kind === 'arm' && cheer && !mirrored && !links);
 
-/** up: 0..1 on its way into the air; beat: -1..1 while it waves. */
-export const greetingTurn = ({ raise, sway, middle }: Greeting, up: number, beat: number): Quaternion =>
+/** up: 0..1 on its way into the air; beat: -1..1 while it waves, 1 is higher. */
+export const greetingTurn = ({ side, raise, sway }: Greeting, up: number, beat: number): Quaternion =>
   raise.reduceRight<Quaternion>(
     (turn, [axis, angle]) => multiply(turn, aroundAxis(axis, angle * up)),
-    aroundAxis([0, 0, 1], middle * up + sway * beat),
+    aroundAxis([0, 0, side], sway * beat),
   );

@@ -45,10 +45,11 @@ export interface Screens {
   approvals: undefined;
   familyStore: { offer?: OfferId } | undefined;
   /**
-   * code: the invitation with which a second grown-up joins a family that is already there. leave: this child, or whoever signs in, was about to be
-   * deleted when the password was missing. That page opens again behind the login.
+   * code: the invitation with which a second grown-up joins a family that is already there. letter: they come back with the new password for which
+   * this phone has asked, so the login knows the address. leave: this child, or they themselves, was about to be deleted when the password was
+   * missing, and that page opens again behind the login.
    */
-  account: { step?: 'register' | 'login' | 'manage'; code?: string; leave?: string } | undefined;
+  account: { step?: 'register' | 'login' | 'manage'; code?: string; letter?: { leave?: string } } | undefined;
   /** kid: a code for this child, at once. add: begins with a new child. */
   pairPhone: { kid?: string; add?: true } | undefined;
   joinFamily: { code?: string } | undefined;
