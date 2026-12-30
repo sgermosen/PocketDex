@@ -388,7 +388,7 @@ buttons with it), and `Painted` with `usePainted` and `Middle` for phones withou
 
 - `kind` of `Words`: `display` 38 (one word on a celebration), `title` 26, `heading` 21, `body` 17, `strong` 17, `label` 15 (captions), `button` 20, `number` 19, `story` 20. They grow with the text size of the phone, body up to
   1.7 times: **never give a fixed height to something with words in it**. One line: `lines={1}`, it shrinks a little before it is cut, and may give back everything that it
-  has grown. Beside a picture or a button large letters leave a column that is too narrow for a long word: `useWindowDimensions().fontScale` tells how large they are, and then the words go below. A browser follows `__game.letters(2)`.
+  has grown. Beside a picture or a button large letters leave a column that is too narrow for a long word: `useWindowDimensions().fontScale` tells how large they are, `useCrowded()` when there is no room for two columns, and then the words go below. A browser follows `__game.letters(2)`.
 - `colours.paper`, `.ink`, `.inkSoft`, `.honey`...; `ELEMENT_COLOURS[element].main`, `MOOD_COLOURS[mood]`, `RARITY_COLOURS[rarity]`, `realmColours(realm.theme)`. `useTheme().accent` is the colour of the globe as a toy.
   `vinyl(hex)` makes `{ face, light, shade, lip, rim, on }` of any colour, and `on` can always be read on `face`. Ink on the 3D picture cannot: put a `Card` under it.
 - `SPACE` hair 2, tiny 4, small 8, medium 12, normal 16, large 24, huge 32, giant 48. `ROUND` small 10, medium 16, large 24, huge 32, full. `SHADOW.low toy high float pressedIn` for `boxShadow`. `TOUCH` 56, `TOUCH_BIG` 72.

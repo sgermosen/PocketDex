@@ -7,7 +7,7 @@ import { playFx } from '../../fx/index.ts';
 import { nav, useAwake } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
-import { ask, Button, feel, Note, Page, Portrait, SPACE, toast, useSaid, useText, Words } from '../../ui/index.ts';
+import { ask, Button, feel, Note, Page, Portrait, SPACE, useSaid, useText, Words } from '../../ui/index.ts';
 import { Lights } from './Lights.tsx';
 import { Moves } from './Moves.tsx';
 import { refusal } from './refusal.ts';
@@ -79,7 +79,7 @@ export function TradeTable({ trade, me, face, onChoose, onBack }: TradeTableProp
     setNote(null);
     try {
       await trading.leave(trade);
-      toast({ text: t('trade.line.cancelled'), icon: 'trade', key: 'trade' });
+      // the list says what became of it
       onBack();
     } catch (error) {
       feel.softNo();

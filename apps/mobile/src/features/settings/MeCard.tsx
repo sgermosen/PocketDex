@@ -112,7 +112,7 @@ export function MeCard() {
       {nav.has('wardrobe') ? (
         <Row
           picture={
-            <Picture>
+            <Picture narrow={below}>
               <Icon name="slot-hat" size={40} />
             </Picture>
           }
@@ -124,8 +124,8 @@ export function MeCard() {
       ) : null}
       <Row
         picture={
-          <Picture>
-            <HelpPicture helper={helper} size={36} />
+          <Picture narrow={below}>
+            <HelpPicture helper={helper} size={below ? 28 : 36} />
           </Picture>
         }
         title={t('settings.help.title')}
@@ -137,8 +137,10 @@ export function MeCard() {
   );
 }
 
-/** As wide as the medallion above, so that the words of all lines begin below each other. */
-const Picture = ({ children }: { children: React.ReactNode }) => <View style={styles.picture}>{children}</View>;
+/** As wide as the medallion above, so that the words of all lines begin below each other. narrow = no words stand beside the medallion. */
+const Picture = ({ narrow, children }: { narrow: boolean; children: React.ReactNode }) => (
+  <View style={[styles.picture, narrow && styles.narrow]}>{children}</View>
+);
 
 const styles = StyleSheet.create({
   me: {
@@ -154,4 +156,5 @@ const styles = StyleSheet.create({
   names: { flex: 1, minWidth: 0, gap: 2 },
   old: { paddingBottom: SPACE.small },
   picture: { width: 72, minHeight: TOUCH - 12, alignItems: 'center', justifyContent: 'center' },
+  narrow: { width: 44 },
 });

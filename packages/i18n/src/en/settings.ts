@@ -101,7 +101,7 @@ export const settings = {
     lens: 'The magic lens',
     towns: 'The list of towns',
     /** GeoNames has to be named like this, and whoever changes something has to say so. */
-    townsText: 'Towns: a selection of GeoNames, some in other spellings, CC BY 4.0',
+    townsText: 'Towns: a selection of GeoNames, some in other spellings, CC\u00A0BY\u00A04.0',
     townsLicence: 'What everybody may do with the list of towns.',
     letters: 'The letters',
     lettersText: '{fonts}, free for everybody.',

@@ -6,7 +6,18 @@ import type { LegalDocument, LegalId } from '../../contracts/legal.ts';
 import type { Screens } from '../../contracts/nav.ts';
 import { LEGAL } from '../../generated/legal.ts';
 import { askOnce, nav, openOutside } from '../../nav/index.ts';
-import { Button, EmptyState, LegalText, Page, SPACE, Tag, ThemeProvider, useText, useTheme } from '../../ui/index.ts';
+import {
+  Button,
+  EmptyState,
+  FirstMoments,
+  LegalText,
+  Page,
+  SPACE,
+  Tag,
+  ThemeProvider,
+  useText,
+  useTheme,
+} from '../../ui/index.ts';
 import { ChildrensPrivacy } from './ChildrensPrivacy.tsx';
 import { titleIn, unbroken } from './settings.ts';
 
@@ -44,6 +55,8 @@ export function LegalScreen({ params: { text: id } }: { params: Screens['legal']
             <LegalText blocks={rest} values={values} onDocument={openText} onLink={openLink} />
           </>
         )}
+        {/* where "Español" was, there is "English" now, and a finger that touches twice would be back at once */}
+        {chosen ? <FirstMoments key={chosen} /> : null}
       </ThemeProvider>
     </Page>
   );
