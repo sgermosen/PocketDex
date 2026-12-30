@@ -1,11 +1,14 @@
 /** The door to everything that grown-ups and children do together: coming, the first letter, managing, and leaving. */
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Locator } from '@playwright/test';
 import { largeLetters } from './support/evening.ts';
 import { addKid, inRealTime, joinAsGrownUp, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { makeFriends } from './support/journey.ts';
+import { root } from './support/ports.mjs';
 
 const PASSWORD = 'four sleepy teapots';
 const newAddress = (): string => `teapot.${randomUUID().slice(0, 13)}@family.test`;
@@ -440,6 +443,67 @@ test('the last grown-up takes the family along in 14 days, and can change that',
   await expect(at(game, 'account-ending')).toBeHidden();
   await isSeen(game, 'Your account stays.');
 });
+
+/** What the legal text calls the buttons on the way out: **Family**, **Account → Delete**, **Keep my account**. */
+const namesInTheLegalText = (language: 'en' | 'es'): string[] => {
+  const text = readFileSync(join(root, `docs/legal/${language}/delete-your-account.md`), 'utf8');
+  const [, inTheApp = ''] = text.split('\n## ');
+  return [...inTheApp.matchAll(/\*\*([^*]+)\*\*/g)].slice(0, 3).flatMap(([, name]) => name!.split(' → '));
+};
+for (const language of ['en', 'es'] as const)
+  test(`the way out has the names that the legal text promises, ${language}`, async ({ game, anotherPhone }) => {
+    const [family, account, remove, keep] = namesInTheLegalText(language) as [string, string, string, string];
+    await game.open();
+    const { email, password } = await signUp(game);
+    const kid = await addKid(game, { name: 'Brave Lantern' });
+    await game.do((g, locale) => {
+      g.parent(false);
+      g.stores.device.getState().change({ locale });
+    }, language);
+    /** A button is found by the name that a person reads first on it. */
+    const press = (phone: Game, name: string): Promise<void> =>
+      phone.page
+        .getByRole('button', { name: new RegExp(`^${name}(\\.|$)`) })
+        .filter({ visible: true })
+        .click();
+
+    await game.page.getByRole('tab', { name: family }).click();
+    await game.at('family');
+    await game.do((g) => g.grownUp('yes'));
+    await touch(game, 'teacup');
+    await game.at('parents');
+    await press(game, account);
+    await game.at('account');
+    // only one child: the account, the child, and the same word
+    await touch(game, `account-child-${kid.id}`);
+    await press(game, remove);
+    await expect(at(game, 'account-delete-now')).toBeVisible();
+    await game.do((g) => g.nav.back());
+    await game.do((g) => g.nav.back());
+    // the whole family
+    await press(game, remove);
+    await write(game, 'account-password', password);
+    await touch(game, 'account-delete-now');
+    await expect(at(game, 'account-ending')).toBeVisible();
+    const until = (): Promise<number | null> => game.do((g) => g.stores.session.getState().deleteAfter);
+    const days = Math.round(((await until())! - Date.now()) / 86_400_000);
+    expect(days).toBe(14);
+    await expect.poll(() => game.mail(email)).toContain(keep);
+    // changed the mind on another day: come back, and take it back
+    await touch(game, 'account-sign-out');
+    await answer(game, true);
+    await answer(game, true);
+    const later = await anotherPhone();
+    await inRealTime(later);
+    await later.do((g, locale) => g.stores.device.getState().change({ locale }), language);
+    await openAccount(later, 'login');
+    await signIn(later, email, password);
+    await answer(later, true);
+    await press(later, keep);
+    await expect
+      .poll(() => later.do((g) => g.stores.session.getState().deleteAfter), { message: 'the account stays' })
+      .toBeNull();
+  });
 
 test('a file that comes after somebody has left the page is not written at all', async ({ game }) => {
   await game.open();
