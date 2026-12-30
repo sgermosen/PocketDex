@@ -30,7 +30,10 @@ export function wickSays(
     case 'feel': {
       if (found) return { text: t('encounter.feel.found', { mood: t(`common.mood.${mood}`) }), face: 'laughing' };
       if (hint) return { text: t(`encounter.hint.${mood}`), face: 'calm' };
-      const [first, second, third] = e.feelings.map((one) => t(`common.mood.${one}`).toLocaleLowerCase());
+      const [first, second, third] = e.feelings.map((one, i) => {
+        const word = t(`common.mood.${one}`);
+        return i ? word.toLocaleLowerCase() : word;
+      });
       // whoever cannot read has to hear the three words
       const text = aloud && third ? t('encounter.feel.askAloud', { first: first!, second: second!, third }) : null;
       return { text: text ?? t('encounter.feel.ask'), face: 'happy' };

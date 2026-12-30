@@ -72,8 +72,9 @@ Begun 30 December, 00:02 UTC. Order of work: the list of words with its test, th
   - The rules themselves, broken in the code, and always one of the tests was red that the table names. E1: a seed for money, a ride that brings anybody. E2: a pass that brings experience, three shortcuts a day, free rides that pile up, rides for sale although the operators have switched them off. E3: a night that costs hearts. E4: longer walks, longer days, later nights, a thing that calls
     the sun back. E5: a campfire where Home is small (in the browser, with a style on the running page). E6: a feature that plans a note, a library for push on the server. E7: ten buttons for a new day, a streak, quests of the day. E8: buttons for money. E9: a price on another shelf, a door for grown-ups that lets everybody in, a purchase without asking, a limit of 100 dollars, a child that orders, a store that nobody has opened. E10: an offer with an end, a festival that
     does not come back. E12: a leaderboard, a rank, a goal for new friends, buttons for whoever comes with an invitation. E13: a globe that takes everybody for calm
-- Missing: the last run of all checks waits for a turn of the machine
-- Next step: that run, then the review by somebody else
+- Green at 01:20 UTC: the `verify` command, `admin check`, `server live accounts/family`, the types of core, content, i18n, tools, server and admin, biome on all files of this task, the browser tests of rows E5 and E13
+- Missing: `npm run check` as one command. Twenty people shared the machine, so only its parts ran that this task touches, and the last box is open
+- Next step: that command, then the review by somebody else
 
 Found while reading, and decided:
 - **Spanish creatures and stories were never checked by `npm run check`** (3,253 texts): `content:check` looks at English only, `--language=es` had to be typed by hand. A test in `packages/content` does it from now on, for every language in `translations`.

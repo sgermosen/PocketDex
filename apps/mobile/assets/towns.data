@@ -55533,6 +55533,7 @@ Avellaneda|AR|-34.66|-58.37|Buenos Aires
 Rincón de Los Sauces|AR|-37.4|-68.93
 City of Cockburn|AU|-32.1|115.84
 Carrolls Creek|AU|-28.82|152.1
+Koomooloo|AU|-33.55|139.47
 Sunshine Coast|AU|-26.66|153.08
 Qıvraq|AZ|39.4|45.12
 Tazakend|AZ|39.15|45.44
@@ -55609,6 +55610,18 @@ Horad Pinsk|BY|52.12|26.07
 Horad Orsha|BY|54.52|30.41
 Horad Rechytsa|BY|52.36|30.39
 Horad Krychaw|BY|53.7|31.71
+Clinton|CA|51.08|-121.59
+Nahanni Butte|CA|61.03|-123.39
+Gamèti|CA|64.11|-117.35
+Saint-Colomban|CA|45.73|-74.13||St. Colomban
+Saint-Jacques|CA|45.95|-73.57||St. Jacques
+Saint-Nazaire|CA|48.59|-71.55||St. Nazaire
+Saint-Philippe-de-La Prairie|CA|45.36|-73.48||St. Philippe-de-La Prairie
+Saint-Pie-V|CA|46|-72.75||St. Pie-V
+Saint-Pierre-les-Becquets|CA|46.5|-72.2||St. Pierre-les-Becquets
+Saint-Polycarpe|CA|45.3|-74.3||St. Polycarpe
+Saint-Rémi-de-Tingwick|CA|45.87|-71.82||St. Rémi-de-Tingwick
+Saint-Antonin|CA|47.76|-69.48||St. Antonin
 Loango|CG|-4.65|11.81
 Nkayi|CG|-4.18|13.29
 Landquart|CH|46.95|9.57
@@ -56316,11 +56329,491 @@ Utwe|FM|5.27|162.98
 Viðareiði|FO|62.36|-6.53
 Eystur|FO|62.21|-6.75
 Ystrad Mynach|GB|51.64|-3.24
+Ystradgynlais|GB|51.77|-3.77
+Yazor|GB|52.12|-2.87
+Yatton|GB|51.97|-2.53|Hereford
+Wortley|GB|53.48|-1.53
+Woolwich|GB|51.49|0.06
+Woodley|GB|51.45|-0.88
+Wood Green|GB|51.6|-0.12
+Woodford|GB|51.12|-1.83
+Wold Newton|GB|53.45|-0.13
+Withington|GB|52.72|-2.6|Shrewsbury
+Withington|GB|52.1|-2.63|Hereford
+Wiston|GB|51.83|-4.87
+Winterbourne Stoke|GB|51.17|-1.9
+Winston|GB|54.55|-1.79
+Winnersh|GB|51.43|-0.88
+Wingfield|GB|51.31|-2.26
+Wing|GB|52.62|-0.68
+Wilsford|GB|51.3|-1.85
+Willerby|GB|53.76|-0.44
+Wilden|GB|52.18|-0.4
+Wigginton|GB|54.02|-1.08
+Whitton|GB|53.7|-0.63|Scunthorpe
+Whitton|GB|52.3|-3.07|Hereford
+Whitford|GB|53.28|-3.28
+Whitchurch|GB|51.85|-2.65|Hereford
+Whitchurch|GB|51.41|-2.56|Bristol
+Whiston|GB|53.41|-1.32|Rotherham
+Weston Underwood|GB|52.15|-0.74
+Werrington|GB|50.67|-4.37
+Wendron|GB|50.13|-5.25
+Welton|GB|53.73|-0.55
+Wellington|GB|52.13|-2.74|Hereford
+Welford|GB|51.46|-1.41
+Waverton|GB|53.17|-2.8
+Wavendon|GB|52.03|-0.67
+Warrington|GB|52.18|-0.69|Wellingborough
+Warfield|GB|51.44|-0.73
+Warden|GB|54.98|-2.13
+Wandsworth|GB|51.46|-0.21
+Walworth|GB|54.57|-1.65
+Walthamstow|GB|51.59|-0.02
+Wall|GB|55|-2.13
+Walford|GB|51.88|-2.6
+Wacton|GB|52.22|-2.57
+Uxbridge|GB|51.55|-0.48
+Upton|GB|52.59|-0.37|Peterborough
+Ulley|GB|53.38|-1.3
+Ufford|GB|52.62|-0.38
+Tyberton|GB|52.05|-2.9
+Twickenham|GB|51.44|-0.34
+Turnastone|GB|52.02|-2.95
+Trewen|GB|50.62|-4.47
+Trelech|GB|51.94|-4.5
+Treherbert|GB|51.67|-3.53
+Tregoney|GB|50.27|-4.92
+Totland|GB|50.68|-1.54
+Tong|GB|52.67|-2.3
+Tiverton|GB|53.13|-2.67|Crewe
+Tinwell|GB|52.65|-0.51
+Tilehurst|GB|51.46|-1.04
+Tickencote|GB|52.68|-0.54
+Thwing|GB|54.12|-0.39
+Thruxton|GB|52|-2.82
+Thornton|GB|53.9|-0.85|York
+Thornton|GB|53.5|-3|Crosby
+Thornhaugh|GB|52.59|-0.42
+Thornbury|GB|52.23|-2.55|Hereford
+Swineshead|GB|52.28|-0.45
+Swallowfield|GB|51.38|-0.96
+Sutton|GB|52.1|-2.68|Hereford
+Sutton|GB|52.11|-0.21|Bedford
+Sunningdale|GB|51.4|-0.63
+Sunk Island|GB|53.65|-0.08
+Stretton|GB|53.33|-2.57
+Stony Stratford|GB|52.06|-0.85
+Stondon|GB|52|-0.32
+Stoke upon Tern|GB|52.85|-2.53
+Stoke|GB|53.25|-2.87
+Upper Stoke|GB|51.45|0.62
+Steppingley|GB|52.01|-0.53
+Startforth|GB|54.54|-1.93
+Stapleford|GB|51.12|-1.9
+Stainton|GB|53.43|-1.17
+Stainborough|GB|53.53|-1.52
+Southorpe|GB|52.61|-0.41
+Southill|GB|52.06|-0.32
+South Hill|GB|50.53|-4.35
 South Bank|GB|54.57|-1.15
+Sonning|GB|51.47|-0.91
+Siston|GB|51.47|-2.45
+Simpson|GB|52.02|-0.7
+Siddington|GB|53.23|-2.23
+Shotwick|GB|53.24|-2.99
+Shotton|GB|54.78|-1.37
+Shinfield|GB|51.41|-0.95
+Shenley Church End|GB|52.03|-0.79
+Shafton|GB|53.59|-1.41
+Sennen|GB|50.08|-5.7
+Sellack|GB|51.95|-2.63
+Sandhurst|GB|51.35|-0.79
+Rushall|GB|51.28|-1.82
+Rowlstone|GB|51.93|-2.92
+Rothley|GB|55.18|-1.92
+Rossington|GB|53.48|-1.06
+Romsley|GB|52.45|-2.32
+Romaldkirk|GB|54.59|-2.01
+Rokeby|GB|54.52|-1.87
+Rochester|GB|55.28|-2.26|Newcastle upon Tyne
+Ringway|GB|53.35|-2.28
+Rimswell|GB|53.74|-0.02
+Ridlington|GB|52.61|-0.76
+Remenham|GB|51.55|-0.89
+Redwick|GB|51.55|-2.85
+Ravenstone|GB|52.15|-0.76
+Queensferry|GB|53.2|-3.03|Buckley
+Publow|GB|51.38|-2.54
+Preston|GB|53.76|-0.2|Kingston upon Hull
+Preston|GB|52.61|-0.71|Corby
+Poundstock|GB|50.77|-4.55
+Pott Shrigley|GB|53.31|-2.08
+Potsgrove|GB|51.96|-0.62
 Port Talbot|GB|51.59|-3.78
+Porth|GB|51.61|-3.4
+Poplar|GB|51.51|-0.02
+Ponthir|GB|51.63|-2.98
+Pittington|GB|54.8|-1.48
+Pillaton|GB|50.45|-4.3
+Pickworth|GB|52.71|-0.53
+Petton|GB|52.83|-2.83
+Pertenhall|GB|52.28|-0.41
+Peover Superior|GB|53.25|-2.35
+Penybont|GB|52.27|-3.3
+Penllyn|GB|51.47|-3.48
+Pengam|GB|51.67|-3.23
+Pencoyd|GB|51.93|-2.7
+Peakirk|GB|52.65|-0.27
+Paull|GB|53.72|-0.23
+Orgreave|GB|53.38|-1.37
+Odell|GB|52.21|-0.59
+Ocle Pychard|GB|52.12|-2.6
+Nunthorpe|GB|54.53|-1.18
+Norton|GB|51.56|-2.16|Stroud
+North Wraxall|GB|51.47|-2.26
+Northwood|GB|50.74|-1.31
+North Hill|GB|50.55|-4.43
+North Elmsall|GB|53.61|-1.28
+North Bradley|GB|51.3|-2.2
+Normanton|GB|53.7|-1.42
+Norbury|GB|52.53|-2.95
+Newborough|GB|52.64|-0.22
+Newbiggin|GB|54.64|-2.14
+Nevern|GB|52.02|-4.8
+Nettleton|GB|51.5|-2.26
+Nash|GB|51.55|-2.95
+Muggleswick|GB|54.83|-1.93
+Much Birch|GB|51.97|-2.72
+Moulsoe|GB|52.07|-0.67
+Morriston|GB|51.67|-3.93
+Mochdre|GB|53.28|-3.75|Buckley
+Mochdre|GB|52.48|-3.37|Shrewsbury
+Mitchel Troy|GB|51.79|-2.74
+Milton Bryan|GB|51.95|-0.58
+Milston|GB|51.21|-1.77
+Millington|GB|53.95|-0.73
+Millbrook|GB|50.35|-4.22
+Mere|GB|53.33|-2.41
+Melling|GB|53.48|-2.92
+Meldon|GB|55.13|-1.8
+Mathry|GB|51.95|-5.09
+Marstow|GB|51.87|-2.65
+Marston|GB|53.27|-2.5|Warrington
+Marholm|GB|52.6|-0.31
+Mappleton|GB|53.88|-0.14
+Manton|GB|53.51|-0.59
+Manorbier|GB|51.65|-4.8
+Mainstone|GB|52.48|-3.08
+Maesycwmmer|GB|51.64|-3.23
+Maerdy|GB|51.68|-3.49
+Maentwrog|GB|52.95|-3.99
+Madeley|GB|52.63|-2.43
+Lydiard Tregoze|GB|51.55|-1.85
+Lydham|GB|52.51|-2.98
+Lower Bullingham|GB|52.03|-2.7
+Loughton|GB|52.03|-0.79
+Longnor|GB|52.6|-2.75
+Londesborough|GB|53.88|-0.68
+Llysfaen|GB|53.28|-3.67
+Lledrod|GB|52.3|-3.98
+Llanwnda|GB|53.1|-4.28
+Llanwinio|GB|51.91|-4.53
+Llanwern|GB|51.59|-2.91
+Llanveynoe|GB|51.97|-3
+Llanvaches|GB|51.62|-2.82
+Llansawel|GB|52|-4.02
+Llansadwrn|GB|51.95|-3.9
+Llanrothal|GB|51.87|-2.77
+Llanrhian|GB|51.94|-5.17
+Llanllwchaiarn|GB|52.18|-4.37
+Llangynog|GB|52.83|-3.4|Wrexham
+Llangybi|GB|52.15|-4.05
+Llangwm|GB|51.7|-2.83|Newport
+Llangwm|GB|52.98|-3.53|Buckley
+Llangathen|GB|51.88|-4.06
+Llangan|GB|51.49|-3.5
+Llangain|GB|51.82|-4.35
+Llanfynydd|GB|51.93|-4.1
+Llanfechain|GB|52.77|-3.2
+Llanfair|GB|52.84|-4.12
+Llanfaethlu|GB|53.35|-4.53
+Llanfachraeth|GB|53.31|-4.53
+Llandrillo|GB|52.92|-3.44
+Llanddowror|GB|51.8|-4.53
+Llandegla|GB|53.06|-3.2
+Llanddeusant|GB|51.9|-3.78
+Llanddarog|GB|51.83|-4.17
+Llancillo|GB|51.92|-2.93
+Llanboidy|GB|51.88|-4.59
+Llanbadoc|GB|51.7|-2.9
+Llanarth|GB|51.78|-2.9
+Little Houghton|GB|53.55|-1.36
+Little Barford|GB|52.2|-0.27
+Linton|GB|51.93|-2.5
+Lingen|GB|52.3|-2.93
+Leigh-on-Sea|GB|51.54|0.65
+Leigh|GB|51.62|-1.9|Swindon
+Ledston|GB|53.75|-1.34
+Ledsham|GB|53.27|-2.97
+Lea|GB|51.9|-2.5
+Laxton|GB|53.72|-0.8
+Lathbury|GB|52.1|-0.72
+Lartington|GB|54.55|-1.97
+Landore|GB|51.64|-3.94
+Landewednack|GB|49.97|-5.2
 Knowsley|GB|53.45|-2.85
+Kirknewton|GB|55.55|-2.13
+Kirk Ella|GB|53.75|-0.45
+Kirby Underdale|GB|54.02|-0.77
+Kinsham|GB|52.28|-2.93
+Kinnersley|GB|52.13|-2.95
+Kingstone|GB|52.02|-2.83
+Kimbolton|GB|52.25|-2.7
+Kilpin|GB|53.73|-0.83
+Kilmington|GB|51.13|-2.33
+Kensington|GB|51.5|-0.19
+Kenn|GB|51.42|-2.85
+Kenley|GB|52.6|-2.63
+Jeffreyston|GB|51.73|-4.77
+Jacobstow|GB|50.73|-4.55
+Ince|GB|53.28|-2.83
+Ilford|GB|51.56|0.07
+Hutton Magna|GB|54.51|-1.81
+Hutton|GB|51.32|-2.93
+Hurworth|GB|54.49|-1.53
+Hurley|GB|51.55|-0.81
+Huntington|GB|54|-1.05
+Humbleton|GB|53.78|-0.15
+Humber|GB|52.2|-2.67
+Huish|GB|51.37|-1.79
+Houghton Regis|GB|51.9|-0.52
+Horsley|GB|54.98|-1.85
+Hope under Dinmore|GB|52.18|-2.72
+Hook|GB|53.72|-0.85|Scunthorpe
+Holwick|GB|54.64|-2.14
+Holt|GB|53.07|-2.88
+Holmpton|GB|53.69|0.07
+Hinton Charterhouse|GB|51.32|-2.33
+Hill|GB|51.65|-2.52
+High Coniscliffe|GB|54.53|-1.65
+Hessle|GB|53.72|-0.44
+Heslington|GB|53.95|-1.05
+Herbrandston|GB|51.73|-5.09
+Hendon|GB|51.6|-0.22
+Helland|GB|50.5|-4.72
+Hebron|GB|55.18|-1.68
+Healey|GB|54.92|-1.97
+Hay|GB|52.07|-3.13
+Hatfield|GB|53.58|-1|Doncaster
+Harthill|GB|53.08|-2.75
+Hartford|GB|53.25|-2.55
+Hartburn|GB|55.17|-1.85
+Harrow|GB|51.58|-0.33
+Harley|GB|52.6|-2.6
+Hannington|GB|51.63|-1.75
+Hankerton|GB|51.61|-2.04
+Hamsterley|GB|54.68|-1.82
+Hammersmith|GB|51.49|-0.23
+Halsham|GB|53.73|-0.07
+Halkyn|GB|53.23|-3.19
+Haigh|GB|53.6|-2.58
+Hackney|GB|51.55|-0.05
+Gurnard|GB|50.76|-1.32
+Grosmont|GB|51.92|-2.87
+Grindon|GB|54.62|-1.38
+Grindale|GB|54.12|-0.27
+Greenhead|GB|54.97|-2.52
+Great Ness|GB|52.76|-2.89
+Great Coates|GB|53.57|-0.14
+Gravenhurst|GB|52.01|-0.37
+Goldcliff|GB|51.54|-2.92
+Gildersome|GB|53.76|-1.63
+Gayhurst|GB|52.11|-0.76
+Fyfield|GB|51.42|-1.78
+Fulford|GB|53.93|-1.07
+Freystrop|GB|51.76|-4.96
+Freshford|GB|51.34|-2.3
+Ford|GB|55.63|-2.08
+Fimber|GB|54.03|-0.63
+Ffestiniog|GB|52.96|-3.93
+Fenwick|GB|53.64|-1.1
+Felbridge|GB|51.14|-0.04
+Farndon|GB|53.08|-2.87
+Falfield|GB|51.64|-2.46
+Eyton upon the Weald Moors|GB|52.73|-2.52
+Eyton|GB|52.25|-2.75
+Evesbatch|GB|52.13|-2.45
+Erlestoke|GB|51.28|-2.05
+Elton|GB|54.55|-1.37|Stockton-on-Tees
+Elton|GB|53.27|-2.82|Ellesmere Port
+Elton|GB|52.33|-2.8|Hereford
+Elstow|GB|52.11|-0.46
+Ellingham|GB|55.53|-1.74
+Eggleston|GB|54.61|-2
+Edworth|GB|52.06|-0.22
+Eccleston|GB|53.45|-2.78|St Helens
+Eccleston|GB|53.15|-2.88|Chester
+Eaton|GB|53.18|-2.2
+East Ham|GB|51.53|0.05
+Earley|GB|51.44|-0.92
+Ealing|GB|51.51|-0.3
+Durrington|GB|51.2|-1.77
+Durnford|GB|51.13|-1.82
+Duloe|GB|50.38|-4.48
+Drighlington|GB|53.76|-1.66
+Downton|GB|52.37|-2.83
+Donnington|GB|52|-2.42
+Doddington|GB|55.59|-2
+Dinmore|GB|52.15|-2.75
+Derwen|GB|53.03|-3.4
+Denton|GB|54.57|-1.67|Darlington
+Deighton|GB|53.9|-1.05
+Dale|GB|51.71|-5.17
+Cwm|GB|53.28|-3.4
+Croxton|GB|53.6|-0.35
+Crosskeys|GB|51.62|-3.12
+Crigglestone|GB|53.64|-1.53
+Cresswell|GB|55.22|-1.55
+Cray|GB|51.9|-3.62
+Cottingham|GB|53.78|-0.42
+Corsley|GB|51.22|-2.25
+Corsenside|GB|55.18|-2.17
+Corris|GB|52.65|-3.84
+Cooling|GB|51.45|0.52
+Compton Dando|GB|51.38|-2.51
+Colmworth|GB|52.22|-0.38
+Collington|GB|52.25|-2.52
+Cold Ashton|GB|51.45|-2.36
+Codford|GB|51.15|-2.05
+Coddington|GB|53.08|-2.82
+Clipsham|GB|52.74|-0.57
+Clifton|GB|52.04|-0.3
+Clifford|GB|52.1|-3.1|Hereford
+Clayton|GB|53.77|-1.82
+Chicklade|GB|51.11|-2.13
+Chicheley|GB|52.1|-0.69
+Chetwynd|GB|52.78|-2.4
+Charlton|GB|51.6|-2.06
+Chale|GB|50.6|-1.32
+Catford|GB|51.44|-0.02
+Castlethorpe|GB|52.09|-0.84
+Castlemartin|GB|51.65|-5.02
+Carrington|GB|53.43|-2.38
+Carnaby|GB|54.06|-0.26
+Cardington|GB|52.55|-2.73
+Cantley|GB|53.5|-1.05
+Camrose|GB|51.84|-5.01
+Camerton|GB|51.32|-2.46
+Calverton|GB|52.04|-0.85|Milton Keynes
+Callow|GB|52.02|-2.73
+Butcombe|GB|51.35|-2.7
+Burton Constable|GB|53.82|-0.2
+Burton|GB|51.72|-4.92
+Burrington|GB|52.35|-2.82
+Burley|GB|52.69|-0.7
+Bugthorpe|GB|54.01|-0.82
+Bryneglwys|GB|53.02|-3.28
+Broughton|GB|52.05|-0.69|Milton Keynes
+Broomfleet|GB|53.73|-0.67
+Brooke|GB|52.64|-0.75
+Bromley|GB|51.41|0.02
+Bromfield|GB|52.38|-2.77
+Brockhampton|GB|51.98|-2.58
+Brignall|GB|54.51|-1.89
+Bremhill|GB|51.46|-2.03
+Bray|GB|51.5|-0.69
+Brantingham|GB|53.75|-0.58
+Bramley|GB|53.42|-1.27
+Bradwell|GB|52.05|-0.79|Milton Keynes
+Bradley|GB|53.55|-0.13
+Bradfield|GB|53.42|-1.6
+Boyton|GB|50.7|-4.38|Plymouth
+Boynton|GB|54.1|-0.26
+Box|GB|51.41|-2.25
+Bowes|GB|54.52|-2.02
+Bower Chalke|GB|51|-1.97
+Bottesford|GB|53.55|-0.65
+Bodenham|GB|52.15|-2.68
+Bishton|GB|51.58|-2.88
+Bishopton|GB|54.58|-1.43
+Bishopstrow|GB|51.19|-2.16
+Bishopstone|GB|51.03|-1.9
+Bisham|GB|51.56|-0.78
+Birtley|GB|55.08|-2.18
+Binfield|GB|51.43|-0.79
+Biddenham|GB|52.14|-0.51
+Bickley|GB|53.03|-2.7
+Bickenhill|GB|52.44|-1.73
+Bexleyheath|GB|51.46|0.14
+Berrington|GB|52.65|-2.7
+Berkswell|GB|52.41|-1.64
+Beeston|GB|53.12|-2.68
+Battlesden|GB|51.95|-0.6
+Bathford|GB|51.4|-2.3
+Barston|GB|52.4|-1.7
+Barningham|GB|54.49|-1.87
+Barmston|GB|54.01|-0.23
+Barkham|GB|51.4|-0.88
+Bardon Mill|GB|54.98|-2.34
+Bainton|GB|53.95|-0.53
+Bacton|GB|51.98|-2.92
+Avebury|GB|51.42|-1.87
+Atwick|GB|53.94|-0.19
+Astwood|GB|52.1|-0.6
+Astwick|GB|52.03|-0.23
+Astley|GB|52.77|-2.7
+Aspley Guise|GB|52.01|-0.63
+Askham Richard|GB|53.92|-1.18
+Ashwell|GB|52.71|-0.72
+Ashley|GB|53.35|-2.33
+Appleton|GB|53.35|-2.57
+Ansty|GB|51.04|-2.06
+Ancroft|GB|55.7|-2
+Alnmouth|GB|55.4|-1.6
+Allington|GB|51.15|-1.7
+Acklington|GB|55.3|-1.63
+Abernant|GB|51.88|-4.42
+Aber|GB|53.23|-4.02
+Abbey Dore|GB|51.97|-2.9
+Llangynog|GB|51.82|-4.41|Swansea
+Pennard|GB|51.58|-4.09
+Ambleston|GB|51.9|-4.91
+Scleddau|GB|51.97|-4.99
 Clydach Vale|GB|51.63|-3.48
+Merthyr Mawr|GB|51.49|-3.61
+New Inn|GB|51.69|-3.01
+Kewstoke|GB|51.37|-2.96
+Stockton|GB|51.15|-2.03
+Boyton|GB|51.16|-2.07|Bath
+Marston|GB|51.31|-2.05|Bath
+Camberwell|GB|51.47|-0.09
+Walton|GB|53.93|-1.33|Harrogate
+Clifford|GB|53.9|-1.35|Harrogate
+Oakmere|GB|53.22|-2.64
+Langstone|GB|51.61|-2.91
+St. Buryan|GB|50.07|-5.62||Saint Buryan
+Coatham Mundeville|GB|54.58|-1.56
+St. Georges|GB|51.36|-2.9||Saint Georges
+Carden|GB|53.07|-2.8
+Winterbourne|GB|51.52|-2.5
+Walton|GB|53.65|-1.47|Wakefield
+Whiston|GB|53.42|-2.79|Huyton
+Mottram St. Andrew|GB|53.31|-2.18||Mottram Saint Andrew
+Easington Colliery|GB|54.79|-1.33
+Ovington|GB|54.53|-1.8
+Summerhouse|GB|54.57|-1.69
+Moreton Jeffries|GB|52.14|-2.58
+Perranarworthal|GB|50.21|-5.12
+Stanton Drew|GB|51.37|-2.59
+Greenham|GB|51.39|-1.31
+Bridge Sollers|GB|52.08|-2.86
+Tidbury Green|GB|52.38|-1.86
+Cheswick Green|GB|52.38|-1.81
+Ailsworth|GB|52.58|-0.35
+Monkton Farleigh|GB|51.39|-2.28
 Highland|GB|57.49|-4.23
+Chaddleworth|GB|51.49|-1.4
 Clubmoor|GB|53.43|-2.93
 Sauchen|GB|57.19|-2.5
 Tsageri|GE|42.65|42.77
@@ -58735,6 +59228,7 @@ Breivikbotn|NO|70.59|22.29
 Tana bru|NO|70.2|28.19
 Yangor|NR|-0.54|166.91
 Anibare|NR|-0.53|166.95
+Kaitaia|NZ|-35.11|173.26
 Al Mazyūnah|OM|17.84|52.66
 Zangüengas|PA|8.96|-79.87
 Tucutí|PA|7.93|-77.95
@@ -61076,6 +61570,8 @@ Lancaster|US|37.77|-76.47|Newport News
 Powhatan|US|37.54|-77.92
 Spotsylvania|US|38.2|-77.59
 North Haverhill|US|44.09|-72.03
+West Caldwell|US|40.85|-74.3
+Allenstown|US|43.16|-71.4
 Qanliko‘l|UZ|42.84|59||Qanlikol
 Qozonketkan|UZ|43.02|59.36
 Oqmang‘it|UZ|42.6|59.53||Oqmangit

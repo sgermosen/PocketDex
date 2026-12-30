@@ -13,14 +13,22 @@ import { newKey, readKey, signed } from '../../packages/creature-factory/src/nod
 
 const infra = fileURLToPath(new URL('../../infra/', import.meta.url));
 const key = readKey(newKey());
-const models = ['a grey picture', 'the model of a creature'].map((text) => ({
-  path: `creatures/${text.length}.glb`,
+/** Every kind of file that a pack has, and of one kind two. */
+const models = Object.entries({
+  'creatures/otter.glb': 'a small model',
+  'creatures/whale.glb': 'a model that is much larger',
+  'creatures/otter.webp': 'its picture',
+  'creatures/otter.mist.webp': 'its picture in the Mist',
+  'props/pier.glb': 'the model of a pier',
+  'props/pier.webp': 'grey',
+}).map(([path, text]) => ({
+  path,
   sha256: createHash('sha256').update(text).digest('hex'),
   bytes: text.length,
   text,
 }));
-const packs = [{ id: 'puddle-harbor', bytes: 37, files: models.map(({ text, ...file }) => file) }];
-const full = signed(JSON.stringify({ version: 'v', createdAt: 1, packs }), key);
+const packs = [{ id: 'puddle-harbor', bytes: 99, files: models.map(({ text, ...file }) => file) }];
+const full = signed(JSON.stringify({ version: 'v', createdAt: Date.UTC(2027, 0, 2, 3, 4), packs }), key);
 /** What the server answers when it was built without models. */
 const empty: SignedManifest = { payload: '{"version":"none","createdAt":0,"packs":[]}', signature: '', keyId: 'none' };
 
@@ -76,7 +84,8 @@ describe('GitHub', () => {
   });
 
   it('never takes the age of a released list from its cache: phones refuse a list that is older than the last one', () => {
-    const steps = ['uses: actions/cache@', 'run: rm -f build/assets/manifest.json', 'run: npm run assets'];
+    const away = "- if: inputs.environment != ''\n        run: rm -f build/assets/manifest.json\n";
+    const steps = ['uses: actions/cache@', away, 'run: npm run assets'];
     expect(places('assets.yml', steps)).toSatisfy(inOrder);
   });
 });
@@ -88,10 +97,17 @@ describe('smoke.mjs --packs', () => {
   it('is happy with a genuine list when the models are there', async () => {
     const { port, calls } = await startServer(full);
     const { code, out } = await smoke(port, '--packs', key.publicKey);
-    expect(out).toContain('ok      list of models and pictures: version v, 1 packs, 2 files');
-    expect(out).toContain('ok      every pack has its models: puddle-harbor');
+    expect(out).toContain('list of models and pictures: version v, made 2027-01-02 03:04 UTC, 1 packs, 6 files');
+    expect(out).toContain('ok      every pack has its models and pictures: puddle-harbor');
     expect(code).toBe(0);
-    expect(calls).toContain(`HEAD /v1/assets/files/${models[1]!.sha256}`);
+    // the largest file of each kind
+    const asked = calls.filter((call) => call.startsWith('HEAD'));
+    expect(asked.sort()).toEqual(
+      models
+        .slice(1)
+        .map(({ sha256 }) => `HEAD /v1/assets/files/${sha256}`)
+        .sort(),
+    );
   });
 
   it('fails on a server without models, which is fine for staging and the rehearsal', async () => {
@@ -104,12 +120,38 @@ describe('smoke.mjs --packs', () => {
     expect(relaxed.code).toBe(0);
   });
 
-  it('fails when the image has only the pictures', async () => {
-    const { port } = await startServer(full, models.slice(0, 1));
+  it.each([
+    ['creatures/whale.glb', /^creatures.*glb$/],
+    ['creatures/otter.webp', /^creatures.*r\.webp$/],
+    ['creatures/otter.mist.webp', /mist/],
+    ['props/pier.glb', /^props.*glb$/],
+    ['props/pier.webp', /^props.*webp$/],
+  ])('fails when the image has lost all files like %s: no phone would ever finish that pack', async (path, lost) => {
+    const { port } = await startServer(
+      full,
+      models.filter((file) => !lost.test(file.path)),
+    );
     const { code, out } = await smoke(port, '--packs', key.publicKey);
     expect(out).toContain(
-      `FAILED  every pack has its models: 1 of 1 packs do not arrive, for example ${models[1]!.path} of puddle-harbor (404)`,
+      `FAILED  every pack has its models and pictures: 1 of 5 files do not arrive, for example ${path} of puddle-harbor (404)`,
     );
+    expect(code).toBe(1);
+  });
+
+  it('does not wait for ever when a server takes every call and says nothing', async () => {
+    const server = createServer(() => {});
+    await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready));
+    stop = () => server.close();
+    const address = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    // here a second is over after ten milliseconds
+    const quick = 'const { timeout } = AbortSignal; AbortSignal.timeout = (ms) => timeout(ms / 100);';
+    const { code, out } = await run(process.execPath, [
+      `--import=data:text/javascript,${encodeURIComponent(quick)}`,
+      join(infra, 'smoke.mjs'),
+      address,
+    ]);
+    expect(out).toContain('FAILED  server and database are well: The operation was aborted due to timeout');
+    expect(out).toContain('5 checks failed');
     expect(code).toBe(1);
   });
 

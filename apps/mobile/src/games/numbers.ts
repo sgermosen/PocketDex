@@ -1,4 +1,4 @@
-/** All numbers of the eight games. Seconds are seconds of the clock in Frame.tsx, distances are points of the screen. */
+/** All numbers of the eight games. Seconds are seconds of the clock in clock.ts, distances are points of the screen. */
 
 /** The same for all games. */
 export const FRAME = {
@@ -51,8 +51,8 @@ export const STATUE = {
   still: 14,
   /** Until somebody who has ducked comes back. */
   back: 0.8,
-  /** Mist while it hides and while it peeks. */
-  hidden: 0.9,
+  /** Mist while it hides and while it peeks. With less than 1 the edge of a painted friend shines through. */
+  hidden: 1,
   shown: 0.3,
 } as const;
 

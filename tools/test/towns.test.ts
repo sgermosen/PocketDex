@@ -95,13 +95,12 @@ describe('choosing', () => {
     ]);
   });
   it('takes capitals and seats whose number of people nobody knows', () => {
-    const unknown = ['PPLC', 'PPLA', 'PPLA2', 'PPLA3', 'PPL'].map((kind) => place('GB', kind, 0, { kind }));
+    const unknown = ['PPLC', 'PPLA', 'PPLA2', 'PPLA3', 'PPL'].map((kind) => place('CN', kind, 0, { kind }));
     expect(names([...full, ...unknown])).toEqual([...full.map(({ name }) => name), 'PPLC', 'PPLA', 'PPLA2']);
   });
-  it('takes the seats of small districts where people speak Spanish', () => {
-    expect(
-      names([place('PE', 'Tarapoto', 0, { kind: 'PPLA3' }), place('GB', 'Rowlstone', 0, { kind: 'PPLA3' })]),
-    ).toEqual(['Tarapoto']);
+  it('takes the seats of small districts where people speak a language of the game', () => {
+    const seats = [place('PE', 'Tarapoto', 0), place('GB', 'Ealing', 0), place('CN', 'Weitang', 0)];
+    expect(names(seats.map((seat) => ({ ...seat, kind: 'PPLA3' })))).toEqual(['Tarapoto', 'Ealing']);
   });
   it('leaves out what is no town at all', () => {
     expect(names([place('IR', 'A bank', 787_878, { id: 10630176 }), place('IR', 'Karaj', 1_448_075)])).toEqual([

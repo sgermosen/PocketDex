@@ -1,4 +1,4 @@
-import { memo, useCallback, useDeferredValue, useMemo, useRef } from 'react';
+import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { LegalBlock, LegalId, LegalWord } from '../../contracts/legal.ts';
 import { Icon } from '../icons/Icon.tsx';
@@ -25,14 +25,14 @@ export interface LegalTextProps {
   onLink(url: string): void;
 }
 
-/** More than the tallest screen shows. What stands below is drawn right after the page has opened. */
-const AT_ONCE = 14;
+/** About as much as a screen shows. */
+const AT_ONCE = 8;
 const NOTHING: readonly boolean[] = [];
 
 /** One of the texts of docs/legal. Where it leads somewhere, the same way stands below as a button. */
 export function LegalText({ blocks, values, ticked = NOTHING, onTick, onDocument, onLink }: LegalTextProps) {
   const text = useMemo(() => (values ? filled(blocks, values) : blocks), [blocks, values]);
-  const count = useDeferredValue(text.length, AT_ONCE);
+  const count = useSteps(text.length);
   // the blocks are drawn once, no matter how often the screen brings new functions
   const latest = useRef({ onTick, onDocument, onLink });
   latest.current = { onTick, onDocument, onLink };
@@ -59,6 +59,17 @@ export function LegalText({ blocks, values, ticked = NOTHING, onTick, onDocument
       })}
     </View>
   );
+}
+
+/** What stands below the screen comes piece by piece, so that an old phone opens a long text at once and never stands still. */
+function useSteps(all: number): number {
+  const [count, setCount] = useState(AT_ONCE);
+  useEffect(() => {
+    if (count >= all) return;
+    const frame = requestAnimationFrame(() => startTransition(() => setCount(count + AT_ONCE)));
+    return () => cancelAnimationFrame(frame);
+  }, [count, all]);
+  return count;
 }
 
 interface BlockProps {

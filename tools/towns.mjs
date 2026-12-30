@@ -1,10 +1,10 @@
 /**
- * The list of towns that is inside the app, so that a grown-up can place the globe without telling anybody where that is.
+ * The list of towns inside the app, so that a grown-up can place the globe without telling anybody where that is.
  *   npm run towns       writes apps/mobile/assets/towns.data
  *
- * Run it when a language is added to packages/i18n or when a name below is wrong, and commit the file. Nothing else runs
- * it: neither the build nor CI downloads anything. The data is GeoNames (CC BY 4.0), out of an npm package that nothing
- * here depends on.
+ * Run it when a language is added to packages/i18n or when a name below is wrong, and commit the file. Nothing else
+ * runs it: neither the build nor CI downloads anything. The data is GeoNames (CC BY 4.0), out of an npm package that
+ * nothing here depends on.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -26,7 +26,8 @@ const TAGS = { es: 'es-419' };
 
 /**
  * What people call their town, by country: `name at GeoNames > the one we show = other ones`. The one of GeoNames is
- * always found as well. Where people write with our letters we show their own name. Meant is the largest town of that name.
+ * always found as well. Where people write with our letters we show their own name. Meant is the largest town that is
+ * called like that.
  * @type {Record<string, string>}
  */
 const NAMES = {
@@ -57,10 +58,10 @@ const NAMES = {
     Santo Domingo de los Colorados = Santo Domingo`,
   EG: 'Cairo = El Cairo',
   ES: `A Coruña = La Coruña; A Estrada = La Estrada; Alaquàs = Alacuás; Alcoy = Alcoi; Aldaia = Aldaya;
-    Alicante = Alacant; Almassora = Almazora; Alzira = Alcira; Barakaldo = Baracaldo; Bergara = Vergara;
-    Bilbao = Bilbo; Burriana = Borriana; Cadiz > Cádiz; Calp = Calpe; Carcaixent = Carcagente;
-    Castelló de la Plana = Castellón, Castellón de la Plana; City Center > Centro; Ciutadella = Ciudadela;
-    Elche = Elx; Errenteria = Rentería; Ferrol = El Ferrol; Figueres = Figueras; Gasteiz / Vitoria > Vitoria-Gasteiz;
+    Alicante = Alacant; Almassora = Almazora; Alzira = Alcira; Barakaldo = Baracaldo; Bergara = Vergara; Bilbao = Bilbo;
+    Burriana = Borriana; Cadiz > Cádiz; Calp = Calpe; Carcaixent = Carcagente;
+    Castelló de la Plana = Castellón, Castellón de la Plana; City Center > Centro; Ciutadella = Ciudadela; Elche = Elx;
+    Errenteria = Rentería; Ferrol = El Ferrol; Figueres = Figueras; Gasteiz / Vitoria > Vitoria-Gasteiz;
     Gernika-Lumo = Guernica; Getxo = Guecho; Gijón = Xixón; Girona = Gerona; Guia > Guía; Hondarribia = Fuenterrabía;
     Ibiza = Eivissa; Javea > Jávea = Xàbia; Las Palmas de Gran Canaria = Las Palmas; Leioa = Lejona; Lleida = Lérida;
     Llíria = Liria; Maó = Mahón; Mutxamel = Muchamiel; Ontinyent = Onteniente; Ourense = Orense;
@@ -68,9 +69,10 @@ const NAMES = {
     Sagunto = Sagunt; Sama = Langreo, Sama de Langreo; San Vicent del Raspeig = San Vicente del Raspeig;
     Santa Eulària des Riu = Santa Eulalia del Río; Santiago de Compostela = Santiago; Santurtzi = Santurce;
     Sanxenxo = Sangenjo; Sevilla = Seville; Terrassa = Tarrasa; Tui = Tuy; Velez Rubio > Vélez-Rubio; Vic = Vich;
-    Vila-real = Villarreal; Vilafranca del Penedès = Villafranca del Penedés; Vilagarcía de Arousa = Villagarcía de Arosa;
-    Vilalba = Villalba; Vilanova i la Geltrú = Villanueva y Geltrú; Villajoyosa = La Vila Joiosa; Vinaròs = Vinaroz;
-    Xàtiva = Játiva; Xeraco,Jaraco > Xeraco = Jaraco; Xirivella = Chirivella; Zaragoza = Saragossa`,
+    Vila-real = Villarreal; Vilafranca del Penedès = Villafranca del Penedés;
+    Vilagarcía de Arousa = Villagarcía de Arosa; Vilalba = Villalba; Vilanova i la Geltrú = Villanueva y Geltrú;
+    Villajoyosa = La Vila Joiosa; Vinaròs = Vinaroz; Xàtiva = Játiva; Xeraco,Jaraco > Xeraco = Jaraco;
+    Xirivella = Chirivella; Zaragoza = Saragossa`,
   FI: 'Helsinki = Helsingfors',
   FM: 'Palikir - National Government Center > Palikir',
   FR: 'Bordeaux = Burdeos; Marseille = Marsella; Nice = Niza; Strasbourg = Estrasburgo; Toulouse = Tolosa',
@@ -142,8 +144,8 @@ const NAMES = {
 };
 
 /**
- * No towns, although they are in the list, some with thousands of people: a prison, a hostel, a bank, offices, churches,
- * ruins, homes. They are the numbers of GeoNames, because some of them carry the name of a person.
+ * No towns, although they are in the list, some with thousands of people: a prison, a hostel, a bank, offices,
+ * churches, ruins, homes. They are the numbers of GeoNames, because some of them carry the name of a person.
  */
 const NOT_A_TOWN = new Set([
   3702057, 7667608, 7668874, 8468896, 8504556, 8739860, 8858133, 10277901, 10295373, 10630176, 11497201, 11609643,
@@ -155,15 +157,18 @@ const AT_LEAST = 300;
 
 /** Capital, seat of a region, seat of a district: towns, also when nobody wrote down how many people live there. */
 const SEATS = new Set(['PPLC', 'PPLA', 'PPLA2']);
-/** Seat of a small district. Where people speak Spanish they are in as well: *Tarapoto* and half of Lima are only that. */
+/** Seat of a small district: *Tarapoto*, *Ealing* and half of Lima are only that. */
 const SMALL_SEAT = 'PPLA3';
-const SPANISH = new Set('AR BO CL CO CR CU DO EC ES GT HN MX NI PA PE PR PY SV UY VE'.split(' '));
+/** Where people speak a language of the game. With the small seats of all countries the list would be too long. */
+const OURS = new Set('AR AU BO CA CL CO CR CU DO EC ES GB GT HN IE MX NI NZ PA PE PR PY SV US UY VE'.split(' '));
 
 /** Quarters, single estates, places that nobody lives in any more: nobody finds the way by them. */
 const NO_LANDMARK = new Set(['PPLA5', 'PPLX', 'PPLL', 'PPLQ', 'PPLH', 'PPLW']);
 
-/** @typedef {{ id: number, name: string, country: string, kind: string, people: number, lat: number, lng: number }} Place */
-/** @typedef {Place & { others: string[] }} Town */
+/**
+ * @typedef {{ id: number, name: string, country: string, kind: string, people: number, lat: number, lng: number }} Place
+ * @typedef {Place & { others: string[] }} Town
+ */
 
 /**
  * Every place of the package: a row of records, each with its length in front.
@@ -280,7 +285,7 @@ export function chosen(all, names = NAMES) {
       const rank = (count.get(country) ?? 0) + 1;
       count.set(country, rank);
       if (people) return people >= 5000 || rank <= AT_LEAST;
-      return SEATS.has(kind) || (kind === SMALL_SEAT && SPANISH.has(country));
+      return SEATS.has(kind) || (kind === SMALL_SEAT && OURS.has(country));
     });
   const kept = register();
   return called(towns, names).filter((town) => {

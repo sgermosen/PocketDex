@@ -27,6 +27,8 @@ if (!server) {
 // ---------------------------------------------------------------- talking to the server (packages/core/src/api.ts)
 
 const sha256 = (data) => createHash('sha256').update(data).digest();
+/** A server that takes the call and then says nothing would hold us for five minutes with every question. */
+const ask = (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(20_000) });
 
 /** Signs like the app when there is a session. `again` sends an earlier request a second time. */
 async function call(method, path, { body, session, proof, again } = {}) {
@@ -42,7 +44,7 @@ async function call(method, path, { body, session, proof, again } = {}) {
     headers['x-game-signature'] = createHmac('sha256', session.secret).update(request).digest('base64url');
     if (proof) headers['x-game-integrity'] = devProof(sha256(request));
   }
-  const reply = await fetch(server + path, { method, headers, ...(text ? { body: text } : {}) });
+  const reply = await ask(server + path, { method, headers, ...(text ? { body: text } : {}) });
   const answer = await reply.json().catch(() => null);
   return { status: reply.status, answer, headers };
 }
@@ -77,6 +79,11 @@ async function check(title, run) {
     console.log(`FAILED  ${title}: ${error.cause?.message ?? error.message}`);
   }
 }
+/** A kind is a folder and an ending: creatures/*.glb, creatures/*.mist.webp, props/*.webp ... */
+function biggestOfEachKind(files) {
+  const kinds = Object.groupBy(files, ({ path }) => path.replace(/[^/.]+(?=\.[^/]*$)/, '*'));
+  return Object.values(kinds).map((same) => same.reduce((a, b) => (b.bytes > a.bytes ? b : a)));
+}
 /** The answer when the status is the expected one. */
 function expect({ status, answer }, wanted, code) {
   if (status !== wanted || (code && answer?.error !== code)) {
@@ -105,28 +112,33 @@ await check('list of models and pictures', async () => {
   packs = list.packs;
   models = packs.flatMap((p) => p.files);
   const seal = models.length && !signed.signature ? ', NOT SIGNED' : '';
-  return `version ${list.version}, ${packs.length} packs, ${models.length} files${seal}`;
+  // phones refuse other models than those that they have seen when this time is older
+  const made = models.length
+    ? `, made ${new Date(list.createdAt).toISOString().slice(0, 16).replace('T', ' ')} UTC`
+    : '';
+  return `version ${list.version}${made}, ${packs.length} packs, ${models.length} files${seal}`;
 });
 if (models.length) {
   await check('a file arrives as it was made, also for guests', async () => {
     const smallest = models.reduce((a, b) => (b.bytes < a.bytes ? b : a));
-    const reply = await fetch(`${server}/v1/assets/files/${smallest.sha256}`);
+    const reply = await ask(`${server}/v1/assets/files/${smallest.sha256}`);
     const content = Buffer.from(await reply.arrayBuffer());
     if (sha256(content).toString('hex') !== smallest.sha256) throw new Error(`${smallest.path}: ${reply.status}`);
     return smallest.path;
   });
 }
 if (models.length && wantsModels) {
-  // the smallest file is always a picture, the biggest one a model. All files would be a thousand requests: too many for our own limit
-  await check('every pack has its models', async () => {
+  // One lost file, and no phone finishes this pack. List and files are made in one go, so what gets lost follows a rule: a folder, an
+  // ending, everything that is too large. The biggest file of each kind shows that. All thousand would be too many for our own limit
+  await check('every pack has its models and pictures', async () => {
+    const samples = packs.flatMap(({ id, files }) => biggestOfEachKind(files).map((file) => ({ id, ...file })));
     const lost = [];
-    const look = async ({ id, files }) => {
-      const biggest = files.reduce((a, b) => (b.bytes > a.bytes ? b : a));
-      const { ok, status } = await fetch(`${server}/v1/assets/files/${biggest.sha256}`, { method: 'HEAD' });
-      if (!ok) lost.push(`${biggest.path} of ${id} (${status})`);
+    const look = async ({ id, path, sha256 }) => {
+      const { ok, status } = await ask(`${server}/v1/assets/files/${sha256}`, { method: 'HEAD' });
+      if (!ok) lost.push(`${path} of ${id} (${status})`);
     };
-    await Promise.all(packs.filter(({ files }) => files.length).map(look));
-    if (lost.length) throw new Error(`${lost.length} of ${packs.length} packs do not arrive, for example ${lost[0]}`);
+    await Promise.all(samples.map(look));
+    if (lost.length) throw new Error(`${lost.length} of ${samples.length} files do not arrive, for example ${lost[0]}`);
     return packs.map(({ id }) => id).join(', ');
   });
 }
@@ -203,9 +215,9 @@ if (options.register) {
 async function tokenFromMail(to) {
   const catcher = options.mail.replace(/\/+$/, '');
   for (let i = 0; i < 40; i++) {
-    const found = await (await fetch(`${catcher}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`)).json();
+    const found = await (await ask(`${catcher}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`)).json();
     if (found.messages?.length) {
-      const mail = await (await fetch(`${catcher}/api/v1/message/${found.messages[0].ID}`)).json();
+      const mail = await (await ask(`${catcher}/api/v1/message/${found.messages[0].ID}`)).json();
       const token = /[?&#/](?:token=)?([A-Za-z0-9_-]{40,})/.exec(mail.Text)?.[1];
       if (!token) throw new Error(`no link in the mail "${mail.Subject}"`);
       return token;

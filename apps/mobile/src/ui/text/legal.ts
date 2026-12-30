@@ -1,7 +1,7 @@
 /** What <LegalText> asks about the texts of docs/legal. Without React, so that a test can walk through all of them. */
 import type { LegalBlock, LegalWord, LegalWords } from '../../contracts/legal.ts';
 import type { IconName } from '../icons/names.ts';
-import { READING_WIDTH } from '../theme/tokens.ts';
+import { READING_WIDTH, SPACE } from '../theme/tokens.ts';
 
 export type LegalTable = Extract<LegalBlock, { kind: 'table' }>;
 
@@ -78,41 +78,62 @@ export function signpost({ text, link }: LegalWord): Signpost {
 const ROOM_FOR_THREE = 600;
 /** With more lines than this in one cell they are slivers as well. */
 const TALLEST_CELL = 10;
-/** About what a letter and the air beside a cell need, in points. */
-const LETTER = 8.5;
-const AIR = 24;
-/** Only addresses are longer, and they may break. */
-const LONGEST_WORD = 16;
+/** What a cell has around its text, in points. */
+const AIR = 23;
+/** An average letter, for whole sentences. */
+const LETTER = 7.9;
 
+/** Points of a single word. An "m" is three times as wide as an "i", and that decides whether the word breaks. */
+const NARROW = new Set('.,:;!¡\'’"()[]-/ijlrtfIí');
+const WIDE = new Set('mwMW@');
+const widthOf = (word: string): number =>
+  sum([...word].map((letter) => (NARROW.has(letter) ? 5.2 : WIDE.has(letter) ? 14.8 : 9.7)));
+/** An address may break, because its button names it again. */
+const ADDRESS = /[@/]|\w\.\w/;
+const PART_OF_ADDRESS = 100;
+
+/** Points for the text on a screen. With letters twice as large (letters = 2) it holds half as much. */
+export const roomOn = (width: number, letters = 1): number =>
+  Math.min(width - 2 * SPACE.normal, READING_WIDTH) / letters;
 /** Whether more than two columns, or a name and its text, fit beside each other. */
-export const isWide = (width: number): boolean => width >= ROOM_FOR_THREE;
+export const isWide = (width: number, letters = 1): boolean => width / letters >= ROOM_FOR_THREE;
+
+const columnsOf = (table: LegalTable): string[][] =>
+  (table.rows[0] ?? []).map((_, i) => [table.head[i] ?? [], ...table.rows.map((row) => row[i] ?? [])].map(plain));
+/** The least that every column needs: room for its longest word. */
+const needsOf = (table: LegalTable): number[] =>
+  columnsOf(table).map((cells) => {
+    const words = cells.flatMap((cell) => cell.split(/\s+/));
+    return AIR + Math.max(...words.map((word) => Math.min(widthOf(word), ADDRESS.test(word) ? PART_OF_ADDRESS : 999)));
+  });
 
 /**
- * "We store | We never store" is only understood side by side, so two columns always stay together.
- * width: points of the screen in letters of normal size, so half as many for letters twice as large.
+ * "We store | We never store" is best understood side by side, so two columns stay together as long as no word breaks.
+ * Three and four of them need a wide screen, and cells that are not too full.
  */
-export function shapeOf(table: LegalTable, width: number): 'columns' | 'cards' {
+export function shapeOf(table: LegalTable, width: number, letters = 1): 'columns' | 'cards' {
+  const room = roomOn(width, letters);
+  if (sum(needsOf(table)) > room) return 'cards';
   if ((table.rows[0]?.length ?? 0) <= 2) return 'columns';
-  if (!isWide(width)) return 'cards';
-  const room = sharesOf(table, READING_WIDTH).map((share) => share * READING_WIDTH - AIR);
-  const lines = table.rows.flatMap((row) => row.map((cell, i) => (plain(cell).length * LETTER) / room[i]!));
+  if (!isWide(width, letters)) return 'cards';
+  const columns = sharesOf(table, room).map((share) => share * room - AIR);
+  const lines = table.rows.flatMap((row) => row.map((cell, i) => (plain(cell).length * LETTER) / columns[i]!));
   return Math.max(...lines) > TALLEST_CELL ? 'cards' : 'columns';
 }
 
-/** How much of the width each column gets, together 1: room for its longest word, and the rest where most is written. */
-export function sharesOf(table: LegalTable, width: number): number[] {
-  const columns = (table.rows[0] ?? []).map((_, i) =>
-    [table.head[i] ?? [], ...table.rows.map((row) => row[i] ?? [])].map(plain),
-  );
-  const least = columns.map(
-    (cells) =>
-      AIR +
-      LETTER *
-        Math.min(LONGEST_WORD, Math.max(...cells.flatMap((cell) => cell.split(/\s+/)).map((word) => word.length))),
-  );
-  const wish = columns.map((cells) => Math.sqrt(sum(cells.map((cell) => cell.length))));
-  const rest = Math.max(0, width - sum(least));
-  const widths = least.map((one, i) => one + (rest * wish[i]!) / sum(wish));
+/**
+ * Whether the first cell is the title of its card. Of two columns with names it is not: "We store" and "We never store"
+ * belong to each other, and without the first name the second one says something wrong.
+ */
+export const hasTitles = (table: LegalTable): boolean =>
+  (table.rows[0]?.length ?? 0) > 2 || plain(table.head[0] ?? []) === '';
+
+/** How much of the room each column gets, together 1: what it needs, and the rest where most is written. */
+export function sharesOf(table: LegalTable, room: number): number[] {
+  const needs = needsOf(table);
+  const wish = columnsOf(table).map((cells) => Math.sqrt(sum(cells.map((cell) => cell.length))));
+  const rest = Math.max(0, room - sum(needs));
+  const widths = needs.map((one, i) => one + (rest * wish[i]!) / sum(wish));
   return widths.map((one) => one / sum(widths));
 }
 

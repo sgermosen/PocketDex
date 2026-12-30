@@ -70,9 +70,11 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
   const garden = gardenWith(pots.length);
   const { uid } = lookedAt(focus, pots);
   const watched = uid && creatures[uid] ? uid : null;
+  // a phone that finds out right now that it is slow must not send anybody away in front of a child
+  const [places] = useState(() => Math.min(quality.lively, MOST_FRIENDS));
   const friends = useMemo(
-    () => guestsOf({ creatures, team, buddy }, Math.min(quality.lively, MOST_FRIENDS), time.day, watched ?? undefined),
-    [creatures, team, buddy, quality.lively, time.day, watched],
+    () => guestsOf({ creatures, team, buddy }, places, time.day, watched ?? undefined),
+    [creatures, team, buddy, places, time.day, watched],
   );
   const others = useMemo(
     () =>

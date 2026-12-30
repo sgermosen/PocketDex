@@ -22,6 +22,7 @@ describe('the list of towns', () => {
     ['tarapoto', 'es-PE', 'Tarapoto', 'Perú', -6.5, -76.37],
     ['limerick', 'en-IE', 'Limerick', 'Ireland', 52.66, -8.62],
     ['dingle', 'en-IE', 'Dingle', 'Ireland', 52.14, -10.27],
+    ['ealing', 'en-GB', 'Ealing', 'United Kingdom', 51.51, -0.3],
     ['munchen', 'en-GB', 'München', 'Germany', 48.14, 11.58],
     ['lodz', 'en-US', 'Łódź', 'Poland', 51.77, 19.47],
   ])('finds %s for %s', (typed, locale, name, country, lat, lng) => {

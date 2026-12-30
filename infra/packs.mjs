@@ -12,6 +12,8 @@ const IN_THE_APP = 'core';
 const PACK = /^[a-z0-9-]{1,64}$/;
 const PATH = /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_.-]*\.(?:glb|webp|png|json|m4a|mp3|ogg|wav)$/i;
 const LARGEST_FILE = 64 * 1024 * 1024;
+/** Node reads over a letter that does not belong there, a phone refuses the signature because of it. */
+const BASE64 = /^[\w+/=\s-]*$/;
 
 /** What is wrong with the list of packs of a server. Empty = fine. `key`: ASSET_PUBLIC_KEY, 32 bytes in base64. */
 export function packProblems(signed, key) {
@@ -32,12 +34,15 @@ export function packProblems(signed, key) {
     : [`the list of models is signed with the key ${JSON.stringify(theirs)}, but the apps only trust "${ours}"`];
 }
 
+/** A pattern alone also likes a list with one hash in it. */
+const isHash = (value) => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
+
 /** Nothing when a phone could not read the list either (apps/mobile/src/services/assets/manifest.ts). */
 function packsOf(signed) {
   try {
     const { version, createdAt, packs } = JSON.parse(signed.payload);
     const isFile = ({ path, sha256, bytes }) =>
-      typeof path === 'string' && /^[0-9a-f]{64}$/.test(sha256) && Number.isInteger(bytes) && bytes >= 0;
+      typeof path === 'string' && isHash(sha256) && Number.isInteger(bytes) && bytes >= 0;
     const complete = typeof version === 'string' && typeof createdAt === 'number';
     return complete && packs.every(({ id, files }) => typeof id === 'string' && files.every(isFile))
       ? packs
@@ -60,7 +65,7 @@ function strangeName(packs) {
 function isGenuine({ payload, signature }, trusted) {
   try {
     const key = createPublicKey({ key: Buffer.concat([CONTAINER, trusted]), format: 'der', type: 'spki' });
-    return verify(null, Buffer.from(payload), key, Buffer.from(signature, 'base64'));
+    return BASE64.test(signature) && verify(null, Buffer.from(payload), key, Buffer.from(signature, 'base64'));
   } catch {
     return false;
   }

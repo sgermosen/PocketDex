@@ -8,7 +8,7 @@ export const games = {
   slowly: 'Despacito... muy despacito...',
 
   'big-breaths': {
-    say: 'Presiona cuando crece, suelta cuando se encoge.',
+    say: '¿Crece? Presiona.\n¿Se encoge? Suelta.',
     in: 'Inhala',
     out: 'Exhala',
     pad: 'Mantén presionado aquí para inhalar',
@@ -42,7 +42,7 @@ export const games = {
   },
   'tippy-tap': {
     say: 'Toca cuando el aro llegue a los pies.',
-    dots: 'Uno, dos, tres... ¡y toca!',
+    dots: 'Uno, dos, tres... ¡y\u00a0toca!',
     feet: 'Dos pies que quieren saltar',
   },
   copycat: {

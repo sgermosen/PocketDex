@@ -91,7 +91,6 @@ export const nightLights = rowModel(({ seconds, steps, speed }, rng, big) => {
 });
 
 export const MOVES = ['up', 'right', 'down', 'left'] as const;
-export type Move = (typeof MOVES)[number];
 
 /** The move that a finger has made on its way so far. null = not far enough. */
 export function swiped(dx: number, dy: number): number | null {
