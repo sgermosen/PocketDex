@@ -130,7 +130,10 @@ export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowPro
   const high = height * share(height) - FOR_LETTERS * Math.max(0, fontScale - 1);
   const side = Math.floor(Math.min(wide, Math.max(LEAST, high)));
   /** With large letters every phone is a small one: the drawing makes room for the button. */
-  const tight = height / Math.max(1, fontScale) < 640;
+  const room = height / Math.max(1, fontScale);
+  const tight = room < 640;
+  /** The reason is four lines long, and the button below it wears the same picture. */
+  const drawn = room >= 480 || shut !== 'why';
   return (
     <View style={styles.all}>
       {open ? (
@@ -147,7 +150,7 @@ export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowPro
           <Stitches colour={colours.stitch} inset={10} />
           {shut ? (
             <>
-              <Lens size={tight ? 48 : 64} locked={shut === 'locked'} />
+              {drawn ? <Lens size={tight ? 48 : 64} locked={shut === 'locked'} /> : null}
               <Words align="center">{t(`shell.scan.${shut}`)}</Words>
               <Button {...buttons[shut]} />
             </>
