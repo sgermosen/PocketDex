@@ -311,6 +311,7 @@ const STILL = 7_000;
 
 export async function parade(g: GameControls, wanted: string): Promise<void> {
   // the rest of it is for nav/Backdrop.tsx
+  const flat = wanted.startsWith('without 3D: ');
   const names = new RegExp(wanted.replace(/^without 3D: */, ''));
   const all = Object.entries(PARADE).filter(([name]) => names.test(name));
   // started again after the phone had closed it: tools/parade.mjs says where it stopped
@@ -350,7 +351,7 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
     // a page tells the clock of the phone only when it has arrived that it is made of paper: first our own pictures, then those of the phone
     await Promise.race([drawn(), pause(PATIENCE)]);
     // the simulator of an iPhone draws one picture of the stage in about a minute, and tells nobody when it is there
-    await pause(Platform.OS === 'ios' && !g.state().stageRests ? 75_000 : 1_500);
+    await pause(Platform.OS === 'ios' && !flat && !g.state().stageRests ? 75_000 : 1_500);
     await Promise.race([drawn(), pause(PATIENCE)]);
     const lost = await cameraIn(g);
     if (lost) say(`stumbles ${name} ${lost}`);

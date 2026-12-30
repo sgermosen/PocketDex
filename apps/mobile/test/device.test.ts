@@ -223,6 +223,21 @@ describe('what belongs to this phone', () => {
       expect(phone.server.count(ATLAS)).toBe(needed);
     });
 
+    it('is ready when its streets are drawn, not when they have arrived', async () => {
+      let finish: (shown: boolean) => void = () => undefined;
+      device.onMap((_, packs) => (packs.length ? new Promise((done) => (finish = done)) : true));
+      await now().askGrownUp('Place the globe');
+      const placing = now().placeGlobe(GLOBE);
+      await settled();
+      // an old phone draws longer than an empty stage waits for its meadow
+      await phone.time.pass(10_000);
+      expect(maps).toHaveLength(2);
+      expect(now().region).toBe('loading');
+      finish(true);
+      await placing;
+      expect(now().region).toBe('ready');
+    });
+
     it('never asks the server for more than the number of a region', async () => {
       await now().askGrownUp('Place the globe');
       await now().placeGlobe(GLOBE);

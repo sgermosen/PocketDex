@@ -1,5 +1,5 @@
 export { neighbours, wellsNear } from './around.ts';
-export { buildGlobeMap, emptyGlobeMap, globeMapSteps, isDry, packsFor, walkable } from './map/build.ts';
+export { buildGlobeMap, emptyGlobeMap, globeMapSteps, isDry, meadowSteps, packsFor, walkable } from './map/build.ts';
 export { personalPlace } from './map/personal.ts';
 export { placesNear } from './map/places.ts';
 export type { QuietSpot } from './map/quiet.ts';
@@ -13,6 +13,7 @@ export { hillsWidth } from './models/island.ts';
 export { CHUNK_M, MAX_CHUNK_TRIANGLES, MAX_TRIANGLES } from './models/plan.ts';
 export { propPlacements } from './models/props.ts';
 export { decodeShare, encodeShare, flavourOf, newSalt } from './placement.ts';
+export type { Steps } from './steps.ts';
 export { isNight, sunsetAt } from './sun.ts';
 export type * from './types.ts';
 export type { GpsFix, GpsWalkerOptions } from './walk/gps.ts';

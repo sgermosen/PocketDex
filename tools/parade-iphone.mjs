@@ -105,7 +105,7 @@ function watch({ phone, id, name, photo }) {
       if (news.kind === 'photo') {
         photo(news.name);
         missing?.delete(news.name);
-        if (!said.some((one) => one.startsWith(`✘ ${news.name}:`))) said.push(`✓ ${news.name} (${news.words} s)`);
+        if (!said.some((one) => one.startsWith(`✘ ${news.name}:`))) said.push(`✓ ${news.name} (${news.words})`);
       }
       if (news.kind === 'ends') end();
     });
@@ -131,6 +131,8 @@ async function play(app, way) {
 
   mkdirSync(SHOTS, { recursive: true });
   const photo = (picture) => simctl('io', phone.udid, 'screenshot', join(SHOTS, `${picture}${kind}.png`));
+  // the very first photo of a simulator comes so late that the app has gone on: it would show the next scene
+  simctl('io', phone.udid, 'screenshot', join(mkdtempSync(join(tmpdir(), 'parade-')), 'first.png'));
   const { said, missing, text } = await watch({ phone: phone.udid, id: about('CFBundleIdentifier'), name, photo });
   // where the app is when it never got to its first scene
   if (!missing || missing.size) photo('at-the-end');

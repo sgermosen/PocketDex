@@ -13,6 +13,7 @@ decodeShare(text: string): PlacedGlobe | null
 // map ------------------------------------------------------------------------------------------------------
 buildGlobeMap(globe: PlacedGlobe, packs: AtlasPack[]): GlobeMap              // cuts and re-centres; metres, +x east, +y north
 emptyGlobeMap(globe): GlobeMap                                               // no map available: a calm meadow with paths, fully playable
+globeMapSteps(globe, packs), meadowSteps(globe)                              // the same two with pauses: a phone goes on answering meanwhile
 interface GlobeMap {
   globe: PlacedGlobe; radiusM: number; attribution: string
   roads: Array<{ c: RoadClass; p: number[] }>; parks: number[][]; water: number[][]; buildings: Array<{ h: number; p: number[] }>

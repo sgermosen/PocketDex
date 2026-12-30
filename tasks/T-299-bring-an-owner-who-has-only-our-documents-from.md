@@ -62,7 +62,8 @@ something was ready although it was not. An owner who stumbles here loses days, 
 Part A is done since 30 December, 13:55 UTC. `tools/test/first-start.test.ts` plays `setup.sh production` and `deploy.sh` with stand-ins for Docker, `play-upload.test.ts` a Google that takes only drafts, `promises.test.ts` counts the products in the notes for the testers.
 In `eas.json` the number is a sentence now: whoever forgets to replace it is stopped by `app.config.ts` before the build. Part B, 20 loses the place of `GOOGLE_CERT_SHA256` in `production.env.example`; the same words still stand in `.env.example`.
 
-Part B begins when T-099, T-106 and T-112 have let go of their files (T-298 is done).
+**Part B has begun (30 December, 14:20 UTC)** in the files that are free: `docs/DEPLOYMENT.md` (T-112 adds its tables there at the same time), `infra/test.sh`, `release.yml`, `docs/store/`. `infra/README.md`, `infra/compose.production.yml` and `.env.example` belong to T-106 until it is done:
+what goes there (steps 8, 16, 17, 18) stands in this file, ready to paste.
 
 ## What the pages say
 Looked up on 30 December 2026. *Page* was read. *Excerpt* is an official page that only a search engine showed us (`support.google.com`, `developers.google.com`): open it once before you repeat it. *Reported* is said by developers.

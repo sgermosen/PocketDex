@@ -11,6 +11,7 @@ import { DEFAULT_SETTINGS } from '../src/state/device.ts';
 import type { World } from '../src/state/world/store.ts';
 import { createWorld } from '../src/state/world/store.ts';
 import { Phone } from './support/phone.ts';
+import { settled } from './support/time.ts';
 
 const HOME: LatLng = { lat: 48.2, lng: 11.6 };
 const GLOBE: PlacedGlobe = { center: HOME, radiusM: 600, salt: 'c2FsdHNhbHRzYWx0c2FsdA' };
@@ -486,6 +487,38 @@ describe('the walk through the globe', () => {
       // the walk goes on without another tap
       await stroll(10);
       expect(now().pos).not.toEqual({ x: 0, y: 0 });
+    });
+
+    it('is drawn in small pieces, and the old one stays until it is finished', async () => {
+      await now().start('steps');
+      const before = now().map;
+      let done = false;
+      const drawing = world.drawMap({ ...GLOBE, radiusM: 2_000 }, STREETS).then((shown) => {
+        done = shown;
+      });
+      await settled();
+      expect(done).toBe(false);
+      expect(now().map).toBe(before);
+      // the family walks on meanwhile
+      await stroll(3);
+      await phone.time.pass(60_000);
+      await drawing;
+      expect(done).toBe(true);
+      expect(now().map!.radiusM).toBe(Math.min(2_000, phone.player.safety.radiusM));
+      expect(now().map!.attribution).not.toBe('');
+      expect(now().sensors).toBe('ok');
+    });
+
+    it('is only the newest one when two are ordered, and none that nobody wants any more', async () => {
+      const first = world.drawMap(GLOBE, STREETS);
+      const second = world.drawMap(null, []);
+      await phone.time.pass(60_000);
+      expect(await Promise.all([first, second])).toEqual([false, true]);
+      const map = now().map;
+      const third = world.drawMap(GLOBE, STREETS, () => false);
+      await phone.time.pass(60_000);
+      expect(await third).toBe(false);
+      expect(now().map).toBe(map);
     });
 
     it('is never larger than the grown-ups allow for this player', () => {
