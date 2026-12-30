@@ -436,7 +436,7 @@ export const globe: GlobeText = {
       // nieve + souvenir
       name: 'Nievenir',
       moment: 'Nació medio año después, cuando esa misma bola de nieve apareció en el congelador, detrás de las verduras.',
-      mischief: 'Toca desde adentro del congelador: "¿Ya es invierno?".',
+      mischief: 'Susurra desde la bandeja de los hielos: "¿Ya es invierno?".',
       gift: 'Guarda un puñado de invierno para quien nunca ha visto la nieve.',
       askTogether: 'Si pudieras guardar un día en el congelador, ¿cuál sería?',
       trick: 'Nieve en verano',

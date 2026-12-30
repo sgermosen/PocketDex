@@ -358,7 +358,7 @@ export const globe: GlobeText = {
       // manta + burrito. "Blankito" is heard as "blanquito", in the Caribbean a word about skin and money.
       name: 'Mantarrito',
       moment: 'Nació cuando enrollaron a alguien en una manta y ya nadie encontraba los pies.',
-      mischief: 'Baja rodando la escalera y dice que es un medio de transporte.',
+      mischief: 'Rueda por todo el pasillo y dice que es un medio de transporte.',
       gift: 'Deja un lado abierto, por si quieres entrar.',
       askTogether: '¿Cuál es el rincón más calentito de la casa?',
       trick: 'Modo rollito',

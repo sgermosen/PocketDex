@@ -24,7 +24,7 @@ export const species = inRealm('backyard-wilds', 41, [
     {
       id: 'keepstone', name: 'Keepstone', tint: ['#5a6fa5', '#f0e2c6'], mood: 'shy', ring: 1,
       moment: 'Born from the perfect skipping stone, the one that was too good to throw.',
-      mischief: 'Rides along in the washing machine and makes it sound like a helicopter.',
+      mischief: 'Hides in a trouser pocket on washing day. Now the machine sounds like a helicopter.',
       gift: 'Lives in your coat pocket and is always exactly as warm as your hand.',
       askTogether: 'What do you always have to pick up when you see it?',
       trick: ['glow', 'Pocket Warmth'], needs: { hearts: 4, when: 'walked1km' },
