@@ -42,7 +42,7 @@ export const rules = {
     familyText: 'Solo en la familia.',
     approved: 'Amigos',
     approvedText: 'Con la familia, y con amigos después del sí de las dos familias.',
-    none: 'No',
+    none: 'Nadie',
     noneText: 'Nadie intercambia. Cada quien conserva sus Brumigos.',
   },
   ways: {
@@ -62,7 +62,7 @@ export const rules = {
     button: 'Volver a lo habitual',
     ask: '¿Volver a las reglas habituales de esta edad?',
     text: 'Todas las reglas de {name} vuelven a estar como al principio. Las compras se quedan como están.',
-    yes: 'Volver',
+    yes: 'Sí, las habituales',
   },
 
   money: {
@@ -71,8 +71,9 @@ export const rules = {
     onText: 'Solo los adultos pueden comprar, y el teléfono les pregunta cada vez.',
     offText: 'Nadie puede comprar nada con dinero de verdad.',
     ask: '¿Hasta cuánto al mes?',
-    askYes: 'Encender',
+    askYes: 'Permitir compras',
     limit: 'Límite por mes',
+    upTo: 'Hasta',
     less: 'Menos',
     more: 'Más',
     dollars: 'Dólares estadounidenses al mes, para toda la familia.',

@@ -2,7 +2,7 @@
   "id": "soapiter",
   "name": "Soapiter",
   "memory": "And what is behind THAT? asked the grown-up with the wet sleeves.",
-  "pal": { "a": "#a9dff0", "b": "#f08aa0", "c": "#fff6ec", "y": "#ffcf45", "k": "#28395e" },
+  "pal": { "a": "#a9dff0", "b": "#f08aa0", "c": "#fff6ec", "y": "#ffcf45", "k": "#28395e", "q": "#ff9f6b" },
   "mat": "ceramic",
   "yaw": -12,
   "spine": [0.3, 1.1],
@@ -37,9 +37,9 @@
       "id": "sponge", "at": [0.05, 1.29, 0], "rot": [8, 0, -9], "move": ["hopper", 0.4],
       "parts": [
         {
-          "shape": "ball", "r": [0.33, 0.13, 0.23], "at": [0, 0, 0], "c": ["y-6", "y+14"], "sq": [3.6, 3.4],
+          "shape": "ball", "r": [0.33, 0.13, 0.23], "at": [0, 0, 0], "c": ["q-4", "q+10"], "sq": [3.6, 3.4],
           "mat": "matte", "nu": 40, "nv": 18, "deform": [["lump", 0.02, 3, 5]],
-          "paint": [{ "p": "speckle", "c": "y-26", "n": 46, "r": [0.009, 0.022], "a": 0.75 }]
+          "paint": [{ "p": "speckle", "c": "q-22", "n": 46, "r": [0.009, 0.022], "a": 0.75 }]
         },
         {
           "shape": "fluff", "at": [-0.1, 0.13, 0.06], "r": [0.14, 0.07, 0.12], "bumps": 9, "amp": 0.3, "c": "c",
@@ -59,10 +59,26 @@
       ]
     },
     {
-      "id": "moon", "at": [-0.62, 1.1, 0.1], "rot": [14, 0, 16], "loose": true, "move": ["bob", 0.04, 0.4],
+      "id": "duck", "bone": "body", "at": [-0.62, 0.6, 0.42], "rot": [0, -30, 4], "move": ["bob", 0.03, 0.5],
       "parts": [
-        { "shape": "ball", "r": 0.11, "at": [0, 0, 0], "c": ["b-4", "b+12"], "mat": "pearl", "nu": 20, "nv": 14 },
-        { "shape": "ring", "R": 0.175, "r": 0.026, "asp": [1.5, 0.8], "c": "c", "mat": "cream", "nu": 30, "nv": 6 }
+        {
+          "shape": "ball", "r": [0.18, 0.12, 0.14], "at": [0, 0.05, 0], "c": ["y-4", "y+8"], "mat": "rubber", "nu": 18,
+          "nv": 11, "deform": [["sit", 0.2, 0.1]]
+        },
+        {
+          "shape": "tube", "path": [[0.1, 0.08, 0], [0.2, 0.18, 0]], "r": [0.07, 0.02], "c": "y", "mat": "rubber",
+          "nu": 10, "nv": 5
+        },
+        {
+          "shape": "ball", "r": 0.105, "at": [-0.08, 0.22, 0.02], "c": ["y", "y+10"], "mat": "rubber", "nu": 18,
+          "nv": 12
+        },
+        {
+          "shape": "ball", "r": [0.065, 0.025, 0.045], "at": [-0.18, 0.2, 0.05], "c": "#f2773a", "mat": "rubber",
+          "nu": 12, "nv": 7
+        },
+        { "shape": "ball", "r": 0.018, "at": [-0.13, 0.25, 0.105], "c": "k", "mat": "gloss", "nu": 8, "nv": 6 },
+        { "shape": "ball", "r": 0.018, "at": [-0.165, 0.25, -0.03], "c": "k", "mat": "gloss", "nu": 8, "nv": 6 }
       ]
     }
   ],

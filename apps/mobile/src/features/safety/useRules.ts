@@ -2,6 +2,8 @@ import type { SafetySettings } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { useState } from 'react';
 import { useStore } from 'zustand';
+import type { StoreApi } from 'zustand/vanilla';
+import { createStore } from 'zustand/vanilla';
 import { NetError } from '../../contracts/services.ts';
 import { services } from '../../services/index.ts';
 import { useDevice, useGame, useSession } from '../../state/index.ts';
@@ -18,10 +20,22 @@ function refused(error: unknown): void {
   toast({ text: problemText(createTranslator(useDevice.getState().locale), error), key: 'refused' });
 }
 
-const bookOf = (id: string): RuleBook =>
-  createRuleBook({
+type Money = Pick<SafetySettings, 'purchases' | 'monthlyCapCents'>;
+/** One page: a book for everybody whose face was touched, and one purse for all of them, because money belongs to the family. */
+interface Books {
+  of: Map<string, RuleBook>;
+  /** From the newest answer, whoever it was about. Otherwise the next face would show for a moment what was valid before. */
+  money: StoreApi<Money | null>;
+}
+
+const bookOf = (id: string, money: Books['money']): RuleBook => {
+  const heard = (answer: SafetySettings): SafetySettings => {
+    money.setState({ purchases: answer.purchases, monthlyCapCents: answer.monthlyCapCents }, true);
+    return answer;
+  };
+  return createRuleBook({
     lane,
-    load: () => services.net.call('GET /v1/family/players/:id/safety', { params: { id } }),
+    load: async () => heard(await services.net.call('GET /v1/family/players/:id/safety', { params: { id } })),
     async send(patch) {
       const answer = await services.net.call('PUT /v1/family/players/:id/safety', { params: { id }, body: patch });
       const { playerId, refresh } = useSession.getState();
@@ -33,10 +47,11 @@ const bookOf = (id: string): RuleBook =>
           .getState()
           .syncNow()
           .catch(() => undefined);
-      return answer;
+      return heard(answer);
     },
     refused,
   });
+};
 
 export interface Rules {
   /** null as long as nobody knows them. */
@@ -61,16 +76,17 @@ export function useRules(playerId: string | null): Rules {
   const own = useSession((s) => s.playerId === playerId);
   const role = useSession((s) => s.role);
   const mine = useGame((g) => g.player.safety);
-  const [books] = useState(() => new Map<string, RuleBook>());
+  const [books] = useState<Books>(() => ({ of: new Map(), money: createStore<Money | null>(() => null) }));
   const id = playerId ?? '';
-  let book = books.get(id);
+  let book = books.of.get(id);
   if (!book) {
-    book = bookOf(id);
-    books.set(id, book);
+    book = bookOf(id, books.money);
+    books.of.set(id, book);
   }
   const { source, wishes, change } = book;
   const { value, state, error, again } = useLoaded(source, 'safety');
   const waiting = useStore(wishes);
+  const money = useStore(books.money);
 
   if (guest)
     return {
@@ -91,7 +107,7 @@ export function useRules(playerId: string | null): Rules {
   // deleted on another phone a moment ago
   const gone = state === 'ready' && value === null;
   return {
-    rules: value && withWishes(value, waiting),
+    rules: value && withWishes({ ...value, ...money }, waiting),
     state: gone ? 'problem' : state,
     error: gone ? new NetError('notFound', 'Nobody knows this player any more', 404) : error,
     saving: waiting.length > 0,

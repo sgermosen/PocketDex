@@ -29,6 +29,8 @@ export interface SliderProps {
 }
 
 const KNOB = 38;
+/** Points until a finger has decided. Up or down belongs to the page: a slider must never change because somebody scrolls over it. */
+const DECIDED = 8;
 
 /** A big bead on a string. The two pictures say what less and more mean. */
 export function Slider({
@@ -80,8 +82,8 @@ export function Slider({
 
   const pan = usePanGesture({
     runOnJS: true,
-    activeOffsetX: [-4, 4],
-    failOffsetY: [-24, 24],
+    activeOffsetX: [-DECIDED, DECIDED],
+    failOffsetY: [-DECIDED, DECIDED],
     onActivate: () => {
       held.value = glide(1, calm, 'pop');
     },
@@ -93,6 +95,7 @@ export function Slider({
   });
   const tap = useTapGesture({
     runOnJS: true,
+    maxDistance: DECIDED,
     onActivate: (event) => {
       move(event.x);
       onDone?.(last.current);
@@ -109,7 +112,7 @@ export function Slider({
   return (
     <View style={styles.row}>
       {less ? <Icon name={less} size={28} /> : null}
-      <GestureDetector gesture={both}>
+      <GestureDetector gesture={both} touchAction="pan-y">
         <View
           testID={testID}
           style={styles.touch}

@@ -8,7 +8,7 @@ import { Made } from '../actors/Model.tsx';
 import { useFar } from '../camera/world.ts';
 import { edge, globeFoot, globeTable } from '../clay/outside.ts';
 import { Air } from '../look/Air.tsx';
-import { engineName, materialInUse, paint } from '../look/materials.ts';
+import { engineName, materialInUse, paint, painted } from '../look/materials.ts';
 import { loop } from '../loop.ts';
 import { useCalm } from '../use-quality.ts';
 import type { Walk } from './follow.ts';
@@ -69,6 +69,16 @@ export function Edge({ radiusM, walker }: { radiusM: number; walker: RefObject<R
   ) : null;
 }
 
+/** Brighter than other flat things: it is where the light comes through the frost. */
+function FrostFace() {
+  useEffect(() => {
+    const before = painted('flat', 'stage_lamp');
+    paint('flat', 'stage_lamp', [0.95, 0, 0, 0]);
+    return () => paint('flat', 'stage_lamp', before);
+  }, []);
+  return <Made name="frost-face" build={() => writeGlb(frostFace().document('face'))} material="flat" shadow={false} />;
+}
+
 /** The whole snow globe. Unit of its parts: the radius of the glass. */
 export function SnowGlobe({ radiusM, accent, look }: { radiusM: number; accent: string; look: GlassLook }) {
   const glass = glassOf(radiusM);
@@ -91,9 +101,7 @@ export function SnowGlobe({ radiusM, accent, look }: { radiusM: number; accent: 
       <ViroNode visible={far} scale={[glass, glass, glass]}>
         <Made name={`globe-foot-${accent.slice(1)}`} build={() => writeGlb(globeFoot(accent).document('foot'))} />
         <Made name="globe-table" build={() => writeGlb(globeTable('#8a5a44').document('table'))} shadow={false} />
-        {look.face ? (
-          <Made name="frost-face" build={() => writeGlb(frostFace().document('face'))} material="flat" shadow={false} />
-        ) : null}
+        {look.face ? <FrostFace /> : null}
         <ViroSphere
           radius={1}
           widthSegmentCount={72}

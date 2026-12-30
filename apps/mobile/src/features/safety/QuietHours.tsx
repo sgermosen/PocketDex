@@ -2,14 +2,14 @@ import type { SafetySettings } from '@game/core';
 import { BALANCE } from '@game/core';
 import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { feel, IconButton, SPACE, useText, Words } from '../../ui/index.ts';
-import { SwitchRule } from './Rule.tsx';
+import { SPACE, useText } from '../../ui/index.ts';
+import { Steps, SwitchRule } from './Rule.tsx';
 import type { Patch } from './rule-book.ts';
 import { hasQuiet, quarterFrom, quietLabel } from './rules.ts';
 
 const { quietFrom, quietTo } = BALANCE.limits;
 
-/** From when to when the globe sleeps. Two clocks that go round, and a switch for "never". */
+/** From when to when the globe sleeps. Two clocks that go round and have no end, and a switch for "never". */
 export function QuietHours({
   rules,
   change,
@@ -33,20 +33,22 @@ export function QuietHours({
     >
       {on && change ? (
         <View style={styles.clocks}>
-          <Clock
-            title={t('rules.quiet.from')}
-            earlier={t('rules.quiet.earlierFrom')}
-            later={t('rules.quiet.laterFrom')}
-            minute={rules.quietFrom}
-            onStep={(way) => change({ quietFrom: quarterFrom(rules.quietFrom, rules.quietTo, way) })}
+          <Steps
+            word={t('rules.quiet.from')}
+            shown={t.time(rules.quietFrom)}
+            lessLabel={t('rules.quiet.earlierFrom')}
+            moreLabel={t('rules.quiet.laterFrom')}
+            onLess={() => change({ quietFrom: quarterFrom(rules.quietFrom, rules.quietTo, -1) })}
+            onMore={() => change({ quietFrom: quarterFrom(rules.quietFrom, rules.quietTo, 1) })}
             testID="rule-quiet-from"
           />
-          <Clock
-            title={t('rules.quiet.to')}
-            earlier={t('rules.quiet.earlierTo')}
-            later={t('rules.quiet.laterTo')}
-            minute={rules.quietTo}
-            onStep={(way) => change({ quietTo: quarterFrom(rules.quietTo, rules.quietFrom, way) })}
+          <Steps
+            word={t('rules.quiet.to')}
+            shown={t.time(rules.quietTo)}
+            lessLabel={t('rules.quiet.earlierTo')}
+            moreLabel={t('rules.quiet.laterTo')}
+            onLess={() => change({ quietTo: quarterFrom(rules.quietTo, rules.quietFrom, -1) })}
+            onMore={() => change({ quietTo: quarterFrom(rules.quietTo, rules.quietFrom, 1) })}
             testID="rule-quiet-to"
           />
         </View>
@@ -55,43 +57,6 @@ export function QuietHours({
   );
 }
 
-interface ClockProps {
-  title: string;
-  earlier: string;
-  later: string;
-  minute: number;
-  onStep(way: 1 | -1): void;
-  testID: string;
-}
-/** Not a <Stepper>: a clock has no end, and the buttons of the two lie exactly below each other, however wide the time is. */
-function Clock({ title, earlier, later, minute, onStep, testID }: ClockProps) {
-  const t = useText();
-  const step = (way: 1 | -1) => () => {
-    feel.step();
-    onStep(way);
-  };
-  return (
-    <View style={styles.clock} testID={testID}>
-      <Words kind="strong" style={styles.word}>
-        {title}
-      </Words>
-      <View style={styles.time}>
-        <IconButton icon="sign-minus" label={earlier} feeling={null} onPress={step(-1)} />
-        <View style={styles.value} accessibilityLiveRegion="polite">
-          <Words kind="heading" lines={1} align="center">
-            {t.time(minute)}
-          </Words>
-        </View>
-        <IconButton icon="sign-plus" label={later} feeling={null} onPress={step(1)} />
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   clocks: { gap: SPACE.small, paddingBottom: SPACE.tiny },
-  clock: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: SPACE.small },
-  word: { minWidth: 52, flexShrink: 1 },
-  time: { flex: 1, maxWidth: 232, flexDirection: 'row', alignItems: 'center', gap: SPACE.tiny },
-  value: { flex: 1, minWidth: 0 },
 });

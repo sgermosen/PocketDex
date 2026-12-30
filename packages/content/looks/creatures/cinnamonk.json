@@ -22,8 +22,7 @@
     { "id": "scarf", "use": "scarf", "at": [0, 0.77, 0.01], "R": 0.24, "r": 0.075, "c": "#d9543f", "end": 0 },
     {
       "id": "apron", "shape": "sheet", "bone": "body", "at": [0, 0.6, 0.29], "w": [0.4, 0.62], "len": 0.44, "t": 0.035,
-      "wrap": 0.42, "kick": 0.12, "round": 0.12, "c": "d", "mat": "cloth",
-      "paint": [{ "p": "icons", "shape": "heart", "c": "#d9543f", "at": [[0.5, 0.5, 0.13, 0]] }]
+      "wrap": 0.42, "kick": 0.12, "round": 0.12, "c": "d", "mat": "cloth"
     },
     {
       "id": "hat", "at": [-0.02, 1.385, 0.01], "rot": [-44, 0, 9], "move": ["hopper", 0.4],

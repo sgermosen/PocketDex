@@ -146,7 +146,7 @@ export const species = inRealm('dreamlight-library', 281, [
   // ------------------------------------------------------------ why?
   ...family({ element: 'breeze', mood: 'curious', seal: 'spiral', treat: 'lemon-drop', ring: 0, build: 'zippy' }, [
     {
-      id: 'whyvern', name: 'Whyvern', tint: ['#57b0e3', '#fff0c9'], rarity: 'uncommon',
+      id: 'whyvern', name: 'Whyvern', tint: ['#d9608f', '#fff0c9'], rarity: 'uncommon',
       moment: 'Born from the thirty-first "Why?" in a row, two seconds after the answer to the thirtieth.',
       mischief: 'Breathes questions instead of fire. "But why not fire?" it asks.',
       gift: 'Waits for the answer with you, even if it takes until you are forty.',
@@ -250,7 +250,7 @@ export const species = inRealm('dreamlight-library', 281, [
       trick: ['shrink', 'Wall Walk'],
     },
     {
-      id: 'elephands', name: 'Elephands', tint: ['#a98be0', '#ffd98a'], ring: 1, build: 'sturdy',
+      id: 'elephands', name: 'Elephands', tint: ['#7d9fd8', '#f0876a'], ring: 1, build: 'sturdy',
       moment: 'Born after a whole winter of practice, when everybody shouted at once: "An elephant!"',
       mischief: 'Steps closer and closer to the lamp until the whole room is elephant.',
       gift: 'Shows you how tall you are when the light is on your side.',

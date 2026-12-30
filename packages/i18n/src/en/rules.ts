@@ -67,7 +67,7 @@ export const rules = {
     button: 'Back to the usual rules',
     ask: 'Back to the usual rules for this age?',
     text: 'All rules of {name} go back to how they were at the beginning. Purchases stay as they are.',
-    yes: 'Go back',
+    yes: 'Yes, the usual rules',
   },
 
   money: {
@@ -76,8 +76,9 @@ export const rules = {
     onText: 'Only grown-ups can buy, and the phone asks them every time.',
     offText: 'Nobody can buy anything with real money.',
     ask: 'Up to how much a month?',
-    askYes: 'Switch on',
+    askYes: 'Allow purchases',
     limit: 'Limit for one month',
+    upTo: 'Up to',
     less: 'Less',
     more: 'More',
     dollars: 'US dollars a month, for the whole family.',

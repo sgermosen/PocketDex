@@ -39,6 +39,15 @@ export function placeOf(steps: readonly number[], value: number): number {
   return best;
 }
 
+/** As people say it: "1 hour and 15 minutes". The short form with "1 h" is only for the number at the right. */
+export function saidTime(minutes: number, t: Translator): string {
+  const [hours, rest] = [Math.floor(minutes / 60), minutes % 60];
+  return t.list([
+    ...(hours ? [t('common.count.hours', { count: hours })] : []),
+    ...(rest || !hours ? [t('common.count.minutes', { count: rest })] : []),
+  ]);
+}
+
 export const minutesOnFoot = (metres: number): number => Math.max(1, Math.round(metres / METRES_A_MINUTE));
 
 /** All three ways after a change: the server wants them together. null = this would switch off the last one. */

@@ -15,7 +15,11 @@
         [-0.5, -0.5, 0.08], [0.5, -0.5, 0.08], [0.5, 0.3, 0.05], [0.44, 0.36, 0.05], [0.44, 0.5, 0.1],
         [-0.44, 0.5, 0.1], [-0.44, 0.36, 0.05], [-0.5, 0.3, 0.05]
       ],
-      "size": [1.08, 1.2], "depth": 0.42, "bevel": 0.09, "at": [0, 0.75, 0], "c": ["a-8", "a+6"]
+      "size": [1.08, 1.2], "depth": 0.42, "bevel": 0.09, "at": [0, 0.75, 0], "c": ["a-8", "a+6"],
+      "paint": [
+        { "p": "spray", "c": "p", "at": [0.15, 0.4], "r": 0.13, "a": 0.95 },
+        { "p": "spray", "c": "p", "at": [0.85, 0.4], "r": 0.13, "a": 0.95 }
+      ]
     },
     {
       "id": "groove", "mirror": true, "shape": "slab", "out": "rect", "radius": 0.02, "size": [0.05, 0.56],
@@ -90,8 +94,8 @@
       "kind": "wide", "size": 0.33, "iris": "#6cc0ff", "ink": "#1d1846", "glow": "#6cc0ff",
       "shape": { "look": [0.42, 0.16] }
     },
-    "mouth": "whistle", "blush": "#ff9d93", "happy": "o", "sad": "pout", "mouthX": 0.235, "mouthY": -0.3,
-    "mouthSize": 0.3, "tongue": "p", "skin": "a+28", "blushX": 0.36, "blushY": -0.24, "blushSize": 0.1
+    "mouth": "whistle", "blush": false, "happy": "o", "sad": "pout", "mouthX": 0.235, "mouthY": -0.3, "mouthSize": 0.3,
+    "tongue": "p", "skin": "a+28"
   },
   "faces": [
     {

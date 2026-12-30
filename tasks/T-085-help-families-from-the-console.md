@@ -85,3 +85,6 @@ A family writes to us because a reward got lost, something was bought twice, or 
 
 ## Where it stands
 Just started.
+
+### Seen from outside
+- From 2026-12-30-a, 30 December 03:40 UTC: `state.passUntil` is gone (T-223). `Belongings` in `pages/players/profile.tsx` says `t.passDays(state.passDays)` now, and `texts.ts` has the words. Both lines are changed on the branch already, nothing is left to do

@@ -18,8 +18,8 @@
       "c": ["w-6", "w+14"], "mat": "gloss", "nu": 48
     },
     {
-      "use": "battlement", "bone": "body", "n": 7, "r": 0.43, "h": 0.13, "at": [0, 1.1, 0], "c": "w+10",
-      "mat": "gloss"
+      "id": "rim", "bone": "body", "shape": "ring", "R": 0.4, "r": 0.045, "at": [0, 1.1, 0], "c": "w+10",
+      "mat": "gloss", "nu": 36, "nv": 8
     },
     {
       "id": "sand", "shape": "lathe",

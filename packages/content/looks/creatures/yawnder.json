@@ -34,8 +34,7 @@
         { "shape": "ball", "r": [0.04, 0.06, 0.045], "at": [0.05, 0.47, 0.09], "rot": [0, 0, 40], "c": "a+8" }
       ]
     },
-    { "use": "shoe", "kind": "slipper", "x": 0.27, "z": 0.16, "size": 0.82, "c": "b", "c2": "c" },
-    { "use": "moon", "id": "lamp", "bone": "body", "at": [0.5, 1.32, -0.3], "size": 0.34, "c": "e", "mat": "glow" }
+    { "use": "shoe", "kind": "slipper", "x": 0.27, "z": 0.16, "size": 0.82, "c": "b", "c2": "c" }
   ],
   "face": {
     "y": 0.98, "gap": 0.5, "eye": { "kind": "asleep", "size": 0.17, "ink": "#4a1f3c", "glow": "#ffd98a" },

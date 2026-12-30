@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 03:34
+by: 2026-12-30-a
 needs: [T-021, T-028]
 files: [apps/mobile/src/features/creature/index.ts (new), apps/mobile/src/features/creature/CreatureScreen.tsx (new), apps/mobile/src/features/creature/Treats.tsx (new), apps/mobile/src/features/creature/Trays.tsx (new), apps/mobile/src/features/creature/GlowUpScreen.tsx (new), apps/mobile/src/features/creature/care.ts (new), apps/mobile/src/features/creature/names.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/features/outing/Handshake.tsx, apps/mobile/src/features/outing/ThumbPad.tsx, apps/mobile/src/ui/game/ThumbPad.tsx (new), apps/mobile/src/ui/surfaces/Shelf.tsx (new), apps/mobile/src/ui/index.ts, packages/i18n/src/en/creature.ts (new), packages/i18n/src/es/creature.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, packages/i18n/src/index.ts, apps/mobile/test/features/creature.test.ts (new), e2e/creature.spec.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile features/creature && npm run e2e -- creature
@@ -82,6 +84,10 @@ The journey sends children here for four kinds of goals (treats, hearts, levels,
 - A pet name stays in this family: never in a trade, a gift, a Cheer-Off or a log
 
 ## Done when
+- [ ] The doors "Lives with you" on the page of a species (`features/album/Living.tsx`, T-040) appear by themselves now that `creature` exists: a test in `e2e/creature.spec.ts` goes through one, and its picture was looked at
 - [ ] A child who cannot read feeds, levels and starts a Glow-Up by pictures alone; everything also works with `bigButtons`, with a screen reader and without the 3D picture
 - [ ] Every line of `glowSteps` and every refusal was seen in both languages on `small`, `phone` and `tablet`, and two pictures of each screen were taken with `stage: true` and looked at
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

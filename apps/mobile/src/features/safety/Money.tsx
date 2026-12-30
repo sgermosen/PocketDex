@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { services } from '../../services/index.ts';
 import { payments, useSession } from '../../state/index.ts';
-import { ask, feel, problemText, SPACE, Stepper, toast, useText, Words } from '../../ui/index.ts';
-import { Group, Rule, SwitchRule } from './Rule.tsx';
+import { feel, problemText, SPACE, Stepper, toast, useText, Words } from '../../ui/index.ts';
+import { askOnce } from './ask-once.ts';
+import { Group, Rule, Steps, SwitchRule } from './Rule.tsx';
 import type { Patch } from './rule-book.ts';
 
 const DOLLAR = 100;
@@ -59,19 +60,29 @@ function Limit({
   const t = useText();
   const about = useAbout(cents);
   const align = middle ? 'center' : 'left';
+  const names = { lessLabel: t('rules.money.less'), moreLabel: t('rules.money.more'), testID: 'rules-limit' };
+  const value = dollars(cents);
   return (
     <View style={[styles.limit, middle && styles.middle]}>
-      <Stepper
-        label={t('rules.money.limit')}
-        lessLabel={t('rules.money.less')}
-        moreLabel={t('rules.money.more')}
-        value={dollars(cents)}
-        min={1}
-        max={MOST}
-        format={asMoney}
-        onChange={(next) => onChange(next * DOLLAR)}
-        testID="rules-limit"
-      />
+      {middle ? (
+        <Stepper
+          {...names}
+          label={t('rules.money.limit')}
+          value={value}
+          min={1}
+          max={MOST}
+          format={asMoney}
+          onChange={(next) => onChange(next * DOLLAR)}
+        />
+      ) : (
+        <Steps
+          {...names}
+          word={t('rules.money.upTo')}
+          shown={asMoney(value)}
+          onLess={value > 1 ? () => onChange((value - 1) * DOLLAR) : null}
+          onMore={value < MOST ? () => onChange((value + 1) * DOLLAR) : null}
+        />
+      )}
       <Words color="soft" align={align}>
         {t('rules.money.dollars')}
       </Words>
@@ -111,6 +122,13 @@ export function Money({ rules: { purchases, monthlyCapCents: current }, askedCap
   const next = useSession((s) => s.nextCap);
   const confirmed = useSession((s) => s.emailVerified);
   const on = purchases === 'on';
+  // nobody tells this phone that another grown-up has asked for more: until it counts, it changes nothing for anybody
+  useEffect(() => {
+    void useSession
+      .getState()
+      .refresh()
+      .catch(() => undefined);
+  }, []);
   const wanted = askedCap ?? next?.cents ?? current;
 
   async function switchOn(): Promise<void> {
@@ -128,7 +146,7 @@ export function Money({ rules: { purchases, monthlyCapCents: current }, askedCap
         }}
       />
     );
-    const yes = await ask({
+    const yes = await askOnce({
       title: t('rules.money.ask'),
       icon: 'purse',
       field,
@@ -163,6 +181,6 @@ export function Money({ rules: { purchases, monthlyCapCents: current }, askedCap
 }
 
 const styles = StyleSheet.create({
-  limit: { gap: SPACE.small, alignItems: 'flex-start' },
+  limit: { gap: SPACE.small },
   middle: { alignItems: 'center' },
 });

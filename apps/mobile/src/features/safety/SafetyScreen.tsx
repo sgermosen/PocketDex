@@ -4,7 +4,6 @@ import type { Screens } from '../../contracts/nav.ts';
 import { nav } from '../../nav/index.ts';
 import { useGame, useSession } from '../../state/index.ts';
 import {
-  ask,
   Button,
   Card,
   EmptyState,
@@ -18,6 +17,7 @@ import {
   useTheme,
   Words,
 } from '../../ui/index.ts';
+import { askOnce } from './ask-once.ts';
 import { Money } from './Money.tsx';
 import type { Player } from './PlayerRules.tsx';
 import { PlayerRules } from './PlayerRules.tsx';
@@ -50,7 +50,7 @@ export function SafetyScreen({ params }: { params: Screens['safety'] }) {
   const name = t.nickname(player.nickname);
 
   const backToUsual = async (): Promise<void> => {
-    const yes = await ask({
+    const yes = await askOnce({
       title: t('rules.usual.ask'),
       text: t('rules.usual.text', { name }),
       icon: 'safety',
