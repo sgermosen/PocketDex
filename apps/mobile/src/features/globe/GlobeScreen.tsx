@@ -1,5 +1,5 @@
 import type { GameErrorCode, Grant } from '@game/core';
-import { BALANCE, dayKey, isFree } from '@game/core';
+import { BALANCE, dayKey, isForgotten, isFree } from '@game/core';
 import type { Neighbour, WellPlace } from '@game/globe';
 import type { MusicId } from '@game/sound-factory/ids';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -150,8 +150,9 @@ export function GlobeScreen() {
 
   useMusic(player.realm as MusicId, moment === 'walking' && creature?.reach ? 1 : 0);
 
-  // one rule for all ways into a meeting, also after the phone was closed in the middle of it
-  const meeting = player.encounter !== null && nav.has('encounter');
+  // one rule for all ways into a meeting, also after the phone was closed in the middle of it. After hours in a pocket the rules first
+  // have to find out whether this walk goes on: until then nothing would count that is touched there
+  const meeting = player.encounter !== null && !isForgotten(outing, services.clock.now()) && nav.has('encounter');
   useEffect(() => {
     if (inFront && meeting) nav.push('encounter');
   }, [inFront, meeting]);

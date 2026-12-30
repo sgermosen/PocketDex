@@ -21,6 +21,8 @@ export const t = {
   noPlayersText: 'The first family shows up here as soon as it has made an account.',
 
   back: 'All players',
+  /** Everybody may ask who has looked at their data, on which days and what for. The names of colleagues stay here. */
+  seen: 'The family can read in its export on which days we have opened this page, but not who it was.',
   tabs: {
     profile: 'Profile',
     creatures: 'Creatures',

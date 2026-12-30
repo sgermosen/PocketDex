@@ -63,16 +63,21 @@ function PlayerView({
         title={player.nickname}
         back={{ href: hrefOf('players'), label: t.back }}
         text={
-          <span className="row row-wrap player-line">
-            <Badge tone="outline">{t.roles[player.role]}</Badge>
-            <span>
-              {t.level} {player.level}
+          <>
+            <span className="row row-wrap player-line">
+              <Badge tone="outline">{t.roles[player.role]}</Badge>
+              <span>
+                {t.level} {player.level}
+              </span>
+              <span className="row" style={{ gap: 8 }}>
+                {t.risk} <RiskMark risk={player.risk} />
+              </span>
+              {player.suspended && <Badge tone="bad">{t.suspended}</Badge>}
             </span>
-            <span className="row" style={{ gap: 8 }}>
-              {t.risk} <RiskMark risk={player.risk} />
+            <span className="small" style={{ display: 'block', marginTop: 8 }}>
+              {t.seen}
             </span>
-            {player.suspended && <Badge tone="bad">{t.suspended}</Badge>}
-          </span>
+          </>
         }
       >
         {may('POST /admin/api/players/:id/suspend') && (

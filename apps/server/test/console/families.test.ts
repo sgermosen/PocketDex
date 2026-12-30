@@ -13,7 +13,7 @@ import { colleague } from '../support/staff.ts';
 import { untilOthersWait } from '../support/waiting.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
-import { log, office, statuses } from './support.ts';
+import { log, office, signInAgain, statuses } from './support.ts';
 
 let world: World;
 let mia: Colleague;
@@ -468,7 +468,7 @@ describe('the family', () => {
       .sort((a) => (a.playerId === parent.id ? -1 : 1))
       .map((player) => player.support);
     const at = new Date(world.clock.now()).toISOString();
-    expect(mine).toEqual({ waiting: [], done: [] });
+    expect(mine).toEqual({ waiting: [], done: [], looked: [] });
     expect(theirs).toEqual({
       waiting: [{ at, grants: [{ type: 'pot' }], reason: 'Lost a pot' }],
       done: [
@@ -477,9 +477,39 @@ describe('the family', () => {
         { at, action: 'risk.clear', reason: 'Shared phone' },
         { at, action: 'order.refund', reason: 'Bought by mistake' },
       ],
+      looked: [{ day: at.slice(0, 10), why: expect.stringContaining('to help') }],
     });
     expect(JSON.stringify(file)).not.toMatch(new RegExp(`${mia.id}|${mia.email}`));
   });
+
+  it('reads on which days somebody of the team has looked, each of them once and without the hour', () =>
+    office(async (small) => {
+      const [ada, ben] = [await colleague(small, 'support'), await colleague(small, 'support')];
+      const parent = await small.parent();
+      const kid = await small.kid(parent);
+      const open = ({ phone }: Colleague) => phone.ok('GET /admin/api/players/:id', { params: { id: kid.id } });
+      for (const who of [ada, ben, ada]) {
+        await open(who);
+        small.clock.advance(HOUR);
+      }
+      // the last moment of a day, and the first one of the next: less than an hour, and still another day
+      const midnight = Date.UTC(2027, 2, 14);
+      small.clock.set(midnight - HOUR);
+      await signInAgain(ada);
+      for (const at of [midnight - 1, midnight, midnight + 1]) {
+        small.clock.set(at);
+        await open(ada);
+      }
+      expect(await small.db.query("SELECT 1 FROM audit WHERE action = 'player.view'")).toHaveLength(5);
+
+      const { players } = (await parent.ok('GET /v1/account/export')) as {
+        players: Array<{ playerId: string; support: { looked: unknown[] } }>;
+      };
+      const looked = (id: string) => players.find((player) => player.playerId === id)!.support.looked;
+      const why = 'Our support team looked at this account, to help or to check something unusual';
+      expect(looked(kid.id)).toEqual(['2027-03-10', '2027-03-13', '2027-03-14'].map((day) => ({ day, why })));
+      expect(looked(parent.id)).toEqual([]);
+    }));
 
   it('takes what waits along when it goes, and an old request goes by itself', () =>
     office(async (small) => {

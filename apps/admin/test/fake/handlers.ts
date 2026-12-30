@@ -1,6 +1,6 @@
 /** What the server does for every admin route, on the data in memory. The types come from the contract. */
 import { randomBytes, randomInt } from 'node:crypto';
-import { rawContent, validateContent } from '@game/content';
+import { content, rawContent, validateContent } from '@game/content';
 import type { AdminRouteId, Grant, LiveConfig, Page, RouteBody, RouteParams, RouteQuery, RouteReply } from '@game/core';
 import { ADMIN_ROLES, HOUR, MINUTE, needsSecondPerson, PASSWORD_LENGTH } from '@game/core';
 import { DEMO_CODE } from '../../src/pages/sign-in/demo-accounts.ts';
@@ -223,7 +223,7 @@ export const handlers: Handlers = {
     const reason = reasonOf(body.reason);
     playerOf(store, params.id);
     if (!body.grants?.length) throw new Refusal(400, 'invalid', 'Nothing to give.');
-    const status = needsSecondPerson(body.grants) ? 'pending' : 'granted';
+    const status = needsSecondPerson(body.grants, content) ? 'pending' : 'granted';
     if (status === 'granted') give(store, params.id, body.grants, reason);
     else
       store.pending.unshift({

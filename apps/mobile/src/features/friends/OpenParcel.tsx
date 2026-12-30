@@ -53,8 +53,9 @@ export function OpenParcel({ parcel, sender, hands, behind, onShake, onDone, onG
   const { state, error } = hands;
   const open = state === 'open';
   const idle = useIdle(state);
+  const low = isLow(height);
   // on a very small phone large letters need a part of its room
-  const share = isLow(height) ? 0.23 / Math.min(1.2, Math.max(1, fontScale)) : 0.27;
+  const share = low ? 0.23 / Math.min(1.2, Math.max(1, fontScale)) : 0.27;
   const size = Math.round(Math.max(104, Math.min(330, width * 0.6, height * share)));
 
   const shake = (): void => {
@@ -90,7 +91,7 @@ export function OpenParcel({ parcel, sender, hands, behind, onShake, onDone, onG
           )
         }
       >
-        <View style={styles.stage}>
+        <View style={[styles.stage, low && styles.close]}>
           <View style={{ width: size, height: size }}>
             {open ? null : <Pile behind={behind} size={size} />}
             <Parcel
@@ -181,6 +182,7 @@ function Lovely({ onPress }: { onPress(): void }) {
 const styles = StyleSheet.create({
   lovely: { minHeight: TOUCH_BIG },
   stage: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.small, paddingTop: SPACE.small },
+  close: { paddingTop: 0 },
   words: { alignItems: 'center', gap: SPACE.tiny, alignSelf: 'stretch' },
   behind: { position: 'absolute' },
 });

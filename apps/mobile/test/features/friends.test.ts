@@ -209,6 +209,10 @@ describe('the parcels that lie there', () => {
     expect(lyingThere(list, new Set()).map(({ id }) => id)).toEqual(['old', 'same day', 'new']);
     expect(lyingThere(list, new Set(['old'])).map(({ id }) => id)).toEqual(['same day', 'new']);
   });
+  it('wait for the next version when this one does not know their picture', () => {
+    const newer = { ...parcel('newer', 1), emote: 'a dragon' as GiftInfo['emote'] };
+    expect(lyingThere([newer, parcel('known', 2)], new Set()).map(({ id }) => id)).toEqual(['known']);
+  });
 });
 
 describe('shaking', () => {

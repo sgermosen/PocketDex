@@ -1,6 +1,6 @@
 /** Parcels: what is in the bag to give, how a finger shakes, how the paper opens. Nothing here knows React. */
 import type { GameContent, GiftInfo, ItemDef, PlayerState } from '@game/core';
-import { BALANCE } from '@game/core';
+import { BALANCE, EMOTES } from '@game/core';
 
 export interface Treat {
   item: ItemDef;
@@ -14,9 +14,13 @@ export const treatsOf = (content: Pick<GameContent, 'items'>, bag: PlayerState['
     .filter(({ count }) => count > 0)
     .sort((a, b) => b.count - a.count);
 
-/** Oldest first, and without those that this phone has opened or put away: the list of the server may be older than that. */
+const PICTURES: ReadonlySet<string> = new Set(EMOTES);
+/**
+ * Oldest first, and without those that this phone has opened or put away: the list of the server may be older than that. A parcel with a picture
+ * of a newer game stays with the server until this phone knows it: opened now, nobody would ever see what it says.
+ */
 export const lyingThere = (parcels: readonly GiftInfo[], away: ReadonlySet<string>): GiftInfo[] =>
-  parcels.filter(({ id }) => !away.has(id)).sort((a, b) => a.createdAt - b.createdAt);
+  parcels.filter(({ id, emote }) => PICTURES.has(emote) && !away.has(id)).sort((a, b) => a.createdAt - b.createdAt);
 
 // ---------------------------------------------------------------- shaking
 

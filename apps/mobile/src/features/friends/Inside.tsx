@@ -63,7 +63,8 @@ const LETTER = 19;
 
 export function Inside({ parcel: { emote, grants }, name }: { parcel: GiftInfo; name: string }) {
   const t = useText();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const letter = LETTER * Math.max(1, Math.min(fontScale, TYPE.display.grow));
   const { language, readAloud } = useTheme();
   const content = useGame((g) => g.content);
   const word = t(`common.emote.${emote}`);
@@ -79,7 +80,7 @@ export function Inside({ parcel: { emote, grants }, name }: { parcel: GiftInfo; 
   return (
     <Animated.View entering={FadeIn.delay(220).duration(240)} style={styles.words}>
       {/* in two lines it would push the treat out of a small phone */}
-      <Words kind={word.length * LETTER > width - 2 * SPACE.normal ? 'title' : 'display'} align="center">
+      <Words kind={word.length * letter > width - 2 * SPACE.normal ? 'title' : 'display'} align="center">
         {word}
       </Words>
       <Words align="center" color="soft">
@@ -97,7 +98,8 @@ const SMALL = { satchel: 52, treat: 42, letters: 1.25 };
 /** The treat hops into a small satchel and looks out of it. The bag of the screen below may be hidden. */
 function IntoBag({ treat, text }: { treat: RewardPicture; text: string }) {
   const { calm } = useTheme();
-  const { satchel: bag, treat: small, letters } = isLow(useWindowDimensions().height) ? SMALL : USUAL;
+  const low = isLow(useWindowDimensions().height);
+  const { satchel: bag, treat: small, letters } = low ? SMALL : USUAL;
   const way = useSharedValue(0);
   const hop = useSharedValue(1);
   useEffect(() => {
@@ -120,7 +122,7 @@ function IntoBag({ treat, text }: { treat: RewardPicture; text: string }) {
   });
   const satchel = useAnimatedStyle(() => ({ transform: [{ scale: hop.value }] }));
   return (
-    <View style={styles.bag}>
+    <View style={[styles.bag, low && styles.flat]}>
       <View style={[styles.satchel, { width: bag, height: bag + 14 }]} aria-hidden>
         <Animated.View style={[styles.treat, { left: (bag - small) / 2 }, falling]}>
           <Icon name={treat.icon} size={small} />
@@ -137,7 +139,8 @@ function IntoBag({ treat, text }: { treat: RewardPicture; text: string }) {
 }
 
 const styles = StyleSheet.create({
-  words: { alignItems: 'center', gap: SPACE.tiny, alignSelf: 'stretch' },
+  // the picture has air around it for its light: its word comes close, and on a small phone the treat stands above the button
+  words: { alignItems: 'center', gap: SPACE.tiny, alignSelf: 'stretch', marginTop: -SPACE.medium },
   picture: { alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' },
   light: {
     position: 'absolute',
@@ -162,6 +165,7 @@ const styles = StyleSheet.create({
     backgroundColor: colours.paperLight,
     boxShadow: SHADOW.low,
   },
+  flat: { paddingVertical: SPACE.tiny },
   into: { flexShrink: 1 },
   satchel: { justifyContent: 'flex-end' },
   treat: { position: 'absolute', top: -8 },
