@@ -1,7 +1,7 @@
 import type { AgeBand, AtlasPack, LatLng } from '@game/core';
 import { BALANCE, HOUR, M_PER_DEG, MINUTE } from '@game/core';
 import type { PlacedGlobe } from '@game/globe';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { StoreApi } from 'zustand/vanilla';
 import { createStore } from 'zustand/vanilla';
 import type { GpsFix, Permission } from '../src/contracts/services.ts';
@@ -510,6 +510,10 @@ describe('the walk through the globe', () => {
     });
 
     it('is only the newest one when two are ordered, and none that nobody wants any more', async () => {
+      // a phone on which every slice is over after one step: a quick computer would draw the first map before the second one is ordered
+      let ms = 0;
+      const slow = vi.spyOn(performance, 'now').mockImplementation(() => (ms += 10));
+      onTestFinished(() => slow.mockRestore());
       const first = world.drawMap(GLOBE, STREETS);
       const second = world.drawMap(null, []);
       await phone.time.pass(60_000);

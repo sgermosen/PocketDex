@@ -6,7 +6,16 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeOut } from 'react-native-reanimated';
 import type { StageScene } from '../../contracts/stage.ts';
 import { SoothingGame } from '../../games/index.ts';
-import { CharmTable, FeelingQuestion, Middle, Painted, pauseFor, RibbonBoard, usePainted } from '../../meet/index.ts';
+import {
+  CharmTable,
+  FeelingQuestion,
+  Middle,
+  Painted,
+  pauseFor,
+  RibbonBoard,
+  useModelMissing,
+  usePainted,
+} from '../../meet/index.ts';
 import { useInFront } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage, useStageApi, useStageMissing } from '../../stage/index.ts';
@@ -69,7 +78,9 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
   const still = step === 'ribbon' || step === 'colours' || step === 'page';
 
   const [room, setRoom] = useState<{ middle: number; height: number } | null>(null);
-  const moves = usePainted(room);
+  const noModel = useModelMissing({ species, creature: KEY, busy: step === 'colours' });
+  const painted = missing || noModel;
+  const moves = usePainted(room, painted);
 
   const mood = t(`common.mood.${species.mood}`);
   const because = t(`common.because.${species.element}.first`);
@@ -165,19 +176,16 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
     realm,
     creature: { key: KEY, speciesId: species.id, ...(still ? { clip: 'idle' } : {}) },
     mist,
+    painted,
     ...(charm === soft && step !== 'page' ? { charm: soft } : {}),
   };
   return (
     <View style={styles.screen} pointerEvents="box-none">
-      {missing ? (
-        <>
-          <Meadow light="inside" />
-          {step === 'page' && room && room.height < NO_ROOM ? null : (
-            <Animated.View style={StyleSheet.absoluteFill} exiting={FadeOut.duration(300)} pointerEvents="none">
-              <Painted species={species} prismatic={false} mist={mist} moves={moves} still={still} room={room} />
-            </Animated.View>
-          )}
-        </>
+      {missing ? <Meadow light="inside" /> : null}
+      {painted && !(step === 'page' && room && room.height < NO_ROOM) ? (
+        <Animated.View style={StyleSheet.absoluteFill} exiting={FadeOut.duration(300)} pointerEvents="none">
+          <Painted species={species} prismatic={false} mist={mist} moves={moves} still={still} room={room} />
+        </Animated.View>
       ) : null}
       <OnStage
         scene={scene}
@@ -221,7 +229,7 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
           <Pressable
             style={StyleSheet.absoluteFill}
             onPress={step === 'because' ? leadOn : poke}
-            pointerEvents={missing || step === 'because' ? 'auto' : 'none'}
+            pointerEvents={painted || step === 'because' ? 'auto' : 'none'}
             accessibilityRole="button"
             accessibilityLabel={step === 'because' ? t('common.button.next') : t(`encounter.hint.${species.mood}`)}
             testID="meeting-friend"

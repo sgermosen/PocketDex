@@ -27,7 +27,7 @@ const TOP: V3 = [0, PODIUM.height, 0];
 const KEEPER_M = 1.25;
 
 export function ShowcaseScene({ scene }: { scene: Extract<StageScene, { kind: 'showcase' }> }) {
-  const { subject } = scene;
+  const { subject, painted = false } = scene;
   const quality = useQuality();
   const theme = themeOf(scene.realm);
   const id = scene.realm ?? realmOf('')?.id ?? 'home';
@@ -54,20 +54,22 @@ export function ShowcaseScene({ scene }: { scene: Extract<StageScene, { kind: 's
           name={`podium-${theme.accent.slice(1)}`}
           build={() => writeGlb(podium(theme.accent).document('podium'))}
         />
-        {'creature' in subject ? (
-          <Figure
-            key={subject.creature.key + subject.creature.speciesId}
-            creature={subject.creature}
-            height={height}
-            at={MIDDLE}
-            raised={PODIUM.height}
-            clip={subject.creature.clip ?? 'idle'}
-          />
-        ) : 'keeper' in subject ? (
-          <Figure keeper={subject.keeper} height={height} at={MIDDLE} raised={PODIUM.height} />
-        ) : (
-          <Thing id={subject.model} at={[0, 0.01, 0]} height={height} />
-        )}
+        <ViroNode visible={!painted}>
+          {'creature' in subject ? (
+            <Figure
+              key={subject.creature.key + subject.creature.speciesId}
+              creature={subject.creature}
+              height={height}
+              at={MIDDLE}
+              raised={PODIUM.height}
+              clip={subject.creature.clip ?? 'idle'}
+            />
+          ) : 'keeper' in subject ? (
+            <Figure keeper={subject.keeper} height={height} at={MIDDLE} raised={PODIUM.height} />
+          ) : (
+            <Thing id={subject.model} at={[0, 0.01, 0]} height={height} />
+          )}
+        </ViroNode>
       </ViroNode>
       <Air kind={mood.air} room={[2.2, 1.4, 1.8]} at={[0, 1.4, 0]} size={0.05} amount={60} />
     </>

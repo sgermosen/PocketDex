@@ -2,7 +2,7 @@
 import type { LatLng } from '@game/core';
 import { BALANCE } from '@game/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useStore } from 'zustand';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
@@ -79,7 +79,6 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
         heard.current = true;
         services.audio.play('wind-chime');
         services.haptics.play('success');
-        AccessibilityInfo.announceForAccessibility(title);
       },
       calm ? 0 : LANDS_MS,
     );

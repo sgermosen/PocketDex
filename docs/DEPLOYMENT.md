@@ -3,19 +3,22 @@
 The owner's path, in the right order. Daily work after the launch (new versions, backups, keys, alarms, more players) is in
 [`infra/README.md`](../infra/README.md).
 
-| Step                                           | Your time                      | Money                                                                 | What you have afterwards                                  |
-| ---------------------------------------------- | ------------------------------ | --------------------------------------------------------------------- | --------------------------------------------------------- |
-| [1. Laptop](#1-everything-on-your-laptop)      | 20 minutes                     | -                                                                     | The whole game with an invented town and pretend payments |
-| [2. Staging](#2-staging-in-one-evening)        | One evening                    | A small rented machine                                                | A real address for your test phones                       |
-| [3. Accounts](#3-accounts-and-credentials)     | Two days, and weeks of waiting | [99 USD a year][enroll] at Apple, [25 USD once][play-start] at Google | Everything that must belong to a person or a company      |
-| [4. Apps](#4-build-and-submit-the-apps)        | One day                        | -                                                                     | Signed apps in TestFlight and on Google's internal track  |
-| [5. Products](#5-products-in-the-stores)       | One hour                       | -                                                                     | The seven things that grown-ups can buy                   |
-| [6. Production](#6-production)                 | One evening                    | A bigger machine, a domain, a mail sender                             | The real server                                           |
-| [7. Launch](#7-launch-checklist)               | One day                        | -                                                                     | A quiet launch                                            |
-| [8. Emergency switches](#8-emergency-switches) | One minute each                | -                                                                     | A calm evening                                            |
+| Step | Your time | What you have afterwards |
+| --- | --- | --- |
+| [1. Laptop](#1-everything-on-your-laptop) | 20 minutes | The whole game with an invented town and pretend payments |
+| [2. Staging](#2-staging-in-one-evening) | One evening | A real address for your test phones |
+| [3. Accounts](#3-accounts-and-credentials) | Two days, and weeks of waiting | Everything that must belong to a person or a company |
+| [4. Apps](#4-build-and-submit-the-apps) | One day | Signed apps in TestFlight and on Google's internal track |
+| [5. Products](#5-products-in-the-stores) | One hour | The things that grown-ups can buy |
+| [6. Production](#6-production) | One evening | The real server |
+| [6.5 First families](#65-the-first-families) | Two evenings, days of waiting | Eight families with a test version on their phones |
+| [7. Launch](#7-launch-checklist) | One day | A quiet launch |
+| [8. Emergency switches](#8-emergency-switches) | One minute each | A calm evening |
 
 **Start these today, because they take longest:**
 
+- [ ] The **default branch** at GitHub: _Settings → General → Default branch_ → `claude/hopeful-lamport-b1xenn` ([T-160](../tasks/T-160-make-this-project-the-front-page-on-github.md)). Until then a clone
+      brings the demo of 2020, and no workflow has the button _Run workflow_. Every `--branch` below is for the time before.
 - [ ] Company account? Ask for the free **D-U-N-S number**. It [can take 30 days or more][play-types]. [Apple][enroll] and Google both want it.
 - [ ] Personal Google account, opened after 13 November 2023? Find **12 testers** who stay in a closed test for [14 days in a row][play-testers].
       Before that, Google does not let you go to production.
@@ -23,13 +26,32 @@ The owner's path, in the right order. Daily work after the launch (new versions,
       [store notes](store/README.md#4-settings-of-the-store-pages)). Do not use your home.
 - [ ] A **lawyer** for the names (task T-001), the [legal texts](legal/README.md) and the question whether you are a "trader" in the EU.
 
+### What it costs
+
+Nobody has asked for an offer yet. Ask with these sizes, and write your own prices into the vault.
+
+| How often | What | Price |
+| --- | --- | --- |
+| Every month | Machine for staging: 2 processors, 4 GB of memory, 40 GB of disk. In the EU for families in the EU | Ask for an offer |
+| Every month | Machine for production: 4 processors, 8 GB, 80 GB | Ask for an offer |
+| Every month | A small Linux machine at **another** company that fetches the backups and keeps the maps. How big the maps are nobody knows yet (2.5) | Ask for an offer |
+| Every month | Mail sender, and the alarm when the server is dead (3.6) | Ask for an offer. Both kinds often have a free plan: does it come with the agreement of Art. 28? |
+| Every year | Domain. A business address | Ask for an offer |
+| Every year | Apple's membership | [99 USD][apple-fee], read on 30 December 2026 |
+| Twice a year, for some days | Machine for the maps: 4 processors, 16 GB, 200 GB (2.5) | Ask for an offer |
+| Once | Google's account | [25 USD][play-start], seen on 30 December 2026 in a search result |
+| Once, before the first families | Lawyer, insurance ([T-119](../tasks/T-119-settle-what-only-the-owner-can-settle.md), D) | Ask for an offer |
+| Of every sale | Share of the stores | Apple: 15 % after you have asked for it, 30 % otherwise (line 10 in [3.2](#32-apple)). Google, when it takes the payment: 15 % in the EEA, the UK and the US ([page][play-fees]); 15 % elsewhere only after the terms of an _Account Group_ ([seen in a search result][play-share]) |
+
 ## 1. Everything on your laptop
 
-You need [Node](https://nodejs.org) 22.12 or newer. For 1.2 and everything after it also [Docker](https://docs.docker.com/get-started/get-docker/).
+You need [Node](https://nodejs.org) 22.12 or newer, Git and ffmpeg. For 1.2 and everything after it also [Docker](https://docs.docker.com/get-started/get-docker/).
+On Windows everything runs inside of [WSL](https://learn.microsoft.com/windows/wsl/install).
 
 **1.1 The game, for people who work on it**
 
 ```bash
+git clone --branch claude/hopeful-lamport-b1xenn https://github.com/OWNER/REPO.git mirabrilla && cd mirabrilla
 npm ci
 npm run assets                    # 3D models and sounds; long the first time, quick afterwards
 node tools/bundle-assets.mjs      # puts those of the first globe into the app, and the key that all others are signed with
@@ -99,14 +121,14 @@ Ports 80 or 8025 already taken? Change `HTTP_PORT` and `MAIL_PORT` in `infra/sta
 
 1. Rent a Linux machine with 2 processors, 4 GB of memory and 40 GB of disk. For families in the EU choose a company and a data centre in the EU, and
    **sign its data processing agreement** (Art. 28 GDPR; a lawyer checks it).
-2. Log in with a key, not with a password. Install [Docker](https://docs.docker.com/engine/install/) and Git, and switch on automatic security updates.
+2. Log in with a key, not with a password. Install [Docker](https://docs.docker.com/engine/install/), Git and `jq`, and switch on automatic security updates.
 3. Open only the ports 22, 80 and 443 in the firewall **of the hosting company**. A firewall on the machine is not enough: Docker opens its ports
    [in front of `ufw`](https://docs.docker.com/engine/network/packet-filtering-firewalls/). Our files publish only 80 and 443 to the outside.
 4. At the seller of your domain, add an `A` record `staging.example.com` with the address of the machine (and `AAAA` for IPv6).
 5. On the machine:
 
    ```bash
-   git clone https://github.com/OWNER/REPO.git /srv/mirabrilla && cd /srv/mirabrilla && mkdir -p build
+   git clone --branch claude/hopeful-lamport-b1xenn https://github.com/OWNER/REPO.git /srv/mirabrilla && cd /srv/mirabrilla && mkdir -p build
    ```
 
    **On your laptop**, in the folder of the project: the models of the later globes, made by `npm run assets` (1.1). Without them everybody sees eggs from the second globe on, and nothing complains.
@@ -149,9 +171,8 @@ npx expo run:ios --device --configuration Release      # or: npx expo run:androi
 
 Apps that you build yourself have no proof of Apple or Google that belongs to the real app. Staging notes that and lets them in (`INTEGRITY_MODE=monitor`); production would not.
 
-**Eggs instead of creatures from the second globe on?** Their models come from the server, and an image that was built on the rented machine only has what was copied there before (2.2, step 5). Copy them, then build and
-start it again. They have to come from the computer that has built the app: each one signs its models with a key of its own, and an app trusts only the key that it was built with (1.1).
-Staging runs an image from GitHub (6.2)? Then build the app with the key of the releases, as in [way B](#way-b-your-computer).
+**Eggs instead of creatures from the second globe on?** The models lie in the image of the server, and an app only trusts the key that it was built with. So: copy the folder from the computer that has built the
+app (2.2, step 5), build the image and start it again. Staging runs an image from GitHub (6.2)? Then build the app with the key of the releases, as in [way B](#way-b-your-computer).
 
 **2.4 The first account for the console**
 
@@ -206,11 +227,11 @@ own computer. It holds no secret and needs none.
 1. Docker and Git as in 2.2, step 2, and the project with the finished image of production, so that the maps are made by the same program that will read them:
 
    ```bash
-   git clone https://github.com/OWNER/REPO.git /srv/mirabrilla && cd /srv/mirabrilla
+   git clone --branch v1.0.0 https://github.com/OWNER/REPO.git /srv/mirabrilla && cd /srv/mirabrilla
    export SERVER_IMAGE=ghcr.io/OWNER/REPO/server:1.0.0
    ```
 
-   It asks for a login? 6.2, step 2. No finished image yet? Then without the last line: `docker build -f infra/docker/server.Dockerfile -t mirabrilla-server .`
+   It asks for a login? 6.2, step 2. No finished image yet? Then with `--branch claude/hopeful-lamport-b1xenn` and without the last line: `docker build -f infra/docker/server.Dockerfile -t mirabrilla-server .`
 
    **A new connection has forgotten every line with `export`.** Before you go on after a break: `cd /srv/mirabrilla`, and type them again, this one and the one of step 2. In `tmux` (`apt install tmux`) the work
    of a night goes on when your connection breaks.
@@ -290,7 +311,7 @@ streets, too. For the first country begin with 4 processors, 16 GB of memory and
 | GitHub environment `stores`          | What the release workflow needs. GitHub never shows it again                                                         | The workflow, after your "yes"                                                                        |
 | `brand.json`, `infra/production.env`, `infra/operator.env` | Names, addresses and numbers that are not secret. Only `brand.json` is in Git                  | Public, or whoever can log in                                                                         |
 
-Never in Git, mail or chat. One key for one purpose. When a person leaves: remove the account and [change the keys](../infra/README.md#keys) that the person could read.
+The contact and the demo family for the testers stand only in the two consoles ([list](store/README.md#1-placeholders)). Never in Git, mail or chat. One key for one purpose. When a person leaves: remove the account and [change the keys](../infra/README.md#keys) that the person could read.
 
 ### 3.2 Apple
 
@@ -303,11 +324,13 @@ Never in Git, mail or chat. One key for one purpose. When a person leaves: remov
 | 5   | **App**, and its number                                           | App Store Connect → Apps → +. The number is "Apple ID" under [App Information][apple-app-info]                                                                           | `APPLE_APP_ID`                                                                                                          |
 | 6   | **In-App Purchase key**, to ask for purchases and refunds         | [Users and Access → Integrations → In-App Purchase → Generate][apple-iap-key]. You can download it **once**                                                              | File: `secrets/production/apple_api_private_key`. Numbers from the same page: `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID` |
 | 7   | **Messages about payments and refunds**                           | App → App Information → [App Store Server Notifications][apple-notifications], **Version 2**                                                                             | Production: `https://play.example.com/v1/store/apple/notifications`. Sandbox: the same with `staging.`                  |
-| 8   | **Key for uploads**                                               | [Users and Access → Integrations → App Store Connect API → Team Keys][apple-api-key], role **App Manager**                                                               | GitHub `stores`: `APP_STORE_KEY_ID`, `APP_STORE_ISSUER_ID`, `APP_STORE_PRIVATE_KEY`                                     |
+| 8   | **Key for uploads**                                               | [Users and Access → Integrations → App Store Connect API → Team Keys][apple-api-key], role **Admin** | GitHub `stores`: `APP_STORE_KEY_ID`, `APP_STORE_ISSUER_ID`, `APP_STORE_PRIVATE_KEY`                                     |
 | 9   | **Are you a trader?** Must be answered even without the EU        | [Business → Digital Services Act][apple-trader]. Your address, phone and mail become public. **A lawyer decides**                                                        | -                                                                                                                       |
 | 10  | **15 % instead of 30 %**                                          | [Small Business Program][apple-small], up to 1 million USD a year                                                                                                        | -                                                                                                                       |
 
 - 6 and 8 are two different keys. The server never gets 8, GitHub never gets 6.
+- Why **Admin** for 8: only the Account Holder and an Admin may sign with the certificate that Apple keeps ([roles][apple-roles]), and *App Manager* is reported to end with "Cloud signing permission error"
+  ([2026](https://github.com/keodaniel/tifftok/pull/32)). Not tried by us. The role of a key [cannot be changed][apple-api-key]: revoke it and make another one.
 - App Attest: apps from TestFlight and the App Store use Apple's [production environment][apple-attest-env]. Only apps built with `APP_VARIANT=development` use the other one.
   To see their proof succeed on **staging**, set `APPLE_ATTEST_ENV=development` and `APPLE_BUNDLE_ID` with `.dev` at the end.
 
@@ -367,7 +390,8 @@ npm run --silent cli -w @game/server -- keys | grep '^ASSET_' > ~/mirabrilla-key
 
 cd ~/mirabrilla-keys
 
-# The upload key of Android. Google can replace a lost one, but that takes about two days
+# The upload key of Android. keytool comes with any JDK, for example that of Android Studio. It asks for ONE password: ANDROID_KEYSTORE_PASSWORD and
+# ANDROID_KEY_PASSWORD are both this one. Google can replace a lost key, but that takes about two days
 keytool -genkeypair -keystore upload.keystore -storetype PKCS12 -alias upload -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Upload"
 base64 -w0 upload.keystore        # this text is ANDROID_KEYSTORE_BASE64. On a Mac: base64 -i upload.keystore
 
@@ -412,17 +436,23 @@ The models of the later globes and of the festivals need no place of their own: 
 2. Rehearse without any account: _Actions → Release to test tracks → Run workflow → rehearse_. It builds both apps, looks into them like a store does, makes all pictures for
    their pages (download `store-pictures-0` to `-3` at the end of the run) and sends nothing. The tests of the charter are played by every _send_; a rehearsal plays them, too,
    when it is started by a commit with `[rehearse-release] [whole charter]` in its message.
-3. The same with _send_. GitHub asks you for a "yes", then the apps go to TestFlight and to Google's internal track.
-   Your own team may see drafts of the legal texts. For every other track, and for people outside in TestFlight, they have to be approved (6.4).
-4. **The very first Android upload** may have to be made by hand: download `android-bundle` from the run and drop it into
+3. **Before every _send_**, on your laptop. The rehearsal reminds you of both, _send_ ends red without the second one:
+   - `version` in `apps/mobile/package.json`: `1.0.0` for the first one. A version that is in the store can only be followed by a higher number ([Apple][apple-numbers]).
+   - `npm run content:check -- --freeze`, then commit and push `packages/content/released-ids.json`: saves of families name creatures by these ids, for ever.
+4. The same with _send_, track `internal`. Then the apps go to TestFlight and to Google's internal track, for your own team. Everybody else: [6.5](#65-the-first-families).
+   **GitHub asks for your "yes" more than once:** at once, because the models are signed, and again after about an hour, when all tests are green, for the apps. One "yes" is for all jobs that wait at that moment
+   ([reported](https://github.com/orgs/community/discussions/174381), not tried by us). A job [waits for 30 days][github-limits] at most.
+5. **The very first Android upload** may have to be made by hand ([Google][play-edits], seen in a search result; developers report both): download `android-bundle` from the run and drop it into
    _Play Console → Testing → Internal testing → Create new release_.
-5. Afterwards copy the fingerprint (3.3, line 5) into `production.env` and into `staging.env`.
-6. Add yourself as a tester in both consoles and install the app from TestFlight and from the link of the internal track. Only these builds have real proofs and
+6. Afterwards copy the fingerprint (3.3, line 5) into `production.env` and into `staging.env`.
+7. Add yourself as a tester in both consoles and install the app from TestFlight and from the link of the internal track. Only these builds have real proofs and
    can buy with a test account.
 
-**_App Store_ or _iOS simulator_ ends as _cancelled_ after about 20 minutes and has no log:** GitHub had no free Mac, the page of the run says _The job was not acquired by Runner_. Nothing is wrong
-with the app, and it happens (three times on 30 December 2026 alone), so leave some hours for a release. Let **only this job** run again within three days, as long as GitHub keeps the models: open the
-run, then the two arrows beside the name of the job. _Re-run all jobs_ would send the Android app once more under the same number, and Google takes no number twice. We have not needed it yet.
+**_App Store_ ends as _cancelled_ after about 20 minutes and has no log?** GitHub had no free Mac (three times on 30 December 2026 alone), and nothing is wrong. Within three days let **only this job** run again: the two arrows
+beside its name. _Re-run all jobs_ would send the Android app under the same number, and Google takes no number twice. We have not needed it yet.
+
+**Apple does not sign it?** There is a second way, one repository variable apart: `IOS_SIGNING` = `archive`, then _send_ with `ios` once more. Nobody has tried either of them with a real account. The first lines of
+`.github/workflows/release.yml` say what is known: write there which one worked.
 
 The step from the test track to everybody is always made by a person in the console.
 
@@ -433,7 +463,7 @@ read -rs ASSET_SIGNING_KEY && export ASSET_SIGNING_KEY     # paste it from the v
 npm ci && npm run assets && node tools/bundle-assets.mjs
 npm run legal -- --release                                 # privacy notice, terms ... for the app. Refuses drafts (6.4)
 cd apps/mobile
-export BUILD_NUMBER=2                                      # higher every time: the stores never take a number twice
+export BUILD_NUMBER=1234                                   # the number (#) of the newest run of "Release to test tracks" at GitHub: higher than all before, lower than its next one
 export EXPO_PUBLIC_API_URL=https://play.example.com EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT=123456789012
 npx expo prebuild --clean
 (cd android && ./gradlew :app:bundleRelease :app:assembleRelease)   # result: android/app/build/outputs, there bundle/release is for the store
@@ -547,9 +577,14 @@ Send it to the stores only when it is on: the people who review the app have to 
 
 A product ID can never be changed or used again, not even after deleting it. Copy, do not type.
 
-**Test it with a real phone, on staging** (`STORE_PROVIDERS=apple,google`): buy one of each kind, buy a second time for another child, buy with the family limit reached,
-ask for a refund. After the refund the thing disappears from the account.
-At Google also pay once with _Slow test card, approves after a few minutes_ and close the app at once: the thing has to arrive without the phone, by Google's message alone (3.4).
+**Test it with a real phone, on staging.** Only an app from TestFlight ([pays with play money][apple-play-money]) or from Google's internal track (testers of point 3 above pay nothing) can buy, and the one that GitHub sends talks to production. So point it to staging for one day:
+
+1. In `infra/staging.env`: `STORE_PROVIDERS=apple,google`, a version from GitHub as `SERVER_IMAGE` ([6.2](#62-the-version), the app trusts no other models), and every line `APPLE_…` and `GOOGLE_…` of [3](#3-accounts-and-credentials).
+   Both key files into `infra/secrets/staging/`. Then `sh infra/stack.sh staging up -d --wait`.
+2. At GitHub set the variable `API_URL` to `https://staging.example.com` and _send_ with the track `internal`. Tell your team that this version forgets everything.
+3. Buy one of each kind, buy a second time for another child, buy with the family limit reached, ask for a refund. After the refund the thing disappears from the account.
+   At Google also pay once with _Slow test card, approves after a few minutes_ and close the app at once: the thing has to arrive without the phone, by Google's message alone (3.4).
+4. **Set `API_URL` back to `https://play.example.com`** and _send_ again. Look at _Family tab > teacup_ on a phone: your account from staging must be unknown there.
 
 ## 6. Production
 
@@ -586,6 +621,7 @@ Copy the files of section 3 into `infra/secrets/production/`: `smtp_url`, `apple
 
 ```bash
 sh infra/setup.sh production       # now it must say: nothing, you can start it
+docker pull ghcr.io/OWNER/REPO/server:1.0.0               # "denied"? 6.2, step 2
 sh infra/stack.sh production up -d --wait
 # now copy the maps into it: 2.5, "Whole countries", step 4. Until then the next line raises the alarm
 sh infra/check.sh
@@ -630,6 +666,21 @@ Privacy notice, terms, "delete your account" and the others come from [`docs/leg
 
 Spanish: `/es` in front. Preview for the lawyer: `node infra/pages.mjs --draft` marks every page as a draft.
 
+### 6.5 The first families
+
+Eight families from outside your team ([T-004](../tasks/T-004-walk-with-eight-families-for-two-weeks.md)). They need: production runs (6.3), the legal texts are approved (6.4), and part D of
+[T-119](../tasks/T-119-settle-what-only-the-owner-can-settle.md) is done: operator, lawyer, insurance, deputy, and a page that each parent signs.
+
+1. **Send the app:** [way A](#way-a-github), _send_ with the track **`alpha`**, also for iPhones. `internal` is for your own team, and only there the workflow lets drafts of the legal texts through.
+2. **iPhone** ([Apple's page][apple-outside]): App Store Connect → Apps → yours → TestFlight. It wants a group for your own team first. Then _External Testing → +_, a name, _Add Builds_.
+   Take the description, the contact and the demo family from the [notes for the testers](store/REVIEW_NOTES.md). _Submit Review_: Apple looks at the first build of each version. Afterwards _Testers → Create Public Link_, or invite by mail.
+   The parents need the app TestFlight and no account of ours.
+3. **Android** ([Google's page][play-tests], seen in a search result): Play Console → Testing → Closed testing → the track _Alpha_ → _Testers_: a list with the addresses that the parents use in the Play Store, and an address for answers. Copy the link and send it yourself, Google does not.
+   Put the same addresses under _Settings → License testing_: otherwise a family that tries the store pays with real money.
+   The first version on this track may stop as a draft (reported, the log of _send_ says so): then a person rolls it out there.
+4. **Try both links yourself**, with a phone and an address that do not belong to the team. Register a family, confirm the letter, walk around the block.
+5. **Into your calendar:** a build in TestFlight ends [after 90 days][apple-testflight], so _send_ a new one after 75. Did you open a **personal** account at Google after 13 November 2023? The 14 days with 12 testers begin here, and eight families are not enough for them.
+
 ## 7. Launch checklist
 
 For the first launch. What has to be true for **every** version is in the [release checklist](legal/RELEASE_CHECKLIST.md).
@@ -669,6 +720,8 @@ For the first launch. What has to be true for **every** version is in the [relea
 | 1 January 2027  | California: age signals of the operating system | [Research 02](research/02-child-privacy-and-store-policy.md). **Lawyer** |
 | 12 January 2027 | Apple asks "Shared location". Answer: no        | [Age rating](store/AGE_RATING.md)                                        |
 | 27 January 2027 | Google wants a declaration for precise location | [Research 02](research/02-child-privacy-and-store-policy.md)             |
+| April 2027 | A new game needs three pictures from a phone that folds: `npm run store:pictures` makes them | [Google][play-folds]. Read on 30 December 2026 |
+| August 2027 | Uploads need target API level 37. Games have to fit large screens and phones that fold ("Tier 3") | [API level][play-adaptive], [screens][play-folds]. Read on 30 December 2026 |
 
 **On the day**
 
@@ -751,25 +804,12 @@ that we have forgotten, phones that were logged out and friendships that have en
 **A leak of data?** 1. Close the hole with the table above. 2. Do not delete logs. 3. Call the lawyer **today**: in the EU the authority must hear of it
 [within 72 hours](https://eur-lex.europa.eu/eli/reg/2016/679/oj) (Art. 33 GDPR). 4. [Change the keys](../infra/README.md#keys).
 
-## 9. Real names and addresses
+## What nobody has tried yet
 
-They never stand in this repository.
-
-| What                                                          | Where it goes                                             | List                                                         |
-| ------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------ |
-| Name, address, phone, representatives, companies that help us | `infra/operator.env` on the laptop and on the server, and GitHub `stores`: `OPERATOR_ENV` | [Legal texts, section 3](legal/README.md#3-placeholders) |
-| Contact and demo family for the store testers                 | Only in the two consoles                                  | [Store documents, section 1](store/README.md#1-placeholders) |
-| Domain, mail sender, store numbers                            | `infra/production.env`                                    | [`production.env.example`](../infra/production.env.example)  |
-| Secrets                                                       | `infra/secrets/`, GitHub `stores`, vault                  | Section [3](#3-accounts-and-credentials)                     |
-
-## What could not be checked here
-
-- No account was opened for this document. The clicks come from the pages of Apple and Google, and both move their buttons often.
-- The help pages of Google (`support.google.com`, `developers.google.com`) could not be opened from this computer. What stands here about them comes from search results and
-  needs one look by a person.
-- No map of a real country was made: `download.geofabrik.de` could not be opened from this computer. What 2.5 says about its pages and addresses needs one look, and the numbers in the table are missing.
-- Both apps are built and started on machines of GitHub, on an emulator and on a simulator. Nobody has held one on a real phone yet, nothing was sent to a store and nothing was uploaded to Expo. What
-  sections 1.3, 2.3 and 4 say about phones, cables and consoles follows the files of the app and the documentation. The clicks on the phone in 1.3 and the page about 16 KB come from memory.
+- No account at a store, no rented machine, no real phone, no map of a real country. Whoever is the first one corrects this page in the same hour.
+- _Seen in a search result_: the help pages of Google and GitHub did not open on this computer. Open them once before you count on them. _Reported_: developers say so, and no page of the store does.
+- GitHub plays every push with invented data: both apps on an emulator and a simulator, staging with backup and restore, production with its first start, a new version and two broken ones (`infra/test.sh`), the maps of an invented island.
+  The clicks on the phone in 1.3 and the page about 16 KB come from memory.
 
 [enroll]: https://developer.apple.com/programs/enroll/
 [apple-agreements]: https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements/
@@ -802,4 +842,17 @@ They never stand in this repository.
 [eas-android]: https://docs.expo.dev/submit/android/
 [eas-ios]: https://docs.expo.dev/submit/ios/
 [eas-archive]: https://github.com/expo/fyi/blob/main/eas-build-archive.md
+[apple-fee]: https://developer.apple.com/support/enrollment/
+[apple-roles]: https://developer.apple.com/documentation/appstoreconnectapi/userrole
+[apple-numbers]: https://developer.apple.com/library/archive/technotes/tn2420/_index.html
+[apple-outside]: https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/
+[apple-testflight]: https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/
+[apple-play-money]: https://developer.apple.com/help/app-store-connect/test-a-beta-version/testing-subscriptions-and-in-app-purchases-in-testflight/
+[play-share]: https://support.google.com/googleplay/android-developer/answer/10632485
+[play-fees]: https://developer.android.com/blog/posts/expanded-billing-choice-and-lower-fees-on-google-play
+[play-tests]: https://support.google.com/googleplay/android-developer/answer/9845334
+[play-edits]: https://developers.google.com/android-publisher/edits
+[play-folds]: https://developer.android.com/blog/posts/elevating-game-quality-foldables-large-screens-google-play
+[play-adaptive]: https://developer.android.com/blog/posts/google-play-adaptive-quality-standards
+[github-limits]: https://docs.github.com/en/actions/reference/limits
 [pubsub-push]: https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions

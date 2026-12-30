@@ -1,4 +1,5 @@
 /** Face to face with a creature in the scenery of its globe. */
+import { ViroNode } from '@reactvision/react-viro';
 import { useMemo } from 'react';
 import type { StageScene } from '../../contracts/stage.ts';
 import { rig } from '../camera/rig.ts';
@@ -41,7 +42,7 @@ export function EncounterScene({ scene }: { scene: Extract<StageScene, { kind: '
       <Weather mood={mood} shadowWidth={7} shadowMap={quality.shadowMap} />
       <Island theme={theme} id={scene.realm} shape={GROUND} horizon={9.5} />
       {realm ? <Scenery realm={realm} layout="encounter" /> : null}
-      {painted ? null : (
+      <ViroNode visible={!painted}>
         <EncounterCast
           creature={creature}
           mist={mist}
@@ -51,7 +52,7 @@ export function EncounterScene({ scene }: { scene: Extract<StageScene, { kind: '
           leaveTo={AWAY}
           camera={CAMERA}
         />
-      )}
+      </ViroNode>
       <Air kind={mood.air} room={[2.4, 1.5, 2]} at={[0, 1.3, -0.4]} size={0.055} amount={80} />
     </>
   );

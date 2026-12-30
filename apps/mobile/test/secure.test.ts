@@ -45,7 +45,10 @@ vi.mock('expo-localization', () => ({ getLocales: () => [] }));
 vi.mock('expo-media-library', () => ({ Asset: {} }));
 vi.mock('expo-sharing', () => ({ isAvailableAsync: vi.fn(), shareAsync: vi.fn() }));
 vi.mock('../src/services/phone/files.ts', () => ({ copyToChosenFolder: vi.fn(), pictureType: () => 'image/jpeg' }));
-vi.mock('../src/services/phone/battery.ts', () => ({ onBattery: () => () => undefined }));
+vi.mock('../src/services/phone/battery.ts', () => ({
+  onBattery: () => () => undefined,
+  onLowPower: () => () => undefined,
+}));
 // a finished app: real proofs
 vi.stubGlobal('__DEV__', false);
 

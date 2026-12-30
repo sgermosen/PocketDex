@@ -1,4 +1,6 @@
+import type { ComponentRef } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Text } from 'react-native';
 import { Keyboard, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +12,7 @@ import { feel } from '../feel.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
 import { TypingProvider, useRoomToType } from '../keyboard.ts';
+import { useReadFrom } from '../reader.ts';
 import { toSay } from '../text/sentences.ts';
 import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
@@ -85,6 +88,8 @@ function answer(asked: Asked, yes: boolean): void {
 
 /** true while a question is open. Everything behind it is silent for screen readers then. */
 export const useAsking = (): boolean => useQuestions((state) => state.waiting.length > 0);
+/** The same, asked in this moment. */
+export const isAsking = (): boolean => useQuestions.getState().waiting.length > 0;
 
 /** Shows the questions one after the other. Mounted once by App.tsx. */
 export function Dialogs() {
@@ -139,6 +144,8 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
   const tight = covered > 0 && height - insets.top - covered < ROOMY;
   const t = useText();
   const read = useSpoken(asked, open);
+  const title = useRef<ComponentRef<typeof Text>>(null);
+  useReadFrom(title, open);
   const here = useSharedValue(0);
   useEffect(() => {
     here.value = open ? glide(1, calm, 'pop') : withTiming(0, { duration: 150 }, () => scheduleOnRN(onGone));
@@ -219,7 +226,7 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
                   disabled={!read}
                   onPress={read}
                 >
-                  <Words kind="title" align="center">
+                  <Words ref={title} kind="title" align="center">
                     {asked.title}
                   </Words>
                   {asked.text ? (

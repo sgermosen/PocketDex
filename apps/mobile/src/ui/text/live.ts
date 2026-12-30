@@ -6,7 +6,7 @@
 import type { ReactNode } from 'react';
 import { isValidElement, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform } from 'react-native';
-import { useRoom } from '../surfaces/room.ts';
+import { BEGINS_MS, useRoom } from '../surfaces/room.ts';
 
 /** polite = waits until the reader has finished. assertive = instead of what it is saying: only the newest counts, for example the number of a stepper. */
 export type How = 'polite' | 'assertive';
@@ -19,6 +19,8 @@ export function tellListener(text: string, how: How = 'polite'): void {
 
 /** Android tells its reader about a region only when it changes on the glass: after so long the new view surely lies there. */
 const LIES_THERE_MS = 100;
+/** The title of a page that has just come would cut off whatever is said before it. */
+const AFTER_TITLE_MS = BEGINS_MS + 200;
 
 /**
  * Says `text` whenever it is another one. null = nothing there, and whatever comes after it is new. What a screen brings along is not said: the
@@ -26,7 +28,7 @@ const LIES_THERE_MS = 100;
  * The result belongs into `accessibilityLiveRegion`.
  */
 export function useLive(text: string | null, how: How = 'polite'): How | 'none' {
-  const { inFront, stands } = useRoom();
+  const { isHeard, stands } = useRoom();
   /** A region that appears together with its text is silent on Android. So it becomes one a moment later. */
   const [late, setLate] = useState(() => Platform.OS === 'android' && !!text && stands?.() === true);
   useEffect(() => {
@@ -43,9 +45,13 @@ export function useLive(text: string | null, how: How = 'polite'): How | 'none' 
     before.current = text;
     if (Platform.OS !== 'ios' || !text) return;
     if (isFirst && !stands?.()) return;
-    // whatever lies below another page is not talked about
-    if (inFront?.() === false) return;
-    tellListener(text, how);
+    // whatever lies below another page or a question is not talked about
+    const news = (wait: How): void => {
+      if (isHeard?.() !== false) tellListener(text, wait);
+    };
+    if (stands?.() !== false) return news(how);
+    const timer = setTimeout(news, AFTER_TITLE_MS, 'polite');
+    return () => clearTimeout(timer);
   }, [text]);
   return late ? 'none' : how;
 }

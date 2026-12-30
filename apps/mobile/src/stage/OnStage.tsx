@@ -1,6 +1,7 @@
 import type { ComponentRef } from 'react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { StageScene } from '../contracts/stage.ts';
 import { useNotesBelow } from '../ui/shell/toasts.ts';
@@ -14,8 +15,10 @@ import { useSize } from '../ui/surfaces/use-size.ts';
 import { SpokenTitle } from '../ui/text/SpokenTitle.tsx';
 import { useTheme } from '../ui/theme/theme.tsx';
 import { READING_WIDTH, SPACE, TOUCH } from '../ui/theme/tokens.ts';
+import { nameOf } from './actors/arrivals.ts';
 import { useStage, useStageMissing } from './hooks.ts';
 import { coveredBeside, drawingOf, frameOf } from './on-stage.ts';
+import { useStandIn } from './use-stand-in.ts';
 
 export interface OnStageProps extends Partial<ScreenHeaderProps> {
   scene: StageScene | null;
@@ -30,7 +33,8 @@ export interface OnStageProps extends Partial<ScreenHeaderProps> {
   /** The one big next step, below the panel. Also for everything that brings its own ground. */
   footer?: React.ReactNode;
   /**
-   * Drawn in the free middle when the phone has no 3D picture, for example a <Portrait>. By itself it gets smaller when the middle is low
+   * Drawn in the free middle when the phone has no 3D picture, for example a <Portrait>, and in a showcase also as long as the model of whoever
+   * stands there is on its way. By itself it gets smaller when the middle is low
    * and makes room for the round buttons.
    */
   instead?: React.ReactNode;
@@ -61,6 +65,7 @@ export function OnStage({
   const { height } = useWindowDimensions();
   const { leftHanded } = useTheme();
   const missing = useStageMissing();
+  const standsIn = useStandIn(instead && scene?.kind === 'showcase' ? subjectOf(scene) : NOBODY);
   const [{ height: headHeight }, headView] = useSize();
   const [{ height: panelHeight }, panelView] = useSize();
   const [{ height: footHeight }, footView] = useSize();
@@ -81,7 +86,9 @@ export function OnStage({
   const [beside, setBeside] = useState(0);
   // a button more or less changes the size of nothing that would tell us
   useLayoutEffect(() => setBeside(reachOf(buttons.current, leftHanded)));
-  useStage(scene, { covers: { ...covers, ...coveredBeside(beside, leftHanded) } });
+  useStage(scene?.kind === 'showcase' && standsIn ? { ...scene, painted: true } : scene, {
+    covers: { ...covers, ...coveredBeside(beside, leftHanded) },
+  });
   useNotesBelow(room.top + (title || under ? headHeight : 0));
 
   return (
@@ -94,7 +101,17 @@ export function OnStage({
         </View>
       ) : null}
       <View style={[styles.free, !!side && styles.oneRow]} pointerEvents="box-none">
-        {missing && instead ? <Instead beside={beside}>{instead}</Instead> : null}
+        {instead && (missing || standsIn) ? (
+          <Animated.View
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+            {...(missing
+              ? {}
+              : { entering: FadeIn.duration(260), exiting: FadeOut.duration(320), testID: 'stands-in' })}
+          >
+            <Instead beside={beside}>{instead}</Instead>
+          </Animated.View>
+        ) : null}
         {children}
         {side ? (
           <View ref={buttons} style={[styles.side, leftHanded ? styles.left : styles.right]} pointerEvents="box-none">
@@ -127,6 +144,13 @@ export function OnStage({
       ) : null}
     </View>
   );
+}
+
+const NOBODY: readonly string[] = [];
+/** Whose model the picture is about. A thing of the stall is not somebody. */
+function subjectOf({ subject }: Extract<StageScene, { kind: 'showcase' }>): readonly string[] {
+  if ('model' in subject) return NOBODY;
+  return [nameOf('creature' in subject ? subject.creature : null)];
 }
 
 type Box = ComponentRef<typeof View>;

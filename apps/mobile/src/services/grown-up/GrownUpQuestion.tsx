@@ -1,7 +1,9 @@
 /** Shows the question of the grown-up gate over everything else. Mounted once by Root.tsx. */
 
 import { languageOf } from '@game/i18n';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import type { ComponentRef } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { Text } from 'react-native';
 import { BackHandler, Keyboard, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
@@ -17,6 +19,7 @@ import { Button } from '../../ui/controls/Button.tsx';
 import { Toy } from '../../ui/controls/Toy.tsx';
 import { feel } from '../../ui/feel.ts';
 import { Icon } from '../../ui/icons/Icon.tsx';
+import { useReadFrom } from '../../ui/reader.ts';
 import { FirstMoments } from '../../ui/surfaces/FirstMoments.tsx';
 import { ScrollWindow } from '../../ui/surfaces/ScrollWindow.tsx';
 import { Live } from '../../ui/text/Live.tsx';
@@ -60,6 +63,8 @@ function Sheet({ question }: { question: OpenQuestion }) {
   const { calm, language } = useTheme();
   const { height, fontScale } = useWindowDimensions();
   const [typed, setTyped] = useState('');
+  const title = useRef<ComponentRef<typeof Text>>(null);
+  useReadFrom(title);
   const insets = useSafeAreaInsets();
   const free = height - insets.top - insets.bottom;
   const tight = free / fontScale < ROOMY;
@@ -135,7 +140,7 @@ function Sheet({ question }: { question: OpenQuestion }) {
             >
               <View style={[styles.head, tight && styles.headTight]}>
                 {cramped ? null : <Icon name="grown-up-gate" size={tight ? 28 : 56} />}
-                <Words kind="heading" align="center" style={styles.title} {...line}>
+                <Words ref={title} kind="heading" align="center" style={styles.title} {...line}>
                   {t('common.button.askGrownUp')}
                 </Words>
               </View>

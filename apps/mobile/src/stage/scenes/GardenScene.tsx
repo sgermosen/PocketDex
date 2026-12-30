@@ -89,7 +89,7 @@ function useAnswers(): void {
   );
 }
 
-export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, { kind: 'garden' }> }) {
+export function GardenScene({ scene: { focus, painted = false } }: { scene: Extract<StageScene, { kind: 'garden' }> }) {
   const quality = useQuality();
   const time = useDaytime();
   const content = useGame((state) => state.content);
@@ -143,7 +143,9 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
       <Weather mood={mood} shadowWidth={8.5} shadowAt={[0, 0, -0.8]} shadowMap={quality.shadowMap} />
       <Ground name={`garden-meadow-${dress}`} build={() => writeGlb(meadow(worn, grass).document('meadow'))} />
       <GardenPots pots={pots} garden={garden} />
-      <GardenFriends friends={friends} buddy={buddy} pots={pots} garden={garden} time={time} watched={watched} />
+      <ViroNode visible={!painted}>
+        <GardenFriends friends={friends} buddy={buddy} pots={pots} garden={garden} time={time} watched={watched} />
+      </ViroNode>
       <Way to="shop">
         <Made name={`garden-stall-${accent}`} build={() => writeGlb(stall(theme.accent, CREAM).document('stall'))} />
       </Way>

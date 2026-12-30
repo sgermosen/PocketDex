@@ -7,7 +7,8 @@
 # For real: create the environment "stores" in the repository settings with yourself as required reviewer and these secrets.
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD   the upload key
 #   PLAY_SERVICE_ACCOUNT                      JSON key that may only "release apps to testing tracks"
-#   APPLE_TEAM_ID, APP_STORE_KEY_ID, APP_STORE_ISSUER_ID, APP_STORE_PRIVATE_KEY   App Store Connect API key (App Manager)
+#   APPLE_TEAM_ID, APP_STORE_KEY_ID, APP_STORE_ISSUER_ID, APP_STORE_PRIVATE_KEY   App Store Connect API key (team key, role Admin:
+#                             only an Admin may sign with the certificate that Apple keeps, and the role of a key cannot be changed later)
 #   OPERATOR_ENV                              the content of infra/operator.env: names and addresses for the legal texts
 #   ASSET_SIGNING_KEY                         the key that signs models and sounds, from "keys"
 # And three variables of the repository (not of the environment):
@@ -15,6 +16,10 @@
 #   ASSET_PUBLIC_KEY                          the public half of ASSET_SIGNING_KEY
 #   GOOGLE_CLOUD_PROJECT                      its number, for Play Integrity
 # Where to get everything: docs/DEPLOYMENT.md.
+#
+# Two ways to sign the iPhone app. No account has tried either of them yet: whoever sends the first one writes here which one worked, and when.
+#   IOS_SIGNING is not set    archived without a signature, which every rehearsal does. Signed only on the way out, with the certificate that Apple keeps
+#   IOS_SIGNING = archive     Xcode signs the archive, too. Reported: it wants a registered iPhone and makes a new certificate in every run
 name: Release to test tracks
 on:
   workflow_dispatch:
@@ -64,9 +69,17 @@ jobs:
       - run: npm run store:check -- --release
       # every creature and every piece of scenery has its model
       - run: npm run content:check -- --complete
-      # saves of families name creatures and things by these ids, for ever: before a version leaves, its ids are written down
-      - run: npm run content:check -- --frozen
-        if: inputs.mode == 'send'
+      # saves of families name creatures and things by these ids, for ever: before a version leaves, its ids are written down. No store takes
+      # a lower version than the last one either. A rehearsal only reminds of both
+      - name: What a person does before the first version leaves
+        env: { SEND: "${{ inputs.mode == 'send' }}" }
+        run: |
+          VERSION="$(node -p "require('./apps/mobile/package.json').version")"
+          [[ "$VERSION" != 0.* ]] || echo "::warning::This version is called $VERSION. The first one for families is 1.0.0: apps/mobile/package.json"
+          npm run content:check -- --frozen || {
+            echo "::$([ "$SEND" = "true" ] && echo error || echo warning)::The ids of this version are not written down: npm run content:check -- --freeze, then commit and push packages/content/released-ids.json"
+            [ "$SEND" != "true" ]
+          }
       # docs/ENGAGEMENT.md is a release gate: whatever leaves has passed every test that it names, on exactly this commit.
       # tools/test/charter.test.ts compares these lines and those of "charter" with its table. Nothing leaves in a rehearsal, so that
       # one stays quick, unless its commit says [whole charter], too
@@ -273,6 +286,7 @@ jobs:
         working-directory: apps/mobile/ios
         env:
           SEND: ${{ inputs.mode == 'send' }}
+          WAY: ${{ vars.IOS_SIGNING }}
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
           ISSUER: ${{ secrets.APP_STORE_ISSUER_ID }}
@@ -284,6 +298,8 @@ jobs:
           if [ "$SEND" = "true" ]; then
             [ -n "$KEY" ] || { echo "::error::The environment 'stores' has no APP_STORE_PRIVATE_KEY"; exit 1; }
             echo "$KEY" > "$RUNNER_TEMP/store.p8"
+          fi
+          if [ "$SEND" = "true" ] && [ "$WAY" = "archive" ]; then
             SIGNING=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/store.p8" -authenticationKeyID "$KEY_ID"
               -authenticationKeyIssuerID "$ISSUER" DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic)
           fi
@@ -294,6 +310,13 @@ jobs:
         run: |
           node tools/native-privacy.mjs --app="$(ls -d "$RUNNER_TEMP"/app.xcarchive/Products/Applications/*.app | head -1)" \
             --entitlements="$(ls apps/mobile/ios/*/*.entitlements)"
+      - name: The archive remembers what the app may ask of Apple
+        run: |
+          APP="$(ls -d "$RUNNER_TEMP"/app.xcarchive/Products/Applications/*.app | head -1)"
+          RIGHTS="$(ls apps/mobile/ios/*/*.entitlements)"
+          # signed by Xcode with the name of the team: then they are there already
+          codesign -dv "$APP" 2>&1 | grep -Eq '^TeamIdentifier=[A-Z0-9]{10}$' || sh tools/release/ios-rights.sh give "$APP" "$RIGHTS"
+          sh tools/release/ios-rights.sh check "$APP" "$RIGHTS"
       - name: Send to TestFlight
         if: inputs.mode == 'send'
         env:
@@ -302,9 +325,17 @@ jobs:
           ISSUER: ${{ secrets.APP_STORE_ISSUER_ID }}
         run: |
           OPTIONS="$RUNNER_TEMP/export.plist"
-          /usr/libexec/PlistBuddy -c "Add :method string app-store-connect" -c "Add :destination string upload" \
+          /usr/libexec/PlistBuddy -c "Add :method string app-store-connect" -c "Add :destination string export" \
             -c "Add :teamID string $TEAM" -c "Add :signingStyle string automatic" -c "Add :uploadSymbols bool true" "$OPTIONS"
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/app.xcarchive" -exportOptionsPlist "$OPTIONS" -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/store.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+          pack() {
+            xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/app.xcarchive" -exportOptionsPlist "$OPTIONS" -exportPath "$RUNNER_TEMP/$1" \
+              -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/store.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+          }
+          # first into a folder here, to see what the store would get. An upload shows nothing
+          pack look
+          unzip -q "$RUNNER_TEMP"/look/*.ipa -d "$RUNNER_TEMP/unpacked"
+          sh tools/release/ios-rights.sh check "$(ls -d "$RUNNER_TEMP"/unpacked/Payload/*.app)" "$(ls apps/mobile/ios/*/*.entitlements)"
+          /usr/libexec/PlistBuddy -c "Set :destination upload" "$OPTIONS"
+          pack sent
       - if: always()
         run: rm -f "$RUNNER_TEMP/store.p8"

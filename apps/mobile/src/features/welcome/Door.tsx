@@ -12,10 +12,12 @@ import {
   ECLIPSE_SIGN,
   GrownUpLine,
   Portrait,
+  readerIsOn,
   SPACE,
   Speaker,
   say,
   TOUCH,
+  tellListener,
   useCrowded,
   useText,
   useTheme,
@@ -83,9 +85,12 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
       if (heard) ask();
     }, comesAfter(RULES.length));
     const late = setTimeout(ask, VOICE_MOST_MS);
+    const rules = RULES.map(({ text }) => t(text)).join(' ');
+    // nobody goes out without them, and an ear does not see that three pictures have come
+    const told = setTimeout(() => readerIsOn() && tellListener(rules), comesAfter(0));
     const quiet = readAloud
       ? say({
-          text: RULES.map(({ text }) => t(text)).join(' '),
+          text: rules,
           who: 'nana',
           language,
           onDone() {
@@ -95,7 +100,7 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
         })
       : null;
     return () => {
-      for (const one of [...pictures, all, late]) clearTimeout(one);
+      for (const one of [...pictures, all, late, told]) clearTimeout(one);
       quiet?.();
     };
   }, [covered]);

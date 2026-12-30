@@ -53,12 +53,13 @@ export function EndCard({ outcome, content, met, low, onGoOn, onAgain }: EndCard
   const more = won ? null : helper ? t('match.end.helps', { name: helper.name }) : t('match.end.sooner');
   const whole = toSay(title, more ?? undefined);
   /** Two voices at once are none: the guest waits until the headline has been read. */
-  const [read, setRead] = useState(!readAloud);
+  const [read, setRead] = useState(false);
   useEffect(() => tellListener(whole), [whole]);
-  useEffect(
-    () => (readAloud ? say({ text: whole, language, onDone: () => setRead(true) }) : undefined),
-    [readAloud, whole, language],
-  );
+  useEffect(() => {
+    if (readAloud) return say({ text: whole, language, onDone: () => setRead(true) });
+    // a moment later than the headline, also for the reader of the phone: it reads one after the other
+    setRead(true);
+  }, [readAloud, whole, language]);
   const [grown, setGrown] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setGrown(true), GROWS_MS);

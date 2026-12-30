@@ -29,8 +29,8 @@ export type StageScene =
    */
   | { kind: 'globe'; view: 'follow' | 'overview'; lookAt?: string }
   /**
-   * One creature face to face in the scenery of its globe. mist 1 = completely covered. painted = only the scenery is shown, because the
-   * screen draws the creature itself.
+   * One creature face to face in the scenery of its globe. mist 1 = completely covered. painted, here and in the
+   * next two: whoever belongs here is got ready, but not shown, because the screen draws it itself as long as its model is on the way.
    */
   | {
       kind: 'encounter';
@@ -41,12 +41,13 @@ export type StageScene =
       painted?: boolean;
     }
   /** The friends in the garden, with the dream pots in front. focus = uid of a friend, or `pot-<id>`: the camera goes there. */
-  | { kind: 'garden'; focus?: string }
+  | { kind: 'garden'; focus?: string; painted?: boolean }
   /** One thing on a small podium. Turn it with a finger. */
   | {
       kind: 'showcase';
       subject: { creature: StageCreature } | { keeper: KeeperLook } | { model: string };
       realm?: RealmId;
+      painted?: boolean;
     }
   | { kind: 'glowup'; from: StageCreature; to: SpeciesId; step: 'before' | 'glow' | 'after' }
   /** Cheer-Off: own friend in front on the left, guest at the back on the right. */

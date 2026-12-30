@@ -336,7 +336,7 @@ function OwnSpot({
       testID="own-spot"
     >
       <Icon name={`element-${needs}`} size={68} />
-      <View style={below ? null : styles.words}>
+      <View style={below ? styles.beneath : styles.words}>
         <Words kind="strong" align={align}>
           {t(`common.element.${needs}`)}
         </Words>
@@ -477,6 +477,8 @@ const styles = StyleSheet.create({
     boxShadow: SHADOW.low,
   },
   below: { flexDirection: 'column' },
+  // on a phone it would be as wide as its sign and its words together, and that is more than there is
+  beneath: { alignSelf: 'stretch' },
   whose: { flexShrink: 1 },
   only: {
     flexDirection: 'row',

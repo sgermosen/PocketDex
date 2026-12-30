@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: taken
-since: 2026-12-30 10:25
-by: 2026-12-30-a
+status: done
 needs: []
 files: [packages/globe/src/models/props.ts, packages/globe/src/models/scatter.ts, packages/globe/src/models/palette.ts, packages/globe/src/models/pattern.ts (new), packages/globe/src/models/wayside.ts (new), packages/globe/src/models/layers.ts, packages/globe/src/models/relief.ts, packages/globe/src/models/contour.ts, packages/globe/src/models/grid.ts, packages/globe/src/models/chunk.ts, packages/globe/src/models/plan.ts, packages/globe/src/models/town.ts, packages/globe/src/models/plants.ts, packages/globe/src/models/garden.ts, packages/globe/src/map/meadow.ts, packages/globe/test/models.test.ts, packages/globe/test/look.test.ts, packages/globe/test/pattern.test.ts (new), packages/core/src/content-types.ts, packages/content/src/validate.ts, packages/content/src/realms/*.ts, apps/mobile/src/stage/look/moods.ts, apps/mobile/test/stage/walk-air.test.ts (new), packages/content/test/mistakes.test.ts, docs/guides/ADD_A_GLOBE.md, apps/mobile/src/fx/Washes.tsx]
 verify: npx vitest run --project globe && npm run content:check
@@ -63,11 +61,11 @@ quilt as well. Large triangles that reach out of the picture stay missing there 
 - [x] The tests of step 4 are green
 - [x] In the pictures of `npm run e2e -- stage -g "globe-walk"` there are at least three different things of Cozy Hollow, a ground that is a quilt, round trees and hills that can be told from the ground, by day and at night
 - [x] Each of the eight globes has a ground of its own, chosen by one line of its theme; the limits of triangles in `models.test.ts` are the same as before
-- [ ] The same scene in the real apps: `npm run look -- phone -g "globe"` and `npm run look -- iphone -g "globe-walk"`
+- [x] The same scene in the real apps: `npm run look -- phone -g "globe"` and `npm run look -- iphone -g "globe-walk"`
 - [x] The pictures of a meeting and of a Cheer-Off in Cozy Hollow are not worse than before
 
 ## Where it stands
-30 December, 11:55 UTC. Built, with tests, for all eight globes, and seen in the browser. The photos of the real apps are not complete, see below.
+30 December, 14:30 UTC. Built, with tests, for all eight globes, and seen in the browser and in both real apps.
 
 **What works**
 - `theme.floor` = pattern and colours, one line in every globe; drawn by `models/pattern.ts` (pure functions of the metres from home) and `models/layers.ts`. `content:check` refuses a missing, unknown or wrong one, `docs/guides/ADD_A_GLOBE.md` has the table
@@ -82,13 +80,14 @@ fourth the way is the lightest thing, then the things beside it, then the patche
 **What the lead asked for at 10:42 UTC:** the library is a page with thin pale lines and a sewn margin; the garden is a softer green, with darker trees; the stripes of the fair are straight and equally wide; trees beside the way are low (four pictures with
 somebody who waits: nobody is hidden). Evening and night were looked at for all eight, the largest letters for Cozy Hollow. There are no names on the map of the walk: all words stand on the panels. **Rain was not seen:** no globe has `particles: 'rain'`, so nobody ever walks in it.
 
-**Looked at by 2026-12-30-a:** 30 December, 12:50 UTC. Played in the browser as five people (seven globes by day and in the evening, Cozy Hollow in its own scenes; small phone, tablet, Spanish without a network, largest letters with big buttons, calm and the left hand, names for a screen reader, a drumming child, 300 m in a hurry, the invented town). Changed:
+**Looked at by 2026-12-30-a:** 30 December, 14:30 UTC. Played in the browser as five people (seven globes by day and in the evening, Cozy Hollow in its own scenes; small phone, tablet, Spanish without a network, largest letters with big buttons, calm and the left hand, names for a screen reader, a drumming child, 300 m in a hurry, the invented town). Changed:
 - **Evening:** snow looked like sand and the page of the library like mud, because three warm lights lay on top of each other. The sun on the ground of a walk is less golden, less so on snow and ink (`coldness` in `moods.ts`), and `SunsetWash` is half as strong (`fx/Washes.tsx`, for all globes). Test in `walk-air.test.ts`. Seen again in the evening: all eight globes
 - **Notches beside ways and streets:** the pattern goes on below them (`floor` in `layers.ts`); square corners of boards and checks are no longer cut off (`OWN_M` in `contour.ts`). Test in `pattern.test.ts`
 - **The same thing twice side by side:** pairs closer than 14 m went from 432 to 156 over all eight globes (`bagOf` in `wayside.ts`). Test in `look.test.ts`
 - **Fewer squares drawn again while walking:** `SPARE` in `plan.ts`, for example 27 instead of 34
 
-**Real apps.** Android, code of 12:06 UTC: `globe-walk` shows quilt, armchair, floor lamp, coat stands and yarn; `globe-asleep` the quilt at night. `globe-evening` shows only the sleeping globe on the table, because 20:15 lies in the quiet hours (`debug/parade.ts:151`). iPhone, code of 11:54 UTC: quilt, way, stones and trees, **but no thing of Cozy Hollow**.
+**Real apps.** Android, code of 12:06 UTC: `globe-walk` shows quilt, armchair, floor lamp, coat stands and yarn; `globe-asleep` the quilt at night. `globe-evening` shows only the sleeping globe on the table, because 20:15 lies in the quiet hours (`debug/parade.ts:151`). iPhone, code of 13:52 UTC (look `iphone-mya71yxm`, the fourth): `globe-walk` shows quilt, armchair, lamp tree, coat stand, yarn, round trees and the hills.
+The tool puts a cross on it (*not ready in time, still waits for the camera*): the simulator needed 14 minutes. Pieces of the way are missing in that picture, as large triangles always are there (T-224); on Android and in the browser the way is whole. No photo of a real app has the paler evening yet, only the browser.
 
 **Still to be seen by others:** stripes in `globe-water` (did not come back in the last run) and `stroll` in `e2e/stage.spec.ts` stand in T-180.
 

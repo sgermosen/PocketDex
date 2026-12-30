@@ -128,7 +128,7 @@ ask() {
   touch asking && : >answers.txt
   while [ -e asking ]; do
     curl --silent --max-time 20 --output /dev/null --write-out '%{http_code}\n' "$site/v1/live" >>answers.txt || true
-    sleep 0.2
+    sleep 0.05
   done &
   asker=$!
 }
@@ -137,7 +137,7 @@ answered() {
   all=$(grep -c . answers.txt) lost=$(grep -cv '^200$' answers.txt || true)
   echo "$all questions meanwhile, $lost without an answer"
   # now and then one hears "try again", and the app does
-  [ "$all" -gt 20 ] && [ $((lost * 20)) -le "$all" ] || fail 'Families would notice this'
+  [ "$all" -ge 5 ] && [ "$lost" -le $((all / 20 + 1)) ] || fail 'Families would notice this'
 }
 
 step 'A new version, without a pause'

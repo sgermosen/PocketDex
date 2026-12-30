@@ -56,6 +56,7 @@ export { keeperDrawing } from './icons/keeper.ts';
 export type { IconName } from './icons/names.ts';
 export { iconOr } from './icons/names.ts';
 export { useIntoView, useKeyboard } from './keyboard.ts';
+export { useListens } from './listens.ts';
 export { readerIsOn, useReader } from './reader.ts';
 export type { FlightTarget, Reward, Spot } from './shell/flights.ts';
 export { flyRewards } from './shell/flights.ts';
