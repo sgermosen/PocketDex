@@ -8,13 +8,15 @@ const SCRIPT = 'main.jsbundle';
 /** Ours lies on top, those of the libraries in their own folders. */
 const MANIFEST = 'PrivacyInfo.xcprivacy';
 const TEXTS = /^([\w-]+)\.lproj\/InfoPlist\.strings$/;
+/** Not all of them begin with NS (NFC does not), nor end with this word (the exact position for a moment). */
+const QUESTION = /UsageDescription/;
 
 /** The questions of the system. texts: language → what the app says. ours: language → the lines of apps/mobile/plugins/texts. */
 function questionProblems(plist, texts, ours, rules) {
   const problems = [];
   const known = { ...rules.usageDescriptions, ...rules.neverAsked };
   for (const key of Object.keys(plist))
-    if (/^NS\w+UsageDescription$/.test(key) && !(key in known))
+    if (QUESTION.test(key) && !(key in known))
       problems.push(`asks for ${key}: a library brings it along, take it out in ${CONFIGURATION}`);
   for (const key of Object.keys(known)) {
     const text = plist[key];
@@ -107,8 +109,10 @@ export function iosProblems({ plist, frameworks, code, script, manifests, texts 
     if (!rules.backgroundModes.includes(mode)) problems.push(`works in the background (${mode}): ${CONFIGURATION}`);
   for (const [name, why] of Object.entries(rules.mustBeOff))
     if (plist[name] !== false) problems.push(`does not switch off ${name} (${why}): ${CONFIGURATION}`);
-  if (plist.NSAppTransportSecurity?.NSAllowsArbitraryLoads)
-    problems.push(`allows connections without encryption: NSAppTransportSecurity in ${CONFIGURATION}`);
+  // Expo allows devices in the same Wi-Fi in every build: one for programmers fetches its program from the computer
+  for (const [name, value] of Object.entries(plist.NSAppTransportSecurity ?? {}))
+    if (value && name !== 'NSAllowsLocalNetworking')
+      problems.push(`allows connections without encryption (${name}): NSAppTransportSecurity in ${CONFIGURATION}`);
   const forbidden = [
     ...rules.forbiddenFrameworks.filter((name) => frameworks.some((framework) => framework.includes(name))),
     ...rules.forbiddenCode.filter((name) => code.includes(name)),

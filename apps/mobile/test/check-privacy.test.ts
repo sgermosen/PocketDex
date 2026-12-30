@@ -164,7 +164,8 @@ describe('iPhone settings', () => {
   it('has nothing to say about a good app', () => expect(ios(() => {})).toEqual([]));
 
   it('refuses questions, background work, push messages and tracking', () => {
-    expect(ios((config) => (plist(config).NSContactsUsageDescription = 'Friends'))).toHaveLength(1);
+    for (const key of ['NSContactsUsageDescription', 'NFCReaderUsageDescription'])
+      expect(ios((config) => (plist(config)[key] = 'Friends'))).toEqual([`asks for ${key}`]);
     expect(
       ios((config) => (plist(config).NSCameraUsageDescription = 'Allow $(PRODUCT_NAME) to use the camera')),
     ).toHaveLength(1);
