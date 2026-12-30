@@ -5,6 +5,7 @@ import { simplifyRing } from '../geometry.ts';
 import { letOthersWork } from '../turns.ts';
 import type { Projector } from './areas.ts';
 import { areaOf, areasOf, trimmed } from './areas.ts';
+import { EDGE_TOLERANCE_M } from './edges.ts';
 import { closedRings, keyOf } from './rings.ts';
 import type { Road } from './roads.ts';
 import {
@@ -13,6 +14,7 @@ import {
   hasSign,
   isBuilding,
   isClosedGround,
+  isDangerousInside,
   isLockedGate,
   isMarsh,
   isPool,
@@ -28,7 +30,7 @@ import {
   streamWidth,
   wayReach,
 } from './rules.ts';
-import type { Area, Edge, OsmElement, Tags } from './types.ts';
+import type { Area, Edge, Hazard, OsmElement, Tags } from './types.ts';
 
 /** Metres by which lines and outlines may move to save corners. */
 export const TOLERANCE = 2.5;
@@ -60,6 +62,8 @@ export interface Found {
   schools: Vec2[];
   /** Cliffs, walls, weirs, bridges, steps: nobody waits close to them. */
   edges: Edge[];
+  /** The same for the ground inside of a dam or a slope. */
+  hazards: Hazard[];
   houses: Array<{ area: Area; h: number }>;
   /** With the same area object as in the lists above. */
   places: Array<{ tags: Tags; at: Vec2 | Area }>;
@@ -86,6 +90,7 @@ export async function sortOut(elements: readonly OsmElement[], project: Projecto
     yards: new Set(),
     schools: [],
     edges: [],
+    hazards: [],
     houses: [],
     places: [],
   };
@@ -127,6 +132,10 @@ export async function sortOut(elements: readonly OsmElement[], project: Projecto
     for (const whole of areasOf(element, project, frame)) {
       if (reach && element.type === 'relation')
         for (const ring of [whole.outer, ...whole.holes]) found.edges.push({ line: [...ring, ring[0]!], reach });
+      if (isDangerousInside(tags)) {
+        const area = trimmed(whole, frame, EDGE_TOLERANCE_M, SMALLEST_HOLE_M2);
+        if (area) found.hazards.push({ area, reach });
+      }
       if (isBuilding(tags)) {
         found.houses.push({ area: whole, h: buildingHeight(tags, areaOf(whole)) });
         noteUse(found, tags, whole);

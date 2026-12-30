@@ -4,6 +4,8 @@
  *   node tools/parade-iphone.mjs --pack Mirabrilla.app "garden|encounter"    puts a new JavaScript bundle into a finished app and signs it again
  *   node tools/parade-iphone.mjs --play Mirabrilla.app                       installs it on a simulator and takes the pictures
  * What the app shows and in which order: apps/mobile/src/debug/parade.ts
+ * The simulator draws on the processor: a 3D scene takes six to eleven minutes, so four of them fit into one look. Screens of paper take seconds
+ * ("without 3D: ..." leaves the picture behind them out as well).
  */
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -98,7 +100,7 @@ function watch({ phone, id, name, photo }) {
       if (!news) return;
       if (news.kind === 'begins') missing = new Set(news.names);
       if (news.kind === 'waits')
-        said.push(`✘ ${news.name}: not ready after four minutes, still waits for ${news.words || 'the camera'}`);
+        said.push(`✘ ${news.name}: not ready in time, still waits for ${news.words || 'the camera'}`);
       if (news.kind === 'stumbles') said.push(`✘ ${news.name}: ${news.words}`);
       if (news.kind === 'photo') {
         photo(news.name);

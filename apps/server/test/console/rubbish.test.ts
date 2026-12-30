@@ -247,38 +247,46 @@ describe('how often somebody may ask', () => {
     return Number.POSITIVE_INFINITY;
   }
 
-  it('is counted for each session and each kind of request', () =>
-    office(
-      async (strict) => {
-        const [ada, ben] = [await colleague(strict, 'support'), await colleague(strict, 'support')];
-        const family = await strict.parent();
-        const params = { id: family.id };
-        const by = ({ phone }: Colleague) => ({
-          find: () => phone.call('GET /admin/api/players', { query: { query: 'otter' } }),
-          open: () => phone.call('GET /admin/api/players/:id', { params }),
-          give: () =>
-            phone.call('POST /admin/api/players/:id/grant', { params, body: { grants: [good()], reason: REASON } }),
-          pause: () =>
-            phone.call('POST /admin/api/players/:id/suspend', { params, body: { suspended: false, reason: REASON } }),
-          settle: () => phone.call('POST /admin/api/risk/:id', { params, body: { decision: 'clear', note: REASON } }),
-          refund: () =>
-            phone.call('POST /admin/api/orders/:id/refund', { params: { id: randomUUID() }, body: { reason: REASON } }),
-        });
-        const asks = by(ada);
-        expect(await until429(strict, asks.find)).toBe(120);
-        strict.clock.advance(MINUTE);
-        expect((await asks.find()).status).toBe(200);
-        // slowly enough for the limit that every session has, so that only the own one of this route is left
-        expect(await until429(strict, asks.open, 500)).toBe(300);
-        for (const ask of [asks.give, asks.pause, asks.settle, asks.refund])
-          expect(await until429(strict, ask, 500)).toBe(60);
-        // somebody else at another desk notices nothing of it
-        for (const ask of Object.values(by(ben))) expect([200, 404]).toContain((await ask()).status);
-        strict.clock.advance(HOUR);
-        for (const ask of Object.values(asks)) expect([200, 404]).toContain((await ask()).status);
-      },
-      { RATE_LIMIT_SCALE: '1' },
-    ));
+  it(
+    'is counted for each session and each kind of request',
+    () =>
+      office(
+        async (strict) => {
+          const [ada, ben] = [await colleague(strict, 'support'), await colleague(strict, 'support')];
+          const family = await strict.parent();
+          const params = { id: family.id };
+          const by = ({ phone }: Colleague) => ({
+            find: () => phone.call('GET /admin/api/players', { query: { query: 'otter' } }),
+            open: () => phone.call('GET /admin/api/players/:id', { params }),
+            give: () =>
+              phone.call('POST /admin/api/players/:id/grant', { params, body: { grants: [good()], reason: REASON } }),
+            pause: () =>
+              phone.call('POST /admin/api/players/:id/suspend', { params, body: { suspended: false, reason: REASON } }),
+            settle: () => phone.call('POST /admin/api/risk/:id', { params, body: { decision: 'clear', note: REASON } }),
+            refund: () =>
+              phone.call('POST /admin/api/orders/:id/refund', {
+                params: { id: randomUUID() },
+                body: { reason: REASON },
+              }),
+          });
+          const asks = by(ada);
+          expect(await until429(strict, asks.find)).toBe(120);
+          strict.clock.advance(MINUTE);
+          expect((await asks.find()).status).toBe(200);
+          // slowly enough for the limit that every session has, so that only the own one of this route is left
+          expect(await until429(strict, asks.open, 500)).toBe(300);
+          for (const ask of [asks.give, asks.pause, asks.settle, asks.refund])
+            expect(await until429(strict, ask, 500)).toBe(60);
+          // somebody else at another desk notices nothing of it
+          for (const ask of Object.values(by(ben))) expect([200, 404]).toContain((await ask()).status);
+          strict.clock.advance(HOUR);
+          for (const ask of Object.values(asks)) expect([200, 404]).toContain((await ask()).status);
+        },
+        { RATE_LIMIT_SCALE: '1' },
+      ),
+    // seven hundred signed requests
+    60_000,
+  );
 });
 
 it('leaves nothing of what somebody has typed in the lines of the server', () => {

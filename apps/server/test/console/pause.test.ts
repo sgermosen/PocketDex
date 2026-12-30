@@ -205,6 +205,19 @@ describe('when somebody else got into an account', () => {
     expect((await back.call('GET /v1/player')).status).toBe(200);
   });
 
+  it('a code that was asked for just before the pause does not come after it', async () => {
+    const parent = await confirmed();
+    const kid = await world.kid(parent);
+    const { families, players } = world.services;
+    // the server knows this session already, and then the pause is quicker
+    const { familyId } = await players.read(world.db, parent.id);
+    const session = { playerId: parent.id, familyId } as Parameters<typeof families.invite>[0];
+    await pause(parent, 'takenOver');
+    await expect(families.invite(session)).rejects.toMatchObject({ code: 'suspended' });
+    await expect(families.pairCode(session, kid.id)).rejects.toMatchObject({ code: 'suspended' });
+    expect(await world.db.query('SELECT 1 FROM pair_codes WHERE family_id = $1', [familyId])).toEqual([]);
+  });
+
   it('a child loses only its phones, and nobody has to choose a new password', async () => {
     const parent = await confirmed();
     const kid = await world.kid(parent);

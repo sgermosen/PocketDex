@@ -56,6 +56,8 @@ A of T-119 (`HIGH_SAMPLING_RATE_SENSORS`) disappears, because nobody needs it.
 ## Where it stands
 **Built on 30 December 2026, 12:00 UTC, looked at and repaired at 12:20. What is missing is the native build and the finger.** A build that was sent before 12:20 has the older Kotlin and loses metres when it is busy. Next step: a commit message with `[native]`, then `npm run look -- finger`.
 
+**(12:46 UTC, the lead)** The first native build with the module is green on Android (run 52746772567, code of 12:08, before the repairs of the Kotlin), and `native-privacy` found no new permission in the finished app: fourteen as before, none for sensors. The thirteenth try of the finger plays with it and with the repaired TypeScript. The next `[native]` brings the repaired Kotlin; it is sent as soon as the iPhone half of the first one has ended.
+
 **(12:09 UTC, the lead)** The native build is on its way. `pushes()` in `tools/finger/phone.ts` looks for `package=game.` and `package=expo.` as well now, so the log of the finger will say how often we listen. The finger follows as soon as the build is there.
 
 **What is there**
@@ -89,9 +91,11 @@ A of T-119 (`HIGH_SAMPLING_RATE_SENSORS`) disappears, because nobody needs it.
 | metres, busy for 3 of every 10 seconds: before, now | 60, 99 % | 60, 99 % | 60, 100 % | 60, 100 % | 78 to 100, 100 % |
 | metres, busy for 6 of every 10 seconds: before, now | 30, 99 % | 31, 100 % | 30, 100 % | 31, 100 % | 29 to 36, 100 % |
 
+In the browser on GitHub (12:15 to 12:35 UTC): `outing` 12 of 12, and the whole first day; 56 steps are 31 m, and the app says 31 m.
+
 **What the next one should look at first**
 1. `tools/native-privacy.mjs` in the native build: no new permission (second box above, its other half)
 2. In the log of the finger, the last pushes: `ts` 0.04 apart instead of 0.2. In *Previous Registrations*, the line with `samplingPeriod=40000us batchingPeriod=500000us` is ours. Look for these numbers and not for a name: Android writes down the class that listens, and the finished app has short names for its classes (R8), so
-   `package=game.motion.MotionModule` may read like `package=a1.b`, and `pushes()` in `tools/finger/phone.ts` (T-265) may leave it out. If `samplingPeriod=200000us` is there for the accelerometer instead, the library was taken: then `Motion` is missing in the app or Android has refused
+   `package=game.motion.MotionModule` may read like `package=a1.b`. `pushes()` in `tools/finger/phone.ts` recognises us by the number of the app since 12:46 UTC. If `samplingPeriod=200000us` is there for the accelerometer instead, the library was taken: then `Motion` is missing in the app or Android has refused
 3. The metres of the walk on the globe: at least 95 of 100 of what the legs walked, also on this slow machine, and no *You are hurrying* on the way. Then the picture of the globe while the phone is turned: no jerks, north stays north
 4. The app goes away and comes back in the middle of the walk, and is ended: no crash in a thread called `game.motion`

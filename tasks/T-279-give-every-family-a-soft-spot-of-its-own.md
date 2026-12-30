@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: L
 area: content
-status: taken
-since: 2026-12-30 10:25
-by: 2026-12-30-a
+status: done
 needs: []
 files: [packages/core/src/chart.ts, packages/core/src/content-types.ts, packages/core/src/rules/encounters.ts, packages/core/test/chart.test.ts, packages/core/test/encounters.test.ts, packages/content/src/define.ts, packages/content/src/translate.ts, packages/content/src/validate.ts, packages/content/src/realms/cozy-hollow.ts, packages/content/src/es/cozy-hollow.ts, apps/mobile/src/features/encounter/beats.ts, apps/mobile/src/features/encounter/wick.ts, apps/mobile/src/features/album/SpeciesScreen.tsx, apps/admin/src/pages/content/creature.tsx, docs/GAME_DESIGN.md, docs/guides/ADD_A_CREATURE.md]
 verify: npx vitest run --project core chart encounters && npm run content:check && npm run simulate
@@ -89,3 +87,4 @@ After this task every Brumigo of Cozy Hollow, the globe that everybody sees firs
 - **New tests:** no later form of any globe has feeling and ribbon of the form before it, and in every globe every charm is needed by one to five (`packages/content/test/validate.test.ts`); a little one who drums on the longest reason, in Spanish on the smallest phone with a treat on the table; the voice reads the own reason, as a hint and as an answer; letters of 1.3 and 2 words, now with the longest reason and
   the face measured (`e2e/encounter.spec.ts`); the page in the album with the largest letters and the longest word (`e2e/album.spec.ts`)
 - **Known, and left as it is:** with letters of 2 words, five charms and 320 x 568 points Wick's bubble shows the first line of the longest reason, and the rest comes by pulling. That is how T-033 built the bubble, and the friend keeps its face
+- **Green at the end:** all 42 browser tests of `album` and `encounter` on GitHub, simulate with all targets, content check, types and biome of the files, the unit tests of the parts touched

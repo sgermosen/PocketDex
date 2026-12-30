@@ -111,6 +111,25 @@ describe('a town without hills', () => {
   });
 });
 
+describe('a village in the mountains', () => {
+  it('keeps its streets when a sledge run goes round it on a forest road', async () => {
+    const around = (tags: Tags): Village =>
+      village()
+        .way({ highway: 'track', ...tags }, [1000, 1000], [1600, 1000], [1600, 1500], [1000, 1500], [1000, 1000])
+        .way({ highway: 'residential' }, [1000, 1200], [1500, 1200]);
+    const pack = await convert(around({ 'piste:type': 'sled' }));
+    expect(pack.roads).toEqual((await convert(around({}))).roads);
+    expect(pack.roads.map(({ c }) => c).sort()).toEqual(['path', 'street']);
+    expect(depth(pack.quiet, 1300, 1005)).toBeGreaterThan(0);
+    expect(depth(pack.quiet, 1300, 1200)).toBeLessThan(0);
+    // a slope that is drawn as an area is closed
+    const slope = village()
+      .field({ 'piste:type': 'downhill', area: 'yes' }, [1000, 1000], 600, 500)
+      .way({ highway: 'residential' }, [900, 1200], [1500, 1200]);
+    expect((await convert(slope)).roads.map(({ c }) => c).sort()).toEqual(['major', 'street']);
+  });
+});
+
 describe('how far away nobody waits', () => {
   it.each<[Tags, number]>([
     [{ natural: 'cliff' }, 10],
@@ -137,6 +156,14 @@ describe('how far away nobody waits', () => {
     [{ highway: 'residential' }, 0],
     [{ barrier: 'wall', height: '3' }, 0],
     [{ natural: 'ridge' }, 0],
+    // how far it goes down, in the units of other people
+    [{ natural: 'cliff', height: '-8' }, 10],
+    [{ barrier: 'retaining_wall', height: '40 cm' }, 0],
+    [{ barrier: 'retaining_wall', height: '6 ft' }, 6],
+    // it comes out of the ground here
+    [{ amenity: 'parking_entrance', level: '-1' }, 6],
+    [{ natural: 'cave_entrance', location: 'underground' }, 10],
+    [{ barrier: 'retaining_wall', level: '-1' }, 0],
   ])('%o: %i metres', (tags, reach) => expect(dangerReach(tags)).toBe(reach));
 
   it.each<[Tags, number]>([
@@ -190,6 +217,90 @@ describe('the circles of an edge', () => {
     // the last side of the dam, and that of the pier, back to where they began
     expect(depth(quiet, 991, 1020)).toBeGreaterThan(0);
     expect(depth(quiet, 1995, 2020)).toBeGreaterThan(0);
+  });
+
+  it.each<[string, Tags]>([
+    ['a dam with both of its slopes', { waterway: 'dam' }],
+    ['a rock', { natural: 'cliff', area: 'yes' }],
+    ['falling stones', { hazard: 'falling_rocks' }],
+    ['a breakwater', { man_made: 'breakwater' }],
+  ])('fill the inside of %s, and the path through the middle stays', async (_, tags) => {
+    const [x, y, wide, high] = [1000, 1000, 300, 90];
+    const pack = await convert(
+      village()
+        .field(tags, [x, y], wide, high)
+        .way({ highway: 'residential' }, [900, 900], [900, 1045])
+        .way({ highway: 'footway' }, [900, 1045], [1400, 1045]),
+    );
+    for (let dx = 0; dx <= wide; dx += 3)
+      for (let dy = 0; dy <= high; dy += 3)
+        expect(depth(pack.quiet, x + dx, y + dy), `${dx}, ${dy}`).toBeGreaterThan(0);
+    for (const [px, py] of [
+      [x - 16, y + 45],
+      [x + wide + 16, y + 45],
+      [x + 150, y + high + 16],
+    ] as const)
+      expect(depth(pack.quiet, px, py)).toBeLessThan(0);
+    expect(pack.roads.some(({ c, p }) => c === 'path' && Math.max(...p) >= 1400)).toBe(true);
+  });
+
+  it('cost little for a whole mountainside where stones fall: big ones lie in its middle', async () => {
+    const corners = Array.from({ length: 401 }, (_, i): [number, number] => {
+      const [turn, r] = [(i / 400) * 2 * Math.PI, 1500 + 60 * Math.sin(i / 3)];
+      return i === 400 ? [4500, 3000] : [3000 + Math.cos(turn) * r, 3000 + Math.sin(turn) * r];
+    });
+    const { quiet } = await convert(village().way({ hazard: 'falling_rocks' }, ...corners));
+    // one metre after the other would be sixty thousand
+    expect(quiet!.length).toBeLessThan(4_000);
+    for (let r = 0; r < 1400; r += 37)
+      expect(depth(quiet, 3000 + r * Math.cos(r), 3000 + r * Math.sin(r))).toBeGreaterThan(0);
+  });
+
+  it('fill a relation around its island, and nothing on top of a hill with cliffs all around', async () => {
+    const ring = (x: number, y: number, size: number): Array<[number, number]> => [
+      [x, y],
+      [x + size, y],
+      [x + size, y + size],
+      [x, y + size],
+      [x, y],
+    ];
+    const dam = await convert(
+      village().multipolygon({ waterway: 'dam' }, [
+        { role: 'outer', points: ring(1000, 1000, 200) },
+        { role: 'inner', points: ring(1060, 1060, 80) },
+      ]),
+    );
+    expect(depth(dam.quiet, 1030, 1100)).toBeGreaterThan(0);
+    expect(depth(dam.quiet, 1100, 1100)).toBeLessThan(0);
+    const hill = await convert(village().way({ natural: 'cliff' }, ...ring(1000, 1000, 200)));
+    expect(depth(hill.quiet, 1100, 1100)).toBeLessThan(0);
+    expect(depth(hill.quiet, 1100, 1192)).toBeGreaterThan(0);
+  });
+
+  it('meet at the seam when a cliff goes from one square into the next', async () => {
+    const next = tileAt(2041, 2050);
+    const w = tile.width;
+    const inTile = (t: typeof tile, left: number): Promise<AtlasPack> =>
+      convertOsm(
+        t,
+        new Village(t).way({ natural: 'cliff' }, [left - 300, 800], [left - 4, 830], [left + 280, 790]).elements,
+        {
+          now: 5,
+        },
+      );
+    const [here, there] = [await inTile(tile, w), await inTile(next, 0)];
+    const edge = [
+      { x: -300, y: 800 },
+      { x: -4, y: 830 },
+      { x: 280, y: 790 },
+    ];
+    for (let x = -40; x <= 40; x++) {
+      for (let y = 800; y < 850; y++) {
+        if (distanceToLine({ x, y }, edge) >= 10) continue;
+        // each square knows it for its own ground, whoever has only one of them too
+        expect(x < 0 ? depth(here.quiet, w + x, y) : depth(there.quiet, x, y), `${x}, ${y}`).toBeGreaterThan(0);
+      }
+    }
   });
 
   it('are in both squares when they touch the seam, and in no other', async () => {

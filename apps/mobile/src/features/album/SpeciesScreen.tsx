@@ -345,7 +345,7 @@ function OwnSpot({
         </Words>
         <View style={styles.only}>
           <Icon name="heart" size={20} />
-          <Words kind="label" color="soft" align={align} style={below ? styles.whose : styles.words}>
+          <Words kind="label" color="soft" style={below ? styles.whose : styles.words}>
             {t('album.species.ownSpot', { name: species.name })}
           </Words>
         </View>

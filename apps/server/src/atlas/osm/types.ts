@@ -12,6 +12,12 @@ export interface Edge {
   reach: number;
 }
 
+/** A slope, a dam, a field of falling stones: nobody waits in the middle of it either. */
+export interface Hazard {
+  area: Area;
+  reach: number;
+}
+
 /** The parts of an Overpass reply ("out geom") that are used here. */
 export type Tags = Readonly<Record<string, string | undefined>>;
 

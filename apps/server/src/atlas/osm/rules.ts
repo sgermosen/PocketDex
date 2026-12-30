@@ -154,10 +154,17 @@ export const CLOSED_GROUND: Readonly<Record<string, string | true>> = {
 };
 const closedGround = Object.entries(CLOSED_GROUND);
 
+/** On a road these words tell what happens on it. The ground in the middle of a round way through the woods is as good as any other. */
+const ABOUT_THE_WAY: readonly string[] = ['hazard', 'natural', 'piste:type', 'sport'];
+const isWay = (tags: Tags): boolean => Boolean(tags.highway) && tags.highway !== 'raceway' && tags.area !== 'yes';
+
 export function isClosedGround(tags: Tags): boolean {
   // the park above an underground car park is as good as any other
   if (tags.amenity === 'parking' && (tags.parking ?? 'surface') !== 'surface') return false;
-  return closedGround.some(([key, words]) => (words === true ? Boolean(tags[key]) : oneOf(tags[key], words)));
+  return closedGround.some(
+    ([key, words]) =>
+      (words === true ? Boolean(tags[key]) : oneOf(tags[key], words)) && !(isWay(tags) && ABOUT_THE_WAY.includes(key)),
+  );
 }
 
 /**
@@ -194,18 +201,33 @@ const dangers = Object.entries(DANGERS);
 /** Their height says how bad it is, when the map knows it. */
 const isDrop = ({ natural, barrier, man_made }: Tags): boolean =>
   oneOf(natural, 'cliff earth_bank') || barrier === 'retaining_wall' || oneOf(man_made, 'embankment cutting');
+/** They lie below the ground, but where people come out they do not. */
+const isMouth = ({ amenity, man_made, natural }: Tags): boolean =>
+  amenity === 'parking_entrance' || oneOf(man_made, 'mineshaft adit') || natural === 'cave_entrance';
 /** Below this it is a step or a bench, from here on it is as bad as a cliff. */
 const DROP_HEIGHT_M = { least: 1, high: 2 } as const;
 
 /** So many metres nobody waits near it. 0: it is no danger that the map knows. */
 export function dangerReach(tags: Tags): number {
-  if (isUnderground(tags)) return 0;
+  if (isUnderground(tags) && !isMouth(tags)) return 0;
   // closed ground, but the path along its edge is not
   const isFar = tags.landuse === 'quarry' || dangers.some(([key, { far }]) => far && oneOf(tags[key], far));
   if (!isFar && !dangers.some(([key, { near }]) => near && oneOf(tags[key], near))) return 0;
-  const height = isDrop(tags) ? metresIn(tags.height) : Number.NaN;
+  // some write down how far it goes down: -8
+  const height = isDrop(tags) ? Math.abs(metresIn(tags.height)) : Number.NaN;
   if (height < DROP_HEIGHT_M.least) return 0;
   return (Number.isNaN(height) ? isFar : height >= DROP_HEIGHT_M.high) ? AWAY_M.far : AWAY_M.near;
+}
+
+/**
+ * Is the danger everywhere in the area, and not only at its border? Many draw a dam with both of its slopes, and the path lies in the
+ * middle. The line of a cliff may be closed as well, all around a hill: then only a word says that the area is the rock itself.
+ */
+export function isDangerousInside(tags: Tags): boolean {
+  if (isWay(tags) || !dangerReach(tags)) return false;
+  if (oneOf(tags.waterway, DANGERS.waterway!.far!) || oneOf(tags.hazard, DANGERS.hazard!.far!)) return true;
+  if (oneOf(tags.man_made, 'breakwater groyne')) return true;
+  return isDrop(tags) && (tags.area === 'yes' || tags.type === 'multipolygon');
 }
 
 const isYes = (value: string | undefined): boolean => Boolean(value) && value !== 'no';
@@ -257,10 +279,10 @@ export function streamWidth(tags: Tags): number | undefined {
 export const isBuilding = (tags: Tags): boolean =>
   Boolean(tags.building) && !oneOf(tags.building, 'no roof ruins') && !isUnderground(tags);
 
-/** "3", "3,5 m" or "12'". NaN when it says nothing. */
+/** "3", "3,5 m", "40 cm", "12'" or "12 ft". NaN when it says nothing. */
 function metresIn(text = ''): number {
-  const feet = /^(\d+)'/.exec(text);
-  return feet ? Number(feet[1]) * 0.3048 : Number.parseFloat(text.replace(',', '.'));
+  const unit = /\d\s*('|ft|cm)/.exec(text)?.[1];
+  return Number.parseFloat(text.replace(',', '.')) * (unit === 'cm' ? 0.01 : unit ? 0.3048 : 1);
 }
 
 const USUAL_HEIGHT: Readonly<Record<string, number>> = {

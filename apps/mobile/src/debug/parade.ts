@@ -107,8 +107,8 @@ const awayAndBack = (): Promise<void> =>
   });
 
 const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
-/** An emulator draws on the processor: the first picture of a scene takes a minute, and nobody is in a hurry here. */
-const PATIENCE = 240_000;
+/** An emulator draws on the processor: the first picture of a scene takes a minute, on the simulator of an iPhone six. Nobody is in a hurry here. */
+const PATIENCE = Platform.OS === 'ios' ? 600_000 : 240_000;
 
 /** Small names, the same as in e2e/stage.spec.ts where the scene is the same: then both pictures can lie side by side. */
 export const PARADE: Record<string, Step> = {

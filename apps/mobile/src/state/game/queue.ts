@@ -78,6 +78,11 @@ export class CommandQueue {
     return this.entries[0]?.at;
   }
 
+  /** So late it is at least after all of this. */
+  get soonest(): number {
+    return this.entries.reduce((time, entry) => time + timeOf(entry), this.after);
+  }
+
   /** Whom the family has met on the map since the server has heard of them. */
   get claims(): PlayerState['claims'] {
     return Object.fromEntries(

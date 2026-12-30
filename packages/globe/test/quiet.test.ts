@@ -75,6 +75,28 @@ describe('a place that is not safe', () => {
     }
   });
 
+  it('is not in between when somebody comes to meet a child beside it, as at the edge of a cliff', () => {
+    // a row of circles from the west to the east, and a park on both sides of it
+    const line = Array.from({ length: 101 }, (_, i): QuietCircle => ({ x: 1500 + i * 10, y: 2000, r: 14 }));
+    const pack: AtlasPack = {
+      ...PACKS[0]!,
+      roads: [{ c: 'path', p: [1500, 1900, 2500, 1900] }],
+      parks: [[1500, 1800, 2500, 1800, 2500, 2200, 1500, 2200]],
+      water: [],
+      buildings: [],
+      spots: [],
+      quiet: line,
+    };
+    const middle = unproject(pack.origin, { x: 2000, y: 2000 });
+    const map = buildGlobeMap({ ...GLOBE, center: middle, radiusM: 300 }, [pack]);
+    for (const y of [-20, -12, -4, 4, 12, 20])
+      for (let seed = 0; seed < 100; seed++) {
+        const visitor = personalPlace(map, { x: 0, y }, seed);
+        expect(Math.sign(visitor.y), `${y} m from the edge, seed ${seed}`).toBe(Math.sign(y));
+        expect(Math.abs(visitor.y)).toBeGreaterThan(9);
+      }
+  });
+
   it('is no place for the gate or the lantern, but everybody may walk through', () => {
     expect(isDry(town, nest.pos)).toBe(true);
     expect(isDry(quiet, nest.pos)).toBe(false);

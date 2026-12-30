@@ -16,6 +16,8 @@ const APART_M = 7;
 const FORBIDDEN = 100;
 /** Somebody else stands there already. */
 const CROWDED = FORBIDDEN / 2;
+/** For every step of the way through a quiet place. As much as the whole whim, so that it decides. */
+const QUIET_STEP = 2;
 
 /**
  * First close by, then a longer way for whoever is squeezed in by houses or water, or stands in a garden. Only far away from
@@ -94,10 +96,14 @@ export function toPublicGround(ground: Ground, x: number, y: number): (Vec2 & { 
   return { x: road.x - road.uy * off, y: road.y + road.ux * off, cost: 1.5 };
 }
 
-/** Houses and water in between mean a detour; a major road in between is out of the question. */
+/**
+ * Houses and water in between mean a detour; a major road in between is out of the question. A child runs straight to whoever it sees, and a
+ * quiet place may be the edge of a cliff: whoever stands beside it meets somebody on this side, where the way out of it is shorter.
+ */
 function wayCost(ground: Ground, from: Vec2, to: Vec2): number {
   const steps = Math.ceil(distance(from, to) / 2.5);
   let cost = 0;
+  let street = false;
   let blocked = false;
   // whoever is just crossing a big road may go on to both of its sides
   let crossing = ground.onRoad(from.x, from.y, -0.5, (c) => c === 'major');
@@ -105,8 +111,9 @@ function wayCost(ground: Ground, from: Vec2, to: Vec2): number {
     const [x, y] = [from.x + ((to.x - from.x) * i) / steps, from.y + ((to.y - from.y) * i) / steps];
     if (!ground.onRoad(x, y, -0.5, (c) => c === 'major')) crossing = false;
     else if (!crossing) return FORBIDDEN;
-    if (!cost && ground.onRoad(x, y, -0.5, (c) => c === 'street')) cost = 1.5;
+    street ||= ground.onRoad(x, y, -0.5, (c) => c === 'street');
+    if (ground.isQuiet(x, y)) cost += QUIET_STEP;
     blocked ||= !ground.walkable(x, y) && hypot(x, y) < ground.radiusM;
   }
-  return cost + (blocked ? 4 : 0);
+  return cost + (street ? 1.5 : 0) + (blocked ? 4 : 0);
 }

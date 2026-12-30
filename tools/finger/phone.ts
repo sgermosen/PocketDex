@@ -103,7 +103,7 @@ export const busiest = (top: string): string =>
 const busy = (): string => busiest(ask(`top -H -b -q -n 2 -d 3 -m ${BUSIEST} -s 1 -o %CPU,CMD,NAME`));
 
 /** From everything that Android knows about its sensors: who listens to the pushes and how often, and the last pushes. */
-export function pushes(sensors: string, app: string): string[] {
+export function pushes(sensors: string, uid: string): string[] {
   const lines = sensors.split('\n').map((line) => line.trim());
   const felt: string[] = [];
   let ours = false;
@@ -111,8 +111,8 @@ export function pushes(sensors: string, app: string): string[] {
     if (/: last \d+ events$/.test(line)) ours = /accelerometer/i.test(line);
     else if (ours && /^\d+ \(/.test(line)) felt.push(line);
   }
-  // Android writes down the class that listens in place of the app: our own module (apps/mobile/modules/motion), or the library of Expo
-  const isOurs = (line: string): boolean => line.includes(app) || /package=(game|expo)\./.test(line);
+  // Android writes down the class that listens in place of the app, and a finished app has short names for its classes: only its number is sure
+  const isOurs = (line: string): boolean => /\buid= *(\d+)/.exec(line)?.[1] === uid;
   return [...lines.filter((line) => isOurs(line) && line.includes('samplingPeriod')).slice(0, 8), ...felt.slice(-12)];
 }
 
@@ -138,7 +138,8 @@ export function phone(apk: string): RealPhone {
     back: () => void adb('shell', 'input', 'keyevent', '4'),
     photo: () => execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e9 }),
     busy,
-    felt: () => pushes(ask('dumpsys sensorservice'), app),
+    felt: () =>
+      pushes(ask('dumpsys sensorservice'), /uid:(\d+)/.exec(ask(`cmd package list packages -U ${app}`))?.[1] ?? ''),
     gone: () => !isThere(5),
     // whoever listens to this phone at the moment is cut off
     copies() {
