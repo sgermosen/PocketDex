@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Browser, Locator, Page } from '@playwright/test';
+import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
 import { signUp } from './support/family.ts';
 import { complaints } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
@@ -17,6 +18,8 @@ type Language = (typeof LANGUAGES)[number];
 const LOCALE = { en: 'en-US', es: 'es-MX' };
 /** Far away from the server, so that a day is only right when it is the day of the reader. */
 const ZONE = 'Pacific/Auckland';
+/** The consent that a new yes is for. */
+const TEXT = LEGAL.en['parental-consent'].version;
 const SCREENS = { phone: SIZES.phone, small: SIZES.small, computer: { width: 1280, height: 860 } };
 
 /** A browser somewhere else, for example on a computer, which knows nothing of the game. */
@@ -215,7 +218,7 @@ for (const language of LANGUAGES) {
     const reader = await Reader.in(browser, language);
     const { page } = reader;
     // the morning of the 11th in Auckland, while a clock in Europe still shows the evening of the 10th
-    const yes = { nickname: 'Brave Marmot', at: Date.UTC(2026, 11, 10, 20), from: 'you', version: '2026-12-24' };
+    const yes = { nickname: 'Brave Marmot', at: Date.UTC(2026, 11, 10, 20), from: 'you', version: TEXT };
     const taken: unknown[] = [];
     await page.route('**/v1/auth/consent', (route) => route.fulfill({ json: yes }));
     await page.route('**/v1/auth/consent/take-back', (route) => {
@@ -287,7 +290,7 @@ for (const language of LANGUAGES) {
   }) => {
     const reader = await Reader.in(browser, language);
     const { page } = reader;
-    const yes = { nickname: 'Brave Marmot', at: Date.UTC(2026, 11, 10, 20), from: 'nobody', version: '2026-12-24' };
+    const yes = { nickname: 'Brave Marmot', at: Date.UTC(2026, 11, 10, 20), from: 'nobody', version: TEXT };
     const said: unknown[] = [];
     await page.route('**/v1/auth/consent', (route) => route.fulfill({ json: yes }));
     for (const what of ['renew', 'take-back'])
@@ -301,7 +304,7 @@ for (const language of LANGUAGES) {
     await reader.sees({ en: 'Now you decide for Brave Marmot', es: 'Ahora decides tú por Brave Marmot' }[language]);
     await expect(page.getByRole('link', { name: words.read })).toHaveAttribute(
       'href',
-      new RegExp(`${language === 'es' ? '/es' : '[^s]'}/consent/2026-12-24$`),
+      new RegExp(`${language === 'es' ? '/es' : '[^s]'}/consent/${TEXT}$`),
     );
     await expect(reader.button(words.playsOn)).toBeEnabled();
     await reader.picture('new-yes');
@@ -311,7 +314,7 @@ for (const language of LANGUAGES) {
       { en: 'Thank you! Brave Marmot plays on.', es: '¡Gracias! Brave Marmot sigue jugando.' }[language],
     );
     await expect(page.getByRole('link')).toHaveCount(0);
-    expect(said).toEqual([['renew', { token, version: '2026-12-24' }]]);
+    expect(said).toEqual([['renew', { token, version: TEXT }]]);
     await reader.picture('new-yes-done');
 
     await reader.open(SECOND_LETTER);
@@ -409,7 +412,7 @@ test('in the dark, with nothing but a keyboard, and with another letter in the s
   const { page } = reader;
   await page.route('**/v1/auth/consent', (route) =>
     route.fulfill({
-      json: { nickname: 'Brave Marmot', at: Date.UTC(2026, 11, 11), from: 'nobody', version: '2026-12-24' },
+      json: { nickname: 'Brave Marmot', at: Date.UTC(2026, 11, 11), from: 'nobody', version: TEXT },
     }),
   );
   await reader.open(SECOND_LETTER);

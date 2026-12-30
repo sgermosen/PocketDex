@@ -310,7 +310,7 @@ describe('adding a child', () => {
     nickname: 'Brave Lantern',
     ageBand: 'kid',
     avatar: DEFAULT_AVATAR,
-    consentVersion: '2026-12-24',
+    consentVersion: '2026-12-30',
   };
   const lost = new NetError('timeout', 'nobody answers', 0);
   function setUp(there: MemberInfo[] = []) {

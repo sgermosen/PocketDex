@@ -6,6 +6,7 @@ export interface Problem {
 
 export const error = (message: string): Problem => ({ level: 'error', message });
 export const warning = (message: string): Problem => ({ level: 'warning', message });
+export const percent = (share: number): string => `${Math.round(share * 100)} %`;
 
 function distance(a: string, b: string): number {
   let row = Array.from({ length: b.length + 1 }, (_, j) => j);

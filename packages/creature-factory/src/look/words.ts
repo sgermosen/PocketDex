@@ -336,6 +336,9 @@ export const LOOK: Arguments = {
   yaw: maybe.number('turn in the portrait, -18 = normal'),
   portrait: maybe.data('another moment for the sticker of the album: {"clip": "happy", "at": 0.3, "face": "happy"}'),
   height: maybe.number('height in metres, when rarity and stage give the wrong one'),
+  meant: maybe.texts(
+    'warnings that you have looked at and want like that, word for word: ["beak covers 40 % of the eye"]; they come back when their numbers change by more than a quarter',
+  ),
 };
 
 export const DEFORMER_WORDS: Record<string, { about: string; args: string; example: unknown[] }> = {

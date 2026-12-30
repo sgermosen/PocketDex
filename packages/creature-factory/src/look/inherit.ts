@@ -13,8 +13,8 @@ export function inherit(look: Look, find: (id: string) => Look | undefined, seen
   const base = find(look.extends);
   if (!base) throw new Error(`"${look.id}" extends the unknown recipe "${look.extends}"`);
   const { extends: from, parts = [], ...changes } = look;
-  // the level of detail belongs to one recipe
-  const { parts: old, detail: _detail, ...rest } = inherit(base, find, [...seen, from as string]);
+  // the level of detail and what somebody has decided about the warnings belong to one recipe
+  const { parts: old, detail: _detail, meant: _meant, ...rest } = inherit(base, find, [...seen, from as string]);
   return { ...(merge(rest, changes) as unknown as Look), parts: mergeParts(old, parts) };
 }
 

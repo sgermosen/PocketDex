@@ -1,9 +1,11 @@
 /** A yes counts only for a text that exists in docs/legal, in both languages. */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { BALANCE } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { projectRoot } from '../../src/config.ts';
+import { PROOF_YEARS } from '../../src/services/consent-proofs.ts';
 import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
 import { UNCONFIRMED_DAYS } from '../../src/services/farewell.ts';
 import type { World } from '../support/world.ts';
@@ -31,6 +33,17 @@ describe.each(['en', 'es'])('the consent texts in %s', (language) => {
     const day = new RegExp(`(after|a los|después de) ${UNCONFIRMED_DAYS} (days|días)`);
     for (const file of ['parental-consent.md', 'privacy-notice.md']) expect(text(file), file).toMatch(day);
     expect(createTranslator(language)('account.letter.forgets')).toMatch(day);
+  });
+
+  it('name the years of the proof, and the day after which only the day is known', () => {
+    const years = new RegExp(
+      `(for|durante) ${PROOF_YEARS} (years|años), (only this|only this stays|solo esto|solo queda esto):`,
+    );
+    for (const file of ['privacy-notice.md', 'delete-your-account.md']) expect(text(file), file).toMatch(years);
+    const days = new RegExp(
+      `(After|A los) ${BALANCE.limits.exactTimesDays} (days we keep only the day|días guardamos solo el día)`,
+    );
+    expect(text('privacy-notice.md')).toMatch(days);
   });
 });
 

@@ -1,5 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { type Examination, examineLook, twins } from '../check/check.ts';
+import { type CheckOptions, type Examination, examineLook, twins } from '../check/check.ts';
+import type { Cost } from '../check/cost.ts';
+import { undecided } from '../check/decided.ts';
 import type { Silhouette } from '../check/likeness.ts';
 import { error, type Problem } from '../check/problem.ts';
 import { sha256, stable } from './hash.ts';
@@ -7,7 +9,7 @@ import { completeLook } from './make.ts';
 import { bundle } from './pages.ts';
 import { CACHE, FACTORY } from './paths.ts';
 import { findRecipe, type Recipe, readRecipe } from './recipes.ts';
-import type { World } from './species.ts';
+import { floats, type World } from './species.ts';
 
 const MEMORY = `${CACHE}checks.json`;
 
@@ -17,8 +19,8 @@ interface Remembered extends Examination {
 }
 
 /**
- * The checker with all that the repository knows: relatives, colours on the cards, outlines of the others.
- * Results are remembered, because building the geometry of 400 recipes takes a minute.
+ * The checker with all that the repository knows: relatives, colours on the cards, feelings, outlines of the others.
+ * Results are remembered, because building and moving the geometry of 450 recipes takes two minutes.
  */
 export class Examiner {
   readonly #world: World;
@@ -47,29 +49,35 @@ export class Examiner {
     return attempt(() => this.#look(recipe));
   }
 
-  /** All problems, also those that only show next to the others: remember them first. */
+  /** All problems that nobody has decided about, also those that only show next to the others: remember them first. */
   examine(recipe: Recipe): Problem[] {
     const { id, kind } = recipe;
     try {
       const { problems, silhouette } = this.#look(recipe);
-      return silhouette && kind === 'creatures'
-        ? [...problems, ...twins(id, silhouette, this.#strangers(id, readRecipe(recipe).extends))]
-        : problems;
+      const { extends: base, meant } = readRecipe(recipe);
+      const alike = silhouette && kind === 'creatures' ? twins(id, silhouette, this.#strangers(id, base)) : [];
+      return undecided([...problems, ...alike], meant);
     } catch (problem) {
       return [error((problem as Error).message)];
     }
   }
 
+  /** Known for every recipe that can be built. */
+  costOf(recipe: Recipe): Cost | undefined {
+    return this.remember(recipe)?.cost;
+  }
+
   #look(recipe: Recipe): Remembered {
     const { id, kind } = recipe;
     const json = readRecipe(recipe);
-    const tint = this.#world.species.get(id)?.tint;
+    const { tint, mood, trick } = this.#world.species.get(id) ?? {};
+    const facts: CheckOptions = { kind, tint, mood, trick, onWater: floats(id, this.#world) };
     // the relatives are part of the key, a missing one is found by the checker
     const base = json.extends ? stable(attempt(() => completeLook(recipe))) : '';
-    const key = sha256(this.#version + stable([json, kind, tint]) + base);
+    const key = sha256(this.#version + stable([json, facts]) + base);
     let result = this.#known.get(id);
     if (result?.key !== key) {
-      result = { key, ...examineLook(json, id, { kind, tint, find: (name) => readRecipe(findRecipe(name)) }) };
+      result = { key, ...examineLook(json, id, { ...facts, find: (name) => readRecipe(findRecipe(name)) }) };
       this.#known.set(id, result);
     }
     return result;

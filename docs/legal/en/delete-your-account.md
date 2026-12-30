@@ -21,8 +21,8 @@ You changed your mind? Until that day: log in and choose **Keep my account**.
 
 **Only one child:** Account → the child → Delete. This happens at once.
 
-**Two grown-ups in the family?** Then only your own part is deleted. The others keep everything, as long as one of them has confirmed the email address. The last grown-up
-takes the whole family along.
+**Two grown-ups in the family?** Then only your own part is deleted. The others keep everything, as long as one of them has confirmed the email address. Had you said yes for a
+child? Then we ask the grown-up who stays whether the child may play on. The last grown-up takes the whole family along.
 
 ## Without the app
 
@@ -40,6 +40,7 @@ email: write to us.
 | Data | What happens |
 |---|---|
 | Email address, password, family name, profiles, saved games, activity, friends, gifts, trades, phones | Deleted within 30 days, also from the encrypted safety copies |
+| Proof of your yes for a child | Goes with the child's profile. Then, for 3 years, only this stays: a code made from your address that nobody can turn back, which text, when the yes was said and when it ended. Nothing about your child |
 | Receipts of purchases | We keep the date, the price and the number of the payment for {{RECEIPT_YEARS}} years, because the tax law wants it. They lose every link to your family |
 | Technical logs with a shortened internet address | Deleted after 7 days |
 | Numbers about everybody together, for example "metres of all players in one day" | Stay. They say nothing about a person |

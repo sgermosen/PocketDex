@@ -34,6 +34,8 @@ The whole notice: {{WEBSITE}}/privacy
 
 **Button: This is my address. I want to add a child** → {link}
 
+*For whoever was invited the button says "This is my address, and I know this family". The page behind it asks the same before anything is confirmed.*
+
 The button works for {hours} hours. If you do nothing, we delete this email address after 14 days and do not write again.
 
 {{OPERATOR_NAME}}, {{OPERATOR_ADDRESS}}, {{OPERATOR_PHONE}}, {{PRIVACY_EMAIL}}

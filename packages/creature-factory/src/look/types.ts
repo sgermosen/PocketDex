@@ -188,4 +188,6 @@ export interface Look {
   portrait?: { clip?: string; at?: number; face?: string };
   /** Height in metres in the world, overrides the size that follows from rarity and stage. */
   height?: number;
+  /** Warnings of the checker that are right as they are, word for word. */
+  meant?: string[];
 }

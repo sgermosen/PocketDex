@@ -6,9 +6,9 @@ import type { Grant } from '../content-types.ts';
 import type { Engine } from '../engine.ts';
 import { fail, need } from '../errors.ts';
 import { FRESH_QUESTS_FLAG } from '../flags.ts';
+import type { Outing } from '../state.ts';
 import { MINUTE } from '../time.ts';
 import { leaveEncounter } from './encounters.ts';
-import type { Outing } from '../state.ts';
 import { finite, minutesUsedUp, quietNow, sunCovered } from './guards.ts';
 import { putUpQuests } from './quest-board.ts';
 

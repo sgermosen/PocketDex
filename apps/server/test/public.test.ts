@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import brand from '../../../brand.json' with { type: 'json' };
 import { createAtlasService, packFolder } from '../src/atlas/index.ts';
 import { LINK_TEXTS } from '../src/routes/link-texts.ts';
+import { CONSENT_VERSIONS } from '../src/services/consent-versions.ts';
 import type { OpenPage } from './support/page.ts';
 import { openPage } from './support/page.ts';
 import type { World } from './support/world.ts';
@@ -226,7 +227,7 @@ describe('region packs', () => {
 });
 
 /** What the server answers when the page of the second letter asks what it is about. */
-const YES = { nickname: 'Brave Marmot', at: Date.UTC(2027, 2, 10, 12), version: '2026-12-24' };
+const YES = { nickname: 'Brave Marmot', at: Date.UTC(2027, 2, 10, 12), version: CONSENT_VERSIONS[0] };
 
 describe('web pages', () => {
   const kinds = ['verify', 'reset', 'consent', 'leave'] as const;

@@ -1,3 +1,4 @@
+import { describeCost } from '../check/cost.ts';
 import { Examiner } from './examine.ts';
 import { allRecipes, findRecipe } from './recipes.ts';
 import { loadWorld } from './species.ts';
@@ -23,7 +24,8 @@ export async function check(names: readonly string[]): Promise<number> {
     for (const { message } of errors) console.log(`ERROR   ${recipe.id}: ${message}`);
     if (!names.length) continue;
     for (const { level, message } of problems) if (level !== 'error') console.log(`warning ${recipe.id}: ${message}`);
-    if (!errors.length) console.log(`ok      ${recipe.id}`);
+    const cost = examiner.costOf(recipe);
+    if (!errors.length) console.log(`ok      ${recipe.id}${cost ? `: ${describeCost(cost)}` : ''}`);
   }
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
   console.log(`${names.length || all.length} recipes, ${broken} broken, ${warnings} warnings (${seconds} s)`);

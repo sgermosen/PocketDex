@@ -315,15 +315,23 @@ function planShine(glass: readonly Piece[], sheet: Sheet): Pending[] {
   });
 }
 
-/** Where eyes and mouths lie, without painting them: for the checker. */
-export function facePatches(assembly: Assembly, color: ColorLookup): { role: string; patch: Patch }[] {
+/** An eye or a mouth, and the part on which it lies. */
+export interface Feature {
+  role: 'eye' | 'mouth';
+  patch: Patch;
+  host: Piece;
+}
+
+/** Where eyes and mouths lie and where the skin is sprayed around them, without painting anything: for the checker. */
+export function planFaces(assembly: Assembly, color: ColorLookup): { features: Feature[]; brushes: Airbrush[] } {
   const { face, faces = [] } = assembly.look;
-  return [...(face ? [face] : []), ...faces].flatMap((f) =>
-    (planFace(assembly, f, color, new Sheet(), ['open']).faces.get('open') ?? []).map(({ role = '', patch }) => ({
-      role,
-      patch,
-    })),
-  );
+  const plans = [...(face ? [face] : []), ...faces].map((f) => planFace(assembly, f, color, new Sheet(), ['open']));
+  return {
+    features: plans.flatMap((plan) =>
+      (plan.faces.get('open') ?? []).flatMap(({ role, patch, host }) => (role ? [{ role, patch, host }] : [])),
+    ),
+    brushes: plans.flatMap((plan) => plan.brushes),
+  };
 }
 
 export function bakeFace(

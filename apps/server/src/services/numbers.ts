@@ -171,10 +171,7 @@ export class AdminNumbers {
     return { together, campfire, metersPerMinute, metersPerMinuteBefore: before.metersPerMinute, weekSix };
   }
 
-  private async outings(
-    from: string,
-    to: string,
-  ): Promise<Pick<Charter, 'together' | 'campfire' | 'metersPerMinute'>> {
+  private async outings(from: string, to: string): Promise<Pick<Charter, 'together' | 'campfire' | 'metersPerMinute'>> {
     const { db } = this.base;
     const [sums] = await db.query<{
       ended: number;

@@ -1,33 +1,16 @@
 import type { Assembly, Piece } from '../assemble.ts';
-
-import { boundsOf, type Patch } from '../geometry/patch.ts';
+import type { Patch } from '../geometry/patch.ts';
+import { nameOf } from './parts.ts';
 import { type Problem, warning } from './problem.ts';
-import { DepthView } from './raster.ts';
+import { lookAt } from './raster.ts';
 
 /**
- * Finds the mistakes people make when they place parts by numbers: parts nobody can see, parts that float,
- * eyes behind a beard, limbs that turn around the wrong point.
+ * Finds the mistakes people make when they place parts by numbers: parts nobody can see, parts that float, limbs that turn
+ * around the wrong point.
  */
-export function inspect(assembly: Assembly, face: readonly { role: string; patch: Patch }[]): Problem[] {
+export function inspect(assembly: Assembly, onWater: boolean): Problem[] {
   const solid = assembly.pieces.filter((p) => p.finish.alpha === undefined);
-  return [
-    ...hidden(solid),
-    ...covered(solid, face, assembly.look.yaw ?? -18),
-    ...overTheEdge(face),
-    ...floating(solid),
-    ...pivots(assembly),
-    ...ground(assembly),
-  ];
-}
-
-const percent = (share: number): string => `${Math.round(share * 100)} %`;
-const nameOf = (p: Piece): string =>
-  p.name && p.group && p.group !== p.name ? `${p.group}/${p.name}` : p.name || p.group || p.spec.shape || 'a part';
-
-function camera(patches: readonly Patch[], size: number, yaw: number, pitch = 0): DepthView {
-  const { centre, low, high } = boundsOf(patches);
-  const extent = Math.max(high[1] - low[1], Math.hypot(high[0] - low[0], high[2] - low[2])) * 1.04;
-  return new DepthView(size, centre, extent, yaw, pitch);
+  return [...hidden(solid), ...floating(solid), ...pivots(assembly), ...ground(assembly, onWater)];
 }
 
 /** Parts that are swallowed by others from every side. */
@@ -37,67 +20,13 @@ function hidden(solid: readonly Piece[]): Problem[] {
   const around = Array.from({ length: 6 }, (_, i): [number, number] => [i * 60, 0]);
   // from above one can look into cups and wells
   for (const [yaw, pitch] of [...around, [0, 50], [180, 50]]) {
-    const view = camera(patches, 180, yaw, pitch);
+    const view = lookAt(patches, 180, yaw, pitch);
     patches.forEach((patch, i) => view.add(patch, i));
     for (const i of view.nearest) if (i >= 0) seen.set(nameOf(solid[i]), (seen.get(nameOf(solid[i])) ?? 0) + 1);
   }
   return [...seen]
     .filter(([, pixels]) => pixels < 3)
     .map(([name]) => warning(`"${name}" is swallowed by other parts: nobody can see it`));
-}
-
-/** How much of the eyes and the mouth is behind something, from the angle of the portrait. */
-function covered(solid: readonly Piece[], face: readonly { role: string; patch: Patch }[], yaw: number): Problem[] {
-  if (!face.length || !solid.length) return [];
-  const view = camera(
-    solid.map((p) => p.patch),
-    260,
-    yaw,
-  );
-  solid.forEach((p, i) => view.add(p.patch, i));
-  const problems: Problem[] = [];
-  for (const { role, patch } of face) {
-    const { uvs } = patch;
-    // the drawing fills the middle of its patch
-    const inside = (i: number) => Math.abs(uvs[i * 2] - 0.5) < 0.34 && Math.abs(uvs[i * 2 + 1] - 0.5) < 0.34;
-    let all = 0;
-    const by = new Map<string, number>();
-    view.scan(
-      patch,
-      (pixel, depth) => {
-        all++;
-        if (view.depth[pixel] < depth + 0.03) return;
-        const name = nameOf(solid[view.nearest[pixel]]);
-        by.set(name, (by.get(name) ?? 0) + 1);
-      },
-      inside,
-    );
-    const behind = [...by.values()].reduce((a, b) => a + b, 0);
-    if (behind <= all * 0.14) continue;
-    const [name] = [...by].sort((a, b) => b[1] - a[1])[0];
-    problems.push(warning(`"${name}" covers ${percent(behind / all)} of the ${role}`));
-  }
-  return problems;
-}
-
-function overTheEdge(face: readonly { role: string; patch: Patch }[]): Problem[] {
-  return face.flatMap(({ role, patch }) => {
-    const { alpha, uvs } = patch;
-    if (!alpha) return [];
-    let [all, on] = [0, 0];
-    alpha.forEach((a, i) => {
-      if (Math.abs(uvs[i * 2] - 0.5) > 0.42 || Math.abs(uvs[i * 2 + 1] - 0.5) > 0.42) return;
-      all++;
-      on += a;
-    });
-    return on < all * 0.9
-      ? [
-          warning(
-            `the ${role} hangs over the edge of its host (${percent(on / all)} on the skin): smaller "gap" or "size"`,
-          ),
-        ]
-      : [];
-  });
 }
 
 const CELL = 0.035;
@@ -193,12 +122,14 @@ function pivots({ bones, pieces }: Assembly): Problem[] {
   });
 }
 
-function ground({ base, look, pieces }: Assembly): Problem[] {
+/** Boats lie in the water, and its surface is their zero. */
+function ground({ base, look, pieces }: Assembly, onWater: boolean): Problem[] {
   if (look.life?.float) return [];
-  if (base > 0.05) {
-    return [warning(`the model hovers ${base.toFixed(2)} above the ground: lower it, add feet or set life.float`)];
+  const [place, highest] = onWater ? ['water', 0] : ['ground', 0.05];
+  if (base > highest) {
+    return [warning(`the model hovers ${base.toFixed(2)} above the ${place}: lower it, add feet or set life.float`)];
   }
-  if (base > -0.04) return [];
+  if (onWater || base > -0.04) return [];
   const lowest = pieces.reduce((a, b) => (b.patch.bounds()[1] < a.patch.bounds()[1] ? b : a));
   return [warning(`"${nameOf(lowest)}" reaches ${(-base).toFixed(2)} below the ground: everything else will hover`)];
 }

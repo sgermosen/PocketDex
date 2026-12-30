@@ -39,7 +39,7 @@ const TEXT: Array<[text: string, ground: string]> = [
 /** Borders of fields, the ring around the focus and the lines of the charts. Charts always stand on a card. */
 const SHAPES: Array<[shape: string, ground: string]> = [
   ...on(['control-line', 'focus', 'accent'], SURFACES),
-  ...on(['chart-1', 'chart-2'], ['surface']),
+  ...on(['chart-1', 'chart-2', 'chart-quiet'], ['surface']),
 ];
 
 describe.each([

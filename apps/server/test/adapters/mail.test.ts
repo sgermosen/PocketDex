@@ -18,12 +18,14 @@ import {
   verifyEmailMail,
 } from '../../src/mail/index.ts';
 import { mailDay } from '../../src/mail/texts.ts';
+import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
 import { startMailCatcher } from './mail-catcher.ts';
 
 const LINK = 'https://play.example/account#token=abc_DEF-123&x=1';
+const version = CONSENT_VERSIONS[0];
 const all = (locale?: string): Record<string, Mail> => {
   const who = { to: 'parent@example.com', ...(locale ? { locale } : {}) };
-  const yes = { link: LINK, at: Date.UTC(2027, 0, 7), nickname: 'Brave Otter', version: '2026-12-24' };
+  const yes = { link: LINK, at: Date.UTC(2027, 0, 7), nickname: 'Brave Otter', version };
   return {
     verify: verifyEmailMail(who, { link: LINK, hours: 48 }),
     verifyInvited: verifyEmailMail(who, { link: LINK, hours: 48, invited: true }),
@@ -52,7 +54,7 @@ describe('the words of our mails', () => {
       // no pictures, no trackers, no other address than the one that we were given
       expect(mail.html).not.toMatch(/<img|<link|<script|url\(|@import/i);
       const addresses = [...mail.html!.matchAll(/https?:\/\/[^\s"<]+/g)].map(([a]) => a.replace('&amp;', '&'));
-      const more = /^verify/.test(name) ? 'privacy' : /^consent/.test(name) ? 'consent/2026-12-24' : undefined;
+      const more = /^verify/.test(name) ? 'privacy' : /^consent/.test(name) ? `consent/${version}` : undefined;
       const document = `${brand.website}${language === 'es' ? '/es' : ''}/${more}`;
       expect(new Set(addresses), name).toEqual(new Set([...(more ? [document] : []), ...(hasLink ? [LINK] : [])]));
       for (const line of mail.text.split('\n')) expect(line.length).toBeLessThanOrEqual(72);
@@ -68,6 +70,8 @@ describe('the words of our mails', () => {
     const parts = readFileSync(new URL(path, import.meta.url), 'utf8').split(/^## /m);
     return parts.find((part) => new RegExp(`^(Text|Texto) ${number}\\b`).test(part))!;
   };
+  /** A paragraph that is not for everybody begins with a note for us: "*Only for somebody who was invited:* ...". */
+  const NOT_FOR_ALL = /^\*[^*]+:\* (.+)$/;
 
   it.each(['en', 'es'])('tell parents everything before they say yes (%s)', (language) => {
     const first = flat(legal(language, 1));
@@ -92,14 +96,16 @@ describe('the words of our mails', () => {
     expect(now).toMatch(/did not make an account|No creaste ninguna cuenta/i);
   });
 
-  it.each(['en', 'es'])(
-    'ask a day later whether it was really the parent, in the words of the document (%s)',
-    (language) => {
+  it.each([
+    ['ask a day later whether it was really the parent', 3, { yours: true }, 7],
+    ['ask the other grown-up when the one who said yes has left', 4, { yours: false }, 8],
+    ['ask the other grown-up when that one cannot decide', 4, { yours: false, stillThere: true }, 8],
+  ])('%s, in the words of the document', (_, number, whose, length) => {
+    for (const language of ['en', 'es']) {
       const who = { to: 'a@example.com', locale: language };
       const [at, operator] = [Date.UTC(2027, 0, 7), 'Example Games, Mill Lane 1, 555 0100, hello@example.com'];
-      const version = '2026-12-24';
-      const letter = consentMail(who, { link: LINK, at, nickname: 'Brave Otter', version, yours: true, operator });
-      const [subject, ...document] = legal(language, 3)
+      const letter = consentMail(who, { link: LINK, at, nickname: 'Brave Otter', version, operator, ...whose });
+      const [subject, ...parts] = legal(language, number)
         .replaceAll('{nickname}', nameFor(who, 'Brave Otter'))
         .replaceAll('{date}', mailDay(at, who))
         .replaceAll('{link}', LINK)
@@ -110,15 +116,20 @@ describe('the words of our mails', () => {
         .split(/\n\n|\n(?=- )/)
         .slice(1)
         .map(flat)
-        .filter((part) => part && part !== '---');
+        .filter((part) => part && !/^\*[^*]+\*$/.test(part));
+      const document = parts.flatMap((part, i) => {
+        if (NOT_FOR_ALL.test(part)) return [];
+        const instead = NOT_FOR_ALL.exec(parts[i + 1] ?? '')?.[1];
+        return instead && 'stillThere' in whose ? [instead] : [part];
+      });
       expect(subject).toBe(`${language === 'en' ? 'Subject' : 'Asunto'}: ${letter.subject}`);
       // nothing is missing, and up to the name of the sender nothing else is said
-      expect(document).toHaveLength(7);
+      expect(document).toHaveLength(length);
       for (const part of document) expect(flat(letter.text)).toContain(part);
       const said = letter.text.slice(0, letter.text.indexOf('hello@example.com')).split('\n\n').map(flat);
       for (const part of said) expect(document.join('\n')).toContain(part);
-    },
-  );
+    }
+  });
 
   it.each(['en', 'es'])(
     'never say that a yes was the one of the reader when somebody else had said it (%s)',
@@ -138,9 +149,11 @@ describe('the words of our mails', () => {
     'warn whoever was invited before the address is confirmed, and nobody else (%s)',
     (language) => {
       const { verify, verifyInvited, reset, resetInvited } = all(language);
-      const warning = /family that is already here|familia que ya existe/;
-      for (const mail of [verifyInvited, resetInvited]) expect(flat(mail!.text)).toMatch(warning);
-      for (const mail of [verify, reset]) expect(flat(mail!.text)).not.toMatch(warning);
+      const paragraphs = legal(language, 1).split('\n\n').map(flat);
+      const [warning] = paragraphs.flatMap((part) => NOT_FOR_ALL.exec(part)?.[1] ?? []);
+      expect(warning).toMatch(/family that is already here|familia que ya existe/);
+      for (const mail of [verifyInvited, resetInvited]) expect(flat(mail!.text)).toContain(warning);
+      for (const mail of [verify, reset]) expect(flat(mail!.text)).not.toContain(warning);
       // the button says to what
       expect(flat(verifyInvited!.text)).toMatch(/I know this family: http|conozco a esta familia: http/);
     },

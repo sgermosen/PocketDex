@@ -11,26 +11,20 @@ import type { Colleague } from '../support/staff.ts';
 import { colleague } from '../support/staff.ts';
 import type { World } from '../support/world.ts';
 import { START, startWorld } from '../support/world.ts';
+import { play } from './played.ts';
 import { office } from './support.ts';
 
-interface Played {
-  meters?: number;
-  purified?: number;
-  talks?: number;
-  species?: Record<string, number>;
-}
-/** A day of a player as the sync would have written it down. */
-const play = (
-  world: World,
-  { id }: Phone,
-  day: string,
-  { meters = 0, purified = 0, talks = 0, species = {} }: Played,
-) =>
-  world.db.query(
-    'INSERT INTO player_days (player_id, day, meters, purified, talks, species) VALUES ($1, $2, $3, $4, $5, $6)',
-    [id, day, meters, purified, talks, JSON.stringify(species)],
-  );
-const nothing = { activePlayers: 0, activeFamilies: 0, newFamilies: 0, kilometres: 0, purified: 0, talks: 0 };
+/** What is counted for the charter has tests of its own: charter.test.ts. */
+const noOutings = { screenMinutes: 0, ended: 0, campfires: 0, outingsTogether: 0 };
+const nothing = {
+  activePlayers: 0,
+  activeFamilies: 0,
+  newFamilies: 0,
+  kilometres: 0,
+  purified: 0,
+  talks: 0,
+  ...noOutings,
+};
 
 describe('the numbers of two families', () => {
   const first = utcDay(START);
@@ -65,6 +59,7 @@ describe('the numbers of two families', () => {
       days: [{ ...nothing, dayKey: first, trades: 0, revenueCents: 0 }],
       totals: { players: 0, families: 0, kilometres: 0, purified: 0, revenueCents: 0 },
       playedTogetherShare: 0,
+      charter: { together: null, campfire: null, metersPerMinute: null, metersPerMinuteBefore: null, weekSix: null },
       topSpecies: [],
       rarity: Object.fromEntries(RARITIES.map((rarity) => [rarity, 0])),
     });
@@ -102,6 +97,7 @@ describe('the numbers of two families', () => {
         activeFamilies: 1,
         newFamilies: 0,
         kilometres: 2.1,
+        ...noOutings,
         purified: 4,
         talks: 2,
         trades: 0,
@@ -114,6 +110,7 @@ describe('the numbers of two families', () => {
         activeFamilies: 1,
         newFamilies: 1,
         kilometres: 5,
+        ...noOutings,
         purified: 2,
         talks: 0,
         trades: 0,
@@ -125,6 +122,7 @@ describe('the numbers of two families', () => {
         activeFamilies: 1,
         newFamilies: 0,
         kilometres: 0.1,
+        ...noOutings,
         purified: 0,
         talks: 1,
         trades: 0,
@@ -163,8 +161,8 @@ describe('the numbers of two families', () => {
     expect((await numbers()).playedTogetherShare).toBe(1);
     // two children are not enough, and neither are two grown-ups
     evening(9);
-    await play(world, dan, day(9), {});
-    await play(world, await world.kid(cleo), day(9), {});
+    await play(world, dan, day(9), { talks: 1 });
+    await play(world, await world.kid(cleo), day(9), { talks: 1 });
     // the last seven days are 3 to 9: Bo alone, and Cleo with Dan
     expect((await numbers()).playedTogetherShare).toBe(0.5);
     evening(11);

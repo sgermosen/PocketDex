@@ -51,8 +51,13 @@ export function worldHeight(species: Pick<SpeciesFacts, 'rarity' | 'stage'> | un
   return Math.round(Math.min(1.2, Math.max(0.35, height)) * 100) / 100;
 }
 
+const thing = (id: string, { realms }: World) => [...realms.values()].flatMap((r) => r.props).find((p) => p.id === id);
+
 /** Scenery is drawn in many sizes; the middle one describes it. */
-export function propHeight(id: string, { realms }: World): number {
-  const prop = [...realms.values()].flatMap((r) => r.props).find((p) => p.id === id);
+export function propHeight(id: string, world: World): number {
+  const prop = thing(id, world);
   return prop ? Math.round(((prop.size[0] + prop.size[1]) / 2) * 100) / 100 : 1;
 }
+
+/** Boats, buoys, water lilies. */
+export const floats = (id: string, world: World): boolean => thing(id, world)?.on === 'water';

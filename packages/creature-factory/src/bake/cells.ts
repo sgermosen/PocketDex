@@ -61,7 +61,10 @@ function cellOf(piece: Piece, sprays: Airbrush[]): Cell {
 }
 
 /** All pictures of a skin, and which of them belongs to a piece. */
-export function cellsOf(pieces: readonly Piece[], brushes: readonly Airbrush[]): { cells: Cell[]; of: Map<Piece, number> } {
+export function cellsOf(
+  pieces: readonly Piece[],
+  brushes: readonly Airbrush[],
+): { cells: Cell[]; of: Map<Piece, number> } {
   const cells: Cell[] = [];
   const of = new Map<Piece, number>();
   const known = new Map<string, number>();

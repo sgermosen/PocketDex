@@ -13,9 +13,11 @@ import { Segmented } from '../../ui/field.tsx';
 import { Icon } from '../../ui/icon.tsx';
 import { PageHead } from '../../ui/page.tsx';
 import { LoadView, Skeleton } from '../../ui/states.tsx';
+import { Charter } from './charter.tsx';
 import { HealthCard } from './health.tsx';
 import type { DayNumber, Figure, Period } from './numbers.ts';
 import { columnsOf, dayPlaces, figureOf, splitDays } from './numbers.ts';
+import { OutingCards } from './outings.tsx';
 import { t } from './texts.ts';
 
 type Length = keyof typeof t.periods;
@@ -56,6 +58,7 @@ export default function OverviewPage() {
 
 const WaitingGrid = () => (
   <div className="grid">
+    <Skeleton height={250} />
     <div className="grid tiles">
       {[1, 2, 3, 4].map((i) => (
         <Skeleton key={i} height={132} />
@@ -76,6 +79,7 @@ function Numbers({ data, length }: { data: AdminMetrics; length: number }) {
   const places = dayPlaces(period.days);
   return (
     <div className="grid">
+      <Charter charter={data.charter} />
       <div className="grid tiles">
         <Tile label={t.activeFamilies} figure={families} format={number} />
         <Tile label={t.newFamilies} figure={figureOf(period, 'newFamilies', 'sum')} format={number} />
@@ -115,6 +119,7 @@ function Numbers({ data, length }: { data: AdminMetrics; length: number }) {
       </div>
 
       <div className="grid columns-3">
+        <OutingCards period={period} />
         <ColumnCard period={period} name="kilometres" title={t.walkedTitle} format={kilometres} axis={short} />
         <ColumnCard period={period} name="newFamilies" title={t.newTitle} format={number} axis={short} />
         <ColumnCard period={period} name="revenueCents" title={t.revenueTitle} format={money} axis={moneyShort} />

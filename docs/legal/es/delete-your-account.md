@@ -22,7 +22,7 @@ Esta página es del juego **Mirabrilla** de **{{OPERATOR_NAME}}**. Dirección p�
 **Solo un menor:** Cuenta → el menor → Borrar. Ocurre enseguida.
 
 **¿Hay dos personas adultas en la familia?** Entonces solo se borra tu parte. Los demás lo conservan todo, siempre que uno de ellos haya confirmado su dirección de correo.
-La última persona adulta se lleva a toda la familia.
+¿Habías dicho que sí para un menor? Entonces preguntamos a la persona adulta que se queda si el menor puede seguir jugando. La última persona adulta se lleva a toda la familia.
 
 ## Sin la aplicación
 
@@ -40,6 +40,7 @@ el correo: escríbenos.
 | Datos | Qué pasa |
 |---|---|
 | Correo, contraseña, nombre de la familia, perfiles, partidas, actividad, amistades, regalos, intercambios, teléfonos | Se borran en un máximo de 30 días, también de las copias de seguridad cifradas |
+| Prueba de tu sí para un menor | Se va con el perfil del menor. Después, durante 3 años, solo queda esto: un código hecho con tu dirección que nadie puede convertir de nuevo en ella, qué texto, cuándo se dijo que sí y cuándo terminó. Nada sobre el menor |
 | Recibos de compras | Guardamos la fecha, el precio y el número del pago durante {{RECEIPT_YEARS}} años, porque lo pide la ley fiscal. Pierden toda relación con tu familia |
 | Registros técnicos con una dirección de internet recortada | Se borran a los 7 días |
 | Números de todas las personas juntas, por ejemplo «metros de todo el mundo en un día» | Se quedan. No dicen nada sobre una persona |

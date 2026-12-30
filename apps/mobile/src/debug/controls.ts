@@ -393,6 +393,12 @@ export const controls = {
   },
   /** Degrees to which fingers have turned the picture. The camera itself follows softly. */
   yaw: (): number => rig.yaw,
+  /** What stands on the stage, how far a change of scene has come, and where the camera is: a film can say itself whether something jumps. */
+  view() {
+    const { scene, phase } = director.store.getState();
+    const { position, rotation, scale } = cameraNow;
+    return { scene: scene.kind, phase, position, rotation, scale };
+  },
   /** What can be touched on stage, and where on the screen. Friends walk about: ask again before every touch. */
   touchables,
   /** What the stage has told the screens about touches since the start. */

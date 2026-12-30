@@ -35,6 +35,8 @@ El aviso completo: {{WEBSITE}}/es/privacy
 
 **Botón: Es mi dirección. Quiero añadir a un menor** → {link}
 
+*Para quien recibió una invitación, el botón dice «Es mi dirección, y conozco a esta familia». La página que se abre pregunta lo mismo antes de confirmar nada.*
+
 El botón funciona durante {hours} horas. Si no haces nada, borramos esta dirección de correo a los 14 días y no volvemos a escribirte.
 
 {{OPERATOR_NAME}}, {{OPERATOR_ADDRESS}}, {{OPERATOR_PHONE}}, {{PRIVACY_EMAIL}}

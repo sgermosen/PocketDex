@@ -119,6 +119,10 @@ it.each([
   ['es', 'legal/es/community-rules.md', /^En el juego no hay chat[^#]*/],
   ['en', 'legal/en/privacy-for-children.md', /"Friends can [^"]*"/],
   ['es', 'legal/es/privacy-for-children.md', /«Tus amistades [^»]*»/],
+  ['en', 'legal/en/privacy-notice.md', /Nothing more\. Families[^#]*?live[^.]*\./],
+  ['es', 'legal/es/privacy-notice.md', /Nada más\. Las familias[^#]*?en vivo[^.]*\./],
+  ['en', 'legal/en/parental-consent.md', /^\*\*Friends from other families[^#]*?live\./],
+  ['es', 'legal/es/parental-consent.md', /^\*\*Las amistades de otras familias[^#]*?en\s+vivo\./],
 ])('friends also play a Cheer-Off together, live: %s, %s', (language, file, pattern) => {
   expect(part(file, pattern)).toMatch(WORDS[language]!.together);
 });

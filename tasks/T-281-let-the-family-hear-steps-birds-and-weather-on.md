@@ -47,10 +47,10 @@ After this task the way sounds like a way: quiet steps on what lies below, birds
 - [x] `grep -rn "footstep-\|weather-" apps/mobile/src` finds all ten, and a test fails when one is no longer played
 - [x] On the globe there is one loop at most, and none after the screen was left (test)
 - [x] Sounds off in the settings means silence, also for steps
-- [ ] `npm run e2e -- globe` is green
+- [x] `npm run e2e -- globe` is green
 
 ## Where it stands
-**15:50 UTC, 30 December: built, tuned by measuring, and it plays in the browser; what the browser really plays was recorded and measured, too.** The very next step is number 8. Only people can do number 9.
+**16:10 UTC, 30 December: finished. Built, tuned by measuring, recorded from the browser and measured there again, and all browser tests of the globe are green.** The very next step is the second pair of eyes: play it, and then say `done`. Only people with a real phone can do number 9.
 1. Done: `services/shared/walk-sound.ts` (pure: tables, edge, fader, feet, and a clock for the flat globe), `stage/globe/sound.ts` (the one instance), `features/globe/use-walk-sound.ts` and its line in `GlobeScreen.tsx`, the feet in `Walkers.tsx`, 20 tests in `test/walk-sound.test.ts`
 2. Done: `mixer.ts`: a loop that was opened before the first touch starts with it, and comes back softly after a call; with the sounds switched off no loop runs (before, it went on at volume 0 and cost battery). 5 new tests
 3. Done: **the wind sounded like a car that passes by**: it rose by 19 dB within six seconds and fell again, most of it below 800 Hz. It is a new recipe in `packages/sound-factory/src/effects/weather.ts`, and a test in `effects.test.ts` allows no weather to swell like that (the old wind has 17.7 dB there, the limit is 8, the new one has 3.7).
@@ -60,7 +60,7 @@ After this task the way sounds like a way: quiet steps on what lies below, birds
    The diary of the pretend phone has the pages `loops` and `steps` (`services/create.ts`, `services/harness/diary.ts`); steps do not stand in `sounds`, because other tests count what is there
 6. Done: `packages/sound-factory/README.md` and `docs/guides/ADD_A_GLOBE.md` say where the ten sounds are played, and what a new ground or weather needs
 7. Done: "Seen from outside" in T-284 (festival particles) and in T-037 (the times of the glide)
-8. In work since 15:49 UTC: `npm run look -- globe`, all tests of the globe on a machine of GitHub. Its answer: `npm run look -- --answer web-globe-myab2gae`
+8. Done: `npm run look -- globe` on a machine of GitHub: 55 of 55 green at 16:03 UTC (all files `*globe*` in `e2e`). The seventh test of `globe-sound` came after that save; the whole file is green here at 16:06 UTC, 7 of 7. All unit tests of the app (3325) and of the sound factory (173) are green, too
 9. Nobody has heard it with ears yet: line H18 of the sheet for real phones in `apps/mobile/README.md` says what to do and what is right. Whether a loop goes on without a gap on a phone can only be heard there, too
 
 Decided so far, with the reason:

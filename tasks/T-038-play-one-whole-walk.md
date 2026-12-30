@@ -88,3 +88,9 @@ Small things that nobody owns, from 2026-12-30-a. Look at each of them in the ru
 5. **the good day**, after 1 to 4: a mother with a child of five who cannot read and one of nine. Only touches what the picture says. Minute by minute: what do they see, want, read; when is it boring, too much, when does nothing answer; is there a reason to look forward to tomorrow, without pressure?
 6. **the bad day**, after 1 to 4: no network, no permission, 4 % battery, the phone locked for twenty minutes in a meeting, a call, the app killed while something is given, the clock a day ahead or an hour back, quiet hours in the middle of a walk, a full memory, no 3D engine, no models, two fingers on two buttons, turning back at every single
    point. The last one says `done`
+
+**charter** (30 December, begun 16:02 UTC). Read so far: the four documents, *Where it stands* of the builders, the texts of the walk in both languages, all code of the globe, the outing and the encounter. Nothing is changed yet. Very next step: a scratch test
+`e2e/zz-charter-*.spec.ts` that plays every line of `docs/ENGAGEMENT.md` and the five points of *Seen from outside*, then the documents, line by line.
+
+**family** (30 December, begun 16:10 UTC). Read so far: the task, the helpers of `e2e/support`, the controls of the pretend phone, everything that sends (`services/net`, `privacy-gate.ts`, ADR 003), the rules of a meeting and of a trail. Nothing is changed yet. Very next step:
+`e2e/support/leaks.ts`, the detector that reads every request and every frame of the live line, and test 5 in `e2e/whole-walk-family.spec.ts`: first with a pretend request that carries a number of the globe, so that it is red.

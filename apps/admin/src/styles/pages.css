@@ -58,6 +58,79 @@
   color: var(--bad-ink);
 }
 
+/* The four numbers of the charter share one card, because the period above does not change them. */
+.steer {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.steer > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-inline: 22px;
+  border-inline-start: 1px solid var(--line);
+}
+
+.steer > div:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.steer > div:last-child {
+  padding-inline-end: 0;
+}
+
+.steer h3 {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.steer .tile-value {
+  font-size: 34px;
+}
+
+.steer-unknown {
+  color: var(--ink-2);
+  font-size: 15.5px;
+  font-weight: 550;
+}
+
+.steer-bar {
+  position: relative;
+  display: block;
+  margin-block: 6px 4px;
+}
+
+/* From here on it is good. */
+.steer-mark {
+  position: absolute;
+  inset-block: -4px;
+  width: 2px;
+  margin-inline-start: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--surface);
+}
+
+.steer-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--warn-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.steer-state[data-good="true"] {
+  color: var(--good-ink);
+}
+
+.steer + .small {
+  margin-top: 16px;
+}
+
 .today-line {
   display: flex;
   flex-wrap: wrap;
@@ -245,6 +318,20 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .steer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 26px;
+  }
+
+  .steer > div:nth-child(odd) {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .steer > div:nth-child(even) {
+    padding-inline-end: 0;
+  }
+
   .lead-row {
     grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
   }
@@ -268,8 +355,28 @@
 
 @media (max-width: 760px) {
   .tiles,
+  .steer,
   .lead-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .steer {
+    row-gap: 0;
+  }
+
+  .steer > div {
+    padding: 18px 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .steer > div:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .steer > div:last-child {
+    padding-block-end: 0;
   }
 }
 

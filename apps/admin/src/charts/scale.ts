@@ -38,11 +38,7 @@ export interface DayValues {
  * Adds daily values up in groups of `size` days, counted from the end, so that the newest group is complete. When one of
  * its days is not known, the group is not known either: the sum would look like a quiet week.
  */
-export function groupDays(
-  days: readonly string[],
-  values: ReadonlyArray<number | null>,
-  size: number,
-): DayValues[] {
+export function groupDays(days: readonly string[], values: ReadonlyArray<number | null>, size: number): DayValues[] {
   const groups: DayValues[] = [];
   for (let end = days.length; end > 0; end -= size) {
     const start = Math.max(0, end - size);

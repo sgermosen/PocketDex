@@ -78,11 +78,13 @@ Leave such an offer out of the shelf, and say nothing about it.
 ## Where it stands
 Begun 30 December, 16:00 UTC. T-086 had built `live-check.ts` and `live-schema.ts` already, so nothing in them is "new".
 
-**Works:** `packages/core/src/version.ts` (compare, `isOlder`, `clientOf`). `LiveConfig.apps` with form, check, merging and wording in the console, each with tests.
-**Missing:** the tab *Versions* of the console, then everything in the server, the app, the frozen requests, the release and the documents.
-**Next:** `apps/admin/src/pages/live/versions.tsx`.
+**Works:** `packages/core/src/version.ts` (compare, `isOlder`, `clientOf`). `LiveConfig.apps` with form, check, merging and wording in the console, and the tab *Versions* there (played through, pictures looked at), each with tests.
+**Missing:** the server (step 3), the app (4, 5), offers with unknown things, the frozen requests (7), the release and the documents (8, 9), `e2e/newer.spec.ts`.
+**Next:** step 3: `outdated` in `packages/core/src/api.ts` and `apps/server/src/http/errors.ts`, then `openSession` in `http/route.ts` with `apps/server/test/http/versions.test.ts`.
 
 Decisions so far, each with its reason:
 1. `isOlder(version, limit)` is false when one of the two cannot be read. "Anything else counts as the newest" alone would make a wrong word in `oldest` lock out every phone.
 2. `checkLive` got a fourth argument, the published settings. Without them nobody can say that `oldest` *grows*. T-144 wants the same argument and has been told.
 3. `apps` is a duty in the form of the server. A console that was opened before the update does not send it, and swallowing that would take the numbers away for everybody: it is refused, and the page has to be loaded again. A draft that such a tab has kept gets the new field when it is read (`draft-context.tsx`), otherwise the page would stay white.
+4. The console shows the two stores only. The form also takes `web`, because that is a platform in core, but nobody installs the game of the browser from a store.
+5. Nothing refuses an `oldest` above the number that was the newest until now. The warning with its tick asks "in both stores for two weeks?", and a mistake is repaired by putting the number back: so a phone that was told "too old" has to recover by itself when the number is right again.

@@ -11,7 +11,7 @@ English and Spanish say the same. If they differ, that is a mistake: tell us.
 |---|---|---|---|---|
 | Privacy notice | [en](en/privacy-notice.md) | [es](es/privacy-notice.md) | Grown-ups | App: Settings and Account. Web: `{{WEBSITE}}/privacy`. Both store pages |
 | Privacy in eight pictures | [en](en/privacy-for-children.md) | [es](es/privacy-for-children.md) | Children | App: first start and Settings, read aloud by Wick. Web: `/privacy/pictures` |
-| Consent for a child, with both emails | [en](en/parental-consent.md) | [es](es/parental-consent.md) | Parents and guardians | App: "Add a child". Two emails. Web: `/consent/<version>` |
+| Consent for a child, with its three emails | [en](en/parental-consent.md) | [es](es/parental-consent.md) | Parents and guardians | App: "Add a child". Three emails, and the page behind the last two. Web: `/consent/<version>` |
 | Terms of use | [en](en/terms-of-use.md) | [es](es/terms-of-use.md) | Grown-ups | App: before the account is created. Web: `/terms` |
 | Purchases and refunds | [en](en/refunds.md) | [es](es/refunds.md) | Grown-ups | App: Family store. Web: `/refunds` |
 | How we treat each other | [en](en/community-rules.md) | [es](es/community-rules.md) | Everybody | App: before the first friend. Web: `/rules` |
@@ -58,14 +58,14 @@ in one file, `infra/operator.env`, which git ignores. `node infra/pages.mjs` cre
 | `{{HOSTING_PROVIDER}}`, `{{HOSTING_COUNTRY}}` | Company and country of the server and of the safety copies | Privacy |
 | `{{MAIL_PROVIDER}}`, `{{MAIL_COUNTRY}}` | Company and country that delivers our emails | Privacy |
 | `{{SUPERVISORY_AUTHORITY}}` | Data protection authority of the operator, with a link | Privacy |
-| `{{RECEIPT_YEARS}}` | How many years the tax law wants receipts. Only the number, for example 10. The server deletes after 10 (`settlement.forgetOld`): change it there too | Privacy, deletion |
+| `{{RECEIPT_YEARS}}` | How many years the tax law wants receipts. Only the number, from 1 to 30, for example 10. The server reads the same line and deletes the receipts after so many years | Privacy, deletion |
 | `{{GOVERNING_LAW}}` | Country whose law applies | Terms |
 | `{{DISPUTE_STATEMENT}}` | One sentence: do you take part in consumer arbitration, yes or no. No link to the old EU platform: [it closed on 20 July 2025](https://eur-lex.europa.eu/eli/reg/2024/3228) | Terms |
 | `{{OPERATOR_COUNTRY_ES}}`, `{{HOSTING_COUNTRY_ES}}`, `{{MAIL_COUNTRY_ES}}`, `{{GOVERNING_LAW_ES}}`, `{{DISPUTE_STATEMENT_ES}}` | The same as without `_ES`, but in Spanish: "Alemania" for "Germany" | Spanish privacy, terms |
 
 Words in single braces such as `{nickname}`, `{date}`, `{hours}` and `{link}` are filled in by the app or the server for each family.
 
-The letters to parents name the operator, too. The production server takes `OPERATOR_NAME`, `OPERATOR_ADDRESS`, `OPERATOR_PHONE` and `PRIVACY_EMAIL` from the same file and does not
+The letters to parents name the operator, too. The production server takes `OPERATOR_NAME`, `OPERATOR_ADDRESS`, `OPERATOR_PHONE` and `PRIVACY_EMAIL` from the same file (and `RECEIPT_YEARS`) and does not
 start without them ([DEPLOYMENT, 6.4](../DEPLOYMENT.md#64-the-web-pages-that-both-stores-ask-for)). The app gets them when it is built.
 
 **A value with a `#` needs quotes:** `OPERATOR_ADDRESS="Calle 5 #12, 68000 Oaxaca"`. Without them everything behind the `#` is a comment.
@@ -75,16 +75,26 @@ start without them ([DEPLOYMENT, 6.4](../DEPLOYMENT.md#64-the-web-pages-that-bot
 ## 4. Versions and dates
 
 - The date in the header is the **version**. It is the same in both languages.
-- `consentVersion` in `POST /v1/family/kids` is the version of `parental-consent.md`, for example `2026-12-24`. The server stores it for each child (table `consents`) and refuses
+- `consentVersion` in `POST /v1/family/kids` is the version of `parental-consent.md`, for example `2026-12-30`. The server stores it for each child (table `consents`) and refuses
   every other word. A new version goes to the front of `CONSENT_VERSIONS` in `apps/server/src/services/consent-versions.ts`; the old one stays there as long as phones show it.
 - **Never change a text that families have accepted.** Copy it, give it a new date, and keep the old one in the same folder with its date in the file name
-  (`parental-consent-2026-12-24.md`): then both versions stay readable at `/consent/<version>`.
+  (`parental-consent-2027-03-31.md`): then both versions stay readable at `/consent/<version>`.
+- Before the first release nobody outside of the team has accepted anything. Then a new version takes the place of the old one: a copy of a draft would be one more text that a
+  lawyer has to approve. That is how the consent went from 2026-12-24 to 2026-12-30.
 
 | What changes | What to do |
 |---|---|
 | Spelling, a clearer sentence | New version. No message |
 | New company that receives data, longer storage, new address | New version. Message in the app and email, 30 days before |
 | **New data about a child, or a new use** | New version **and ask every parent again**. Until the yes nothing changes for the child |
+
+**Numbers that stand in a text and in the code** have to be the same. Tests compare them, so the wrong half turns red:
+
+| Number | In the code | In the texts |
+|---|---|---|
+| Years of the proof of a yes (question L17). With 0 no proof is written, and the sentences about it go | `PROOF_YEARS` in `apps/server/src/services/consent-proofs.ts` | Privacy notice, section 2 · Delete your account. The page behind the link and the last letter take it from the code |
+| Days until an unconfirmed address is forgotten | `UNCONFIRMED_DAYS` in `apps/server/src/services/farewell.ts` | Consent, text 1 · Privacy notice, section 2 |
+| Days until the hour of what happened is forgotten | `BALANCE.limits.exactTimesDays` in `packages/core/src/balance.ts` | Privacy notice, section 2 |
 
 ## 5. How we write
 

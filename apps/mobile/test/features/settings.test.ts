@@ -123,7 +123,7 @@ describe.each(LANGUAGES.map((one) => one.id))('the texts of docs/legal in %s', (
 
   it('put the name into the title of the consent, which only shows its boxes', () => {
     expect(titleIn(texts['parental-consent'].blocks, { nickname: t('settings.legal.child') })).toBe(
-      language === 'en' ? "May we keep your child's game safe?" : '¿Guardamos bien la partida de tu hijo o hija?',
+      language === 'en' ? "May we keep your child's game safe?" : '¿Podemos guardar la partida de tu hijo o hija?',
     );
     expect(boxesIn(texts['parental-consent'].blocks)).toBeGreaterThan(0);
   });

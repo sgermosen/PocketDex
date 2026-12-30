@@ -185,9 +185,9 @@ function Lines({ series, x, y, active, top, base }: Plot & { series: readonly Se
         const line = s.values
           .map((v, i) => {
             if (v === null) return '';
-            // a day between two empty ones is a dot
-            const alone = (s.values[i - 1] ?? null) === null && (s.values[i + 1] ?? null) === null ? 'h0' : '';
-            return `${(s.values[i - 1] ?? null) === null ? 'M' : 'L'}${x(i).toFixed(1)} ${y(v).toFixed(1)}${alone}`;
+            const place = `${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
+            // after an empty day it begins anew. h0 makes a dot of it when the next one is empty again
+            return (s.values[i - 1] ?? null) === null ? `M${place}h0` : `L${place}`;
           })
           .join('');
         const dot = active ?? last;
