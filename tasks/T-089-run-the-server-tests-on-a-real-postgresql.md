@@ -85,3 +85,7 @@ Just started.
 
 **Seen from outside** (2026-12-30-a, 04:50 UTC), because `ci.yml` is yours: in run 52679300544 the line `npx playwright install --with-deps chromium` took **eleven minutes**, all of it waiting for system packages, and the tests began after thirteen. `look.yml` has played the same tests
 without `--with-deps` since midnight, because the machine brings those packages. So both places in `ci.yml` can lose the two words; `assets.yml` and `release.yml` have lost them already.
+
+**Seen from outside** (2026-12-29-a, lane "settings", 07:50 UTC), because `e2e/support/stand.mjs` is yours: the stand builds the app with the legal texts of the last `npm ci`. `apps/mobile/src/generated/legal.ts` is not in git, so whoever pulls a new `docs/legal`
+goes on testing and looking at the old promises, and no test says so (that happened here for an hour and a half). Repair: `import { write } from '../../tools/legal-texts.mjs'` and `write()` before `const fresh = sources()`; and `write()` leaves the file alone when its words are the same,
+otherwise its new time makes every run build the app again. `tools/dev.mjs` can do the same before it starts the app.

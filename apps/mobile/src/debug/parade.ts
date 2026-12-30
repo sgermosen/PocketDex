@@ -161,6 +161,11 @@ export const PARADE: Record<string, Step> = {
   'game-tippy-tap': screen('gallery', { page: 'games/tippy-tap' }),
   'game-copycat': screen('gallery', { page: 'games/copycat' }),
   'game-lullaby': screen('gallery', { page: 'games/lullaby' }),
+  // the posters of a whole year with their gates and guests, one screen after the other
+  'posters-1': screen('gallery', { page: 'posters/1' }),
+  'posters-2': screen('gallery', { page: 'posters/2' }),
+  'posters-3': screen('gallery', { page: 'posters/3' }),
+  'posters-4': screen('gallery', { page: 'posters/4' }),
   // on other days of the year, so behind everything that belongs to an ordinary one
   'screen-festival': async (g) => {
     await g.festival('home-lights');

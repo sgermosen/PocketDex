@@ -162,7 +162,8 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
   A screen under a sheet stays awake: `useInFront()` is false then.
 - Only a part of your screen has to wait, for example a game while somebody walks on: put `<Covered on={waits}>` (`src/nav/Covered.tsx`) around it. It keeps what was done, nobody sees or touches it, and `useInFront()` is false in it.
 - **What has just come to the front takes no touch in the first 0.4 seconds after its first picture**, a page as well as a sheet or a question: children touch everything twice, and the second one would hit what nobody has seen yet. You do nothing for it. Inside of your
-  own page it is your matter: a big step must not turn into another one under the same finger.
+  own page it is your matter: a big step must not turn into another one under the same finger. `<FirstMoments key={step} />` as the last child does it. After a game fingers play on for a second or two, so what follows it takes a touch only
+  when its best part has been seen: 1.2 seconds in the encounter (`Onward.tsx`).
 - **A full screen glides in from 20 points below.** Whoever measures a place in the window (`measureInWindow`) before it stands still gets a wrong one: wait for `useArrived()`.
 - **A small sheet that only your screen needs** (one pot, a choice, a password) is a tray: a component with a `<Page onBack={nav.back} backSign="close">` that gets `{ params }`. It is a screen without a name: "back", music, sleep and
   `nav.current` work as if it were a part of the screen below, in tests its testID is `tray-<that screen>`. `params` stay as they were when it opened: whatever changes comes from the stores, an answer goes back through a setter in

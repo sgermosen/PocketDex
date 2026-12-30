@@ -3,7 +3,8 @@
  * The guests are those of the first globe: their pictures are part of the app, so a phone without a server shows them, too.
  */
 import type { EventDef, SpeciesId } from '@game/core';
-import { useState } from 'react';
+import type { ComponentRef } from 'react';
+import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { nav } from '../../../nav/index.ts';
@@ -33,7 +34,8 @@ export function Posters({ first = '1' }: { first?: string | undefined }) {
   const events = useGame((g) => g.content.events);
   const { theme } = useGame((g) => g.content.realmById.get(g.player.realm) ?? g.content.realms[0]!);
   const part = (columns: number): number => (width - GAP * (columns + 1)) / columns;
-  const [poster, gate] = width >= TABLET ? [part(4), part(6)] : [part(2), part(3)];
+  const [poster, gate] = width >= TABLET ? [part(4), part(6)] : [part(2), part(2)];
+  const list = useRef<ComponentRef<typeof ScrollView>>(null);
   const wall = events.map((event) => {
     const look = coloursOf(event, theme);
     return { event, look, print: printFor(event, look) };
@@ -42,10 +44,14 @@ export function Posters({ first = '1' }: { first?: string | undefined }) {
   return (
     <View style={styles.wall}>
       <ScrollView
+        ref={list}
         contentContainerStyle={[styles.content, { paddingTop: top + GAP }]}
-        contentOffset={{ x: 0, y: (Number(first) - 1) * height }}
+        onContentSizeChange={() => list.current?.scrollTo({ y: (Number(first) - 1) * height, animated: false })}
         testID="posters"
       >
+        <View style={styles.back}>
+          <IconButton icon="sign-back" label="Back" feeling="back" onPress={nav.back} />
+        </View>
         {wall.map(({ event, look, print }) => (
           <Smaller key={event.id} width={poster} height={poster * TOP}>
             <Poster event={event} print={print} accent={look.accent} sky={look.sky[1]} width={PHONE} />
@@ -70,7 +76,7 @@ export function Posters({ first = '1' }: { first?: string | undefined }) {
           );
         })}
         {wall.slice(0, 3).map(({ event, print: { inks } }) => (
-          <Smaller key={event.id} width={part(3)}>
+          <Smaller key={event.id} width={Math.max(gate, part(3))}>
             <View style={styles.paper}>
               <Guests ids={guests.slice(0, 3)} width={PHONE - 2 * SPACE.normal} inks={inks} />
               <Ticket icon="thread" text="More thread these days" inks={inks} />
@@ -78,9 +84,6 @@ export function Posters({ first = '1' }: { first?: string | undefined }) {
           </Smaller>
         ))}
       </ScrollView>
-      <View style={[styles.back, { top: top + GAP }]}>
-        <IconButton icon="sign-back" label="Back" feeling="back" onPress={nav.back} />
-      </View>
     </View>
   );
 }
@@ -118,5 +121,5 @@ const styles = StyleSheet.create({
   cut: { overflow: 'hidden', borderRadius: 3 },
   whole: { position: 'absolute', left: 0, top: 0, width: PHONE, transformOrigin: 'top left' },
   paper: { alignItems: 'center', gap: SPACE.normal, paddingVertical: SPACE.normal, backgroundColor: PAPER },
-  back: { position: 'absolute', left: SPACE.small },
+  back: { width: '100%' },
 });
