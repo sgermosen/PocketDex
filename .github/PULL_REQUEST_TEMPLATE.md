@@ -15,4 +15,4 @@
 
 - [ ] No position, no new personal data, no new contact with strangers
 - [ ] No pressure, no paid luck, no guilt ([charter](../docs/ENGAGEMENT.md))
-- [ ] No new dependency, or its licence and what it sends home are explained here
+- [ ] No new dependency, or its licence, the work of others inside it (`tools/licences/by-hand.json`) and what it sends home are explained here

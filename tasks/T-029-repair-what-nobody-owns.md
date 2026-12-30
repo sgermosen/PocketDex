@@ -33,14 +33,21 @@ The readers of the backlog found faults between the screens. Each is small, none
 
 ## Where it stands
 - **1, speed:** done. `stage/Root.tsx` calls `useMeter` while the globe or the garden is open and in front. `quality.test.ts` (6).
-- **2, things move:** built, `things.test.ts` (4) is green; the picture before and after is still missing.
-- **3 to 6:** not begun.
-- **Next step:** pictures of 2 with `e2e/zz-shell-things.spec.ts` (scratch, delete it afterwards), then step 3 in `ui/surfaces/Dialog.tsx`.
+- **2, things move:** built, `things.test.ts` (4) is green; the picture before and after is still missing. The other account has joined it with its models for the gate, the lantern of home and sleeping wells.
+- **3, dialogs speak:** built, `voice.test.ts` (1 new) is green, `e2e/dialog.spec.ts` is written and has not been played yet.
+- **4, the start:** `App.tsx` caught it already and shows "I tripped"; the second call in `Root.tsx`, the one without a catch, is gone. The new test in `e2e/shell.spec.ts` ("when the phone cannot be read") has not been played yet.
+- **5, wells:** done. Each globe plans `props/well-<globe>`; the parts of T-093 and T-094 name theirs. `handover.test.ts`.
+- **6, shared files:** done. `npm run tasks -- check` prints "Careful: ..." and still ends well. `handover.test.ts`.
+- **Next step:** play `dialog` and `shell`, take the pictures of 2 with `e2e/zz-shell-things.spec.ts` (scratch, delete it afterwards), then `npm run check`.
 
 **Decisions**
 - *The meter counts no frame while a model or a piece of the map is on its way, and warms up again afterwards* (`push(dt, undisturbed)`): on the globe something still arrives long after the curtain has opened, and a phone would be called slow for the rest of the day because of it.
 - *In a browser the harness fixes the level*: it has no graphics card and would fall to `low` in the middle of a test. A test build on a real phone measures (T-105 needs that).
 - *Which clip a thing has comes from the list of the factory* (`FoundModel.clips`): eight things have none, and the engine would look for a missing clip ten times.
 - *A thing that is too far away pauses in its pose* (`Model still`) and goes on from there: only `run` changes in the object for the engine, so nothing jumps back.
-- *Every thing begins up to 1.8 s later than its neighbour*, by its place: four lamps in a row would nod in time.
+- *Every thing pauses once, up to 1.8 s, right after the beginning of its clip*, by its place: four lamps in a row would nod in time. Not the `delay` of the engine: on a phone that one comes back before every round, and a lamp would stop in the middle of its swing. Not a later start either: the washing on `sock-mast` begins 9 degrees away from its pose without a clip and would jump there.
 - *Near is 55 m*: behind that a lamp that sways is a few pixels wide.
+- *A dialog says title and text, not its answers*: "OK" after every sentence would be silly, and the answers have a colour and a picture. A touch on the words says them again, as with everybody who speaks in this game. `toSay` puts a full stop after a headline, otherwise the voice runs on without a breath.
+- *`stop()` of `say` instead of `hush()`*: a dialog that closes must not take the voice of the page that opens in the same moment.
+- *A start that fails is tested in a browser whose database makes one mistake*: the only place where the real `App.tsx` runs. A second complaint about the same mistake fails the test, so nobody can start the stores twice without a catch again.
+- *A missing well counts as missing scenery* although the plain well stands in for it: "in the album of the globe there is a soup pot, and here stands a bucket".

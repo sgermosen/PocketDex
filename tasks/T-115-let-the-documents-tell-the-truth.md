@@ -74,13 +74,14 @@ Everybody who continues here knows the project only from its documents. A comman
 - [x] `git grep -n "ASSET_PRIVATE_KEY\|Argon2\|--globe <\|--festival <"` finds nothing outside of `tasks/` and `docs/journal/`
 
 ## Where it stands
-**Works:** every row of the table is written, after each fact was looked up in the code. `node tools/documents.mjs` looks at 193 documents in a quarter of a second and finds nothing wrong, here and in a
-fresh copy where nothing is built. `tools/test/documents.test.ts` has an example for each kind of problem and each exception, 20 tests in a quarter of a second. In the fresh copy one broken link, heading, command
-and path in four real documents made it red with file and line. Another Markdown reader (`marked`) saw the same 451 links, 1,390 paths and 1,343 headings.
+**Works:** every row of the table is written, after each fact was looked up in the code. `node tools/documents.mjs` looks at 194 documents in a third of a second and finds nothing wrong, here and in a
+fresh copy where nothing is built. `tools/test/documents.test.ts` has an example for each kind of problem and each exception and takes less than a second. In the fresh copy a broken link, heading, command and
+path and a link to a built website, each in a real document, made it red with file and line; taken out again it was green. Every rule of the tool was broken once on purpose: the test noticed each. Another
+Markdown reader (`marked`) saw the same 458 links, 1,457 paths and 1,345 headings.
 
-**Missing:** the complete `verify` command and a last look at the whole change.
+**Missing:** the last run of `verify`.
 
-**Next step:** `verify`.
+**Next step:** `verify`, then `done`.
 
 **Decisions**
 - *ADR 003 also names the creature:* the part of the globe (`ring`) travels with a walk and with `purify.start` of a wild creature. "Anything more needs a new decision here" only works when the list is complete.

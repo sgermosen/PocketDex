@@ -17,7 +17,7 @@ export interface ModelProps {
   node?: RefObject<Viro3DObject | null>;
   /** First clip. Later ones are played by command, because a new prop would start it again. */
   clip?: string;
-  /** Milliseconds until the clip begins: lamps of the same kind should not nod in time. */
+  /** Milliseconds that the clip pauses once, right after its beginning: lamps of the same kind should not nod in time. */
   late?: number;
   /** true: the clip stops in the pose that it has reached, and goes on from there later. */
   still?: boolean;
@@ -30,6 +30,23 @@ export interface ModelProps {
   unseen?: boolean;
   onReady?: () => void;
   onFail?: () => void;
+}
+
+/** The first pose of a clip has to be drawn before it pauses, otherwise the washing on a line would jump into it later. */
+const FIRST_POSE_MS = 100;
+/** The engine has a delay of its own, but it comes back before every round: a lamp would stop in the middle of its swing. */
+function usePauseAtTheBeginning(ms: number): boolean {
+  const [waiting, setWaiting] = useState(false);
+  useEffect(() => {
+    if (!ms) return;
+    const stop = setTimeout(() => setWaiting(true), FIRST_POSE_MS);
+    const goOn = setTimeout(() => setWaiting(false), FIRST_POSE_MS + ms);
+    return () => {
+      clearTimeout(stop);
+      clearTimeout(goOn);
+    };
+  }, [ms]);
+  return waiting;
 }
 
 export function Model({
@@ -56,9 +73,11 @@ export function Model({
     return () => done.current?.();
   }, [waits, name, unseen]);
   useEffect(() => (loaded ? materialInUse(material) : undefined), [loaded, material]);
+  const waiting = usePauseAtTheBeginning(loaded ? late : 0);
   // the engine starts a clip again when it gets a new object, even with the same content. Only `run` may change: it pauses and goes on
-  const [playing] = useState(() => (clip ? { name: clip, loop: true, delay: late } : undefined));
-  const animation = useMemo(() => playing && { ...playing, run: !still }, [playing, still]);
+  const [playing] = useState(() => (clip ? { name: clip, loop: true } : undefined));
+  const run = !still && !waiting;
+  const animation = useMemo(() => playing && { ...playing, run }, [playing, run]);
   return (
     <Viro3DObject
       {...(node ? { ref: node } : {})}

@@ -122,3 +122,6 @@ colours and one clear shape.
   sheet with all eight looked at. Decided: the pages of the bench follow a wave and have lines at their edges, because flat pages made a laptop. The boat has a row of lit portholes instead of a label (the label was an eye)
   and writes a line of ink on the water. The moon is a flat tube, not a `slab` (a slab fills the bay of a crescent), and gold is its reverse, so the folded tip shows the reverse as real paper does. The two books in the
   middle of the wall lean together like a tent, so the light between them can be seen from both sides. Weakest: from exactly the side the tree is thin, because its pages face the front and the back.
+- **The two wells: finished** (`well-snowdrift-lane`, `well-dreamlight-library`), no warnings, looked at from all sides. Decided: the pot carries a knitted row of snowflakes (`nordic`), and one slice of carrot is a heart, because this
+  is a wishing well. The inkwell stands on a letter, because dark blue glass disappears on the dark blue ground of the library; the inside of its lid is a night sky, so the open lid says something from the front as well.
+  With this all 25 recipes exist.

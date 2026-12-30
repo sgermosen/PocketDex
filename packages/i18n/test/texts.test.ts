@@ -1,7 +1,19 @@
 /** Every text of every area, in every language. A missing translation turns this red, not the app. */
 
 import { forbiddenWord, WHY_NOT } from '@game/content';
-import { AGE_BANDS, COSMETIC_SLOTS, DAYPARTS, ELEMENTS, EMOTES, MOODS, RARITIES, SEALS, WALK_MODES } from '@game/core';
+import {
+  AGE_BANDS,
+  COSMETIC_SLOTS,
+  DAYPARTS,
+  ELEMENTS,
+  EMOTES,
+  MOODS,
+  NICKNAME_FIRST,
+  NICKNAME_SECOND,
+  RARITIES,
+  SEALS,
+  WALK_MODES,
+} from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { compareTexts, TRANSLATIONS } from '../src/compare.ts';
 import { en } from '../src/en/index.ts';
@@ -41,6 +53,13 @@ describe.each(trees)('%s', (language, tree) => {
       return found ? [`src/${language}/${key.replace('.', '.ts ')}: "${found.word}" ${WHY_NOT[found.why]}`] : [];
     });
     expect(bad).toEqual([]);
+  });
+
+  it('gives nobody a name with such a word', () => {
+    const { nickname } = createTranslator(language);
+    const names = NICKNAME_FIRST.flatMap((first) => NICKNAME_SECOND.map((second) => nickname(`${first} ${second}`)));
+    expect(names).toHaveLength(1600);
+    expect(names.filter((name) => forbiddenWord(name, language))).toEqual([]);
   });
 });
 

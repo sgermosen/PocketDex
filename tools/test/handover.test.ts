@@ -171,9 +171,7 @@ describe('what comes next', () => {
       task('T-4', { files: ['well.ts', 'list.ts'] }),
       task('T-5', { files: ['list.ts'] }),
     ];
-    expect(warnings(tasks)).toEqual([
-      'Careful: T-1 (2026-12-29-a) and T-2 (2026-12-29-b) both change well.ts',
-    ]);
+    expect(warnings(tasks)).toEqual(['Careful: T-1 (2026-12-29-a) and T-2 (2026-12-29-b) both change well.ts']);
   });
 
   it('a commit names the tasks whose files it changes', () => {

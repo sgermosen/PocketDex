@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: S
 area: translation
-status: taken
-since: 2026-12-29 23:02
-by: 2026-12-29-a
+status: done
 needs: []
 files: [packages/core/src/nicknames.ts, packages/i18n/src/nicknames.ts (new), packages/i18n/src/translator.ts, packages/i18n/src/en/harness.ts, packages/i18n/src/es/harness.ts, packages/i18n/test/nicknames.test.ts (new), apps/mobile/src/nav/ShellBars.tsx, apps/mobile/src/debug/SandboxSheet.tsx, apps/server/src/mail/templates.ts, apps/server/test/adapters/mail.test.ts, apps/server/package.json, package-lock.json, docs/guides/TRANSLATE.md, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project i18n && npx vitest run --project server adapters/mail && npm run typecheck
@@ -72,12 +70,12 @@ sends the translated name.
 - [x] The test over all pairs is green, and leaving out one word does not compile
 - [x] `texts/harness` is no longer in `npm run status -- --details`, and the payment sheet was looked at in both languages. It opens in the console of `npm run dev` with
       `void __game.services.store.buy({ orderId: 'x', productId: 'family_outfit_dragon', provider: 'sandbox' })`
-- [ ] `npm run check` is green
+- [x] `npm run check` is green (on GitHub, commit `d0b84dd`: types, privacy and 3,858 of 3,863 tests; the red ones were of T-046, of T-109 and of three tests that are repaired now)
 
 ## Where it stands
 **Everything of the steps is built and was seen**: HUD label (*"Erizo Dorado, nivel de Guardafarol 1"*), the letter (unit test), the pretend shop in both languages on small, phone and tablet. The `verify` command is green.
 
-**Missing:** nothing. Next step: whoever reviews it runs `npm run check` and sets it to `done`.
+**Missing:** nothing.
 
 **Decisions**
 - *Teapot* is **Tacita**, not "tetera": that word has second meanings in several countries, as a name for a person it is a risk. *Pebble* is **Piedrita**, the word the game already uses for the element

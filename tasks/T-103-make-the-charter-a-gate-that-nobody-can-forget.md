@@ -77,6 +77,8 @@ Begun 30 December, 00:02 UTC. Order of work: the list of words with its test, th
 
 Found while reading, and decided:
 - **Spanish creatures and stories were never checked by `npm run check`** (3,253 texts): `content:check` looks at English only, `--language=es` had to be typed by hand. A test in `packages/content` does it from now on, for every language in `translations`.
+- **Two kinds of text in the content were read by no check at all**: the plural of an item and the name of a mix of seeds. Now they are, and a test writes "Hurry up!" into one text of every kind and asks whether the check notices. So a field that comes new cannot be forgotten. The names of players (1,600 pairs) are compared with the
+  list as well.
 - **The seven places are nine already**: `apps/server/src/services/approval-texts.ts` and `tools/playable/words.json` came while this was written. So the test also finds new files by itself: a sentence with Spanish letters in a program or data file that is not on the list is red. The search proves
   itself with the list: it has to find every place of it, except the one that is English only. A name with an accent in an English sentence does not count, otherwise a line of copyright would be a text for people.
 - `forbiddenWord` without `whys` looks for everything except `secrets`: a secret sauce is fine in most texts, only `askTogether` and `gift` ask for `secrets` as well. So nobody has to name the three other reasons in every place.

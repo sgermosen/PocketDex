@@ -5,7 +5,7 @@
  *
  * The document lists everything, for us. The data has the notices of what is inside the app, for the screen "Credits".
  * Build tools (dev dependencies) are not shipped and only have to be free of charge.
- * npm does not know what the native libraries carry along. That stands in tools/licences/by-hand.json.
+ * npm does not know whose libraries and code its packages carry along. That stands in tools/licences/by-hand.json.
  */
 import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
@@ -77,9 +77,9 @@ const ALSO_INSIDE = ['@expo/cli', '@react-native/js-polyfills', '@reactvision/vi
 /** Of "(MIT OR GPL-3.0)" the first side that is allowed counts for us, "MIT AND OFL-1.1" needs both. */
 const chosen = (licence) =>
   licence
-    .replace(/[()]/g, '')
+    .replace(/^\((.*)\)$/, '$1')
     .split(/\s+OR\s+/)
-    .find((choice) => choice.split(/\s+AND\s+/).every((part) => ALLOWED.has(part.trim())));
+    .find((choice) => choice.split(/\s+AND\s+/).every((part) => ALLOWED.has(part)));
 
 /** The place in the lock file that Node takes when a file in `folder` asks for `name`: the nearest node_modules upwards. */
 function placeOf(lock, folder, name) {
@@ -180,8 +180,8 @@ function noticeFiles(place, licence) {
 function authorOf(place) {
   const { author } = JSON.parse(read(`${place}/package.json`));
   if (author) return (author.name ?? author).replace(/\s*[<(].*/, '');
-  const code = readdirSync(`${root}${place}`, { recursive: true }).filter((file) => file.endsWith('.js'));
-  return code.sort().flatMap((file) => notice(read(`${place}/${file}`).split('*/')[0]).owners)[0];
+  const code = [`${place}/index.js`, `${place}/src/index.js`].filter((file) => existsSync(`${root}${file}`));
+  return code.flatMap((file) => notice(read(file).split('*/')[0]).owners)[0];
 }
 
 /** People know "@expo-google-fonts/baloo-2" as "Baloo 2". */
@@ -277,7 +277,7 @@ const refused = (packages, carried) =>
 /** The list by hand must know every package that says it carries others along, and none that has left the app. */
 function unsettled(lock, places, carried) {
   const inside = new Map(places.map((place) => [nameOf(place, lock.packages[place]), place]));
-  const bringsList = (place) => readdirSync(`${root}${place}`).some((file) => /^third.party/i.test(file));
+  const bringsList = (place) => readdirSync(`${root}${place}`).some((file) => /^third.?party/i.test(file));
   return [
     ...Object.keys(carried)
       .filter((name) => !inside.has(name))

@@ -110,7 +110,7 @@
     "x": 0.075,
     "y": 1.38,
     "eyes": 1,
-    "eye": {"kind": "sleepy", "size": 0.27, "ink": "k", "glow": "#ff9a3c", "shape": {"look": [-0.24, -0.04], "tilt": 0.34, "lid": 0.4, "bag": false, "worry": true}},
+    "eye": {"kind": "sleepy", "size": 0.27, "ink": "k", "glow": "#ff9a3c", "shape": {"look": [-0.2, 0.06], "tilt": 0.06, "lid": 0.4, "arch": 0.34, "bag": false, "worry": true}},
     "skin": "#f6cf7e",
     "mouth": "shy",
     "happy": "open",

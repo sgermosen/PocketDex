@@ -229,7 +229,10 @@ describe('a crowd that asks', () => {
       { playerId: friend.id, status: 'incoming' },
     ]);
     // and when all of them have their yes, whoever is wanted here still comes first
-    await world.db.query('UPDATE friendships SET a_ok_at = a_said_at, b_ok_at = b_said_at WHERE created_at = 1');
+    await world.db.query(
+      'UPDATE friendships SET a_ok_at = a_said_at, b_ok_at = b_said_at WHERE created_at = 1 AND $1::UUID IN (a_id, b_id)',
+      [kid.id],
+    );
     await accept(kid, friend);
     expect(await seenBy(kid, friend)).toBe('waitingParent');
   });

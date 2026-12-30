@@ -37,6 +37,8 @@ const EACH_MS = 650;
 const ASK_MS = FIRST_MS + EACH_MS * RULES.length;
 /** A phone without a voice for this language never says that it has finished. */
 const VOICE_MOST_MS = 9_000;
+/** Points that the question and its buttons will need, so that nothing jumps when they come. */
+const ANSWER = { walk: 188, late: 152 } as const;
 /** How often the door looks whether it has become late, or morning. */
 const LOOK_MS = 30_000;
 
@@ -139,7 +141,7 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
                 <GrownUpLine text={t('onboarding.door.read')} />
               </Pressable>
             ) : null}
-            <View style={styles.answer}>
+            <View style={{ minHeight: late ? ANSWER.late : ANSWER.walk }}>
               {asks ? (
                 <Animated.View entering={calm ? FadeIn.duration(200) : FadeInDown.duration(360)} style={styles.asks}>
                   <Speaker
@@ -191,7 +193,6 @@ const styles = StyleSheet.create({
   rule: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   words: { flex: 1, color: colours.ink },
   read: { minHeight: 44, justifyContent: 'center' },
-  answer: { minHeight: 188 },
   asks: { gap: SPACE.medium },
   buttons: { flexDirection: 'row', gap: SPACE.small },
 });

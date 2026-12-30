@@ -261,8 +261,8 @@ describe('npm run licences', () => {
       quiet: {
         license: 'MIT',
         files: {
-          'src/a.js': 'let copyright;',
-          'src/b.js': '/**\n * Copyright (c) Quiet, Inc.\n */\n/* Copyright 2001 Guest */',
+          'index.js': "module.exports = require('./src');",
+          'src/index.js': '/**\n * Copyright (c) Quiet, Inc.\n */\n/* Copyright 2001 Guest */',
         },
       },
       nobody: { license: 'MIT', files: { 'README.md': 'Copyright (c) 2001 Readme' } },
@@ -297,6 +297,8 @@ describe('npm run licences', () => {
         good: { license: '(GPL-3.0 OR MIT)' },
         bad: { license: 'GPL-3.0' },
         both: { license: 'MIT AND GPL-3.0' },
+        nested: { license: '(MIT OR ISC) AND GPL-3.0' },
+        nested2: { license: 'GPL-3.0 AND (MIT OR ISC)' },
         silent: {},
       },
       { good: [{ name: 'film', licence: 'LGPL-2.1', owners: ['Ana'], address: 'https://film.example' }] },
@@ -304,6 +306,8 @@ describe('npm run licences', () => {
     const said = [
       'Check by hand: bad has the licence "GPL-3.0"',
       'Check by hand: both has the licence "MIT AND GPL-3.0"',
+      'Check by hand: nested has the licence "(MIT OR ISC) AND GPL-3.0"',
+      'Check by hand: nested2 has the licence "GPL-3.0 AND (MIT OR ISC)"',
       'Check by hand: silent has the licence "UNKNOWN"',
       'Check by hand: film has the licence "LGPL-2.1"',
     ].join('\n');
@@ -405,9 +409,12 @@ describe('npm run licences', () => {
 
   it('wants the list by hand to fit what is in the app', () => {
     const parts = [{ name: 'Bear', licence: 'MIT', address: 'https://bear.example' }];
-    const THIRD = { 'THIRD-PARTY-LICENSES.md': 'Bear, MIT' };
     const { run } = game(
-      { silent: { license: 'MIT', files: THIRD }, known: { license: 'MIT', files: THIRD } },
+      {
+        silent: { license: 'MIT', files: { 'THIRD-PARTY-LICENSES.md': 'Bear, MIT' } },
+        'silent-too': { license: 'MIT', files: { 'ThirdPartyNotices.txt': 'Bear, MIT' } },
+        known: { license: 'MIT', files: { 'THIRD-PARTY-LICENSES.md': 'Bear, MIT' } },
+      },
       { gone: parts, known: parts },
     );
     expect(run('--check')).toEqual({
@@ -415,6 +422,7 @@ describe('npm run licences', () => {
       said: [
         'gone is no longer in the app. Take what it carried along out of tools/licences/by-hand.json',
         'silent brings a list of third parties along. Put them into tools/licences/by-hand.json',
+        'silent-too brings a list of third parties along. Put them into tools/licences/by-hand.json',
       ].join('\n'),
     });
   });

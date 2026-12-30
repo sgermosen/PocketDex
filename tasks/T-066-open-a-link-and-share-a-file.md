@@ -5,9 +5,7 @@ phase: 1
 tier: haiku
 size: S
 area: app
-status: taken
-since: 2026-12-30 00:02
-by: 2026-12-29-a
+status: done
 needs: [T-021]
 files: [apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/device.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/diary.ts, apps/mobile/src/nav/once.ts (new), apps/mobile/src/nav/outside.ts (new), apps/mobile/src/nav/nav.ts, apps/mobile/src/nav/index.ts, apps/mobile/src/features/globe/Edges.tsx, packages/i18n/src/en/shell.ts, packages/i18n/src/es/shell.ts, apps/mobile/test/ui/outside.test.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile ui/outside && npm run typecheck && npm run privacy:check

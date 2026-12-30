@@ -9,6 +9,27 @@ describe('the shipped content', () => {
   });
 });
 
+describe('every text of the content', () => {
+  /** One text of every kind, "species.*.name" for example, and how to write something else there. The other strings are ids. */
+  const pens = (part: object, way = ''): Array<[kind: string, write: (text: string) => void]> =>
+    Object.entries(part).flatMap(([key, inner]) => {
+      const kind = `${way}${Array.isArray(part) ? '*' : key}`;
+      if (typeof inner === 'string')
+        return /\s|^\p{Lu}\p{Ll}/u.test(inner) ? [[kind, (text) => Object.assign(part, { [key]: text })]] : [];
+      return inner && typeof inner === 'object' ? pens(inner, `${kind}.`) : [];
+    });
+
+  it('is compared with the list of forbidden words, also one of a new kind', () => {
+    const kinds = [...new Map(pens(rawContent)).keys()];
+    expect(kinds).toEqual(expect.arrayContaining(['species.*.name', 'realms.*.stages.*.title', 'items.*.plural']));
+    const isRead = (kind: string) =>
+      problemsAfter((raw) => new Map(pens(raw)).get(kind)!('Hurry up!')).some((problem) =>
+        problem.includes('"Hurry up"'),
+      );
+    expect(kinds.filter((kind) => !isRead(kind))).toEqual([]);
+  });
+});
+
 describe('the check warns about', () => {
   it('two creatures that say the same thing', () => {
     const raw = JSON.parse(JSON.stringify(rawContent)) as RawContent;

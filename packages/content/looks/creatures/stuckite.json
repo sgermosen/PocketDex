@@ -126,6 +126,65 @@
    ]
   },
   {
+   "at": [
+    -0.064,
+    1.206,
+    0.16
+   ],
+   "rot": [
+    0,
+    0,
+    15
+   ],
+   "parts": [
+    {
+     "id": "brow",
+     "mirror": true,
+     "at": [
+      0.245,
+      0.012,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      -17
+     ],
+     "shape": "tube",
+     "path": [
+      [
+       -0.085,
+       -0.012,
+       -0.008
+      ],
+      [
+       0,
+       0.012,
+       0.004
+      ],
+      [
+       0.085,
+       -0.01,
+       -0.012
+      ]
+     ],
+     "r": [
+      0.012,
+      0.022,
+      0.012
+     ],
+     "caps": [
+      1,
+      1
+     ],
+     "nu": 7,
+     "nv": 7,
+     "c": "a-42",
+     "mat": "matte"
+    }
+   ]
+  },
+  {
    "id": "bough",
    "bone": "root",
    "parts": [
@@ -1702,16 +1761,16 @@
   "on": "body",
   "x": -0.022,
   "y": 1.051,
-  "gap": 0.46,
+  "gap": 0.49,
   "roll": 15,
   "skin": "a+10",
   "eye": {
    "kind": "puppy",
-   "size": 0.21,
+   "size": 0.235,
    "ink": "k",
    "glow": "#ff9a6a",
    "shape": {
-    "worry": true,
+    "worry": false,
     "lid": 0,
     "look": [
      -0.34,
@@ -1722,10 +1781,10 @@
   "mouth": "chatter",
   "happy": "open",
   "sad": "wobble",
-  "mouthY": -0.27,
-  "mouthSize": 0.2,
+  "mouthY": -0.285,
+  "mouthSize": 0.22,
   "blush": "#ffb09a",
-  "blushX": 0.34,
-  "blushY": -0.15
+  "blushX": 0.35,
+  "blushY": -0.16
  }
 }
