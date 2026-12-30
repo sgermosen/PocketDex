@@ -180,4 +180,4 @@ without the words and one with loud ones, so it knows the ground behind each let
 
 **Seen from outside** (2026-12-30-a, second pair of eyes of T-280, 12:10 UTC), two lines in `debug/controls.ts`, nothing changed there:
 - `g.weather(...)` and the buttons for it in `HarnessPanel.tsx` do nothing: `useDebugWeather` is written and never read, neither today nor in any earlier version of `stage/`. So `low-petals` in `e2e/stage.spec.ts` shows fireflies. One line in `stage/look/Air.tsx` would give it a reader. No globe of the game has rain, so nobody ever walks in it
-- `g.stage(ms, whole)` waits for a map that is built in slices of 14 ms per drawn picture. Where one picture takes a minute (iPhone simulator of GitHub) it never gets there. `mapWork.step(50)` in its loop, whenever `whole` is not `false`, would build it without pictures; it is the only thing between T-280 and its photo of the iPhone. If T-180 makes the slices follow the time, it is not needed
+- (Settled at 12:06 UTC: `g.stage` builds the map between the pictures now, `mapWork.step(10)`.)

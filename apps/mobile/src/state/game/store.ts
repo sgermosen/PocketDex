@@ -186,7 +186,12 @@ export function createGame(deps: GameDeps): Game {
     if (!queue.noLaterThan(now, deps.aheadBy?.())) return;
     rev = 0;
     movedBack = true;
-    keepTime(store.getState().player);
+    // the walk that is still going on has moved as well. Otherwise the phone does not notice that hours have passed since, and the server does
+    const { player } = store.getState();
+    const { at, shownAt = at } = queue.last!;
+    if (player.outing)
+      store.setState({ player: { ...player, outing: { ...player.outing, seenAt: at, aheadBy: shownAt - at } } });
+    keepTime(player);
     saver.within(0);
   }
 

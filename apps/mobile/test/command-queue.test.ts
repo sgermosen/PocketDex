@@ -210,7 +210,7 @@ describe('the queue', () => {
       const minute = (time: number) => (time - WEDNESDAY) / MINUTE;
       const queue = new CommandQueue(entries, WEDNESDAY);
       queue.noLaterThan(WEDNESDAY + 40 * MINUTE, { ms: 2 * DAY, isSure: true });
-      expect(queue.plain().map((e) => minute(e.at))).toEqual([0, 1, 30, 31]);
+      expect(queue.plain().map((e) => minute(e.at))).toEqual([5, 6, 30, 31]);
       expect(queue.plain().map((e) => minute(e.shownAt!))).toEqual(minutes);
       // a time that has not come yet is no time to hold on to
       const lost = new CommandQueue(entries, WEDNESDAY + 9 * DAY);
