@@ -222,6 +222,65 @@ describe('the gate', () => {
   });
 });
 
+/** `npm run check` holds the charter on every push. What goes to the stores must not leave without the same tests. */
+describe('a release', () => {
+  const WORKFLOW = '.github/workflows/release.yml';
+  const SENDING = "inputs.mode == 'send'";
+
+  /** Every job of a workflow by its name, with the lines that belong to it. */
+  const jobsIn = (workflow: string): Files =>
+    Object.fromEntries(
+      [...workflow.split(/^jobs:\n/m)[1]!.matchAll(/^ {2}(\w+):\n((?:(?: {4}.*)?\n)*)/gm)].map(([, name, lines]) => [
+        name!,
+        lines!,
+      ]),
+    );
+  const needsOf = (job: string): string[] => /^ {4}needs: \[(.+)\]$/m.exec(job)?.[1]?.split(', ') ?? [];
+  /** What a job runs when something is really sent. */
+  const commandsOf = (job: string): string[] =>
+    [...job.matchAll(/^ {6}- run: (.+)\n(?: {8}if: (.+)\n)?/gm)]
+      .filter(([, , when]) => !when || when === SENDING)
+      .map(([, command]) => command!);
+
+  function faultsOfRelease(workflow: string, charter: string): string[] {
+    const jobs = jobsIn(workflow);
+    const senders = Object.keys(jobs).filter((name) => jobs[name]!.includes('- name: Send to '));
+    const inBrowsers = new Set([...charter.matchAll(/`e2e\/([\w-]+)\.spec\.ts`/g)].map(([, name]) => name!));
+    return senders.flatMap((sender) => {
+      const before = needsOf(jobs[sender]!).flatMap((name) => commandsOf(jobs[name] ?? ''));
+      const played = before.flatMap((command) => /^npm run e2e -- (.+)$/.exec(command)?.[1]?.split(' ') ?? []);
+      return [
+        ...(before.includes('npm test') ? [] : ['npm test']),
+        ...[...inBrowsers].filter((name) => !played.includes(name)).map((name) => `npm run e2e -- ${name}`),
+      ].map((command) => `${sender} is sent without "${command}"`);
+    });
+  }
+
+  const release = read(WORKFLOW)!;
+  const charter = read('docs/ENGAGEMENT.md')!;
+
+  it('waits for every test that the charter names', () => {
+    expect(Object.keys(jobsIn(release))).toEqual(expect.arrayContaining(['texts', 'android', 'ios']));
+    expect(faultsOfRelease(release, charter)).toEqual([]);
+  });
+
+  it('notices a release that asks for less, and a new row that nobody plays', () => {
+    const [android, ios] = ['android', 'ios'].map((name) => `${name} is sent without "npm test"`);
+    const only = `      - run: npm test\n        if: ${SENDING}\n`;
+    expect(release).toContain(only);
+    expect(faultsOfRelease(release.replace(only, ''), charter)).toEqual([android, ios]);
+    expect(faultsOfRelease(release.replace(only, only.replace(SENDING, 'false')), charter)).toEqual([android, ios]);
+    // the build for iPhones stands behind the one for Android
+    const [first, second] = release.split('\n  ios:\n') as [string, string];
+    const hasty = `${first}\n  ios:\n${second.replace('needs: [assets, texts]', 'needs: [assets]')}`;
+    expect(faultsOfRelease(hasty, 'Nothing for a browser')).toEqual([ios]);
+    expect(faultsOfRelease(release, `${charter}\n| E15 | Be kind | \`e2e/nap.spec.ts\`: "sleeps" |`)).toEqual([
+      'android is sent without "npm run e2e -- nap"',
+      'ios is sent without "npm run e2e -- nap"',
+    ]);
+  });
+});
+
 const APP = 'apps/mobile/src';
 const filesIn = (folder: string): Files =>
   Object.fromEntries(
