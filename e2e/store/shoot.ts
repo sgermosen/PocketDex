@@ -122,6 +122,22 @@ export function begin(number: number, who: readonly string[]): void {
   const list = readFileSync(join(root, 'apps/mobile/src/generated/assets.ts'), 'utf8');
   expect(modelsMissingIn(list, who), 'models that the app does not have: npm run assets').toEqual([]);
 }
+/** A file that does not come is no reason to stop playing: somebody stays an egg, or has no picture. That is right in the game and wrong in a store. */
+export function noFileMissing({ page, trouble }: Game): void {
+  const isFile = (url: string): boolean => /\.(glb|webp|png|ttf)(\?|$)/.test(url);
+  const lost = (url: string, why: string): unknown => trouble.push(`${new URL(url).pathname} did not come: ${why}`);
+  // whoever goes to another page stops waiting for the files of this one
+  page.on('requestfailed', (one) => {
+    const why = one.failure()?.errorText ?? '';
+    if (isFile(one.url()) && why !== 'net::ERR_ABORTED') lost(one.url(), why);
+  });
+  page.on('response', (one) => {
+    // the server of the tests answers with the app itself when it does not know a file
+    const isPage = one.headers()['content-type']?.startsWith('text/html');
+    if (isFile(one.url()) && (one.status() >= 400 || isPage))
+      lost(one.url(), isPage ? 'no such file' : `${one.status()}`);
+  });
+}
 /** What was made for the testers of the last version: a product may have another name now. */
 export const beginFolder = (folder: string): void =>
   rmSync(dirname(placeOf('.', folder, 'x')), { recursive: true, force: true });
