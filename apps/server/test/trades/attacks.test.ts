@@ -65,9 +65,12 @@ it('nobody finds out at what time the other child was there', async () => {
 
   // everybody does something in a minute of the own, and then both families look everywhere
   const step = async (who: Phone, act: () => Promise<{ status: number }>) => {
+    // what goes on behind a reply belongs to the minute of whoever has caused it
+    await world.settled();
     world.clock.advance(7 * MINUTE);
     const minute = new Date(world.clock.now()).toISOString().slice(11, 16);
     expect((await act()).status).toBe(200);
+    await world.settled();
     world.clock.advance(7 * MINUTE);
     const [own, other] = who === ada ? [one, two] : [two, one];
     expect(minutesIn(await toldTo(other))).not.toContain(minute);

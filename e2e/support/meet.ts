@@ -132,3 +132,16 @@ export const takeTime = (game: Game, times: number): Promise<void> =>
  */
 export const stopTime = (game: Game): Promise<void> => takeTime(game, Number.POSITIVE_INFINITY);
 export const goOn = (game: Game): Promise<void> => takeTime(game, 1);
+/** Stops the time as soon as this appears. A busy machine answers a test seconds later, and the beat would be over by then. */
+export async function stopTimeAt(game: Game, id: string): Promise<void> {
+  await goOn(game);
+  await game.page.evaluate((id) => {
+    const { clock } = window as unknown as { clock: { longer: number } };
+    const eye = new MutationObserver(() => {
+      if (!document.querySelector(`[data-testid="${id}"]`)) return;
+      eye.disconnect();
+      clock.longer = Number.POSITIVE_INFINITY;
+    });
+    eye.observe(document.body, { childList: true, subtree: true });
+  }, id);
+}

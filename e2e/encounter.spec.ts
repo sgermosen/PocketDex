@@ -8,7 +8,17 @@ import { charmEffect, ELEMENTS, effectOn } from '@game/core';
 import type { Locator } from '@playwright/test';
 import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, test } from './support/game.ts';
-import { drawBesideThumb, drawDuet, drawLine, drawRibbon, goOn, places, stopTime, takeTime } from './support/meet.ts';
+import {
+  drawBesideThumb,
+  drawDuet,
+  drawLine,
+  drawRibbon,
+  goOn,
+  places,
+  stopTime,
+  stopTimeAt,
+  takeTime,
+} from './support/meet.ts';
 import { listen } from './support/voice.ts';
 
 const known = (id: SpeciesId) => content.speciesById.get(id)!;
@@ -761,9 +771,9 @@ test.describe('with the 3D picture', () => {
   test('the ribbon, and the colours', async ({ game }) => {
     await onStage(game, 'ribbon');
     await game.picture('stage-ribbon', { languages: ['en'] });
+    await stopTimeAt(game, 'encounter-name');
     await holdRibbon(game);
     await expect(part(game, 'encounter-name')).toBeVisible({ timeout: 40_000 * PATIENCE });
-    await stopTime(game);
     await game.picture('stage-true-colours', { languages: ['es'] });
   });
 
@@ -777,10 +787,10 @@ test.describe('with the 3D picture', () => {
     const painted = part(game, 'painted-friend');
     await expect(painted).toBeVisible();
     await game.picture('stage-painted', { languages: ['es'] });
+    await stopTimeAt(game, 'encounter-name');
     await holdRibbon(game);
     await expect(part(game, 'encounter-name')).toBeVisible({ timeout: 40_000 * PATIENCE });
     // the model comes in the middle of the light. It has not heard of it, so the painted friend shines until the end
-    await stopTime(game);
     await game.page.unroute(packs);
     await game.do((g) => g.services.assets.ensure('ice-pop-parade'));
     expect(await game.do((g) => g.services.assets.model('azulolly') !== null)).toBe(true);

@@ -5,7 +5,7 @@
 import type { Announcement, EventDef, Grant, LiveConfig, OfferDef, QuestDef } from '@game/core';
 import { BALANCE, DAY, DEFAULT_LIVE } from '@game/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { checkLive, FORBIDDEN_WORDS, rawContent } from '../src/index.ts';
+import { checkLive, FORBIDDEN_WORDS, forbiddenWord, rawContent } from '../src/index.ts';
 import { first } from './support/break.ts';
 
 const NOW = Date.UTC(2027, 2, 10, 9);
@@ -386,9 +386,11 @@ describe('words', () => {
     const others = Object.keys(FORBIDDEN_WORDS).filter((language) => language !== 'en');
     expect(others.length).toBeGreaterThan(0);
     for (const language of others) {
-      const list = FORBIDDEN_WORDS[language]!;
-      const plain = first(Object.values(list).flat(), (entry) => /^\p{L}+( \p{L}+)*$/u.test(entry));
-      expect(errors(announcement({ body: `Yes ${plain}.` })).join(), language).toContain('list of forbidden words');
+      const list = Object.values(FORBIDDEN_WORDS[language]!).flat();
+      // some words stand on several lists, and then the English one would be enough
+      const own = first(list, (entry) => /^\p{L}+( \p{L}+)*$/u.test(entry) && !forbiddenWord(entry, 'en'));
+      const name = new Intl.DisplayNames(['en'], { type: 'language' }).of(language);
+      expect(errors(announcement({ body: `Yes ${own}.` })).join(), language).toContain(`on the ${name} list`);
     }
   });
 });
