@@ -1,10 +1,12 @@
 /** Work in the background: one process at a time, and nothing is lost when something breaks. */
+import type { Command, PlayerState } from '@game/core';
 import { BALANCE, DAY, HOUR, MINUTE } from '@game/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Mail } from '../src/adapters.ts';
 import { removeExpired, removeOld } from '../src/jobs/cleaning.ts';
 import { sealAgain } from '../src/jobs/keys.ts';
 import { rollUpMetrics, rollUpOldDays } from '../src/jobs/metrics.ts';
+import { forgetOldHours } from '../src/jobs/old-hours.ts';
 import { lookForRobots } from '../src/jobs/risk.ts';
 import { JobRunner } from '../src/jobs/runner.ts';
 import { addDays, noonOf, utcDay } from '../src/lib/clock.ts';
@@ -155,6 +157,7 @@ describe('the job runner', () => {
         'mail',
         'metrics',
         'old',
+        'old hours',
         'old orders',
         'orders',
         'refunds',
@@ -285,6 +288,102 @@ describe('cleaning up', () => {
       await holding;
       await removeOld(base);
       expect(await exact()).toEqual(new Set());
+    });
+  });
+
+  describe('forgets the hours of whoever stays away', () => {
+    const forget = () => forgetOldHours(world.services.base, world.services.players);
+    interface Saved {
+      rev: number;
+      last_day: string;
+      state: PlayerState;
+    }
+    const saved = async ({ id }: { id: string }): Promise<Saved> =>
+      (await world.db.query<Saved>('SELECT rev, last_day, state FROM players WHERE id = $1', [id]))[0]!;
+    const atNoon = (at: number) => at % DAY === DAY / 2;
+    const dates = ({ state }: Saved) => [
+      state.createdAt,
+      state.flags['starter']!,
+      state.flags['ui:album']!,
+      ...Object.values(state.creatures).map(({ metAt }) => metAt),
+      ...Object.values(state.album).map(({ firstAt }) => firstAt!),
+    ];
+    const morning = (): Command[] => [
+      { type: 'starter.choose', speciesId: world.services.live.content.starters[0]! },
+      { type: 'flag', key: 'ui:album', value: world.clock.now() },
+      { type: 'outing.start', together: true },
+      { type: 'tick', activeMs: MINUTE },
+    ];
+    /** What the map remembers of somebody who was met there. */
+    const met = ({ id }: { id: string }) =>
+      world.db.query(`UPDATE players SET state = jsonb_set(state, '{claims}', $2) WHERE id = $1`, [
+        id,
+        JSON.stringify({ 's:7:1001': world.clock.now() + HOUR }),
+      ]);
+
+    it('after three months, and what the map remembers the day after', async () => {
+      const parent = await world.parent();
+      const kid = await world.kid(parent);
+      world.clock.advance(5 * MINUTE);
+      await kid.play(...morning());
+      await met(kid);
+      const first = await saved(kid);
+      expect(dates(first).some(atNoon)).toBe(false);
+      expect(await forget()).toBe('0 saved games without their old hours');
+
+      world.clock.advance(2 * DAY);
+      expect(await forget()).toBe('1 saved games without their old hours');
+      const later = await saved(kid);
+      expect(later).toEqual({ ...first, rev: first.rev + 1, state: { ...first.state, claims: {} } });
+
+      world.clock.advance(87 * DAY);
+      expect(await forget()).toBe('0 saved games without their old hours');
+      world.clock.advance(2 * DAY);
+      // the game of the parent is as old, although this grown-up looks in every day
+      await parent.ok('GET /v1/player');
+      expect((await saved(parent)).last_day).toBe(utcDay(world.clock.now()));
+      expect(await forget()).toBe('2 saved games without their old hours');
+      const old = await saved(kid);
+      expect(dates(old)).toEqual(dates(first).map(noonOf));
+      expect(old.state.day).toMatchObject({ dayKey: first.state.day.dayKey, activeMs: 0, outings: 0, uses: {} });
+      // nobody has seen this child since then
+      expect(old).toMatchObject({ rev: later.rev + 1, last_day: first.last_day });
+      expect(await forget()).toBe('0 saved games without their old hours');
+
+      // and the next visit finds everything that was there
+      const { state } = await kid.play({ type: 'tick', activeMs: 0 });
+      expect(state.creatures).toEqual(old.state.creatures);
+      expect(state.outing).toBeNull();
+    });
+
+    it('and leaves whoever plays in peace', async () => {
+      const kid = await world.kid(await world.parent());
+      await kid.play(...morning());
+      world.clock.advance(100 * DAY);
+      await kid.play({ type: 'tick', activeMs: 0 });
+      await met(kid);
+      const before = await saved(kid);
+      world.clock.advance(DAY);
+      await forget();
+      expect(await saved(kid)).toEqual(before);
+    });
+
+    it('however many there are, also from an older version of the game', async () => {
+      const kid = await world.kid(await world.parent());
+      await kid.play(...morning());
+      await world.db.query(
+        `INSERT INTO players (id, family_id, role, friend_code, state, guard, live_version, created_at, last_day)
+         SELECT gen_random_uuid(), family_id, role, 'TEST' || n, jsonb_set(state, '{schema}', to_jsonb(n % 2 + 1)), guard,
+                live_version, created_at, last_day
+           FROM players, generate_series(1, 130) AS n WHERE id = $1`,
+        [kid.id],
+      );
+      world.clock.advance(91 * DAY);
+      // with the parent
+      expect(await forget()).toBe('132 saved games without their old hours');
+      expect(await forget()).toBe('0 saved games without their old hours');
+      const all = await world.db.query<Saved>("SELECT rev, last_day, state FROM players WHERE role = 'kid'");
+      expect(all.flatMap(dates).every(atNoon)).toBe(true);
     });
   });
 

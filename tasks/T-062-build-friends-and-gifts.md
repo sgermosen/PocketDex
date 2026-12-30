@@ -75,7 +75,7 @@ strangers, and nobody ever has to answer. Every sentence here is written for som
 - [x] Release checklist 6.1 to 6.4 can be played with two phones.
 - [x] Ending a friendship takes three touches at most and never needs the network of the other side.
 - [x] All states were looked at in both languages.
-- [ ] `npm run check` is green. (For the lead. GitHub ran all of it with the state of 14:39, run 52772105844: everything is green but one unit test, `ui/gestures.test.ts`, about a file of T-037, which is still in work.)
+- [ ] `npm run check` is green. (For the lead. GitHub ran all of it with the state of 15:08, which has everything of this task, run 52777336183: 7459 unit tests are green, and what was red (eleven tests, one file of tests that could not begin, two files for the linter) belongs to others. At 15:20 one of all these is left: the guide of the creature factory, `vocabulary.test.ts`, of T-233, which is in work.)
 
 ## Seen from outside
 - `.shots/zz-friends-look/c02-guest-gifts.es.png`: a tiny postman hangs above the X of the tray, where nothing is on its way (a guest has no gifts). The empty pages c01 to c04 are clear, but their picture is small for so much paper: about 160 points instead of 110 (the one who coordinates, 03:49 UTC)
@@ -83,7 +83,7 @@ strangers, and nobody ever has to answer. Every sentence here is written for som
     that is high and has nothing else on it.
 
 ## Where it stands
-2026-12-30, 14:01 UTC (page 2026-12-29-a, lane "friends"). Both screens are complete, and every remark from outside is repaired.
+2026-12-30, 15:22 UTC (page 2026-12-29-a, lane "friends"). Both screens are complete, and every remark from outside is repaired.
 
 **Looked at by 2026-12-29-a** (the second pair of eyes: somebody who had built nothing of it, since 14:03 UTC). The code was read from the first line to the last, and both screens were played in the real app: with the tests, and with scratch tests for everything that a real server rarely says (every refusal, lost answers, a newer server, twelve
 friends, four parcels, the longest names), in Spanish, with a trembling finger, big buttons, the left hand, calm motion, letters of 1.3 and 2, both voices, a closed app and without camera or network, over midnight and in the quiet hours (*One parcel a day* goes by itself at midnight; the globe sleeps, and the post does not). **Repaired, each with a test:**

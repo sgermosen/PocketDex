@@ -21,8 +21,10 @@ stolen log-in of one editor. Two quieter faults live in the same lines: a quest 
 2. **A new id, another first day or a new offer is a new one**, with the whole limit of its own: the run is called `<festival>:<year or first day>` (`eventRun`), a purchase is remembered under the id of the offer (`boughtFlag`). 30 versions an hour are 30 times the limit.
 3. **One more quest for a festival that is on** is never seen by a family that has played today: `state.quests.events[key] ??= …` keeps the old board. The console says "It reaches all phones within a few minutes".
 4. **A typed festival that is deleted while it is on** takes the presents along that are finished and not collected (300 buttons in the test): `settleBoard` asks `questById`, and there it is gone. When it is switched off instead, they arrive by themselves. The question before a deletion says so since T-086.
+5. **An old mistake blocks an emergency.** The check reads the whole version. When a release brings a stricter rule, a festival that was published before and breaks it blocks every other change: switching off a creature, a product, even that festival itself. The only ways out are to repair it, or to delete it with all presents that wait. Nobody has published anything yet, so
+   this cannot happen today.
 
-Every version stands in `live_config` and in the audit log with the id of the colleague, so it can be found. It is not prevented.
+The first two stand in `live_config` and in the audit log with the id of the colleague, so they can be found. They are not prevented.
 
 ## Read first
 - `packages/content/src/live-gifts.ts`: `newRewards`, `festivalsTogether`, `offersTogether`. This task gives them more to look at, their rules stay
@@ -34,11 +36,12 @@ Every version stands in `live_config` and in the audit log with the id of the co
 2. **A board follows its festival.** Quests that are new come to it, those that are there keep their goal and their progress.
 3. **The last 24 hours count as one version** (`BALANCE.support.hours`). `LiveStore.save` hands `checkLive` the festivals and offers that were on in the versions of that time: those that had begun, and those that were not hidden. `SELECT DISTINCT` over `jsonb_array_elements(config->'events')` keeps that small, because most versions repeat the one before. An error of its own
    says what to do: `gives together with "Feast", which was on until 14:20, more than …: possible again tomorrow at 14:20`. The page does not know the old versions. It shows what the server answers.
-4. **A festival that has begun is not deleted, only switched off**, until 30 days after its last day. Page and server know the published version, so `checkLive` can take it as one more argument.
-5. **Tests**, each red before: the four cases above; the memory of a run over a year; the same festival with a corrected text three times an hour (allowed); two festivals planned for different months within an hour (allowed); one that was switched off before it began (takes no room).
+4. **`checkLive` knows the published version**, as one more argument: page and server both have it. A festival that has begun is not deleted, only switched off, until 30 days after its last day. And what was published already and has not changed is a warning, not an error.
+5. **Tests**, each red before: the five cases above; the memory of a run over a year; the same festival with a corrected text three times an hour (allowed); two festivals planned for different months within an hour (allowed); one that was switched off before it began (takes no room).
 
 ## Easy to get wrong
 - **An emergency always works.** Switching off a festival, an offer or a creature gives nobody anything: it must never be refused because of something that was published before
+- "Has not changed" means the festival itself (`sameData`), not only the message about it. Otherwise 600 buttons could become 60,000 under the same words
 - The phone and the server run the same rules, and an older phone does not know the new field. The answer of the server wins, so a board may look open for a moment and then not
 - `due()` compares the names of the boards with the festivals that are on. A board that changes under the same name is not noticed there today
 - A second person who says yes, as for gifts of the support team, would allow large festivals as well. It needs a page, and at the beginning there is only one person. Decide it again when there is a team
@@ -48,5 +51,5 @@ Every version stands in `live_config` and in the audit log with the id of the co
 - [ ] Off and on again, as often as somebody likes, gives nobody anything twice: seen with a player in front of the real server
 - [ ] Ten versions within an hour, each with a new festival and a new offer, give together at most what one version may give
 - [ ] A quest that is added while a festival is on appears on a phone that has its board already
-- [ ] Every switch of *Emergency switches* in `docs/DEPLOYMENT.md` still works right after a festival was published
+- [ ] Every switch of *Emergency switches* in `docs/DEPLOYMENT.md` still works right after a festival was published, and beside one that breaks a newer rule
 - [ ] Both databases are green, and somebody else has tried to get more

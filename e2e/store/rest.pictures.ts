@@ -15,7 +15,7 @@ test('products for the testers', async ({ game }) => {
   await game.open({ age: 'adult' });
   await signUp(game);
   await game.do((g) => {
-    // all seven are sold on the day of the release
+    // six are sold on the day of the release. The testers get the picture of the seventh when a lawyer has said yes to it
     g.stores.game.setState(({ content }) => ({
       content: { ...content, live: { ...content.live, flags: { ...content.live.flags, sellShortcuts: true } } },
     }));
