@@ -131,10 +131,16 @@ to three friends for a photo), and everything that has to be asked before the ca
 ## Where it stands
 - **All nine steps are written and seen in the browser.** One engine at a time (`director.ts`, `clock.ts`, `Stage.tsx`), one encounter for both pictures (`EncounterCast.tsx`), entrance, floor and visit without
   React (`stage/ar/entrance.ts`, `floor.ts`, `room.ts`), the room itself (`RealRoom.tsx`, `RoomScene.tsx`), the hook with `RoomSigns`, `forgetPicture`, the pretend room, the words, the gallery page `room`
-- Tests: `stage/room` and `stage/director` green. `e2e/room.spec.ts` has nine tests, five times in and out among them, all green in one run: 11 minutes while
-  others were working on the same computer. If that is too long, `-g "carpet|three friends|Wick says|camera is"` and the rest
+- Tests: `stage/room`, `stage/director`, `stage/clock`. `e2e/room.spec.ts` has fourteen tests and needs about 17 minutes on a busy computer, so take it in three parts:
+  `-g "a friend in the Mist|Wick says|camera is explained|little ones"`, `-g "another app|five times|no door|grandmother"` and `-g "four-year-old|no network|on a tablet|same questions|three friends|grown-up reads once"`
 - **What nobody has seen: a real phone (T-005).** Look there first at: the shadow on the floor (material `shade`), the invisible box around a friend (material `touch`: the engine of the browser draws nothing, a phone could draw a
   sheet), the 250 ms between two engines, whether the camera is on the picture of `snapshot()`, and Google's service on Android
-- The second pair of eyes: `__game.room({ support: 'full' })`, then `__game.nav.push('gallery', { page: 'room' })`. What to attack: two quick touches on the button, leaving in the middle of a question, another page above it
-- **Red on GitHub** (run 52661397443 of the whole check, 30 December, before the second pair of eyes): `room.spec.ts`, *the same questions in Spanish*, picture `google`. Everything else of the file was green there
+- **Looked at by 2026-12-30-a** (played as five people in the pretend room, the native engine read beside it). Repaired, each with a test:
+  - in the background the engines changed places, and an iPhone ends an app that draws there: `keepGoing(away)` in `clock.ts` waits for the return
+  - a *no* in the Play Store was never heard, because its question lies above us like another app and closes the room: the hook forgets `ar.google` when the camera had not looked yet
+  - on 320 x 568 only two lines of the safety sentences could be read above the button, and Google's link not at all: a question on a low phone has a small picture now, with large letters none (`Dialog.tsx`, for all questions)
+  - with three friends Wick said "it comes over": `ar.sign.tapMany`
+  - without bloom (slow phones, battery saver) the Mist was soot, in every encounter: `colorWriteMask` in `THROUGH`. Sprites and particles have the same illness, that is T-182
+  - Five more tests: a four-year-old who drums, another app in front, large letters with a voice, no network and a camera that is allowed later, a tablet that loses sight and somebody who runs
+  - Read in the engine and found right: usage pings are off, the camera stops when the view goes, the events have the shapes that we expect, the pause of 250 ms is long enough even when the old view goes slowly
 - The doors in the screens and the globe on the table are T-098. The list of texts in `npm run status` shows `ar` as begun until this task is `done`

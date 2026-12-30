@@ -1,12 +1,16 @@
 /** The Cheer-Off against the guests of a stage: chairs, ring, special, wind, and what comes after the last guest. */
+
+import { content } from '@game/content';
 import type { StageId } from '@game/core';
 import { BALANCE } from '@game/core';
 import type { Locator } from '@playwright/test';
+import { largeLetters } from './support/evening.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { holdTime, pass } from './support/games.ts';
 import { goToStage, makeFriends, STRONG, STRONG_TEAM } from './support/journey.ts';
 import { goOn, stopTime, takeTime } from './support/meet.ts';
+import { listen } from './support/voice.ts';
 
 const toy = (game: Game, id: string) => game.page.getByTestId(`match-${id}`).filter({ visible: true });
 const ring = (game: Game) => toy(game, 'ring');
@@ -213,10 +217,10 @@ test('the ring: a finger anywhere below, measured when it comes down, and a ques
   await game.tap('Seguir animando');
   await game.do((g) => g.stores.device.getState().change({ locale: 'en' }));
   await hitRing(game);
-  await until(game, game.text('It shines!').or(game.text('That is its soft spot!')));
+  await until(game, game.text(/It shines!|That is its soft spot!|begins to smile/));
   await until(game, game.page.getByTestId('fan-closed'));
   await hitRing(game);
-  await until(game, game.text('The very best hug!'));
+  await until(game, game.page.getByTestId('fan-perfect'));
 
   expect(await playToTheEnd(game, { held: true })).toBe('won');
   expect((await game.state()).player.stats.matchesWon).toBe(1);
@@ -324,4 +328,109 @@ test('with the 3D picture', async ({ game }) => {
   await until(game, ring(game));
   await pass(game, 1);
   await game.picture('stage-ring', { languages: ['en'] });
+});
+
+test('a phone that wants less motion: the ring still takes its time, and a good touch is a good touch', async ({
+  game,
+}) => {
+  await game.page.emulateMedia({ reducedMotion: 'reduce' });
+  await game.open({ age: 'kid' });
+  await makeFriends(game, ['fortling', 'plumpo', 'snoozle'], { level: 5 });
+  await toTheCheerOff(game, 'ch-09');
+  await toy(game, 'start').click();
+  await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 10_000 });
+  await hold(game);
+  await toy(game, 'cheer').click();
+  await until(game, ring(game));
+  await pass(game, 1.2);
+  await expect(ring(game), 'it is not over at once').toBeVisible();
+  const { width, height } = game.page.viewportSize()!;
+  await pass(game, (BALANCE.match.ring.calmCloseMs * (1 - (await ringWay(game))) + BALANCE.match.ring.lateMs) / 1000);
+  await game.page.mouse.click(width * 0.5, height * 0.8);
+  await until(game, toy(game, 'says'));
+  await expect(toy(game, 'says')).not.toHaveText(/soft cheer/);
+});
+
+test('a child of four drums on everything: a double touch costs nothing, and it comes to an end', async ({ game }) => {
+  test.setTimeout(240_000);
+  const spoken = await listen(game);
+  await game.open({ age: 'little' });
+  await game.do((g) => g.stores.device.getState().change({ readAloud: true }));
+  await makeFriends(game, ['fortling', 'plumpo', 'snoozle'], { level: 9, hearts: 2 });
+  await toTheCheerOff(game, 'ch-04');
+  await expect.poll(async () => (await spoken()).at(-1)).toBe('Who comes along?');
+  await toy(game, 'start').dblclick();
+  await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 10_000 });
+  expect(await spoken()).toContain('And here is Plumpo.');
+  expect((await spoken()).filter((one) => one === 'And here is Plumpo.')).toHaveLength(1);
+  await toy(game, 'cheer').dblclick();
+  await expect(ring(game), 'the second touch was far too early to mean the ring').toBeVisible();
+  await expect.poll(spoken).toContain('Touch when the ring is closed.');
+
+  // two fingers, everywhere, all the time
+  const hand = await game.page.context().newCDPSession(game.page);
+  const { width, height } = game.page.viewportSize()!;
+  const { page } = game;
+  const over = async () => (await toy(game, 'won').count()) + (await toy(game, 'lost').count()) > 0;
+  for (let step = 0; step < 700 && !(await over()); step++) {
+    const finger = (id: number) => ({
+      x: width * ((step * 0.37 + id * 0.41) % 1),
+      y: height * (0.5 + ((step * 0.23) % 0.45)),
+      id,
+    });
+    await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [finger(0), finger(1)] });
+    await hand.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(90);
+  }
+  expect(await over(), 'whoever only drums gets to the end as well').toBe(true);
+  expect((await game.state()).screen).toBe('match');
+});
+
+test('a grandmother: the largest letters, big buttons and calm mode', async ({ game }) => {
+  test.setTimeout(240_000);
+  await game.open({ age: 'adult' });
+  await makeFriends(game, ['fortling', 'plumpo', 'snoozle'], { level: 4, hearts: 1 });
+  await game.do((g) => g.stores.device.getState().change({ bigButtons: true, calmMotion: true }));
+  await toTheCheerOff(game, 'ch-12');
+  await largeLetters(game);
+  await game.picture('large-team', { also: ['small'] });
+  await toy(game, 'start').click();
+  await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 10_000 });
+  await game.picture('large-choose', { also: ['small'] });
+  await toy(game, 'more').click();
+  await game.picture('large-tray', { also: ['small'] });
+  await toy(game, 'tray-back').click();
+  await toy(game, 'cheer').click();
+  await expect(toy(game, 'guard')).toBeEnabled({ timeout: 20_000 });
+  await game.picture('large-wind', { also: ['small'] });
+  const end = await playToTheEnd(game);
+  await game.picture(`large-${end}`, { also: ['small'] });
+});
+
+test('a family without network, with the left hand and sixty friends, against a guardian on a tablet', async ({
+  game,
+}) => {
+  test.setTimeout(240_000);
+  await game.open({ age: 'kid', size: 'tablet' });
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es', leftHanded: true }));
+  const crowd = content.species.filter(({ realm, id }) => realm === 'cozy-hollow' && !STRONG_TEAM.includes(id));
+  await makeFriends(game, [...STRONG_TEAM, ...crowd.map(({ id }) => id)].slice(0, 60), { level: 12, hearts: 3 });
+  await game.page.context().setOffline(true);
+  await goToStage(game, 'ch-12', { ready: true });
+  await game.do((g) => g.nav.push('match', { stage: 'ch-12' }));
+  await expect(toy(game, 'team')).toBeVisible();
+  await game.picture('sixty', { languages: ['es'], also: ['phone', 'small'] });
+  await toy(game, 'advice').click();
+  await toy(game, 'start').click();
+  await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 10_000 });
+  await game.picture('left', { languages: ['es'] });
+  await hold(game);
+  await toy(game, 'cheer').click();
+  await hitRing(game);
+  await until(game, toy(game, 'says'));
+  await game.picture('bloom', { languages: ['es'] });
+  expect(await playToTheEnd(game, { held: true })).toBe('won');
+  await pass(game, 2);
+  await game.picture('won-guardian', { languages: ['es'], also: ['phone', 'small'] });
+  await game.page.context().setOffline(false);
 });
