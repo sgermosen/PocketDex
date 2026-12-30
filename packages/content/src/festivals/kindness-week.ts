@@ -30,7 +30,7 @@ export const species = inFestival('kindness-week', 365, [
     moment: 'Born in the lift, when a kind finger wanted to hold the doors for a neighbour and pressed the wrong button.',
     mischief: 'Closes so slowly that both of you have time to look sorry.',
     gift: 'Comes back down, opens wide and says: "Let us try that again."',
-    wish: ['shine', 'Look at the little lights: 3... 2... 1... It came back!'],
+    wish: ['shine', 'The button lights up. That means: I am coming back!'],
     askTogether: 'When did you want to help, and it all went wrong?',
     trick: ['float', 'Wrong Floor, Sorry'],
   }),

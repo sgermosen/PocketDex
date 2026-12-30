@@ -37,7 +37,7 @@ export const festival: FestivalText = {
       moment: 'Nació de la foto torcida, esa que tiene un dedo en la esquina. Es la única en la que sale toda la familia.',
       mischief: 'Lo enderezan y se vuelve a torcer. Foto que nace torcida, jamás se endereza.',
       gift: 'Guarda un marquito vacío para quien llegue después.',
-      wish: 'Apoya la cabeza en mi hombro. ¿Ves? ¡Ya está derecha!',
+      wish: '¡Cabeza con cabeza! Si nos ladeamos, la foto está derecha.',
       askTogether: '¿Quién no puede faltar en nuestra foto?',
       trick: '¡Cabe todo el mundo!',
     },

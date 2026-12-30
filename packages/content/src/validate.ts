@@ -147,14 +147,16 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
   });
 
   // ---------------------------------------------------------------- own soft spots
-  const homes = new Map(raw.realms.map((r) => [`globe ${r.id}`, raw.species.filter((s) => s.realm === r.id)]));
-  homes.set('the festivals', raw.species.filter((s) => s.eventId));
-  for (const [home, mine] of homes) {
+  const homes = [...raw.realms.map((r) => raw.species.filter((s) => s.realm === r.id)), raw.species.filter((s) => s.eventId)];
+  for (const mine of homes) {
     const reasons = new Map<string, string>();
     const wishes = new Map<string, string>();
     for (const { id, line, element, softSpot } of mine) {
-      if (!softSpot) continue;
       const at = `creature ${id} own soft spot`;
+      if (!softSpot) {
+        error(at, 'is missing: write what would help exactly this one, and why (wish)');
+        continue;
+      }
       const { needs, because } = softSpot;
       // no room for longer languages: on the smallest phone each line more takes a piece of the face above it
       text(at, because, LIMITS.wish / room);
@@ -171,9 +173,6 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
       if (wishes.has(wish)) error(at, `is the same as that of ${wishes.get(wish)}, from the same family`);
       wishes.set(wish, id);
     }
-    // one line for each home, because the backlog has one task for each. When all are done this becomes an error
-    const without = mine.filter((s) => !s.softSpot).length;
-    if (without) add('warning', home, `${without} of ${mine.length} creatures have no soft spot of their own yet`);
   }
 
   // ---------------------------------------------------------------- globes

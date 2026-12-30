@@ -40,7 +40,7 @@ export const species = inFestival('kind-masks', 361, [
     moment: 'Born when somebody small put on Grandpa’s old hat, and everybody laughed and cried a little at once.',
     mischief: 'Slides down over your eyes and smells of peppermint and garden shed.',
     gift: 'Tells the old stories again, and for a moment everybody is at the table.',
-    wish: ['tune', 'Hum Grandpa’s song. The hat still knows the second verse.'],
+    wish: ['tune', 'Hum Grandpa’s song. The hat knows how it goes on.'],
     askTogether: 'What do you do exactly like somebody you love?',
     trick: ['petals', 'Marigold Path'],
   }),
