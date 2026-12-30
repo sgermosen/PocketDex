@@ -46,7 +46,13 @@ const texts = Object.keys(LANGUAGES).flatMap((language) =>
         problems.push(
           `docs/legal/${language}/${name} is a draft. After the approval of the lawyer: "status: APPROVED"`,
         );
-      return { file: `${language}/${name}`, kind: about.document, language, address: LANGUAGES[language] + address(about.version), body };
+      return {
+        file: `${language}/${name}`,
+        kind: about.document,
+        language,
+        address: LANGUAGES[language] + address(about.version),
+        body,
+      };
     }),
 );
 const addressOf = new Map(texts.map((text) => [text.file, text.address]));
@@ -86,8 +92,7 @@ if (problems.length && !draft) {
 const safe = (text) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 /** What a printed page needs: a number stays with its degrees, and dots at the end of a line are a line to write on. */
-const forPaper = (text) =>
-  text.replace(/(\d) (?=°)/g, '$1\u00a0').replace(/ \.{6}$/gm, ' <span class="write"></span>');
+const forPaper = (text) => text.replace(/(\d) (?=°)/g, '$1\u00a0').replace(/ \.{6}$/gm, ' <span class="write"></span>');
 const INLINE =
   /`([^`]+)`|\*\*(.+?)\*\*|(?<![\w*])([*_])(?=\S)(.+?)(?<=\S)\3(?![\w*])|\[([^\]]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s()]*[^\s().,;:])|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
 
