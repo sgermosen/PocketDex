@@ -127,8 +127,8 @@ function differences({ element, box, above, kind }) {
   return Object.entries(off).filter(([what, by]) => Math.abs(by) > (enough[what] ?? TOLERANCE));
 }
 /**
- * Android makes the letters of a line smaller until it fits, also into its height. But a line stays as high as it is however small its letters get, so in
- * a box that is too low they end as dots of 4 points (adjustSpannableFontToFit in TextLayoutManager.kt of React Native). How much is missing, in points.
+ * Phones make the letters of a line smaller until it fits, also into its height. But a line stays as high as it is however small its letters get, so in a
+ * box that is too low they end as dots of 4 points (TextLayoutManager.kt and NSTextStorage+FontScaling.m of React Native). How much is missing, in points.
  */
 function missingFor({ element, box, shrinks }) {
   if (!shrinks || !element.checkVisibility({ opacityProperty: true })) return 0;
@@ -174,7 +174,7 @@ globalThis.__layOutAsOnAPhone = async ({ toys = true } = {}) => {
     const missing = missingFor(piece);
     if (missing)
       said.push(
-        `${nameIt(piece.element)} is a dot on Android: its box is ${missing.toFixed(1)} points lower than its line`,
+        `${nameIt(piece.element)} is a dot on a phone: its box is ${missing.toFixed(1)} points lower than its line`,
       );
     const off = differences(piece);
     if (!off.length) continue;

@@ -84,7 +84,7 @@ export const KeeperMedallion = memo(function KeeperMedallion({
       </View>
       {level === undefined ? null : (
         <View style={styles.level}>
-          {/* its line has to fit into the badge: Android makes the letters of one line smaller until it does, down to a dot */}
+          {/* its line has to fit into the badge: phones make the letters of one line smaller until it does, down to a dot */}
           <Words kind="label" lines={1} maxFontSizeMultiplier={1.2} color={colours.ink} style={styles.number}>
             {level}
           </Words>

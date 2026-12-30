@@ -200,17 +200,19 @@ describe('while the last grown-up says yes', () => {
     await everyDay(world, ROUNDS, [one.parent, ada, ben], async (round) => {
       const table = await nodded(world, ada, ben);
       await sign(world, ben);
-      const pause = (suspended: boolean) =>
-        world.db.query('UPDATE players SET suspended = $2 WHERE id = $1', [ben.id, suspended]);
-      const [yes] = await atOnce(world, round, players(ada, ben), [
+      /** What the trade is at the moment in which the other child is paused. */
+      const pause = () =>
+        world.db.tx(async (t) => {
+          await t.query('UPDATE players SET suspended = TRUE WHERE id = $1', [ben.id]);
+          return (await t.query<{ status: string }>('SELECT status FROM trades WHERE id = $1', [table.id]))[0]!.status;
+        });
+      const [yes, before] = await atOnce(world, round, players(ada, ben), [
         await reply(world, table, ada, one.parent),
-        () => pause(true),
+        pause,
       ]);
-      await pause(false);
-      expect(yes.status).toBe(200);
-      const status = await statusOf(table.id, ada, ben);
-      expect(['done', 'cancelled']).toContain(status);
-      expect(await whereAre(table, ada, ben)).toBe(status === 'done' ? 'moved' : 'at home');
+      await world.db.query('UPDATE players SET suspended = FALSE WHERE id = $1', [ben.id]);
+      expect([yes.status, await statusOf(table.id, ada, ben)]).toEqual([200, before === 'done' ? 'done' : 'cancelled']);
+      expect(await whereAre(table, ada, ben)).toBe(before === 'done' ? 'moved' : 'at home');
     });
   });
 
