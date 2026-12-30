@@ -96,7 +96,7 @@ function whyNot(t: Translator, refusal: GameErrorCode, missing: LevelStep['missi
 function Friend({ creature, species }: { creature: Creature; species: Species }) {
   const t = useText();
   const { calm, leftHanded } = useTheme();
-  const { width, height, fontScale } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const low = height < LOW;
   const stage = useStageApi();
   const noPicture = useStageMissing();
