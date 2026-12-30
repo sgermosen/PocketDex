@@ -58,6 +58,17 @@ export const pairing = {
     changed: 'This text has changed. Please update the game first.',
   },
 
+  /** Before a code for a grown-up. Whoever comes in with it may do everything, so a phone that somebody has left on the table is not enough. */
+  password: {
+    title: 'First your password',
+    text: 'Another grown-up sees and decides everything about the children, just like you. So we make sure that it is you.',
+    show: 'Show the code',
+    /** The letter for whoever has forgotten it. A new password ends every session of this account. */
+    sent: 'A letter is on its way to the address of your account. Its link works for one hour. Then sign in again on this phone with the new password.',
+    /** The code has got old. */
+    again: 'A code works for ten minutes. For a new one we ask for your password once more.',
+  },
+
   code: {
     child: 'A code for {name}',
     grownUp: 'A code for a grown-up',

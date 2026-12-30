@@ -19,7 +19,7 @@ const decide = (grownUp: Phone, id: string, approve: boolean) =>
 describe('the question', () => {
   it('says in the own language who moves where, with invented names and both pictures', async () => {
     const mama = await world.parent({ locale: 'es-MX' });
-    const dad = await world.parent({ familyCode: (await mama.ok('POST /v1/family/invite')).code, locale: 'en-US' });
+    const dad = await world.parent({ familyCode: await mama.invite(), locale: 'en-US' });
     const kid = await world.kid(mama, { nickname: 'Golden Otter' });
     const uncle = await world.parent({ nickname: 'Brave Lantern' });
     const { avatar } = (await uncle.ok('GET /v1/me')).me;

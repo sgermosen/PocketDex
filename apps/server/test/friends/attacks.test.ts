@@ -117,7 +117,7 @@ describe('a child who is asked, while the grown-ups on the other side have not a
 
 it('a grown-up who is deleted while the answer is on its way changes nothing any more', async () => {
   const [{ parent, kid }, other] = [await family(world), await world.parent()];
-  const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+  const partner = await world.parent({ familyCode: await parent.invite() });
   await ask(kid, other);
   const { id, familyId } = (await questionsOf(world, kid))[0]!;
   await world.db.query('UPDATE accounts SET delete_after = 0 WHERE player_id = $1', [partner.id]);

@@ -317,7 +317,7 @@ describe('a few trades a day', () => {
     const { parent, kid } = await family(world);
     const waiting = await nodded(world, kid, parent);
     const [question] = await questionsOf(world, kid);
-    const aunt = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    const aunt = await world.parent({ familyCode: await parent.invite() });
     for (let i = 0; i < tradesPerDay; i++) {
       const { id } = await nodded(world, kid, aunt);
       const [newest] = (await questionsOf(world, kid)).filter((q) => q.id !== question!.id);

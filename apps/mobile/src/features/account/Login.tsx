@@ -4,10 +4,10 @@ import { NetError } from '../../contracts/services.ts';
 import { services } from '../../services/index.ts';
 import { useGame, useSession } from '../../state/index.ts';
 import type { TextFieldHandle } from '../../ui/index.ts';
-import { Button, Card, Icon, problemText, SPACE, tell, useText, Words } from '../../ui/index.ts';
+import { Button, Card, Icon, PasswordField, problemText, SPACE, tell, useText, Words } from '../../ui/index.ts';
 import { emailLooksRight } from './account.ts';
 import { Host } from './Doors.tsx';
-import { AddressField, Leaf, Note, Paper, PasswordField } from './parts.tsx';
+import { AddressField, Leaf, Note, Paper } from './parts.tsx';
 
 type Say = 'account.field.emailWrong' | 'account.login.forgotFirst';
 /** `say` and no words: the language may change while they stand there. */

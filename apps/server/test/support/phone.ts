@@ -157,6 +157,11 @@ export class Phone {
     return answer.body;
   }
 
+  /** The code with which one more grown-up joins the family of this one. */
+  async invite(): Promise<string> {
+    return (await this.ok('POST /v1/family/invite', { body: { password: this.password } })).code;
+  }
+
   async work(): Promise<WorkAnswer> {
     return solve(await this.ok('POST /v1/device/challenge', { body: { deviceId: this.deviceId } }));
   }

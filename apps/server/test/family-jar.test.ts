@@ -399,7 +399,7 @@ describe('who comes', () => {
     await walk(mum, 1200);
     await walk(kid, 500);
     const baby = await world.kid(mum);
-    const dad = await world.parent({ familyCode: (await mum.ok('POST /v1/family/invite')).code });
+    const dad = await world.parent({ familyCode: await mum.invite() });
     await world.settled();
     expect(await jars(baby, dad)).toEqual([
       [0, 1700],
@@ -423,7 +423,7 @@ describe('who comes', () => {
     await walk(mum, 1200);
     let dad!: Phone;
     await silently(async () => {
-      dad = await world.parent({ familyCode: (await mum.ok('POST /v1/family/invite')).code });
+      dad = await world.parent({ familyCode: await mum.invite() });
     });
     const { quests: alone } = await send(dad, [{ type: 'tick', activeMs: 0 }]);
     expect(alone.familyNumber).toBe(0);
@@ -536,7 +536,7 @@ describe('who is away', () => {
 describe('who leaves', () => {
   it('takes the own share out of an open jar', async () => {
     const [mum, kid, other] = (await family(2)) as [Phone, Phone, Phone];
-    const dad = await world.parent({ familyCode: (await mum.ok('POST /v1/family/invite')).code });
+    const dad = await world.parent({ familyCode: await mum.invite() });
     await walk(mum, 1000);
     await walk(kid, 800);
     await walk(other, 700);

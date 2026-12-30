@@ -253,7 +253,7 @@ describe('who sees a list', () => {
 
   it('lets a grown-up look at an own child and end a friendship there, but nowhere else', async () => {
     const [one, two] = [await family(world), await family(world)];
-    const partner = await world.parent({ familyCode: (await one.parent.ok('POST /v1/family/invite')).code });
+    const partner = await world.parent({ familyCode: await one.parent.invite() });
     await befriend(world, one.kid, two.kid);
     const player = one.kid.id;
     expect(await one.parent.ok('GET /v1/friends', { query: { player } })).toEqual(await one.kid.ok('GET /v1/friends'));

@@ -76,7 +76,7 @@ describe('somebody is found', () => {
     const parent = await world.parent({ email: "Rose.O'Garden@Example.com" });
     const kid = await world.kid(parent);
     const partner = await world.parent({
-      familyCode: (await parent.ok('POST /v1/family/invite')).code,
+      familyCode: await parent.invite(),
       email: 'partner@example.com',
     });
     const everybody = [parent.id, kid.id, partner.id].sort();

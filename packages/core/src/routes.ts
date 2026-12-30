@@ -139,8 +139,8 @@ export interface ApiRoutes {
   'DELETE /v1/family/players/:id': { body: { password: string }; reply: Ok };
   /** For a child's phone. */
   'POST /v1/family/players/:id/pair-code': { reply: PairCode };
-  /** For a second grown-up. */
-  'POST /v1/family/invite': { reply: PairCode };
+  /** For a second grown-up, who then may do everything. So a phone that lies around is not enough: whoever invites says the own password. */
+  'POST /v1/family/invite': { body: { password: string }; reply: PairCode };
   'PUT /v1/family/players/:id/safety': { body: Partial<SafetySettings>; reply: SafetySettings };
   'GET /v1/family/players/:id/safety': { reply: SafetySettings };
   'GET /v1/family/report': { query: { days?: string }; reply: FamilyReport };

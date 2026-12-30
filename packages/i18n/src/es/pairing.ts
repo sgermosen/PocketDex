@@ -51,6 +51,14 @@ export const pairing = {
     changed: 'Este texto cambió. Por favor, actualiza primero el juego.',
   },
 
+  password: {
+    title: 'Primero, tu contraseña',
+    text: 'Otro adulto ve y decide todo sobre los niños, igual que tú. Por eso queremos saber que eres tú.',
+    show: 'Mostrar el código',
+    sent: 'Una carta va en camino a la dirección de tu cuenta. Su enlace funciona durante una hora. Luego entra otra vez en este teléfono con la contraseña nueva.',
+    again: 'Un código sirve durante diez minutos. Para darte otro, te pedimos la contraseña una vez más.',
+  },
+
   code: {
     child: 'Un código para {name}',
     grownUp: 'Un código para un adulto',

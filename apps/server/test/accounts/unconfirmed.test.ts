@@ -133,7 +133,7 @@ describe('an address that nobody confirms', () => {
     const parent = await world.parent();
     await confirm(parent);
     const kid = await world.kid(parent);
-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    const partner = await world.parent({ familyCode: await parent.invite() });
     world.clock.advance(14 * DAY);
     await job();
     expect(await account(partner)).toBeUndefined();
@@ -386,7 +386,7 @@ describe('a parent who leaves', () => {
   it('is told that the others keep everything only when one of them will still be there', async () => {
     const parent = await world.parent();
     await confirm(parent);
-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    const partner = await world.parent({ familyCode: await parent.invite() });
     const ask = async (): Promise<string> => {
       await parent.ok('DELETE /v1/account', { body: { password: parent.password } });
       await world.settled();
@@ -404,7 +404,7 @@ describe('a parent who leaves', () => {
     const kid = await world.kid(parent);
     await parent.ok('DELETE /v1/account', { body: { password: parent.password } });
     world.clock.advance(10 * DAY);
-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    const partner = await world.parent({ familyCode: await parent.invite() });
     world.clock.advance(4 * DAY);
     await world.services.farewell.deleteDue();
     await world.settled();

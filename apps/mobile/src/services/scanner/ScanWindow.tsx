@@ -128,6 +128,8 @@ export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowPro
   const wide = Math.floor(Math.min(Math.max(SIDE, width / 2), width - 2 * SPACE.normal));
   const high = height * share(height) - FOR_LETTERS * Math.max(0, fontScale - 1);
   const side = Math.floor(Math.min(wide, Math.max(LEAST, high)));
+  /** With large letters every phone is a small one: the drawing makes room for the button. */
+  const tight = height / Math.max(1, fontScale) < 640;
   return (
     <View style={styles.all}>
       {open ? (
@@ -138,16 +140,16 @@ export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowPro
           <Stitches colour={colours.cream} inset={FRAME + 8} looking={!paused} />
         </View>
       ) : (
-        <View style={[styles.window, styles.shut, { width: wide, minHeight: side }]}>
+        <View style={[styles.window, styles.shut, tight && styles.tight, { width: wide, minHeight: side }]}>
           <Stitches colour={colours.stitch} inset={10} />
           {shut ? (
             <>
-              <Lens locked={shut === 'locked'} />
+              <Lens size={tight ? 48 : 64} locked={shut === 'locked'} />
               <Words align="center">{t(`shell.scan.${shut}`)}</Words>
               <Button {...buttons[shut]} />
             </>
           ) : camera ? (
-            <Lens />
+            <Lens size={64} />
           ) : null}
         </View>
       )}
@@ -164,9 +166,9 @@ export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowPro
   );
 }
 
-const Lens = ({ locked = false }: { locked?: boolean }) => (
+const Lens = ({ size, locked = false }: { size: number; locked?: boolean }) => (
   <View>
-    <Icon name="camera" size={64} />
+    <Icon name="camera" size={size} />
     {locked ? (
       <View style={styles.lock}>
         <Icon name="sign-lock" size={20} color={colours.ink} />
@@ -247,6 +249,7 @@ const styles = StyleSheet.create({
     pointerEvents: 'none',
   },
   shut: { alignItems: 'center', justifyContent: 'center', gap: SPACE.medium, padding: SPACE.large },
+  tight: { gap: SPACE.small, paddingVertical: SPACE.normal },
   lock: {
     position: 'absolute',
     right: -8,

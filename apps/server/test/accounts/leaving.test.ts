@@ -27,7 +27,7 @@ describe('export', () => {
     await world.settled();
     await parent.ok('POST /v1/auth/verify-email', { body: { token: world.token('verify', parent.email) } });
     const kid = await world.kid(parent);
-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    const partner = await world.parent({ familyCode: await parent.invite() });
     world.clock.advance(5 * 60_000);
     await kid.play({ type: 'outing.start', together: true }, { type: 'tick', activeMs: 60_000 });
     world.services.exporter.exporters.set('pen friends', async (_, id) => [`friend of ${id}`]);
@@ -172,7 +172,7 @@ describe('what was between families', () => {
 
   it('stays when one of two grown-ups leaves: the yes counts, but nobody knows any more whose it was', async () => {
     const [one, two] = [await family(world), await family(world)];
-    const partner = await world.parent({ familyCode: (await one.parent.ok('POST /v1/family/invite')).code });
+    const partner = await world.parent({ familyCode: await one.parent.invite() });
     await ask(one.kid, two.kid);
     const [question] = await partner.ok('GET /v1/approvals');
     await partner.ok('POST /v1/approvals/:id', { params: { id: question!.id }, body: { approve: true } });
@@ -256,7 +256,7 @@ describe('deleting an account', () => {
 
   it('of one of two grown-ups leaves the others alone', async () => {
     const parent = await world.parent();
-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    const partner = await world.parent({ familyCode: await parent.invite() });
     await partner.ok('DELETE /v1/account', { body: { password: partner.password } });
     world.clock.advance(14 * DAY);
     await world.services.farewell.deleteDue();
@@ -267,7 +267,7 @@ describe('deleting an account', () => {
   it('of one of two grown-ups leaves a child what they have bought, but keeps no receipt of theirs', async () => {
     const parent = await world.parent();
     const kid = await world.kid(parent);
-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    const partner = await world.parent({ familyCode: await parent.invite() });
     await parent.ok('PUT /v1/family/players/:id/safety', { params: { id: parent.id }, body: { purchases: 'on' } });
     const { id } = await buy(world, partner, pass(world).id, kid.id);
     const bill = async () =>
@@ -293,7 +293,7 @@ describe('a letter that names a day', () => {
     const dayOf = (at: number, zone = timeZone) =>
       new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: zone }).format(at);
     const parent = await world.parent({ locale });
-    const partner = await world.parent({ locale, familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    const partner = await world.parent({ locale, familyCode: await parent.invite() });
     for (const [who, subject] of [
       [partner, /^(Tu acceso|Your access)/],
       [parent, /^(Tu cuenta familiar|Your family account)/],
@@ -370,7 +370,7 @@ describe('the letter that a deletion is done', () => {
     ],
   ])('says to one of two that the others keep everything: %s', async (locale, subject, words) => {
     const parent = await world.parent();
-    const partner = await world.parent({ locale, familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    const partner = await world.parent({ locale, familyCode: await parent.invite() });
     await world.settled();
     const before = letters(parent).length;
     await leave(partner);
@@ -383,7 +383,7 @@ describe('the letter that a deletion is done', () => {
 
   it('promises nothing about the others when they leave together, and nobody hears the opposite of the first letter', async () => {
     const parent = await world.parent();
-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    const partner = await world.parent({ familyCode: await parent.invite() });
     await leave(partner);
     world.clock.advance(HOUR);
     await leave(parent);

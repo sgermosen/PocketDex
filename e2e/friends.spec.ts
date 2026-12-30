@@ -1,5 +1,5 @@
 /** Friends in other families: a code is the only way to each other, and a grown-up on each side says yes. */
-import { addKid, becomeFriends, joinAsGrownUp, pair, signUp } from './support/family.ts';
+import { addKid, becomeFriends, invite, joinAsGrownUp, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { tremble } from './support/tremble.ts';
@@ -133,10 +133,7 @@ test('a wrong picture is nobody’s fault, and the page says which one is right'
   await expect(at(kid, 'looking')).toContainText('That is another kind of picture.');
   await expect(kid.page.getByText('a-stranger')).toHaveCount(0);
   await kid.picture('another-picture', all);
-  const key = await mum.do(async (g) => {
-    g.parent(true);
-    return (await g.services.net.call('POST /v1/family/invite')).code;
-  });
+  const key = await invite(mum);
   await scan(kid, `mirabrilla://join/${key}`);
   await expect(at(kid, 'looking')).toContainText(/joining a family|another kind of picture/);
   await scan(kid, await codeOf(kid));

@@ -14,8 +14,7 @@ afterAll(() => world?.close());
 
 const answer = (grownUp: Phone, id: string, approve: boolean, more: { proof?: null } = {}) =>
   grownUp.call('POST /v1/approvals/:id', { params: { id }, body: { approve }, ...more });
-const partnerOf = async (w: World, parent: Phone): Promise<Phone> =>
-  w.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+const partnerOf = async (w: World, parent: Phone): Promise<Phone> => w.parent({ familyCode: await parent.invite() });
 
 describe('what a grown-up reads', () => {
   it('says who asks and for whom, in the own language, with invented names only', async () => {
@@ -201,7 +200,7 @@ describe('mails about questions', () => {
     await confirmAddress(world, parent);
     const spanish = await world.parent({
       locale: 'es',
-      familyCode: (await parent.ok('POST /v1/family/invite')).code,
+      familyCode: await parent.invite(),
     });
     await confirmAddress(world, spanish);
     const unconfirmed = await partnerOf(world, parent);

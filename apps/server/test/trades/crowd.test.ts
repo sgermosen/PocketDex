@@ -105,7 +105,7 @@ describe('two grown-ups of one family', () => {
     SLOW,
     async (agree) => {
       const { one, two } = await neighbours(world);
-      const dad = await world.parent({ familyCode: (await one.parent.ok('POST /v1/family/invite')).code });
+      const dad = await world.parent({ familyCode: await one.parent.invite() });
       const [ada, ben] = [one.kid, two.kid];
       await everyDay(world, ROUNDS, [one.parent, dad, ada, ben, two.parent], async (round) => {
         const table = await nodded(world, ada, ben);
@@ -155,7 +155,7 @@ describe('while the last grown-up says yes', () => {
   it('this grown-up is deleted: either it still counts, or somebody else has to say it', SLOW, async () => {
     const { one, two } = await neighbours(world);
     for (let round = 0; round < ROUNDS; round++) {
-      const dad = await world.parent({ familyCode: (await one.parent.ok('POST /v1/family/invite')).code });
+      const dad = await world.parent({ familyCode: await one.parent.invite() });
       const table = await nodded(world, one.kid, two.kid);
       await sign(world, two.kid);
       await world.db.query('UPDATE accounts SET delete_after = 0 WHERE player_id = $1', [dad.id]);

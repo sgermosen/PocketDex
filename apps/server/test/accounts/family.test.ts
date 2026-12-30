@@ -73,7 +73,7 @@ describe("children's phones", () => {
     const kid = await world.kid(parent);
     const refusals = await Promise.all([
       kid.call('POST /v1/family/kids', { body: child() }),
-      kid.call('POST /v1/family/invite'),
+      kid.call('POST /v1/family/invite', { body: { password: parent.password } }),
       kid.call('PATCH /v1/family', { body: { name: 'Mine' } }),
       kid.call('PUT /v1/family/players/:id/safety', { params: { id: kid.id }, body: { radiusM: 2000 } }),
       kid.call('PATCH /v1/family/players/:id', { params: { id: kid.id }, body: { ageBand: 'tween' } }),
@@ -109,7 +109,7 @@ describe('second grown-up', () => {
   it('joins the family with an invitation and an own account', async () => {
     const parent = await world.parent();
     await parent.ok('PATCH /v1/family', { body: { name: 'The Lanterns' } });
-    const { code } = await parent.ok('POST /v1/family/invite');
+    const code = await parent.invite();
     const partner = await world.parent({ familyCode: code, nickname: 'Quiet Teapot' });
     const { family, me } = await partner.ok('GET /v1/me');
     expect(family.name).toBe('The Lanterns');
@@ -128,6 +128,28 @@ describe('second grown-up', () => {
     expect(await third.call('POST /v1/auth/register', { body })).toMatchObject({ status: 403, error: 'code' });
   });
 
+  it('is only invited by somebody who knows the password, and a wrong one harms no invitation', async () => {
+    const parent = await world.parent();
+    const invite = (body?: unknown) => parent.send('POST', '/v1/family/invite', body);
+    const codes = () =>
+      world.db.query<{ code_hash: string }>(
+        'SELECT code_hash FROM pair_codes c JOIN players p USING (family_id) WHERE p.id = $1',
+        [parent.id],
+      );
+    for (const body of [undefined, {}, { password: '' }, { password: null }])
+      expect(await invite(body)).toMatchObject({ status: 400, error: 'invalid' });
+    expect(await invite({ password: 'whoever finds this phone' })).toMatchObject({ status: 401, error: 'credentials' });
+    expect(await codes()).toEqual([]);
+
+    const code = await parent.invite();
+    const before = await codes();
+    expect(before).toHaveLength(1);
+    expect(await invite({ password: 'whoever finds this phone' })).toMatchObject({ status: 401, error: 'credentials' });
+    expect(await codes()).toEqual(before);
+    const partner = await world.parent({ familyCode: code });
+    expect((await partner.ok('GET /v1/me')).family.members).toHaveLength(2);
+  });
+
   it('brings nothing for anybody, neither for who invites nor for who comes', async () => {
     const parent = await world.parent();
     const things = async (p: Phone) => {
@@ -135,7 +157,7 @@ describe('second grown-up', () => {
       return { wallet, bag, wardrobe, xp };
     };
     const before = await things(parent);
-    const { code } = await parent.ok('POST /v1/family/invite');
+    const code = await parent.invite();
     const partner = await world.parent({ familyCode: code });
     expect(await things(parent)).toEqual(before);
     expect(await things(partner)).toEqual(before);
@@ -155,9 +177,9 @@ describe('second grown-up', () => {
       familyCode: forKid.code,
     };
     expect(await phone.call('POST /v1/auth/register', { body })).toMatchObject({ status: 403, error: 'code' });
-    const forAdult = await parent.ok('POST /v1/family/invite');
+    const forAdult = await parent.invite();
     expect(
-      await phone.call('POST /v1/auth/pair', { body: { code: forAdult.code, deviceId: phone.deviceId } }),
+      await phone.call('POST /v1/auth/pair', { body: { code: forAdult, deviceId: phone.deviceId } }),
     ).toMatchObject({ status: 403, error: 'code' });
   });
 });
@@ -170,7 +192,7 @@ describe('a grown-up who has just come in', () => {
   });
   afterAll(() => strict?.close());
 
-  const invitedBy = async (parent: Phone) => ({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+  const invitedBy = async (parent: Phone) => ({ familyCode: await parent.invite() });
   async function confirmed(more: Parameters<World['parent']>[0] = {}): Promise<Phone> {
     const parent = await strict.parent(more);
     await confirmAddress(strict, parent);
@@ -265,7 +287,10 @@ describe('families', () => {
         status: 403,
         error: 'emailUnverified',
       });
-      expect(await parent.call('POST /v1/family/invite')).toMatchObject({ status: 403, error: 'emailUnverified' });
+      expect(await parent.call('POST /v1/family/invite', { body: { password: parent.password } })).toMatchObject({
+        status: 403,
+        error: 'emailUnverified',
+      });
       await strict.settled();
       await parent.ok('POST /v1/auth/verify-email', { body: { token: strict.token('verify', parent.email) } });
       expect((await strict.kid(parent)).role).toBe('kid');
@@ -357,7 +382,7 @@ describe('the profile of a child', () => {
   it('is changed by both grown-ups of the family, and by nobody without a session', async () => {
     const mum = await world.parent();
     const kid = await world.kid(mum, { nickname: 'Brave Lantern', ageBand: 'kid' });
-    const dad = await world.parent({ familyCode: (await mum.ok('POST /v1/family/invite')).code });
+    const dad = await world.parent({ familyCode: await mum.invite() });
     const stranger = await world.parent();
     const before = await kid.ok('GET /v1/player');
     expect(await patch(world.phone(), kid.id, { ageBand: 'tween' })).toMatchObject({ status: 401 });
@@ -426,7 +451,7 @@ describe('safety settings', () => {
   it('about money are the same for the whole family, and more money needs a night', async () => {
     const parent = await world.parent();
     const kid = await world.kid(parent);
-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    const partner = await world.parent({ familyCode: await parent.invite() });
     const money = async () =>
       Promise.all([parent, kid, partner].map(async (p) => (await p.ok('GET /v1/player')).state.safety)).then((all) =>
         all.map((s) => `${s.purchases} ${s.monthlyCapCents}`),
@@ -606,7 +631,7 @@ describe('what only the server knows about an account', () => {
 
   it('is the address, for its owner only', async () => {
     const parent = await world.parent({ email: 'Rose.Garden@Example.com' });
-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    const partner = await world.parent({ familyCode: await parent.invite() });
     const kid = await world.kid(parent);
     const all = await Promise.all([parent, partner, kid].map((phone) => phone.ok('GET /v1/me')));
     expect(all.map((me) => me.email)).toEqual(['rose.garden@example.com', partner.email, undefined]);
@@ -620,7 +645,7 @@ describe('what only the server knows about an account', () => {
 
   it('is a higher limit that waits, for every grown-up and until it counts', async () => {
     const parent = await world.parent();
-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    const partner = await world.parent({ familyCode: await parent.invite() });
     const kid = await world.kid(parent);
     const limitOf = async (phone: Phone) => {
       const { safety, nextCap } = await phone.ok('GET /v1/me');

@@ -22,6 +22,9 @@ import { expect } from './game.ts';
 export const inRealTime = (game: Game): Promise<void> =>
   game.do((g) => g.setTime(new Date(Date.now() + g.services.clock.tz() * 60_000).toISOString()));
 
+/** Everybody here has the same one. */
+const PASSWORD = 'three little lanterns';
+
 /**
  * Makes the guest on this phone the first grown-up of a new family, and confirms the address with the link of the mail.
  * confirmed: false leaves the letter unopened. Until confirm() there is no child, no code and no purchase.
@@ -31,7 +34,7 @@ export async function signUp(
   { confirmed = true }: { confirmed?: boolean } = {},
 ): Promise<{ email: string; password: string }> {
   await inRealTime(game);
-  const [email, password] = [`${randomUUID()}@family.test`, 'three little lanterns'];
+  const [email, password] = [`${randomUUID()}@family.test`, PASSWORD];
   await game.do((g, me) => g.stores.session.getState().register({ ...me, birthYear: 1985 }), { email, password });
   if (confirmed) await confirm(game, email);
   return { email, password };
@@ -51,17 +54,23 @@ export async function confirm(game: Game, email: string): Promise<void> {
   await game.do((g) => g.stores.session.getState().refresh());
 }
 
+/** The code for one more grown-up at the table of this one. */
+export async function invite(game: Game): Promise<string> {
+  const { code } = await game.do((g, password) => {
+    g.parent(true);
+    return g.services.net.call('POST /v1/family/invite', { body: { password } });
+  }, PASSWORD);
+  return code;
+}
+
 /** The second grown-up of a family that exists already. */
 export async function joinAsGrownUp(first: Game, second: Game): Promise<{ email: string }> {
-  const { code } = await first.do((g) => {
-    g.parent(true);
-    return g.services.net.call('POST /v1/family/invite');
-  });
+  const code = await invite(first);
   const email = `${randomUUID()}@family.test`;
   await inRealTime(second);
   await second.do((g, me) => g.stores.session.getState().register({ ...me, birthYear: 1983 }), {
     email,
-    password: 'three little lanterns',
+    password: PASSWORD,
     familyCode: code,
   });
   await first.do((g) => g.stores.session.getState().refresh());

@@ -10,6 +10,8 @@ import type { ContentProblem } from './validate.ts';
 
 const { items: MOST_ITEMS, amount: MOST_AMOUNT } = BALANCE.support;
 const AGREE = 'for something that large, two people of the team have to agree';
+const AMOUNTS = ['buttons', 'thread', 'light', 'xp'] as const;
+const TOO_MUCH = `more than one person may give alone: at most ${MOST_ITEMS} items, and ${MOST_AMOUNT} each of buttons, thread, Light and experience`;
 
 const KINDS: Record<Grant['type'], string> = {
   item: 'items',
@@ -31,6 +33,8 @@ const isCounted = (g: Grant): boolean => g.type === 'item' || 'amount' in g;
 /** Everything of one kind together: ten small presents are one large one. */
 const sumOf = (grants: readonly Grant[], type: Grant['type']): number =>
   grants.reduce((sum, g) => sum + (g.type !== type ? 0 : 'qty' in g ? g.qty : 'amount' in g ? g.amount : 1), 0);
+const isTooMuch = (grants: readonly Grant[]): boolean =>
+  sumOf(grants, 'item') > MOST_ITEMS || AMOUNTS.some((type) => sumOf(grants, type) > MOST_AMOUNT);
 
 const effectOf = (g: Grant, raw: RawContent): ItemEffect['type'] | undefined =>
   g.type === 'item' ? raw.items.find((item) => item.id === g.id)?.effect.type : undefined;
@@ -49,6 +53,10 @@ export function offerProblems(offer: OfferDef, raw: RawContent): ContentProblem[
   else if (shipped?.currency === 'real' && !(isReal && price.cents === shipped.cents)) error('has another price than in the stores');
   if (isReal && shipped?.currency !== 'real') problems.push({ level: 'warning', where, message: 'has to exist in both stores first' });
 
+  if (!grants.length) error('gives nothing');
+  // for one button it would be a present
+  if (isTooMuch(grants)) error(`gives ${TOO_MUCH}`);
+
   for (const g of grants) {
     const effect = effectOf(g, raw);
     const name = g.type === 'item' ? `"${g.id}"` : KINDS[g.type];
@@ -64,24 +72,22 @@ export function offerProblems(offer: OfferDef, raw: RawContent): ContentProblem[
   return problems;
 }
 
-/** The rewards of a festival: what one person may give alone, looks, and its own creatures. */
+/** The rewards of a festival: all quests together what one person may give alone, looks, and its own creatures. */
 export function questProblems(festival: EventDef, raw: RawContent): ContentProblem[] {
-  return festival.quests.flatMap(({ id, tier, eventId, rewards }) => {
+  const problems: ContentProblem[] = [];
+  const error = (where: string, message: string): void => void problems.push({ level: 'error', where, message });
+  for (const { id, tier, eventId, rewards } of festival.quests) {
     const where = `quest ${id}`;
-    const problems: ContentProblem[] = [];
-    const error = (message: string): void => void problems.push({ level: 'error', where, message });
-    if (tier !== 'event' || eventId !== festival.id) error(`is not marked as a quest of ${festival.id}`);
+    if (tier !== 'event' || eventId !== festival.id) error(where, `is not marked as a quest of ${festival.id}`);
     for (const g of rewards) {
       if (isCounted(g) || g.type === 'cosmetic') continue;
-      if (g.type !== 'meet' && g.type !== 'seed') error(`gives ${KINDS[g.type]}: ${AGREE}`);
+      if (g.type !== 'meet' && g.type !== 'seed') error(where, `gives ${KINDS[g.type]}: ${AGREE}`);
       else {
         const creature = raw.species.find((s) => s.id === g.speciesId);
-        if (creature && creature.eventId !== festival.id) error(`gives "${g.speciesId}", which does not belong to ${festival.id}`);
+        if (creature && creature.eventId !== festival.id) error(where, `gives "${g.speciesId}", which does not belong to ${festival.id}`);
       }
     }
-    const tooMuch = (['buttons', 'thread', 'light', 'xp'] as const).some((type) => sumOf(rewards, type) > MOST_AMOUNT);
-    if (tooMuch || sumOf(rewards, 'item') > MOST_ITEMS)
-      error(`gives more than one person may give alone: at most ${MOST_ITEMS} items, and ${MOST_AMOUNT} each of buttons, thread, Light and experience`);
-    return problems;
-  });
+  }
+  if (isTooMuch(festival.quests.flatMap((q) => q.rewards))) error(`festival ${festival.id}`, `gives ${TOO_MUCH}`);
+  return problems;
 }

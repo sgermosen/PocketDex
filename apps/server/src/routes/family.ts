@@ -97,8 +97,12 @@ export const familyRoutes: Area = ({ router, services }) => {
 
   router.route('POST /v1/family/invite', {
     access: 'adult',
+    body: z.strictObject({ password: givenPassword }),
     limits: [{ by: 'family', max: 20, windowS: 3_600 }],
-    handler: ({ session }) => families.invite(session),
+    async handler({ session, body }) {
+      await accounts.needPassword(session.playerId, body.password);
+      return families.invite(session);
+    },
   });
 
   router.route('GET /v1/family/players/:id/safety', {
