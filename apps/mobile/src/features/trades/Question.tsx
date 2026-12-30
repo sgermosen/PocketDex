@@ -1,7 +1,7 @@
 import type { ApprovalInfo } from '@game/core';
 import { DEFAULT_AVATAR } from '@game/core';
 import { useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { NetError } from '../../contracts/services.ts';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
@@ -16,13 +16,14 @@ import {
   Note,
   problemText,
   SPACE,
+  useFreeWindow,
   useText,
   Words,
 } from '../../ui/index.ts';
 import { TYPE } from '../../ui/theme/type.ts';
 import { Moves } from './Moves.tsx';
 import type { Said } from './questions.ts';
-import { isStranger } from './questions.ts';
+import { isStranger, writingIn } from './questions.ts';
 import { beginsAt, keepersOf } from './trades.ts';
 
 export interface QuestionProps {
@@ -38,8 +39,9 @@ const EDGES = 70;
 /** Everything that a grown-up needs for one answer: who asks, what for, and with whom. Both answers weigh the same. */
 export function Question({ question, onSaid }: QuestionProps) {
   const t = useText();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useFreeWindow();
   const large = width > 700;
+  const small = width < 360 || writingIn(width, height, fontScale) === 'short';
   const family = useSession((s) => s.family);
   const me = useSession((s) => s.playerId);
   const { id, kind, kid, other, trade } = question;
@@ -116,7 +118,7 @@ export function Question({ question, onSaid }: QuestionProps) {
       )}
       {trade && other ? (
         <Moves
-          size={large ? 100 : width < 360 ? 60 : 72}
+          size={large ? 100 : small ? 60 : 72}
           moves={[
             {
               offer: trade.give,

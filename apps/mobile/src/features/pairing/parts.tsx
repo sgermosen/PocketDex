@@ -197,7 +197,8 @@ export function Letters({ code }: { code: string }) {
     <View
       style={styles.halves}
       accessible
-      accessibilityRole="text"
+      // a browser knows no role "text", and would read eight headings of one letter each
+      accessibilityRole="image"
       accessibilityLabel={spelt(code)}
       testID="pairing-letters"
     >

@@ -1,6 +1,7 @@
 import type { AvatarLook, OfferedCreature } from '@game/core';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { colours, Icon, inSentences, KeeperMedallion, SPACE, useText, Words } from '../../ui/index.ts';
+import { StyleSheet, View } from 'react-native';
+import { colours, Icon, inSentences, KeeperMedallion, SPACE, useFreeWindow, useText, Words } from '../../ui/index.ts';
+import { writingIn } from './questions.ts';
 import { Somebody, useFacts } from './Somebody.tsx';
 
 export interface Move {
@@ -27,17 +28,14 @@ export function Moves({ moves, size = 72 }: { moves: readonly Move[]; size?: num
 /** "Bellota / del Sol" instead of "Bellota del / Sol": a short last word is not left alone in a line. */
 const held = (text: string): string => text.replace(/ (\S{1,5})$/, '\u00a0$1');
 
-/** On a page that has less room for each letter than this, the words get its whole width, below the pictures. */
-const CROWDED = 380;
-
 function Line({ move: { offer, to, text, begins }, size }: { move: Move; size: number }) {
   const t = useText();
   const { name, facts, said } = useFacts(offer);
   const lower = begins ? t('approvals.begins', { level: begins }) : null;
-  const { width, fontScale } = useWindowDimensions();
-  // on a very small phone the arrow and the face have to be enough, otherwise both answers slip below the edge
-  const short = width < 360 && fontScale < 1.07;
-  const below = !short && width / fontScale < CROWDED;
+  const { width, height, fontScale } = useFreeWindow();
+  const writing = writingIn(width, height, fontScale);
+  const short = writing === 'short';
+  const below = writing === 'below';
   const align = below ? 'center' : 'left';
   const words = text ? (
     <View style={below ? undefined : styles.words}>

@@ -70,7 +70,7 @@ A child gets its own chair at the table without an address, a password or a name
 - [x] A test proves: no request leaves the phone before both boxes are ticked and *I agree* was touched, and it carries the version of the text.
 - [x] Two phones find each other by picture and by typing; a wrong code costs one try and says what to do.
 - [x] After joining, the way of *My game was here before* and of a fresh phone both end on the right screen.
-- [ ] Release checklist 3.4 to 3.6 can be ticked for the app side. `npm run check` is green.
+- [x] Release checklist 3.4 to 3.6 can be ticked for the app side. `npm run check` is green.
 
 ## Where it stands
 **Seen from outside** (2026-12-29-a, 10:25 UTC): `pairing.join.comes` says *"and this one waits"* now, *y esta espera*. Since T-068 (done) the game that does not go on stays on the phone (`game.left`) and comes back when nobody is signed in any more; before, it ended.
@@ -84,11 +84,11 @@ A child gets its own chair at the table without an address, a password or a name
 
 **Looked at by 2026-12-29-a** (30 December, somebody who had not built it): played with two phones, attacked, and repaired. What was wrong stands below, each with its reason.
 
-**Works**, on both phones and in both languages. All 14 tests of `e2e/pairing.spec.ts` are green with the last change (on a machine of GitHub, 30 December, 11:58 UTC), and so is everything else that reads a code: `friends`, `place-globe`, `scanner` (28 tests, with the change of the scanner). They play the whole way
+**Works**, on both phones and in both languages. All 14 tests of `e2e/pairing.spec.ts` are green with the last change (on a machine of GitHub, 30 December, 12:30 UTC), and so is everything else that reads a code: `friends`, `place-globe`, `scanner` (28 tests, with the change of the scanner). They play the whole way
 with two phones (picture, typing, a guest whose game comes along, a second grown-up, a disconnected child that comes back), everything that can go wrong on it (no account yet, a letter that was not opened, a code that is too old, a wrong code, a lost answer, no network, a full table, the
 wrong phone, a finger that touches everything twice), and the whole way once more with the largest letters and big buttons on 320 x 568.
 **Every picture was looked at** on a small phone, a phone and a tablet, and every page also with the bars of eight real phones and on three that fold (closed, square, like a book): what can be touched stands above the lower edge. Two exceptions: the consent is read to its end anyway, and *Or type the letters* (see
-"Most phones show one way at a time"). All 29 states were laid out a second time as a real phone does it (`unlikeOnAPhone`, on 320 points with letters of 2, on 360, on 390 with 1.3, and on a tablet): nothing is different. The first page of both screens was also seen in the real Android app.
+"Most phones show one way at a time"). All 29 states were laid out a second time as a real phone does it (`unlikeOnAPhone`, on 320 points with letters of 2, on 360, on 390 with 1.3, and on a tablet): nothing is different. The first page of both screens was also seen in the real Android app, on an emulator.
 
 **On phones of 640 points** (cheap Android phones, one that folds) two buttons at the lower edge covered the sentence below the window of the camera. T-062 has repaired it (`useFreeWindow` in `ScanWindow.tsx`, 12:20 UTC), and it was looked at again on all eight phones.
 
@@ -146,7 +146,10 @@ seen by a camera.
   question once lay over the page that it wants to lead to.
 - **While an answer is on its way, "back" does nothing**: whoever went away would never hear whether the child sits at the table. On *Who do you want to be?* there is no way back at all: the phone has joined already.
 
-**The very next step:** a second pair of eyes plays it with two phones, then `npm run check`.
+**The checks:** GitHub was green for 92f32ad, which has the last change of this task (12:26 UTC: types, lint, 6688 tests, recipes, content, backlog, privacy, licences). 3.4 to 3.6 of the release checklist are proved by *first an account, then an opened letter* and *nothing leaves the phone before a real yes* in
+`e2e/pairing.spec.ts`, and by `apps/server/test/accounts/consent.test.ts`.
+
+**The very next step:** nothing in the code. Two real phones side by side, line S4.
 
 **Seen from outside** (2026-12-30-a, 12:24 UTC), please before you say `done`: **an invitation for a second grown-up asks for the password of whoever invites**, as `DELETE /v1/family/players/:id` does. Everything around it is built since 12:20: every other grown-up with a confirmed address gets a letter when somebody joins, and until the new one has
 confirmed an address nothing about a child can be changed (`families.ts`, `accounts.ts`). The recipe: `packages/core/src/routes.ts` gives `POST /v1/family/invite` the body `{ password: string }`; `apps/server/src/routes/family.ts` reads `z.strictObject({ password: givenPassword })` and calls `accounts.needPassword(session.playerId, body.password)`

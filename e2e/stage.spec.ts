@@ -32,7 +32,8 @@ async function stroll(game: Game): Promise<void> {
   await game.do(async (g) => {
     g.run({ type: 'outing.start', together: true });
     await g.move('steps');
-    g.scene({ kind: 'globe', view: 'follow' });
+    // what the screen wants: it knows its panels, and the keeper does not stand behind one of them
+    g.scene(null);
     await g.walk(40, 20);
   });
   // a walk begins outside of the globe, and the camera flies in
@@ -98,7 +99,7 @@ test('globe-walk and globe-overview', async ({ game }) => {
   await game.open({ age: 'kid', stage: true });
   await stroll(game);
   await game.picture('globe-walk', { languages: ['en'] });
-  await game.do((g) => g.scene({ kind: 'globe', view: 'overview' }));
+  await game.do((g) => g.scene({ kind: 'globe', view: 'overview' }, { top: 160, bottom: 292 }));
   await game.everythingOnStage({ seconds: 60 });
   await game.picture('globe-overview', { languages: ['en'] });
 });
@@ -134,7 +135,7 @@ test('globe-water: the water of a town, and nobody at its edge', async ({ game }
     await g.move('steps');
     // a few steps to the north, so that the eyes look over the water
     await g.walk(5, 0);
-    g.scene({ kind: 'globe', view: 'follow' });
+    g.scene(null);
   });
   await game.everythingOnStage({ seconds: 60 });
   await game.picture('globe-water', { languages: ['en'] });

@@ -81,11 +81,13 @@ people look forward and never afraid to miss something: whatever is not done com
 **Found by `everybody` (T-104, 30 December):** `festival`: with letters of 2.0 on 320 x 568 the poster, its name and *Let's go!* can be reached (en, es); nothing is cut. Its confetti still falls for three seconds over the next screen when somebody leaves at once.
 *Answer:* repaired at 07:05 UTC. The paper is a part of the poster now and leaves together with it.
 
-**Built** between 03:48 and 11:34 UTC on 30 December. Now somebody else plays it.
+**Built** between 03:48 and 11:34 UTC on 30 December. **Played and attacked by somebody who did not build it** from 11:46 UTC on, with 31 scratch stories of their own on a machine of GitHub: every card of all twelve festivals on three sizes in both languages; closed and opened again in the middle of the
+unrolling and in the moment of a present; four fingers at once and forty touches in four seconds; a present on the very first visit; without network; at half past nine in the evening; over midnight into and out of a festival; a year later; after a flight to the west; the largest letters with the left hand,
+big buttons, calm pictures and a voice; folded, square, wide; and festivals as operators may fill them in, up to the limits of their form and with names in other letters. The poster held. What did not is repaired and has a test each: the points with *12:05 UTC* and the nine after it under *Decided*.
 
 **Works:** the whole screen: wall, sheet, name, moving picture, ribbon, dates with the stamp, story by ear, path, card with its presents, gate, guests, ticket, footer, the first visit, two festivals at once, the poster between two
-festivals. The row of a festival on the board of quests leads here (T-035). `festival.test.ts` (model) and `festival-print.test.ts` (prints, names, movement, path, lines) are green, 133 tests together.
-**Played on GitHub** (11:33 UTC, the code of now): all 12 stories of `e2e/festival.spec.ts` and all 15 of `quests`, among them the twelve posters in both languages and the way from the board to the poster: 27 of 27. At 10:55 UTC all twelve posters laid out as phones do it, with letters 1, 1.3 and 2 in both languages: no difference. At
+festivals. The row of a festival on the board of quests leads here (T-035). `festival.test.ts` (model) and `festival-print.test.ts` (prints, names, movement, path, lines) are green, 137 tests together.
+**Played on GitHub** (12:27 UTC, with all repairs but the last three): all 15 stories of `e2e/festival.spec.ts` and all 16 of `quests`, among them the twelve posters in both languages and the way from the board to the poster. At 10:55 UTC all twelve posters laid out as phones do it, with letters 1, 1.3 and 2 in both languages: no difference. At
 10:09 UTC everybody's visit (large letters, calm, left hand, ears, grey, a quick finger, a folded phone), 12 of 12; since then the visit has become stricter and is red for the folded phone, and that is the test (T-104, *Seen from outside*, 11:26 UTC). Every poster was also taken twice, as it is and with nothing cut: only the road under
 its card differs, and that is meant.
 **Seen in the real Android app** (08:42 and 10:21 UTC): the wall of the year with gates, guests and both shapes of the ticket, the board of quests with a present, the poster of an evening, the poster with a present waiting. All as they were drawn.
@@ -139,6 +141,7 @@ file per festival), `life.ts` says how their parts move. A new festival: `docs/g
 - *Steam rises in single wisps* (`rise`), one after the other. As a drop does it (`pass`, two copies half a way apart), two waves crossed each other and looked like a twisted rope above the pie and the soup.
 - *A shadow is printed four times on top of itself* (`Figure.tsx`): Brumigos of jelly and glass have half transparent pictures, and their shadow was pale and showed the face.
 - *What operators fill in is taken as it comes:* a festival of one day says "On May 30" and not "From May 30 to May 30"; four presents on one task lie in two lines, on a tablet in half of the card; white as the accent gives grey pins (`readableUnder` of the kit gave back a colour that does not exist).
+- *A number stays with what it counts* (`tied.ts`): "Encuentra la debilidad 3 | veces" stood on the poster of the masks.
 - *On a narrow poster the ticket moves closer together:* "Los Guardafaroles" needed two lines there, and the ticket four.
 - *The board of quests asks the day of the game which festival is on,* as the poster does: after a flight to the west its row led to the poster of the next one. The button on the globe has the same fault and belongs to T-098 today: written into T-284.
 - *For the left hand the thread that arrives lies beside the way back* (`ui/shell/Hud.tsx`): it covered it for three seconds after every present with thread.
