@@ -191,7 +191,7 @@ From `../../ui/index.ts`, if nothing else is said:
 
 **Most of this happens by itself.** `apps/mobile/src/fx/reactions.ts` answers what the rules report (rewards, level ups, hearts, quests, pots, stages...) with sound, note and flight. Look there before you
 play anything: a second answer is noise. Only these are left to their screens: `encounter.*`, `purified`, `slipped`, `glowup`, `match.result`, `together`, `outing.ended`. While `welcome`, `handshake`,
-`encounter`, `campfire`, `glowUp`, `match`, `coop`, `story` or `photo` is in front, notes wait until it is left.
+`encounter`, `campfire`, `glowUp`, `match`, `coop`, `story`, `photo` or `settings` is in front, these notes wait until it is left. The answer to a touch, your own `toast`, comes everywhere.
 
 ## 5. The player and the content
 
@@ -286,7 +286,6 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
   than half of what is free, and on a phone of 320 x 568 the picture keeps 90 points under HUD, title, panel, footer and tab bar. If that is not enough for your subject, the texts are too long.
 - Small notes (`toast`) find their place by themselves (`noteSpot` and `noteShape` in `apps/mobile/src/ui/shell/toasts.ts`): over the HUD, because below it the buttons of the screen begin; on a high phone over the 3D picture below
   the title and `under`; over a sheet above the way back; while somebody types over the title. A frame of your own over the picture says where its top ends: `useNotesBelow(points)`, counted from the safe edge.
-  Over a sheet they always come in at the very top: its title and its way back stay free.
 - By hand only when the parts lie differently (`features/outing/Handshake.tsx`): `useStage(scene, { covers: { top, bottom } })` with the points that are hidden at the edges, and `useSafeAreaInsets()` with `useRoom()`.
 - **Touches reach the picture only where nothing lies above it.** `OnStage` lets them through, a container of your own needs `pointerEvents="box-none"`. A `<Page>` catches all touches, also where it is empty: right for lists, wrong here.
 - **Whatever can be tapped in the picture also has a button.** Screen readers and big buttons need it, and most tests play in front of a painted sky where nothing can be tapped. `useStageMissing()` is true there.
