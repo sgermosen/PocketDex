@@ -18,6 +18,7 @@ import { BALANCE, HOUR, needsSecondPerson } from '@game/core';
 import type { Queryable, Tx } from '../db/index.ts';
 import { json } from '../db/index.ts';
 import { refuse } from '../http/errors.ts';
+import { utcDay } from '../lib/clock.ts';
 import { newId } from '../lib/ids.ts';
 import type { AuditLog } from './audit.ts';
 import type { Base } from './base.ts';
@@ -38,6 +39,9 @@ interface GrantRow {
   reason: string;
   created_at: number;
 }
+
+/** Why the page of a player gets opened, in the words of the export. The log knows no other reason. */
+const LOOKED = 'Our support team looked at this account, to help or to check something unusual';
 
 export interface SupportParts {
   base: Base;
@@ -230,21 +234,26 @@ export class Support {
 
   // ---------------------------------------------------------------- for the export
 
-  /** What the team has done for this player and why, without a word about who it was. */
+  /**
+   * What the team has done for this player and why, and on which days somebody has looked. A family may know all of
+   * that, but not who it was, and of a look only the day: a time of the day would lead to one colleague.
+   */
   async stored(db: Queryable, playerId: string): Promise<object> {
     const waiting = await db.query<Pick<GrantRow, 'created_at' | 'grants' | 'reason'>>(
       'SELECT created_at, grants, reason FROM pending_grants WHERE player_id = $1 ORDER BY created_at, id',
       [playerId],
     );
-    const done = await db.query<{ at: number; action: string; reason: string | null }>(
+    const lines = await db.query<{ at: number; action: string; reason: string | null }>(
       `SELECT at, action, COALESCE(detail ->> 'reason', detail ->> 'note') AS reason FROM audit
-       WHERE target = ANY ($1::TEXT || ARRAY(SELECT id::TEXT FROM orders WHERE player_id = $1::UUID))
-         AND action <> 'player.view' ORDER BY id`,
+       WHERE target = ANY ($1::TEXT || ARRAY(SELECT id::TEXT FROM orders WHERE player_id = $1::UUID)) ORDER BY id`,
       [playerId],
     );
+    const isLook = ({ action }: { action: string }): boolean => action === 'player.view';
+    const days = new Set(lines.filter(isLook).map(({ at }) => utcDay(at)));
     return {
       waiting: waiting.map(({ created_at, ...request }) => ({ at: iso(created_at), ...request })),
-      done: done.map((line) => ({ ...line, at: iso(line.at) })),
+      done: lines.filter((line) => !isLook(line)).map((line) => ({ ...line, at: iso(line.at) })),
+      looked: [...days].map((day) => ({ day, why: LOOKED })),
     };
   }
 }
