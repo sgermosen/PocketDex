@@ -84,6 +84,27 @@ for (const mood of ['jumpy', 'grumpy', 'curious'] as const)
     expect(await score(game)).toBeGreaterThanOrEqual(0.8);
   });
 
+test('a finger that never lifts pops what laughs and spares the bubble with a cold', async ({ game }) => {
+  test.setTimeout(120_000 * PATIENCE);
+  await game.open({ age: 'kid' });
+  await holdTime(game);
+  await start(game, 'silly', 'big');
+  const { mouse } = game.page;
+  const glass = game.page.getByTestId('game-glass');
+  const { x, y } = (await glass.boundingBox())!;
+  await mouse.move(x + 4, y + 4);
+  await mouse.down();
+  while (await glass.isVisible()) {
+    for (const bubble of await game.page.getByTestId(/^bubble/).all()) {
+      const box = await bubble.boundingBox({ timeout: 500 }).catch(() => null);
+      if (box) for (const share of [0.2, 0.5, 0.8]) await mouse.move(box.x + box.width * share, box.y + box.height / 2);
+    }
+    await pass(game, 0.2);
+  }
+  await mouse.up();
+  expect(await score(game)).toBeGreaterThanOrEqual(0.8);
+});
+
 test('a lantern that is lit shines on when somebody touches it once more', async ({ game }) => {
   await game.open({ age: 'kid' });
   await holdTime(game);

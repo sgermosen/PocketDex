@@ -24,13 +24,22 @@ import { halves, spelt } from './pairing.ts';
 const LOW = 700;
 /** More than this: a tablet, and nobody has to come close to it. */
 const HIGH = 1_000;
-export function useRoomFor(): { width: number; height: number; low: boolean; high: boolean } {
-  const { width, height } = useWindowDimensions();
+export interface Room {
+  width: number;
+  height: number;
+  low: boolean;
+  high: boolean;
+  /** Two cards can stand side by side. Whoever needs large letters gets them below each other. */
+  beside: boolean;
+}
+export function useRoomFor(): Room {
+  const { width, height, fontScale } = useWindowDimensions();
   return {
     width: Math.min(width, READING_WIDTH + 2 * SPACE.normal) - 2 * SPACE.normal,
     height,
     low: height < LOW,
     high: height >= HIGH && width > READING_WIDTH,
+    beside: width / fontScale >= 300,
   };
 }
 

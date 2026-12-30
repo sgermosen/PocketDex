@@ -53,13 +53,13 @@ jobs:
         if: ${{ !cancelled() }}
 
   e2e:
-    # eight machines share the tests: one alone would need more than an hour, and more screens are coming
-    name: The real app against a real server, part ${{ matrix.part }} of 8
+    # one machine alone would need six hours. More than twelve would leave no place for the native apps and for `npm run look`: GitHub gives us twenty at a time
+    name: The real app against a real server, part ${{ matrix.part }} of 12
     strategy:
       fail-fast: false
-      matrix: { part: [1, 2, 3, 4, 5, 6, 7, 8] }
+      matrix: { part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -75,7 +75,8 @@ jobs:
           key: assets-${{ hashFiles('packages/creature-factory/src/**', 'packages/sound-factory/src/**', 'packages/glb/src/**', 'packages/content/looks/**') }}
           restore-keys: assets-
       - run: test ! -f build/assets/manifest.json || node tools/bundle-assets.mjs
-      - run: npm run e2e -- --shard=${{ matrix.part }}/8
+      # it stops by itself before the machine is taken away: only then does it say why something was red
+      - run: npm run e2e -- --shard=${{ matrix.part }}/12 --global-timeout=3240000
       # pictures of every state, for people: look at them before you say that a screen is finished
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
