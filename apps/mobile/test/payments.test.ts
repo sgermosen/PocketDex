@@ -18,6 +18,10 @@ class PretendStore implements StoreService {
   /** Orders that our server has closed at Google before the phone could. */
   readonly alreadyClosed = new Set<string>();
   outcome: 'paid' | 'cancelled' | 'pending' | 'failed' = 'paid';
+  /** It fails before anybody has seen the sheet for paying. */
+  before = false;
+  /** How often the sheet for paying was open. */
+  sheets = 0;
   /** What the store charges, by offer id. */
   charges: Record<string, StorePrice> = {};
   asked = 0;
@@ -39,8 +43,9 @@ class PretendStore implements StoreService {
     return receipt;
   }
   buy: StoreService['buy'] = async (order) => {
+    this.sheets++;
     if (this.outcome === 'paid') return { status: 'paid', paid: this.pay(order.orderId) };
-    if (this.outcome === 'failed') return { status: 'failed', message: 'The store is closed' };
+    if (this.outcome === 'failed') return { status: 'failed', message: 'The store is closed', before: this.before };
     return { status: this.outcome };
   };
   unfinished = async () => [...this.paid].map(([orderId, receipt]) => ({ orderId, ...receipt }));
@@ -76,6 +81,8 @@ describe('the family store', () => {
     granted();
     payments = createPayments({
       net: () => phone.server.net,
+      local: () => phone.local,
+      now: () => phone.time.now,
       store: () => store,
       game: () => phone.store,
       write: (hundredths, currency) => createTranslator(language).price(hundredths, currency),
@@ -238,6 +245,120 @@ describe('the family store', () => {
     store.outcome = 'failed';
     expect(await payments.buy('keeper-pass-30', 'player-1', 'Buying')).toMatchObject({ status: 'failed', paid: false });
     expect(phone.server.count(confirm)).toBe(0);
+  });
+
+  it('gives an order back when the store failed before anybody could pay', async () => {
+    store.outcome = 'failed';
+    store.before = true;
+    expect(await payments.buy('keeper-pass-30', 'player-1', 'Buying')).toEqual({
+      status: 'failed',
+      paid: false,
+      message: 'The store is closed',
+    });
+    await phone.settled();
+    expect(phone.server.count(giveBack)).toBe(1);
+    expect(await payments.onItsWay()).toEqual({});
+  });
+
+  it('asks once and opens one sheet, however many fingers want the same', async () => {
+    let yes = (_: boolean): void => undefined;
+    const slow = createPayments({
+      net: () => phone.server.net,
+      local: () => phone.local,
+      now: () => phone.time.now,
+      store: () => store,
+      game: () => phone.store,
+      write: String,
+      mayBuy: () => true,
+      confirm: (reason) => {
+        asked.push(reason);
+        return new Promise((done) => {
+          yes = done;
+        });
+      },
+      timers: phone.time,
+    });
+    const first = slow.buy('keeper-pass-30', 'player-1', 'Buying');
+    // the page was closed, opened again and touched again before anybody has answered
+    expect(await slow.buy('keeper-pass-30', 'player-1', 'Buying')).toEqual({ status: 'cancelled' });
+    yes(true);
+    expect(await first).toMatchObject({ status: 'delivered' });
+    expect(asked).toHaveLength(1);
+    expect(store.sheets).toBe(1);
+    expect(phone.server.count('POST /v1/shop/orders')).toBe(1);
+    // and the next one is asked like the first
+    const next = slow.buy('keeper-pass-30', 'player-1', 'Buying again');
+    yes(false);
+    expect(await next).toEqual({ status: 'cancelled' });
+    expect(asked).toHaveLength(2);
+  });
+
+  it('never says that a paid thing cost nothing, whatever breaks on the way', async () => {
+    phone.server.before = (route) => {
+      if (route === confirm) throw new TypeError('A mistake of ours');
+    };
+    expect(await payments.buy('keeper-pass-30', 'player-1', 'Buying')).toEqual({ status: 'checking' });
+    expect(store.paid.size).toBe(1);
+  });
+
+  describe('what is on its way', () => {
+    it('is remembered for days while a bank or a payment in cash takes its time, also after the app was closed', async () => {
+      store.outcome = 'pending';
+      await payments.buy('keeper-pass-30', 'player-1', 'Buying');
+      expect(await payments.onItsWay()).toEqual({ [ORDER.orderId]: 'pending' });
+      const later = createPayments({
+        net: () => phone.server.net,
+        local: () => phone.local,
+        now: () => phone.time.now,
+        store: () => store,
+        game: () => phone.store,
+        write: String,
+        mayBuy: () => true,
+        confirm: async () => true,
+        timers: phone.time,
+      });
+      await phone.time.pass(2 * 86_400_000);
+      expect(await later.onItsWay()).toEqual({ [ORDER.orderId]: 'pending' });
+      // paid at the counter
+      store.pay(ORDER.orderId);
+      await later.settle();
+      expect(await later.onItsWay()).toEqual({});
+    });
+
+    it('is forgotten when nobody has paid for three days', async () => {
+      store.outcome = 'pending';
+      await payments.buy('keeper-pass-30', 'player-1', 'Buying');
+      await phone.time.pass(3 * 86_400_000);
+      expect(await payments.onItsWay()).toEqual({});
+    });
+
+    it('says paid as long as our server could not look at the receipt', async () => {
+      phone.server.before = (route) => {
+        if (route === confirm) throw new NetError('offline', '');
+      };
+      await payments.buy('keeper-pass-30', 'player-1', 'Buying');
+      expect(await payments.onItsWay()).toEqual({ [ORDER.orderId]: 'paid' });
+      phone.server.before = () => undefined;
+      await payments.settle();
+      expect(await payments.onItsWay()).toEqual({});
+    });
+
+    it('waits for an order that is just being given back', async () => {
+      let arrive = (): void => undefined;
+      const slow = new Promise<void>((done) => (arrive = done));
+      phone.server.before = (route) => (route === giveBack ? slow : undefined);
+      store.outcome = 'cancelled';
+      await payments.buy('keeper-pass-30', 'player-1', 'Buying');
+      let answered = false;
+      const answer = payments.onItsWay().then(() => {
+        answered = true;
+      });
+      await phone.settled();
+      expect(answered).toBe(false);
+      arrive();
+      await answer;
+      expect(answered).toBe(true);
+    });
   });
 
   describe('about so much, in the money of this store', () => {

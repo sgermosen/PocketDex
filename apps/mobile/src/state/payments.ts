@@ -2,8 +2,9 @@
  * Family store from the tap to the delivery: order on our server, payment sheet of Apple or Google, receipt back to our
  * server. Payments that were interrupted anywhere on the way are finished later by themselves, never paid twice.
  */
-import type { OfferDef, OfferId, OrderInfo } from '@game/core';
-import type { NetService, PaidReceipt, StorePrice, StoreService } from '../contracts/services.ts';
+import type { CreateOrderResponse, OfferDef, OfferId, OrderInfo } from '@game/core';
+import { DAY } from '@game/core';
+import type { LocalStorage, NetService, PaidReceipt, StorePrice, StoreService } from '../contracts/services.ts';
 import { NetError } from '../contracts/services.ts';
 import type { GameStore } from '../contracts/state.ts';
 import type { Timers } from '../services/shared/timing.ts';
@@ -21,6 +22,9 @@ export type PurchaseResult =
   /** paid = the store has taken the money, and our server does not take the receipt: a person has to look at it. */
   | { status: 'failed'; paid: boolean; message: string };
 
+/** pending = somebody still has to agree, or to carry the money to a shop. paid = the store has it, and our server does not know yet. */
+export type OnItsWay = 'pending' | 'paid';
+
 export interface Payments {
   /** Prices as the store shows them, by offer id. An offer that is missing cannot be bought here. */
   prices(offers: OfferId[]): Promise<Record<OfferId, StorePrice>>;
@@ -32,15 +36,23 @@ export interface Payments {
   /**
    * Asks for the grown-up again every time, also when the parent area is still open: a child who gets the phone back
    * must not be able to buy. reason = what the phone shows while it asks. Rejects with a NetError when the server does
-   * not take the order: purchasesOff, monthlyCap, offerUnavailable, emailUnverified.
+   * not take the order: purchasesOff, monthlyCap, offerUnavailable, emailUnverified. While one purchase is going on, a
+   * second one is 'cancelled' at once, whatever page it comes from.
    */
   buy(offer: OfferId, forPlayerId: string, reason: string): Promise<PurchaseResult>;
   /** Delivers what was paid earlier. Called at the start, when the network is back and when the store says so. */
   settle(): Promise<void>;
+  /**
+   * What this phone has begun and not seen the end of, by order id. The server forgets such an order after an hour, a bank
+   * or a payment in cash may take days. Waits until an order that nobody wants any more is back.
+   */
+  onItsWay(): Promise<Readonly<Record<string, OnItsWay>>>;
 }
 
 export interface PaymentDeps {
   net(): NetService;
+  local(): LocalStorage;
+  now(): number;
   store(): StoreService;
   game(): Pick<GameStore, 'onServer' | 'content'>;
   /** Writes an amount in hundredths of this currency, in the language of the phone. */
@@ -54,6 +66,9 @@ export interface PaymentDeps {
 
 const AGAIN_MS = 60_000;
 const CENTS = 100;
+const ON_ITS_WAY = 'payments.onItsWay';
+/** Google gives up a payment in cash after three days, Apple a question to the family after one. */
+const FORGET_MS = 3 * DAY;
 
 interface Rate {
   perDollar: number;
@@ -84,13 +99,43 @@ function friendly(amount: number): number {
 /** "MX$200.00" → "MX$200": two digits behind the point would promise that somebody has counted exactly. */
 const withoutZeros = (price: string): string => price.replace(/[.,]00(?!\d)/, '');
 
-export function createPayments({ net, store, game, write, mayBuy, confirm, timers }: PaymentDeps): Payments {
+export function createPayments({
+  net,
+  local,
+  now,
+  store,
+  game,
+  write,
+  mayBuy,
+  confirm,
+  timers,
+}: PaymentDeps): Payments {
   let running: Promise<void> | null = null;
   /** An order that nobody wants any more is on its way back to the server. */
   let givingBack: Promise<unknown> = Promise.resolve();
   const later = createSoon(settle, () => AGAIN_MS, timers);
+  let buying = false;
+
+  type Notes = Record<string, { is: OnItsWay; at: number }>;
+  let writing: Promise<unknown> = Promise.resolve();
+  /** One after the other, so that no note is lost between two purchases. */
+  function note(orderId: string, is: OnItsWay | null): Promise<void> {
+    const done = writing.then(async () => {
+      const { [orderId]: before, ...others } = (await local().get<Notes>(ON_ITS_WAY)) ?? {};
+      if (is) await local().set(ON_ITS_WAY, { ...others, [orderId]: { is, at: now() } });
+      else if (before) await local().set(ON_ITS_WAY, others);
+    });
+    // a phone that is full loses the note, never the purchase
+    writing = done.catch(() => undefined);
+    return writing.then(() => undefined);
+  }
 
   async function deliver(orderId: string, paid: PaidReceipt): Promise<PurchaseResult> {
+    const result = await handIn(orderId, paid);
+    await note(orderId, result.status === 'checking' ? 'paid' : null);
+    return result;
+  }
+  async function handIn(orderId: string, paid: PaidReceipt): Promise<PurchaseResult> {
     try {
       const { order } = await game().onServer(() =>
         net().call('POST /v1/shop/orders/:id/confirm', { params: { id: orderId }, body: { receipt: paid.receipt } }),
@@ -102,7 +147,11 @@ export function createPayments({ net, store, game, write, mayBuy, confirm, timer
       await paid.finish().catch(() => undefined);
       return { status: 'delivered', order };
     } catch (error) {
-      if (!(error instanceof NetError)) throw error;
+      // the money is gone already: whatever broke here, the payment stays open and is tried again
+      if (!(error instanceof NetError)) {
+        console.warn('A payment could not be delivered yet', error);
+        return { status: 'checking' };
+      }
       if (error.code === 'receiptRefused' || error.code === 'receiptUsed' || error.code === 'notFound')
         return { status: 'failed', paid: true, message: error.message };
       return { status: 'checking' };
@@ -138,26 +187,48 @@ export function createPayments({ net, store, game, write, mayBuy, confirm, timer
       return withoutZeros(write(Math.round(friendly((cents / CENTS) * rate.perDollar) * 100), rate.currency));
     },
     async buy(offerId, forPlayerId, reason) {
-      if (!(await confirm(reason))) return { status: 'cancelled' };
-      // an open order counts for the limit of the month: the next one must not come first
-      await givingBack;
-      const order = await net().call('POST /v1/shop/orders', {
-        body: { offerId, forPlayerId, provider: store().provider },
+      if (buying) return { status: 'cancelled' };
+      buying = true;
+      const order = await begin(offerId, forPlayerId, reason).finally(() => {
+        // the sheet of the store covers everything from here on. Should it never answer, the next purchase takes its place
+        buying = false;
       });
-      const outcome = await store().buy(order);
-      // never after pending or failed: the money may still be on its way
-      if (outcome.status === 'cancelled') {
-        // nobody has to wait for this. If it gets lost, the order stops counting after an hour
-        givingBack = net()
-          .call('DELETE /v1/shop/orders/:id', { params: { id: order.orderId } })
-          .catch(() => undefined);
-      }
-      if (outcome.status === 'failed') return { ...outcome, paid: false };
-      if (outcome.status !== 'paid') return outcome;
-      const result = await deliver(order.orderId, outcome.paid);
-      if (result.status === 'checking') later.within(AGAIN_MS / 6);
-      return result;
+      return order ? pay(order) : { status: 'cancelled' };
     },
     settle,
+    async onItsWay() {
+      await givingBack;
+      await writing;
+      const notes =
+        (await local()
+          .get<Notes>(ON_ITS_WAY)
+          .catch(() => null)) ?? {};
+      const fresh = Object.entries(notes).filter(([, { at }]) => now() - at < FORGET_MS);
+      return Object.fromEntries(fresh.map(([id, { is }]) => [id, is]));
+    },
   };
+
+  /** null = no grown-up has agreed. */
+  async function begin(offerId: OfferId, forPlayerId: string, reason: string): Promise<CreateOrderResponse | null> {
+    if (!(await confirm(reason))) return null;
+    // an open order counts for the limit of the month: the next one must not come first
+    await givingBack;
+    return net().call('POST /v1/shop/orders', { body: { offerId, forPlayerId, provider: store().provider } });
+  }
+  async function pay(order: CreateOrderResponse): Promise<PurchaseResult> {
+    const outcome = await store().buy(order);
+    // never after pending, nor when the sheet for paying was open: the money may still be on its way
+    if (outcome.status === 'cancelled' || (outcome.status === 'failed' && outcome.before)) {
+      // nobody has to wait for this. If it gets lost, the order stops counting after an hour
+      givingBack = net()
+        .call('DELETE /v1/shop/orders/:id', { params: { id: order.orderId } })
+        .catch(() => undefined);
+    }
+    if (outcome.status === 'failed') return { status: 'failed', paid: false, message: outcome.message };
+    if (outcome.status === 'pending') await note(order.orderId, 'pending');
+    if (outcome.status !== 'paid') return outcome;
+    const result = await deliver(order.orderId, outcome.paid);
+    if (result.status === 'checking') later.within(AGAIN_MS / 6);
+    return result;
+  }
 }

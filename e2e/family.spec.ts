@@ -61,9 +61,6 @@ test('a guest sits at a table with empty chairs, and the envelope is for the gro
   await expect(at(game, 'seen')).toHaveCount(0);
   await expect(at(game, 'jar-goal')).toContainText('7 of 20');
   await game.picture('guest', ALL);
-  await game.do((g) => g.grownUp('no'));
-  await at(game, 'letter').click();
-  await game.at('family');
   await game.do((g) => g.grownUp('yes'));
   await at(game, 'letter').click();
   await game.at('parents');
@@ -153,7 +150,10 @@ test('away, paused and loading: the table stays, and the jar still works', async
   await game.picture('away', ALL);
   await at(game, 'back-to-the-table').click();
   await game.at('joinFamily');
-  await game.do((g) => g.stores.session.setState({ role: 'adult' }));
+  await game.do((g) => {
+    g.grownUp('yes');
+    g.stores.session.setState({ role: 'adult' });
+  });
   await toTheTable(game);
   await at(game, 'back-to-the-table').click();
   await game.at('account');

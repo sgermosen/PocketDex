@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Rig } from '../../src/stage/camera/rig.ts';
 import { createRig } from '../../src/stage/camera/rig.ts';
 import type { Shot } from '../../src/stage/camera/shots.ts';
-import { poseOf } from '../../src/stage/camera/shots.ts';
+import { fitDistance, freeArea, poseOf, project } from '../../src/stage/camera/shots.ts';
 
 const FAR: Shot = { target: [0, 0.5, 0], yaw: 0, pitch: 30, distance: 10, fov: 42 };
 const NEAR: Shot = { target: [1, 0.5, 0.4], yaw: 24, pitch: 15, distance: 3, fov: 42 };
@@ -90,5 +90,32 @@ describe('camera operator', () => {
     expect(rig.shot.yaw).toBe(FAR.yaw);
     expect(rig.table).toBeCloseTo(-90, 0);
     expect(rig.arrived()).toBe(true);
+  });
+});
+
+describe('the place of the camera', () => {
+  const PHONE = { width: 390, height: 844 };
+  const SCREENS = { small: { width: 320, height: 568 }, phone: PHONE, tablet: { width: 820, height: 1180 } };
+
+  it('stays above the grass when a high card lies below it, and the friend in the middle of what is free', () => {
+    for (const [name, screen] of Object.entries(SCREENS))
+      for (const covered of [0, 0.3, 0.5, 0.62, 0.8]) {
+        const margins = { top: 60, bottom: screen.height * covered, left: 0, right: 0 };
+        const distance = fitDistance({ width: 2.2, height: 2.3 }, 36, screen, margins);
+        const friend: Shot = { target: [0, 0.86, 0], yaw: 20, pitch: 9, distance, fov: 36 };
+        const pose = poseOf(friend, screen, margins);
+        const said = `${name}, ${covered}`;
+        // a finger wide above the feet of whoever stands there, seen from five degrees
+        expect(pose.position[1], said).toBeGreaterThan(distance * 0.089);
+        const free = freeArea(screen, margins);
+        const place = project(friend.target, pose, screen)!;
+        expect(place.x, said).toBeCloseTo(free.x + free.width / 2);
+        expect(place.y, said).toBeCloseTo(free.y + free.height / 2);
+      }
+  });
+
+  it('is left alone where it stands high enough', () => {
+    expect(poseOf(FAR, PHONE).rotation[0]).toBe(-FAR.pitch);
+    expect(poseOf(NEAR, PHONE, { top: 100, bottom: 320, left: 0, right: 0 }).rotation[0]).toBe(-NEAR.pitch);
   });
 });

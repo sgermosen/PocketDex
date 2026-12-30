@@ -112,7 +112,7 @@ describe.each(WIDTHS)('a table on a phone of %s points', (_, width) => {
         top: seat.y - size / 2 - CHAIR_ABOVE,
         bottom: seat.y + size / 2 - NAME_OVER + names.height,
       }));
-      const glass = jarSize(width);
+      const glass = jarSize(count, width);
       const everything = [
         ...boxes,
         {
@@ -247,7 +247,11 @@ describe('the jar', () => {
   });
   it('is filled by the family and opened by a touch, as the rules see it', () => {
     const at = { now: Date.UTC(2026, 4, 12, 12), tz: 0, content };
-    const filled = execute(newPlayer(content, { id: 'p1', now: at.now, guest: true }), { type: 'sys.family', number: 0, week: '2026-W20', others: need }, at);
+    const filled = execute(
+      newPlayer(content, { id: 'p1', now: at.now, guest: true }),
+      { type: 'sys.family', number: 0, week: '2026-W20', others: need },
+      at,
+    );
     if (!filled.ok) throw new Error(filled.message);
     expect(jarOf(filled.state, content)?.full).toBe(true);
     const opened = execute(filled.state, { type: 'quest.claim', id: first.id }, at);
