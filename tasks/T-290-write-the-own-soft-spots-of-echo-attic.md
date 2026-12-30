@@ -5,7 +5,9 @@ phase: 2
 tier: haiku
 size: S
 area: content
-status: open
+status: taken
+since: 2026-12-30 10:59
+by: 2026-12-30-a
 needs: [T-279]
 files: [packages/content/src/realms/echo-attic.ts, packages/content/src/es/echo-attic.ts]
 verify: npm run content:check -- --only=echo-attic && npm run content:check -- --language=es && npm test -- --project content
@@ -49,3 +51,6 @@ The last column is what is allowed: the two that the element needs anyway, its g
 - [ ] No charm is the own soft spot of more than five
 - [ ] No later form has the feeling and the ribbon of the form before it
 - [ ] The page of three of them in the album was looked at (`npm run dev`, or the picture `friend-middle` of `npm run e2e -- album` as the example)
+
+## Where it stands
+Just started.

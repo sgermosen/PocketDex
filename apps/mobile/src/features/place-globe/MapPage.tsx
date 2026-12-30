@@ -155,6 +155,7 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
           busy={busy}
           old={put || same ? null : globe}
           own={own}
+          searching={!put && !same}
           stands={stands}
           meadow={put && region === 'missing'}
           onRest={setCenter}

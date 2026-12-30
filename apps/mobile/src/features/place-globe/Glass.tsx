@@ -26,6 +26,8 @@ export interface GlassProps extends Size {
   own: { share: number; label: string } | null;
   /** 1 = a finger has the map. */
   held: SharedValue<number>;
+  /** Somebody is on the way through the streets: a globe that lies where it stands already is only looked at. */
+  searching: boolean;
   /** no = somebody is still looking for the place. now = it comes to stand in this moment. */
   stands: 'no' | 'now' | 'already';
   /** It stands, but without streets. */
@@ -43,7 +45,7 @@ const WIDEST_NAME = 152;
 const LIFT_MS = 240;
 export const LANDS_MS = LIFT_MS + 210;
 
-export function Glass({ width, height, own, held, stands, meadow }: GlassProps) {
+export function Glass({ width, height, own, held, searching, stands, meadow }: GlassProps) {
   const { calm } = useTheme();
   const { letters, largeLetters } = useRoomFor();
   const r = glassOf(Math.min(width, height)) / 2;
@@ -66,6 +68,10 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
     );
     wave.value = withDelay(LANDS_MS, withTiming(1, { duration: 900, easing: Easing.out(Easing.quad) }));
   }, [stands, calm, there, lift, wave]);
+  const thick = useSharedValue(searching ? SEARCHING : 1);
+  useEffect(() => {
+    thick.value = withTiming(searching ? SEARCHING : 1, { duration: LIFT_MS });
+  }, [searching, thick]);
   const green = useSharedValue(meadow ? 1 : 0);
   /** Once it has grown it stays, so that it can fade when the streets come. */
   const [grass, setGrass] = useState(meadow);
@@ -76,7 +82,7 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
 
   const dome = useAnimatedStyle(() => ({ transform: [{ scale: 1 + lift.value * 0.12 }] }));
   const lit = useAnimatedStyle(() => ({ opacity: there.value }));
-  const veil = useAnimatedStyle(() => ({ opacity: SEARCHING + (1 - SEARCHING) * there.value }));
+  const veil = useAnimatedStyle(() => ({ opacity: thick.value }));
   const grown = useAnimatedStyle(() => ({ opacity: there.value * green.value }));
   const ring = useAnimatedStyle(() => ({
     opacity: wave.value === 0 ? 0 : (1 - wave.value) * 0.8,
@@ -144,7 +150,7 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
                 d={`${circle(middle, middle, r)}${circle(middle, middle, r * own.share)}`}
                 fillRule="evenodd"
                 fill={colours.paperLight}
-                fillOpacity={stands === 'no' ? PALER * SEARCHING : 0.4}
+                fillOpacity={searching ? PALER * SEARCHING : 0.4}
               />
               <Circle
                 cx={middle}

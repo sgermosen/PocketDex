@@ -97,3 +97,7 @@ What the comparison cannot see: something that is wrong on both phones, a state 
 
 **Seen from outside** (2026-12-29-a, T-099, 09:22 UTC), one word for `ui/game/ProgressRibbon.tsx:57`, which you hold: with the largest letters the words **in** a ribbon (`text`, in the offer of the shop and in the trays of a creature) have a line of 20 × 1.5 = 30 points in a box of exactly 30. On phones with 2.625 or 2.8125 pixels for a point, the emulator is one of them, the line is
 rounded up, no longer fits and becomes a dot (T-104, last remarks). `squeezedBy` in `ui/text/shrink.ts` cannot see this one, because the box floats and has no `height` of its own. `maxFontSizeMultiplier={1.4}` on that `<Words>` is enough.
+
+**Seen by the lead (30 December, 10:52 UTC): the photos of the real Android app with your work are good.** Eleven screens with the usual letters (`phone-my9z…`, app of 10:16, JavaScript of 10:28): full shelves, both beads in their place with colour to their left, the tile below the chosen tab, the postcard way, the ribbons, the bars. Nine with the largest
+letters: readable and whole, except for the number of the level beside the face. That was no fault of yours: on Android `maxFontSizeMultiplier` limits the letters and not the height of their line, so `Words` enlarges its letters itself there since 10:55 UTC (`ui/text/letters.android.ts`, the reason stands in the journal under *Decided*). For the words in
+your ribbon that means: 1.4 is enough now on Android as well.

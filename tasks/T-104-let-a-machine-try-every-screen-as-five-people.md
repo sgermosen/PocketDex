@@ -156,3 +156,7 @@ room on the smallest phone, 390 has room, and 360 has neither. One of them was i
 - `ui/surfaces/ScreenHeader.tsx` with letters 2.0 on 320 points: the ribbon nearly touches the button for the way back
 - *grown-up* and *grown-ups* are torn at their hyphen on small phones (*Privacy notice for grown- / ups*). `unbroken()` in `features/settings/settings.ts` puts U+2011 there, and neither Nunito nor Baloo 2 has that sign (read in the font files), so Android and iPhone borrow it from another font. An ordinary hyphen followed by U+2060 keeps our own one and does not break either;
   in `Words` it would serve every text at once, and `ui/voice.ts` has to take it out again
+
+**Seen by the lead (30 December, 10:58 UTC): the dot had a second reason, and only Android has it.** On the photos of the real app with the largest letters the number of the level was still a dot, although its line fits into its box on paper. React Native 0.88 gives the limit of `maxFontSizeMultiplier` to the letters there and forgets it for the height of
+the line (`TextAttributeProps.kt`), so every title, number and button with a limit had lines up to twice as high as in our pictures. `Words` and `TextField` enlarge their letters themselves on Android now (`ui/text/letters.android.ts`), as they do in the browser, and tell the phone to keep its hands off. So what `complaints()` measures here with large
+letters is what an Android phone draws. New photos are on their way (`phone-mya0q2v8`).

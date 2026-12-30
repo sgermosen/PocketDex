@@ -61,5 +61,15 @@ right-angled blocks every street looks like the next one. With names the place i
   to 86 and 103 ms. It is painted in slices, so nothing stops meanwhile. Nobody has measured it on a real phone.
 - **The credit** below the map stays: the same licence covers the names. The kept squares on the phone have the names as well (`DATA_MAP.md`): without them the map would be mute when somebody opens it again.
 
+**Looked at by 2026-12-30-a** (second pair of eyes, 10:30 to 11:20 UTC). Changed:
+- **Names outside the glass could hardly be read** (contrast 2.6 to 1 below the white veil), and that is just where somebody finds the known street. As long as somebody is on the way through the streets the veil is less than half as thick: 4.6 to 1 (`Glass.tsx`,
+  `searching`). A globe that lies where it stands looks as before.
+- **A dense old town would have lost all names of its streets for walkers as soon as one single footpath had to go** to make the square smaller. Now a name goes only with its own street (`limits.ts`, `namesBeside`, with a test).
+- **On a tablet with a globe of 2 km names of streets for walkers stood on nothing**: the ways themselves are drawn from 0.12 points per metre on, and now their names as well (test).
+- **The choice of the words was one long piece of work** (30 ms without a compiler, as Hermes works, on a computer; many times that on an old tablet). It makes pauses now like everything else in the painter, and the letters are given back to the phone when the map closes.
+- **Measured again** in time of the processor, so that other programs do not count: 5 to 46 ms more on a phone and 32 to 63 ms on a tablet, with 3,007 names.
+- New pictures: `moved` and `large-letters-moved` (a finger has pushed the map, so the words of the page are gone), and the scene `screen-place-map` of the real Android app with the letters of half of Europe (`npm run look -- phone -g screen-place-map`).
+- `DATA_MAP.md` is right about the names inside the kept squares: the square and the place of the globe lie on the phone anyway, so the words say nothing new.
+
 **Look at first:** the pictures of `place-globe-names`, and a real town as soon as somebody has a map service (T-213): all words so far come from the invented one.
 Nunito has Cyrillic letters, other than *What is there already* says, so Bulgaria has its names. Greece sees the map without them, as this task wanted it for letters that are missing.

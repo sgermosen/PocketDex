@@ -12,6 +12,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { deflateSync } from 'node:zlib';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -30,11 +31,14 @@ case "$*" in
     wanted=$(cat $(seq -f "log-%g" 1 "$life") | grep -c "PARADE photo")
     until [ "$(wc -l < taken)" -ge "$wanted" ]; do sleep 0.05; done
     rm on ;;
-  "exec-out screencap -p") [ -f on ] && echo picture && echo one >> taken || exit 1 ;;
+  "exec-out screencap -p")
+    [ -f on ] || exit 1
+    echo one >> taken
+    cat "$([ -f "empty-$(wc -l < taken | tr -d ' ')" ] && echo empty.png || echo full.png)" ;;
   "shell pm list packages -3") echo package:com.example.mirabrilla ;;
   "shell getprop sys.boot_completed") [ -f on ] && echo 1 ;;
   "shell echo here") [ -f on ] && echo here ;;
-  "shell am start"* | "shell input"*) echo "$*" >> asked ;;
+  "shell am start"* | "shell am force-stop"* | "shell input"*) echo "$*" >> asked ;;
   install*) echo install >> asked ;;
 esac
 `;
@@ -71,7 +75,49 @@ beforeEach(() => {
     ['taken', ''],
   ] as const)
     writeFileSync(join(phone, name), text);
+  writeFileSync(
+    join(phone, 'full.png'),
+    png((x, y) => (x * 7 + y * 3) % 256),
+  );
+  writeFileSync(
+    join(phone, 'empty.png'),
+    png((_x, y) => (y < 2 ? 200 : 0)),
+  );
 });
+/** 30 x 40 points in grey, each line written in the next of the five ways that PNG knows. */
+function png(grey: (x: number, y: number) => number): Buffer {
+  const [width, height, all] = [30, 40, [] as number[]];
+  const at = (x: number, y: number, c: number): number => (x < 0 || y < 0 ? 0 : c === 3 ? 255 : grey(x, y));
+  for (let y = 0; y < height; y++) {
+    all.push(y % 5);
+    for (let x = 0; x < width; x++)
+      for (let c = 0; c < 4; c++) {
+        const [left, up, both] = [at(x - 1, y, c), at(x, y - 1, c), at(x - 1, y - 1, c)];
+        const near = [left, up, both].sort(
+          (a, b) => Math.abs(left + up - both - a) - Math.abs(left + up - both - b),
+        )[0]!;
+        all.push((at(x, y, c) - [0, left, up, (left + up) >> 1, near][y % 5]! + 256) % 256);
+      }
+  }
+  const part = (name: string, bytes: Buffer): Buffer => {
+    const long = Buffer.alloc(4);
+    long.writeUInt32BE(bytes.length);
+    // nobody reads the number that proves the bytes
+    return Buffer.concat([long, Buffer.from(name), bytes, Buffer.alloc(4)]);
+  };
+  const head = Buffer.from([0, 0, 0, width, 0, 0, 0, height, 8, 6, 0, 0, 0]);
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    part('IHDR', head),
+    part('IDAT', deflateSync(Buffer.from(all))),
+    part('IEND', Buffer.alloc(0)),
+  ]);
+}
+/** The first picture that is taken has the number 1. */
+const showsNothingIn = (...pictures: number[]): void =>
+  pictures.forEach((number) => {
+    writeFileSync(join(phone, `empty-${number}`), '');
+  });
 
 function parade(...lives: string[]) {
   lives.forEach((text, i) => {
@@ -161,4 +207,44 @@ it('the list of open apps is photographed from outside, and then the app is call
     'shell input keyevent KEYCODE_APP_SWITCH',
     'shell am start -n com.example.mirabrilla/.MainActivity',
   ]);
+});
+
+describe('a phone that shows nothing of the app', () => {
+  it('gets the same scene once more in a new window, and all is well', () => {
+    showsNothingIn(2);
+    const { status, said, asked } = parade(
+      says('begins garden match', 'photo garden 3 s', 'photo match 4 s', 'photo match 9 s', 'ends'),
+    );
+    expect(said).toEqual([
+      '✓ garden (3 s)',
+      '· match: the phone showed nothing of the app, which begins again there',
+      '✓ match (9 s)',
+    ]);
+    expect(status).toBe(0);
+    expect(asked.slice(-2)).toEqual([
+      'shell am force-stop com.example.mirabrilla',
+      'shell am start -n com.example.mirabrilla/.MainActivity -a android.intent.action.VIEW -d mirabrilla://parade/match',
+    ]);
+  });
+
+  it('is a fault when it happens twice, and the others still get their turn', () => {
+    showsNothingIn(1, 2);
+    const { status, said } = parade(
+      says('begins garden match', 'photo garden 3 s', 'photo garden 8 s', 'photo match 4 s', 'ends'),
+    );
+    expect(said).toEqual([
+      '· garden: the phone showed nothing of the app, which begins again there',
+      '✘ garden: the phone shows nothing of the app',
+      '✓ match (4 s)',
+    ]);
+    expect(status).toBe(1);
+  });
+
+  it('is right while the code of the globe is open, and only then', () => {
+    const { status, said } = parade(says('begins code-hidden', 'photo code-hidden 3 s', 'ends'));
+    expect(said).toEqual(['✘ code-hidden: Android let us photograph the code of the globe']);
+    expect(status).toBe(1);
+    showsNothingIn(2);
+    expect(parade(says('begins code-hidden', 'photo code-hidden 3 s', 'ends')).said).toEqual(['✓ code-hidden (3 s)']);
+  });
 });

@@ -92,6 +92,12 @@ describe('the size of a body', () => {
     });
     expect(answer.statusCode === 413).toBe(tooMuch);
   });
+
+  it('of a letter from a store may be large, so a network has only so many of them', async () => {
+    const letter = () => send('/v1/store/apple/notifications', '{"signedPayload":"x"}', {}, '198.51.100.9');
+    const answers = await Promise.all(Array.from({ length: 601 }, letter));
+    expect(answers.filter(({ statusCode }) => statusCode === 429)).toHaveLength(1);
+  });
 });
 
 describe('large bodies on their way at the same moment', () => {

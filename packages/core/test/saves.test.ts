@@ -445,6 +445,14 @@ describe('moving a guest into a family account', () => {
       expect(brought(day, WEDNESDAY), String(day)).toBe('');
   });
 
+  it('brings what the rules have counted today, and no name that they never write', () => {
+    const p = played();
+    const counted = { campfire: 2, sofa: 1, 'globe.place': 1, 'offer:button-bag': 1, 'guest:kite': 1 };
+    const invented = { '': 1, 'a\0b': 1, 'half \ud83d': 1, [`${'a'.repeat(79)}🦊`]: 1, ['a'.repeat(81)]: 1 };
+    p.set((s) => void (s.day.uses = { ...invented, ...counted }));
+    expect(adopt(p.state, p.now).day.uses).toEqual(counted);
+  });
+
   it('takes the board of a running festival, never of an invented one', () => {
     const p = new Play({ now: '2026-12-24T12:00:00Z' }).outside();
     p.walk(300);

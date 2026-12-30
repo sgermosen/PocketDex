@@ -86,6 +86,8 @@ export const shopRoutes: Area = ({ router, services }) => {
     access: 'public',
     body: z.object({ signedPayload: z.string().max(200_000) }),
     bodyLimit: 256 * 1024,
+    // nobody else without a session may send as much, and reading it takes time. A letter that is refused comes again
+    limits: [{ by: 'network', max: 600, windowS: 60 }],
     handler: ({ body, request }) => receive('apple', request.headers, body),
   });
 

@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { inflateSync } from 'node:zlib';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BUNDLE = 'assets/index.android.bundle';
@@ -27,6 +28,8 @@ const TRIES = 5;
 const LIVES = 3;
 /** The one scene that is not photographed in the app but in the list of open apps, and how long that list needs to stand still once the app has gone. */
 const LIST = 'code-list';
+/** The one scene in which Android refuses a photo of the app: there, black is right. */
+const SECRET = 'code-hidden';
 const LIST_MS = Number(process.env.PARADE_LIST_MS ?? 10_000);
 /** An app that is busy drawing hears only after half a minute that it shall go. */
 const LEAVES_S = 90;
@@ -46,6 +49,27 @@ export function heard(line) {
 export function whiteClock(dump) {
   const edges = dump.match(/AppearanceRegion\{[^}]*\}/g) ?? [];
   return edges.length && !edges.some((one) => one.includes('LIGHT_STATUS_BARS')) ? edges.join(' ') : null;
+}
+
+/**
+ * Has the phone shown nothing at all? Then every line between its clock and its lower edge has only one colour, and no scene of ours looks like that.
+ * PNG writes down how a line differs from its neighbours, so this can be seen without making the picture out of it.
+ */
+export function isEmpty(png) {
+  const [width, height] = [png.readUInt32BE(16), png.readUInt32BE(20)];
+  const colours = png[25] === 6 ? 4 : 3;
+  const parts = [];
+  for (let at = 8; at < png.length; at += 12 + png.readUInt32BE(at))
+    if (png.toString('latin1', at + 4, at + 8) === 'IDAT')
+      parts.push(png.subarray(at + 8, at + 8 + png.readUInt32BE(at)));
+  const lines = inflateSync(Buffer.concat(parts));
+  const long = 1 + width * colours;
+  for (let y = Math.round(height * 0.1); y < Math.floor(height * 0.9); y++) {
+    const line = lines.subarray(y * long, (y + 1) * long);
+    // 0 = the colours as they are. All other ways of writing leave a zero where a point is like the one before it
+    for (let x = 1 + colours; x < long; x++) if (line[x] !== (line[0] === 0 ? line[x - colours] : 0)) return false;
+  }
+  return true;
 }
 
 /** Lines in the log of the phone that nobody would see in a picture. */
@@ -230,18 +254,18 @@ async function play(apk, large) {
   start();
 
   mkdirSync(SHOTS, { recursive: true });
-  /** false = the phone does not answer. */
+  /** null = the phone does not answer. */
   const photo = (name) => {
     try {
-      writeFileSync(
-        join(SHOTS, `${name}${large ? '.large' : ''}.png`),
-        execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e9 }),
-      );
-      return true;
+      const picture = execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e9 });
+      writeFileSync(join(SHOTS, `${name}${large ? '.large' : ''}.png`), picture);
+      return picture;
     } catch {
-      return false;
+      return null;
     }
   };
+  /** Scenes of which the phone has shown nothing once. */
+  const blank = new Set();
   let missing = null;
   let pid = '';
   let tries = 0;
@@ -323,6 +347,20 @@ async function play(apk, large) {
           continue;
         }
         if (!taken) continue;
+        if (news.name === SECRET) {
+          if (!isEmpty(taken)) said.push(`✘ ${SECRET}: Android let us photograph the code of the globe`);
+        } else if (isEmpty(taken)) {
+          if (blank.has(news.name)) said.push(`✘ ${news.name}: the phone shows nothing of the app`);
+          else {
+            // what is drawn no longer reaches the glass. Whether that was the app or the phone is seen when the same scene comes in a new window
+            blank.add(news.name);
+            said.push(`· ${news.name}: the phone showed nothing of the app, which begins again there`);
+            ask(`am force-stop ${app}`);
+            pid = '';
+            start(news.name);
+            continue;
+          }
+        }
         // white letters on white paper: nobody can read the clock and the battery of the phone
         const clock = () => /on paper/.test(news.words) && whiteClock(ask('dumpsys window displays'));
         let white = clock();
