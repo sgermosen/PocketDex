@@ -5,10 +5,11 @@ import { prepareSeeds, removeExpired, removeOld } from './cleaning.ts';
 import { sealAgain } from './keys.ts';
 import { sendMails } from './mail.ts';
 import { rollUpMetrics, rollUpOldDays } from './metrics.ts';
+import { forgetOldHours } from './old-hours.ts';
 import { lookForRobots } from './risk.ts';
 
 export function addJobs(services: Services): void {
-  const { base, jobs, outbox, settlement, consents, farewell, families, sealedColumns } = services;
+  const { base, jobs, outbox, settlement, consents, farewell, families, players, sealedColumns } = services;
   jobs.add(
     { name: 'mail', everyMs: MINUTE, run: () => sendMails(base, outbox) },
     { name: 'orders', everyMs: 5 * MINUTE, run: () => settlement.repair() },
@@ -16,6 +17,7 @@ export function addJobs(services: Services): void {
     { name: 'limits', everyMs: 5 * MINUTE, run: () => families.applyDueRaises() },
     { name: 'expired', everyMs: 10 * MINUTE, run: () => removeExpired(base) },
     { name: 'old', everyMs: DAY, run: () => removeOld(base) },
+    { name: 'old hours', everyMs: DAY, run: () => forgetOldHours(base, players) },
     { name: 'old orders', everyMs: DAY, run: () => settlement.forgetOld() },
     { name: 'seeds', everyMs: 3 * HOUR, run: () => prepareSeeds(base) },
     { name: 'metrics', everyMs: 10 * MINUTE, run: () => rollUpMetrics(base) },

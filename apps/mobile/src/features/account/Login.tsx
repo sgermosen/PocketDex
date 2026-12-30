@@ -7,7 +7,7 @@ import type { TextFieldHandle } from '../../ui/index.ts';
 import { Button, Card, Icon, PasswordField, problemText, SPACE, tell, useText, Words } from '../../ui/index.ts';
 import { emailLooksRight } from './account.ts';
 import { Host } from './Doors.tsx';
-import { AddressField, Leaf, Note, Paper } from './parts.tsx';
+import { AddressField, Leaf, Note, Paper, useLow } from './parts.tsx';
 
 type Say = 'account.field.emailWrong' | 'account.login.forgotFirst';
 /** `say` and no words: the language may change while they stand there. */
@@ -33,6 +33,8 @@ export function Login({ back, again, address, onRegister }: LoginProps) {
   const [refusedOnce, setRefusedOnce] = useState(false);
   const second = useRef<TextFieldHandle>(null);
   const replaces = hasFriends && !again;
+  // on a small phone the only field that is still empty would lie below the edge
+  const picture = useLow() && address ? {} : { picture: <Host who="wick" /> };
   const words = problem && (typeof problem.say === 'string' ? t(problem.say) : problemText(t, problem.say.error));
 
   /** Somebody tries again: what was said about the whole page makes room for the keyboard. */
@@ -91,7 +93,7 @@ export function Login({ back, again, address, onRegister }: LoginProps) {
     <Leaf
       title={t('account.login.title')}
       back={busy ? () => undefined : back}
-      {...(replaces ? {} : { picture: <Host who="wick" />, heading: t('account.login.welcome') })}
+      {...(replaces ? {} : { ...picture, heading: t('account.login.welcome') })}
       {...(again ? { text: t(address ? 'account.login.newPassword' : 'account.login.sameAddress') } : {})}
       footer={
         <>

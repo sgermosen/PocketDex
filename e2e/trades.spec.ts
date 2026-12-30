@@ -71,6 +71,26 @@ async function openQuestions(game: Game): Promise<void> {
   await game.at('approvals');
 }
 
+/** What one phone does without a touch, when a test looks at something else. */
+async function showOnServer(game: Game, to: Game, giveUid: string): Promise<string> {
+  const whom = await to.do((g) => g.state().session.playerId!);
+  const { id } = await game.do(
+    (g, [to, giveUid]) => g.services.net.call('POST /v1/trades', { body: { to, giveUid } }),
+    [whom, giveUid] as const,
+  );
+  return id;
+}
+const answerOnServer = (game: Game, id: string, giveUid: string): Promise<TradeInfo> =>
+  game.do(
+    (g, [id, giveUid]) => g.services.net.call('POST /v1/trades/:id/answer', { params: { id }, body: { giveUid } }),
+    [id, giveUid] as const,
+  );
+const nodOnServer = (game: Game, id: string, getUid: string): Promise<TradeInfo> =>
+  game.do(
+    (g, [id, getUid]) => g.services.net.call('POST /v1/trades/:id/confirm', { params: { id }, body: { getUid } }),
+    [id, getUid] as const,
+  );
+
 /** A grown-up and a child of one family, each with somebody who may move. */
 async function atOneTable(mum: Game, anotherPhone: (options?: { age: 'kid' }) => Promise<Game>) {
   await mum.open();
@@ -80,7 +100,7 @@ async function atOneTable(mum: Game, anotherPhone: (options?: { age: 'kid' }) =>
   return { kid, given: await befriendOnServer(kid), taken: await befriendOnServer(mum) };
 }
 
-test('a child and a grown-up trade: every light goes on, and both move at the same moment', async ({
+test('a child and a grown-up trade: from the first touch until both have nodded', async ({
   game: mum,
   anotherPhone,
 }) => {
@@ -128,6 +148,20 @@ test('a child and a grown-up trade: every light goes on, and both move at the sa
   await kid.picture('grown-up', PHONES);
   expect(await livesWith(kid, given.uid)).toBe(true);
   expect(await livesWith(mum, taken.uid)).toBe(true);
+});
+
+test('the last light: she says yes right at the table, and both move at the same moment', async ({
+  game: mum,
+  anotherPhone,
+}) => {
+  test.setTimeout(150_000);
+  const { kid, given, taken } = await atOneTable(mum, anotherPhone);
+  const id = await showOnServer(kid, mum, given.uid);
+  await answerOnServer(mum, id, taken.uid);
+  for (const phone of [kid, mum]) {
+    await phone.do((g, id) => g.nav.push('trades', { id }), id);
+    await nod(phone);
+  }
 
   await mum.do((g) => g.grownUp('yes'));
   await at(mum, 'sign').click();
@@ -173,10 +207,7 @@ test('a no needs no reason, from both sides and at any time', async ({ game: mum
   await at(kid, 'begin').click();
   await show(kid, given.uid);
   const second = (await tables(mum)).find(({ status }) => status === 'open')!;
-  await mum.do(
-    (g, [id, giveUid]) => g.services.net.call('POST /v1/trades/:id/answer', { params: { id }, body: { giveUid } }),
-    [second.id, taken.uid] as const,
-  );
+  await answerOnServer(mum, second.id, taken.uid);
   await expect(at(kid, 'table-nod')).toBeVisible();
   await at(kid, 'not-this-time').click();
   await expect(at(kid, 'trades')).toBeVisible();
@@ -187,13 +218,8 @@ test('a no needs no reason, from both sides and at any time', async ({ game: mum
   await at(kid, 'begin').click();
   await show(kid, given.uid);
   const third = (await tables(mum)).find(({ status }) => status === 'open')!;
-  await mum.do(
-    async (g, [id, giveUid, getUid]) => {
-      await g.services.net.call('POST /v1/trades/:id/answer', { params: { id }, body: { giveUid } });
-      await g.services.net.call('POST /v1/trades/:id/confirm', { params: { id }, body: { getUid } });
-    },
-    [third.id, taken.uid, given.uid] as const,
-  );
+  await answerOnServer(mum, third.id, taken.uid);
+  await nodOnServer(mum, third.id, given.uid);
   await expect(at(kid, 'sentence')).toContainText('has nodded.');
   await nod(kid);
   await expect(at(kid, 'table-grownUp')).toBeVisible();
@@ -256,21 +282,10 @@ test('two children ask, and each of them gets an own answer', async ({ game: mum
   await signUp(dad);
   const [given, taken] = [await befriendOnServer(kid), await befriendOnServer(mum)];
   // one question about a trade, and one about a friend
-  const id = await kid.do(
-    async (g, [to, giveUid]) => (await g.services.net.call('POST /v1/trades', { body: { to, giveUid } })).id,
-    [await mum.do((g) => g.state().session.playerId!), given.uid] as const,
-  );
-  await mum.do(
-    async (g, [id, giveUid, getUid]) => {
-      await g.services.net.call('POST /v1/trades/:id/answer', { params: { id }, body: { giveUid } });
-      await g.services.net.call('POST /v1/trades/:id/confirm', { params: { id }, body: { getUid } });
-    },
-    [id, taken.uid, given.uid] as const,
-  );
-  await kid.do(
-    (g, [id, getUid]) => g.services.net.call('POST /v1/trades/:id/confirm', { params: { id }, body: { getUid } }),
-    [id, taken.uid] as const,
-  );
+  const id = await showOnServer(kid, mum, given.uid);
+  await answerOnServer(mum, id, taken.uid);
+  await nodOnServer(mum, id, given.uid);
+  await nodOnServer(kid, id, taken.uid);
 
   const code = await dad.do((g) => g.stores.session.getState().friendCode!);
   await kid.do((g, code) => g.services.net.call('POST /v1/friends', { body: { code } }), code);

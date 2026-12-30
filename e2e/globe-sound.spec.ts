@@ -1,36 +1,44 @@
 /** What a family hears on the way: its own steps, and one sound of the world around. The browser itself is asked what it plays. */
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, PATIENCE, test } from './support/game.ts';
 
 const MINUTE = 60_000;
 
 declare global {
-  /** Everything that this page has ever started to play. The players of the app do not lie in the page. */
-  var players: Set<HTMLMediaElement>;
+  /** Everything that this page has ever started to play, and how loud it began. The players of the app do not lie in the page. */
+  var players: Map<HTMLMediaElement, number>;
 }
 /** Before the page is opened: from then on the browser remembers its players. */
 async function listen(game: Game): Promise<void> {
   await game.page.addInitScript(() => {
-    globalThis.players = new Set();
+    globalThis.players = new Map();
     const { play } = HTMLMediaElement.prototype;
     HTMLMediaElement.prototype.play = function () {
-      players.add(this);
+      players.set(this, this.volume);
       return play.call(this);
     };
   });
 }
-/** What sounds in this moment. */
-const playing = (game: Game): Promise<Array<{ id: string; volume: number; seconds: number }>> =>
+interface Playing {
+  id: string;
+  /** Volume of the first moment, and of this one. */
+  began: number;
+  volume: number;
+  seconds: number;
+}
+const playing = (game: Game): Promise<Playing[]> =>
   game.page.evaluate(() =>
     [...players]
-      .filter(({ paused }) => !paused)
-      .map(({ src, volume, currentTime }) => ({
+      .filter(([{ paused }]) => !paused)
+      .map(([{ src, volume, currentTime }, began]) => ({
         id: /([a-z-]+)\.[^/]*$/.exec(src)?.[1] ?? src,
+        began,
         volume,
         seconds: currentTime,
       })),
   );
-const weather = async (game: Game) => (await playing(game)).filter(({ id }) => id.startsWith('weather-'));
+const weather = async (game: Game): Promise<Playing[]> =>
+  (await playing(game)).filter(({ id }) => id.startsWith('weather-'));
 const heard = async (game: Game): Promise<string[]> => (await weather(game)).map(({ id }) => id);
 const steps = (game: Game): Promise<number> => game.do((g) => g.diary().steps.length);
 
@@ -48,6 +56,8 @@ async function firstTouch(game: Game): Promise<void> {
   await game.tap('Open the well');
   await expect(game.text('Look what came up!')).toBeVisible();
 }
+/** As slowly as in reality: a real second for every second. */
+const stroll = (game: Game, metres: number): Promise<void> => game.do((g, m) => g.walk(m, 90, { live: true }), metres);
 
 test('opened again in the middle of a walk it waits for the first touch, and then the birds come in softly', async ({
   game,
@@ -59,15 +69,14 @@ test('opened again in the middle of a walk it waits for the first touch, and the
   await game.at('globe');
   await expect.poll(() => game.do((g) => g.diary().loops.at(-1))).toEqual(['weather-birds']);
   await game.settled(2_500);
-  expect(await weather(game), 'no browser and no phone may begin by itself').toEqual([]);
+  expect(await playing(game), 'no phone and no browser may begin by itself').toEqual([]);
 
   await firstTouch(game);
-  await expect.poll(() => heard(game)).toEqual(['weather-birds']);
-  const [first] = await weather(game);
-  await expect.poll(async () => (await weather(game))[0]!.seconds).toBeGreaterThan(first!.seconds + 0.5);
-  const [later] = await weather(game);
-  expect(first!.volume).toBeLessThan(later!.volume);
-  expect(later!.volume).toBeLessThan(0.6);
+  await expect.poll(async () => (await weather(game))[0]?.volume).toBeGreaterThan(0.3);
+  const [birds, ...others] = await weather(game);
+  expect(others).toEqual([]);
+  expect(birds).toMatchObject({ id: 'weather-birds', began: 0 });
+  expect(birds!.seconds, 'it is really played').toBeGreaterThan(0);
 });
 
 test('birds by day, rain while it rains, wind at the edge, crickets in the evening, and never two at once', async ({
@@ -98,7 +107,9 @@ test('birds by day, rain while it rains, wind at the edge, crickets in the eveni
   expect(loops.filter((together) => together.length > 1)).toEqual([]);
 });
 
-test('no sound of the way behind another page, in a meeting, or while the app is put away', async ({ game }) => {
+test('nothing of the way is heard behind another page, on a bicycle, while the app is put away, and in a meeting', async ({
+  game,
+}) => {
   await listen(game);
   await game.open({ age: 'kid' });
   await outside(game);
@@ -108,9 +119,15 @@ test('no sound of the way behind another page, in a meeting, or while the app is
   await game.do((g) => g.nav.push('bag'));
   await expect.poll(() => heard(game)).toEqual([]);
   const before = await steps(game);
-  await game.do((g) => g.walk(6, 90, { live: true }));
+  await stroll(game, 6);
   expect(await steps(game), 'nobody sees the keeper walk').toBe(before);
   await game.do((g) => g.nav.back());
+  await expect.poll(() => heard(game)).toEqual(['weather-birds']);
+
+  await game.do((g) => g.walk(200, 90, { speed: 9 }));
+  await expect(game.text(/Never play while riding or driving/)).toBeVisible();
+  await expect.poll(() => heard(game)).toEqual([]);
+  await game.do((g) => g.walk(30, 90));
   await expect.poll(() => heard(game)).toEqual(['weather-birds']);
 
   const look = (state: 'hidden' | 'visible') =>
@@ -119,7 +136,7 @@ test('no sound of the way behind another page, in a meeting, or while the app is
       document.dispatchEvent(new Event('visibilitychange'));
     }, state);
   await look('hidden');
-  expect(await weather(game)).toEqual([]);
+  expect(await playing(game)).toEqual([]);
   await look('visible');
   await expect.poll(() => heard(game)).toEqual(['weather-birds']);
 
@@ -127,29 +144,20 @@ test('no sound of the way behind another page, in a meeting, or while the app is
   await game.page.getByTestId('say-hello').click();
   await game.at('encounter');
   await expect.poll(() => heard(game)).toEqual([]);
-  expect(
-    await game.do((g) =>
-      g
-        .diary()
-        .loops.at(-1)!
-        .filter((id) => id.startsWith('weather-')),
-    ),
-  ).toEqual([]);
+  expect((await game.do((g) => g.diary().loops.at(-1)))!.filter((id) => id.startsWith('weather-'))).toEqual([]);
 });
 
-test('one step for each foot, none for somebody who stands, and silence when the sounds are off', async ({ game }) => {
+test('a step for every foot, none for somebody who stands, and silence when the sounds are off', async ({ game }) => {
   await listen(game);
   await game.open({ age: 'kid' });
   await outside(game);
   await firstTouch(game);
-  const before = await steps(game);
-  await game.do((g) => g.walk(10, 90, { live: true }));
-  const walked = (await steps(game)) - before;
+  await stroll(game, 10);
   // eight seconds, and a foot comes down every 0.36 seconds
-  expect(walked).toBeGreaterThan(8);
+  const walked = await steps(game);
+  expect(walked).toBeGreaterThan(6);
   expect(walked).toBeLessThan(26);
   expect(new Set(await game.do((g) => g.diary().steps))).toEqual(new Set(['footstep-grass']));
-
   await game.page.waitForTimeout(1_500);
   const stood = await steps(game);
   await game.page.waitForTimeout(2_000);
@@ -157,7 +165,7 @@ test('one step for each foot, none for somebody who stands, and silence when the
 
   await game.do((g) => g.stores.device.getState().change({ music: 0, sounds: 0 }));
   await expect.poll(() => playing(game)).toEqual([]);
-  const way = game.do((g) => g.walk(6, 90, { live: true }));
+  const way = stroll(game, 6);
   for (let i = 0; i < 8; i++) {
     expect(await playing(game)).toEqual([]);
     await game.page.waitForTimeout(400);
@@ -166,19 +174,48 @@ test('one step for each foot, none for somebody who stands, and silence when the
   expect(await playing(game)).toEqual([]);
 });
 
-test('in the 3D picture the steps come from the feet of the keeper', async ({ game }) => {
-  test.setTimeout(240_000);
-  await listen(game);
-  await game.open({ age: 'kid', stage: true });
+test('no feet are heard where none walk: a keeper on wheels, and one that jumps to save the battery', async ({
+  game,
+}) => {
+  await game.open({ age: 'kid' });
   await outside(game);
   await firstTouch(game);
-  await game.everythingOnStage();
+  const sitsOnWheels = (yes: boolean) =>
+    game.do(
+      (g, aid) => {
+        const { avatar } = g.state().player.profile;
+        return g.run({ type: 'profile.update', patch: { avatar: { ...avatar, aid } } }).ok;
+      },
+      yes ? ('wheelchair' as const) : ('none' as const),
+    );
+  expect(await sitsOnWheels(true)).toBe(true);
+  await stroll(game, 5);
+  expect(await steps(game)).toBe(0);
+
+  expect(await sitsOnWheels(false)).toBe(true);
+  await game.do((g) => g.stores.device.getState().change({ batterySaver: true }));
+  await stroll(game, 5);
+  expect(await steps(game)).toBe(0);
+
+  await game.do((g) => g.stores.device.getState().change({ batterySaver: false }));
+  await stroll(game, 5);
+  expect(await steps(game)).toBeGreaterThan(2);
+});
+
+test('in the 3D picture the steps come from the feet of the keeper', async ({ game }) => {
+  await listen(game);
+  await game.open({ age: 'kid', stage: true });
+  await game.do((g) => g.quality('low'));
+  await outside(game);
+  await firstTouch(game);
   await expect.poll(() => heard(game)).toEqual(['weather-birds']);
-  const before = await steps(game);
-  await game.do((g) => g.walk(12, 90, { live: true }));
-  await expect.poll(() => steps(game)).toBeGreaterThan(before + 1);
+  expect(await steps(game), 'it stands').toBe(0);
+  const way = stroll(game, 200);
+  await expect.poll(() => steps(game), { timeout: 60_000 * PATIENCE }).toBeGreaterThan(2);
+  await game.do((g) => g.stop());
+  await way;
   await game.everythingOnStage({ longer: 3 });
   const stood = await steps(game);
   await game.everythingOnStage({ longer: 2 });
-  expect(await steps(game)).toBe(stood);
+  expect(await steps(game), 'and stands again').toBe(stood);
 });

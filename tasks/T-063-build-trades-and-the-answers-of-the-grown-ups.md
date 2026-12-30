@@ -75,7 +75,8 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 - [x] Two phones trade from the first touch to the arrival, and every light was seen on both.
 - [x] A test proves that a favourite, a team member, the buddy, the first friend and a friend from guest times can never be chosen.
 - [x] *Not this time* can be reached in every state before `done`.
-- [ ] All states were looked at in both languages; `npm run check` is green.
+- [x] All states were looked at in both languages.
+- [ ] `npm run check` is green. (For the lead. GitHub ran all of it with the state of 15:08, which has everything of this task, run 52777336183: 7459 unit tests are green, and what was red (eleven tests, one file of tests that could not begin, two files for the linter) belongs to others. At 15:20 one of all these is left: the guide of the creature factory, `vocabulary.test.ts`, of T-233, which is in work.)
 
 ## Where it stands
 **Seen from outside** (2026-12-29-a, 09:19 UTC, by the builder of T-081): `Somebody.tsx` shows the level that the Brumigo has with its friend, but `sysTrade` cuts it to what the new keeper can lead (`levelLimit`). A child sees *Level 10*, nods, and gets a lower one. Say it before the nod, or show the level that will arrive:
@@ -83,7 +84,7 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 
 **Found by `everybody` (T-104, 30 December):** `approvals`: the arrow and the face beside each friend of a trade are pictures without a name (en, es, two of each): `aria-hidden`, the words *Moves to ...* say it already. `trades` is fine. **Repaired** 06:28, `Moves.tsx`.
 
-2026-12-30, 14:01 UTC (page 2026-12-29-a, lane "friends", after T-062). Both screens are complete, and every remark from outside is repaired.
+2026-12-30, 15:22 UTC (page 2026-12-29-a, lane "friends", after T-062). Both screens are complete, and every remark from outside is repaired.
 
 **Looked at by 2026-12-29-a** (the second pair of eyes: somebody who had built nothing of it, since 14:03 UTC). Read from the first line to the last and played like T-062 (see there), with made-up answers for what two real phones rarely do at the same moment. **Repaired, each with a test:**
 - **Whoever nods too late finds no wrong word.** The other one has left while the question was open, or the nod has arrived and only the answer to it was lost: the page said *Look, there is somebody else on the table now* or *The postman is asleep* above a table that was long over or had both nods. `trading.nod` and `trading.leave` look at the table once more

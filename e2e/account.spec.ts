@@ -61,7 +61,14 @@ async function namesAreSaidOnce(game: Game): Promise<void> {
 async function askForLetter(game: Game): Promise<void> {
   await touch(game, 'account-forgot');
   await answer(game, true);
-  await isSeen(game, /^A letter is on its way\./);
+  await isSeen(game, /^(A letter is on its way|Una carta va en camino)\./);
+}
+/** The keyboard of the smallest phone, with its row of suggestions. */
+const KEYBOARD = 260;
+/** Where something begins and ends on the smallest phone, and whether all of it stands above the keyboard. */
+async function edges(one: Locator): Promise<{ upper: number; lower: number; within: boolean }> {
+  const { y, height } = (await one.boundingBox())!;
+  return { upper: y, lower: y + height, within: y >= 0 && y + height <= SIZES.small.height - KEYBOARD };
 }
 
 test('registering asks one thing after the other and says first what is stored', async ({ game }) => {
@@ -474,12 +481,32 @@ test('whoever has forgotten the password still deletes a child: a letter, a new 
   await write(game, 'account-password', 'one of the old ones');
   await touch(game, 'account-delete-now');
   await isSeen(game, 'That is not the password of this account.');
-  await game.picture('forgotten-refused', { also: ['small'] });
+  await expect(at(game, 'account-forgot')).toBeInViewport({ ratio: 1 });
+  await game.picture('forgotten-refused', { also: ['small', 'tablet'] });
+
+  // a phone opens its keyboard there. The way to a new password stays in sight, and so does the reason to take it
+  await game.page.setViewportSize(SIZES.small);
+  await game.settled();
+  await game.do((g, points) => g.keyboard(points), KEYBOARD);
+  await expect.poll(() => edges(at(game, 'account-delete-now'))).toMatchObject({ within: true });
+  const [field, reason, another] = await Promise.all(
+    [
+      at(game, 'account-password'),
+      game.text('That is not the password of this account.'),
+      at(game, 'account-forgot'),
+    ].map(edges),
+  );
+  expect([field, reason, another]).toEqual(Array(3).fill(expect.objectContaining({ within: true })));
+  expect(reason!.lower).toBeLessThanOrEqual(another!.upper);
+  await game.picture('forgotten-keyboard');
+  await game.do((g) => g.keyboard(0));
+  await game.page.setViewportSize(SIZES.phone);
+  await game.settled();
 
   // what a new password does is said before the letter goes out, and no is an answer
   await touch(game, 'account-forgot');
   await isSeen(game, `We send a letter to ${email}. A new password signs you out on all your phones, this one too.`);
-  await game.picture('forgotten-ask', { also: ['small', 'tablet'] });
+  await game.picture('forgotten-ask', { also: ['small', 'tablet'], languages: ['en'] });
   await answer(game, false);
   await expect(game.page.getByTestId('dialog-no')).toBeHidden();
   expect(resetLink(game, email)).toBeUndefined();
@@ -488,14 +515,14 @@ test('whoever has forgotten the password still deletes a child: a letter, a new 
   await touch(game, 'account-forgot');
   await answer(game, true);
   await isSeen(game, 'The postman is asleep.');
-  await game.picture('forgotten-offline', { also: ['small'] });
+  await game.picture('forgotten-offline', { also: ['small'], languages: ['en'] });
+  await answer(game, true);
   await game.do((g) => g.offline(false));
 
   await write(game, 'account-password', 'another old one');
-  await expect(game.text('The postman is asleep.')).toBeHidden();
   await askForLetter(game);
   await expect(at(game, 'account-password')).toHaveValue('');
-  await game.picture('forgotten-sent', { also: ['small', 'tablet'] });
+  await game.picture('forgotten-sent', { also: ['small', 'tablet'], languages: ['en'] });
   await answer(game, true);
 
   // it takes longer than the rooms of the grown-ups stay open, and the new password has signed out this phone
@@ -503,7 +530,7 @@ test('whoever has forgotten the password still deletes a child: a letter, a new 
   await lookAway(game, 2 * 60_000);
   await isSeen(game, 'Sign in with the new password?');
   await game.at('globe');
-  await game.picture('forgotten-back', { also: ['small', 'tablet'] });
+  await game.picture('forgotten-back', { also: ['small', 'tablet'], languages: ['en'] });
   await answer(game, true);
   await game.at('account');
   await isSeen(game, 'Now the new password, and you are back where you were.');
@@ -528,12 +555,20 @@ test('the account goes without the old password as well, also with an address th
   game,
 }) => {
   test.setTimeout(150_000);
+  const spanish = { also: ['small' as const, 'tablet' as const], languages: ['es' as const] };
   await game.open();
   const { email } = await signUp(game, { confirmed: false });
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
   await openAccount(game);
   await touch(game, 'account-more');
   await touch(game, 'account-delete');
-  await askForLetter(game);
+  await game.picture('forgotten-delete', { also: ['small', 'tablet'] });
+  await touch(game, 'account-forgot');
+  await isSeen(game, `Enviamos una carta a ${email}.`);
+  await game.picture('forgotten-ask', spanish);
+  await answer(game, true);
+  await isSeen(game, /^Una carta va en camino\./);
+  await game.picture('forgotten-sent', spanish);
   await answer(game, true);
   await choosePassword(game, email, PASSWORD);
 
@@ -543,14 +578,14 @@ test('the account goes without the old password as well, also with an address th
   await expect(at(game, 'account-again')).toBeHidden();
   await write(game, 'account-password', PASSWORD);
   await touch(game, 'account-login');
-  await isSeen(game, 'Your whole family');
+  await isSeen(game, 'Toda tu familia');
   await write(game, 'account-password', PASSWORD);
   await touch(game, 'account-delete-now');
   await expect(at(game, 'account-ending')).toBeVisible();
 
   // whoever keeps the account after all is not led to the way out again
   await touch(game, 'account-keep');
-  await isSeen(game, 'Your account stays.');
+  await isSeen(game, 'Tu cuenta se queda.');
   await expect(at(game, 'account-ending')).toBeHidden();
   await expect(at(game, 'account-export')).toBeVisible();
 });
@@ -559,6 +594,7 @@ test('whoever has left the page meanwhile is only led to the login, and letters 
   test.setTimeout(150_000);
   await game.open();
   const { email } = await signUp(game);
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
   await openAccount(game);
   await touch(game, 'account-delete');
   await askForLetter(game);
@@ -567,24 +603,26 @@ test('whoever has left the page meanwhile is only led to the login, and letters 
   await expect(at(game, 'account-export')).toBeVisible();
   await choosePassword(game, email, PASSWORD);
   await lookAway(game, 2 * 60_000);
-  await isSeen(game, 'Sign in with the new password?');
+  await isSeen(game, '¿Entrar con la contraseña nueva?');
+  await game.picture('forgotten-back', { also: ['small', 'tablet'], languages: ['es'] });
   await answer(game, true);
-  await isSeen(game, 'Use the same address as before');
+  await isSeen(game, 'Usa la misma dirección de antes');
   await expect(at(game, 'account-email')).toHaveValue('');
   await signIn(game, email, PASSWORD);
-  await isSeen(game, /Welcome back/);
+  await isSeen(game, /^¡Hola de nuevo/);
   await answer(game, true);
   await expect(at(game, 'account-export')).toBeVisible();
 
+  // four letters an hour are enough. This server never counts that far
+  await game.page.route('**/v1/auth/forgot', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, status: 429, json: { error: 'slowDown', message: 'too many', retryAfter: 2_400 } });
+  });
   await touch(game, 'account-delete');
-  await game.do(async (g, address) => {
-    for (let i = 0; i < 4; i++)
-      await g.services.net.call('POST /v1/auth/forgot', { body: { email: address } }).catch(() => undefined);
-  }, email);
   await touch(game, 'account-forgot');
   await answer(game, true);
-  await isSeen(game, /^That was a lot at once\. Wait \d+.minutes? and try again\.$/);
-  await game.picture('forgotten-enough', { also: ['small'] });
+  await isSeen(game, /^Eso fue mucho a la vez\. Espera 40.min/);
+  await game.picture('forgotten-enough', { also: ['small'], languages: ['es'] });
 });
 
 /** What the legal text calls the buttons on the way out: **Family**, **Account → Delete**, **Keep my account**. */

@@ -224,8 +224,8 @@ monthly cap (10 US dollars, at most 30) and no random content.
 - A **Lantern Key** fills the walking goals of the current stage (section 9). It is **never sold**: the game does not know the weather, so a
   key opens the gate on a dry day as well, and then money would replace the walk. It is a gift of the family quests, for everybody alike: the
   first one of all gives a key, and gives one again each time the round begins anew.
-- Rides and keys share one allowance of **two a day**. Neither adds metres to goals, dream pots or the Family Trail. One ride a week is a
-  gift for everybody.
+- Rides and keys share one allowance of **two a day**, and at most one of the two is a key. Neither adds metres to goals, dream pots or the
+  Family Trail. One ride a week is a gift for everybody.
 
 The pack follows the live flag `sellShortcuts`. It can be switched off in the admin console without a release, for example per law
 changes on "pay to progress" for minors (EU Digital Fairness Act proposal). Reasons in [`ENGAGEMENT.md`](ENGAGEMENT.md).

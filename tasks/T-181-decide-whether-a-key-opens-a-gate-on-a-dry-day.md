@@ -63,4 +63,6 @@ Other numbers of keys change nothing: only one can be used a day, and there are 
 - *Not every family quest gives a key*, as *Ways* above says. One of eight does, `family-ten-hellos`, the first one of the round: a free family has one in its first weeks and the next one after about two months. When families in rainy places wait too long, one more key in a quest is the fair way, for everybody alike
 - *The limit for keys in the bag of a guest stays* (`guestLimits.shortcutsEach`): nobody checked that phone, and a key still saves a walk
 
-**Next:** look at the pictures of the pack in the store, the last runs, `npm run check`.
+**Looked at (15:22 UTC):** the card of the pack, the rules for refunds and the terms in both languages on small, phone and tablet, the card with large letters as well, and the pages *Shop*, *Offers*, *Items* and *Numbers* of the console, light and dark. The two tests of `e2e/store.spec.ts` that touch the pack are green.
+
+**Next:** buy the pack once in the real app (no browser test does, their server does not sell it), the last runs, `npm run check`.

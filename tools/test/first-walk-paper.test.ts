@@ -37,7 +37,14 @@ let browser: Browser;
 /** The pages are made in a copy: whatever lies in infra/site on this computer stays, and its operator.env has no say. */
 beforeAll(async () => {
   folder = mkdtempSync(join(tmpdir(), 'first-walk-'));
-  for (const name of ['brand.json', 'docs/legal', 'infra/pages.css', 'infra/pages.mjs', 'tools/legal-texts.mjs'])
+  for (const name of [
+    'brand.json',
+    'docs/legal',
+    'infra/pages.css',
+    'infra/pages.mjs',
+    'tools/legal-texts.mjs',
+    'tools/started.mjs',
+  ])
     cpSync(join(repository, name), join(folder, name), { recursive: true });
   writeFileSync(join(folder, 'infra/operator.env'), 'SAFETY_EMAIL=safety@a-website-with-a-long-name.org\n');
   execFileSync(process.execPath, [join(folder, 'infra/pages.mjs'), '--draft']);

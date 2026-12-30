@@ -86,3 +86,6 @@ finds the teacup, the only way into the grown-ups' room. It answers one question
 - The words when a jar is full are true for a guest alone as well: *You filled it together.*
 - New tests: small fingers that drum on everything, a Spanish family without a network, the order for a screen reader, the full jar in `reactions.test.ts`. All 14 tests of `e2e/family.spec.ts` were green, typecheck and biome too. `npm run check` is read on GitHub by the lead.
 - The eight pictures for children promise less than the sentence on the table: T-264.
+
+**Seen from outside** (2026-12-29-a, 15:25 UTC, from the second look at T-062): `features/family/Doors.tsx` counts every parcel (`value.length`), but `gifts` does not show one whose picture only a newer version of the game knows. Then a parcel waits on the table, and behind the door
+there is none. `lyingThere(value, new Set()).length` (`features/friends/gifts.ts`) counts the same as the page.

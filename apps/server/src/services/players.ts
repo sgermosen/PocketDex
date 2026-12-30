@@ -21,7 +21,7 @@ import type {
   Profile,
   Result,
 } from '@game/core';
-import { dayKey, execute, migrate, newPlayer, SCHEMA_VERSION } from '@game/core';
+import { dayKey, execute, migrate, newPlayer, SCHEMA_VERSION, withoutOldTimes } from '@game/core';
 import type { Queryable, Tx } from '../db/index.ts';
 import { json } from '../db/index.ts';
 import { refuse, refuseGame } from '../http/errors.ts';
@@ -262,6 +262,17 @@ export class Players {
     const days = seedDays(dayKey({ now, tz: row.guard.tz }));
     if (days.every((d) => row.state.seeds[d] !== undefined)) return;
     this.give(row, { type: 'sys.seeds', seeds: await familySeeds(t, row.familyId, days) });
+  }
+
+  /** For whoever stays away, see jobs/old-hours.ts. The next visit takes over what is here. false: there was nothing to forget. */
+  async forgetOldTimes(t: Tx, id: string): Promise<boolean> {
+    const row = (await this.lock(t, [id])).get(id);
+    if (!row) return false;
+    const state = withoutOldTimes(row.state, { now: this.base.clock.now(), tz: row.guard.tz });
+    if (state === row.state) return false;
+    Object.assign(row, { state, changed: true });
+    await this.save(t, row);
+    return true;
   }
 
   /** tell: another request changed this player, so its phones should ask for the new state. */
