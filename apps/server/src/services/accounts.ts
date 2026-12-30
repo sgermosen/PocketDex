@@ -178,13 +178,10 @@ export class Accounts {
     });
   }
 
-  /**
-   * The account with this address. It stays until the end of the transaction: farewell.ts waits so long, and so does the
-   * next letter to this address, because it ends the link of this one.
-   */
+  /** The account with this address. It stays until the end of the transaction: farewell.ts waits so long. */
   private async byAddress(t: Tx, hash: string): Promise<{ player_id: string } | undefined> {
     const [row] = await t.query<{ player_id: string }>(
-      'SELECT player_id FROM accounts WHERE email_hash = $1 FOR NO KEY UPDATE',
+      'SELECT player_id FROM accounts WHERE email_hash = $1 FOR KEY SHARE',
       [hash],
     );
     return row;
@@ -306,7 +303,11 @@ export class Accounts {
    */
   async link(t: Tx, purpose: LinkPurpose, playerId: string, lifetime: number, about?: string): Promise<string> {
     const token = randomToken();
-    if (ONE_AT_A_TIME.includes(purpose)) await this.endLinks(t, purpose, playerId);
+    if (ONE_AT_A_TIME.includes(purpose)) {
+      // somebody asks for two letters in the same moment: the second one waits, and then ends the link of the first
+      await t.query('SELECT 1 FROM accounts WHERE player_id = $1 FOR NO KEY UPDATE', [playerId]);
+      await this.endLinks(t, purpose, playerId);
+    }
     await t.query(
       'INSERT INTO email_tokens (token_hash, purpose, player_id, about, expires_at) VALUES ($1, $2, $3, $4, $5)',
       [tokenHash(token), purpose, playerId, about ?? null, this.p.base.clock.now() + lifetime],
@@ -425,7 +426,7 @@ export class Accounts {
     if (problem) throw refuse('weakPassword', problem);
     const passwordHash = await passwords.hash(password);
     await base.db.tx(async (t) => {
-      // the account before its links, like in writeTo(): otherwise two of them wait for each other
+      // the account before its links, like in link(): otherwise the two wait for each other
       await t.query(
         'UPDATE accounts SET password_hash = $2, verified_at = COALESCE(verified_at, $3), verify_sent_at = NULL WHERE player_id = $1',
         [row.player_id, passwordHash, now],

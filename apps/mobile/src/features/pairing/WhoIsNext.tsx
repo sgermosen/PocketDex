@@ -78,7 +78,7 @@ export function WhoIsNext({ family, without, onChosen, onAdd }: WhoIsNextProps) 
               return (
                 <Row
                   key={child.playerId}
-                  picture={<KeeperMedallion avatar={child.avatar} size={high ? 72 : 56} label={name} />}
+                  picture={<KeeperMedallion avatar={child.avatar} size={high ? 72 : 56} label="" />}
                   title={name}
                   text={phonesText(child)}
                   // below large letters it would lie in the corner like something that somebody has lost

@@ -404,7 +404,19 @@ test('nothing floats: the keeper is as tall as somebody says, and stands on the 
   await onTheTable('lantern-drawn');
 });
 
-test('the way back never moves, not even on a tablet', async ({ game }) => {
+/** How many things are drawn over it. A finger may go through all of them, an eye does not. */
+const above = (where: Locator): Promise<number> =>
+  where.evaluate((button) => {
+    const solid = document.createElement('style');
+    solid.textContent = '* { pointer-events: auto !important }';
+    document.head.append(solid);
+    const { x, y, width, height } = button.getBoundingClientRect();
+    const pile = document.elementsFromPoint(x + width / 2, y + height / 2);
+    solid.remove();
+    return pile.findIndex((one) => button.contains(one));
+  });
+
+test('the way back never moves and nothing hides it, not even on a tablet or in a game', async ({ game }) => {
   await game.open({ as: 'new', size: 'tablet' });
   const places: Array<{ x: number; y: number }> = [];
   const look = async (): Promise<void> => {
@@ -421,10 +433,20 @@ test('the way back never moves, not even on a tablet', async ({ game }) => {
   await look();
   await listen(game);
   await look();
-  await choose(game, 'plumpo');
+  await choose(game, 'fortling');
   await expect(part(game, 'feeling-question')).toBeVisible({ timeout: 20_000 });
+  await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
   await look();
+  const over = await above(part(game, 'welcome-back'));
+  await part(game, 'feeling-shy').click();
+  await give(game, 'fortling');
+  // somebody shy hides in a Mist that fills the whole screen
+  await expect(game.text(/Rest a finger here/)).toBeVisible({ timeout: 15_000 });
+  await look();
+  expect(await above(part(game, 'welcome-back')), 'no game lies over it').toBe(over);
   expect(places).toEqual(places.map(() => places[0]));
+  await part(game, 'welcome-back').click();
+  await expect(beat(game, 5)).toBeVisible();
 });
 
 test('a careful grown-up reads first, and comes back to the same place', async ({ game }) => {

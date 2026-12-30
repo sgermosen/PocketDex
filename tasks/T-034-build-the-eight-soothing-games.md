@@ -202,3 +202,8 @@ other four).
 
 **Seen from outside** (2026-12-29-a, T-099, 09:22 UTC): **with the largest letters the word on the lantern of `big-breaths` is a dot on a phone.** `games/toys/BigBreaths.tsx:156`, *Breathe in* and *Breathe out*: its line grows to 23 × 1.7 = 39 points, its tag stays 42 high (`TAG`) and has room for 37. A phone makes a text with `lines={1}` smaller until it
 fits, also into its height, but a line with a `lineHeight` never gets lower, so its letters end at 4 points (T-104, last remarks). It begins at 1.6 times the usual letters. `maxFontSizeMultiplier={1.5}` on that `<Words>` is enough (34.5 points), or let the tag grow with it.
+
+**Seen from outside** (2026-12-29-a, second pair of eyes for T-030, 09:36 UTC), about `Play.tsx`: **when a phone is folded or turned in the middle of the lullaby, the cradle has a negative size for one picture** (-56 from 844 to 568 points, -346 from a tablet), and the browser complains
+(`<svg> attribute width: A negative value is not valid`), so every test that folds a phone there is red. `useRoomOfGame` calculates with the new window at once, but with its own old size until it has measured again, and `hands.bottom` lies above `hands.top` then. It helps to
+keep the window that was there when it was measured: `setSize({ origin, width, height, window })`. Proven with `nursery(4, roomOf(...))` and in the browser with the welcome and `snoozle`, whose pictures are taken in three sizes.
+Your hint about `FirstMeeting.tsx` was right and is repaired: the game lies in the free middle of `OnStage` now, and the test for the way back plays it with the shy one.

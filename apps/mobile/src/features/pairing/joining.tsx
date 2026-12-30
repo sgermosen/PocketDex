@@ -72,7 +72,7 @@ async function sitDown(): Promise<void> {
   playFx('confetti');
   const name = t.nickname(me.nickname);
   await tell({
-    picture: <KeeperMedallion avatar={me.avatar} size={132} label={name} />,
+    picture: <KeeperMedallion avatar={me.avatar} size={132} label="" />,
     title: t('pairing.join.hello', { name }),
     text: t(session.problem === 'importRefused' ? 'pairing.join.helloAgain' : 'pairing.join.helloText'),
     yes: { label: t('common.button.letsGo'), icon: 'lantern' },

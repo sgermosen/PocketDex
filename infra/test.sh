@@ -47,6 +47,12 @@ sql() { compose exec -T db psql --username=postgres --dbname="$1" --quiet --tupl
 sql mirabrilla "SET game.erase = 'on'; DELETE FROM families"
 compose run --rm restore restore "$file" mirabrilla_restored
 compose stop server
+# now the front door has something to write about, and none of it may lead to a family
+curl --silent --parallel --output /dev/null --output /dev/null \
+  'http://localhost:18080/v1/friends?of=parent%40example.com' 'http://localhost:18080/v1/atlas/12/2200/1343' || true
+compose logs --no-color caddy >front-door.log
+grep -q '"uri":"/v1/atlas/"' front-door.log || { echo 'The front door has not written about its trouble' >&2; exit 1; }
+if grep -E 'parent%40|2200/1343' front-door.log; then echo 'The front door writes down what somebody asks for' >&2; exit 1; fi
 compose run --rm restore forget mirabrilla_restored
 compose run --rm restore forget mirabrilla_restored yes
 sql mirabrilla_restored "UPDATE jobs SET next_run = 0 WHERE name = 'deletions'"

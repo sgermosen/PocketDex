@@ -72,7 +72,7 @@ export function ApprovalsScreen() {
           <Loading />
         )}
       </Page>
-      {/* an answered question gets lower, and the buttons of the next one come up below the same finger */}
+      {/* an answered question gets lower, and the "Yes" of the next one comes past below the same finger. On a small phone it stays there */}
       <FirstMoments key={`${cards.filter(({ said }) => said).length} ${problem === null}`} />
     </>
   );

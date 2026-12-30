@@ -118,7 +118,7 @@ function NameAndFace({ name, avatar, onOtherName, onOtherFace, onBack, onNext }:
     >
       <View style={[styles.child, low && styles.close]}>
         <Hop when={avatar}>
-          <KeeperMedallion avatar={avatar} size={low ? 92 : high ? 200 : 140} label={shown} />
+          <KeeperMedallion avatar={avatar} size={low ? 92 : high ? 200 : 140} label="" />
         </Hop>
         <Hop when={name}>
           <Words kind="title" align="center" accessibilityLiveRegion="polite" testID="pairing-name">

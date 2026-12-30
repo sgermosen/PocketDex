@@ -65,7 +65,8 @@ export function CodePage({ guest, back }: CodePageProps) {
       icon={failed ? 'postman' : undefined}
       top={!failed && !high}
       heading={name ? t('pairing.code.child', { name }) : t('pairing.code.grownUp')}
-      state={now.at}
+      // the picture arrives by itself, and with it comes nothing that a finger could touch
+      state={now.at === 'making' ? 'code' : now.at}
       testID="pairing-code"
     >
       {failed ? (
@@ -263,7 +264,7 @@ function Here({ who, back }: { who: MemberInfo; back: (() => void) | null }) {
       picture={
         <View ref={place} collapsable={false} style={styles.who}>
           <Animated.View style={jump}>
-            <KeeperMedallion avatar={who.avatar} size={low ? 132 : high ? 220 : 168} label={name} />
+            <KeeperMedallion avatar={who.avatar} size={low ? 132 : high ? 220 : 168} label="" />
           </Animated.View>
         </View>
       }
