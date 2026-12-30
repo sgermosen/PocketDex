@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:48
 by: 2026-12-29-a
 needs: [T-021, T-054]
-files: [apps/mobile/src/features/festival/index.ts (new), apps/mobile/src/features/festival/FestivalScreen.tsx (new), apps/mobile/src/features/festival/Poster.tsx (new), apps/mobile/src/features/festival/poster.ts (new), apps/mobile/src/features/festival/* (new), apps/mobile/src/features/festival/prints/* (new), apps/mobile/src/features/festival/type/* (new), tools/letters.mjs (new), apps/mobile/src/features/index.ts, apps/mobile/src/fx/reactions.ts, packages/i18n/src/en/festival.ts (new), packages/i18n/src/es/festival.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/festival.test.ts (new), apps/mobile/test/features/festival-print.test.ts (new), apps/mobile/test/ui/reactions.test.ts, apps/mobile/src/ui/surfaces/use-guide.ts (new), apps/mobile/src/features/quests/QuestsScreen.tsx, e2e/festival.spec.ts (new), e2e/quests.spec.ts, apps/mobile/src/debug/parade.ts, apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Posters.tsx (new), docs/guides/ADD_A_FESTIVAL.md, docs/guides/ADD_A_SCREEN.md, docs/UX_BLUEPRINT.md]
+files: [apps/mobile/src/features/festival/index.ts (new), apps/mobile/src/features/festival/FestivalScreen.tsx (new), apps/mobile/src/features/festival/Poster.tsx (new), apps/mobile/src/features/festival/poster.ts (new), apps/mobile/src/features/festival/* (new), apps/mobile/src/features/festival/prints/* (new), apps/mobile/src/features/festival/type/* (new), tools/letters.mjs (new), apps/mobile/src/features/index.ts, apps/mobile/src/fx/reactions.ts, packages/i18n/src/en/festival.ts (new), packages/i18n/src/es/festival.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/festival.test.ts (new), apps/mobile/test/features/festival-print.test.ts (new), apps/mobile/test/ui/reactions.test.ts, apps/mobile/src/ui/surfaces/use-guide.ts (new), apps/mobile/src/features/quests/QuestsScreen.tsx, e2e/festival.spec.ts (new), e2e/quests.spec.ts, apps/mobile/src/debug/parade.ts, apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Posters.tsx (new), apps/mobile/plugins/repair-engine.ts, apps/mobile/test/repair-engine.test.ts (new), docs/guides/ADD_A_FESTIVAL.md, docs/guides/ADD_A_SCREEN.md, docs/UX_BLUEPRINT.md]
 verify: npx vitest run --project mobile features/festival ui/reactions && npx vitest run --project i18n && npm run e2e -- festival
 parts: [screens/festival]
 ---
@@ -84,14 +84,17 @@ people look forward and never afraid to miss something: whatever is not done com
 A builder works on it since 03:48 UTC (30 December), then somebody else plays it.
 
 **Works:** the whole screen: wall, sheet, name, moving picture, ribbon, dates with the stamp, story by ear, path, card with its presents, gate, guests, ticket, footer, the first visit, two festivals at once, the poster between two
-festivals. The row of a festival on the board of quests leads here (T-035). `festival.test.ts` (model) and `festival-print.test.ts` (prints, names, movement, path, lines) are green. All 11 stories of `e2e/festival.spec.ts` have
-passed, among them the twelve posters in both languages, and everybody's visit, too (large letters, calm, left hand, ears, grey, a quick finger, a folded phone). In the real Android app (08:12 UTC) all twelve posters, the gates, the guests and
-the tickets look as they were drawn.
+festivals. The row of a festival on the board of quests leads here (T-035). `festival.test.ts` (model) and `festival-print.test.ts` (prints, names, movement, path, lines) are green, 133 tests together.
+**Played on GitHub** (08:25 UTC, code of 07:58): all 11 stories of `e2e/festival.spec.ts`, among them the twelve posters in both languages, all 15 of `quests`, and everybody's visit (large letters, calm, left hand, ears, grey, a quick finger, a folded
+phone): 38 of 38. Every picture was looked at.
+**Seen in the real Android app** (08:42 UTC): the wall of the year with gates, guests and tickets, the board of quests with a present, the poster of an evening, the poster with a present waiting. All as they were drawn, the picture of a full task rests in
+the middle of its ring. **Seen in the real iPhone app** (08:49 UTC): the wall (`posters-1`, `posters-3`) and `screen-festival`, the same picture as in the browser. The scene with a present stopped the app in the 3D engine behind the poster: that is not a
+fault of the poster, cause and cure stand in T-099, *Seen from outside*.
 
-**Missing:** one more complete run in the browser with the version of 07:58 (it is out since 07:58 UTC, together with `quests` and everybody's visit), and a look at its pictures. Out as well: the iPhone app (`posters|screen-festival`), and Android once
-more with the newest lines and with `screen-quests-present`. There I also want to see that the picture of a full task rests in the middle of its ring: on the last Android picture it was caught in the middle of its swing (`Bell` in `Goal.tsx`).
+**Missing:** one more run of `festival` with what has changed since 08:25: ties that never make letters smaller, the second shape of the ticket, the bend of the road, arms that end at the edge of a print, and the test that lays the poster out as a phone does.
+It is out since 09:07 UTC, together with every poster twice (as it is, and with nothing cut).
 
-**Next step:** read what these runs say, repair, look at every picture.
+**Next step:** read what it says, look at its pictures, then Android once more (`posters-4|screen-festival-present`).
 
 **How it is made:** `FestivalScreen.tsx` (which festival, its music) > `PosterOnWall.tsx` (way back, the list, leading the eye; `NextStep.tsx` is the footer, `use-welcome.ts` the first visit, `use-collecting.ts` one touch and one present) >
 `Wall.tsx` + `Unrolled.tsx` > `Poster.tsx` on `PosterPaper.tsx`: `Headline`, `PrintPicture`, `Announcement` (ribbon, dates, stamp), `TaskPath`, `TaskCard` with `Presents`, `Gate`, `Guests`, `Ticket`. The pictures are data in `prints/` (one
@@ -122,6 +125,12 @@ file per festival), `life.ts` says how their parts move. A new festival: `docs/g
 - *`use-guide.ts` has moved from the board of quests into the kit* (`useGuide`): both screens lead the eye in the same way. It looks once more after 0.65 s: when a phone was folded before, the list holds its place against every change of size for half a second
   (`same-place.ts`, T-104), and the next present stayed half under the button. It leads again only when nothing has moved the list since, so it never works against a finger.
 - *The words in the middle of the paper are set as a printer does it* (`Printed`): lines of about the same length, and none ends with a word of one letter or with the short first word of a sentence ("Eso | sí", "igual. Y | donde").
+- *Ties are short, eleven characters at the most, and never stand before the first word of a text* (`tied.ts`): a longer piece does not fit into a line for whoever needs large letters, and then all letters of the text shrink for it. "Los Guardafaroles"
+  did that on the smallest phone in Spanish. Found by the tool that lays a screen out as a phone does (T-099). The last two short words stay together, too, also on the card: no "hat." alone in a line.
+- *With large letters the ticket has its picture above the words* and tears across: "Guardafaroles" needs the whole line then.
+- *The road keeps 16 points from the side where it turns:* before, up to four points of its outline were cut off, everywhere. Found by taking every poster twice, once with nothing cut (`svg { overflow: visible }`), and comparing.
+- *What comes in from outside of a picture ends at the ragged edge of the print, never a little before or behind it.* Two arms and a stick did. A test looks at every line of all twelve.
+- *A dashed line is drawn in a box twice as wide as the line:* an iPhone draws it forth and back otherwise, and the way back can close the gaps (read in `RCTBorderDrawing.m`).
 - *The paper that flies on the first visit is a part of the poster,* not one of the effects over all screens: it leaves together with it.
 - *The gallery has the wall of a whole year* (`gallery`, page `posters`): whether twelve posters differ enough can only be seen when they hang side by side, and it is the way to look at every print in the real apps (scenes `posters-1` to `posters-4`).
 

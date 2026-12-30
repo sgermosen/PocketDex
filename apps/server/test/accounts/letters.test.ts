@@ -6,6 +6,7 @@ import { DAY, HOUR } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Mail } from '../../src/adapters.ts';
+import type { Tx } from '../../src/db/index.ts';
 import { LINK_TEXTS } from '../../src/routes/link-texts.ts';
 import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
 import { confirmAddress } from '../friends/support.ts';
@@ -92,6 +93,32 @@ async function atOnce<T>(familyId: string, work: Array<() => Promise<Answer<T>>>
     work.length,
   );
   return answers;
+}
+
+/**
+ * `work` comes while a transaction holds what `hold` has locked, and `rest` runs when it waits. Comes back with how often
+ * the two stood in each other's way.
+ */
+async function inTheMiddleOf(
+  hold: (t: Tx) => Promise<unknown>,
+  rest: (t: Tx) => Promise<unknown>,
+  work: () => Promise<unknown>,
+): Promise<number> {
+  const circles = watchCircles(world.db);
+  let begins = (): void => {};
+  const isHeld = new Promise<void>((resolve) => {
+    begins = resolve;
+  });
+  const first = world.db.tx(async (t) => {
+    await hold(t);
+    begins();
+    await untilOthersWait(world.db, t);
+    await rest(t);
+  });
+  await Promise.race([isHeld, first]);
+  await Promise.all([first, work()]);
+  await world.settled();
+  return circles();
 }
 
 describe('the second letter to a parent', () => {
@@ -181,23 +208,41 @@ describe('the second letter to a parent', () => {
     const { parent } = await family();
     const id = await familyOf(parent);
     world.clock.advance(DAY);
-    const circles = watchCircles(world.db);
-    let begins = (): void => {};
-    const isHeld = new Promise<void>((resolve) => {
-      begins = resolve;
-    });
-    const leaving = world.db.tx(async (t) => {
-      await t.query('SELECT 1 FROM families WHERE id = $1 FOR UPDATE', [id]);
-      await t.query('SELECT 1 FROM players WHERE family_id = $1 ORDER BY id FOR UPDATE', [id]);
-      begins();
-      await untilOthersWait(world.db, t);
-      await world.services.farewell.eraseFamily(t, id);
-    });
-    await Promise.race([isHeld, leaving]);
-    await Promise.all([leaving, remind()]);
-    expect(circles()).toBe(0);
-    await world.settled();
+    const circles = await inTheMiddleOf(
+      async (t) => {
+        await t.query('SELECT 1 FROM families WHERE id = $1 FOR UPDATE', [id]);
+        await t.query('SELECT 1 FROM players WHERE family_id = $1 ORDER BY id FOR UPDATE', [id]);
+      },
+      (t) => world.services.farewell.eraseFamily(t, id),
+      remind,
+    );
+    expect(circles).toBe(0);
     expect(subjects(parent).filter((subject) => subject.startsWith('You said yes'))).toEqual([]);
+  });
+
+  it('waits for a child that asks its grown-ups something in this moment, and then both letters are written', async () => {
+    const { parent, kid } = await family();
+    const id = await familyOf(parent);
+    world.clock.advance(DAY);
+    const { approvals, players } = world.services;
+    const circles = await inTheMiddleOf(
+      async (t) => {
+        await approvals.hold(t, id);
+        await players.lockOne(t, kid.id);
+      },
+      async (t) =>
+        approvals.ask(t, {
+          kid: await players.lockOne(t, kid.id),
+          kind: 'friend',
+          subject: '00000000-0000-4000-8000-000000000079',
+        }),
+      remind,
+    );
+    expect(circles).toBe(0);
+    expect(subjects(parent).slice(-2).sort()).toEqual([
+      'Brave Marmot is asking for your yes or no',
+      'You said yes for Brave Marmot',
+    ]);
   });
 
   it('goes to the grown-ups who are left when the one who said yes has gone, and does not say that it was them', async () => {
@@ -580,6 +625,27 @@ describe('leaving with nothing but a mail program', () => {
       expect(answers.find(({ status }) => status === 400)).toMatchObject(DEAD);
     },
   );
+
+  it('a new password and another letter for it in the same moment never stand in the way of each other', async () => {
+    const parent = await reader();
+    await parent.ok('POST /v1/auth/forgot', { body: { email: parent.email } });
+    await world.settled();
+    const body = { token: world.token('reset', parent.email), password: 'a new pair of boots' };
+    let answer: Answer<unknown> | undefined;
+    const circles = await inTheMiddleOf(
+      (t) => t.query('SELECT 1 FROM accounts WHERE player_id = $1 FOR NO KEY UPDATE', [parent.id]),
+      (t) => world.services.accounts.link(t, 'reset', parent.id, HOUR),
+      async () => {
+        answer = await world.phone().call('POST /v1/auth/reset', { body });
+      },
+    );
+    expect(circles).toBe(0);
+    // the newer letter counts, and the old password still works
+    expect(answer).toMatchObject(DEAD);
+    expect(await parent.call('DELETE /v1/account', { body: { password: parent.password } })).toMatchObject({
+      status: 200,
+    });
+  });
 
   it('is written down once when somebody taps twice in the same moment', async () => {
     const parent = await reader();

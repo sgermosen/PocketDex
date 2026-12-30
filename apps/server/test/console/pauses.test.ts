@@ -10,6 +10,7 @@ import { signal } from '../../src/services/signals.ts';
 import { family } from '../friends/support.ts';
 import type { LineWorld } from '../live-line/support.ts';
 import { auth, call, secondPhone, startLineWorld, Talk } from '../live-line/support.ts';
+import { buyer, confirm, order, outfit, pack } from '../shop/support.ts';
 import type { CallOptions, Phone } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
 import { colleague } from '../support/staff.ts';
@@ -121,6 +122,22 @@ describe('a pause', () => {
     expect(members.filter((m) => m.suspended).map((m) => m.playerId)).toEqual([kid.id]);
     const body = { password: parent.password };
     expect((await parent.call('DELETE /v1/family/players/:id', { params: { id: kid.id }, body })).status).toBe(200);
+  });
+
+  it('lets nobody buy for whoever is paused, but delivers what was on its way already', async () => {
+    const parent = await buyer(world);
+    const [kid, sibling] = [await world.kid(parent), await world.kid(parent)];
+    const [things, clothes] = [pack(world).id, outfit(world).id];
+    const { body: before } = await order(parent, things, kid.id);
+    await suspend(kid);
+    for (const offer of [things, clothes])
+      expect(await order(parent, offer, kid.id)).toMatchObject({ status: 409, error: 'offerUnavailable' });
+    expect((await order(parent, clothes, sibling.id)).status).toBe(200);
+    // the sheet of the store was open, and the money is real
+    const paid = await confirm(parent, before.orderId, world.store.pay(before));
+    expect(paid.body).toMatchObject({ forPlayerId: kid.id, status: 'granted' });
+    await suspend(kid, false);
+    expect((await order(parent, clothes, kid.id)).status).toBe(200);
   });
 
   it('ends the open line, and the phone hears why when it asks for the next one', async () => {

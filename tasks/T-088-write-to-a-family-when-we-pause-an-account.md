@@ -23,6 +23,7 @@ At the end, a small job looks for the two signs of a robot that only show over d
 
 ## What is there already
 - `letter<D>({ en, es })` → `(reader: { to, locale }, d) => Mail`; it adds the greeting and our address. `outbox.add(t, mail)` in the same transaction. Our letters come from the address of the support team, so an answer arrives there
+- **The words of the reason are in the export already** (T-085, `Support.stored`): every line of the log about a player, with time, action and reason, never with the colleague. The console says so beside each field (`familyReads` in `apps/admin/src/ui/texts.ts`): *never write who told you something*. So whoever is paused for `danger` can read them, too: decide whether the reason of such a line stays out of the export, and say it in the hint of `PauseWhy`
 - `accounts.account(t, playerId)` → `{ email, locale, … }` of a grown-up. `families.isVerified(t, playerId)`: was the address confirmed?
 - `sessions.revokeAll(t, playerId)` ends all sessions and tells open lines. `Passwords.verify(password, stored)` says no to a stored text that is no hash, after the same time as to a wrong one. `POST /v1/auth/forgot` → a letter to the address of the account → `accounts.reset`. Nobody can change the address of an account today
 - `session.suspended`, and `whileSuspended: true` on: `GET /v1/me`, export, delete and keep the account, first letter again, log out, `GET /v1/sessions`, `DELETE /v1/sessions/:id`. Everything else answers `suspended`

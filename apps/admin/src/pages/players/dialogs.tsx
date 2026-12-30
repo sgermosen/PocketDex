@@ -62,6 +62,7 @@ export function GiveDialog({ player, onClose, onDone }: DialogProps) {
           <GrantEditor grants={grants} onChange={setGrants} showProblems={tried} />
           <TextArea
             label={t.reasonGive}
+            hint={shared.familyReads}
             placeholder={t.reasonGivePlaceholder}
             rows={2}
             value={reason}
@@ -72,7 +73,6 @@ export function GiveDialog({ player, onClose, onDone }: DialogProps) {
             list={[
               { icon: 'gift', text: what ? t.gives(what) : t.givesNothing },
               { icon: 'players', text: t.large },
-              { icon: 'history', text: t.audit },
             ]}
           />
           {failure && <FailureNote failure={failure} />}
@@ -111,7 +111,7 @@ export function PauseDialog({ player, onClose, onDone }: DialogProps) {
           { icon: 'done', tone: 'good', text: t.resumeEffects.works },
           { icon: 'shield', text: t.resumeEffects.signals },
         ]}
-        reason={{ label: t.reasonResume }}
+        reason={{ label: t.reasonResume, hint: shared.familyReads }}
         onConfirm={change}
         onClose={onClose}
       />
@@ -128,7 +128,7 @@ export function PauseDialog({ player, onClose, onDone }: DialogProps) {
         { icon: 'person', text: t.pauseEffects.person },
         { icon: 'undo', text: t.pauseEffects.back },
       ]}
-      reason={{ label: t.reasonPause }}
+      reason={{ label: t.reasonPause, hint: shared.familyReads }}
       onConfirm={change}
       onClose={onClose}
     />

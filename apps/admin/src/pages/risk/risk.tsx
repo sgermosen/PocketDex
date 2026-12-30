@@ -12,6 +12,7 @@ import { ConfirmDialog } from '../../ui/dialog.tsx';
 import { PageHead } from '../../ui/page.tsx';
 import { riskTone } from '../../ui/risk-mark.tsx';
 import { Empty, LoadView } from '../../ui/states.tsx';
+import { t as shared } from '../../ui/texts.ts';
 import { useToast } from '../../ui/toast.tsx';
 import { t } from './texts.ts';
 
@@ -127,6 +128,7 @@ function DecisionDialog({ player, decision, onClose, onDone }: Decision & { onCl
       }
       reason={{
         label: clear ? t.clearNote : t.pauseNote,
+        hint: shared.familyReads,
         placeholder: clear ? t.clearPlaceholder : t.pausePlaceholder,
       }}
       onConfirm={async (note) => {

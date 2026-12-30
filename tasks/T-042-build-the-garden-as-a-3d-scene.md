@@ -89,7 +89,8 @@ the side, somebody who was let go and walks out, close-ups of friends and pots, 
 ready. In calm mode nobody moved a single point in 8 seconds (measured with `__game.touchables()`).
 **Works in unit tests** (`test/stage/garden.test.ts`, 42 tests; `rig.test.ts`, `moves.test.ts`, `stream.test.ts`): places, guests, five minutes of daily life for four families, camera on four screens, close-up of every size of friend at every place, furniture closed
 and small, lawn green in every globe by day and at night.
-**Works in the browser with a real finger:** two friends, three pots, three doors and the grass (`-g answers`, passed again at 06:26 in 47 seconds, with the last changes).
+**Works in the browser with a real finger:** two friends, three pots, three doors and the grass, with their sounds (`-g answers`, 09:18 UTC); a turned garden that comes back, with the small buttons of T-043 (`-g turned`, 08:13); a garden in which somebody stays until the
+night (`-g until`, 09:11) and until the day after (`-g after`, 09:14).
 **The final pictures** (30 December, after all repairs: day 08:24, night 08:27, close-up 08:31, just begun 08:34 UTC): all of these browser tests passed, their pictures were looked at on phone, small and tablet (each test needs up to 170 s without a graphics card).
 **Under the real screen** (T-043, looked at on a phone at 05:19 and 05:28): the small buttons lie right below their pots, a friend who is touched stands free between the numbers at the top and its card, and whoever hatches laughs in its own pot above the card, then goes
 back to the others.
@@ -154,7 +155,7 @@ Decisions, each with its reason:
 - *All particles come in small portions* (`effects/stream.ts`, with a test that plays the engine): `VROParticleEmitter.cpp` loses one particle of a steady stream in every second, so letters over sleepers (one in 1.2 s) never appeared. It also loses a
   whole burst when the second frame comes later than 0.3 s, which is just what happens when a model arrives in the moment of hatching. `Mist`, the campfire and the fountains use the same module now
 - *`__game.touchables()` and `__game.touched()`*: friends walk about, so a test asks where they are on the screen, and what the stage told about the last touch. T-043 can use both
-- *Five browser tests instead of one*: together they need more time than one test may take. The touches have a light one of their own with two friends and low quality. Every question to the page waits for the next picture, so the tests ask as little as possible: friends, pots and scene in one go. On a slow or busy computer one size after the other: `E2E_SIZES=tablet npm run e2e -- stage -g garden`.
+- *Eight browser tests instead of one*: together they need more time than one test may take. Those about touches and time are light: a few friends, low quality, mostly calm mode. Every question to the page waits for the next picture, so the tests ask as little as possible: friends, pots and scene in one go. On a slow or busy computer one size after the other: `E2E_SIZES=tablet npm run e2e -- stage -g garden`.
   Nearly all of the time is the painting without a graphics card (measured with twelve friends: 590 of 600 ms of every frame, and no function of this scene needs more than 0.7 ms of it)
 - *The very newest friend comes before all favourites* in `guestsOf`: with more favourites than places, a friend that has just hatched would never have been seen
 - *The close-up knows how wide a friend is* (`FoundModel.wide`, from the box that the factory measures): a sofa and a candle both fill the picture. In 2,240 tried

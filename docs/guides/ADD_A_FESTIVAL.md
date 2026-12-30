@@ -33,6 +33,7 @@ The app hangs up a poster that was printed for exactly this festival. A child of
 - **Few inks:** flat colours a hair beside a dark line (`press.ts` does it), rays, screen dots, short cuts of the gouge. No gradients. `inks.key` is the ink of the line, the name and the ribbon: at least 7 : 1 on the paper.
 - **It lives a little:** parts that move are `layers` with a `life` of their own (sway, flicker, bob, hop, turn, twinkle, stream, pass). The rest stands still, and in calm mode everything does.
 - **People** come from `people.ts`: every colour of skin and hair, every age, and nobody is only watching.
+- What comes in from outside, such as an arm or the stick of a flag, goes through `inside(SKY, …)`: then it ends where the print ends. A test finds every arm that stops in mid-air.
 - Two small ornaments for the edge in `prints/edge.ts`, and one line in `prints/index.ts`. `festival-print.test.ts` is red until both are there.
 - The name is set in wooden letters by itself (`type/headline.ts`). A letter that was never cut comes from `node tools/letters.mjs`; without it the name is written like any other title.
 

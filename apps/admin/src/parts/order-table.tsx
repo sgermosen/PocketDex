@@ -14,6 +14,7 @@ import { Id } from '../ui/copy.tsx';
 import { ConfirmDialog } from '../ui/dialog.tsx';
 import type { Column } from '../ui/table.tsx';
 import { Table } from '../ui/table.tsx';
+import { t as shared } from '../ui/texts.ts';
 import { useToast } from '../ui/toast.tsx';
 import { PlayerIdLink } from './player-link.tsx';
 import { t } from './texts.ts';
@@ -115,7 +116,7 @@ function RefundDialog({
         { icon: 'receipt', text: t.refundEffects.mark },
         { icon: 'info', text: t.refundEffects.money[order.provider], tone: 'bad' },
       ]}
-      reason={{ label: t.refundReason, placeholder: t.refundPlaceholder }}
+      reason={{ label: t.refundReason, hint: shared.familyReads, placeholder: t.refundPlaceholder }}
       onConfirm={async (reason) => {
         onDone(await client.call('POST /admin/api/orders/:id/refund', { params: { id: order.id }, body: { reason } }));
         toast.good(t.refunded(name));
