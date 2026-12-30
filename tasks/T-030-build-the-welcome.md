@@ -111,10 +111,12 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - The back button of beat 4 jumped to the far left on a tablet. It is the one of `Talk.tsx` now, in the same column as in all other beats
 - **With the largest letters on the smallest phone** (320 x 568, twice as large) the way out was missing: *Not today* and *Let's go* lay below the edge of the screen, *What we remember* as well, the friend of the first question was behind its question, and the dice of the
   look behind the bubble. `Talk.tsx` takes at most two fifths of the screen now and its words can be pulled, the answers of beat 2 and the three rules of the door (`Rules.tsx`) give way in the same way, the question of beat 6 comes without its first sentence, and what is
-  smaller than a thumb is as large as the glass allows: round buttons 56 points, the six tabs of the look 56 high and on 390 points also 56 wide
+  smaller than a thumb is as large as one now: every round button and the six tabs of the look are 56 points wide and high (the tabs lie on a `Shelf`, T-104)
 - **With letters a third larger on that phone** (the size that many grandmothers have) *What we remember* was out of reach as well: the answers of beat 2 give way with letters of any size now, not only with very large ones. A bubble that would be a column of single
   words goes below the face (`Talk.tsx`), and *A new page in your album* takes a second line instead of losing its edges
 - **A child who cannot read did not hear its new name** when the dice brought one, and not the last sentence of the first page (*Plumpo heard every word*). Both are said now, and a touch on the words of the page says what stands there
+- **On the most common phones the skins ended exactly at the edge**, five whole faces: nobody saw that there are three more, two of them the darkest. A good part of the next face looks in at both ends now, on every phone from 320 to 440 points (the numbers in
+  `LookPicker.tsx` were computed for all of them), and all six tabs lie side by side from 390 points on. The soft edges of a `Shelf` follow when a phone is turned or unfolded
 - **Nobody who only hears the game knew where they were:** each of the seven scenes has a heading for screen readers now (`onboarding.scene.*`)
 - **A child who was awake before the globe (05:00 to 07:00) heard "The moon is up" and could only say "Good night".** `question.ts` knows three answers now: walk, late, early. And whoever touches *Let's go* in the minute in which it strikes eight hears it at the door, not after two thumbs were
   held for three heartbeats
