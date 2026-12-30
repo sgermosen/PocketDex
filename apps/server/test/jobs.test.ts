@@ -5,8 +5,9 @@ import type { Mail } from '../src/adapters.ts';
 import { removeExpired, removeOld } from '../src/jobs/cleaning.ts';
 import { sealAgain } from '../src/jobs/keys.ts';
 import { rollUpMetrics } from '../src/jobs/metrics.ts';
+import { lookForRobots } from '../src/jobs/risk.ts';
 import { JobRunner } from '../src/jobs/runner.ts';
-import { noonOf } from '../src/lib/clock.ts';
+import { addDays, noonOf, utcDay } from '../src/lib/clock.ts';
 import { parseKeyRing, Vault } from '../src/lib/crypto.ts';
 import { compareLedger } from '../src/services/ledger.ts';
 import { Outbox } from '../src/services/outbox.ts';
@@ -298,6 +299,82 @@ describe('cleaning up', () => {
     // and the log is closed again
     await audit.write(base.db, { staff: boss.id }, 'config');
     await expect(world.db.query('DELETE FROM audit')).rejects.toThrow('append-only');
+  });
+});
+
+describe('the nightly look for robots', () => {
+  const look = () => lookForRobots(world.services.base);
+  const signs = () =>
+    world.db.query<{ player_id: string; rule: string; points: number; detail: string }>(
+      'SELECT player_id, rule, points, detail FROM signals ORDER BY id',
+    );
+  /** `ago`: 0 is today. */
+  const played = ({ id }: { id: string }, ago: number, hours: number) =>
+    world.db.query(
+      `INSERT INTO player_days (player_id, day, active_ms) VALUES ($1, $2, $3)
+       ON CONFLICT (player_id, day) DO UPDATE SET active_ms = EXCLUDED.active_ms`,
+      [id, addDays(utcDay(world.clock.now()), -ago), hours * HOUR],
+    );
+
+  it('writes down a day of 20 hours once, also when the phone brings it late or it still grows', async () => {
+    const [long, short] = [await world.parent(), await world.parent()];
+    await played(long, 1, 20);
+    await played(short, 1, 20 - 1 / 3_600);
+    await look();
+    const day = addDays(utcDay(world.clock.now()), -1);
+    expect(await signs()).toEqual([{ player_id: long.id, rule: 'awake', points: 15, detail: day }]);
+    await played(long, 1, 23);
+    await look();
+    expect(await signs()).toHaveLength(1);
+    // without a network for a week: seven days later it is seen, eight days later nobody asks any more
+    await played(short, 7, 21);
+    await played(long, 8, 21);
+    await look();
+    expect((await signs()).slice(1).map((s) => s.player_id)).toEqual([short.id]);
+  });
+
+  it('brings nobody into the queue for one day, but for three, and never again for a day that was harmless', async () => {
+    const parent = await world.parent();
+    const mia = await colleague(world, 'support');
+    const queue = async () => (await mia.phone.ok('GET /admin/api/risk')).map((r) => r.risk);
+    await played(parent, 1, 22);
+    await played(parent, 2, 22);
+    await look();
+    expect(await queue()).toEqual([]);
+    await played(parent, 3, 22);
+    await look();
+    expect(await queue()).toEqual([45]);
+    const body = { decision: 'clear', note: 'The phone lay on a table' } as const;
+    await mia.phone.ok('POST /admin/api/risk/:id', { params: { id: parent.id }, body });
+    world.clock.advance(1);
+    await look();
+    expect(await queue()).toEqual([]);
+    expect(await signs()).toHaveLength(3);
+    // nobody was paused by it
+    expect((await parent.call('GET /v1/player')).status).toBe(200);
+  });
+
+  it('writes down a phone of four families once a month, only for grown-ups', async () => {
+    const people = [await world.parent(), await world.parent(), await world.parent(), await world.parent()];
+    const kid = await world.kid(people[0]!);
+    const moveTo = (id: string) =>
+      world.db.query('UPDATE sessions SET device_id = $2 WHERE player_id = $1', [id, people[0]!.deviceId]);
+    for (const { id } of [...people.slice(0, 3), kid]) await moveTo(id);
+    await look();
+    expect(await signs()).toEqual([]);
+    await moveTo(people[3]!.id);
+    await look();
+    await look();
+    const found = await signs();
+    expect(new Set(found.map((s) => s.player_id))).toEqual(new Set(people.map((p) => p.id)));
+    expect(found).toHaveLength(4);
+    expect(found[0]).toMatchObject({ rule: 'phones', points: 10, detail: '4 families' });
+    world.clock.advance(29 * DAY);
+    await look();
+    expect(await signs()).toHaveLength(4);
+    world.clock.advance(DAY);
+    await look();
+    expect(await signs()).toHaveLength(8);
   });
 });
 

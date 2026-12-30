@@ -11,7 +11,7 @@ export interface GameDeps {
   now(): number;
   tz(): number;
   /** Something has happened at this time, so now() is never earlier again, even if the clock of the phone has lost days. 0 = nobody knows. */
-  notBefore?(time: number): void;
+  notBefore?(time: number, heard?: number): void;
   /** The clock was ahead by so much when the last command was made, and the server has put it right since. */
   aheadBy?(): Ahead;
   /** A new id for a command or a guest. */

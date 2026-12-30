@@ -4,6 +4,7 @@ import type { Services } from '../services/index.ts';
 import { prepareSeeds, removeExpired, removeOld } from './cleaning.ts';
 import { sealAgain } from './keys.ts';
 import { rollUpMetrics } from './metrics.ts';
+import { lookForRobots } from './risk.ts';
 
 export function addJobs(services: Services): void {
   const { base, jobs, outbox, settlement, consents, farewell, families, sealedColumns } = services;
@@ -20,6 +21,7 @@ export function addJobs(services: Services): void {
     { name: 'second letters', everyMs: 10 * MINUTE, run: () => consents.remind() },
     { name: 'deletions', everyMs: HOUR, run: () => farewell.deleteDue() },
     { name: 'unconfirmed', everyMs: HOUR, run: () => farewell.forgetUnconfirmed() },
+    { name: 'risk', everyMs: DAY, run: () => lookForRobots(base) },
     { name: 'inactive families', everyMs: DAY, run: () => farewell.deleteInactive() },
     { name: 'data keys', everyMs: HOUR, run: () => sealAgain(base, sealedColumns) },
   );

@@ -7,7 +7,8 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { TestInfo } from '@playwright/test';
+import { createTranslator } from '@game/i18n';
+import type { Locator, TestInfo } from '@playwright/test';
 import type { ScreenId } from '../apps/mobile/src/contracts/nav.ts';
 import type { Place } from './support/everybody.ts';
 import { ALL_SCREENS, everywhere, front, openAs } from './support/everybody.ts';
@@ -113,6 +114,43 @@ for (const [what, person, locale, size, letters] of [
         await speak(game, locale);
       },
     );
+  });
+
+/** The words that say why a grown-up is asked are the only thing that gives way there, and one line of them says nothing. */
+test('large letters and the question for grown-ups on the smallest phone', async ({ game }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await game.open(openAs({ size: 'small', letters: 1.3 }));
+  await calm(game);
+  for (const locale of ['en', 'es'] as const) {
+    await speak(game, locale);
+    const reason = createTranslator(locale)('shell.door.stillHere');
+    await game.do((g, why) => {
+      g.grownUp('ask');
+      void g.ask(why);
+    }, reason);
+    const question = game.page.getByTestId('grown-up-question');
+    await expect(question).toBeVisible();
+    await settled(game);
+    await shoot(game, `letters-${locale}`, 'question');
+    const words = question.getByText(reason);
+    expect(await linesInSight(words), 'lines of the reason that can be read').toBeGreaterThanOrEqual(2);
+    expect([...(await complaints(game.page, THUMB)), ...(await torn(question))]).toEqual([]);
+    for (const id of ['grown-up-sum', 'grown-up-answer', 'grown-up-key-sign-check', 'grown-up-cancel'])
+      await expect(game.page.getByTestId(id)).toBeInViewport({ ratio: 1 });
+    await game.page.getByTestId('grown-up-cancel').click();
+    await expect(question).toHaveCount(0);
+  }
+});
+/** Whole lines of a text that lie in the window it scrolls in. */
+const linesInSight = (words: Locator): Promise<number> =>
+  words.evaluate((element) => {
+    let window = element.parentElement!;
+    while (!['auto', 'scroll'].includes(getComputedStyle(window).overflowY)) window = window.parentElement!;
+    const { top, bottom } = window.getBoundingClientRect();
+    const all = document.createRange();
+    all.selectNodeContents(element);
+    const seen = [...all.getClientRects()].filter((line) => line.top > top - 1 && line.bottom < bottom + 1);
+    return new Set(seen.map((line) => Math.round(line.top))).size;
   });
 
 /** Calm is not dead. What may still move, and why nobody gets dizzy from it. */
@@ -428,6 +466,12 @@ test('it says no: every kind of mistake is found, also at the lower end of a pag
       block('overflow-wrap:anywhere;font-size:20px', 'Wardrobes'),
       () => torn(front(game)),
       /"Wardrobes" is torn apart/,
+    ],
+    [
+      'a word that ends a line behind its hyphen',
+      block('width:100px;font-size:20px', 'For your grown-ups'),
+      () => torn(front(game)),
+      /"grown-ups" is torn apart/,
     ],
     [
       'a button that nobody can reach',
