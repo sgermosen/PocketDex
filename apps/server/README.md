@@ -53,7 +53,8 @@ route, the privacy guard, the schemas and, for all `PROOF_ROUTES`, the integrity
 - **Another family's id answers `notFound`**, never "forbidden": nobody learns that it exists.
 - Use `z.strictObject`, and a maximum for every text, list and number. Without a `params` schema `:id` must be a UUID.
 - **Whatever can be guessed**, such as a code or a password, runs inside `attempts.guess([[key, { max, windowS }]], attempt)`: wrong
-  guesses are counted in the database for all processes, and a hundred at the same moment count as a hundred.
+  guesses are counted in the database for all processes, and a hundred at the same moment count as a hundred. A new password forgives
+  the guesses at the old one (`clearEverywhere`): whoever has just read our letter does not wait for them.
 - **The console** brings its own session: `access: services.staff.guard`, and `session` is `{ id, staffId, email, role }`. Which role a route
   needs stands only in `ADMIN_ACCESS` in core; `test/console/access.test.ts` tries every new route with every role by itself.
   Any `access` may be such a function: `(signed, network, route) => Promise<{ id, ... }>`. Beside it limits count by `session` (this `id`) or by

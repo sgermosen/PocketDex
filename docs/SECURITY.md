@@ -11,7 +11,7 @@ fake their GPS position. It hurts nobody, and fighting it would need the locatio
 | Purchases | Fake receipts, replayed receipts, a child buying | Server checks the signed receipt with Apple/Google, unique transaction ids, order binding, grown-up gate, monthly cap |
 | Creatures, items, buttons | Bots or modified apps create or sell them | Server replays every command; spawns come from server seeds; nothing is transferable for money; trade limits |
 | 3D models, music, code | Repackaged clone with ads | Attestation: accounts, sync and gifts work in the genuine app only; signed packs; trademark and licence. The files themselves are no secret, guests load them too |
-| Accounts | Password guessing, stolen sessions | scrypt with a salt and a secret pepper, rate limits, work challenge, signed requests, session list, revoke |
+| Accounts | Password guessing, stolen sessions, a phone that somebody has lent or left on a table | scrypt with a salt and a secret pepper, rate limits, work challenge, signed requests, session list, revoke. The password once more before another grown-up is invited, a child is deleted or the account ends |
 | Admin console | One stolen password | Separate accounts, mandatory one-time codes, another app only with the password, a new password or app ends every other log-in, eight hours per log-in, roles, audit log. Nobody gives away something large alone, see below |
 
 **What is large** says one function for everybody, `needsSecondPerson` in core: a pass, a creature, a meeting, a look, a seed (also one from the bag, because a creature
