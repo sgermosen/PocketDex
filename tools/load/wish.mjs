@@ -19,5 +19,8 @@ export function wishIn(messages) {
         .join(' ');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  console.log(`settings=${wishIn(JSON.parse(process.env.MESSAGES ?? '[]')) ?? ''}`);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  // one text when somebody has started it by hand, a list for a push
+  const messages = [JSON.parse(process.env.MESSAGES ?? '[]')].flat();
+  console.log(`settings=${wishIn(messages) ?? 'none'}`);
+}

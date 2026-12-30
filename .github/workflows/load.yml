@@ -21,18 +21,29 @@ permissions:
   contents: read
 
 jobs:
+  wish:
+    name: What to rehearse
+    if: github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.message), '[load]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      settings: ${{ steps.read.outputs.settings }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - id: read
+        env: { MESSAGES: "${{ github.event_name == 'workflow_dispatch' && toJSON(format('[load] {0}', github.event.inputs.settings)) || toJSON(github.event.commits.*.message) }}" }
+        run: node tools/load/wish.mjs >> "$GITHUB_OUTPUT"
+
   rehearse:
     name: A sunny Saturday
-    if: github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.message), '[load]')
+    needs: wish
+    if: needs.wish.outputs.settings != 'none'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version-file: .nvmrc, cache: npm }
-      - id: wish
-        env: { MESSAGES: "${{ github.event.inputs.settings && toJSON(format('[load] {0}', github.event.inputs.settings)) || toJSON(github.event.commits.*.message) }}" }
-        run: node tools/load/wish.mjs >> "$GITHUB_OUTPUT"
       - run: npm ci --no-audit --no-fund --ignore-scripts
       # models and pictures of an earlier run: what a phone loads on the day of an update
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -53,7 +64,7 @@ jobs:
       - name: Build the backup tool
         run: docker build --tag mirabrilla-backup infra/backup
       - name: Rehearse
-        env: { SETTINGS: "${{ steps.wish.outputs.settings }}" }
+        env: { SETTINGS: "${{ needs.wish.outputs.settings }}" }
         # shellcheck disable=SC2086 # several words on purpose
         run: nproc && free -m && sh infra/load.sh $SETTINGS
       - name: Show the numbers
