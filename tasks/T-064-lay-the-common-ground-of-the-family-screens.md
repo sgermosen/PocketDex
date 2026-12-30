@@ -88,6 +88,10 @@ share is built once, here, before they start: words for everything that a server
 What is there: words for everything that a server or the phone can refuse and `problemText`; `useFriends`, `peopleOf` and, for other lists, `createLoaded` with `useLoaded`; `PeoplePicker`; test phones in the real time
 (`inRealTime`, `signUp(game, { confirmed: false })`, `confirm`); `account { step, code }`. How to use them: [ADD_A_SCREEN.md](../docs/guides/ADD_A_SCREEN.md), sections 7, 9, 13 and 15.
 
+Tried by a second pair of eyes on 30 December with two families on three phones against the real server: the question of another family appears on a page that nobody touches, the yes on both sides, a friendship that ended while
+the live line was closed is gone as soon as it is open again, without a network the old list stays beside the words of the postman, and it loads by itself when the network is back. The faces were looked at in both languages, three
+sizes and letters of 1, 1.3 and 1.7.
+
 Decisions, each with its reason:
 - **`{time}` is "a moment" below one minute and days above two days.** `t.duration` knows only minutes and hours: *"Wait 1 min"* for two seconds and *"Wait 168 h"* for a week would both be odd.
 - **`busy` is the server only with status 503.** Without a status it comes from the rules (too many open questions) and says something else, as the steps ask for it. A failed `Result` therefore always speaks with `common.error`.

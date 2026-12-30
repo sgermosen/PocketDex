@@ -40,19 +40,19 @@ export interface Placed extends Guest {
 
 /** The light of true colours, without the Mist: nobody was ever sad in a dream pot. */
 const HATCH = TRUE_COLOURS.filter(({ sprite }) => sprite !== 'puff');
-/** Letters rise from whoever sleeps: also a child who cannot read sees at once what is going on here. */
+/** Letters rise slowly from whoever sleeps: also a child who cannot read sees at once what is going on here. */
 const DREAM: Layer = {
   sprite: 'zed',
   colors: ['#ffffff', '#e6ddff'],
   count: 3,
-  over: 3.6,
-  life: [2.8, 2.8],
+  over: 5.4,
+  life: [4.5, 4.5],
   size: [0.13, 0.28],
   room: [0.04, 0.01, 0.02],
   height: 0.95,
   speed: [
-    [0.06, 0.18, 0],
-    [0.11, 0.23, 0.02],
+    [0.04, 0.11, 0],
+    [0.07, 0.14, 0.02],
   ],
 };
 /** A model that never comes must not keep anybody invisible. */

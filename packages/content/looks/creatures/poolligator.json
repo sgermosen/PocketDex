@@ -91,7 +91,7 @@
       }
     },
     {
-      "id": "upper", "bone": "body", "shape": "ball", "at": [-0.18, 0.475, 0.54], "r": [0.4, 0.19, 0.38],
+      "id": "upper", "bone": "body", "shape": "ball", "at": [-0.18, 0.48, 0.54], "r": [0.42, 0.2, 0.39],
       "sq": [2.8, 2.5], "nu": 28, "nv": 13, "c": ["a-2", "a+8"], "mat": "gloss"
     },
     {
@@ -102,9 +102,9 @@
       "id": "cheeks", "bone": "body", "at": [-0.18, 0, 0],
       "parts": [
         {
-          "id": "cheek", "mirror": true, "shape": "ball", "at": [0.375, 0.45, 0.66], "r": [0.165, 0.15, 0.16],
-          "nu": 15, "nv": 10, "c": "a+8", "mat": "gloss", "move": ["pulse", 0.07, 0.6],
-          "paint": [{ "p": "spray", "c": "#ff9c9c", "at": [0.5, 0.52], "r": 0.15, "a": 1 }]
+          "id": "cheek", "mirror": true, "shape": "ball", "at": [0.4, 0.46, 0.67], "r": [0.19, 0.175, 0.18], "nu": 15,
+          "nv": 10, "c": "a+8", "mat": "gloss", "move": ["pulse", 0.07, 0.6],
+          "paint": [{ "p": "spray", "c": "#ff9c9c", "at": [0.5, 0.52], "r": 0.165, "a": 1 }]
         }
       ]
     },
@@ -112,7 +112,7 @@
       "id": "eyes", "bone": "body", "at": [-0.18, 0, 0],
       "parts": [
         {
-          "mirror": true, "shape": "ball", "at": [0.205, 0.72, 0.4], "r": [0.205, 0.21, 0.19], "nu": 19, "nv": 12,
+          "mirror": true, "shape": "ball", "at": [0.232, 0.775, 0.4], "r": [0.245, 0.255, 0.215], "nu": 20, "nv": 13,
           "c": ["a-2", "a+10"], "mat": "gloss"
         }
       ]
@@ -145,7 +145,7 @@
         [0.105, 0, 0], [0.103, 0.018, 0.01], [0.07, 0.026, 0], [0.064, 0.07, 0], [0.086, 0.076, 0],
         [0.089, 0.1, 0.022], [0.05, 0.116, 0.012], [0.04, 0.088, 0], [0, 0.084, 0]
       ],
-      "nu": 18, "nv": 3, "c": ["y-4", "y+4"], "mat": "gloss", "bands": [[0.823, 1, "#6b4a1c"]]
+      "nu": 18, "nv": 3, "c": ["y-4", "y+4"], "mat": "gloss", "bands": [[0.823, 1, "#d39a2a"]]
     },
     {
       "id": "foot", "joint": true, "at": [0.79, 0.46, -0.01], "bone": "body", "move": ["sway", 5, 0.4, 0, 2],
@@ -205,8 +205,8 @@
     }
   ],
   "face": {
-    "on": "eyes", "x": -0.18, "y": 0.745, "gap": 0.41,
-    "eye": { "kind": "round", "size": 0.185, "ink": "k", "glow": "#ffd257", "shape": { "worry": true } },
-    "mouth": false, "blush": false
+    "on": "eyes", "x": -0.18, "y": 0.8, "gap": 0.465,
+    "eye": { "kind": "round", "size": 0.25, "ink": "k", "glow": "#ffd257", "shape": { "worry": true } },
+    "mouth": false, "blush": false, "skin": "a+34"
   }
 }

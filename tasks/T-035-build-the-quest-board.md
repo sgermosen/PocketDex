@@ -87,6 +87,7 @@ Decisions, each with its reason:
 - **The sheet is `tall`.** Collected cards become small; a sheet as high as its content would sink with every touch.
 - **The button card lies in the footer, right above *Collect*.** The touch and what it does are in one place, and it can be seen wherever the list stands. In the list it would be out of sight on small phones.
 - **Title and way back stay where they are, only the list below them scrolls.** They used to scroll away with it, and because the board leads the eye by itself, a small phone opened without any visible way home. (Review, 30 December.)
+- **On phones lower than 640 points the quiet line below the title is left out:** in its place the second quest looks in from below. Otherwise the board looked as if there was only one.
 - **The list is a `ScrollView` of its own** (`Page scroll={false}`), because the eye is led (`use-guide.ts`): when the sheet opens and a second after each touch it moves to the next one that rings, if that one cannot be seen completely.
   Never by itself while somebody reads. A card that is higher than the room for it shows its beginning: what it is counts more than what it brings. It uses `useEdges` and `SoftEdges` of the kit, like every page.
 - **The arrow stands at the right end of the presents;** below the picture for the left hand and on phones narrower than 360, where presents and arrow do not fit side by side.

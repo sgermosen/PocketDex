@@ -110,7 +110,15 @@ Decisions, each with its reason:
 - **`aria-checked` instead of `accessibilityState`**: the browser version of React Native ignores the second one, so no test could see a tick.
 - **A new language does not start the twenty seconds again**, and the tip is spoken in the language of the moment.
 
+What the second pair of eyes changed on 30 December, after it had played every state with its own tests:
+- **A first "no" does not lock the camera.** After "Only this time" or one "Don't allow" an Android phone would show its question again, but the window said *"The camera is locked for this app"* and led to settings in which nothing was
+  locked. `services/phone/permission.ts` (`permissionOnTouch`, with `apps/mobile/test/permission.test.ts`) says `'unasked'` as long as the phone would ask again. Steps and position have the same trouble: T-172.
+- **Two taps on *Open the camera* are one question.** Android keeps the second one for later, and two times "no" locks the camera for good. Both are played in `e2e/scanner.spec.ts`, "locks nothing".
+- **The columns are calculated with the lines and the air that are really drawn** (`insideOf`), and with capital and bold letters. So an address stays in one piece where there is room for it: *support@example.c-om* stood on every
+  usual phone. In all seven texts, both languages, eight widths and letters of 1, 1.3 and 1.7 no word is torn apart; an address is, where its column cannot hold it (its button names it again).
+
 Changed outside of the files above, each with a line or two:
+- `services/phone/camera.ts` with the new `permission.ts`, and the comment of `CameraService` in `contracts/services.ts`.
 - `e2e/support/friendly.ts`: the look-over took *ico.org.uk* for the key of a text without its text.
 - `ui/surfaces/Row.tsx`: a row with only one line stood at the top of its button instead of in the middle.
 

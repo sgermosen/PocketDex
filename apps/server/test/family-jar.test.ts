@@ -470,12 +470,11 @@ it('content in another language is made once for every version of the live setti
     const spanish = live.contentIn('es');
     expect(spanish).not.toBe(live.content);
     expect(live.contentIn('es')).toBe(spanish);
-    const [event] = live.content.events;
-    await live.save({ ...DEFAULT_LIVE, disabledEvents: [event!.id] }, 'editor@example.com');
+    await live.save({ ...DEFAULT_LIVE, multipliers: { ...DEFAULT_LIVE.multipliers, xp: 2 } }, 'editor@example.com');
     const next = live.contentIn('es');
-    expect(next).not.toBe(spanish);
+    expect(next.live).toEqual(live.config);
+    expect(next.live.multipliers.xp).toBe(2);
     expect(next.questById.get(QUEST)!.title).toBe(spanish.questById.get(QUEST)!.title);
-    expect(next.events.length).toBe(live.content.events.length);
     expect(live.contentIn('en')).toBe(live.content);
   } finally {
     await own.close();

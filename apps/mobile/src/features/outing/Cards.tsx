@@ -1,6 +1,6 @@
 /** The cards at the campfire: how far, whom, what to talk about, a story when one was earned, thank you. */
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { playFx } from '../../fx/index.ts';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
@@ -8,7 +8,20 @@ import { useGame } from '../../state/index.ts';
 import type { StoryRef } from '../../state/stories.ts';
 import { markerOf, storyOf } from '../../state/stories.ts';
 import type { IconName } from '../../ui/index.ts';
-import { Button, Card, Countless, Icon, Portrait, SPACE, Speaker, Tag, useText, Words } from '../../ui/index.ts';
+import {
+  Button,
+  Card,
+  Countless,
+  Icon,
+  Portrait,
+  SoftEdges,
+  SPACE,
+  Speaker,
+  Tag,
+  useEdges,
+  useText,
+  Words,
+} from '../../ui/index.ts';
 import type { Met } from './friends.ts';
 import { metOn } from './friends.ts';
 import { longAs, MOST } from './long-as.ts';
@@ -18,18 +31,24 @@ import type { Recap } from './use-recap.ts';
 const FACES = 6;
 const QUESTIONS = ['funny', 'window', 'smell', 'sound', 'name', 'far', 'smile'] as const;
 
-/** The story has no title up here: it stands beside whoever tells it. */
+/** Scrolls when large letters need more room than there is. The story has no title up here: it stands beside whoever tells it. */
 function RecapCard({ icon, title, children }: { icon?: IconName; title?: string; children: React.ReactNode }) {
   const { height } = useWindowDimensions();
+  const { above, below, scrolls } = useEdges();
   return (
     <Card style={[styles.card, { minHeight: Math.min(252, height * 0.31) }]}>
-      {icon && title ? (
-        <View style={styles.title}>
-          <Icon name={icon} size={34} />
-          <Words kind="heading">{title}</Words>
-        </View>
-      ) : null}
-      <View style={styles.body}>{children}</View>
+      <View style={styles.window}>
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} {...scrolls}>
+          {icon && title ? (
+            <View style={styles.title}>
+              <Icon name={icon} size={34} />
+              <Words kind="heading">{title}</Words>
+            </View>
+          ) : null}
+          <View style={styles.body}>{children}</View>
+        </ScrollView>
+        <SoftEdges above={above} below={below} />
+      </View>
     </Card>
   );
 }
@@ -215,8 +234,18 @@ export function ThanksCard({ recap }: { recap: Recap | null }) {
   );
 }
 
+/** Just inside of the sewn edge. */
+const SEAM = 9;
+
 const styles = StyleSheet.create({
-  card: { gap: SPACE.small, paddingVertical: SPACE.medium },
+  card: { flexShrink: 1, padding: SEAM },
+  window: { flexGrow: 1, flexShrink: 1 },
+  content: {
+    flexGrow: 1,
+    gap: SPACE.small,
+    paddingHorizontal: SPACE.normal - SEAM,
+    paddingVertical: SPACE.medium - SEAM,
+  },
   title: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
   body: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', maxWidth: 300 },

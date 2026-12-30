@@ -75,7 +75,8 @@ jar of the daughter, on every phone, without anybody doing anything for it. The 
 - [ ] `npm run status -- --details` no longer names the route, and `npm run check` is green
 
 ## Where it stands
-In work since 2026-12-30 02:22. **Works:** the rules (step 1), in `family-quest.ts` with tests in `quests.test.ts`; also what the route will answer, `familyQuestInfo(members, content)`, so that no rule lives in the server. **Missing:** the server. The very next step: step 2, `services/family-news.ts`.
+In work since 2026-12-30 02:22. **Works:** steps 1 to 6: the rules (`family-quest.ts`, also what the route answers: `familyQuestInfo`), `services/family-news.ts` and all its callers, `LiveStore.contentIn`, the route, `test/family-jar.test.ts` in memory. `npm run simulate` printed the same lines before and after (both runs from one copy of the
+checkout, with and without the change). **Missing:** the run on a real PostgreSQL, the documents (step 7), `FAMILIES=200`. The very next step: `TEST_DATABASE_URL=... npx vitest run --project server family-jar`.
 
 **Decisions, each with its reason**
 - **Only the same quest adds up**: the share of a member counts when number *and* id of the quest are the same. `familyQuest` is `pool[number % pool.length]`, so after a release with one more family quest the same number means another quest, and metres would fill a jar of Brumigos for nothing.
