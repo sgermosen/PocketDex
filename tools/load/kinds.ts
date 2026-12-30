@@ -6,6 +6,7 @@ import { MINUTE } from '@game/core';
 import { measured, openLine, openNet } from './door.ts';
 import type { PretendFamily } from './families.ts';
 import { minutesUntilEvening, networkOf, proveRehearsal, signUp, solve } from './families.ts';
+import { squaresOf, TOWNS } from './maps.ts';
 import { Phone } from './phone.ts';
 import { planOuting } from './recorder.ts';
 import { Book } from './report.ts';
@@ -69,10 +70,6 @@ export async function walk({ server, book, families, tz, minutes, oneNetwork, sa
   for (const phone of phones) phone.close();
 }
 
-/** Twenty invented towns with four squares each: neighbours ask for the same ones. */
-const TOWNS = 20;
-const squaresOf = (town: number): Array<{ x: string; y: string }> =>
-  [0, 1, 2, 3].map((n) => ({ x: String(2_100 + town * 3 + (n & 1)), y: String(1_400 + town * 2 + (n >> 1)) }));
 /** PARALLEL in apps/mobile/src/services/assets/packs.ts. */
 const FILES_AT_ONCE = 4;
 

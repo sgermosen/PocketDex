@@ -5,8 +5,12 @@
 # Letters stay in the catcher, payments are pretended, and the front door believes the pretended networks of the tool: never for real families.
 name: mirabrilla-load
 
-x-second-hop: &second-hop # phone → tool → Caddy: the tool says from which network a pretended phone comes, and Caddy passes it on (see load.sh)
+# TRUST_PROXY: the tool says from which network a pretended phone comes, and Caddy passes it on (see load.sh). ATLAS_*: squares of the map come
+# from a folder, as in production, because to invent a town takes longer than to read one.
+x-pretended: &pretended
   TRUST_PROXY: "2"
+  ATLAS_PROVIDER: files
+  ATLAS_FILES_DIR: /maps
 
 services:
   caddy:
@@ -14,9 +18,11 @@ services:
     depends_on: [server, server-2]
 
   server:
-    environment: *second-hop
+    environment: *pretended
+    volumes: ["./maps:/maps:ro"]
 
   server-2:
     extends: { file: compose.staging.yml, service: server }
-    environment: *second-hop
+    environment: *pretended
+    volumes: ["./maps:/maps:ro"]
     depends_on: { server: { condition: service_healthy } }

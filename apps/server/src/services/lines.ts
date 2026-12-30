@@ -36,6 +36,11 @@ const SILENCE_MS = 75_000;
 const IDLE_MS = 10 * 60_000;
 /** What concerns everybody goes out over this time, or all phones would ask in the same second. */
 const SPREAD_MS = 30_000;
+/**
+ * When a process starts anew, all its phones are here within two seconds, and "something may have changed" costs two requests of each. In the
+ * rehearsal with 2,000 phones some of them waited twelve seconds (infra/README.md, "More players"). So the word goes to so many a second.
+ */
+const WELCOMES = { perS: 100, waitFromMs: 1_000 };
 const COUNT_EVERY_MS = 5 * 60_000;
 
 export type Spoken = Exclude<ClientMessage, { t: 'auth' | 'ping' }>;
@@ -77,6 +82,8 @@ export class Lines {
   private gap = false;
   private looking = false;
   private countedAt = 0;
+  /** The next line after all that were welcomed so far. */
+  private welcomeAt = 0;
   private counted = '';
 
   constructor(parts: LineParts) {
@@ -179,8 +186,15 @@ export class Lines {
     await this.desk?.opened(line);
     line.seated = true;
     // something may have come while the line was closed, and nobody else tells
-    line.send({ t: 'notify', topic: 'state' });
+    this.welcome(line);
     this.sendLater(line, this.now);
+  }
+
+  private welcome(line: Line): void {
+    const at = Math.max(this.welcomeAt, this.now);
+    this.welcomeAt = at + 1_000 / WELCOMES.perS;
+    if (at - this.now < WELCOMES.waitFromMs) line.send({ t: 'notify', topic: 'state' });
+    else line.later.set('state', at);
   }
 
   private asMessage(error: unknown): ServerMessage {
