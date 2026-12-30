@@ -460,9 +460,19 @@ test('no word is too long for its line, and a phone lays everything out as this 
     await game.settled(700);
     expect(await unlikeOnAPhone(game.page), locale).toEqual([]);
   }
-  // but it rounds to whole pixels. The soft edge would end one row before the paper does on one phone in eight, so it goes a little further
-  const [paper, edges] = await Promise.all(
-    ['poster', 'edges'].map((id) => game.page.getByTestId(id).evaluate((one) => one.getBoundingClientRect().bottom)),
-  );
-  expect(edges!, 'a bright line of paper above the button').toBeGreaterThan(paper! + 0.9);
+});
+
+test('the poster runs out softly above the button, on every phone and with its shadow', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.festival('home-lights'));
+  await seenBefore(game, 'home-lights');
+  await open(game);
+  const end = await game.page.getByTestId('poster').evaluate((one) => one.getBoundingClientRect().bottom);
+  const soft = await game.page
+    .getByTestId('edges')
+    .evaluate(({ lastElementChild }) => lastElementChild!.getBoundingClientRect().toJSON() as DOMRect);
+  // a phone rounds to whole pixels. What ends exactly with the poster ends one row too early on one phone in eight
+  expect(soft.bottom, 'a bright line of paper above the button').toBeGreaterThan(end + 0.9);
+  // the shadow of the sheet reaches the sides of a phone, and was cut off there
+  expect([soft.left, soft.right], 'from side to side').toEqual([0, 390]);
 });
