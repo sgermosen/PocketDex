@@ -94,7 +94,7 @@ uses the same table, ring and fan later, so keep them free of everything that is
 - [x] `npm run check` is green
 
 ## Where it stands
-**Found by `everybody` (T-104, 30 December):** `match`: the list of friends jumped to its beginning on a phone that is folded, and the second touch of a quick finger on a chair (120 ms later) sent the next friend away as well, because everybody moves up. Both repaired in `TeamTable.tsx`.
+**Found by `everybody` (T-104, 30 December):** `match`: the list of friends jumped to its beginning on a phone that is folded, and the second touch of a quick finger on a chair (120 ms later) sent the next friend away as well, because everybody moves up. Both repaired in `TeamTable.tsx`. The toys of the tray are a little wider on 320, for *Despertarde*.
 
 **Works:** everything of the steps, reached by the postcard of a stage. `CheerOff.tsx` is the only file that knows the stores and that somebody plays alone. Prop-driven and ready for `coop`: `TeamTable`, `PlayTable` with `Plates`,
 `CheerTable` with `Toys` and `Bloom`, `ClosingRing`, `PaperFan`, `SayLine`, `Duo` with `use-duo.ts` (the two rugs for phones without the 3D picture), `beats.ts`, `words.ts`, `use-show.ts`.
