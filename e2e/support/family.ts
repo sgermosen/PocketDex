@@ -10,7 +10,7 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { content } from '@game/content';
 import type { AgeBand, Command, Creature } from '@game/core';
-import { charmEffect, DEFAULT_AVATAR, nickname } from '@game/core';
+import { DEFAULT_AVATAR, effectOn, nickname } from '@game/core';
 import { LEGAL } from '../../apps/mobile/src/generated/legal.ts';
 import type { Game } from './game.ts';
 import { expect } from './game.ts';
@@ -114,11 +114,11 @@ export async function befriendOnServer(game: Game): Promise<Creature> {
   await run({ type: 'outing.start', together: true });
   const { personal, creatures: before } = await run({ type: 'item.use', item: 'cloud-ride' });
   const visitor = personal.at(-1)!;
-  const { mood, element } = content.speciesById.get(visitor.speciesId)!;
+  const species = content.speciesById.get(visitor.speciesId)!;
   await run({ type: 'purify.start', from: { kind: 'personal', id: visitor.id }, mode: 'steps' });
-  let { encounter } = await run({ type: 'purify.feeling', guess: mood });
+  let { encounter } = await run({ type: 'purify.feeling', guess: species.mood });
   while (encounter?.phase === 'soothe') {
-    const charm = encounter.charms.find((one) => charmEffect(one, element) === 'soft') ?? encounter.charms[0]!;
+    const charm = encounter.charms.find((one) => effectOn(one, species) === 'soft') ?? encounter.charms[0]!;
     ({ encounter } = await run({ type: 'purify.round', charm, score: 1 }));
   }
   const { creatures } = await run({ type: 'purify.seal', quality: 1 });

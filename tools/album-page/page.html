@@ -175,7 +175,7 @@ fetch('album.json').then((r) => r.json()).then((album) => {
       el('h3', { id: 'name', textContent: c.name }),
       el('p', { className: 'moment', textContent: c.moment }),
       chips,
-      line(w.needs, c.needs.map((n) => n.name).join(' · ')),
+      line(w.needs, c.needs.map((n) => n.name).join(' · ') + (c.wish ? `. ${c.wish}` : '')),
       line(w.mischief, c.mischief),
       line(w.gift, c.gift),
       line(w.trick, c.trick),

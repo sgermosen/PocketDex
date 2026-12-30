@@ -1,0 +1,1768 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/apps/mobile/src/features/album/SpeciesScreen.tsx b/apps/mobile/src/features/album/SpeciesScreen.tsx
+index f82968790bb6eae39cd956fc09d58552f5cac99a..dab572b8857e923220adbc3f8cc0b9eab755d14b 100644
+--- a/apps/mobile/src/features/album/SpeciesScreen.tsx
++++ b/apps/mobile/src/features/album/SpeciesScreen.tsx
+@@ -146,7 +146,7 @@ function Friend({ species, look, onOpen }: BodyProps) {
+   const [shimmer, setShimmer] = useState(false);
+   const home = homeOf(species, { realms }, content);
+   const [first, second] = SOFT_SPOTS[species.element];
+-  const { element, rarity, seal, mood } = species;
++  const { element, rarity, seal, mood, softSpot } = species;
+ 
+   return (
+     <Spread
+@@ -181,6 +181,7 @@ function Friend({ species, look, onOpen }: BodyProps) {
+         <Words kind="strong" align="center">
+           {t('album.species.softSpots')}
+         </Words>
++        {softSpot ? <OwnSpot species={species} {...softSpot} /> : null}
+         <View style={styles.spots}>
+           <SoftSpot needs={first.needs} text={t(`common.because.${element}.first`)} />
+           <SoftSpot needs={second.needs} text={t(`common.because.${element}.second`)} />
+@@ -305,6 +306,31 @@ function SoftSpot({ needs, text }: { needs: ElementId; text: string }) {
+   );
+ }
+ 
++/** The one that nobody else has for this reason. It comes before the two that everybody with its element shares. */
++function OwnSpot({ species, needs, because }: { species: Species; needs: ElementId; because: string }) {
++  const t = useText();
++  return (
++    <View
++      style={[styles.own, { borderColor: mix(species.tint[0], colours.paperLight, 0.35) }]}
++      accessible
++      accessibilityLabel={`${t(`common.element.${needs}`)}. ${because} ${t('album.species.ownSpot', { name: species.name })}.`}
++      testID="own-spot"
++    >
++      <Icon name={`element-${needs}`} size={68} />
++      <View style={styles.words}>
++        <Words kind="strong">{t(`common.element.${needs}`)}</Words>
++        <Words kind="body">{because}</Words>
++        <View style={styles.only}>
++          <Icon name="heart" size={20} />
++          <Words kind="label" color="soft" style={styles.words}>
++            {t('album.species.ownSpot', { name: species.name })}
++          </Words>
++        </View>
++      </View>
++    </View>
++  );
++}
++
+ /** What it did, and what it does now: the same place in the picture book twice. */
+ function Then({ species, look, title, text }: { species: Species; look: Look; title: string; text: string }) {
+   return (
+@@ -417,6 +443,17 @@ const styles = StyleSheet.create({
+     backgroundColor: colours.paperLight,
+     boxShadow: SHADOW.low,
+   },
++  own: {
++    flexDirection: 'row',
++    alignItems: 'center',
++    gap: SPACE.medium,
++    padding: SPACE.medium,
++    borderRadius: ROUND.large,
++    borderWidth: 3,
++    backgroundColor: colours.paperLight,
++    boxShadow: SHADOW.low,
++  },
++  only: { flexDirection: 'row', alignItems: 'center', gap: SPACE.tiny, marginTop: SPACE.tiny },
+   clue: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+   talk: { alignItems: 'center', gap: SPACE.medium },
+   after: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, minHeight: 56 },
+diff --git a/apps/mobile/src/features/encounter/Meeting.tsx b/apps/mobile/src/features/encounter/Meeting.tsx
+index 03237ac5561c090d2aa4668cdc887c62efa9c85b..d7efee3e474036c7a6100db7ae4d8a3d3821cada 100644
+--- a/apps/mobile/src/features/encounter/Meeting.tsx
++++ b/apps/mobile/src/features/encounter/Meeting.tsx
+@@ -83,7 +83,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
+   const runs = inFront && !waits;
+   const { help, more } = useHelp(helper, e.round, runs && beat === 'soothe' && !scene.charm);
+   const says = wickSays(scene, species, { helper, helped: help > 0, aloud: readAloud }, t);
+-  const soft = helpFor(species.element, e.charms);
++  const soft = helpFor(species, e.charms);
+   usePause(runs ? pauseOf(scene, says?.text ?? null, readAloud) : null, go);
+ 
+   useAwake();
+diff --git a/apps/mobile/src/features/encounter/beats.ts b/apps/mobile/src/features/encounter/beats.ts
+index 72092738390108514554c8661cef2c0f81f45963..dd6f78a18f68d1466ec41872eed3de838fa69c20 100644
+--- a/apps/mobile/src/features/encounter/beats.ts
++++ b/apps/mobile/src/features/encounter/beats.ts
+@@ -2,8 +2,8 @@
+  * A meeting as a row of beats. Pure: the screen sends the commands, hands their answers in and shows what comes out. Only ids are
+  * kept here, never words, so that somebody can change the language in the middle.
+  */
+-import type { ElementId, Encounter, GameEvent, ItemId } from '@game/core';
+-import { SOFT_SPOTS } from '@game/core';
++import type { ElementId, Encounter, GameEvent, ItemId, MoodId, Species } from '@game/core';
++import { facesOf, softSpotsFor, softSpotsOf } from '@game/core';
+ 
+ export type Beat = 'meet' | 'feel' | 'soothe' | 'game' | 'answer' | 'ribbon' | 'colours' | 'card' | 'walk';
+ export type Round = Extract<GameEvent, { type: 'encounter.round' }>;
+@@ -45,11 +45,12 @@ export type Step =
+   | { step: 'sealed'; events: readonly GameEvent[] };
+ 
+ /** After a restart half a game begins again, but nobody has to name the feeling twice. */
+-export function begin(e: Encounter): Scene {
++export function begin(e: Encounter, mood: MoodId): Scene {
+   const beat = e.phase === 'feel' ? 'meet' : e.phase;
+   return {
+     beat,
+-    e,
++    // an update of the game may have given it another feeling since then
++    e: { ...e, feelings: facesOf(e, mood) },
+     hint: false,
+     found: false,
+     charm: null,
+@@ -95,7 +96,9 @@ export function next(scene: Scene, step: Step): Scene {
+     case 'go':
+       return onward(scene);
+     case 'guessed':
+-      return beat === 'feel' ? { ...scene, e: step.now, hint: step.now.feeling === 'helped' } : scene;
++      return beat === 'feel'
++        ? { ...scene, e: { ...step.now, feelings: e.feelings }, hint: step.now.feeling === 'helped' }
++        : scene;
+     case 'found':
+       return beat === 'feel' ? { ...scene, found: true, hint: false } : scene;
+     case 'treat':
+@@ -131,14 +134,18 @@ export function mistShown({ beat, e, played }: Scene): number {
+   return Math.max(LAST_MIST, leftOf(e) - played);
+ }
+ 
+-/** The charm on the table that is a soft spot, and the name of its sentence in common.because. */
+-export function helpFor(
+-  element: ElementId,
+-  charms: readonly ElementId[],
+-): { charm: ElementId; why: 'first' | 'second' } | null {
+-  const spots = SOFT_SPOTS[element].map(({ needs }) => needs);
+-  const charm = spots.find((needs) => charms.includes(needs));
+-  return charm ? { charm, why: charm === spots[0] ? 'first' : 'second' } : null;
++type Wishes = Pick<Species, 'element' | 'softSpot'>;
++/** Whose sentence it is: its very own one comes with the creature, the two of its element stand in common.because. */
++export type Why = 'own' | 'first' | 'second';
++
++/** Why a soft charm helps this one. */
++export const whyOf = ({ element, softSpot }: Wishes, charm: ElementId): Why =>
++  softSpot?.needs === charm ? 'own' : softSpotsOf(element)[0] === charm ? 'first' : 'second';
++
++/** The charm on the table that is a soft spot, its own one before all others. */
++export function helpFor(species: Wishes, charms: readonly ElementId[]): { charm: ElementId; why: Why } | null {
++  const charm = softSpotsFor(species).find((needs) => charms.includes(needs));
++  return charm ? { charm, why: whyOf(species, charm) } : null;
+ }
+ 
+ /** Beats in which the encounter can still be left for later. Afterwards there is nothing that could wait. */
+diff --git a/apps/mobile/src/features/encounter/use-meeting.ts b/apps/mobile/src/features/encounter/use-meeting.ts
+index 71db66af08a1ca122c28e79cee1d95e4ba62884a..013d3b212e87a1a0970357e68876a179178e908a 100644
+--- a/apps/mobile/src/features/encounter/use-meeting.ts
++++ b/apps/mobile/src/features/encounter/use-meeting.ts
+@@ -9,7 +9,7 @@ import { begin, next } from './beats.ts';
+ /** What the family does, the command for it, and what the rules answer. `cue` tells the picture. */
+ export function useMeeting(first: Encounter, species: Species, cue: (cue: StageCue) => void) {
+   const run = useGame((g) => g.run);
+-  const [scene, setScene] = useState(() => begin(first));
++  const [scene, setScene] = useState(() => begin(first, species.mood));
+   const step = useCallback((one: Step) => setScene((now) => next(now, one)), []);
+   const go = useCallback(() => step({ step: 'go' }), [step]);
+   /** The rules have moved on without this screen, for example on another phone of the family. */
+diff --git a/apps/mobile/src/features/encounter/wick.ts b/apps/mobile/src/features/encounter/wick.ts
+index dacdabe8867bc61b6d19d01d140c3b8b84a7b0ff..9409aeb1c6052b66885cacafb32d124b59c943ec 100644
+--- a/apps/mobile/src/features/encounter/wick.ts
++++ b/apps/mobile/src/features/encounter/wick.ts
+@@ -1,10 +1,9 @@
+ /** What Wick says in each beat. Always one or two short sentences, and always about somebody's need, never about a mistake. */
+ import type { Profile, Species } from '@game/core';
+-import { SOFT_SPOTS } from '@game/core';
+ import type { Translator } from '@game/i18n';
+ import type { SpeakerProps } from '../../ui/index.ts';
+-import type { Scene } from './beats.ts';
+-import { helpFor } from './beats.ts';
++import type { Scene, Why } from './beats.ts';
++import { helpFor, whyOf } from './beats.ts';
+ import { HELP_MS } from './pace.ts';
+ 
+ export interface Listeners {
+@@ -18,11 +17,16 @@ export interface Listeners {
+ /** null: nobody talks now. In a game, over a ribbon and in front of true colours one voice would already be too much. */
+ export function wickSays(
+   scene: Scene,
+-  { mood, element }: Pick<Species, 'mood' | 'element'>,
++  species: Pick<Species, 'mood' | 'element' | 'softSpot'>,
+   { helper, helped, aloud }: Listeners,
+   t: Translator,
+ ): Pick<SpeakerProps, 'text' | 'face'> | null {
+   const { beat, e, hint, found, answer, trail } = scene;
++  const { mood, element, softSpot } = species;
++  const because = (why: Why): string =>
++    why === 'own' && softSpot
++      ? softSpot.because
++      : t(`common.because.${element}.${why === 'second' ? 'second' : 'first'}`);
+   switch (beat) {
+     case 'meet':
+       return { text: t('encounter.meet.somebody'), face: 'surprised' };
+@@ -41,9 +45,9 @@ export function wickSays(
+ 
+     case 'soothe': {
+       const question = t(e.round > 1 ? 'encounter.soothe.next' : 'encounter.soothe.ask');
+-      const soft = helped ? helpFor(element, e.charms) : null;
++      const soft = helped ? helpFor(species, e.charms) : null;
+       if (!soft) return { text: question, face: 'happy' };
+-      const reason = t(`common.because.${element}.${soft.why}`);
++      const reason = because(soft.why);
+       // little ones hear it from the beginning, so they have not heard the question yet
+       return { text: HELP_MS[helper] === 0 ? `${question} ${reason}` : reason, face: 'happy' };
+     }
+@@ -51,10 +55,7 @@ export function wickSays(
+     case 'answer': {
+       if (!answer) return null;
+       const { charm, effect, favouriteTreat } = answer.round;
+-      if (effect === 'soft') {
+-        const why = SOFT_SPOTS[element][0].needs === charm ? 'first' : 'second';
+-        return { text: t(`common.because.${element}.${why}`), face: 'laughing' };
+-      }
++      if (effect === 'soft') return { text: because(whyOf(species, charm)), face: 'laughing' };
+       if (effect === 'prickly') return { text: t(`common.grumble.${element}`), face: 'surprised' };
+       return { text: t(favouriteTreat ? 'encounter.soothe.favourite' : 'common.effect.plain'), face: 'happy' };
+     }
+diff --git a/packages/content/src/define.ts b/packages/content/src/define.ts
+index e95f5e4e5f877abfc62a0c29516846c524404d11..e8bdbd256b94e2f1be4a7d4c959bfc646cf61ff0 100644
+--- a/packages/content/src/define.ts
++++ b/packages/content/src/define.ts
+@@ -36,7 +36,7 @@ export interface FormDraft {
+   ring?: Ring;
+   daypart?: Daypart;
+   build?: Build;
+-  /** Its own soft spot, and why. Not its element, not what that needs anyway, and not what that grumbles at. */
++  /** Its own soft spot, and why. Never its element, nor what that needs anyway, nor what that grumbles at. */
+   wish?: [needs: ElementId, because: string];
+   /** What the previous form needs to become this one. Defaults: 2 hearts, then 4 hearts. */
+   needs?: { hearts?: number; thread?: number; item?: string; when?: GlowUp['when'] };
+diff --git a/packages/content/src/es/cozy-hollow.ts b/packages/content/src/es/cozy-hollow.ts
+index 170741942626f5bfc1d41744d6537e70a63ff912..e3fca863dcfe943f6297450895384a6f7db5a313 100644
+--- a/packages/content/src/es/cozy-hollow.ts
++++ b/packages/content/src/es/cozy-hollow.ts
+@@ -95,6 +95,7 @@ export const globe: GlobeText = {
+       moment: 'Nació debajo de dos sillas y una manta, cuando alguien susurró: "Aquí no nos encuentra nadie".',
+       mischief: 'Se construye alrededor de todo lo que se queda quieto, gato incluido.',
+       gift: 'Hace un cuartito en cualquier rincón. Y siempre cabe alguien más.',
++      wish: 'Una lucecita adentro, y las dos sillas ya son un castillo.',
+       askTogether: '¿Qué te llevarías a tu fuerte de mantas?',
+       trick: 'Toc, toc',
+     },
+@@ -104,6 +105,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando al fuerte le hacía falta un guardia y al guardia le hacía falta una capa.',
+       mischief: 'Exige la contraseña. Se le olvidó la contraseña.',
+       gift: 'Cuida la puerta y deja pasar a toda la gente buena.',
++      wish: 'Una contraseña cantada no se le olvida a nadie.',
+       askTogether: '¿Qué contraseña inventamos para toda la familia?',
+       trick: 'Remolino de capa',
+     },
+@@ -113,6 +115,7 @@ export const globe: GlobeText = {
+       moment: 'Nació la noche en que toda la familia durmió en el fuerte, hasta quien dijo: "Solo cinco minutos".',
+       mischief: 'Junta todos los cojines de la casa y dice que es un reino.',
+       gift: 'Sostiene el techo toda la noche para que nadie tenga que despertarse.',
++      wish: 'Sostuvo el techo toda la noche. Ahora le toca dormir.',
+       askTogether: '¿Cuál es el lugar más raro donde has dormido?',
+       trick: '¡Arriba, torre!',
+     },
+@@ -122,6 +125,7 @@ export const globe: GlobeText = {
+       moment: 'Nació la mañana en que el calcetín izquierdo se fue solito a ver el mundo.',
+       mischief: 'Esconde un calcetín de cada par y luego te ayuda a buscarlo.',
+       gift: 'Te calienta el pie izquierdo, luego el derecho, y luego grita: "¡Cambio!".',
++      wish: 'Todo gran viaje empieza en un tendedero con viento.',
+       askTogether: '¿Qué es lo más gracioso que has perdido?',
+       trick: 'Patín de calcetín',
+     },
+@@ -129,6 +133,7 @@ export const globe: GlobeText = {
+       moment: 'Nació detrás de la lavadora, después de once semanas pensando: "Solo sé que no sé dónde está el otro".',
+       mischief: 'Pregunta "¿pero qué ES un pie izquierdo?" hasta que llegamos tarde.',
+       gift: 'Escucha tu pregunta y te devuelve una mejor.',
++      wish: 'Para una pregunta tan grande hace falta una buena piedra donde sentarse.',
+       askTogether: '¿Qué pregunta no sabe contestar nadie en nuestra familia?',
+       trick: 'Pensamiento profundo',
+     },
+@@ -138,6 +143,7 @@ export const globe: GlobeText = {
+       moment: 'Nació en el fondo de la canasta de la ropa, cuando un calcetín perdido encontró a su media naranja.',
+       mischief: 'Ata entre sí todos los calcetines del cajón para que nunca se separen.',
+       gift: 'Enrolla a dos personas en un solo ovillo, bien calentito.',
++      wish: 'Dos calcetines bien enrollados son la mejor pelota de la casa.',
+       askTogether: '¿A quién te alegra siempre volver a ver?',
+       trick: '¡Por fin juntos!',
+     },
+@@ -147,6 +153,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando el último malvavisco se partió en dos, para que fuera justo.',
+       mischief: 'Se duerme en todas las tazas y desaparece poquito a poco.',
+       gift: 'Siempre te deja la mitad más grande.',
++      wish: 'Entre dos manos calentitas, medio malvavisco se siente entero.',
+       askTogether: '¿Qué te gusta compartir? ¿Y qué te cuesta un poquito?',
+       trick: 'Aterrizaje suave',
+     },
+@@ -156,6 +163,7 @@ export const globe: GlobeText = {
+       moment: 'Nació un día de lluvia, cuando la familia entera llegó hecha una sopa y nadie quería hablar todavía.',
+       mischief: 'Dice que está muuuy triste hasta que la leche se sale de la olla.',
+       gift: 'No se enfría hasta que terminas de contarlo todo.',
++      wish: 'Hasta una vaca de chocolate sueña con un prado en flor.',
+       askTogether: '¿Qué te hace sentir mejor después de un mal día?',
+       trick: 'Muuu de vapor',
+     },
+@@ -165,6 +173,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando llegó tanta visita que el chocolate se hizo en la olla grande.',
+       mischief: 'Se le enredan los cuernos en la lámpara de la cocina. Siempre.',
+       gift: 'Le sirve una taza a cada visita y nunca derrama una gota. Bueno, casi nunca.',
++      wish: 'Quien sirve todas las tazas también quiere jugar.',
+       askTogether: '¿A quién invitamos a tomar chocolate?',
+       trick: 'Nevada de malvaviscos',
+     },
+@@ -176,6 +185,7 @@ export const globe: GlobeText = {
+       moment: 'Nació un lunes a las 7:02, entre el primer despertador y "cinco minutitos más".',
+       mischief: 'Manda a dormir a los despertadores. Hasta a los de la casa de al lado.',
+       gift: 'Tararea bajito hasta que la mañana se pone suavecita.',
++      wish: 'Ningún despertador es tan suave como un rayito de sol en la nariz.',
+       askTogether: '¿Cuál es tu truco para despertarte de buen humor?',
+       trick: 'Hacerse un ovillo',
+     },
+@@ -185,6 +195,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando alguien llegó a desayunar arrastrando el edredón entero, como una reina con su capa.',
+       mischief: 'No sale de la cama. Y a la cama tampoco la deja salir.',
+       gift: 'Te envuelve tan bien que solo queda un rollito con cara.',
++      wish: 'Por un desayuno en la cama, hasta una reina hace un huequito.',
+       askTogether: '¿Qué harías con un día entero en pijama?',
+       trick: 'Entrada de reina',
+     },
+@@ -194,6 +205,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando alguien dijo "solo voy a descansar los ojos" y roncó la película entera.',
+       mischief: 'Dice "¡pero si no estoy durmiendo!" y sigue roncando.',
+       gift: 'Te guarda el sueño donde lo dejaste, para que puedas volver.',
++      wish: 'Un ronquido tan grande necesita mucho aire.',
+       askTogether: '¿Quién ronca mejor en nuestra familia?',
+       trick: 'Burbuja de ronquidos',
+     },
+@@ -205,6 +217,7 @@ export const globe: GlobeText = {
+       moment: 'Nació debajo de una cama, la noche en que un pie que colgaba se escondió a toda velocidad.',
+       mischief: 'Colecciona pantuflas, porque dan menos miedo que los pies.',
+       gift: 'Mira debajo de la cama antes que tú y levanta el pulgar.',
++      wish: 'Con una lucecita se ve clarito: ahí abajo solo hay pelusas.',
+       askTogether: '¿Qué te ayuda cuando está oscuro?',
+       trick: 'Ojitos de periscopio',
+     },
+@@ -214,6 +227,7 @@ export const globe: GlobeText = {
+       moment: 'Nació del tercer escalón, el chismoso, ese que siempre te delata.',
+       mischief: 'Cruje más fuerte cuando llevas una galleta.',
+       gift: 'Dice "soy yo, nada más" para que cada ruido tenga nombre.',
++      wish: 'Por media galleta, el tercer escalón no oyó nada.',
+       askTogether: '¿Qué ruidos hace nuestra casa de noche?',
+       trick: 'Canción crujiente',
+     },
+@@ -223,6 +237,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando alguien de cinco años le dijo a la cosa del armario: "Te puedes quedar, pero pórtate bien".',
+       mischief: 'Dice "¡bu!" y enseguida: "Perdón, ¿fue muy fuerte?".',
+       gift: 'Se sienta junto a tu cama y tiene miedo contigo, hasta que a nadie le queda.',
++      wish: 'Nadie le había llevado nunca flores al armario.',
+       askTogether: '¿Qué te daba miedo antes y ahora ya no?',
+       trick: 'Bu con cariño',
+     },
+@@ -232,6 +247,7 @@ export const globe: GlobeText = {
+       moment: 'Nació del primer panqueque, ese que nunca sale bien.',
+       mischief: 'Se pega al techo para ver mejor.',
+       gift: 'Te recuerda que los más raros son los más ricos.',
++      wish: 'Para darse la vuelta, un panqueque tiene que volar.',
+       askTogether: '¿Qué no te salía al principio y ahora sí?',
+       trick: 'Primera voltereta',
+     },
+@@ -239,6 +255,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando alguien dijo "¡miren esto!" y casi le sale.',
+       mischief: 'Voltea gorros, tareas y, una vez, a un hámster muy sorprendido.',
+       gift: 'Cae con la mantequilla hacia arriba y reparte los aplausos.',
++      wish: 'Después de un truco así, alguien tiene que lanzar flores.',
+       askTogether: '¿Qué sabes hacer que merezca un aplauso?',
+       trick: 'Doble voltereta',
+     },
+@@ -248,6 +265,7 @@ export const globe: GlobeText = {
+       moment: 'Nació un domingo de "uno más y ya", "uno más y ya", "uno más y ya"... Nadie llevaba la cuenta.',
+       mischief: 'Se va a saltos, como un canguro, con el desayuno en el bolsillo.',
+       gift: 'Guarda un panqueque en el bolsillo para emergencias exactamente como esta.',
++      wish: 'A nadie le gusta el panqueque frío. Para eso está el bolsillo.',
+       askTogether: '¿Cuál es el mejor desayuno del mundo?',
+       trick: 'Lluvia de panqueques',
+     },
+@@ -257,6 +275,7 @@ export const globe: GlobeText = {
+       moment: 'Nació en ese segundo de silencio antes del grito: "¡Almohadas... listas... ya!".',
+       mischief: 'Se lanza solito. No sabe esperar su turno.',
+       gift: 'Convierte cualquier mal humor en plumas.',
++      wish: 'Tiene plumas por dentro. ¡Claro que quiere volar!',
+       askTogether: '¿Quién empieza las fiestas de almohadas en nuestra casa?',
+       trick: 'Nube de plumas',
+     },
+@@ -266,6 +285,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando ganó la persona más pequeña, porque el resto ya no podía levantarse de la risa.',
+       mischief: 'Ensaya su gran almohadazo justo al lado del jarrón bueno.',
+       gift: 'Te enseña a reír con toda la barriga.',
++      wish: 'Con flores en el jarrón bueno, cualquiera apunta mejor.',
+       askTogether: '¿Cuándo fue la última vez que lloraste de risa?',
+       trick: 'Tormenta de plumas',
+     },
+@@ -275,6 +295,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando cayó la última pluma y dos personas se quedaron dormidas en medio de todo.',
+       mischief: 'Lleva cinturón de campeón y dice: "Aprieta aquí. ¡Puro relleno!".',
+       gift: 'Le da su trofeo a quien más lo necesita hoy.',
++      wish: 'Sin himno no hay campeonato.',
+       askTogether: '¿Quién de nuestra familia merece un trofeo, y por qué?',
+       trick: 'Victoria esponjosa',
+     },
+@@ -286,6 +307,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando una mano llena de esperanza abrió la lata de galletas... y solo había hilos y botones.',
+       mischief: 'Suena a galletas. Nunca son galletas.',
+       gift: 'Tiene justo el botón que perdiste el año pasado.',
++      wish: 'No es una lata sin galletas. ¡Es una maraca!',
+       askTogether: '¿Qué abriste una vez y no era lo que esperabas?',
+       trick: 'No son galletas',
+     },
+@@ -295,6 +317,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando el agujero del pantalón favorito se convirtió en un parche con forma de cohete.',
+       mischief: 'Cose bolsillos donde no caben bolsillos.',
+       gift: 'Lo remienda tan bonito que te gusta más que antes.',
++      wish: 'Un cohete sin chispa se queda en parche.',
+       askTogether: '¿Qué cosa hemos arreglado tú y yo?',
+       trick: 'Puntada mágica',
+     },
+@@ -306,6 +329,7 @@ export const globe: GlobeText = {
+       moment: 'Nació un domingo de lluvia, cuando solo faltaba la pieza 500 de 500.',
+       mischief: 'Se esconde bajo la alfombra, feliz de que nadie hable de otra cosa.',
+       gift: 'Aparece en el momento justo y encaja.',
++      wish: '¡Que llueva! Con sol nadie arma rompecabezas.',
+       askTogether: '¿Qué pieza te falta hoy para estar feliz?',
+       trick: 'Encaje perfecto',
+     },
+@@ -315,6 +339,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando nadie quería perderse la última pieza, y la pusieron a cuatro manos.',
+       mischief: 'Desarma rompecabezas "para revisar una cosita".',
+       gift: 'Sabe cómo encajan las cosas. Y las personas también.',
++      wish: 'Quinientas piezas necesitan una mesa que no baile.',
+       askTogether: '¿Qué nos sale genial en equipo?',
+       trick: 'En mil piezas',
+     },
+@@ -324,6 +349,7 @@ export const globe: GlobeText = {
+       moment: 'Nació de una pregunta bajita: "¿Me dejas la luz encendida? ¿Solo un poquito?".',
+       mischief: 'Se enciende a las 3 de la mañana para ver si falta alguien.',
+       gift: 'Encoge la oscuridad. Solo un pasito, pero se nota.',
++      wish: 'A las 3 de la mañana, hasta una lucecita se queda sin batería.',
+       askTogether: '¿Cuál es tu luz favorita de la casa?',
+       trick: 'Lucecita',
+     },
+@@ -331,6 +357,7 @@ export const globe: GlobeText = {
+       moment: 'Nació de la lámpara más fea de la casa, esa que está prohibido regalar.',
+       mischief: 'Se pasa una hora peinándose la pantalla. Y luego apaga la luz.',
+       gift: 'Con su luz, hasta las caras de sueño se ven bonitas.',
++      wish: 'Con una flor en la pantalla, ya no quiere apagarse.',
+       askTogether: '¿Qué cosa vieja de la casa tiene la mejor historia?',
+       trick: 'Gran pantalla',
+     },
+@@ -342,6 +369,7 @@ export const globe: GlobeText = {
+       moment: 'Nació en el suelo del cuarto, un segundo antes de que lo encontrara un pie descalzo.',
+       mischief: 'Espera en la oscuridad. Siempre con la punta hacia arriba.',
+       gift: 'Puede ser casa, barco o pastel de cumpleaños.',
++      wish: 'Con pantuflas, hasta da gusto encontrárselo.',
+       askTogether: '¿Qué es lo mejor que has construido?',
+       trick: 'Giro en punta',
+     },
+@@ -351,6 +379,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando alguien de pies grandes pisó un bloque, saltó en un pie, no dijo ni "ay" y se sentó a ayudar con la torre.',
+       mischief: 'Solo construye por donde pasa la gente.',
+       gift: 'Diseña torres tan buenas que nadie quiere desarmarlas.',
++      wish: 'Una torre así merece roca firme, no la alfombra del pasillo.',
+       askTogether: 'Si pudieras hacernos un cuarto nuevo, ¿qué habría dentro?',
+       trick: 'Ver las estrellas',
+     },
+@@ -362,6 +391,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando enrollaron a alguien en una manta y ya nadie encontraba los pies.',
+       mischief: 'Rueda por todo el pasillo y dice que es un medio de transporte.',
+       gift: 'Deja un lado abierto, por si quieres entrar.',
++      wish: 'Los pies están jugando a las escondidas. ¡A buscarlos!',
+       askTogether: '¿Cuál es el rincón más calentito de la casa?',
+       trick: 'Modo rollito',
+     },
+@@ -371,6 +401,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando la persona más pequeña de la cama grande ocupó casi toda la cama.',
+       mischief: 'Duerme en forma de X, de esquina a esquina.',
+       gift: 'Calienta tu lado y luego te deja un rinconcito. Chiquitito.',
++      wish: 'Parece una X. Con un buen sueño se enrolla y queda una O.',
+       askTogether: '¿Cuánta cama necesitas? ¡A ver, enséñame!',
+       trick: 'Estrella de mar',
+     },
+@@ -382,6 +413,7 @@ export const globe: GlobeText = {
+       moment: 'Nació de la galleta que "ya estaba rota", así que no contaba.',
+       mischief: 'Le da un mordisquito a cada cosa, con mucha educación.',
+       gift: 'Sabe dónde están las galletas buenas y te lo dice al oído.',
++      wish: 'Las galletas de los sueños tampoco cuentan.',
+       askTogether: '¿Qué sabe más rico cuando se comparte?',
+       trick: 'Mordisquito',
+     },
+@@ -391,6 +423,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando dos personas se encontraron a medianoche frente al refrigerador y las dos dijeron que solo querían agua.',
+       mischief: 'Abre el refrigerador solo para mirar la lucecita.',
+       gift: 'Convierte una noche sin sueño en un pequeño picnic.',
++      wish: '¿No habían dicho que solo querían agua?',
+       askTogether: '¿Qué llevarías a un picnic de medianoche?',
+       trick: 'Luz del refrigerador',
+     },
+@@ -402,6 +435,7 @@ export const globe: GlobeText = {
+       moment: 'Nació entre los cojines del sofá, al lado de una moneda, una miga y el control remoto.',
+       mischief: 'Es igualito al sofá, hasta que te sientas encima.',
+       gift: 'Devuelve lo que perdiste. Hoy no, pero algún día.',
++      wish: 'Siéntate despacito. Este sofá lo siente todo.',
+       askTogether: '¿Qué crees que hay debajo de nuestro sofá?',
+       trick: 'Ahora me ves',
+     },
+@@ -411,6 +445,7 @@ export const globe: GlobeText = {
+       moment: 'Nació del peluche que iba a todas partes, hasta que quedó planito de tantos abrazos.',
+       mischief: 'Se le cae una oreja y te escucha con la otra.',
+       gift: 'Recuerda todos los cuentos que le contaste. Hasta el de la cuchara.',
++      wish: 'Quedó planito de tantos abrazos, y todavía le cabe uno más.',
+       askTogether: '¿Quién fue tu primer amigo de peluche?',
+       trick: 'Abrazo planito',
+     },
+@@ -420,6 +455,7 @@ export const globe: GlobeText = {
+       moment: 'Nació de un bostezo que le dio la vuelta a toda la mesa.',
+       mischief: 'Salta de cara en cara. Tú ya estás bostezando, ¿verdad?',
+       gift: 'Te avisa con cariño que ya es hora de dormir.',
++      wish: 'Con la nariz fría no se puede bostezar. ¿O sí?',
+       askTogether: '¿Puedes bostezar sin contagiarme?',
+       trick: 'Bostezo gigante',
+     },
+@@ -429,6 +465,7 @@ export const globe: GlobeText = {
+       moment: 'Nació de un "arrópame otra vez, pero ahora bien".',
+       mischief: 'Arropa todo lo que ve: las cucharas, los zapatos, el perro de al lado.',
+       gift: 'Te dobla la manta bajo los pies para que no se cuele el frío.',
++      wish: 'Cuando nieva, hasta las cucharas piden que las arropen.',
+       askTogether: '¿Qué no puede faltar antes de dormir?',
+       trick: 'Doblar y arropar',
+     },
+@@ -438,6 +475,7 @@ export const globe: GlobeText = {
+       moment: 'Nació del olor que despierta a toda la casa, nariz por nariz.',
+       mischief: 'Dice "paciencia, paciencia" y se come primero el centro.',
+       gift: 'Inhala despacio... y exhala canela.',
++      wish: 'Hace falta un poquito de viento para llegar a todas las narices.',
+       askTogether: '¿Qué olor te hace sentir en casa?',
+       trick: 'Soplo de canela',
+     },
+@@ -449,6 +487,7 @@ export const globe: GlobeText = {
+       moment: 'Nació cuando todas las camisetas que se quedaron pequeñas se cosieron en una sola colcha.',
+       mischief: 'Dobla las alas y olvida todos los nombres que lleva cosidos por dentro.',
+       gift: 'Abre las alas sobre la cama, y cada retazo cuenta un año.',
++      wish: '¿Esa mancha verde en el retazo? Fue un partidazo.',
+       askTogether: '¿Qué ropa vieja recuerdas con más cariño?',
+       trick: 'Alas de retazos',
+     },
+@@ -458,6 +497,7 @@ export const globe: GlobeText = {
+       moment: 'Nació de la primera canción de cuna. De la letra no se acuerda nadie. De la voz, todo el mundo.',
+       mischief: 'Tararea media canción y se duerme antes del final.',
+       gift: 'Bosteza, y salen estrellas nuevas.',
++      wish: 'Con una cucharadita de miel canta hasta el final.',
+       askTogether: '¿Qué canción te cantan o te cantaban para dormir?',
+       trick: 'El primer arrorró',
+     },
+diff --git a/packages/content/src/realms/backyard-wilds.ts b/packages/content/src/realms/backyard-wilds.ts
+index 4a41016ee69de88d0517c74356b48406adeb0443..461f8e650913ae71f8b06b355218e50588e9edcc 100644
+--- a/packages/content/src/realms/backyard-wilds.ts
++++ b/packages/content/src/realms/backyard-wilds.ts
+@@ -390,6 +390,7 @@ export const realm: RealmDef = {
+     sky: ['#2f9fe0', '#dff5c4'],
+     ground: '#74b84e',
+     groundAlt: '#5c9f3f',
++    floor: { pattern: 'mown', colours: ['#7cbf52', '#68ac45'] },
+     path: '#f8f0d4',
+     water: '#45bfe3',
+     accent: '#ff5d7a',
+diff --git a/packages/content/src/realms/cozy-hollow.ts b/packages/content/src/realms/cozy-hollow.ts
+index 2a81d02d4d371a01faaa92dbf88439e9253fa3ff..7e79944429e16d08a76bd0b045483ae7931d79e5 100644
+--- a/packages/content/src/realms/cozy-hollow.ts
++++ b/packages/content/src/realms/cozy-hollow.ts
+@@ -10,22 +10,27 @@ export const species = inRealm('cozy-hollow', 1, [
+       moment: 'Born under two chairs and a blanket, when somebody whispered: "Nobody can find us here."',
+       mischief: 'Builds itself around anything that sits still, including the cat.',
+       gift: 'Makes a room out of any corner. There is always space for one more.',
++      wish: ['shine', 'One little light inside, and two chairs are a castle.'],
+       askTogether: 'What would you take into your blanket fort?',
+       trick: ['peekaboo', 'Knock Knock'],
+     },
+     {
+       id: 'blanketeer', name: 'Blanketeer', tint: ['#c8473f', '#f7e3c0'],
++      mood: 'grumpy', seal: 'zigzag',
+       moment: 'Born when the fort needed a guard, and the guard needed a cape.',
+       mischief: 'Demands a password. It has forgotten the password.',
+       gift: 'Stands at the door and lets every kind person in.',
++      wish: ['tune', 'Nobody forgets a password that you can sing.'],
+       askTogether: 'What is a good password that only we know?',
+       trick: ['spin', 'Cape Whirl'], needs: { hearts: 2, thread: 120 },
+     },
+     {
+       id: 'cushtellan', name: 'Cushtellan', tint: ['#7a5fb0', '#ffd277'],
++      mood: 'silly', seal: 'heart',
+       moment: 'Born the night the whole family slept in the fort, even the grown-up who said "only five minutes".',
+       mischief: 'Collects every cushion in the house and calls it a kingdom.',
+       gift: 'Holds up the roof all night so that nobody has to wake up.',
++      wish: ['dream', 'It held up the roof all night. Now it is its turn to sleep.'],
+       askTogether: 'Where is the strangest place you ever slept?',
+       trick: ['grow', 'Tower Up'], needs: { hearts: 4, when: 'together' },
+     },
+@@ -38,22 +43,27 @@ export const species = inRealm('cozy-hollow', 1, [
+       moment: 'Born the morning one sock of the pair decided to see the world.',
+       mischief: 'Hides one sock of every pair and pretends to be surprised.',
+       gift: 'Warms your left foot, then your right foot, then asks to swap.',
++      wish: ['breeze', 'Every big journey begins on a windy washing line.'],
+       askTogether: 'What is the funniest thing you ever lost?',
+       trick: ['spin', 'Sock Slide'],
+     },
+     {
+       id: 'sockrates', name: 'Sockrates', tint: ['#efe2c4', '#d8543f'],
++      seal: 'spiral',
+       moment: 'Born behind the washing machine, after eleven weeks alone with its thoughts.',
+       mischief: 'Asks "But what IS a left foot?" until everybody is late.',
+       gift: 'Listens to your question and gives you a better one back.',
++      wish: ['pebble', 'For such a big question you need a big stone to sit on.'],
+       askTogether: 'Which question can nobody in our family answer?',
+       trick: ['wink', 'Deep Thought'],
+     },
+     {
+       id: 'pairadise', name: 'Pairadise', tint: ['#e4574c', '#3c5fa8'],
++      mood: 'silly', seal: 'infinity',
+       moment: 'Born when two lost socks met again at the bottom of the basket.',
+       mischief: 'Ties all the socks in the drawer together so that nobody is ever apart.',
+       gift: 'Rolls two people into one warm ball.',
++      wish: ['play', 'Two socks rolled together are the best ball in the house.'],
+       askTogether: 'Who are you always happy to see again?',
+       trick: ['hearts', 'Together Again'], needs: { when: 'together' },
+     },
+@@ -66,22 +76,27 @@ export const species = inRealm('cozy-hollow', 1, [
+       moment: 'Born when the last marshmallow in the bag was cut in half to be fair.',
+       mischief: 'Falls asleep in every cup and slowly disappears.',
+       gift: 'Always leaves you the bigger half.',
++      wish: ['cozy', 'Between two warm hands, half a marshmallow feels whole.'],
+       askTogether: 'What do you like to share, and what is hard to share?',
+       trick: ['float', 'Soft Landing'],
+     },
+     {
+       id: 'cocoamoo', name: 'Cocoamoo', tint: ['#fbf1e6', '#7a4632'],
++      seal: 'heart',
+       moment: 'Born on a day when everybody came home wet and nobody wanted to talk yet.',
+       mischief: 'Moos sadly until the milk boils over.',
+       gift: 'Stays warm exactly as long as you need to tell the story.',
++      wish: ['bloom', 'Even a cocoa cow dreams of a green meadow.'],
+       askTogether: 'What makes you feel better after a bad day?',
+       trick: ['puff', 'Steam Moo'],
+     },
+     {
+       id: 'cocoamoose', name: 'Cocoamoose', tint: ['#8a5136', '#fff0df'],
++      mood: 'scared', seal: 'zigzag',
+       moment: 'Born when there were so many visitors that cocoa was made in the biggest pot.',
+       mischief: 'Gets its antlers stuck in the kitchen lamp. Every time.',
+       gift: 'Carries a cup for everyone and never spills a drop. Almost never.',
++      wish: ['play', 'Whoever carries all the cups wants to play, too.'],
+       askTogether: 'Who should we invite for cocoa?',
+       trick: ['snowfall', 'Marshmallow Weather'],
+     },
+@@ -94,22 +109,27 @@ export const species = inRealm('cozy-hollow', 1, [
+       moment: 'Born on a Monday at 7:02, between the first alarm and "five more minutes".',
+       mischief: 'Presses the snooze button of clocks that are not even yours.',
+       gift: 'Hums until the morning feels less sharp.',
++      wish: ['shine', 'No alarm clock is as gentle as a sunbeam on the nose.'],
+       askTogether: 'What is your best trick to wake up well?',
+       trick: ['shrink', 'Curl Up'],
+     },
+     {
+       id: 'duvetta', name: 'Duvetta', tint: ['#f3f0fb', '#b58bd6'],
++      mood: 'grumpy', seal: 'moon',
+       moment: 'Born when somebody dragged the whole duvet to breakfast and wore it like a queen.',
+       mischief: 'Refuses to leave the bed, and refuses to let the bed leave.',
+       gift: 'Wraps you up so well that you become a warm roll with a face.',
++      wish: ['sweet', 'For breakfast in bed, even a queen moves over.'],
+       askTogether: 'What would you do on a day in pyjamas?',
+       trick: ['dance', 'Royal Entrance'],
+     },
+     {
+       id: 'grandoze', name: 'Grandoze', tint: ['#5b67b8', '#ffd98a'],
++      seal: 'spiral',
+       moment: 'Born when the person who only wanted to close their eyes for a moment snored through the whole film.',
+       mischief: 'Says "I am not asleep" in its sleep.',
+       gift: 'Keeps the dream going until you find your way back to it.',
++      wish: ['breeze', 'Such a big snore needs a lot of air.'],
+       askTogether: 'Who snores best in our family?',
+       trick: ['bubbles', 'Snore Balloon'], needs: { hearts: 4, when: 'night' },
+     },
+@@ -122,22 +142,27 @@ export const species = inRealm('cozy-hollow', 1, [
+       moment: 'Born under a bed, one evening when a foot suddenly pulled itself back up.',
+       mischief: 'Collects slippers, because slippers are less scary than feet.',
+       gift: 'Looks under the bed before you, and gives a thumbs up.',
++      wish: ['shine', 'One night light, and it is only dust down there.'],
+       askTogether: 'What helps you when it is dark?',
+       trick: ['peekaboo', 'Two Eyes'],
+     },
+     {
+       id: 'creakle', name: 'Creakle', tint: ['#a8754a', '#7fd0c4'],
++      mood: 'curious', seal: 'triangle',
+       moment: 'Born from the third stair, the one that always tells on you.',
+       mischief: 'Creaks loudest when you carry a biscuit.',
+       gift: 'Says "It is only me" so that every noise has a name.',
++      wish: ['sweet', 'For half a biscuit, the third stair has heard nothing.'],
+       askTogether: 'Which noises does our home make at night?',
+       trick: ['notes', 'Creaky Song'],
+     },
+     {
+       id: 'boogentle', name: 'Boogentle', tint: ['#f0935f', '#e9bd84'],
++      mood: 'shy', seal: 'moon',
+       moment: 'Born when a child told the thing in the wardrobe: "You can stay, but you have to be nice."',
+       mischief: 'Says "Boo", then "Sorry, was that too loud?"',
+       gift: 'Sits next to your bed and is afraid with you, until nobody is.',
++      wish: ['bloom', 'Nobody has ever brought flowers to the wardrobe before.'],
+       askTogether: 'What were you afraid of when you were little?',
+       trick: ['grow', 'Gentle Boo'], needs: { hearts: 4, item: 'moon-button' },
+     },
+@@ -150,22 +175,27 @@ export const species = inRealm('cozy-hollow', 1, [
+       moment: 'Born from the first pancake, the one that never looks right.',
+       mischief: 'Sticks to the ceiling to get a better view.',
+       gift: 'Reminds you that the odd ones taste best.',
++      wish: ['breeze', 'A pancake only turns when it flies.'],
+       askTogether: 'What did not work the first time, but works now?',
+       trick: ['backflip', 'First Flip'],
+     },
+     {
+       id: 'flipjack', name: 'Flipjack', tint: ['#d98f3e', '#d9483b'],
++      seal: 'spiral',
+       moment: 'Born when somebody said "Watch this!" and it nearly worked.',
+       mischief: 'Flips hats, homework and once a very surprised hamster.',
+       gift: 'Lands butter side up and shares the applause.',
++      wish: ['bloom', 'After a trick like that, somebody should throw flowers.'],
+       askTogether: 'What can you do that makes people clap?',
+       trick: ['backflip', 'Double Flip'],
+     },
+     {
+       id: 'stackaroo', name: 'Pancaroo', tint: ['#e5a24c', '#a8522f'],
++      mood: 'jumpy', seal: 'zigzag',
+       moment: 'Born on a Sunday when everyone wanted "just one more" and nobody was counting.',
+       mischief: 'Hops off with the breakfast in its pouch.',
+       gift: 'Has a pancake in its pocket for exactly this kind of emergency.',
++      wish: ['cozy', 'Nobody likes a cold pancake. That is what a pouch is for.'],
+       askTogether: 'What is the best breakfast in the world?',
+       trick: ['juggle', 'Pancake Rain'],
+     },
+@@ -178,22 +208,27 @@ export const species = inRealm('cozy-hollow', 1, [
+       moment: 'Born in the quiet second before somebody shouted: "Pillows ready?"',
+       mischief: 'Throws itself. It cannot wait for its turn.',
+       gift: 'Turns any bad mood into feathers.',
++      wish: ['breeze', 'It is full of feathers. Of course it wants to fly.'],
+       askTogether: 'Who starts the pillow parties at our home?',
+       trick: ['puff', 'Feather Cloud'],
+     },
+     {
+       id: 'pillowallop', name: 'Pillowallop', tint: ['#4a90c9', '#ffdf73'],
++      mood: 'silly', seal: 'moon',
+       moment: 'Born when the smallest one won, because everybody else was laughing too hard.',
+       mischief: 'Practises its big swing next to the good vase.',
+       gift: 'Teaches you to laugh with your whole belly.',
++      wish: ['bloom', 'Put flowers in the good vase, and everybody aims better.'],
+       askTogether: 'When did you last laugh until it hurt?',
+       trick: ['confetti', 'Feather Storm'],
+     },
+     {
+       id: 'plumpion', name: 'Plumpion', tint: ['#d24a63', '#ffd45e'],
++      seal: 'star',
+       moment: 'Born when the last feather came down and two people fell asleep in the middle of it.',
+       mischief: 'Wears a golden belt and asks everyone to feel its stuffing.',
+       gift: 'Gives its trophy to whoever needs it most today.',
++      wish: ['tune', 'Nobody lifts a trophy without music.'],
+       askTogether: 'Who in our family deserves a trophy, and what for?',
+       trick: ['fireworks', 'Victory Fluff'],
+     },
+@@ -206,14 +241,17 @@ export const species = inRealm('cozy-hollow', 1, [
+       moment: 'Born when a hopeful hand opened the biscuit tin and found only buttons and thread.',
+       mischief: 'Rattles like biscuits. It is never biscuits.',
+       gift: 'Has exactly the button you lost in spring.',
++      wish: ['tune', 'It is not an empty biscuit tin. It is a maraca!'],
+       askTogether: 'What did you hope for and get something else instead?',
+       trick: ['peekaboo', 'Not Biscuits'],
+     },
+     {
+       id: 'sewprise', name: 'Sewprise', tint: ['#d94f6b', '#5fb6a8'],
++      mood: 'jumpy', seal: 'spiral',
+       moment: 'Born when a hole in a favourite pair of trousers became a rocket-shaped patch.',
+       mischief: 'Sews pockets where there is no room for pockets.',
+       gift: 'Mends it so that you like it better than before.',
++      wish: ['zap', 'Without a spark, a rocket is only a patch.'],
+       askTogether: 'What have we repaired together?',
+       trick: ['stars', 'Magic Stitch'],
+     },
+@@ -226,14 +264,17 @@ export const species = inRealm('cozy-hollow', 1, [
+       moment: 'Born on a rainy Sunday, when piece number 500 of 500 was gone.',
+       mischief: 'Hides under the carpet and enjoys being talked about.',
+       gift: 'Shows up at the right moment and fits.',
++      wish: ['splash', 'Let it rain! Nobody does a puzzle when the sun is out.'],
+       askTogether: 'What are you still missing to be happy today?',
+       trick: ['wink', 'Perfect Fit'],
+     },
+     {
+       id: 'jigsawyer', name: 'Jigsawyer', tint: ['#3f7fc4', '#f39c4a'],
++      seal: 'triangle',
+       moment: 'Born when everyone wanted to place the last piece, so four hands placed it together.',
+       mischief: 'Takes puzzles apart "to check something".',
+       gift: 'Sees how things belong together, even people.',
++      wish: ['pebble', 'Five hundred pieces want a table that does not wobble.'],
+       askTogether: 'What are we good at as a team?',
+       trick: ['split', 'Take Apart'], needs: { when: 'together' },
+     },
+@@ -246,14 +287,17 @@ export const species = inRealm('cozy-hollow', 1, [
+       moment: 'Born from the words: "Can you leave the light on? Just a little?"',
+       mischief: 'Switches itself on at 3 a.m. to check that everybody is still there.',
+       gift: 'Makes the dark one step smaller.',
++      wish: ['zap', 'At 3 a.m. even a night light runs out of battery.'],
+       askTogether: 'What is your favourite light at home?',
+       trick: ['glow', 'Little Glow'],
+     },
+     {
+       id: 'lampadour', name: 'Lampadour', tint: ['#e8b04a', '#8f9be6'],
++      mood: 'shy', seal: 'star',
+       moment: 'Born from the lamp everyone finds ugly and nobody is allowed to throw away.',
+       mischief: 'Spends an hour on its lampshade and then turns the light off.',
+       gift: 'Makes everyone look good, especially when they are tired.',
++      wish: ['bloom', 'With one flower on its shade, it leaves the light on.'],
+       askTogether: 'Which old thing at home has the best story?',
+       trick: ['glow', 'Grand Shade'],
+     },
+@@ -266,14 +310,17 @@ export const species = inRealm('cozy-hollow', 1, [
+       moment: 'Born on the bedroom floor, one second before a bare foot found it.',
+       mischief: 'Waits in the dark. Always with a corner pointing up.',
+       gift: 'Can become a house, a boat or a birthday cake.',
++      wish: ['cozy', 'Whoever wears slippers is glad to find it.'],
+       askTogether: 'What is the best thing you ever built?',
+       trick: ['spin', 'Corner Turn'],
+     },
+     {
+       id: 'ouchitect', name: 'Ouchitect', tint: ['#d9573f', '#f4d9a6'],
++      mood: 'curious', seal: 'triangle',
+       moment: 'Born when a grown-up hopped on one leg, said nothing at all, and then helped to build the tower.',
+       mischief: 'Builds only where people walk.',
+       gift: 'Plans a tower so good that nobody wants to tidy it up.',
++      wish: ['pebble', 'A tower this tall wants rock below it, not the hall rug.'],
+       askTogether: 'If you could build any room for us, what would be inside?',
+       trick: ['stars', 'Seeing Stars'],
+     },
+@@ -286,14 +333,17 @@ export const species = inRealm('cozy-hollow', 1, [
+       moment: 'Born when somebody was rolled into a blanket and nobody knew where the feet were.',
+       mischief: 'Rolls down the hall and calls it transport.',
+       gift: 'Leaves one side open, in case you want to come in.',
++      wish: ['play', 'Its feet are playing hide and seek. Go and find them!'],
+       askTogether: 'What is the cosiest spot at home?',
+       trick: ['shrink', 'Roll Up'],
+     },
+     {
+       id: 'bedgehog', name: 'Bedgehog', tint: ['#9b7bc9', '#f6e4c8'],
++      mood: 'grumpy', seal: 'star',
+       moment: 'Born when the smallest person in the big bed took up the most space.',
+       mischief: 'Lies across the bed like the letter X.',
+       gift: 'Warms your side, then moves over. A little.',
++      wish: ['dream', 'It lies there like an X. A good dream rolls it into an O.'],
+       askTogether: 'How much of the bed do you need? Show me!',
+       trick: ['grow', 'Star Fish'],
+     },
+@@ -306,14 +356,17 @@ export const species = inRealm('cozy-hollow', 1, [
+       moment: 'Born from the one biscuit that was "only broken" and so did not count.',
+       mischief: 'Takes one bite of everything, very neatly.',
+       gift: 'Knows where the good ones are and shows you.',
++      wish: ['dream', 'Biscuits in a dream do not count either.'],
+       askTogether: 'Which snack tastes best when two people share it?',
+       trick: ['wink', 'Tiny Bite'],
+     },
+     {
+       id: 'midnibble', name: 'Midnibble', tint: ['#3e4f8f', '#ffe9a3'],
++      mood: 'curious', seal: 'moon',
+       moment: 'Born when two people met at the fridge at midnight and both said they only wanted some water.',
+       mischief: 'Opens the fridge just to look at the light.',
+       gift: 'Turns a sleepless night into a small picnic.',
++      wish: ['splash', 'Somebody did say that they only wanted some water.'],
+       askTogether: 'What would be in your midnight picnic?',
+       trick: ['glow', 'Fridge Light'],
+     },
+@@ -325,6 +378,7 @@ export const species = inRealm('cozy-hollow', 1, [
+     moment: 'Born between the sofa cushions, next to a coin, a crumb and the remote control.',
+     mischief: 'Looks exactly like the sofa until you sit on it.',
+     gift: 'Gives back what you lost. Not today, but some day.',
++    wish: ['cozy', 'Sit down softly. This sofa can feel it.'],
+     askTogether: 'What do you think is under our sofa?',
+     trick: ['rainbow', 'Now You See Me'],
+   }),
+@@ -333,6 +387,7 @@ export const species = inRealm('cozy-hollow', 1, [
+     moment: 'Born from the soft toy that went everywhere, until it was hugged completely flat.',
+     mischief: 'Loses an ear and listens to you with the other one.',
+     gift: 'Remembers every story you ever told it. Even the one about the spoon.',
++    wish: ['cozy', 'It was hugged flat, and there is still room for one more.'],
+     askTogether: 'Who was your very first soft friend?',
+     trick: ['hearts', 'Flat Hug'],
+   }),
+@@ -341,6 +396,7 @@ export const species = inRealm('cozy-hollow', 1, [
+     moment: 'Born from one yawn that travelled around the whole table.',
+     mischief: 'Jumps from face to face. You are doing it now, are you not?',
+     gift: 'Tells you kindly that it is bedtime.',
++    wish: ['frost', 'With a cold nose you cannot yawn. Or can you?'],
+     askTogether: 'Can you yawn without making me yawn?',
+     trick: ['grow', 'Wide Yawn'],
+   }),
+@@ -349,6 +405,7 @@ export const species = inRealm('cozy-hollow', 1, [
+     moment: 'Born from "Tuck me in again, but properly this time."',
+     mischief: 'Tucks in everything: spoons, shoes, the neighbour’s dog.',
+     gift: 'Folds the blanket under your feet so that no cold gets in.',
++    wish: ['frost', 'When it snows, even the spoons want to be tucked in.'],
+     askTogether: 'What belongs to a perfect bedtime?',
+     trick: ['petals', 'Tuck and Fold'],
+   }),
+@@ -357,6 +414,7 @@ export const species = inRealm('cozy-hollow', 1, [
+     moment: 'Born from the smell that wakes up the whole house, one nose after the other.',
+     mischief: 'Says "patience" and then eats the middle first.',
+     gift: 'Breathes in slowly, breathes out cinnamon.',
++    wish: ['breeze', 'It takes a little wind to find every nose in the house.'],
+     askTogether: 'Which smell means "home" to you?',
+     trick: ['puff', 'Warm Breath'],
+   }),
+@@ -367,6 +425,7 @@ export const species = inRealm('cozy-hollow', 1, [
+     moment: 'Born when all the T-shirts that had become too small were sewn into one big quilt.',
+     mischief: 'Folds its wings and forgets every name that was sewn inside.',
+     gift: 'Spreads its wings over the bed, and every patch tells a year.',
++    wish: ['play', 'That green spot on the patch? It was a very good game.'],
+     askTogether: 'Which old piece of clothing do you remember best?',
+     trick: ['float', 'Patchwork Wings'],
+   }),
+@@ -375,6 +434,7 @@ export const species = inRealm('cozy-hollow', 1, [
+     moment: 'Born from the very first lullaby. Nobody remembers the words, everybody remembers the voice.',
+     mischief: 'Hums half a song and falls asleep before the end.',
+     gift: 'Yawns, and new stars come out.',
++    wish: ['sweet', 'With a spoonful of honey, it sings to the very end.'],
+     askTogether: 'Which song did somebody sing to you?',
+     trick: ['stars', 'First Lullaby'],
+   }),
+@@ -390,6 +450,7 @@ export const realm: RealmDef = {
+     sky: ['#4d5aa8', '#ffc58f'],
+     ground: '#e9b98a',
+     groundAlt: '#d99c78',
++    floor: { pattern: 'quilt', colours: ['#e6ad78', '#a9b48c', '#cf8a7c', '#efd6ac'] },
+     path: '#f8e6c8',
+     water: '#7fb6d9',
+     accent: '#e4574c',
+diff --git a/packages/content/src/realms/crumb-kingdom.ts b/packages/content/src/realms/crumb-kingdom.ts
+index a9216c63cb285112b79124527eb8e8e6e4faf2db..28d4058145be8c09e5e0c788d75021d7a676aefd 100644
+--- a/packages/content/src/realms/crumb-kingdom.ts
++++ b/packages/content/src/realms/crumb-kingdom.ts
+@@ -390,6 +390,7 @@ export const realm: RealmDef = {
+     sky: ['#ff9fb0', '#fff0c4'],
+     ground: '#7dc99b',
+     groundAlt: '#67b386',
++    floor: { pattern: 'check', colours: ['#d8efd8', '#9fd6b2', '#6fbf92'] },
+     path: '#fff6e2',
+     water: '#c8741c',
+     accent: '#e0433f',
+diff --git a/packages/content/src/realms/dreamlight-library.ts b/packages/content/src/realms/dreamlight-library.ts
+index d08250fe1252924673e7dd47783501cde076cebf..9fc94712dca8a1e1712a346e8230b515128c3f7a 100644
+--- a/packages/content/src/realms/dreamlight-library.ts
++++ b/packages/content/src/realms/dreamlight-library.ts
+@@ -390,6 +390,7 @@ export const realm: RealmDef = {
+     sky: ['#141a4a', '#8a6fd1'],
+     ground: '#4f5aa3',
+     groundAlt: '#414a8c',
++    floor: { pattern: 'stars', colours: ['#46509a', '#5f6bb8', '#7a74c8'] },
+     path: '#f6ead0',
+     water: '#3cc3cf',
+     accent: '#ffcf5c',
+diff --git a/packages/content/src/realms/echo-attic.ts b/packages/content/src/realms/echo-attic.ts
+index 32c67b3bf172fcba4db293d2764491da2ff9b002..d91cb893706c005d1d0769ab07e29e2e5dcf06f3 100644
+--- a/packages/content/src/realms/echo-attic.ts
++++ b/packages/content/src/realms/echo-attic.ts
+@@ -390,6 +390,7 @@ export const realm: RealmDef = {
+     sky: ['#1f4a54', '#f7d28a'],
+     ground: '#a0719c',
+     groundAlt: '#885b85',
++    floor: { pattern: 'boards', colours: ['#a0719c', '#8f6190', '#b083a6', '#976a86'] },
+     path: '#fdeec9',
+     water: '#4aa39f',
+     accent: '#f4b02e',
+diff --git a/packages/content/src/realms/hullabaloo-fair.ts b/packages/content/src/realms/hullabaloo-fair.ts
+index de13a7acb3522b54b35c7f1a086536d7f9e4c79b..31d9b8525009d78d1810e905cec47aa6dcd9ddf2 100644
+--- a/packages/content/src/realms/hullabaloo-fair.ts
++++ b/packages/content/src/realms/hullabaloo-fair.ts
+@@ -390,6 +390,7 @@ export const realm: RealmDef = {
+     sky: ['#35206e', '#ff9560'],
+     ground: '#b3486a',
+     groundAlt: '#983a5a',
++    floor: { pattern: 'tent', colours: ['#b3486a', '#e08f8c'] },
+     path: '#ffe7b0',
+     water: '#3f9fd8',
+     accent: '#17ad99',
+diff --git a/packages/content/src/realms/puddle-harbor.ts b/packages/content/src/realms/puddle-harbor.ts
+index 2d68fe5dbe720e81311e1659db6e0cb9062173c7..16d99f0a811265c52f214a3b02ada8c6fe541b9d 100644
+--- a/packages/content/src/realms/puddle-harbor.ts
++++ b/packages/content/src/realms/puddle-harbor.ts
+@@ -390,6 +390,7 @@ export const realm: RealmDef = {
+     sky: ['#2f78a8', '#ffe1b6'],
+     ground: '#4fb0c0',
+     groundAlt: '#3b97a9',
++    floor: { pattern: 'sand', colours: ['#5cb9c4', '#47a4b4', '#f0dcae'] },
+     path: '#fdf1d3',
+     water: '#23548f',
+     accent: '#ec5233',
+diff --git a/packages/content/src/realms/snowdrift-lane.ts b/packages/content/src/realms/snowdrift-lane.ts
+index 5db326b8893eb8205d5efb0effa0a47275ca5de1..d07f8a481465ef2af3954cd4148afaec11a05835 100644
+--- a/packages/content/src/realms/snowdrift-lane.ts
++++ b/packages/content/src/realms/snowdrift-lane.ts
+@@ -390,6 +390,7 @@ export const realm: RealmDef = {
+     sky: ['#3f7cc0', '#fde3c8'],
+     ground: '#a5c3e3',
+     groundAlt: '#8bacd6',
++    floor: { pattern: 'drifts', colours: ['#cfe0f2', '#a9c4e4', '#f0f6fc'] },
+     path: '#fffaf0',
+     water: '#4fb3c4',
+     accent: '#f5a623',
+diff --git a/packages/content/src/translate.ts b/packages/content/src/translate.ts
+index 5f39eba777b9b1a496bfcba179d9d2d99aaf7148..dfb88988050e0aaedb44c21c3ac5e01e0dc6c784 100644
+--- a/packages/content/src/translate.ts
++++ b/packages/content/src/translate.ts
+@@ -10,6 +10,8 @@ export interface CreatureText {
+   moment: string;
+   mischief: string;
+   gift: string;
++  /** Why its own soft spot helps. Only for those who have one. */
++  wish?: string;
+   askTogether: string;
+   /** Name of the signature trick. */
+   trick: string;
+@@ -68,6 +70,7 @@ const creature = (s: Species, t: CreatureText | undefined): Species =>
+         mischief: t.mischief,
+         gift: t.gift,
+         askTogether: t.askTogether,
++        ...(s.softSpot ? { softSpot: { ...s.softSpot, because: t.wish ?? s.softSpot.because } } : {}),
+         trick: { ...s.trick, name: t.trick },
+       }
+     : s;
+@@ -142,6 +145,7 @@ export function missingTexts(raw: RawContent, t: ContentTranslation): string[] {
+   for (const s of raw.species) {
+     const home = s.realm === 'festival' ? t.festivals[s.eventId!] : t.globes[s.realm];
+     need(`creature ${s.id}`, !!home?.creatures[s.id]);
++    need(`creature ${s.id} wish`, !s.softSpot || !!home?.creatures[s.id]?.wish);
+   }
+   for (const r of raw.realms) {
+     const g = t.globes[r.id];
+diff --git a/packages/content/src/validate.ts b/packages/content/src/validate.ts
+index 763d23196c9917245fd1c78d2c99495bd3f77df3..1512cd2e7e9ab8c1e006e4931cad486dc2925088 100644
+--- a/packages/content/src/validate.ts
++++ b/packages/content/src/validate.ts
+@@ -3,7 +3,7 @@
+  * tests and by the admin console before a live change is saved.
+  */
+ import type { Grant, Objective, RawContent, Species } from '@game/core';
+-import { CHARACTERS, ELEMENTS, MOODS, RARITIES, SEALS, TRICKS } from '@game/core';
++import { CHARACTERS, charmEffect, ELEMENTS, MOODS, RARITIES, SEALS, TRICKS } from '@game/core';
+ import { FORBIDDEN_WORDS, forbiddenWord, heardInName, WHY_NOT } from './words.ts';
+ 
+ export interface ContentProblem {
+@@ -146,6 +146,35 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
+     if (i > 0 && no === numbers[i - 1]) error(`album number ${no}`, 'is used twice');
+   });
+ 
++  // ---------------------------------------------------------------- own soft spots
++  const homes = new Map(raw.realms.map((r) => [`globe ${r.id}`, raw.species.filter((s) => s.realm === r.id)]));
++  homes.set('the festivals', raw.species.filter((s) => s.eventId));
++  for (const [home, mine] of homes) {
++    const reasons = new Map<string, string>();
++    const wishes = new Map<string, string>();
++    for (const { id, line, element, softSpot } of mine) {
++      if (!softSpot) continue;
++      const at = `creature ${id} own soft spot`;
++      const { needs, because } = softSpot;
++      text(at, because, LIMITS.line);
++      if (!ELEMENTS.includes(needs)) error(at, `unknown element ${needs}`);
++      else if (ELEMENTS.includes(element)) {
++        if (needs === element) error(at, `is "${needs}", its own element`);
++        else if (charmEffect(needs, element) === 'soft') error(at, `is "${needs}", which everybody who is "${element}" needs anyway`);
++        else if (charmEffect(needs, element) === 'prickly') error(at, `is "${needs}", and "${element}" grumbles at that`);
++      }
++      const words = because.trim().toLowerCase();
++      if (reasons.has(words)) error(at, `has the same reason as ${reasons.get(words)}`);
++      reasons.set(words, id);
++      const wish = `${line} ${needs}`;
++      if (wishes.has(wish)) error(at, `is the same as that of ${wishes.get(wish)}, from the same family`);
++      wishes.set(wish, id);
++    }
++    // one line for each home, because the backlog has one task for each. When all are done this becomes an error
++    const without = mine.filter((s) => !s.softSpot).length;
++    if (without) add('warning', home, `${without} of ${mine.length} creatures have no soft spot of their own yet`);
++  }
++
+   // ---------------------------------------------------------------- globes
+   for (const r of raw.realms) {
+     const at = `globe ${r.id}`;
+diff --git a/packages/content/test/family/model-outing.ts b/packages/content/test/family/model-outing.ts
+index 61b1aa40370cd0a63861c8a7f415c7838c78dae1..914f9cbc8b50f5649ef06469ce667a911b34529c 100644
+--- a/packages/content/test/family/model-outing.ts
++++ b/packages/content/test/family/model-outing.ts
+@@ -1,6 +1,6 @@
+ /** What a family does outside, or on the sofa when it rains: walk, look around, help, visit wells. */
+ import type { Command, Ring, Rng, WalkMode } from '@game/core';
+-import { BALANCE, charmEffect, rideGuests, spawnWindow, targetOf, wellAt, wildAt } from '@game/core';
++import { BALANCE, effectOn, rideGuests, spawnWindow, targetOf, wellAt, wildAt } from '@game/core';
+ import type { ModelPlayer } from './model-player.ts';
+ 
+ type From = Extract<Command, { type: 'purify.start' }>['from'];
+@@ -183,7 +183,7 @@ function help(p: ModelPlayer, from: From, mode: WalkMode): boolean {
+   p.run({ type: 'purify.feeling', guess: p.chance(insight) ? s.mood : p.dice.pick(e.feelings) });
+   while (p.state.encounter?.phase === 'soothe') {
+     const { charms } = p.state.encounter;
+-    const soft = charms.find((c) => charmEffect(c, s.element) === 'soft')!;
++    const soft = charms.find((c) => effectOn(c, s) === 'soft')!;
+     const treat = s.rarity !== 'common' && p.state.bag[s.treat] ? s.treat : undefined;
+     p.run({
+       type: 'purify.round',
+diff --git a/packages/core/src/content-types.ts b/packages/core/src/content-types.ts
+index e418f3b5abdf0449a713d70a23d9deb080966261..ff6a10133788ead92287abbdd5e08ee820288b51 100644
+--- a/packages/core/src/content-types.ts
++++ b/packages/core/src/content-types.ts
+@@ -1,4 +1,6 @@
+ /** Shapes of all authored data. Content lives in @game/content; the engine only knows these types. */
++
++import type { SoftSpot } from './chart.ts';
+ import type {
+   CosmeticId,
+   CosmeticSlot,
+@@ -16,7 +18,6 @@ import type {
+   SpeciesId,
+   StageId,
+ } from './ids.ts';
+-import type { SoftSpot } from './chart.ts';
+ import type { PropSpec } from './look.ts';
+ 
+ // ---------------------------------------------------------------- creatures
+@@ -302,10 +303,16 @@ export type RealmRuleId =
+   /** Lucky hour: twice as many sparkling creatures. */
+   | 'carnival';
+ 
++/** What the ground of a globe is made of, seen from above. `pattern.ts` in packages/globe draws them. */
++export const GROUND_PATTERNS = ['quilt', 'mown', 'sand', 'check', 'tent', 'boards', 'drifts', 'stars'] as const;
++export type GroundPattern = (typeof GROUND_PATTERNS)[number];
++
+ export interface RealmTheme {
+   sky: [top: string, bottom: string];
+   ground: string;
+   groundAlt: string;
++  /** The ground of the streets and of the meadow. Its colours belong together and differ in lightness. Without it: two kinds of felt. */
++  floor?: { pattern: GroundPattern; colours: string[] };
+   path: string;
+   water: string;
+   accent: string;
+diff --git a/packages/core/src/guest.ts b/packages/core/src/guest.ts
+index 743a37be1a57f73e73d52349521cb571a7130e38..25ed07816b25368db85b6a3a87a2abb67526d00b 100644
+--- a/packages/core/src/guest.ts
++++ b/packages/core/src/guest.ts
+@@ -16,10 +16,13 @@ import { targetOf } from './objectives.ts';
+ import { clampSafety, lightCap, newPlayer, newRealmProgress, xpToNext } from './player.ts';
+ import { OWN_TIERS } from './quests.ts';
+ import { hash32 } from './rng.ts';
+-import type { AlbumEntry, Creature, PlayerState, QuestState, RealmProgress, SizeClass } from './state.ts';
++import { legendOf } from './spawn.ts';
++import type { AlbumEntry, Creature, PlayerState, QuestState, RealmProgress, SizeClass, Trail } from './state.ts';
+ import { DAY, dayKey, isDayKey, weekKey } from './time.ts';
+ 
+ const LIMIT = BALANCE.guestLimits;
++const SIZES: readonly SizeClass[] = ['tiny', 'normal', 'big'];
++const sizeOf = (v: unknown): SizeClass => SIZES.find((s) => s === v) ?? 'normal';
+ 
+ type Loose = Record<string, unknown>;
+ const dict = (v: unknown): Loose => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Loose) : {});
+@@ -68,14 +71,13 @@ function takeCreature(content: GameContent, c: Loose, keeperLevel: number, now:
+   if (!species) return null;
+   const name = cleanPetName(c['nickname']);
+   const origins: Array<Creature['origin']> = ['wild', 'walkby', 'trail', 'called', 'stage', 'seed', 'gift', 'starter'];
+-  const sizes: SizeClass[] = ['tiny', 'normal', 'big'];
+   return {
+     uid: '',
+     speciesId: species.id,
+     level: whole(c['level'], levelLimit(keeperLevel), 1),
+     love: whole(c['love'], maxLove()),
+     prismatic: c['prismatic'] === true,
+-    size: sizes.find((s) => s === c['size']) ?? 'normal',
++    size: sizeOf(c['size']),
+     ...(name ? { nickname: name } : {}),
+     ...(c['favourite'] === true ? { favourite: true } : {}),
+     metAt: whole(c['metAt'], now),
+@@ -169,6 +171,35 @@ function takeQuests(content: GameContent, board: unknown, tiers: ReadonlyArray<Q
+   });
+ }
+ 
++/**
++ * Whoever the player is walking after, one of each kind and the nearest first. Who has come to the end of its trail and
++ * already stands there counts as well.
++ * @param mayCome Asked once for each kind.
++ */
++function takeTrails(from: Loose, mayCome: (speciesId: string) => boolean, now: number): Array<Omit<Trail, 'id'>> {
++  const { maxTrails, trailM, legendTrailM, waitDays } = BALANCE.spawn;
++  const found = list(from['personal']).filter((p) => p['kind'] === 'trail');
++  const metersOf = (t: Loose): number => number(t['metersLeft'], Math.max(trailM, legendTrailM));
++  const nearest = new Map<string, Loose>();
++  for (const t of [...found, ...list(from['trails'])].sort((a, b) => metersOf(a) - metersOf(b))) {
++    const speciesId = String(t['speciesId']);
++    if (!nearest.has(speciesId)) nearest.set(speciesId, t);
++  }
++  return [...nearest]
++    .filter(([speciesId]) => mayCome(speciesId))
++    .slice(0, maxTrails)
++    .map(([speciesId, t]) => ({
++      speciesId,
++      prismatic: false,
++      size: sizeOf(t['size']),
++      ring: whole(t['ring'], 2) as Ring,
++      metersLeft: metersOf(t),
++      mistShare: number(t['mistShare'] ?? 1, 1, BALANCE.purify.leaveMist),
++      expiresAt: now + waitDays * DAY,
++      bound: true,
++    }));
++}
++
+ /** @param now Time of the server. Left out = the last time the guest played. */
+ export function adoptGuest(save: PlayerState, id: string, content: GameContent, now?: number): PlayerState {
+   const from = dict(JSON.parse(JSON.stringify(save ?? {})));
+@@ -311,6 +342,22 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent,
+     ];
+   });
+ 
++  // A legend walks ahead of somebody who has freed its globe and filled a family jar, see legendTrail(). A guardian never
++  // leaves a trail, it stays where it was cheered up
++  const jarWasFull = next.quests.familyNumber > 0 || next.quests.family.some((q) => q.claimed);
++  const legends = new Set(
++    content.realms.flatMap((r) =>
++      jarWasFull && next.realms[r.id]?.cleared ? (legendOf(content, r.id)?.id ?? []) : [],
++    ),
++  );
++  const mayCome = (speciesId: string): boolean => {
++    const species = content.speciesById.get(speciesId);
++    if (!species || species.role === 'guardian') return false;
++    if (species.rarity !== 'legendary' || legends.has(speciesId)) return true;
++    return promised.delete(speciesId) && !next.album[speciesId]?.purified;
++  };
++  next.trails = takeTrails(from, mayCome, time).map((t) => ({ id: `t${(next.nextUid++).toString(36)}`, ...t }));
++
+   next.day.dayKey = begunDay(old.day['dayKey'], time);
+   for (const key of ['meters', 'activeMs'] as const) next.day[key] = number(old.day[key], 1e8);
+   for (const key of ['purified', 'strollPurified', 'talks', 'outings'] as const)
+diff --git a/packages/core/src/index.ts b/packages/core/src/index.ts
+index 59cc43492cf9a7863aa64a9d45279a25db9544be..92507117ae2c14b1ed0523cdd5a1faba01938f0d 100644
+--- a/packages/core/src/index.ts
++++ b/packages/core/src/index.ts
+@@ -27,6 +27,7 @@ export * from './quests.ts';
+ export * from './ribbon.ts';
+ export * from './rng.ts';
+ export * from './routes.ts';
++export { facesOf } from './rules/encounters.ts';
+ export * from './saga.ts';
+ export * from './spawn.ts';
+ export * from './state.ts';
+diff --git a/packages/core/src/rules/trails.ts b/packages/core/src/rules/trails.ts
+index a45dbfaace26471acbf2c347654bb7cbf4155235..db026a91552da70a005c96ae06586e2893f57606 100644
+--- a/packages/core/src/rules/trails.ts
++++ b/packages/core/src/rules/trails.ts
+@@ -9,7 +9,7 @@ import { DAY } from '../time.ts';
+ 
+ const S = BALANCE.spawn;
+ 
+-type Found = Pick<Encounter, 'speciesId' | 'prismatic' | 'size' | 'ring'> & { mistShare: number };
++type Found = Pick<Encounter, 'speciesId' | 'prismatic' | 'size' | 'ring' | 'bound'> & { mistShare: number };
+ 
+ function addTrail(g: Engine, who: Found, meters: number, number = g.s.nextUid++): void {
+   const { s } = g;
+@@ -22,6 +22,7 @@ function addTrail(g: Engine, who: Found, meters: number, number = g.s.nextUid++)
+     metersLeft: meters,
+     mistShare: who.mistShare,
+     expiresAt: g.now + S.waitDays * DAY,
++    ...(who.bound ? { bound: true } : {}),
+   });
+   if (s.trails.length <= S.maxTrails) return;
+   const rank = (t: Trail): number => rarityRank(g.species(t.speciesId).rarity);
+@@ -33,9 +34,10 @@ function addTrail(g: Engine, who: Found, meters: number, number = g.s.nextUid++)
+ export function showWaitingTrails(g: Engine): void {
+   for (const t of [...g.s.trails]) {
+     if (t.metersLeft > 0) continue;
+-    const { speciesId, ring, prismatic, size, mistShare } = t;
++    const { speciesId, ring, prismatic, size, mistShare, bound } = t;
+     const number = g.numberOf(t.id);
+-    if (!g.personal({ speciesId, kind: 'trail', ring, stay: 'waiting', prismatic, size, mistShare, number })) return;
++    const here = { speciesId, ring, prismatic, size, mistShare, number, bound };
++    if (!g.personal({ ...here, kind: 'trail', stay: 'waiting' })) return;
+     g.s.trails = g.s.trails.filter((x) => x.id !== t.id);
+   }
+ }
+diff --git a/packages/core/src/state.ts b/packages/core/src/state.ts
+index 2b51aab03e00d5272fd33b43e0291ea4c5f0d66f..e01a886130dceab5d748d2bf04f491583874d350 100644
+--- a/packages/core/src/state.ts
++++ b/packages/core/src/state.ts
+@@ -120,6 +120,8 @@ export interface Trail {
+   mistShare: number;
+   /** Years away: resting costs nothing. At the end of its trail it waits until there is room next to the player. */
+   expiresAt: number;
++  /** Was on its way in the save of a guest, which nobody has checked: it can never be traded. */
++  bound?: true;
+ }
+ 
+ /** A personal spawn waiting near the player. Position is decided on the device. */
+diff --git a/packages/globe/src/models/chunk.ts b/packages/globe/src/models/chunk.ts
+index 72e0fe600d2d960a56660fc24b27f6a4278e50d7..e9376a4bd25d4e6628f3bf3a7c4a6bc089630abc 100644
+--- a/packages/globe/src/models/chunk.ts
++++ b/packages/globe/src/models/chunk.ts
+@@ -9,6 +9,7 @@ import { drawSigns, drawTrees, drawTrifles, treeCost, treesIn } from './garden.t
+ import { drawFarLayers, drawLayers, layersOf } from './layers.ts';
+ import { Mesh } from './mesh.ts';
+ import { paletteOf } from './palette.ts';
++import { patternOf } from './pattern.ts';
+ import type { ChunkPlan } from './plan.ts';
+ import { CHUNK_M } from './plan.ts';
+ import { drawTown, sitesIn } from './town.ts';
+@@ -60,7 +61,8 @@ export function* chunkSteps(
+   const seed = hash32(map.globe.salt, 'look');
+   const p = paletteOf(theme);
+   const { detail, limit } = plan;
+-  const layers = yield* layersOf(ground, plan.x0, plan.y0, CHUNK_M, detail, seed);
++  const pattern = patternOf(theme.floor?.pattern);
++  const layers = yield* layersOf(ground, plan.x0, plan.y0, CHUNK_M, detail, pattern);
+   const blank = (): Mesh => new Mesh(look.unlit);
+   const to: HouseMeshes = { mesh: blank(), glow: new Mesh() };
+   if (detail === 2) to.mesh = drawFarLayers(blank, layers, p, limit * 0.55);
+diff --git a/packages/globe/src/models/garden.ts b/packages/globe/src/models/garden.ts
+index ade5c466c9428737ce1a5183728b23e3d4ae8981..b8564e0cee5886e960b5e6acfec52661a2f15862 100644
+--- a/packages/globe/src/models/garden.ts
++++ b/packages/globe/src/models/garden.ts
+@@ -7,7 +7,7 @@ import type { Ground } from '../map/ground.ts';
+ import { heightOn, RIM_M, STREET, TRAIL, WATER_Z, WELL_PLAZA_M } from '../map/relief.ts';
+ import { mix, tone } from './colour.ts';
+ import type { Layers } from './layers.ts';
+-import { greenShade } from './layers.ts';
++import { greenShade, soilAt } from './layers.ts';
+ import type { Mesh } from './mesh.ts';
+ import { Noise } from './noise.ts';
+ import type { Palette } from './palette.ts';
+@@ -87,7 +87,7 @@ export function* drawTrees(
+     else {
+       if (rich) {
+         left -= FULL_TREE - each;
+-        const land = l.grid.sample(l.patch, s.x, s.y) > 0 ? p.patch : p.ground;
++        const land = soilAt(p, l, s.x, s.y);
+         // beside a street the shadow would lie on the kerb
+         if (s.site !== 'pavement')
+           spot(mesh, s.x, s.y, size * 0.33, height, tone(lawn ? shade(s.x, s.y) : land, -0.07, 1.05));
+@@ -198,7 +198,7 @@ export function* drawTrifles(
+   for (const [x, y, rng] of cells(plan, hash32(seed, 'wave'), WAVE_CELL_M))
+     if (grid.sample(l.water, x, y) > 3.8) all.push({ x, y, rng, draw: ripple });
+ 
+-  const grass = [tone(mix(p.green, p.ground, 0.2), 0.05), tone(mix(p.leaves[1]!, p.patch, 0.25), -0.04)] as const;
++  const grass = [tone(mix(p.green, p.ground, 0.2), 0.05), tone(mix(p.leaves[1]!, p.ground, 0.25), -0.04)] as const;
+   const blades = (x: number, y: number, rng: Rng): void => {
+     for (let i = rng.int(2, 4); i > 0; i--)
+       tuft(mesh, x + rng.range(-1.6, 1.6), y + rng.range(-1.6, 1.6), 0, rng, grass[rng.int(0, 1)]!);
+diff --git a/packages/globe/src/models/layers.ts b/packages/globe/src/models/layers.ts
+index d3ecc9ab1ff077d382e351715367b62851bc4e04..d9b1b29070c42613bd428f7110aeb6b8ca4de71d 100644
+--- a/packages/globe/src/models/layers.ts
++++ b/packages/globe/src/models/layers.ts
+@@ -24,6 +24,7 @@ import { Grid, least, shift } from './grid.ts';
+ import type { Mesh } from './mesh.ts';
+ import { Noise } from './noise.ts';
+ import type { Palette } from './palette.ts';
++import type { Pattern } from './pattern.ts';
+ import type { Edge, ReliefOptions } from './relief.ts';
+ import { relief } from './relief.ts';
+ 
+@@ -39,8 +40,9 @@ export interface Layers {
+   water: Field;
+   /** Everything that is left. */
+   land: Field;
+-  /** Positive where the darker felt lies. */
+-  patch: Field;
++  pattern: Pattern;
++  /** The pieces of the pattern on the land, positive where one lies. */
++  pieces: Field[];
+ }
+ 
+ interface Look {
+@@ -100,7 +102,7 @@ export function* layersOf(
+   y0: number,
+   size: number,
+   detail: Detail,
+-  seed: number,
++  pattern: Pattern,
+ ): Generator<void, Layers> {
+   const look = LOOKS[detail];
+   const grid = new Grid(x0, y0, size, look.step);
+@@ -128,11 +130,12 @@ export function* layersOf(
+   const green = grid.dropScraps(detail ? cushions : least(grid.blur(cushions, 1), free));
+   yield;
+   const land = least(move(rim, -1), outside(street, 0.1), outside(trail), outside(green), outside(water, 0.45));
+-  const patch = grid.make(-3);
+-  new Noise(seed, 88).addTo(patch, grid.n, grid.x(0), grid.y(0), grid.step, 21);
+-  new Noise(seed + 1, 40).addTo(patch, grid.n, grid.x(0), grid.y(0), grid.step, 5);
+-  yield;
+-  return { grid, rim, street, major, trail, green, water, land, patch };
++  const pieces: Field[] = [];
++  for (const piece of detail === 2 ? [] : pattern.pieces) {
++    yield;
++    pieces.push(grid.fill(piece));
++  }
++  return { grid, rim, street, major, trail, green, water, land, pattern, pieces };
+ }
+ 
+ const edgesOf = (profile: Profile, colours: readonly Colour[]): Edge[] =>
+@@ -146,18 +149,36 @@ export function greenShade(p: Palette, seed: number): (x: number, y: number, c?:
+   return (x, y, c = top) => tone(c, 0.018 * sun.at(x, y));
+ }
+ 
++/** The seams between the pieces of a pattern lie a little lower than the pieces, and reach under the borders of streets and parks. */
++const SEAM_Z = -0.05;
++
++/** Colour of the flat land at a point. */
++export const soilAt = (p: Palette, { pattern }: Layers, x: number, y: number): Colour =>
++  p.floor[pattern.colourAt(x, y)] ?? p.ground;
++
+ /** Everything flat and soft for the chunks near the player and in the middle distance. */
+-export function* drawLayers(mesh: Mesh, l: Layers, p: Palette, detail: 0 | 1, seed: number): Generator<void> {
+-  const { grid, land, patch, street, major } = l;
++export function* drawLayers(
++  mesh: Mesh,
++  l: Layers,
++  p: Palette,
++  detail: 0 | 1,
++  seed: number,
++): Generator<void> {
++  const { grid, land, street, major, pattern } = l;
+   const { tolerance } = LOOKS[detail];
+   const draw = (field: Field, edges: Edge[], more: Partial<ReliefOptions> = {}): void =>
+     relief(mesh, grid, field, edges, { tolerance, ...more });
+ 
+-  // the land in two tones, like two pieces of felt; the darker one reaches a little under the other and under the
+-  // borders of streets and parks, because the corners of both pieces are cut off by the grid
+-  draw(least(land, outside(patch)), flatAt(0, 0, p.ground));
+-  yield;
+-  draw(least(move(land, HEM_M), move(patch, grid.step * 0.45)), flatAt(0, -0.03, p.patch));
++  draw(move(land, HEM_M), flatAt(0, SEAM_Z, p.seam));
++  const puff = detail === 0 ? pattern.puffM : 0;
++  const [low, high] = [p.floor.map((c) => tone(c, -0.05, 1.04)), p.floor.map((c) => tone(c, 0.015))];
++  // a cushion is darker where it is sewn on, and light in the middle
++  const tint = (x: number, y: number, c: Colour): Colour => (c === p.seam ? low : high)[pattern.colourAt(x, y)] ?? c;
++  for (const piece of l.pieces) {
++    yield;
++    const edges = puff ? [...flatAt(0, 0, p.seam), ...flatAt(puff, 0, p.ground)] : flatAt(0, 0, p.ground);
++    draw(least(land, piece), edges, { tint });
++  }
+   yield;
+ 
+   const [side, top, inner] = [STREET[0]!, STREET[1]!, STREET[2]!];
+diff --git a/packages/globe/src/models/palette.ts b/packages/globe/src/models/palette.ts
+index 9acac37c374adc532787df4d5056ed8d81e2f9f1..04147763ef83ed286088221d9cba589718e7d66c 100644
+--- a/packages/globe/src/models/palette.ts
++++ b/packages/globe/src/models/palette.ts
+@@ -5,7 +5,11 @@ import { apartFrom, atLightness, colour, lightness, mix, tone } from './colour.t
+ 
+ export interface Palette {
+   ground: Colour;
+-  patch: Colour;
++  /** What the pattern on the land is made of. */
++  floor: Colour[];
++  /** Between two pieces of it. */
++  seam: Colour;
++  thread: Colour;
+   street: Colour;
+   /** The average of streets with their borders, for far chunks. */
+   farStreet: Colour;
+@@ -55,7 +59,9 @@ export function paletteOf(theme: RealmTheme): Palette {
+   // dark globes need light paths, light globes need darker streets: the way must always be easy to see
+   const dark = lightness(ground) < 0.62;
+   const patch = mix(ground, alt, 0.55);
+-  const land = [ground, patch];
++  const floor = theme.floor?.colours.map(colour) ?? [ground, patch];
++  const land = floor;
++  const middle = floor.reduce((sum, c, i) => mix(sum, c, 1 / (i + 1)));
+   // where snow falls it also lies on parks, trees, roofs and hills
+   const snowy = (c: Colour, share: number): Colour => (theme.particles === 'snow' ? mix(c, SNOW, share) : c);
+   const green = apartFrom(snowy(mix(tone(LEAF, dark ? -0.12 : 0.02), ground, 0.24), 0.62), land, 0.085);
+@@ -65,8 +71,10 @@ export function paletteOf(theme: RealmTheme): Palette {
+   const stone = tone(mix(path, CREAM, 0.45), 0.02);
+   return {
+     ground,
+-    farGround: mix(ground, patch, 0.35),
+-    patch,
++    farGround: middle,
++    floor,
++    seam: tone(middle, -0.1, 1.05),
++    thread: tone(mix(middle, CREAM, 0.75), 0.02),
+     street,
+     farStreet: mix(street, kerb, 0.5),
+     major: dark ? mix(path, accent, 0.18) : mix(mix(path, alt, 0.3), accent, 0.2),
+diff --git a/packages/globe/src/models/pattern.ts b/packages/globe/src/models/pattern.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..bb1d9f7ab91a47ab5660a3da4218c07f91520d3c
+--- /dev/null
++++ b/packages/globe/src/models/pattern.ts
+@@ -0,0 +1,206 @@
++/**
++ * What the ground of a globe is sewn, laid or raked from: a quilt, floor boards, a tablecloth. Every pattern is a pure function of the
++ * metres from home, so it is the same on every phone and has no seam between two chunks.
++ */
++import type { GroundPattern } from '@game/core';
++import { hash32 } from '@game/core';
++import { hypot } from '../geometry/lines.ts';
++import { Noise } from './noise.ts';
++
++/** One kind of pieces that never touch each other: metres to the border of the closest one, positive = on it. */
++export type Pieces = (x: number, y: number) => number;
++
++export interface Pattern {
++  /** Together they cover the ground, except for the seams between them. */
++  pieces: readonly Pieces[];
++  /** Which colour of the theme the piece at this point has: 0, 1, 2... */
++  colourAt(x: number, y: number): number;
++  /** Width of the soft border of a piece, which makes a cushion of it. 0 = flat. */
++  puffM: number;
++  /** Lines of thread along the seams of the piece at this point: its middle, its directions and half of its sides. */
++  sewn?(x: number, y: number): Patch;
++}
++export interface Patch {
++  x: number;
++  y: number;
++  ux: number;
++  uy: number;
++  half: number;
++  seed: number;
++}
++
++/** A little oblique, because streets and paths like to run from north to south. */
++const TURN = 0.31;
++const [COS, SIN] = [Math.cos(TURN), Math.sin(TURN)];
++const along = (x: number, y: number): number => x * COS + y * SIN;
++const across = (x: number, y: number): number => y * COS - x * SIN;
++
++/** Distance to the middle of the closest one of all lines `every` metres, the first one at `first`. */
++const fold = (v: number, first: number, every: number): number => {
++  const t = (v - first) / every;
++  return Math.abs(t - Math.round(t)) * every;
++};
++/** Metres to the border of a box with round corners, positive = inside. */
++function inBox(u: number, v: number, halfU: number, halfV: number, round: number): number {
++  const [a, b] = [u - halfU + round, v - halfV + round];
++  return round - Math.min(Math.max(a, b), 0) - hypot(Math.max(a, 0), Math.max(b, 0));
++}
++const dice = (i: number, j: number): number => hash32('floor', i, j);
++
++/** Squares in four groups like the fields of a chess board: inside of a group nobody is a neighbour of anybody. */
++function squares(size: number, seam: number, round: number): Pieces[] {
++  const half = (size - seam) / 2;
++  return [0, 1, 2, 3].map((k) => {
++    const [a, b] = [((k & 1) + 0.5) * size, ((k >> 1) + 0.5) * size];
++    return (x, y) => inBox(fold(along(x, y), a, 2 * size), fold(across(x, y), b, 2 * size), half, half, round);
++  });
++}
++
++function quilt(): Pattern {
++  const size = 16;
++  return {
++    pieces: squares(size, 0.55, 2.6),
++    puffM: 2.2,
++    colourAt(x, y) {
++      const [i, j] = [Math.floor(along(x, y) / size), Math.floor(across(x, y) / size)];
++      // four colours in a row, and every row begins one to three further on: no neighbours are ever the same
++      return (i + 2 * (j & 1) + (dice(j >> 1, 7) % 2)) & 3;
++    },
++    sewn(x, y) {
++      const [i, j] = [Math.floor(along(x, y) / size), Math.floor(across(x, y) / size)];
++      const [u, v] = [(i + 0.5) * size, (j + 0.5) * size];
++      return { x: u * COS - v * SIN, y: u * SIN + v * COS, ux: COS, uy: SIN, half: size / 2, seed: dice(i, j) };
++    },
++  };
++}
++
++/** A checked tablecloth: threads of two colours cross, and where both are coloured the square is full. */
++function check(): Pattern {
++  const size = 9;
++  return {
++    pieces: squares(size, 0, 0.01).slice(0, 3),
++    puffM: 0,
++    colourAt(x, y) {
++      const [i, j] = [Math.floor(along(x, y) / size), Math.floor(across(x, y) / size)];
++      return (i & 1) + (j & 1);
++    },
++  };
++}
++
++function boards(): Pattern {
++  const [wide, long] = [5.2, 27];
++  const place = (x: number, y: number): [row: number, column: number, u: number, v: number] => {
++    const v = across(x, y) / wide;
++    const row = Math.floor(v);
++    const u = along(x, y) / long + (dice(row, 1) % 97) / 97;
++    return [row, Math.floor(u), u, v];
++  };
++  return {
++    pieces: [0, 1, 2, 3].map((k) => (x, y) => {
++      // the closest row of this kind, and in it the closest board of this kind
++      const v = across(x, y) / wide;
++      const row = 2 * Math.round((v - 0.5 - (k & 1)) / 2) + (k & 1);
++      const u = along(x, y) + ((dice(row, 1) % 97) / 97) * long;
++      return inBox(
++        fold(u, ((k >> 1) + 0.5) * long, 2 * long),
++        Math.abs(v - row - 0.5) * wide,
++        long / 2 - 0.14,
++        wide / 2 - 0.14,
++        0.2,
++      );
++    }),
++    puffM: 0,
++    colourAt(x, y) {
++      const [row, column] = place(x, y);
++      return dice(row, column) % 4;
++    },
++  };
++}
++
++/** Bands whose border may swing. `swing` = metres to the side at this place. */
++const bands =
++  (every: number, share: number, swing: (u: number, v: number) => number): Pieces =>
++  (x, y) => {
++    const [u, v] = [along(x, y), across(x, y)];
++    return (every * share) / 2 - fold(v + swing(u, v), 0, every);
++  };
++
++/** Up and down with the mower. */
++function mown(): Pattern {
++  const band = bands(17, 0.5, (u) => 5 * Math.sin(u / 46));
++  return { pieces: [band], puffM: 0, colourAt: (x, y) => (band(x, y) > 0 ? 1 : 0) };
++}
++/** The roof of a big tent, with a scalloped hem. */
++function tent(): Pattern {
++  const band = bands(19, 0.5, () => 0);
++  const hem: Pieces = (x, y) => band(x, y) + 1.1 * Math.abs(Math.sin((along(x, y) * Math.PI) / 6.5)) - 0.55;
++  return { pieces: [hem], puffM: 0, colourAt: (x, y) => (hem(x, y) > 0 ? 1 : 0) };
++}
++/** What the last wave has left behind. */
++function sand(): Pattern {
++  const swing = (u: number, v: number): number => 3.2 * Math.sin(u / 11 + Math.sin(v / 37) * 2) + 1.6 * Math.sin(u / 5.3);
++  const [wide, thin] = [bands(15, 0.42, swing), bands(15, 0.1, (u, v) => swing(u, v) + 5.6)];
++  return {
++    pieces: [wide, thin],
++    puffM: 0,
++    colourAt: (x, y) => (wide(x, y) > 0 ? 1 : thin(x, y) > 0 ? 2 : 0),
++  };
++}
++/** Blown together by the wind: long soft waves, no two alike. */
++function drifts(): Pattern {
++  const swing = (u: number, v: number): number => 9 * Math.sin(u / 31 + 1.7 * Math.sin(v / 53)) + 4 * Math.sin(u / 13 + v / 29);
++  const thick = (x: number, y: number): number => 2.6 * Math.sin(along(x, y) / 17 + across(x, y) / 23);
++  const [deep, crest] = [bands(31, 0.4, swing), bands(31, 0.17, (u, v) => swing(u, v) + 10.5)];
++  const [a, b]: Pieces[] = [(x, y) => deep(x, y) + thick(x, y), (x, y) => crest(x, y) + thick(x, y) * 0.7];
++  return { pieces: [a!, b!], puffM: 0, colourAt: (x, y) => (a!(x, y) > 0 ? 1 : b!(x, y) > 0 ? 2 : 0) };
++}
++/** A carpet with the sky of the night in it. */
++function stars(): Pattern {
++  const [every, big] = [27, 6.4];
++  const star = (u: number, v: number, r: number): number => {
++    const l = hypot(u, v);
++    const a = Math.abs((((Math.atan2(u, v) / (2 * Math.PI)) * 5) % 1 + 1.5) % 1 - 0.5) * 2;
++    return r * (0.52 + 0.48 * a ** 1.5) - l;
++  };
++  const at = (k: number): Pieces => (x, y) => {
++    const j = 2 * Math.round((across(x, y) / every - k) / 2) + k;
++    const i = Math.round(along(x, y) / every - k / 2);
++    const seed = dice(i, j);
++    const [u, v] = [along(x, y) - (i + k / 2) * every, across(x, y) - j * every];
++    const t = (seed % 63) / 10;
++    return star(u * Math.cos(t) - v * Math.sin(t), u * Math.sin(t) + v * Math.cos(t), big * (0.6 + ((seed >> 8) % 5) / 10));
++  };
++  const pieces = [at(0), at(1)];
++  return { pieces, puffM: 0, colourAt: (x, y) => (pieces[0]!(x, y) > 0 ? 1 : pieces[1]!(x, y) > 0 ? 2 : 0) };
++}
++
++/** Two kinds of felt, for a theme that names no pattern. */
++function felt(): Pattern {
++  const [large, small] = [new Noise(88, 88), new Noise(40, 40)];
++  const patch: Pieces = (x, y) => 21 * large.at(x, y) + 5 * small.at(x, y) - 3;
++  return { pieces: [patch], puffM: 0, colourAt: (x, y) => (patch(x, y) > 0 ? 1 : 0) };
++}
++
++const PATTERNS: Record<GroundPattern | 'felt', () => Pattern> = {
++  quilt,
++  mown,
++  sand,
++  check,
++  tent,
++  boards,
++  drifts,
++  stars,
++  felt,
++};
++const made = new Map<string, Pattern>();
++
++/** A phone with an old game may get a globe whose pattern it does not know yet. */
++export function patternOf(name: GroundPattern | undefined): Pattern {
++  const known = name && name in PATTERNS ? name : 'felt';
++  let pattern = made.get(known);
++  if (!pattern) {
++    pattern = PATTERNS[known]();
++    made.set(known, pattern);
++  }
++  return pattern;
++}
+diff --git a/packages/globe/src/models/town.ts b/packages/globe/src/models/town.ts
+index ff494f4b725a7a205d288e217ede8bcd52dd3bf5..dddc94cdc12d0abead8fe6f8bafc629c5cc48f50 100644
+--- a/packages/globe/src/models/town.ts
++++ b/packages/globe/src/models/town.ts
+@@ -11,6 +11,7 @@ import type { Colour } from './colour.ts';
+ import { tone } from './colour.ts';
+ import { costOf, drawHouse, isCottage } from './house.ts';
+ import type { Layers } from './layers.ts';
++import { soilAt } from './layers.ts';
+ import type { Mesh } from './mesh.ts';
+ import type { Palette } from './palette.ts';
+ import type { ChunkPlan } from './plan.ts';
+@@ -108,7 +109,7 @@ export function* drawTown(
+     const rich = detail === 0 && more <= left;
+     if (rich) {
+       left -= more;
+-      contactShadow(to.mesh, site, l, l.grid.sample(l.patch, site.box.cx, site.box.cy) > 0 ? p.patch : p.ground);
++      contactShadow(to.mesh, site, l, soilAt(p, l, site.box.cx, site.box.cy));
+     }
+     if (detail === 0 && !rich) complete = false;
+     drawHouse(to, site, p, rich ? 0 : plain);
+diff --git a/packages/globe/test/look.test.ts b/packages/globe/test/look.test.ts
+index 97054702b5784af8e7eeb126fbd3c55b471b2158..ca9639098a3c76cbc897803890aa83ffa0e7e54a 100644
+--- a/packages/globe/test/look.test.ts
++++ b/packages/globe/test/look.test.ts
+@@ -25,7 +25,7 @@ describe('colours', () => {
+     '%s: ways, water, parks and houses are easy to see',
+     (_, theme) => {
+       const p = paletteOf(theme);
+-      const land = [p.ground, p.patch];
++      const land = p.floor;
+       const apart = (c: typeof p.ground, others: Array<typeof p.ground>): number =>
+         Math.min(...others.map((o) => difference(c, o)));
+       expect(apart(p.kerb, land)).toBeGreaterThan(0.13);
+diff --git a/packages/i18n/src/en/album.ts b/packages/i18n/src/en/album.ts
+index ae5f30b7debac3a68797743f2df7062bcac1443f..c1e20e586b78edabf18d89ce1098cb08cfc6a589 100644
+--- a/packages/i18n/src/en/album.ts
++++ b/packages/i18n/src/en/album.ts
+@@ -57,6 +57,8 @@ export const album = {
+     before: 'Before',
+     today: 'Today',
+     softSpots: 'Its soft spots',
++    /** Below the soft spot that no other Brumigo has for this reason. */
++    ownSpot: 'Only {name} has this one',
+     treat: 'Favourite treat',
+     home: 'Where it likes to be',
+     clue: 'A little clue',
+diff --git a/packages/i18n/src/es/album.ts b/packages/i18n/src/es/album.ts
+index b1a08f5007be41da5e4ca88888938f8259863938..d7601c57da45561462ecd61d9c02fc74904e319a 100644
+--- a/packages/i18n/src/es/album.ts
++++ b/packages/i18n/src/es/album.ts
+@@ -50,6 +50,7 @@ export const album = {
+     before: 'Antes',
+     today: 'Hoy',
+     softSpots: 'Sus debilidades',
++    ownSpot: 'Esta solo la tiene {name}',
+     treat: 'Golosina favorita',
+     home: 'Dónde le gusta estar',
+     clue: 'Una pista',

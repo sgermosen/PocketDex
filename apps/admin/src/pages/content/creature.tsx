@@ -120,6 +120,18 @@ function Facts({ species: s }: { species: Species }) {
                 </span>
               </span>,
             ],
+            [
+              t.ownNeed,
+              s.softSpot ? (
+                <span key="own" className="two-lines">
+                  {title(s.softSpot.needs)}
+                  <br />
+                  <span>{s.softSpot.because}</span>
+                </span>
+              ) : (
+                t.noOwnNeed
+              ),
+            ],
             [t.ribbon, title(s.seal)],
             [t.treat, itemName(s.treat)],
             [t.ring, t.rings[s.ring]],

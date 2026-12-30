@@ -55,6 +55,8 @@ export const t = {
   } as const,
   treat: 'Favourite treat',
   needs: 'Soft spots',
+  ownNeed: 'Its own soft spot',
+  noOwnNeed: 'Not written yet',
   needsHint: (a: string, b: string): string => `${a} and ${b}`,
   id: 'Id',
   colours: 'Colours',

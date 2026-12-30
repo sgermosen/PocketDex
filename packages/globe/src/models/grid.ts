@@ -57,6 +57,13 @@ export class Grid {
     return new Float32Array(this.n * this.n).fill(value);
   }
 
+  /** A field that can be worked out for every point. */
+  fill(at: (x: number, y: number) => number): Field {
+    const f = this.make();
+    for (let j = 0, k = 0; j < this.n; j++) for (let i = 0; i < this.n; i++, k++) f[k] = at(this.x(i), this.y(j));
+    return f;
+  }
+
   /** Distance to the edge of a disc around 0, 0. */
   disc(radiusM: number): Field {
     const f = this.make();

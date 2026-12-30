@@ -4,7 +4,7 @@
  */
 import { content } from '@game/content';
 import type { AgeBand, ElementId, MoodId, PersonalSpawn, Profile, SpeciesId } from '@game/core';
-import { charmEffect, ELEMENTS } from '@game/core';
+import { charmEffect, ELEMENTS, effectOn } from '@game/core';
 import type { Locator } from '@playwright/test';
 import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, test } from './support/game.ts';
@@ -87,8 +87,7 @@ async function meetAt(
   if (stopped) await stopTime(game);
   await playTo(game, until, who);
 }
-const softFor = (who: SpeciesId): ElementId[] =>
-  ELEMENTS.filter((one) => charmEffect(one, known(who).element) === 'soft');
+const softFor = (who: SpeciesId): ElementId[] => ELEMENTS.filter((one) => effectOn(one, known(who)) === 'soft');
 
 interface Spot {
   x: number;
@@ -122,7 +121,7 @@ const feel = (game: Game, mood: MoodId) => part(game, `feeling-${mood}`).click()
 async function soothe(game: Game, who: SpeciesId, effect: 'soft' | 'plain' | 'prickly') {
   await expect(part(game, 'charm-table')).toBeVisible();
   const { charms } = (await encounter(game))!;
-  const charm = charms.find((one) => charmEffect(one, known(who).element) === effect);
+  const charm = charms.find((one) => effectOn(one, known(who)) === effect);
   expect(charm, `a ${effect} charm should lie on the table`).toBeDefined();
   await part(game, `charm-${charm}`).click();
   await part(game, 'game-enough').click({ timeout: 30_000 * PATIENCE });
@@ -309,7 +308,11 @@ test('it needs a little walk when the last round was not enough', async ({ game 
   await meetAt(game, 'last round', { who: 'hushabye' });
   await expect(part(game, 'encounter-rounds')).toHaveAttribute('aria-label', 'Lantern 4 of 4');
   const { charms } = (await encounter(game))!;
-  await soothe(game, 'hushabye', charms.some((one) => charmEffect(one, 'dream') === 'plain') ? 'plain' : 'prickly');
+  await soothe(
+    game,
+    'hushabye',
+    charms.some((one) => effectOn(one, known('hushabye')) === 'plain') ? 'plain' : 'prickly',
+  );
   await expect(game.text(/It needs a little walk. 150 metres, and it will wait for you/)).toBeVisible({
     timeout: 30_000 * PATIENCE,
   });

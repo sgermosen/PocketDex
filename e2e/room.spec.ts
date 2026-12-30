@@ -1,6 +1,6 @@
 /** The real room: everything that is asked before it opens, everybody who stands in it, and the way back. The room is painted, the engine is real. */
 import { content } from '@game/content';
-import { charmEffect } from '@game/core';
+import { effectOn } from '@game/core';
 import type { PretendRoom } from '../apps/mobile/src/services/harness/room.ts';
 import { largeLetters } from './support/evening.ts';
 import type { Game } from './support/game.ts';
@@ -585,7 +585,7 @@ const meeting = async (game: Game) => (await game.state()).player.encounter;
 
 test('a meeting in the own room, from the Mist to the true colours', async ({ game }) => {
   test.setTimeout(480_000);
-  const { mood, seal, element } = content.speciesById.get(WHO)!;
+  const { mood, seal } = content.speciesById.get(WHO)!;
   await meet(game, { around: { floor: false, table: false } });
   expect(await game.do((g, ms) => g.stage(ms), 60_000 * PATIENCE)).toBe(true);
   await expect(encounterDoor(game)).toBeVisible();
@@ -618,7 +618,10 @@ test('a meeting in the own room, from the Mist to the true colours', async ({ ga
     await expect(part(game, 'charm-table')).toBeVisible();
     if (!round) await game.picture('encounter-soothe', { also: ['small'] });
     const { charms } = (await meeting(game))!;
-    await part(game, `charm-${charms.find((one) => charmEffect(one, element) === 'soft') ?? charms[0]}`).click();
+    await part(
+      game,
+      `charm-${charms.find((one) => effectOn(one, content.speciesById.get(WHO)!) === 'soft') ?? charms[0]}`,
+    ).click();
     if (!round) {
       await expect(part(game, 'game-enough')).toBeVisible();
       await game.page.screenshot({ path: '.shots/room/encounter-game.en.png' });
