@@ -1,5 +1,6 @@
 /** One thing of the stall: small on its shelf, larger on the card, and what can be done with it. */
 import type { CosmeticDef, OfferDef } from '@game/core';
+import type { Translator } from '@game/i18n';
 import { StyleSheet, View } from 'react-native';
 import { useGame } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
@@ -52,7 +53,7 @@ export function OfferPlate({ offer, state, selected, low, onPress }: OfferPlateP
         : t('shop.plate.price', { name, price: t('common.count.buttons', { count: price }) });
   return (
     <Plate label={label} selected={selected} onPress={onPress} style={styles.plate} testID={`offer-${offer.id}`}>
-      <OfferPicture offer={offer} size={low ? 48 : 56} />
+      <OfferPicture offer={offer} size={low ? 48 : 60} />
       {low ? null : (
         <View style={styles.name}>
           <Words kind="label" align="center" lines={3}>
@@ -87,7 +88,7 @@ export const BigPicture = ({ look, size }: { look: CosmeticDef; size: number }) 
  * What somebody has touched: picture, name, what it does, what is in it. On a small phone its picture is on the shelf right below, and
  * the words of a basket only name what the small pictures show.
  */
-export function Chosen({ offer, low }: { offer: OfferDef; low: boolean }) {
+export function Chosen({ offer, low, pictured }: { offer: OfferDef; low: boolean; pictured: boolean }) {
   const { heading } = useRoom();
   const inside = insideOf(
     offer,
@@ -106,9 +107,11 @@ export function Chosen({ offer, low }: { offer: OfferDef; low: boolean }) {
   return (
     <View style={styles.chosen} testID="chosen">
       <View style={styles.line}>
-        <View style={styles.tray}>
-          <OfferPicture offer={offer} size={52} />
-        </View>
+        {pictured ? (
+          <View style={styles.tray}>
+            <OfferPicture offer={offer} size={52} />
+          </View>
+        ) : null}
         <View style={styles.words}>
           <Words kind="heading">{offer.name}</Words>
           {several ? <Pictures inside={inside} size={34} /> : <Words>{offer.description}</Words>}
@@ -138,18 +141,45 @@ function Pictures({ inside, size }: { inside: readonly Inside[]; size: number })
 }
 
 /** Always honey: the colour of a globe can be red, and nothing here is a warning. */
-const Honey = ({ children }: { children: React.ReactNode }) => (
-  <Card look="felt" colour={colours.honey} stitched={false} round={ROUND.large} style={styles.kind} testID="kind-line">
+const Honey = ({ low, children }: { low: boolean; children: React.ReactNode }) => (
+  <Card
+    look="felt"
+    colour={colours.honey}
+    stitched={false}
+    round={ROUND.large}
+    style={[styles.kind, low && styles.kindLow]}
+    testID="kind-line"
+  >
     {children}
   </Card>
 );
 
-/** Instead of a button: one friendly line. */
-export function KindLine({ icon, text, children }: { icon: IconName; text: string; children?: React.ReactNode }) {
+interface Line {
+  icon: IconName;
+  text: string;
+}
+/** The friendly line that stands where the button would be. null = there is something to do. */
+export function lineOf(state: OfferState, t: Translator): Line | null {
+  switch (state.is) {
+    case 'saving':
+      return {
+        icon: 'walk',
+        text: state.missing > FAR ? t('shop.line.far') : t('shop.line.missing', { count: state.missing }),
+      };
+    case 'asleep':
+      return { icon: 'sign-lock', text: t('shop.line.asleep', { level: state.level }) };
+    case 'enough':
+      return { icon: 'moon', text: t('common.error.dailyCap') };
+    default:
+      return null;
+  }
+}
+
+export function KindLine({ icon, text, low, children }: Line & { low: boolean; children?: React.ReactNode }) {
   return (
-    <Honey>
+    <Honey low={low}>
       {children}
-      <View style={styles.line} accessible accessibilityLiveRegion="polite">
+      <View style={styles.line} accessible>
         <Icon name={icon} size={34} color={colours.ink} />
         <Words kind="strong" style={styles.words}>
           {text}
@@ -163,9 +193,19 @@ export function KindLine({ icon, text, children }: { icon: IconName; text: strin
 const FAR = 200;
 
 /** Too few buttons: the way outside. Never a way to pay. */
-export function Saving({ offer, missing, low }: { offer: OfferDef; missing: number; low: boolean }) {
+export function Saving({
+  offer,
+  missing,
+  text,
+  low,
+}: {
+  offer: OfferDef;
+  missing: number;
+  text: string;
+  low: boolean;
+}) {
   const t = useText();
-  if (missing <= FAR) return <KindLine icon="walk" text={t('shop.line.missing', { count: missing })} />;
+  if (missing <= FAR) return <KindLine icon="walk" text={text} low={low} />;
   const need = priceOf(offer);
   const have = need - missing;
   const progress = t('common.progress', { have: t.number(have), need: t.number(need) });
@@ -173,15 +213,15 @@ export function Saving({ offer, missing, low }: { offer: OfferDef; missing: numb
   // a shoe, a way and a button at its end: on a small phone the picture says it, and the keeper keeps its place
   if (low)
     return (
-      <Honey>
+      <Honey low>
         <View style={styles.line}>
-          <Icon name="walk" size={34} label={t('shop.line.far')} />
+          <Icon name="walk" size={34} label={text} />
           <View style={styles.words}>{ribbon}</View>
         </View>
       </Honey>
     );
   return (
-    <KindLine icon="walk" text={t('shop.line.far')}>
+    <KindLine icon="walk" text={text} low={false}>
       {ribbon}
     </KindLine>
   );
@@ -216,4 +256,5 @@ const styles = StyleSheet.create({
   },
   inside: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
   kind: { paddingVertical: SPACE.small, gap: SPACE.small },
+  kindLow: { paddingVertical: SPACE.tiny },
 });

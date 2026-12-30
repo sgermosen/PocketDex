@@ -1,6 +1,6 @@
 /** All kinds of families against the targets of the game design. */
 import { content } from '@game/content';
-import { FREE_TWIN, HABITS, LONG_ROADS, pagesWithoutAWay } from '../../packages/content/test/family/index.ts';
+import { DRY_TWIN, FREE_TWIN, HABITS, LONG_ROADS, pagesWithoutAWay } from '../../packages/content/test/family/index.ts';
 import type { Job, Played } from './family-worker.ts';
 import {
   buttonsLeft,
@@ -22,18 +22,27 @@ import { targets } from './targets.ts';
 
 const globes = content.realms.map((r) => r.id);
 
-function habitTable(families: readonly Played[], days: number): string {
+/** Paying families and their free twins are compared after this many days. */
+const COMPARED_ON = 30;
+/**
+ * They are three times as many as the others. Twenty against twenty differ by up to 2 % through luck alone, and a target of
+ * 3 % would be missed now and then although nobody has changed anything about money.
+ */
+const COMPARED_TIMES = 3;
+const COMPARED = new Set<string>([DRY_TWIN, ...Object.entries(FREE_TWIN).flat()]);
+
+function habitTable(families: readonly Played[], twins: readonly Played[], days: number): string {
   const of = (habit: string) => families.filter((f) => f.habit === habit);
   const middle = (own: readonly Played[], value: (d: Played['diary']) => number): string =>
     show(median(own.map((f) => value(f.diary))));
   const compared = (habit: string): string => {
     const twin = FREE_TWIN[habit as keyof typeof FREE_TWIN];
     if (!twin) return '';
-    const [own, free] = [of(habit), of(twin)];
-    return `${percent(metMore(own, free, 30))} met, ${percent(stronger(own, free, 30))} strong`;
+    const [own, free] = [habit, twin].map((id) => twins.filter((f) => f.habit === id)) as [Played[], Played[]];
+    return `${percent(metMore(own, free, COMPARED_ON))} met, ${percent(stronger(own, free, COMPARED_ON))} strong`;
   };
   const head = ['Habit', 'Outings', 'Helped', 'Minutes', 'Pages: week 1', `day ${days}`, 'Globe 1', 'Globe 2'];
-  const more = ['First Glow-Up', 'Buttons left', 'First try', 'Level', 'Free twin, day 30'];
+  const more = ['First Glow-Up', 'Buttons left', 'First try', 'Level', `Free twin, day ${COMPARED_ON}`];
   const rows = HABITS.map(({ id, title }) => {
     const own = of(id);
     const outside = walks(own);
@@ -73,21 +82,29 @@ function roadTable(roads: readonly Played[]): string {
 export async function everything(count: number, days: number, threads: number): Promise<boolean> {
   const jobs: Job[] = [
     ...LONG_ROADS.map((habit) => ({ habit, number: 1, days: 400, untilFree: globes })),
-    ...HABITS.flatMap((habit) => Array.from({ length: count }, (_, number) => ({ habit, number, days }))),
+    ...HABITS.flatMap((habit) =>
+      Array.from({ length: count * (COMPARED.has(habit.id) ? COMPARED_TIMES : 1) }, (_, number) => ({
+        habit,
+        number,
+        days: number < count ? days : COMPARED_ON,
+      })),
+    ),
   ];
   const played = await playAll(jobs, threads);
-  const families = played.filter((f) => HABITS.some((h) => h.id === f.habit));
+  const twins = played.filter((f) => COMPARED.has(f.habit));
+  const families = played.filter((f) => f.number < count && HABITS.some((h) => h.id === f.habit));
   const roads = played.filter((f) => LONG_ROADS.some((h) => h.id === f.habit));
   const size = `${globes.length} globes, ${content.species.length} creatures`;
-  console.log(`${families.length} children in ${count * HABITS.length} families, ${days} days, ${size}\n`);
-  console.log(habitTable(families, days));
+  console.log(`${families.length} children in ${count * HABITS.length} families, ${days} days, ${size}`);
+  console.log(`Paying families and their free twins: ${count * COMPARED_TIMES} of each kind, ${COMPARED_ON} days\n`);
+  console.log(habitTable(families, twins, days));
   console.log(`\nWhat the middle family does not show. How many know such a day:`);
   const quiet = HABITS.map(({ id, title }) => [title, ...quietRow(families.filter((f) => f.habit === id))]);
   console.log(table(['Habit', ...QUIET_HEAD], quiet));
   console.log('\nEvery day until all globes are free, without paying:');
   console.log(roadTable(roads));
 
-  const results = targets({ families, roads, days, globes, lostPages: pagesWithoutAWay(content) });
+  const results = targets({ families, twins, roads, days, globes, lostPages: pagesWithoutAWay(content) });
   const rows = results.map((r) => [r.measure, r.target, r.result, r.met ? 'ok' : 'MISSED']);
   console.log(`\n${table(['Measure', 'Target', 'Result', ''], rows)}`);
   const missed = results.filter((r) => !r.met).length;

@@ -27,6 +27,13 @@ it('asks for a picture by its short name, and leaves letters beside the page', (
   expect(() => shorter('', ['assets/without-a-sum.webp'])).toThrow('has no sum in its name');
 });
 
+it('gives sounds the kind that every host knows', () => {
+  const sound = 'assets/assets/generated/sound/rain.1a2b3c4d5e6f0c5e1b2a3c4d5e6f0c5e.m4a';
+  const { code, names } = shorter(`play("./${sound}")`, [sound]);
+  expect(code).toBe('play("./1a2b3c4d.mp3")');
+  expect(names.get(sound)).toBe('1a2b3c4d.mp3');
+});
+
 it('begins a new pack when one is full, and never cuts a file in two', () => {
   const file = (name: string, size: number) => ({ name, bytes: Buffer.alloc(size, name) });
   const packs = intoPacks([file('a', 30), file('b', 30), file('c', 300), file('d', 3)], 100).map((text) =>

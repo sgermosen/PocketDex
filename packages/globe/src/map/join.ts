@@ -19,6 +19,8 @@ export interface Joined {
 const ROAD_CLASSES: readonly string[] = ['major', 'street', 'path'] satisfies RoadClass[];
 /** Coordinates are rounded to 1 m in every pack on its own: the same point may differ by this much. */
 const SEAM_M = 3;
+/** Fine enough for a ditch: nobody keeps a distance to water that is lost here. */
+const WATER_STEP_M = 1.5;
 const MIN_ROAD_M = 3;
 const MIN_HOUSE_M2 = 14;
 const RAD = Math.PI / 180;
@@ -177,15 +179,15 @@ export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Join
     }
   });
   if (several) roads = stitch(roads, boxes);
-  const unite = { radiusM, stepM: radiusM > 1400 ? 3 : 2, closeM: SEAM_M, minAreaM2: 40 };
+  const unite = { radiusM, closeM: SEAM_M, minAreaM2: 40 };
   return {
     roads: roads.flatMap((r) =>
       cutLineToDisc(r.p, radiusM)
         .filter((p) => lengthOf(p) >= MIN_ROAD_M)
         .map((p) => ({ c: r.c, p })),
     ),
-    parks: uniteRings(parks, unite),
-    water: uniteRings(water, unite),
+    parks: uniteRings(parks, { ...unite, stepM: radiusM > 1400 ? 3 : 2 }),
+    water: uniteRings(water, { ...unite, stepM: WATER_STEP_M }),
     buildings: joinBuildings(globe, packs, boxes),
     spots,
     attribution: [...new Set(packs.map((p) => p.attribution).filter(Boolean))].join(' · '),

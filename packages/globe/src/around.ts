@@ -4,7 +4,7 @@ import type { Clock, GameContent, PlayerState, Vec2, WildSpawn } from '@game/cor
 import { BALANCE, dayKey, distance, echoIn, hash32, Rng, ringOf, spawnWindow, wildAt, windowStart } from '@game/core';
 import { hypot } from './geometry/lines.ts';
 import { groundOf } from './map/ground.ts';
-import { placeAround } from './map/personal.ts';
+import { placeAround, toPublicGround } from './map/personal.ts';
 import { placesNear } from './map/places.ts';
 import type { GlobeMap, Neighbour, Place, WellPlace } from './types.ts';
 
@@ -50,14 +50,21 @@ function remember<T>(store: Map<string, T>, key: string, value: T): void {
   if (store.size > REMEMBERED) store.delete(store.keys().next().value!);
 }
 
-/** A seeded spot a few metres beside the place of a cell. */
+/** A seeded spot a few metres beside the place of a cell. The wind blows nobody over a fence. */
 function beside(map: GlobeMap, place: Place, seed: number, [near, far]: readonly [number, number]): Vec2 | null {
   const ground = groundOf(map);
   const rng = new Rng(seed);
-  for (let i = 0; i < 10; i++) {
+  // a square or a playground has no outline on the map: whoever waits there stays close to its middle
+  const openSpot = !ground.isPublic(place.pos.x, place.pos.y);
+  for (let i = 0; i < 24; i++) {
     const angle = rng.next() * Math.PI * 2;
     const d = rng.range(near, far);
-    const [x, y] = [place.pos.x + Math.cos(angle) * d, place.pos.y + Math.sin(angle) * d];
+    const wish = { x: place.pos.x + Math.cos(angle) * d, y: place.pos.y + Math.sin(angle) * d };
+    const spot = openSpot || ground.isPublic(wish.x, wish.y) ? wish : toPublicGround(ground, wish.x, wish.y);
+    if (!spot) continue;
+    const { x, y } = spot;
+    const away = distance(spot, place.pos);
+    if (away < near || away > far) continue;
     if (ground.standable(x, y) && !ground.onRoad((x + place.pos.x) / 2, (y + place.pos.y) / 2, 0)) return { x, y };
   }
   return null;

@@ -82,7 +82,7 @@ The game has 71 things to wear and to hold. Today a shelf with five hats would s
 - [ ] `npm run check` is green, and `docs/ARCHITECTURE.md` names `assets:cosmetics` where it explains how models and stickers are made (the document does; the whole check was not run by the builder)
 
 ## Where it stands
-**Works:** all eleven steps. `CosmeticPicture` with 50 rendered pictures (0.4 MB) and 21 drawn effects, `npm run assets:cosmetics`, the gallery page `cosmetics`, the five glasses in the overview and at the edge, the ribbons in the gallery page `effects/ribbon`, unit tests and
+**Works:** steps 1 to 8, 10 and 11; step 9 is handed on. `CosmeticPicture` with 50 rendered pictures (0.4 MB) and 21 drawn effects, `npm run assets:cosmetics`, the gallery page `cosmetics`, the five glasses in the overview and at the edge, the ribbons in the gallery page `effects/ribbon`, unit tests and
 `e2e/cosmetics.spec.ts`.
 
 **Missing:** the encounter does not hand the ribbon on yet. T-033 was still in work on another machine, so nobody wrote in its files: [T-175](T-175-tie-the-own-ribbon-around-a-friend.md) says what to do, about eight lines.

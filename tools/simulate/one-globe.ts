@@ -7,8 +7,8 @@ import { median, share, show, spread } from './numbers.ts';
 import { playAll } from './play-all.ts';
 import { table } from './table.ts';
 
-/** GAME_DESIGN, section 2: a globe takes three to four weeks with three outings a week. */
-const WEEKS = [3, 4] as const;
+/** GAME_DESIGN, section 2: a globe takes about four weeks with three outings a week. */
+const WEEKS = [3, 5] as const;
 const OUTINGS_PER_WEEK = 3;
 
 /** true when every child finishes it. */

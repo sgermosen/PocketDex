@@ -830,7 +830,7 @@ For `out` of `slab` and `loop` and for several paints. Or write your own corners
 | `mouthY` | number | height of the mouth, measured from the eyes |
 | `mouthSize` | number | half width of the mouth |
 | `mouthRoll` | number | degrees |
-| `line` | number | thickness of the mouth line, 1 = normal |
+| `line` | number | width of the mouth line, measured in half mouths; 0.14 when left out |
 | `blush` | see text | colour of the cheeks, false for none |
 | `blushX` | number | distance of the cheeks from the middle |
 | `blushY` | number | height of the cheeks, measured from the eyes |

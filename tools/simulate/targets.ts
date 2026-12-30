@@ -25,6 +25,8 @@ export interface Target {
 
 export interface Report {
   families: readonly Played[];
+  /** Families that pay and the free ones they are compared with: more of them, for at least 30 days. */
+  twins: readonly Played[];
   /** Children who go out every day until everything is free. */
   roads: readonly Played[];
   days: number;
@@ -40,7 +42,7 @@ const LITTLE_TRIES = 3;
 
 const within = (n: number, low: number, high: number): boolean => n >= low && n <= high;
 
-export function targets({ families, roads, days, globes, lostPages }: Report): Target[] {
+export function targets({ families, twins, roads, days, globes, lostPages }: Report): Target[] {
   const of = (habit: string): Played[] => families.filter((f) => f.habit === habit);
   const usual = of('three');
   const between = (measure: string, list: readonly number[], low: number, high: number): Target => ({
@@ -60,10 +62,11 @@ export function targets({ families, roads, days, globes, lostPages }: Report): T
   ];
   const [littleTries, littleMost] = [firstTry(of('little')), mostTries(of('little'))];
 
+  const all = (habit: string): Played[] => twins.filter((f) => f.habit === habit);
   const payers = Object.entries(FREE_TWIN).map(([habit, twin]) => ({
     habit,
-    met: metMore(of(habit), of(twin), 30),
-    strength: stronger(of(habit), of(DRY_TWIN), 30),
+    met: metMore(all(habit), all(twin), 30),
+    strength: stronger(all(habit), all(DRY_TWIN), 30),
   }));
   const most = (part: 'met' | 'strength') => payers.reduce((a, b) => (b[part] > a[part] ? b : a));
   const [mostMet, strongest] = [most('met'), most('strength')];

@@ -10,13 +10,15 @@ import { colours } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
 import { useTheme } from '../theme/theme.tsx';
 import { ROUND, SHADOW, SPACE, TOUCH } from '../theme/tokens.ts';
+import type { PlateRange } from './plate-width.ts';
+import { EDGE, plateWidth } from './plate-width.ts';
 
 export interface ShelfProps<T> {
   items: readonly T[];
   keyOf: (item: T) => string;
   chosen?: string | null;
-  /** Width of one plate in points. */
-  plate: number;
+  /** Width of one plate in points. A range: all side by side if that is possible, otherwise the next one always peeks in. */
+  plate: number | PlateRange;
   draw: (item: T) => React.ReactElement;
   /** What stands here, for screen readers: "Hats". */
   label?: string;
@@ -34,7 +36,7 @@ export function Shelf<T>({
   items,
   keyOf,
   chosen = null,
-  plate,
+  plate: wish,
   draw,
   label,
   role = 'radiogroup',
@@ -45,6 +47,7 @@ export function Shelf<T>({
   const [room, setRoom] = useState(0);
   const [at, setAt] = useState<'fits' | 'start' | 'middle' | 'end'>('fits');
 
+  const plate = typeof wish === 'number' ? wish : plateWidth(room, items.length, SPACE.small, wish);
   const step = plate + SPACE.small;
   const length = items.length * step - SPACE.small + 2 * EDGE;
   const furthest = Math.max(0, length - room);
@@ -77,6 +80,8 @@ export function Shelf<T>({
     >
       <FlatList
         ref={list}
+        // how wide the plates are is known only when the shelf is
+        style={typeof wish !== 'number' && room <= 0 ? styles.unknown : undefined}
         horizontal
         data={items}
         keyExtractor={keyOf}
@@ -178,8 +183,6 @@ export function Plate({
 }
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-/** From the seam of the paper to the first plate, which stands exactly below the words. */
-const EDGE = 7;
 /** Less than this is nothing that anybody would push for. */
 const MORE = 4;
 /** Room for a plate that comes up, for its tick and for its shadow. */
@@ -188,6 +191,7 @@ const clear = alpha(colours.paper, 0);
 
 const styles = StyleSheet.create({
   window: { marginHorizontal: -EDGE, marginVertical: SPACE.tiny - AIR },
+  unknown: { opacity: 0 },
   row: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: EDGE, paddingVertical: AIR },
   soft: { position: 'absolute', top: 0, bottom: 0, width: SPACE.large, pointerEvents: 'none' },
   left: { left: 0, backgroundImage: `linear-gradient(to left, ${clear}, ${colours.paper})` },

@@ -1,6 +1,6 @@
-import type { Command, CosmeticSlot, OfferDef, OfferId } from '@game/core';
+import type { Command, CosmeticDef, CosmeticSlot, OfferDef, OfferId } from '@game/core';
 import { dayKey } from '@game/core';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Screens } from '../../contracts/nav.ts';
@@ -19,11 +19,13 @@ import {
   Shelf,
   SPACE,
   Speaker,
+  say,
   toast,
+  toSay,
   useText,
   useTheme,
 } from '../../ui/index.ts';
-import { BigPicture, Chosen, KindLine, OfferPlate, Saving } from './Offer.tsx';
+import { BigPicture, Chosen, KindLine, lineOf, OfferPlate, Saving } from './Offer.tsx';
 import type { OfferState, ShelfId } from './shelves.ts';
 import { lookOf, priceOf, shelfFor, shelves, stateOf } from './shelves.ts';
 
@@ -33,12 +35,14 @@ const TABS: Record<ShelfId, IconName> = {
   garden: 'pot',
   clothes: 'outfit',
 };
-/** Wide enough for "Canasta de la panadería" in two lines. Without names a thumb and a half is enough. */
-const PLATE = { roomy: 104, low: 88 };
+/** Wide enough for "Frasco de luciérnagas" in two lines. Without names a thumb and a half is enough. */
+const PLATE = { roomy: { least: 98, most: 120 }, low: { least: 76, most: 96 } };
 /** Less than this: names of the plates and the ribbon with the title give their place to the keeper. */
 const LOW = 700;
 /** Nobody buys twice because a small finger drums: for a moment there is an answer instead of the button. */
 const BOUGHT_MS = 1_800;
+/** Two taps on "Buy" mean "Buy", not "Buy and put it on". */
+const DOUBLE_TAP_MS = 600;
 /** The podium shows the rest. */
 const NOT_ON_PODIUM: ReadonlySet<CosmeticSlot> = new Set(['trail', 'globe']);
 const WORN: ReadonlySet<CosmeticSlot> = new Set(['hat', 'outfit', 'pack']);
@@ -49,7 +53,7 @@ const WORN: ReadonlySet<CosmeticSlot> = new Set(['hat', 'outfit', 'pack']);
  */
 export function ShopScreen({ params }: { params: Screens['shop'] }) {
   const t = useText();
-  const { leftHanded } = useTheme();
+  const { leftHanded, readAloud, language } = useTheme();
   const { height, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // large letters make every phone lower
@@ -63,8 +67,9 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
 
   const [open, setOpen] = useState<ShelfId>(() => shelfFor(params));
   const [chosen, setChosen] = useState<OfferId | null>(null);
-  /** Was bought a moment ago. */
-  const [bought, setBought] = useState<OfferId | null>(null);
+  /** Was bought a moment ago. Every touch in between makes a new one, and the moment begins again. */
+  const [bought, setBought] = useState<{ id: OfferId } | null>(null);
+  const boughtAt = useRef(0);
   /** Nana Mira has seen how good it looks. */
   const [suits, setSuits] = useState(false);
   useEffect(() => {
@@ -72,6 +77,9 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
     const timer = setTimeout(() => setBought(null), BOUGHT_MS);
     return () => clearTimeout(timer);
   }, [bought]);
+
+  const hush = useRef<() => void>(undefined);
+  useEffect(() => () => hush.current?.(), []);
 
   // what the rules say changes with the player and with the day, not with every touch
   const clock = { now: services.clock.now(), tz: services.clock.tz() };
@@ -92,14 +100,23 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
   const look = thing && lookOf(thing.offer, content);
   const wears = useMemo(() => (look ? { ...equipped, [look.slot]: look.id } : equipped), [equipped, look]);
 
+  /** Where the thing is now that was just bought. */
+  const arrived = t(shelf?.id === 'garden' ? 'shop.line.inGarden' : 'shop.line.inBag');
   const turnTo = (id: ShelfId): void => {
     setOpen(id);
     setChosen(null);
     setSuits(false);
   };
-  const touch = (offer: OfferDef): void => {
+  /** For whoever listens with a screen reader, and for families who have everything read aloud. */
+  const tell = (forReader: string, aloud = forReader): void => {
+    AccessibilityInfo.announceForAccessibility(forReader);
+    if (readAloud) hush.current = say({ text: aloud, language });
+  };
+  const touch = (offer: OfferDef, state: OfferState): void => {
     setChosen(offer.id);
     setSuits(false);
+    const rest = toSay(offer.description, lineOf(state, t)?.text);
+    tell(rest, toSay(offer.name, rest));
   };
   const run = (command: Command): boolean => {
     const result = useGame.getState().run(command);
@@ -112,14 +129,33 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
   const buy = (offer: OfferDef): void => {
     if (!run({ type: 'shop.buy', offer: offer.id })) return;
     stage.cue({ cue: 'clip', key: 'keeper', clip: 'happy' });
-    if (lookOf(offer, content)) return setSuits(true);
-    setBought(offer.id);
-    AccessibilityInfo.announceForAccessibility(t(shelf?.id === 'garden' ? 'shop.line.inGarden' : 'shop.line.inBag'));
+    boughtAt.current = Date.now();
+    if (lookOf(offer, content)) {
+      // Nana Mira says the rest
+      AccessibilityInfo.announceForAccessibility(t('shop.line.yours'));
+      return setSuits(true);
+    }
+    setBought({ id: offer.id });
+    tell(arrived);
+  };
+  const putOn = ({ slot, id }: CosmeticDef): void => {
+    if (Date.now() - boughtAt.current < DOUBLE_TAP_MS) return;
+    if (!run({ type: 'wardrobe.equip', slot, id })) return;
+    stage.cue({ cue: 'clip', key: 'keeper', clip: 'happy' });
   };
 
   const next = (offer: OfferDef, state: OfferState): React.ReactNode => {
-    if (bought === offer.id)
-      return <KindLine icon="sign-check" text={t(shelf?.id === 'garden' ? 'shop.line.inGarden' : 'shop.line.inBag')} />;
+    if (bought?.id === offer.id)
+      return (
+        <View
+          onStartShouldSetResponderCapture={() => {
+            setBought({ id: offer.id });
+            return false;
+          }}
+        >
+          <KindLine icon="sign-check" text={arrived} low={low} />
+        </View>
+      );
     if (state.is === 'open')
       return (
         <Button
@@ -127,15 +163,19 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
           hint={offer.name}
           size={low ? 'normal' : 'big'}
           wide
-          price={{ text: t.number(priceOf(offer)), icon: 'buttons' }}
+          price={{
+            text: t.number(priceOf(offer)),
+            icon: 'buttons',
+            said: t('common.count.buttons', { count: priceOf(offer) }),
+          }}
           onPress={() => buy(offer)}
           testID="buy"
         />
       );
-    if (state.is === 'saving') return <Saving offer={offer} missing={state.missing} low={low} />;
-    if (state.is === 'asleep')
-      return <KindLine icon="sign-lock" text={t('shop.line.asleep', { level: state.level })} />;
-    if (state.is === 'enough') return <KindLine icon="moon" text={t('common.error.dailyCap')} />;
+    const line = lineOf(state, t);
+    if (state.is === 'saving' && line)
+      return <Saving offer={offer} missing={state.missing} text={line.text} low={low} />;
+    if (line) return <KindLine {...line} low={low} />;
     if (look && equipped[look.slot] !== look.id)
       return (
         <Button
@@ -144,10 +184,7 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
           icon={`slot-${look.slot}`}
           size={low ? 'normal' : 'big'}
           wide
-          onPress={() => {
-            if (!run({ type: 'wardrobe.equip', slot: look.slot, id: look.id })) return;
-            stage.cue({ cue: 'clip', key: 'keeper', clip: 'happy' });
-          }}
+          onPress={() => putOn(look)}
           testID="put-on"
         />
       );
@@ -162,19 +199,23 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
           testID="to-garden"
         />
       );
-    return <KindLine icon="sign-check" text={t('shop.line.yours')} />;
+    return <KindLine icon="sign-check" text={t('shop.line.yours')} low={low} />;
   };
 
   const speaks = !thing || suits;
-  const card = thing ? <Chosen offer={thing.offer} low={low} /> : null;
+  /** What the podium cannot show lies beside it. */
+  const beside = look && (noPicture || NOT_ON_PODIUM.has(look.slot));
+  const card = thing ? <Chosen offer={thing.offer} low={low} pictured={!beside} /> : null;
   /** On a small phone the card takes the place of the title, so that the keeper can still be seen. */
   const above = low && card !== null;
   const nana = speaks && shelf && (
     <Speaker
       who="nana"
       face="happy"
-      size={above ? 52 : 72}
-      text={t(suits ? 'shop.nana.suitsYou' : `shop.nana.${shelf.id}`)}
+      size={above ? 52 : low ? 60 : 72}
+      text={t(
+        !suits ? `shop.nana.${shelf.id}` : look && !WORN.has(look.slot) ? 'shop.nana.lovely' : 'shop.nana.suitsYou',
+      )}
     />
   );
   const bigSize = low ? 92 : 116;
@@ -224,7 +265,7 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
                     state={state}
                     selected={offer.id === chosen}
                     low={low}
-                    onPress={() => touch(offer)}
+                    onPress={() => touch(offer, state)}
                   />
                 )}
                 testID="shelf"
@@ -241,7 +282,7 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
       }
       testID="shop"
     >
-      {look && !noPicture && NOT_ON_PODIUM.has(look.slot) ? (
+      {look && beside && !noPicture ? (
         <View style={[styles.big, leftHanded ? styles.left : styles.right]} pointerEvents="none">
           <BigPicture look={look} size={bigSize} />
         </View>
@@ -253,7 +294,7 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
 const styles = StyleSheet.create({
   above: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.small },
   beside: { flex: 1 },
-  card: { flex: 1, padding: SPACE.medium },
+  card: { flex: 1, paddingVertical: SPACE.small, paddingHorizontal: SPACE.medium },
   counter: { gap: SPACE.small },
   counterLow: { paddingVertical: SPACE.medium, gap: SPACE.tiny },
   instead: { flexDirection: 'row', alignItems: 'center', gap: SPACE.normal },

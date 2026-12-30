@@ -70,4 +70,7 @@ Begun on 30 December by [2026-12-30 a](../docs/journal/2026-12-30-a.md).
   (ladderador, branchive, discolander, tiptoegether, tock).
 - **Step 6: looked at in the encounter itself, and no colour has to change.** On the flat colour of their own globe (`npx tsx tools/contact-sheet.ts own.png --ground own --size 60 --columns 23`) Fridgerald, Drawlrus, Boalero, Shadoggy, Shineanigan, Elephands and Squelchior seem to drown. In the
   scene everybody stands in a warm clearing with a shadow, and the two shadow puppets have a light edge: all of them stand out at first sight, on the smallest phone too.
-- **Next:** step 5 (faces and tone), step 7 (the list for the journal), then the second pair of eyes that sees the sheet with `--nameless`.
+- **Step 5: done.** All 368 faces were looked at in sheets of 230 points, and thirty of them large. Fourteen were changed (the list is in the journal, [2026-12-30 a](../docs/journal/2026-12-30-a.md), "Faces"). Six of them had a mouth like an ink blot, because the reference said "1 = normal" for `line`, where
+  0.14 is normal. The reference is right now, and the checker refuses such numbers (`packages/creature-factory/src/check/names.ts`).
+- **Step 7: the list stands in the journal** under "Faces" and "Likeness".
+- **Next:** the second pair of eyes that sees the sheets with `--nameless` and is asked "who does this remind you of?".

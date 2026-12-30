@@ -1,11 +1,11 @@
 /** Where somebody appears who comes to the player: walk-by creatures, guests of the trail, walk-by wells. */
 
 import type { Vec2 } from '@game/core';
-import { distance, Rng } from '@game/core';
+import { BALANCE, distance, Rng } from '@game/core';
 import { hypot } from '../geometry/lines.ts';
 import type { GlobeMap } from '../types.ts';
 import type { Ground } from './ground.ts';
-import { groundOf, ROAD_HALF_M } from './ground.ts';
+import { groundOf, ROAD_HALF_M, SIDEWALK_M } from './ground.ts';
 import { placesNear } from './places.ts';
 
 const NEAR_M = 12;
@@ -13,10 +13,28 @@ const FAR_M = 28;
 const TRIES = 48;
 /** Two figures closer than this would stand inside each other. */
 const APART_M = 7;
-const SIDEWALK_M = 1.8;
 const FORBIDDEN = 100;
+/** Somebody else stands there already. */
+const CROWDED = FORBIDDEN / 2;
 
-/** 12-28 m from the player on walkable ground, on this side of a major road. The same seed finds the same place. */
+/**
+ * First close by, then a longer way for whoever is squeezed in by houses or water, or stands in a garden. Only far away from
+ * every street and park, on the beach or in the middle of a field, somebody comes to where the family already is.
+ */
+const SEARCHES: ReadonlyArray<readonly [farM: number, tries: number, anywhere: boolean]> = [
+  [FAR_M, TRIES, false],
+  // still close enough to say hello from here
+  [BALANCE.reach.interactM, TRIES * 2, false],
+  [FAR_M * 2.5, TRIES * 3, false],
+  [FAR_M, TRIES, true],
+];
+
+interface Found {
+  pos: Vec2;
+  cost: number;
+}
+
+/** 12-28 m from the player on public ground, on this side of a major road. The same seed finds the same place. */
 export const personalPlace = (map: GlobeMap, player: Vec2, placeSeed: number): Vec2 =>
   placeAround(map, player, placeSeed, []);
 
@@ -24,11 +42,13 @@ export const personalPlace = (map: GlobeMap, player: Vec2, placeSeed: number): V
 export function placeAround(map: GlobeMap, player: Vec2, placeSeed: number, taken: readonly Vec2[]): Vec2 {
   const ground = groundOf(map);
   const rng = new Rng(placeSeed);
-  const close = bestAround(ground, player, rng, taken, NEAR_M, FAR_M, TRIES);
-  if (close) return close;
-  // squeezed in by houses or water, or outside the globe: a longer way, but still no dangerous road
-  const wide = bestAround(ground, player, rng, taken, NEAR_M, FAR_M * 2.5, TRIES * 3);
-  if (wide) return wide;
+  let best: Found | null = null;
+  for (const [far, tries, anywhere] of SEARCHES) {
+    const found = bestAround(ground, player, rng, taken, far, tries, anywhere);
+    if (found && found.cost < CROWDED) return found.pos;
+    if (found && found.cost < (best?.cost ?? FORBIDDEN)) best = found;
+  }
+  if (best) return best.pos;
   const known = placesNear(map, player, 2 * map.radiusM + hypot(player.x, player.y));
   return (known.find((p) => !ground.crossesMajor(player.x, player.y, p.pos.x, p.pos.y)) ?? known[0])?.pos ?? player;
 }
@@ -38,36 +58,34 @@ function bestAround(
   player: Vec2,
   rng: Rng,
   taken: readonly Vec2[],
-  near: number,
   far: number,
   tries: number,
-): Vec2 | null {
-  let best: Vec2 | null = null;
+  anywhere: boolean,
+): Found | null {
+  let best: Found | null = null;
   let lowest = FORBIDDEN;
   for (let i = 0; i < tries; i++) {
     const angle = rng.next() * Math.PI * 2;
-    const d = rng.range(near + 1, far - 1);
+    const d = rng.range(NEAR_M + 1, far - 1);
     const whim = rng.next() * 2;
     const [x, y] = [player.x + Math.cos(angle) * d, player.y + Math.sin(angle) * d];
-    for (const c of [
-      toPublicGround(ground, x, y),
-      { x, y, cost: ground.openLand || ground.parks.inside(x, y) ? 1 : 6 },
-    ]) {
+    const green = ground.openLand || ground.parks.inside(x, y);
+    for (const c of [toPublicGround(ground, x, y), green || anywhere ? { x, y, cost: green ? 1 : 6 } : null]) {
       if (!c) continue;
       const away = hypot(c.x - player.x, c.y - player.y);
-      if (away < near || away > far || c.cost + whim >= lowest || !ground.standable(c.x, c.y)) continue;
+      if (away < NEAR_M || away > far || c.cost + whim >= lowest || !ground.standable(c.x, c.y)) continue;
       const cost =
-        c.cost + whim + wayCost(ground, player, c) + (taken.some((t) => distance(t, c) < APART_M) ? FORBIDDEN / 2 : 0);
+        c.cost + whim + wayCost(ground, player, c) + (taken.some((t) => distance(t, c) < APART_M) ? CROWDED : 0);
       if (cost >= lowest) continue;
       lowest = cost;
-      best = { x: c.x, y: c.y };
+      best = { pos: { x: c.x, y: c.y }, cost };
     }
   }
   return best;
 }
 
 /** The closest point on a footpath or beside a street. */
-function toPublicGround(ground: Ground, x: number, y: number): (Vec2 & { cost: number }) | null {
+export function toPublicGround(ground: Ground, x: number, y: number): (Vec2 & { cost: number }) | null {
   const road = ground.nearestRoad(x, y, 14, (c) => c !== 'major');
   if (!road) return null;
   if (road.c === 'path') return { x: road.x, y: road.y, cost: 0 };
@@ -81,9 +99,12 @@ function wayCost(ground: Ground, from: Vec2, to: Vec2): number {
   const steps = Math.ceil(distance(from, to) / 2.5);
   let cost = 0;
   let blocked = false;
+  // whoever is just crossing a big road may go on to both of its sides
+  let crossing = ground.onRoad(from.x, from.y, -0.5, (c) => c === 'major');
   for (let i = 1; i < steps; i++) {
     const [x, y] = [from.x + ((to.x - from.x) * i) / steps, from.y + ((to.y - from.y) * i) / steps];
-    if (ground.onRoad(x, y, -0.5, (c) => c === 'major')) return FORBIDDEN;
+    if (!ground.onRoad(x, y, -0.5, (c) => c === 'major')) crossing = false;
+    else if (!crossing) return FORBIDDEN;
     if (!cost && ground.onRoad(x, y, -0.5, (c) => c === 'street')) cost = 1.5;
     blocked ||= !ground.walkable(x, y) && hypot(x, y) < ground.radiusM;
   }

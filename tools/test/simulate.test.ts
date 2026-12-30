@@ -52,8 +52,10 @@ function report(
       change?.(c.diary);
       return c;
     });
+  const families = HABITS.flatMap((h) => group(h.id, changes[h.id]));
   return {
-    families: HABITS.flatMap((h) => group(h.id, changes[h.id])),
+    families,
+    twins: families,
     roads: LONG_ROADS.flatMap((h) => group(h.id, changes.roads)),
     days: 30,
     globes: ['one', 'two'],

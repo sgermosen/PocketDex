@@ -167,14 +167,22 @@ export const isWater = (tags: Tags): boolean =>
   tags.intermittent !== 'yes' &&
   !isUnderground(tags);
 
+/** Narrower water gets lost when a phone puts its map together, and then nobody keeps a distance to it. */
+const NARROWEST_STREAM_M = 5;
 /** Usual width in metres of water that is only drawn as a line. */
-export const STREAMS = { river: 14, canal: 10, stream: 3, ditch: 3, drain: 3 } as const;
+export const STREAMS = {
+  river: 14,
+  canal: 10,
+  stream: NARROWEST_STREAM_M,
+  ditch: NARROWEST_STREAM_M,
+  drain: NARROWEST_STREAM_M,
+} as const;
 
 export function streamWidth(tags: Tags): number | undefined {
   const usual = STREAMS[tags.waterway as keyof typeof STREAMS];
   if (!usual || isUnderground(tags) || tags.intermittent === 'yes') return undefined;
   const known = Number.parseFloat(tags.width ?? '');
-  return known >= 1 && known <= 300 ? Math.max(3, known) : usual;
+  return known >= 1 && known <= 300 ? Math.max(NARROWEST_STREAM_M, known) : usual;
 }
 
 export const isBuilding = (tags: Tags): boolean =>

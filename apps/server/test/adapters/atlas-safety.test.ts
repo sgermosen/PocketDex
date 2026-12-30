@@ -274,7 +274,8 @@ describe('water', () => {
     expect(round!.length / 2).toBeGreaterThan(7);
     expect(Math.abs(filledArea(round!) / (Math.PI * 36) - 1)).toBeLessThan(0.2);
     expect(covers([ditch!], 1150, 1400)).toBe(true);
-    expect(filledArea(ditch!)).toBeGreaterThan(500 * 2);
+    // the phones lose narrower bands when they put their map together
+    expect(filledArea(ditch!)).toBeGreaterThan(500 * 4.5);
   });
 
   it('moves a place from the edge of a pond to the path', async () => {
