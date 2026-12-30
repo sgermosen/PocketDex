@@ -1,17 +1,22 @@
 /** One friend in the garden: stands there, walks in, climbs out of a dream pot, or says goodbye. */
+
+import { ViroNode } from '@reactvision/react-viro';
 import { useEffect, useRef, useState } from 'react';
+import type { AssetSource } from '../../contracts/services.ts';
 import type { StageCreature } from '../../contracts/stage.ts';
 import { speciesOf } from '../actors/Creature.tsx';
 import { castMember } from '../actors/cast.ts';
 import { Figure } from '../actors/Figure.tsx';
 import type { Pose2 } from '../actors/pilot.ts';
-import { burst } from '../effects/Effects.tsx';
+import { burst, Particles } from '../effects/Effects.tsx';
+import type { Layer } from '../effects/recipes.ts';
 import { TRUE_COLOURS } from '../effects/recipes.ts';
 import { useModel } from '../files/models.ts';
 import { loop } from '../loop.ts';
 import { pop, smooth } from '../math.ts';
 import { createRamp, createTimeline } from '../timeline.ts';
 import type { Guest } from './garden-guests.ts';
+import type { Point } from './garden-places.ts';
 import { POT } from './garden-places.ts';
 import { stageHeight } from './sizes.ts';
 
@@ -33,6 +38,21 @@ export interface Placed extends Guest {
 
 /** The light of true colours, without the Mist: nobody was ever sad in a dream pot. */
 const HATCH = TRUE_COLOURS.filter(({ sprite }) => sprite !== 'puff');
+/** Letters rise from whoever sleeps: also a child who cannot read sees at once what is going on here. */
+const DREAM: Layer = {
+  sprite: 'zed',
+  colors: ['#ffffff', '#e6ddff'],
+  count: 3,
+  over: 3.6,
+  life: [2.8, 2.8],
+  size: [0.13, 0.28],
+  room: [0.04, 0.01, 0.02],
+  height: 0.95,
+  speed: [
+    [0.06, 0.18, 0],
+    [0.11, 0.23, 0.02],
+  ],
+};
 /** A model that never comes must not keep anybody invisible. */
 const PATIENCE_S = 12;
 const SMALLEST = 0.001;
@@ -40,10 +60,14 @@ const SMALLEST = 0.001;
 export function GardenFriend({
   guest: { friend, comes, leaves, home, from, gate, waits },
   sleeps,
+  letter,
   onGone,
 }: {
   guest: Placed;
-  sleeps: boolean;
+  /** Where it sleeps. null = it is awake. */
+  sleeps: Point | null;
+  /** The picture of a "z". */
+  letter: AssetSource | undefined;
   onGone(uid: string): void;
 }) {
   const { uid, speciesId, prismatic, size } = friend;
@@ -53,14 +77,14 @@ export function GardenFriend({
   const onThePhone = useModel(speciesId) !== null;
   const [seen] = useState(() => createRamp(0));
   const [show] = useState(createTimeline);
-  const [out, setOut] = useState(!from);
+  const [here, setHere] = useState(false);
   const shown = useRef(false);
 
   const appear = (): void => {
     if (shown.current) return;
     shown.current = true;
     seen.go(1, hatches ? 0.55 : waits ? 0.15 : 0.5);
-    setOut(true);
+    setHere(true);
     if (!hatches) return;
     const tint = speciesOf(speciesId)?.tint;
     burst({ recipe: HATCH, at: [home.x, POT.rim, home.z], height: height * 0.9, ...(tint ? { tint } : {}) });
@@ -98,17 +122,24 @@ export function GardenFriend({
   }, [uid, leaves, gate, seen, show, onGone]);
 
   return (
-    <Figure
-      creature={creature}
-      height={height}
-      at={leaves && gate ? gate : out ? home : (from ?? home)}
-      {...(from ? { from } : {})}
-      {...(hatches ? { ground: (x, z) => POT.earth * smooth(0.52, 0.16, Math.hypot(x - home.x, z - home.z)) } : {})}
-      {...(leaves ? { tap: null } : {})}
-      clip={sleeps ? 'sleep' : 'idle'}
-      grow={() => Math.max(SMALLEST, hatches ? pop(seen.value) : seen.value)}
-      waits={waits}
-      onReady={() => latest.current()}
-    />
+    <>
+      {here && sleeps && letter ? (
+        <ViroNode position={[sleeps.x + 0.08, 0, sleeps.z]}>
+          <Particles layer={DREAM} file={letter} height={height} grow={1} endless />
+        </ViroNode>
+      ) : null}
+      <Figure
+        creature={creature}
+        height={height}
+        at={leaves && gate ? gate : here ? home : (from ?? home)}
+        {...(from ? { from } : {})}
+        {...(hatches ? { ground: (x, z) => POT.earth * smooth(0.52, 0.16, Math.hypot(x - home.x, z - home.z)) } : {})}
+        {...(leaves ? { tap: null } : {})}
+        clip={sleeps ? 'sleep' : 'idle'}
+        grow={() => Math.max(SMALLEST, hatches ? pop(seen.value) : seen.value)}
+        waits={waits}
+        onReady={() => latest.current()}
+      />
+    </>
   );
 }

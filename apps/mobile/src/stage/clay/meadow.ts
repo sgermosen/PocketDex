@@ -10,7 +10,6 @@ import { blend, modeller, soften, toLinear } from './kit.ts';
 const GROUND = { radius: 13, flat: 6 };
 /** An egg that points to the viewer: behind us the lawn simply goes on. */
 const LAWN = { x: 0, z: -0.6, wide: 3.3, back: 3.4, front: 10 };
-const GRASS = '#a4cf5f';
 
 type Height = (x: number, z: number) => number;
 type Dice = () => number;
@@ -19,11 +18,11 @@ const mixLinear = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1]
 const fromMiddle = (x: number, z: number): number =>
   Math.hypot((x - LAWN.x) / (LAWN.wide + Math.max(0, z) * 0.7), (z - LAWN.z) / (z < LAWN.z ? LAWN.back : LAWN.front));
 
-export function meadow(theme: RealmTheme): Modeller {
+export function meadow(theme: RealmTheme, grass: string): Modeller {
   const height = bumps(GROUND);
   const dice = seeded('garden');
   const kit = modeller();
-  lawn(kit, theme, height);
+  lawn(kit, theme, mixHex(grass, theme.ground, 0.18), height);
   path(kit, theme, height, dice);
   hem(kit, theme, height, dice);
   daisies(kit, height, dice);
@@ -31,9 +30,8 @@ export function meadow(theme: RealmTheme): Modeller {
   return kit;
 }
 
-function lawn(kit: Modeller, theme: RealmTheme, height: Height): void {
+function lawn(kit: Modeller, theme: RealmTheme, grass: string, height: Height): void {
   const [ground, other] = [toLinear(theme.ground), toLinear(theme.groundAlt)];
-  const grass = mixHex(GRASS, theme.ground, 0.18);
   const [light, deep] = [toLinear(mixHex(grass, '#fff2b0', 0.25)), toLinear(mixHex(grass, '#4c9a58', 0.34))];
   kit.land(
     GROUND.radius,

@@ -1,0 +1,132 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/tools/test/towns.test.ts b/tools/test/towns.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..52fb72ac8194df60611c1ad6ac9cd186c57e8e49
+--- /dev/null
++++ b/tools/test/towns.test.ts
+@@ -0,0 +1,123 @@
++import { describe, expect, it } from 'vitest';
++import { chosen, lines, places } from '../towns.mjs';
++
++interface Place {
++  id: number;
++  name: string;
++  country: string;
++  kind: string;
++  people: number;
++  lat: number;
++  lng: number;
++}
++
++const varint = (value: number): number[] =>
++  value < 128 ? [value] : [(value % 128) + 128, ...varint(Math.floor(value / 128))];
++const signed = (value: number) => varint(value < 0 ? -2 * value - 1 : 2 * value);
++const text = (field: number, value: string) => {
++  const bytes = [...new TextEncoder().encode(value)];
++  return [...varint(field * 8 + 2), ...varint(bytes.length), ...bytes];
++};
++
++/** Writes the file of the package: every position is the difference to the one before. */
++function packed(all: Partial<Place>[]): Uint8Array {
++  let before = { lat: 0, lng: 0 };
++  return new Uint8Array(
++    all.flatMap(({ id = 1, name = '', country = '', kind = 'PPL', people = 0, lat = 0, lng = 0 }) => {
++      const here = { lat: Math.round(lat * 100_000), lng: Math.round(lng * 100_000) };
++      const record = [
++        ...[8, ...signed(id)],
++        ...text(2, name),
++        ...text(3, country),
++        ...text(7, kind),
++        ...(people ? [72, ...varint(people)] : []),
++        ...[80, ...signed(here.lng - before.lng)],
++        ...[88, ...signed(here.lat - before.lat)],
++      ];
++      before = here;
++      return [...varint(record.length), ...record];
++    }),
++  );
++}
++
++let last = 0;
++const place = (country: string, name: string, people: number, more: Partial<Place> = {}): Place => {
++  last += 1;
++  return { id: last, name, country, kind: 'PPL', people, lat: last, lng: 0, ...more };
++};
++const NONE = {};
++const names = (all: Place[]) => chosen(all, NONE).map(({ name }) => name);
++/** The rows of the places, without the head of the file. */
++const rows = (all: Place[], table: Record<string, string> = NONE) => {
++  const file = lines(chosen(all, table));
++  return file.slice(file.indexOf('') + 1);
++};
++
++describe('reading the package', () => {
++  it('finds name, country, kind, people and position of every place', () => {
++    const madrid = { id: 3117735, name: 'Madrid', country: 'ES', kind: 'PPLC', people: 3255944, lat: 40.4165, lng: -3.70256 };
++    const sydney = { id: 2147714, name: 'Sydney', country: 'AU', kind: 'PPLA', people: 4627345, lat: -33.86785, lng: 151.20732 };
++    const lanus = { id: 3431239, name: 'Lanús', country: 'AR', kind: 'PPLA2', people: 0, lat: -34.70252, lng: -58.3955 };
++    expect(places(packed([madrid, sydney, lanus]))).toEqual([madrid, sydney, lanus]);
++  });
++  it('understands numbers that do not fit into 32 bits', () => {
++    expect(places(packed([{ id: 3_000_000_000 }]))[0]?.id).toBe(3_000_000_000);
++  });
++  it('says so when the file ends too early, and does not go on for ever', () => {
++    expect(() => places(packed([{ name: 'Madrid' }]).slice(0, -1))).toThrow('ends in the middle of a place');
++  });
++});
++
++describe('choosing', () => {
++  /** So many larger places that nobody gets in only because a country is small. */
++  const full = Array.from({ length: 300 }, (_, i) => place('MX', `Pueblo ${i}`, 6000));
++
++  it('takes 5,000 people and more, the largest first', () => {
++    const all = [...full, place('MX', 'Chico', 4999), place('MX', 'Justo', 5000), place('MX', 'Grande', 9000)];
++    expect(names(all)).toEqual(['Grande', ...full.map(({ name }) => name), 'Justo']);
++  });
++  it('takes 300 places of every country, however small they are', () => {
++    expect(names([...full, place('SM', 'San Marino', 4500), place('MX', 'Chico', 4999)])).toEqual([
++      ...full.map(({ name }) => name),
++      'San Marino',
++    ]);
++  });
++  it('takes capitals and seats whose number of people nobody knows', () => {
++    const unknown = ['PPLC', 'PPLA', 'PPLA2', 'PPLA3', 'PPL'].map((kind) => place('GB', kind, 0, { kind }));
++    expect(names([...full, ...unknown])).toEqual([...full.map(({ name }) => name), 'PPLC', 'PPLA', 'PPLA2']);
++  });
++  it('takes the seats of small districts where people speak Spanish', () => {
++    expect(names([place('PE', 'Tarapoto', 0, { kind: 'PPLA3' }), place('GB', 'Rowlstone', 0, { kind: 'PPLA3' })])).toEqual([
++      'Tarapoto',
++    ]);
++  });
++  it('leaves out what is no town at all', () => {
++    expect(names([place('IR', 'A bank', 787_878, { id: 10630176 }), place('IR', 'Karaj', 1_448_075)])).toEqual(['Karaj']);
++  });
++  it('takes a town only once that was entered twice, and keeps the larger one', () => {
++    const [large, small, far] = [
++      place('MX', 'San Pedro Garza García', 122_659, { lat: 25.6572, lng: -100.4024 }),
++      place('MX', 'San Pedro Garza Garcia', 121_977, { lat: 25.6604, lng: -100.4038 }),
++      place('MX', 'San Pedro Garza Garcia', 7000, { lat: 25.76, lng: -100.4038 }),
++    ];
++    expect(chosen([small, large, far], NONE).map(({ id }) => id)).toEqual([large.id, far.id]);
++  });
++});
++
++describe('names', () => {
++  it('shows the name that people use and keeps the others, also the one of GeoNames', () => {
++    const table = { DE: 'Munich > München; Köln = Cologne, Colonia', US: 'Washington, D.C. = Washington DC' };
++    const all = [
++      place('DE', 'Munich', 1_260_391),
++      place('DE', 'Köln', 963_395),
++      place('US', 'Washington, D.C.', 601_723),
++      place('AT', 'Munich', 5000),
++    ];
++    expect(rows(all, table).map((row) => row.replace(/\|[\d.|-]+/, ' '))).toEqual([
++      'München DEMunich',
++      'Köln DECologne;Colonia',
++      'Washington, D.C. USWashington DC',
++      'Munich AT',
++    ]);
++  });
++});

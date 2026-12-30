@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { usePanGesture } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
@@ -16,6 +16,7 @@ import { useStore } from 'zustand';
 import { services } from '../../services/index.ts';
 import { useStageApi } from '../../stage/index.ts';
 import { colours, Icon, Ink, SHADOW, useText, useTheme, Words } from '../../ui/index.ts';
+import { breathing } from '../breathing.ts';
 import { PaperLantern } from '../drawings/PaperLantern.tsx';
 import type { BreathInput, Breaths } from '../models/big-breaths.ts';
 import { breathAt } from '../models/big-breaths.ts';
@@ -43,12 +44,10 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
   const steps = useStore(store, ({ game }) => game.steps);
   const waits = useStore(store, ({ phase }) => phase === 'waits');
 
-  const { middle, hands, scale, height, width } = room;
-  const small = Math.max(86, height * 0.14);
-  const large = Math.min(width / 2 - 14, Math.max(116, height * 0.2));
-  const padSize = Math.round(124 * scale);
-  const pad: Spot = { x: middle.x, y: hands.bottom - padSize / 2 };
-  const more = Math.max(1, scale);
+  const { middle } = room;
+  const { pad, padSize, lights, small, large, tag, out } = useMemo(() => breathing(room), [room]);
+  /** Letters and arrows grow on a tablet, too. */
+  const more = Math.max(1, room.scale);
 
   const held = useSharedValue(0);
   const finger = useSharedValue<Spot>(pad);
@@ -125,9 +124,7 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
     opacity: 0.25 + right.value * (0.35 + wide(clock.value) * 0.4),
     transform: [{ scale: radius(clock.value) / large }],
   }));
-  const tag = useAnimatedStyle(() => ({
-    transform: [{ translateY: middle.y + radius(clock.value) - (TAG * more) / 2 }],
-  }));
+  const hangs = useAnimatedStyle(() => ({ transform: [{ translateY: middle.y + radius(clock.value) + out - tag }] }));
   const press = useDerivedValue<number>(() =>
     withTiming(breathAt(clock.value, length, inward).inhaling ? 1 : 0, { duration: 220 }),
   );
@@ -145,8 +142,8 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
         <Animated.View style={[styles.lantern, around, globe]}>
           <PaperLantern size={lantern} />
         </Animated.View>
-        <Animated.View style={[styles.tagPlace, tag]}>
-          <View style={[styles.tag, { height: TAG * more, paddingHorizontal: 14 * more }]}>
+        <Animated.View style={[styles.tagPlace, hangs]}>
+          <View style={[styles.tag, { height: tag, paddingHorizontal: 14 * more }]}>
             <Icon name={inhaling ? 'sign-up' : 'sign-down'} size={20 * more} color={colours.honeyDeep} />
             <Ink value={colours.ink}>
               <Words kind="strong" lines={1} style={{ fontSize: 17 * more, lineHeight: 23 * more }}>
@@ -158,9 +155,9 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
       </View>
       <Lights
         at={pad}
-        radius={padSize / 2 + 22 * more}
+        radius={lights.radius}
         lit={Array.from({ length: steps }, (_, i) => (done[i] ?? 0) > 0)}
-        size={18 * more}
+        size={lights.size}
       />
       <View
         style={{
@@ -267,7 +264,6 @@ function Puff({ turn, at, clock, held, breath: { length, inward, large, calm } }
   return <Animated.View style={[styles.puff, { width: size, height: size, borderRadius: size / 2 }, style]} />;
 }
 
-const TAG = 42;
 const styles = StyleSheet.create({
   lantern: { position: 'absolute' },
   glow: {

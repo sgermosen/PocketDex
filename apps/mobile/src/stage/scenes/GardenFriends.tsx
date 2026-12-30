@@ -1,14 +1,11 @@
 /** Everybody who lives in the garden, and what they do all day. The ideas come from garden-life.ts, here they are carried out. */
 import type { Creature, Pot } from '@game/core';
-import { ViroNode } from '@reactvision/react-viro';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { speciesOf } from '../actors/Creature.tsx';
 import { castMember } from '../actors/cast.ts';
 import { cameraNow } from '../camera/now.ts';
 import { director } from '../director.ts';
-import { Particles } from '../effects/Effects.tsx';
-import type { Layer } from '../effects/recipes.ts';
 import { useSprites } from '../look/sprite-materials.ts';
 import { loop } from '../loop.ts';
 import { seeded } from '../math.ts';
@@ -28,20 +25,6 @@ import type { Daytime } from './use-daytime.ts';
 const FIRST_ONES = 6;
 /** So long a new friend stands in its pot, and everybody can see where it came from. */
 const HATCHED_S = 5;
-const DREAM: Layer = {
-  sprite: 'zed',
-  colors: ['#ffffff', '#e6ddff'],
-  count: 3,
-  over: 3.3,
-  life: [2.6, 2.6],
-  size: [0.09, 0.2],
-  room: [0.04, 0.01, 0.02],
-  height: 0.92,
-  speed: [
-    [0.05, 0.17, 0],
-    [0.1, 0.21, 0.02],
-  ],
-};
 
 interface Props {
   friends: readonly Creature[];
@@ -105,7 +88,7 @@ export function GardenFriends({ friends, buddy, pots, garden, time, watched }: P
     });
   });
   const [asleep, setAsleep] = useState<readonly string[]>(() => life.asleep);
-  const sprites = useSprites(['zed']);
+  const letter = useSprites(['zed'])?.zed;
   // nobody behind the curtain waits for the others: their files are asked for when it opens
   const [opened, setOpened] = useState(false);
   const isOpen = useStore(director.store, ({ phase }) => phase === 'opening' || phase === 'open');
@@ -167,30 +150,18 @@ export function GardenFriends({ friends, buddy, pots, garden, time, watched }: P
     });
   }, [life, opened]);
 
-  return (
-    <>
-      {guests
-        .filter(({ waits }) => waits || opened)
-        .map((guest) => (
-          <GardenFriend
-            key={guest.friend.uid}
-            guest={guest}
-            sleeps={!guest.leaves && asleep.includes(guest.friend.uid)}
-            onGone={(gone) => setGuests((all) => all.filter(({ friend }) => friend.uid !== gone))}
-          />
-        ))}
-      {sprites
-        ? guests
-            .filter(({ friend, leaves }) => !leaves && asleep.includes(friend.uid))
-            .map(({ friend, home }) => {
-              const { x, z } = life.where(friend.uid) ?? home;
-              return (
-                <ViroNode key={`dream-${friend.uid}`} position={[x + 0.08, 0, z]}>
-                  <Particles layer={DREAM} file={sprites.zed!} height={friendHeight(friend)} grow={1} endless />
-                </ViroNode>
-              );
-            })
-        : null}
-    </>
-  );
+  return guests
+    .filter(({ waits }) => waits || opened)
+    .map((guest) => {
+      const { uid } = guest.friend;
+      return (
+        <GardenFriend
+          key={uid}
+          guest={guest}
+          sleeps={!guest.leaves && asleep.includes(uid) ? (life.where(uid) ?? guest.home) : null}
+          letter={letter}
+          onGone={(gone) => setGuests((all) => all.filter(({ friend }) => friend.uid !== gone))}
+        />
+      );
+    });
 }

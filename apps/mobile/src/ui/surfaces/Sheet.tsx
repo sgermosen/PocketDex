@@ -33,7 +33,7 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { covered, typing } = useRoomToType();
-  const most = height - insets.top - SPACE.large - covered;
+  const most = height - insets.top - (covered ? covered + SPACE.small : SPACE.large);
   /** Distance of the upper edge from its open place. */
   const away = useSharedValue(height);
   const own = useSharedValue(most);

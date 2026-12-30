@@ -18,11 +18,11 @@ import {
   ScreenHeader,
   SoftEdges,
   SPACE,
+  Speaker,
   TOUCH_BIG,
   useEdges,
   useText,
   useTheme,
-  Wick,
   Words,
 } from '../../ui/index.ts';
 import { ButtonCard } from './ButtonCard.tsx';
@@ -129,10 +129,7 @@ export function QuestsScreen() {
             {cards(board.pair)}
             {board.finished ? (
               <Animated.View ref={guide.card(FINISHED)} layout={GLIDE} style={styles.finished}>
-                <Wick size={64} />
-                <Words kind="strong" style={styles.words}>
-                  {t('quests.allDone')}
-                </Words>
+                <Speaker face="happy" text={t('quests.allDone')} />
               </Animated.View>
             ) : null}
             {board.family.length ? (
@@ -197,6 +194,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: SPACE.small,
   },
-  finished: { flexDirection: 'row', alignItems: 'center', gap: SPACE.normal, padding: SPACE.medium },
-  words: { flex: 1 },
+  finished: { marginVertical: SPACE.small },
 });

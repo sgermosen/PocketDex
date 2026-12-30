@@ -91,22 +91,22 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 - Do not send a mail when a grown-up answers, accepts or ends something
 
 ## Done when
-- [ ] Release checklist 6.1, 6.2 and 6.4 are played by tests for friends and gifts
-- [ ] The tests are green on the embedded database and on a real PostgreSQL
+- [x] Release checklist 6.1, 6.2 and 6.4 are played by tests for friends and gifts
+- [x] The tests are green on the embedded database and on a real PostgreSQL
 - [ ] A second agent has read the locks and the order of the checks
-- [ ] `GET /v1/me` counts open questions, and the export shows friends, gifts and questions
+- [x] `GET /v1/me` counts open questions, and the export shows friends, gifts and questions
 - [ ] `npm run check` is green and the documents of step 10 say what the code does
 
 ## Where it stands
-**Works:** all ten steps are written. `test/friends/` (56 tests) and `leaving` (20) are green in memory and on a real PostgreSQL (30 December).
-**Missing:** reading the locks once more as an attacker, the pictures of the edge cases below, `npm run check`. **Next step:** `npx vitest run --project server friends/ leaving jobs http` and `npm run typecheck`, then somebody else attacks the task (box 3).
+**Works:** all ten steps. On 30 December `friends/ leaving jobs http` (133 tests) were green in memory and on a real PostgreSQL, and so was `ROUNDS=300 ... friends/storm` (3,000 requests at random, ten at the same moment).
+**Missing:** somebody else who attacks it (box 3), and `npm run check` over everything. **Next step:** the attack. Start with `friends.ts` (`hold`, `say`, `remove`) and `approvals.ts` (`answer`), then turn `friends/storm.test.ts` up.
 
 **Decisions** (each with its reason):
 - `level` in `FriendInfo` is 0 until the friendship exists: the privacy notice promises the level to *friends* only. Name and figure are needed before, so that both see whom they mean.
 - A request that waits for the grown-ups of the other side is invisible in every way: no entry, no notice, `accept` says `notFound`, `DELETE` leaves it alone. Who is told `friend` is decided by comparing what each side saw before and after.
 - Requests of a player whom the support team has paused rest as well: no entry, no question to a grown-up. They come back when the pause is over.
 - `friendsMax` counts every request in which this player has said yes, finished or not. Counting only finished ones would let 64 through, and every other way of counting would tell somebody that a stranger waits.
-- A full list or five open requests are noticed *before* the ask of the week is counted, otherwise three tries with a full list would lock out a real friend for a week.
+- A full list or five open requests cost no ask of the week, otherwise three tries with a full list would lock out a real friend for a week.
 - The counter "who asked whom" holds a keyed hash of the pair, not the two ids: it has no foreign key and would outlive a deleted child by up to a week.
 - The question to the grown-up does not say whether the other one plays as a child or as a grown-up: anybody can lie about it, so it would give false safety, and the privacy notice promises that nothing more than name, figure and level is shown.
 - Emergency switch: `CLOSED_PATHS=/v1/friends /v1/friends/*` at the front door like for gifts (docs/DEPLOYMENT.md section 8), so no flag in the live configuration.
@@ -114,4 +114,5 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 - What nobody has opened is never cleaned up: rest must not cost anything. It goes with the friendship or the account.
 - `GET /v1/approvals` shows at most 100 at once: every question is looked up by itself, also for `GET /v1/me`.
 - The export says on which *day* a friendship began and a gift came, and never when the other child opened something: at what time another child plays is nobody's business.
-- Only the other side of a request that is visible is told `friend`; `remove` in `friends.ts` compares before and after, too.
+- **The family is held with `FOR KEY SHARE` (`approvals.hold`), not with `families.lock`.** The storm found circles: `players.load` holds a player and fetches the seeds of a new day, and that insert needs the row of the family, which `families.lock` keeps for itself. The foreign key of a question needs no more than `KEY SHARE`. With it 3,000 requests had no circle, before it was one every second. The cure for everybody would be `FOR NO KEY UPDATE` in `families.ts` (T-067 has that file).
+- A request to the same person only stays counted when it is new (`attempts.guess` in `ask`): otherwise a finger that taps twice at the same moment uses two of three.

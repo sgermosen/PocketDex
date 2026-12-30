@@ -28,34 +28,36 @@ const TAGS = { es: 'es-419' };
  * Where people write with our letters we show their own name. Meant is the largest town of that name.
  */
 const NAMES = {
-  AR: 'Santiago del Estero = Santiago',
+  AR: 'Buenos Aires = Capital Federal, CABA; Santiago del Estero = Santiago',
   AT: 'Vienna > Wien = Viena; Salzburg = Salzburgo',
   BE: `Brussels > Bruxelles = Brussel, Bruselas; Antwerpen = Antwerp, Anvers, Amberes; Gent = Ghent, Gand, Gante;
     Brugge = Bruges, Brujas; Liège = Luik, Lieja`,
   BO: 'Santa Cruz de la Sierra = Santa Cruz',
+  CA: 'Québec = Quebec City',
   CH: `Genève = Geneva, Ginebra, Genf; Basel = Basle, Basilea, Bâle; Bern = Berna, Berne; Luzern = Lucerne, Lucerna;
     Lausanne = Lausana`,
-  CL: 'Santiago = Santiago de Chile',
+  CL: 'Santiago = Santiago de Chile; Villa Presidente Frei, Ñuñoa, Santiago, Chile > Ñuñoa',
   CN: 'Beijing = Pekín, Peking',
-  CR: 'Quesada > Ciudad Quesada',
-  CO: 'Guadalajara de Buga = Buga',
+  CR: 'Limón = Puerto Limón; Quesada > Ciudad Quesada = San Carlos; San Isidro = San Isidro de El General, Pérez Zeledón',
+  CO: 'Cartagena = Cartagena de Indias; Girardot City > Girardot; Guadalajara de Buga = Buga',
   CU: 'Havana > La Habana; Santiago de Cuba = Santiago',
   CZ: 'Prague > Praha = Praga; Pilsen > Plzeň',
   DE: `Munich > München; Nürnberg = Nuremberg; Köln = Cologne, Colonia; Hamburg = Hamburgo; Hannover = Hanover;
     Frankfurt am Main = Frankfurt, Fráncfort`,
   DK: 'Copenhagen > København = Copenhague; Århus > Aarhus',
-  DO: `Santiago de los Caballeros = Santiago; Concepción de La Vega = La Vega; Villa Bisonó = Navarrete;
+  DO: `Santiago de los Caballeros = Santiago; Concepción de La Vega = La Vega; San Juan de la Maguana = San Juan; Villa Bisonó = Navarrete;
     San Fernando de Monte Cristi = Monte Cristi, Montecristi`,
-  EC: 'Eloy Alfaro > Durán; Nueva Loja = Lago Agrio; Puerto Francisco de Orellana = El Coca',
+  EC: `Eloy Alfaro > Durán; Nueva Loja = Lago Agrio; Puerto Francisco de Orellana = El Coca;
+    Santo Domingo de los Colorados = Santo Domingo`,
   EG: 'Cairo = El Cairo',
   ES: `A Coruña = La Coruña; A Estrada = La Estrada; Alaquàs = Alacuás; Alcoy = Alcoi; Aldaia = Aldaya; Alicante = Alacant;
     Almassora = Almazora; Alzira = Alcira; Barakaldo = Baracaldo; Bergara = Vergara; Bilbao = Bilbo; Burriana = Borriana;
     Cadiz > Cádiz; Calp = Calpe; Carcaixent = Carcagente; Castelló de la Plana = Castellón, Castellón de la Plana;
-    Ciutadella = Ciudadela; Elche = Elx; Errenteria = Rentería; Ferrol = El Ferrol; Figueres = Figueras;
+    City Center > Centro; Ciutadella = Ciudadela; Elche = Elx; Errenteria = Rentería; Ferrol = El Ferrol; Figueres = Figueras;
     Gasteiz / Vitoria > Vitoria-Gasteiz; Gernika-Lumo = Guernica; Getxo = Guecho; Gijón = Xixón; Girona = Gerona;
-    Hondarribia = Fuenterrabía; Ibiza = Eivissa; Javea > Jávea = Xàbia; Leioa = Lejona; Lleida = Lérida; Llíria = Liria;
+    Hondarribia = Fuenterrabía; Ibiza = Eivissa; Javea > Jávea = Xàbia; Leioa = Lejona; Las Palmas de Gran Canaria = Las Palmas; Lleida = Lérida; Llíria = Liria;
     Maó = Mahón; Mutxamel = Muchamiel; Ontinyent = Onteniente; Ourense = Orense; Palma = Palma de Mallorca, Majorca;
-    Pamplona = Iruña; Pasaia = Pasajes; Ponteareas = Puenteareas; Puçol = Puzol; Sagunto = Sagunt;
+    Pamplona = Iruña; Pasaia = Pasajes; Ponteareas = Puenteareas; Puçol = Puzol; Sagunto = Sagunt; Sama = Langreo, Sama de Langreo;
     San Vicent del Raspeig = San Vicente del Raspeig; Santa Eulària des Riu = Santa Eulalia del Río; Santurtzi = Santurce;
     Santiago de Compostela = Santiago; Sanxenxo = Sangenjo; Sevilla = Seville; Terrassa = Tarrasa; Tui = Tuy; Vic = Vich; Vila-real = Villarreal;
     Vilafranca del Penedès = Villafranca del Penedés; Vilagarcía de Arousa = Villagarcía de Arosa; Vilalba = Villalba;
@@ -66,10 +68,13 @@ const NAMES = {
   GB: 'Edinburgh = Edimburgo; Kingston upon Hull = Hull; London = Londres; Newcastle upon Tyne = Newcastle',
   GR: 'Athens = Athína, Atenas; Irákleion = Heraklion',
   GT: 'Guatemala City > Ciudad de Guatemala = Guatemala; Petapa > San Miguel Petapa; Quetzaltenango = Xela',
-  HN: 'Puerto Cortez > Puerto Cortés',
-  IE: `An Muileann gCearr > Mullingar; An Ros > Rush; Cill Airne > Killarney; Cluain Meala > Clonmel;
-    Droichead Nua > Newbridge; Gaillimh > Galway; Loch Garman > Wexford; Luimneach > Limerick; Trá Mhór > Tramore`,
+  HN: 'Coxen Hole = Roatán; Puerto Cortez > Puerto Cortés',
+  IE: `An Muileann gCearr > Mullingar; An Ros > Rush; Bearna = Barna; Cill Airne > Killarney; Cluain Meala > Clonmel;
+    Droichead Nua > Newbridge; Gaillimh > Galway; Leifear > Lifford; Loch Garman > Wexford; Luimneach > Limerick; Ráth Luirc > Charleville; Trá Mhór > Tramore`,
   IL: 'Jerusalem = Jerusalén',
+  IN: `Allahābād = Prayagraj; Bengaluru = Bangalore; Chennai = Madras; Cochin = Kochi; Gurgaon = Gurugram;
+    Kolkata = Calcutta, Calcuta; Mumbai = Bombay; Mysore = Mysuru; Puducherry = Pondicherry;
+    Thiruvananthapuram = Trivandrum`,
   IT: `Bologna = Bolonia; Florence > Firenze = Florencia; Genoa > Genova; Milan > Milano; Naples > Napoli = Nápoles;
     Padova = Padua; Rome > Roma; Siracusa = Syracuse; Turin > Torino; Venice > Venezia = Venecia`,
   JP: 'Tokyo = Tokio',
@@ -79,36 +84,52 @@ const NAMES = {
   MA: 'Tangier = Tánger; Marrakesh = Marrakech; Fès = Fez',
   MK: 'Арачиново > Aračinovo; Петровец > Petrovec; Сопиште > Sopište; Чучер - Сандево > Čučer-Sandevo',
   MN: 'Зуунмод > Zuunmod',
-  MX: `Ciudad López Mateos = Atizapán de Zaragoza; Juárez > Ciudad Juárez; León de los Aldama = León;
-    Mexico City > Ciudad de México = México, CDMX, México DF;
-    Tuxtla > Tuxtla Gutiérrez; Xalapa de Enríquez = Xalapa, Jalapa; Xico = Valle de Chalco`,
+  MX: `Ciudad López Mateos = Atizapán de Zaragoza; Heróica Zitácuaro > Zitácuaro; Juárez > Ciudad Juárez; León de los Aldama = León;
+    Mexico City > Ciudad de México = México, CDMX, México DF; Oaxaca = Oaxaca de Juárez; Parral = Hidalgo del Parral;
+    San José del Cabo = Los Cabos; Tlaquepaque = San Pedro Tlaquepaque; Túxpam de Rodríguez Cano = Tuxpan;
+    Tuxtla > Tuxtla Gutiérrez; Victoria de Durango = Durango; Xalapa de Enríquez = Xalapa, Jalapa; Xico = Valle de Chalco`,
+  NI: 'Puerto Cabezas = Bilwi',
   NL: 'The Hague > Den Haag = La Haya',
-  PA: 'Panamá > Ciudad de Panamá = Panama City',
-  PE: 'Cusco = Cuzco',
+  NZ: 'Wanganui = Whanganui',
+  PA: 'Panamá > Ciudad de Panamá = Panama City; Santiago de Veraguas = Santiago; Dolega District > Dolega',
+  PE: 'Cusco = Cuzco; El Parco District > El Parco; Marcara District > Marcará; Nazca = Nasca; Vitarte = Ate',
   PL: 'Kraków = Cracow, Cracovia; Warsaw > Warszawa = Varsovia',
   PT: 'Lisbon > Lisboa; Porto = Oporto',
   RO: 'Bucharest > București = Bucarest',
   RS: 'Belgrade > Beograd = Belgrado',
   RU: 'Moscow = Moskva, Moscú; Saint Petersburg = San Petersburgo',
   SE: 'Göteborg = Gothenburg, Gotemburgo; Stockholm = Estocolmo',
+  SV: 'Delgado = Ciudad Delgado',
   TR: 'Istanbul = Estambul',
+  UY: 'Colonia del Sacramento = Colonia',
   UA: 'Kyiv = Kiev; Бережани > Berezhany',
   US: `New Orleans = Nueva Orleans; New York City = New York, Nueva York; Philadelphia = Filadelfia;
     Washington, D.C. = Washington, Washington DC`,
   VE: 'Ciudad Guayana = Puerto Ordaz',
-  ZA: 'Cape Town = Ciudad del Cabo',
+  VN: 'Ho Chi Minh City = Saigon',
+  ZA: 'Cape Town = Ciudad del Cabo; Nelspruit = Mbombela; Port Elizabeth = Gqeberha',
 };
 
-/** No towns, but in the list with thousands of people: a prison, a hostel, a bank, offices, ruins, homes. Numbers of GeoNames, because some carry the name of a person. */
+/**
+ * No towns, although they are in the list, some with thousands of people: a prison, a hostel, a bank, offices, churches, ruins, homes.
+ * They are the numbers of GeoNames, because some of them carry the name of a person.
+ */
 const NOT_A_TOWN = new Set([
-  7667608, 7668874, 8468896, 8504556, 8739860, 8858133, 10277901, 10295373, 10630176, 11497201, 11609643, 11609984,
-  11776817, 12088903,
+  3702057, 7667608, 7668874, 8468896, 8504556, 8739860, 8858133, 10277901, 10295373, 10630176, 11497201, 11609643,
+  11609984, 11610338, 11776817, 12032204, 12060448, 12088903,
 ]);
-/** Capital, seat of a region, seat of a district. Without a number of people they are towns all the same. */
+
+/** So many places are in from every country, however small they are: *Dingle*, *San Marino*. */
+const AT_LEAST = 300;
+
+/** Capital, seat of a region, seat of a district: towns, also when nobody wrote down how many people live there. */
 const SEATS = new Set(['PPLC', 'PPLA', 'PPLA2']);
+/** Seat of a small district. Where people speak Spanish they are in as well: *Tarapoto* and half of Lima are only that. */
+const SMALL_SEAT = 'PPLA3';
+const SPANISH = new Set('AR BO CL CO CR CU DO EC ES GT HN MX NI PA PE PR PY SV UY VE'.split(' '));
+
 /** Quarters, single estates, places that nobody lives in any more: nobody finds the way by them. */
 const NO_LANDMARK = new Set(['PPLA5', 'PPLX', 'PPLL', 'PPLQ', 'PPLH', 'PPLW']);
-const isLandmark = ({ kind, people }) => people >= 5000 && !NO_LANDMARK.has(kind);
 
 /** Every place of the package: a row of records, each with its length in front. */
 export function places(bytes) {
@@ -123,7 +144,7 @@ export function places(bytes) {
     }
   };
   const signed = (value) => (value % 2 ? -(value + 1) / 2 : value / 2);
-  const text = new TextDecoder();
+  const decoder = new TextDecoder();
   const found = [];
   let lat = 0;
   let lng = 0;
@@ -134,9 +155,11 @@ export function places(bytes) {
     while (at < end) {
       const key = number();
       const value = number();
-      field[Math.floor(key / 8)] = key % 8 === 2 ? text.decode(bytes.subarray(at, (at += value))) : value;
+      const isText = key % 8 === 2;
+      field[Math.floor(key / 8)] = isText ? decoder.decode(bytes.subarray(at, at + value)) : value;
+      if (isText) at += value;
     }
-    // Only the difference to the place before is written down, so nobody may be left out here.
+    // Only the difference to the place before is written down, so the ones that nobody wants count as well.
     lng += signed(field[10]);
     lat += signed(field[11]);
     found.push({
@@ -152,29 +175,6 @@ export function places(bytes) {
   return found;
 }
 
-function kilometres(a, b) {
-  const { x, y } = project(a, b);
-  return Math.hypot(x, y) / 1000;
-}
-
-/** The places that somebody can choose, the largest first. The same name twice within 5 km is one town that was entered twice. */
-export function chosen(places) {
-  const namesakes = new Map();
-  return places
-    .filter(
-      ({ id, kind, people }) =>
-        !NOT_A_TOWN.has(id) && (people >= 5000 || kind === 'PPLC' || (people === 0 && SEATS.has(kind))),
-    )
-    .sort((a, b) => b.people - a.people)
-    .filter((town) => {
-      const key = `${town.country} ${fold(town.name)}`;
-      const larger = namesakes.get(key) ?? [];
-      if (larger.some((other) => kilometres(town, other) < 5)) return false;
-      namesakes.set(key, [...larger, town]);
-      return true;
-    });
-}
-
 /** *St. Louis* is also *Saint Louis*, *Saint-Denis* is also *St. Denis*, *Sankt Pölten* is also *St. Pölten*. */
 const saint = (name) =>
   /\bSte?\.? /.test(name)
@@ -185,9 +185,10 @@ const saint = (name) =>
 const unmarked = (name) => name.replace(/['’‘`”]/g, '');
 
 /** *Donostia / San Sebastián* is also *Donostia* and *San Sebastián*. */
-const variants = (name) => [name, ...name.split(' / ')].flatMap((part) => [part, saint(part), unmarked(part)]);
+const variants = (name) =>
+  [name, ...name.split(' / ')].flatMap((part) => [part, saint(part)]).flatMap((part) => [part, unmarked(part)]);
 
-/** The towns with the name that is shown and, in `others`, everything else that they are called. */
+/** Gives every town the name that is shown and, in `others`, everything else that people may type. */
 function called(towns, names) {
   const known = new Map();
   for (const [country, table] of Object.entries(names))
@@ -209,52 +210,79 @@ function called(towns, names) {
   return result;
 }
 
-/** For every town the others of its country that share a spelling with it: *St. Louis* and *Saint Louis*. */
-function namesakes(towns) {
-  const keys = ({ country, name, others }) => [name, ...others].map((spelling) => `${country} ${fold(spelling)}`);
+function kilometres(a, b) {
+  const { x, y } = project(a, b);
+  return Math.hypot(x, y) / 1000;
+}
+
+/** Remembers towns, and which of them share a spelling within a country: *St. Louis* and *Saint Louis*. */
+function register() {
   const named = new Map();
-  for (const town of towns) for (const key of keys(town)) named.set(key, [...(named.get(key) ?? []), town]);
-  return towns.map((town) => {
-    const same = new Set(keys(town).flatMap((key) => named.get(key)));
-    same.delete(town);
-    return [...same];
+  const keys = ({ country, name, others }) => [name, ...others].map((spelling) => `${country} ${fold(spelling)}`);
+  return {
+    add(town) {
+      for (const key of keys(town)) named.set(key, [...(named.get(key) ?? []), town]);
+    },
+    namesakes: (town) =>
+      [...new Set(keys(town).flatMap((key) => named.get(key) ?? []))].filter((other) => other !== town),
+  };
+}
+
+/** The places that somebody can choose, the largest first, with everything that they are called. */
+export function chosen(places, names = NAMES) {
+  const count = new Map();
+  const towns = places
+    .filter(({ id }) => !NOT_A_TOWN.has(id))
+    .sort((a, b) => b.people - a.people)
+    .filter(({ country, kind, people }) => {
+      const rank = (count.get(country) ?? 0) + 1;
+      count.set(country, rank);
+      if (people) return people >= 5000 || rank <= AT_LEAST;
+      return SEATS.has(kind) || (kind === SMALL_SEAT && SPANISH.has(country));
+    });
+  const kept = register();
+  return called(towns, names).filter((town) => {
+    // The same name twice within 5 km is one town that was entered twice.
+    if (kept.namesakes(town).some((larger) => kilometres(town, larger) < 5)) return false;
+    kept.add(town);
+    return true;
   });
 }
 
-/** The one that everybody means: not a quarter, and five times as large as any other town of its name. */
-const isMeant = (town, rivals) =>
-  isLandmark(town) && rivals.filter(isLandmark).every(({ people }) => town.people > 5 * Math.max(people, 5000));
+const isLandmark = ({ kind, people }) => people >= 5000 && !NO_LANDMARK.has(kind);
 
-const closest = (towns) =>
-  towns.reduce((best, town) => (town.far < best.far ? town : best), { far: Infinity }).name ?? '';
+/** The one that everybody means: five times as large as any other town of its name. A quarter is never meant. */
+const isMeant = (town, namesakes) =>
+  isLandmark(town) && namesakes.filter(isLandmark).every(({ people }) => town.people > 5 * people);
+
+const closest = (towns) => towns.reduce((best, town) => (town.far < best.far ? town : best), { far: Infinity }).name;
 
 /**
  * Tells apart what a country has more than once: *Zaragoza, near Teziutlán*. That is the closest town with more than 50,000 people.
- * Farther than 100 km away it says nothing, and the same one behind two of a name does not either: then it is the closest of any size.
+ * More than 100 km away it says nothing, and neither does the same one behind two of a name: then it is the closest of any size.
  */
 function hints(towns) {
+  const all = register();
+  for (const town of towns) all.add(town);
   const landmarks = Map.groupBy(towns.filter(isLandmark), ({ country }) => country);
-  const known = namesakes(towns).map((rivals, index) => {
-    const town = towns[index];
-    if (!rivals.length || isMeant(town, rivals)) return { rivals };
+  const known = new Map();
+  for (const town of towns) {
+    const namesakes = all.namesakes(town);
+    if (!namesakes.length || isMeant(town, namesakes)) continue;
     const around = (landmarks.get(town.country) ?? [])
-      .filter((other) => other !== town && !rivals.includes(other))
-      .map(({ name, people, lat, lng }) => ({ name, people, far: kilometres(town, { lat, lng }) }));
-    return {
-      rivals,
-      large: closest(around.filter(({ people, far }) => people > 50_000 && far < 100)),
-      any: closest(around),
-    };
-  });
-  const largeOf = new Map(known.map(({ large }, index) => [towns[index], large]));
-  return known.map(({ rivals, large, any = '' }) =>
-    large && !rivals.some((other) => largeOf.get(other) === large) ? large : any,
-  );
+      .filter((other) => other !== town && !namesakes.includes(other))
+      .map((other) => ({ ...other, far: kilometres(town, other) }));
+    const large = closest(around.filter(({ people, far }) => people > 50_000 && far < 100));
+    known.set(town, { namesakes, large, any: closest(around) });
+  }
+  return (town) => {
+    const { namesakes = [], large, any = '' } = known.get(town) ?? {};
+    return large && namesakes.every((other) => known.get(other)?.large !== large) ? large : any;
+  };
 }
 
 /** The whole file, line by line. `services/towns/search.ts` in the app reads it. */
-export function lines(places, names = NAMES) {
-  const towns = called(places, names);
+export function lines(towns) {
   const near = hints(towns);
   const languages = LANGUAGES.map(
     ({ id }) => new Intl.DisplayNames([TAGS[id] ?? id], { type: 'region', fallback: 'none' }),
@@ -265,8 +293,10 @@ export function lines(places, names = NAMES) {
     SOURCE,
     ...countries.map((code) => [code, ...languages.map((language) => language.of(code))].join('|')),
     '',
-    ...towns.map(({ name, country, lat, lng, others }, index) =>
-      [name, country, degrees(lat), degrees(lng), near[index], others.join(';')].join('|').replace(/\|+$/, ''),
+    ...towns.map((town) =>
+      [town.name, town.country, degrees(town.lat), degrees(town.lng), near(town), town.others.join(';')]
+        .join('|')
+        .replace(/\|+$/, ''),
     ),
   ];
 }

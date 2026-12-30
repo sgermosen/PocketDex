@@ -13,16 +13,30 @@ import { DEFAULT_AVATAR, nickname } from '@game/core';
 import { LEGAL } from '../../apps/mobile/src/generated/legal.ts';
 import type { Game } from './game.ts';
 
-/** Makes the guest on this phone the first grown-up of a new family, and confirms the address with the link of the mail. */
-export async function signUp(game: Game): Promise<{ email: string; password: string }> {
+/**
+ * Phones with an account live in the real time: the server refuses whatever is older than a week, and open() goes to a day in May.
+ * It is always about three in the afternoon where a pretend phone lives.
+ */
+export const inRealTime = (game: Game): Promise<void> =>
+  game.do((g) => g.setTime(new Date(Date.now() + g.services.clock.tz() * 60_000).toISOString()));
+
+/**
+ * Makes the guest on this phone the first grown-up of a new family, and confirms the address with the link of the mail.
+ * confirmed: false leaves the letter unopened. Until confirm() there is no child, no code and no purchase.
+ */
+export async function signUp(
+  game: Game,
+  { confirmed = true }: { confirmed?: boolean } = {},
+): Promise<{ email: string; password: string }> {
+  await inRealTime(game);
   const [email, password] = [`${randomUUID()}@family.test`, 'three little lanterns'];
   await game.do((g, me) => g.stores.session.getState().register({ ...me, birthYear: 1985 }), { email, password });
-  await confirm(game, email);
+  if (confirmed) await confirm(game, email);
   return { email, password };
 }
 
 /** Opens the link of the mail in a browser, as a person would do. */
-async function confirm(game: Game, email: string): Promise<void> {
+export async function confirm(game: Game, email: string): Promise<void> {
   // the secret of the link stands behind the #, other links of the mail have none
   const link = /https?:\/\/\S+#\S+/.exec(game.mail(email))?.[0];
   if (!link) throw new Error('The mail contains no link');
@@ -41,6 +55,7 @@ export async function joinAsGrownUp(first: Game, second: Game): Promise<{ email:
     return g.services.net.call('POST /v1/family/invite');
   });
   const email = `${randomUUID()}@family.test`;
+  await inRealTime(second);
   await second.do((g, me) => g.stores.session.getState().register({ ...me, birthYear: 1983 }), {
     email,
     password: 'three little lanterns',
@@ -69,5 +84,7 @@ export async function addKid(
   return { ...added, name };
 }
 
-export const pair = (game: Game, { code }: { code: string }): Promise<void> =>
-  game.do((g, word) => g.stores.session.getState().pair(word), code);
+export async function pair(game: Game, { code }: { code: string }): Promise<void> {
+  await inRealTime(game);
+  await game.do((g, word) => g.stores.session.getState().pair(word), code);
+}

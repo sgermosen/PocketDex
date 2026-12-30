@@ -13,6 +13,7 @@ export const quests = {
     yes: 'Otra cosa',
   },
   card: '{have} de {need} botones en el cartón',
+  fullCard: 'Un cartón lleno trae un regalo.',
   family: 'En familia',
   table: 'A la mesa de la cocina',
   allDone: 'Todo hecho. Las siguientes llegan con el próximo paseo.',

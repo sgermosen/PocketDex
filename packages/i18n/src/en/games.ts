@@ -25,7 +25,7 @@ export const games = {
   },
   /** Scared: lanterns light up, one after the other. */
   'night-lights': {
-    say: 'Watch how the lanterns light up...',
+    say: 'Watch which lantern lights up...',
     turn: 'Now you! In the same order.',
     lantern: {
       round: 'Round lantern',
@@ -60,7 +60,7 @@ export const games = {
   },
   /** Sleepy: rock the moon. */
   lullaby: {
-    say: 'Rock the moon, slowly. There... and back.',
+    say: 'Rock the moon, nice and slow...',
     cradle: 'A moon that wants to be rocked',
     moon: 'Rock to the moon',
     star: 'Rock to the star',

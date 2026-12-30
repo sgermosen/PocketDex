@@ -120,3 +120,6 @@ Just started.
 - **snowkay, snowrious, stubberg: finished** (lane snow). What stays: twig arms, carrot or cone, stubbornness. Snowkay has exactly three handfuls of snow (face, head, shoulder) and grass where the
   second arm belongs; the button is a thing, only the eye on the leaf lives. Snowrious keeps its ruler of a mouth even when it is grumpy (`"sad": "flat"`); the warning *carrot covers 14 % of the mouth*
   is only the empty edge of the picture. Stubberg shrinks in its trick, but the puddle and the dandelion stay: that is the joke, so they hang on `ground`.
+- **smallegend, yarnstick, tallegend: finished** (lane snow). What stays: stripes of the same height with one feature on each (brows on red, eyes on white, snow moustache on red, mouth on white), teal
+  sleeves and the flat hand. A red top, red sleeves or one big white face made an old man with a red cap out of it: keep the top white. The sticker is `idle` at 0, because the wave would lift the hand that
+  measures. Tallegend is a straight pole in the recipe; its bend is the pose (`spine` and `pose.head`), so it can sit up when it is happy.

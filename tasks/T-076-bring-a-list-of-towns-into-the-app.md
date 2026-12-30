@@ -73,17 +73,17 @@ JP Tokyo=Tokio · CN Beijing=Pekín, Peking · KR Seoul=Seúl · IL Jerusalem=Je
 - [ ] The first line of the file names GeoNames and the licence; `npm run check` is green.
 
 ## Where it stands
-**No code yet, the data has been studied** (30 December 2026). Next step: write `tools/towns.mjs`, then `search.ts`, `index.ts` and the two tests.
+**Works:** `npm run towns` writes 61,981 places, 1.66 MB; `search.ts` and `index.ts` are written. **Missing:** the two tests, the line in `TRANSLATE.md` and in `.gitattributes`. Next step: `tools/test/towns.test.ts`.
 
-What the data says: the hash of the task is right, 135,233 records, 54,618 places by the rule of step 2. No name contains `|`, `;`, a tab or a line break. Every code of a country has a name in `Intl.DisplayNames`.
-
-Decisions, each with its reason:
-- **A name with ` / ` is several names** (*Donostia / San Sebastián*): each part becomes another spelling. Otherwise *san sebastian* would find Gipuzkoa only as a later word, behind the town of the same name in Mexico.
-- **The name that is shown is the local one** (*Ciudad de México*, *München*, *Limerick*), also behind "near": a Spanish-speaking family would otherwise read English names. The one of GeoNames is always found as well.
-- **`near`** by the letter of step 3 gives hints up to 1,234 km away (*Lagoa, near Funchal*). So: a town with more than 50,000 people within 100 km, otherwise the closest one with 5,000. Quarters are no hint. The largest of its name gets none when it is five times as large as the next (*Puebla*).
-- **The same name twice in one country and less than 5 km apart is one town**: 34 pairs, for example San Pedro Garza García.
-- **A capital always stays**, however small it is: San Marino and Hamilton would be missing.
-- **Entries that are no towns are left out by their number at GeoNames** (a prison, a hostel, a weather station, homes of people): never by name, because this repository is public.
-- **Whole names in the country of the reader come first**: 120 places share their name with more than seven larger ones and could never be shown otherwise.
-- **Marks between letters** (*King's Lynn*, *L'Hospitalet*, *Ta'if*) are found with and without the gap. *St.*, *Saint*, *Sankt* and *Sint* stand for each other.
-- **One long text is searched, not 54,600 names**: folding every name for itself takes 730 ms in Hermes on this machine, the whole text at once 220 ms; a search takes 3 to 11 ms instead of 15 to 33.
+What was decided, and why:
+- **More places than step 2 says** (54,600 before): at least the 300 largest of every country, otherwise Ireland, where the game starts, would only have 136 (no Dingle, no Kinsale) and San Marino none. In countries that speak Spanish also the seats of small districts
+  without a number of people (`PPLA3`): Tarapoto and half of Lima are only that. It costs 0.19 MB.
+- **Left out** are entries that are no towns (a prison, a hostel, a bank with 787,878 people, dioceses, homes of people), by their number at GeoNames and never by name, because this repository is public. The same name twice within 5 km is one town.
+- **The name that is shown is the local one** (*Ciudad de México*, *München*, *Limerick*), also behind "near": a Spanish-speaking family would otherwise read English names. In the table `>` stands before the name that is shown and `=` before the others. The name of GeoNames is always found as well.
+- **More names than step 4 has.** I typed the usual names of 1,500 towns in 27 countries and added what was not found: *Wexford* (GeoNames only knows *Loch Garman*), *Tuxpan*, *Roatán*, *Ñuñoa*. Without a table: every part of a name with ` / `, *Saint* and *St.*, and names with a mark also
+  without it (*kings lynn*, *taif*).
+- **`near`** by the letter of step 3 gives hints up to 1,234 km away (*Lagoa, near Funchal*). So: the closest town with more than 50,000 people, but only within 100 km and only if it tells two of a name apart, otherwise the closest with 5,000. Quarters are no hint. A town that is five times as large
+  as all others of its name has none (*Puebla*).
+- **Whole names in the country of the reader come first**: 120 places share their name with more than seven larger ones and could never be shown otherwise. Eleven towns called Springfield are still more than eight rows.
+- **One long text is searched, not a list of names**: folding name by name takes three times as long in Hermes, and searching four times.
+- **Spanish names of countries are the ones of Latin America** (`es-419`): *Arabia Saudita*, *Rumania*.

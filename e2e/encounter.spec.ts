@@ -25,20 +25,31 @@ interface Meeting {
   times?: number;
 }
 
-/** On a walk, with somebody in the Mist right in front of the family. */
-async function meet(game: Game, { who = 'snoozle', age = 'kid', helper, times = 1, ...rest }: Meeting = {}) {
-  await game.open({ age, ...rest });
-  // the first walk together has earned something: this note comes and goes before the meeting begins
-  const note = game.text('Done: Two Is More');
-  const earned = note.waitFor();
+/** Out together. The first steps can finish quests of the day: their notes come and go before anybody is met. */
+async function walk(game: Game, helper?: Profile['helper']) {
   await game.do(async (g, mode) => {
     g.run({ type: 'flag', key: 'tip:map', value: 1 });
     if (mode) g.run({ type: 'profile.update', patch: { helper: mode } });
     g.run({ type: 'outing.start', together: true });
     await g.move('steps');
   }, helper);
-  await earned;
-  await expect(note).toBeHidden();
+  await noMoreNotes(game);
+}
+async function noMoreNotes(game: Game) {
+  const note = game.text(/^Done: /);
+  const another = () =>
+    note.waitFor({ timeout: 1_500 }).then(
+      () => true,
+      () => false,
+    );
+  do await expect(note).toBeHidden();
+  while (await another());
+}
+
+/** Somebody sits in the Mist right in front of the family. */
+async function meet(game: Game, { who = 'snoozle', age = 'kid', helper, times = 1, ...rest }: Meeting = {}) {
+  await game.open({ age, ...rest });
+  await walk(game, helper);
   await takeTime(game, times);
   await game.do((g, id) => {
     g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call(id) }, mode: 'steps' });
@@ -46,17 +57,18 @@ async function meet(game: Game, { who = 'snoozle', age = 'kid', helper, times = 
   await game.at('encounter');
 }
 
-/** Through the rules to this point, as if it had been played before. The screen is not open yet. */
+/** The same, but the rules have already come to this point, as if it had been played before. */
 async function meetAt(
   game: Game,
   phase: 'soothe' | 'last round' | 'ribbon',
-  { who = 'snoozle', age = 'kid' }: Meeting = {},
+  { who = 'snoozle', age = 'kid', helper, times = 1, ...rest }: Meeting = {},
 ) {
-  await game.open({ age });
+  await game.open({ age, ...rest });
+  await walk(game, helper);
+  await takeTime(game, times);
   await game.do(
     (g, { id, mood, soft, until }) => {
       const now = () => g.stores.game.getState().player.encounter!;
-      g.run({ type: 'outing.start', together: true });
       g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call(id) }, mode: 'steps' });
       g.run({ type: 'purify.feeling', guess: mood });
       const round = (best: boolean) => {
@@ -178,13 +190,12 @@ test('a face that does not fit lies down, and Wick says what the body does', asy
 
 test('a charm that makes it grumble, and the next round has others', async ({ game }) => {
   await game.open({ age: 'kid' });
+  await walk(game, 'explorer');
   const chart = Object.fromEntries(
     ELEMENTS.map((of) => [of, ELEMENTS.find((one) => charmEffect(one, of) === 'prickly')!]),
   );
   // the first one that has its grumble on the table
   const who = await game.do((g, grumbles) => {
-    g.run({ type: 'profile.update', patch: { helper: 'explorer' } });
-    g.run({ type: 'outing.start', together: true });
     for (const { id, element, mood } of g.stores.game.getState().content.species) {
       g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call(id, { kind: 'stage' }) }, mode: 'steps' });
       g.run({ type: 'purify.feeling', guess: mood });
@@ -252,12 +263,8 @@ test('it waits for later, and somebody may change their mind', async ({ game }) 
 test('goes on where it was after the game was closed', async ({ game }) => {
   test.setTimeout(120_000);
   await game.open({ age: 'kid' });
-  await game.do(async (g) => {
-    g.run({ type: 'flag', key: 'tip:map', value: 1 });
-    g.run({ type: 'outing.start', together: true });
-    await g.move('steps');
-    g.call('snoozle');
-  });
+  await walk(game);
+  await game.do((g) => g.call('snoozle'));
   await game.tap('Say hello');
   await game.at('encounter');
   await expect(part(game, 'feeling-question')).toBeVisible();
@@ -342,11 +349,12 @@ test('little ones are helped at once', async ({ game }) => {
 
 test('somebody who is known already has a present instead of the question', async ({ game }) => {
   await game.open({ age: 'kid' });
+  await walk(game);
   await game.do((g) => {
-    g.run({ type: 'outing.start', together: true });
     g.befriend('snoozle');
     g.run({ type: 'talk', speciesId: 'snoozle' });
   });
+  await noMoreNotes(game);
   await game.do((g) => {
     const now = () => g.stores.game.getState().player.encounter!;
     const id = g.call('snoozle', { prismatic: true, id: 'once-more' });
@@ -362,8 +370,8 @@ test('somebody who is known already has a present instead of the question', asyn
   await game.picture('card-again', { also: ['small'] });
 });
 
-test('with the 3D picture', async ({ game }) => {
-  test.setTimeout(170_000);
+test('with the 3D picture: the Mist, and the face in it', async ({ game }) => {
+  test.setTimeout(160_000);
   await meet(game, { stage: true, times: 20 });
   await game.settled(4_000);
   await game.picture('stage-meet', { languages: ['en'] });
@@ -372,15 +380,24 @@ test('with the 3D picture', async ({ game }) => {
   await game.picture('stage-feel', { languages: ['es'] });
   await part(game, 'feeling-sleepy').click();
   await takeTime(game, 1);
-  await sootheTheRest(game, 'snoozle');
-  await game.settled(3_000);
+  await expect(part(game, 'charm-table')).toBeVisible();
+  await game.settled(4_000);
+  await game.picture('stage-soothe', { languages: ['en'] });
+});
+
+test('with the 3D picture: the ribbon, the colours and the card', async ({ game }) => {
+  test.setTimeout(160_000);
+  await meetAt(game, 'ribbon', { stage: true });
+  await expect(part(game, 'ribbon-glass')).toBeVisible();
+  await game.settled(4_000);
   await game.picture('stage-ribbon', { languages: ['en'] });
-  await takeTime(game, 3);
+  await takeTime(game, 2);
   await drawRibbon(game, known('snoozle').seal);
-  await expect(part(game, 'encounter-name')).toBeVisible({ timeout: 40_000 });
+  await expect(part(game, 'encounter-name')).toBeVisible({ timeout: 60_000 });
   await game.picture('stage-true-colours', { languages: ['es'] });
-  await takeTime(game, 1);
   await part(game, 'encounter-on').click();
+  await takeTime(game, 1);
+  await expect(part(game, 'encounter-card')).toBeVisible();
   await game.settled(4_000);
   await game.picture('stage-card');
 });

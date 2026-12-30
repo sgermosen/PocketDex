@@ -16,7 +16,7 @@ const AIR = 16;
 
 export const ROOMS: ReadonlyArray<[name: string, room: Room]> = Object.entries(SCREENS).flatMap(
   ([name, { width, height, above, below }]): Array<[string, Room]> => {
-    const window = { height, above, below };
+    const window = { width, height, above, below };
     const y = above + ROW;
     return [
       [name, roomOf({ origin: { x: 0, y: 0 }, width, height, window })],

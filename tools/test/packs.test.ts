@@ -66,10 +66,40 @@ describe('the list of packs of a server', () => {
     full.replace('"createdAt":1,', ''),
     full.replaceAll('ab', 'xy'),
     '{"version":"v","createdAt":1,"packs":[{"id":"puddle-harbor"}]}',
+    full.replace('"id":"puddle-harbor"', '"id":7'),
+    full.replaceAll('"bytes":7}', '"bytes":-7}'),
   ])('cannot be read when it says %s, whoever has signed it', (payload) => {
     const list = signed(payload, ours);
     expect(packProblems(list, ours.publicKey)).toEqual(['the list of models cannot be read']);
     expect(phoneTakes(list)).toBe(false);
+  });
+
+  it.each([
+    [
+      'a kind of file that no app knows',
+      full.replace('harbor-1.glb', 'harbor-1.ktx2'),
+      'creatures/puddle-harbor-1.ktx2',
+    ],
+    ['a file outside its folder', full.replace('creatures/puddle', '../puddle'), '../puddle-harbor-1.glb'],
+    ['two dots in a name', full.replace('harbor-1.glb', 'harbor..glb'), 'creatures/puddle-harbor..glb'],
+    [
+      'a letter that is not allowed',
+      full.replace('creatures/puddle', 'creatures/púddle'),
+      'creatures/púddle-harbor-1.glb',
+    ],
+    ['a pack with a capital letter', full.replace('"id":"puddle', '"id":"Puddle'), 'Puddle-harbor'],
+    ['a file of 65 MB', full.replaceAll('"bytes":7}', `"bytes":${65 * 2 ** 20}}`), 'creatures/core-1.glb'],
+  ])('is refused as a whole, by phones too, because of %s', (_, payload, name) => {
+    const list = signed(payload, ours);
+    expect(packProblems(list, ours.publicKey)).toEqual([expect.stringContaining(`because of "${name}"`)]);
+    expect(phoneTakes(list)).toBe(false);
+  });
+
+  it('may hold every kind of file that phones take, and no other', () => {
+    for (const kind of ['glb', 'webp', 'png', 'json', 'm4a', 'mp3', 'ogg', 'wav', 'ktx2', 'txt', 'js', 'exe', 'avif']) {
+      const list = signed(full.replaceAll('.glb', `.${kind}`), ours);
+      expect([kind, packProblems(list, ours.publicKey).length === 0]).toEqual([kind, phoneTakes(list)]);
+    }
   });
 
   it('cannot be read when the server sends something else', () => {

@@ -76,7 +76,7 @@ export function OnStage({
   return (
     <View style={[styles.screen, { paddingTop: top, paddingBottom: bottom }]} pointerEvents="box-none" testID={testID}>
       {title || under ? (
-        <View style={styles.part} onLayout={measure('head')} pointerEvents="box-none">
+        <View style={[styles.part, styles.head]} onLayout={measure('head')} pointerEvents="box-none">
           {title ? <ScreenHeader title={title} {...header} /> : null}
           {under}
         </View>
@@ -152,6 +152,8 @@ const styles = StyleSheet.create({
     paddingBottom: SPACE.small,
     gap: SPACE.small,
   },
+  // a toy in the middle may darken the whole screen, the way out stays bright
+  head: { zIndex: 1 },
   free: { flex: 1, alignSelf: 'stretch' },
   instead: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   side: {

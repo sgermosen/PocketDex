@@ -22,7 +22,7 @@ import { GardenFriends } from './GardenFriends.tsx';
 import { GardenLights } from './GardenLights.tsx';
 import { GardenPots } from './GardenPots.tsx';
 import { guestsOf } from './garden-guests.ts';
-import { EVENING, gardenMood, nightDress } from './garden-mood.ts';
+import { EVENING, GRASS, gardenMood, nightDress } from './garden-mood.ts';
 import type { Door } from './garden-places.ts';
 import { BALL, BASKET, BLANKET, DOORS, gardenWith, MOST_FRIENDS, POT } from './garden-places.ts';
 import type { Obstacle } from './garden-view.ts';
@@ -90,14 +90,19 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
   // whoever is here when the night comes sees another light, but nobody carries the lawn away under their feet
   const [atNight] = useState(time.part === 'night');
   const worn = useMemo(() => (atNight ? nightDress(theme) : theme), [atNight, theme]);
-  const dress = [worn.ground, worn.groundAlt, worn.path, worn.accent, worn.fog, worn.sky[0]]
+  const grass = atNight ? GRASS.night : GRASS.day;
+  const dress = [grass, worn.ground, worn.groundAlt, worn.path, worn.accent, worn.fog, worn.sky[0]]
     .map((color) => color.slice(1))
     .join('');
   const accent = theme.accent.slice(1);
   return (
     <>
       <Weather mood={mood} shadowWidth={8.5} shadowAt={[0, 0, -0.8]} shadowMap={quality.shadowMap} />
-      <Made name={`garden-meadow-${dress}`} build={() => writeGlb(meadow(worn).document('meadow'))} lamps={false} />
+      <Made
+        name={`garden-meadow-${dress}`}
+        build={() => writeGlb(meadow(worn, grass).document('meadow'))}
+        lamps={false}
+      />
       <GardenPots pots={pots} garden={garden} />
       <GardenFriends friends={friends} buddy={buddy} pots={pots} garden={garden} time={time} watched={watched} />
       <Way to="shop">

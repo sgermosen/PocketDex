@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useGame } from '../../state/index.ts';
 import {
   Card,
-  feel,
   GoalPatch,
   GoalRow,
   IconButton,
@@ -12,7 +11,6 @@ import {
   Rewards,
   rewardOf,
   SPACE,
-  say,
   Tag,
   TOUCH,
   useText,
@@ -20,6 +18,7 @@ import {
   Words,
 } from '../../ui/index.ts';
 import type { Entry } from './board.ts';
+import { Heard } from './Heard.tsx';
 
 export interface QuestCardProps {
   entry: Entry;
@@ -35,21 +34,25 @@ export function QuestCard({ entry, onCollect, onSwap }: QuestCardProps) {
   const content = useGame((g) => g.content);
   const { quest, state, look } = entry;
 
-  if (look === 'done')
+  if (look === 'done') {
+    const words = inSentences([quest.title, t('common.button.done')]);
     return (
-      <View
-        style={styles.done}
-        accessible
-        accessibilityRole="text"
-        accessibilityLabel={inSentences([quest.title, t('common.button.done')])}
-        testID={`quest-${quest.id}`}
-      >
-        <GoalPatch goal={state.objective} content={content} size={40} met quiet />
-        <Words kind="strong" color="soft" style={styles.name}>
-          {quest.title}
-        </Words>
-      </View>
+      <Heard text={words}>
+        <View
+          style={styles.done}
+          accessible
+          accessibilityRole="text"
+          accessibilityLabel={words}
+          testID={`quest-${quest.id}`}
+        >
+          <GoalPatch goal={state.objective} content={content} size={40} met quiet />
+          <Words kind="strong" color="soft" style={styles.name}>
+            {quest.title}
+          </Words>
+        </View>
+      </Heard>
     );
+  }
 
   const forTwo =
     quest.tier === 'together' ? (
@@ -120,10 +123,8 @@ const NARROW = 360;
 /** How long the picture answers a touch. */
 const ANSWER_MS = 900;
 
-/** Whoever cannot read touches the quest and hears it. */
 function Told({ entry: { quest, state, have } }: { entry: Entry }) {
   const t = useText();
-  const { language } = useTheme();
   const content = useGame((g) => g.content);
   const [answers, setAnswers] = useState(false);
   useEffect(() => {
@@ -131,18 +132,10 @@ function Told({ entry: { quest, state, have } }: { entry: Entry }) {
     const timer = setTimeout(() => setAnswers(false), ANSWER_MS);
     return () => clearTimeout(timer);
   }, [answers]);
-  const stop = useRef<() => void>(undefined);
-  useEffect(() => () => stop.current?.(), []);
   return (
-    <Pressable
-      // the row says the same to a screen reader without being touched
-      accessible={false}
-      onPress={() => {
-        feel.tap();
-        setAnswers(true);
-        const text = inSentences([quest.title, quest.text, progressOf(state.objective, have, t).text]);
-        stop.current = say({ text, language });
-      }}
+    <Heard
+      text={inSentences([quest.title, quest.text, progressOf(state.objective, have, t).text])}
+      onHear={() => setAnswers(true)}
     >
       <GoalRow
         goal={state.objective}
@@ -153,7 +146,7 @@ function Told({ entry: { quest, state, have } }: { entry: Entry }) {
         ringing={answers}
         style={styles.goal}
       />
-    </Pressable>
+    </Heard>
   );
 }
 

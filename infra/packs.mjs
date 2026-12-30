@@ -8,6 +8,10 @@ import { createHash, createPublicKey, verify } from 'node:crypto';
 const CONTAINER = Buffer.from('302a300506032b6570032100', 'hex');
 /** This pack is part of the app: a server that has nothing else gives families nothing. */
 const IN_THE_APP = 'core';
+/** What phones take (apps/mobile/src/services/assets/manifest.ts). One file that is different, and they refuse the whole list. */
+const PACK = /^[a-z0-9-]{1,64}$/;
+const PATH = /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_.-]*\.(?:glb|webp|png|json|m4a|mp3|ogg|wav)$/i;
+const LARGEST_FILE = 64 * 1024 * 1024;
 
 /** What is wrong with the list of packs of a server. Empty = fine. `key`: ASSET_PUBLIC_KEY, 32 bytes in base64. */
 export function packProblems(signed, key) {
@@ -15,6 +19,9 @@ export function packProblems(signed, key) {
   if (trusted.length !== 32) return ['ASSET_PUBLIC_KEY is missing or not a key: 32 bytes in base64'];
   const packs = packsOf(signed);
   if (!packs) return ['the list of models cannot be read'];
+  const strange = strangeName(packs);
+  if (strange !== undefined)
+    return [`phones refuse the whole list of models because of ${JSON.stringify(strange)}: its name, kind or size`];
   if (packs.every(({ id, files }) => id === IN_THE_APP || !files.length))
     return ['the server has no models: families only see the first globe'];
   if (!signed.signature) return ['the list of models is not signed: no phone takes it'];
@@ -29,12 +36,25 @@ export function packProblems(signed, key) {
 function packsOf(signed) {
   try {
     const { version, createdAt, packs } = JSON.parse(signed.payload);
-    const isFile = ({ path, sha256, bytes }) => !!path && /^[0-9a-f]{64}$/.test(sha256) && Number.isInteger(bytes);
+    const isFile = ({ path, sha256, bytes }) =>
+      typeof path === 'string' && /^[0-9a-f]{64}$/.test(sha256) && Number.isInteger(bytes) && bytes >= 0;
     const complete = typeof version === 'string' && typeof createdAt === 'number';
-    return complete && packs.every(({ id, files }) => !!id && files.every(isFile)) ? packs : undefined;
+    return complete && packs.every(({ id, files }) => typeof id === 'string' && files.every(isFile))
+      ? packs
+      : undefined;
   } catch {
     return undefined;
   }
+}
+
+/** The first pack or file with a name, a kind or a size that no phone takes. */
+function strangeName(packs) {
+  for (const { id, files } of packs) {
+    if (!PACK.test(id)) return id;
+    const file = files.find(({ path, bytes }) => !PATH.test(path) || path.includes('..') || bytes > LARGEST_FILE);
+    if (file) return file.path;
+  }
+  return undefined;
 }
 
 function isGenuine({ payload, signature }, trusted) {

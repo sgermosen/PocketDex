@@ -97,7 +97,7 @@ export function NightLights({ round, room }: ToysProps<Row, RowInput>) {
   const heartOf = (choice: number): Spot => ({ x: hooks[choice]!.x, y: hooks[choice]!.y + size * HEART });
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-      <Night dark={1 - at / order.length} warm={at / order.length} />
+      <Night room={room} dark={1 - at / order.length} warm={at / order.length} />
       <View style={styles.lanterns} pointerEvents="none">
         <Cords room={room} lines={lines} />
         {hooks.map((hook, i) => (

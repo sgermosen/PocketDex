@@ -37,6 +37,18 @@ export const complaints = (page: Page): Promise<string[]> =>
       return false;
     };
 
+    /** What is left of it in the windows that it scrolls in. */
+    const visible = (element: Element, whole: DOMRect): DOMRect => {
+      let { left, top, right, bottom } = whole;
+      for (let e = element.parentElement; e; e = e.parentElement) {
+        if (style(e).overflowX === 'visible' && style(e).overflowY === 'visible') continue;
+        const window = e.getBoundingClientRect();
+        [left, right] = [Math.max(left, window.left), Math.min(right, window.right)];
+        [top, bottom] = [Math.max(top, window.top), Math.min(bottom, window.bottom)];
+      }
+      return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
+    };
+
     const touchables: Array<{ name: string; box: DOMRect; element: Element }> = [];
     for (const element of document.querySelectorAll(TOUCHABLE)) {
       const box = seen(element);
@@ -64,7 +76,7 @@ export const complaints = (page: Page): Promise<string[]> =>
         found.push(`"${short(name)}" is only ${Math.round(box.width)} x ${Math.round(box.height)} points big`);
       if (!scrolls(element, 'x') && (box.left < -1 || box.right > width + 1))
         found.push(`"${short(name)}" sticks out of the screen`);
-      touchables.push({ name, box, element });
+      touchables.push({ name, box: visible(element, box), element });
     }
     /** The dark ground behind a sheet closes it, wherever it is touched. */
     const ground = ({ box }: { box: DOMRect }) => box.width >= width && box.height >= innerHeight;

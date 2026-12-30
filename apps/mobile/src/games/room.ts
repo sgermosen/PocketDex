@@ -10,11 +10,13 @@ export interface Box {
   width: number;
   height: number;
   /** The whole window, and what the phone itself needs at its upper and lower edge. */
-  window: { height: number; above: number; below: number };
+  window: { width: number; height: number; above: number; below: number };
 }
 export interface Room {
   /** For effects that are drawn over the whole screen. */
   origin: Spot;
+  /** The whole screen, seen from this box: night and Mist end nowhere. */
+  screen: { left: number; top: number; width: number; height: number };
   width: number;
   height: number;
   /** The meeting has its round buttons in the two upper corners. Everything of the game begins below them. */
@@ -40,6 +42,7 @@ export function roomOf({ origin, width, height, window }: Box): Room {
   const bottom = Math.round(Math.min(height, window.height - window.below - EDGE - origin.y));
   return {
     origin,
+    screen: { left: 0 - origin.x, top: 0 - origin.y, width: window.width, height: window.height },
     width,
     height,
     top: Math.max(0, window.above + CORNER - origin.y),

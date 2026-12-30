@@ -139,7 +139,7 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
   const middle: Spot = { x: pivot.x, y: pivot.y + arm };
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-      <Night dark={(swings / steps) * EVENING} />
+      <Night room={room} dark={(swings / steps) * EVENING} />
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <Cords room={room} lines={[place.line]} />
         <Animated.View

@@ -17,6 +17,8 @@ export const quests = {
   },
   /** The card on which every third quest of one's own sews the last button. */
   card: '{have} of {need} buttons on the card',
+  /** Said together with `card`: what the card is good for. */
+  fullCard: 'A full card brings a present.',
   family: 'All of us together',
   /** Door to the page of the family, where the same quest stands as a jar. */
   table: 'To the kitchen table',

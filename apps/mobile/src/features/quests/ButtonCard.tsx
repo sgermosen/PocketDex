@@ -9,7 +9,20 @@ import { playFx } from '../../fx/index.ts';
 import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
 import type { Vinyl } from '../../ui/index.ts';
-import { Card, colours, feel, glide, Rewards, SHADOW, SPACE, useText, useTheme, vinyl } from '../../ui/index.ts';
+import {
+  Card,
+  colours,
+  feel,
+  glide,
+  inSentences,
+  Rewards,
+  SHADOW,
+  SPACE,
+  useText,
+  useTheme,
+  vinyl,
+} from '../../ui/index.ts';
+import { Heard } from './Heard.tsx';
 
 const PLACES = BALANCE.quests.stitchesPerCard;
 const { buttons, thread } = BALANCE.reward.buttonCard;
@@ -34,6 +47,7 @@ export function ButtonCard({ stitches, full }: { stitches: number; full: boolean
   const size = useWindowDimensions().width < 360 ? 28 : 36;
   const place = useRef<ComponentRef<typeof View>>(null);
   const sewn = full ? PLACES : stitches;
+  const words = inSentences([t('quests.card', { have: sewn, need: PLACES }), t('quests.fullCard')]);
 
   const before = useRef(sewn);
   useEffect(() => {
@@ -47,20 +61,17 @@ export function ButtonCard({ stitches, full }: { stitches: number; full: boolean
   return (
     <View ref={place} collapsable={false} testID="button-card">
       <Card look="felt" colour={colours.wood} style={styles.card}>
-        <View
-          style={[styles.places, { flexBasis: PLACES * (size + LEAST) + LEAST }]}
-          accessible
-          accessibilityRole="image"
-          accessibilityLabel={t('quests.card', { have: sewn, need: PLACES })}
-        >
-          {Array.from({ length: PLACES }, (_, i) => (
-            <Fragment key={i}>
-              <Thread sewn={i < sewn} />
-              <Place size={size} sewn={i < sewn} paint={PAINT[i % PAINT.length]!} />
-            </Fragment>
-          ))}
-          <Thread sewn={sewn >= PLACES} />
-        </View>
+        <Heard text={words} style={[styles.places, { flexBasis: PLACES * (size + LEAST) + LEAST }]}>
+          <View style={styles.line} accessible accessibilityRole="image" accessibilityLabel={words}>
+            {Array.from({ length: PLACES }, (_, i) => (
+              <Fragment key={i}>
+                <Thread sewn={i < sewn} />
+                <Place size={size} sewn={i < sewn} paint={PAINT[i % PAINT.length]!} />
+              </Fragment>
+            ))}
+            <Thread sewn={sewn >= PLACES} />
+          </View>
+        </Heard>
         <Rewards grants={PRESENT} content={content} size={24} />
       </Card>
     </View>
@@ -146,7 +157,8 @@ const styles = StyleSheet.create({
     paddingVertical: SPACE.small + 2,
     paddingHorizontal: SPACE.medium,
   },
-  places: { flexGrow: 1, flexDirection: 'row', alignItems: 'center' },
+  places: { flexGrow: 1 },
+  line: { flexDirection: 'row', alignItems: 'center' },
   thread: { flex: 1, minWidth: LEAST, maxWidth: 40, height: 6, justifyContent: 'center' },
   window: { ...StyleSheet.absoluteFill, overflow: 'hidden', justifyContent: 'center' },
   dashes: { height: 0, borderTopWidth: 3, borderStyle: 'dashed' },

@@ -240,10 +240,20 @@ const love = result.events.find((event) => event.type === 'love'); // what has h
 
 - `await services.net.call('GET /v1/family/report', { query: { days: '7' } })`. A call that changes the player goes through `onServer`, which sends waiting commands first and takes the new state over:
   `await useGame.getState().onServer(() => services.net.call('POST /v1/gifts/:id/open', { params: { id } }))`.
-- **A list from the server** is loaded in an effect, which runs again whenever the screen wakes up, and once more for news: `services.realtime.listen((news) => { if (news.t === 'notify' && news.topic === 'gift') load(); })`
-  returns the function that stops it. Three states: `null` = not here yet, the list, and a problem. While something loads again or fails, the old list stays.
-- It rejects with a `NetError` (`apps/mobile/src/contracts/services.ts`): `code`, `status`, `retryAfter` in seconds. Codes of the phone: `offline`, `timeout`, `session` (a guest, or signed out), `clockWrong`,
-  `badReply`, `http<status>`. Codes of the server with their meaning: `API_ERROR_CODES` in `packages/core/src/api.ts`. T-064 gives all of them words; until then `t('common.network.problem')`.
+- **A list from the server** loads by itself: when the screen opens or comes to the front, when the app or the connection comes back, and when the server says that something with this topic has changed.
+
+  ```ts
+  // at the top of a file, once for all screens: import { createLoaded } from '../../state/loaded.ts';
+  const parcels = createLoaded<readonly GiftInfo[]>([], () => services.net.call('GET /v1/gifts'));
+  // on the screen: import { useLoaded } from '../../state/use-loaded.ts';
+  const { value, state, error, again } = useLoaded(parcels, 'gift');
+  ```
+
+  `state` is 'loading' until the first answer, 'ready', or 'problem'. After a problem the old `value` is still there: show it, and say above it what is wrong. A guest asks nobody: ready and empty.
+- **Friends and family**: `useFriends()` → `{ friends, state, error, again }` and `peopleOf(family, playerId, friends)` → everybody who can get something, both from `../../state/people.ts`. To choose one of them: `<PeoplePicker>` (section 9).
+- A call rejects with a `NetError` (`apps/mobile/src/contracts/services.ts`): `code`, `status`, `retryAfter` in seconds. **`problemText(t, error)`** from `ui/index.ts` says it in the words of the family. It also takes a refusal of
+  `run`, and a code alone such as `useSession().problem` or `'guest'`. Look at `code` only where something else happens than a sentence. Codes of the phone: `offline`, `timeout`, `session` (a guest, or signed out), `clockWrong`,
+  `badReply`, `http<status>`. Codes of the server with their meaning: `API_ERROR_CODES` in `packages/core/src/api.ts`.
 - A route that nobody has built yet answers `notFound` with status 404. `npm run status -- --details` lists them. Build against the type.
 - Player, family and approvals (`useSession`) are refreshed by the app: do not load them yourself.
 
@@ -318,6 +328,7 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 | `Words`, `Countless` | Every text · a number that runs | `kind` (section 10), `color` 'ink' 'soft' 'cream' 'accent' 'good' 'careful' 'stop', `align`, `lines` · `value`, `format={t.number}` |
 | `Icon`, `Drawn` | A picture by name (`apps/mobile/src/ui/icons/names.ts`), a drawing made of data | `name size label`. A name from the content: `iconOr(item.icon)` · `drawing={keeperDrawing(avatar)} size` |
 | `Portrait`, `KeeperMedallion` | A Brumigo as a sticker · a player | `species size`, `look` 'friend' 'misted' 'shape' (not met), `prismatic named nickname element rarity bare` · `avatar level share size label` |
+| `PeoplePicker` | Faces to choose from: the family, friends. Whoever is the only one is chosen at once | `people` = everything with `playerId nickname avatar`, so `family.members` as well as `peopleOf(...)`, `value` (null = nobody yet), `onChange(playerId)`, `label` = the question, spoken |
 | `CharacterPortrait`, `Wick` | The cast, the flame that helps | `speaker species face speaking label` · `size face hurt` |
 | `Speaker` | Somebody says one line in the middle of the game | `text`, `who` 'wick' (default) 'nana' 'hurry' 'rushling' or a species id with `species`, `face side size` |
 | `StoryPlayer`, `SpeechBubble` | A whole story, a bubble alone | `beats onDone onSkip onBeat`, `speciesOf={(id) => content.speciesById.get(id)}` · `name tint side`, `tail` 'up' 'down' 'beside' 'none' |
@@ -374,7 +385,7 @@ buttons with it), and `Painted` with `usePainted` and `Middle` for phones withou
 |---|---|---|
 | Empty | The list has nothing | `EmptyState`: a kind reason and one way out |
 | Waiting | No answer yet | `Loading`. While something is loaded again, the old list stays |
-| Offline | `NetError.code` is `offline` or `timeout` | Nothing, as long as nothing needs the network. Otherwise the reason and `common.button.tryAgain`. Only commands are sent later: never promise it for a call to the server |
+| Offline | `NetError.code` is `offline` or `timeout` | Nothing, as long as nothing needs the network. Otherwise `problemText(t, error)` and `common.button.tryAgain` with `again`. Only commands are sent later: never promise it for a call to the server |
 | Guest | `useSession((s) => s.status) === 'guest'` | Everything that works without an account. Otherwise an envelope for the grown-up that opens `account` |
 | No permission | `(await services.camera.request()) !== 'granted'` | Why it is needed, another way, and `services.device.openSettings()` |
 | Broken | The component throws | Every screen has a net: *"I tripped. Again?"* with a code. Never catch a mistake to hide it |
@@ -420,7 +431,8 @@ test('something from the bag is used', async ({ game }) => {
 | `reopen()`, `mail(address)` | Closes and opens the app · the newest mail |
 
 More phones: `test('...', async ({ game: mum, anotherPhone }) => { const kid = await anotherPhone({ age: 'kid' }); ...`. A family with an account: `signUp(mum)`, `await pair(kid, await addKid(mum))`, `joinAsGrownUp(mum, dad)` from
-`e2e/support/family.ts`. Every error in the console fails the test. Test every state of section 13 that your screen can have.
+`e2e/support/family.ts`. `signUp(mum, { confirmed: false })` leaves the letter unopened, `confirm(mum, email)` opens it later: in between there is no child, no code and no purchase. **Phones with an account live in the real time** (`inRealTime`),
+because the server refuses what is older than a week. So a real festival may be on, and `setTime` back to May would throw away in silence what the phone does. Every error in the console fails the test. Test every state of section 13 that your screen can have.
 
 Weeks of walking in one line, for guests, from `e2e/support/journey.ts`: `await makeFriends(game, ['fortling', 'plumpo'])`, `await goToStage(game, 'ch-04', { ready: true })` stands in front of its Cheer-Off, `await winCheerOff(game, 'ch-04')`.
 
@@ -449,7 +461,6 @@ Do not build these inside a feature. If you need one that is not there yet, add 
 |---|---|
 | Fields above the keyboard | T-023 |
 | `usePack(id)`: how much of the models of a globe is there | T-040 |
-| `problemText`: words for every refusal of the server. `PeoplePicker`, `useFriends`, test phones in the real time | T-064 |
 | `LegalText`, `ScanWindow` | T-069 |
 
 ## 18. Easy to get wrong

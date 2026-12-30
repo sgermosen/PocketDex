@@ -344,6 +344,8 @@ describe('what only the server knows about an account', () => {
     const forSibling = await sibling.ok('GET /v1/me');
     expect(forSibling.family.members).toHaveLength(3);
     expect(JSON.stringify([forSibling, await sibling.ok('GET /v1/friends')])).not.toContain('suspended');
+    // code that does not say who reads it gets the answer for a child
+    expect(marked(await world.services.families.members(world.db, forSibling.family.id))).toEqual([]);
   });
 
   it('is the address, for its owner only', async () => {

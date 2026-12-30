@@ -103,7 +103,7 @@ gives it the next version and tells everybody. Never import `@game/content` dire
 | Sealed columns | `services.sealedColumns.push({ table, id, column, context })`: otherwise a new `DATA_KEYS` entry never reaches them |
 | Background work | `services.jobs.add({ name, everyMs, run })`; only one process runs it. It can be cut off at any time |
 | Letters | `outbox.add(t, mail)` in the transaction of the change. One that an account can cause again and again asks `accounts.mayWrite` first: the address may be a stranger's |
-| Yes of a grown-up | `approvals.desks.set('trade', { describe, lock, decide })`, then `approvals.ask(t, { kid, kind, subject })` while you hold the family and the players. The list, the number in `GET /v1/me` and the mail come by themselves |
+| Yes of a grown-up | `approvals.desks.set('trade', { describe, lock, decide })`, then in one transaction `approvals.hold(t, familyId)`, `players.lock`, `approvals.ask(t, { kid, kind, subject })`. The list, the number in `GET /v1/me` and the mail come by themselves |
 | Console accounts | `services.staff`. What remembers a colleague keeps the id, never the address: `addressesOf` in `services/staff-table.ts` puts it in while somebody reads |
 | What a colleague does | `services.audit.write(t, { staff: session.staffId }, 'player.suspend', playerId, { reason })` in the transaction of the change: an error takes both back. Ids only. The words for a new action go into `ACTIONS` in `apps/admin/src/lib/audit.ts` |
 | Suspicion | `signal(t, playerId, rule, detail, now)`; rules and points in `services/signals.ts`. It never blocks anybody |

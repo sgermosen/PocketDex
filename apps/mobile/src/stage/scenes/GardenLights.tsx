@@ -97,23 +97,23 @@ export function GardenLights({ evening }: { evening: number }) {
           renderingOrder={1}
         />
       ) : null}
+      {lit ? (
+        <ViroOmniLight
+          position={[0, 2.7, 3.3]}
+          color="#ffb665"
+          intensity={16 * evening}
+          attenuationStartDistance={2}
+          attenuationEndDistance={7}
+        />
+      ) : null}
       {lit && level !== 'low' ? (
-        <>
-          <ViroOmniLight
-            position={[0, 2.7, 3.3]}
-            color="#ffb665"
-            intensity={16 * evening}
-            attenuationStartDistance={2}
-            attenuationEndDistance={7}
-          />
-          <ViroOmniLight
-            position={[0, 1.9, -2.3]}
-            color="#ffc07a"
-            intensity={12 * evening}
-            attenuationStartDistance={0.6}
-            attenuationEndDistance={4.4}
-          />
-        </>
+        <ViroOmniLight
+          position={[0, 1.9, -2.3]}
+          color="#ffc07a"
+          intensity={12 * evening}
+          attenuationStartDistance={0.6}
+          attenuationEndDistance={4.4}
+        />
       ) : null}
     </>
   );

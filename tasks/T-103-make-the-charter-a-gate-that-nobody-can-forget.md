@@ -63,9 +63,9 @@ and the reasons for permissions are checked by none of them. Many people and age
 ## Where it stands
 Begun 30 December, 00:02 UTC. Order of work: the list of words with its test, then the three places that use it, then the texts outside of the game, then the table of the charter with E6 and E12.
 
-- Works: `packages/content/src/words.ts` with a bad and a good sentence for every entry (`packages/content/test/support/sentences.ts`); `validateContent` uses it and says the reason; the content of every language is checked by a test
-- Missing: the texts of the app and of the stores, the texts outside of the game, the table of the charter, E6, E12, the documents
-- Next step: `packages/i18n/test/texts.test.ts` and `docs/store/check.ts` use `forbiddenWord`
+- Works: `packages/content/src/words.ts` with a bad and a good sentence for every entry (`packages/content/test/support/sentences.ts`); `validateContent` uses it and says the reason; the content of every language is checked by a test. The texts of the app and of the stores use the same list. `tools/test/words.test.ts` reads everything outside of the game
+- Missing: the table of the charter with its test, E6, E12, the documents, the proof in a copy
+- Next step: `tools/test/charter.test.ts`
 
 Found while reading, and decided:
 - **Spanish creatures and stories were never checked by `npm run check`** (3,253 texts): `content:check` looks at English only, `--language=es` had to be typed by hand. A test in `packages/content` does it from now on, for every language in `translations`.

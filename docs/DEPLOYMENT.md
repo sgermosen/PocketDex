@@ -122,6 +122,10 @@ npx expo run:ios --device --configuration Release      # or: npx expo run:androi
 
 Apps that you build yourself have no proof of Apple or Google that belongs to the real app. Staging notes that and lets them in (`INTEGRITY_MODE=monitor`); production would not.
 
+**Eggs instead of creatures from the second globe on?** The server hands out their models, and the image that was built on the rented machine has none. Build image and app on the same laptop,
+after `npm run assets && node tools/bundle-assets.mjs`: every computer signs the models with a key of its own, and an app takes only those with the key that it was built with. Then bring the image over:
+`docker save mirabrilla-server | ssh you@staging.example.com docker load`.
+
 **2.4 The first account for the console**
 
 ```bash
@@ -240,7 +244,8 @@ docker run --rm --entrypoint age-keygen mirabrilla-backup > backup-private-key.t
 docker run --rm -i --entrypoint age-keygen mirabrilla-backup -y < backup-private-key.txt > backup_public_key
 ```
 
-Put the whole folder into the vault, then delete it from the computer. `ASSET_SIGNING_KEY` is only for the machine that builds the models, never for the server.
+Put the whole folder into the vault, then delete it from the computer. `ASSET_SIGNING_KEY` is only for the machine that builds the models, never for the server. Without it GitHub publishes
+no version of the server at all (6.2).
 
 `sh infra/setup.sh production` makes the others on the server: database passwords, `data_keys`, `lookup_key`, `password_peppers`.
 **Put the last three into the vault on the same day.** No backup contains them, and without them nobody can ever log in again.
@@ -253,9 +258,11 @@ Put the whole folder into the vault, then delete it from the computer. `ASSET_SI
 | **Machine**                        | See [6](#6-production). Agreement of Art. 28 GDPR, as for staging                                                                 | -                                                                                           |
 | **Mail sender** (SMTP)             | Any provider that signs the same agreement. Add the SPF, DKIM and DMARC records it shows you; without them our mails land in spam | File `secrets/production/smtp_url`: `smtps://user:password@mail.example.com`. `MAIL_FROM`   |
 | **Maps**                           | Your own Overpass (2.5). No account                                                                                               | `MAPS_EXTRACT_URL`, `MAPS_UPDATES_URL`                                                      |
-| **GitHub**                         | Settings → Environments → `stores`, with yourself as _required reviewer_                                                          | The secrets above, and `OPERATOR_ENV`: everything that stands in `infra/operator.env` (6.4) |
+| **GitHub**                         | Settings → Environments → `stores`, with yourself as _required reviewer_                                                          | The secrets above, `ASSET_SIGNING_KEY` from 3.5, and `OPERATOR_ENV`: everything that stands in `infra/operator.env` (6.4) |
 |                                    | Settings → Secrets and variables → Actions → _Variables_                                                                          | `API_URL`: `https://play.example.com`. `GOOGLE_CLOUD_PROJECT`: the number of the Google Cloud project. `ASSET_PUBLIC_KEY`: from 3.5                         |
 | **A call when the server is dead** | Any "dead man's switch", for example healthchecks.io or your own Uptime Kuma                                                      | `CHECK_PING_URL`                                                                            |
+
+The models of the later globes and of the festivals need no place of their own: they travel inside the image of the server (6.2).
 
 ## 4. Build and submit the apps
 
@@ -395,9 +402,14 @@ switch it off when the maps are there (2.5). Prepare the machine like in 2.2, st
 
 ### 6.2 The version
 
-Production never builds anything. It takes a finished image that GitHub has made, tested and signed.
+Production never builds anything. It takes a finished image that GitHub has made, tested and signed. **The models of all later globes and festivals are inside**, so a version is one thing: to publish, to
+start and to take back.
 
-1. `git tag v1.0.0 && git push origin v1.0.0`. The workflow _Containers_ tests it with a rehearsal and publishes `ghcr.io/OWNER/REPO/server:1.0.0`.
+1. `git tag v1.0.0 && git push origin v1.0.0` starts the workflow _Containers_. It **waits for your "yes"**, because it signs the models with the key of the environment `stores` (3.6): open the run under
+   _Actions_ → _Review deployments_ → `stores` → _Approve and deploy_. Then it rehearses, tries the finished image together with its models and publishes `ghcr.io/OWNER/REPO/server:1.0.0`.
+   - _"… is not allowed to deploy to stores"_: the environment only knows chosen branches. Settings → Environments → `stores` → _Deployment branches and tags_ → add the tags `v*`, then start the run again.
+   - _"… are not a pair"_: `ASSET_SIGNING_KEY` in `stores` and the repository variable `ASSET_PUBLIC_KEY` do not come from the same call of `keys` (3.5), or one of them is missing.
+   - It publishes nothing without models, and nothing that the apps would refuse. Never go around that.
 2. The package is private at first. Make it public (_Package settings → Change visibility_), or log in once on the machine: `docker login ghcr.io` with a token that may only
    read packages.
 
@@ -416,8 +428,10 @@ Copy the files of section 3 into `infra/secrets/production/`: `smtp_url`, `apple
 sh infra/setup.sh production       # now it must say: nothing, you can start it
 sh infra/stack.sh production up -d --wait
 sh infra/check.sh
-node infra/smoke.mjs https://play.example.com      # from your laptop; looks only, creates nothing
+node infra/smoke.mjs https://play.example.com --packs KEY      # from your laptop; looks only, creates nothing
 ```
+
+`KEY` is the repository variable `ASSET_PUBLIC_KEY`; the whole line, ready to copy, stands at the end of the run on GitHub. With it, the test also fails when the server has no models or when the apps would not take them.
 
 Does the server refuse to start? `sh infra/stack.sh production logs server-1` names what is missing or weak. First account of the console: [2.4](#2-staging-in-one-evening).
 
@@ -469,6 +483,7 @@ For the first launch. What has to be true for **every** version is in the [relea
 **Two weeks before**
 
 - [ ] Production runs with `APP_ENV=production`, and `sh infra/check.sh` says "All well"
+- [ ] `node infra/smoke.mjs https://play.example.com --packs KEY` (6.3) says "All well" and names every globe and every festival
 - [ ] Bought, refunded and deleted once in each store with a build from the **test track**, not from your cable
 - [ ] `INTEGRITY_MODE=enforce`: a trade and a purchase work with that build, and are refused with a build from your cable
 - [ ] Restore drill done **by the second person**, with nothing but the vault

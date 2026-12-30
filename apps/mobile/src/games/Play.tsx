@@ -159,15 +159,15 @@ function Head<State extends Timed, Input>({
 function useRoomOfGame() {
   const ref = useRef<ComponentRef<typeof View>>(null);
   const insets = useSafeAreaInsets();
-  const window = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const [size, setSize] = useState<Pick<Box, 'origin' | 'width' | 'height'> | null>(null);
   const onLayout = (): void =>
     ref.current?.measureInWindow((x, y, width, height) => setSize({ origin: { x, y }, width, height }));
   const { top, bottom } = insets;
   // the same room as long as nothing has changed: the toys hang on it
   const room = useMemo(
-    () => size && roomOf({ ...size, window: { height: window.height, above: top, below: bottom } }),
-    [size, top, bottom, window.height],
+    () => size && roomOf({ ...size, window: { width, height, above: top, below: bottom } }),
+    [size, top, bottom, width, height],
   );
   return { room, measure: { ref, onLayout } };
 }

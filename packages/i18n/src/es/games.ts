@@ -23,7 +23,7 @@ export const games = {
     hand: 'Apoya un dedo aquí sin moverlo',
   },
   'night-lights': {
-    say: 'Mira cómo se encienden los faroles...',
+    say: 'Mira qué farol se enciende...',
     turn: '¡Ahora tú! En el mismo orden.',
     lantern: {
       round: 'Farol redondo',
@@ -54,7 +54,7 @@ export const games = {
     left: 'Izquierda',
   },
   lullaby: {
-    say: 'Mece la luna, despacito. Va... y viene.',
+    say: 'Mece la luna, despacito...',
     cradle: 'Una luna que quiere que la mezan',
     moon: 'Mece hacia la luna',
     star: 'Mece hacia la estrella',

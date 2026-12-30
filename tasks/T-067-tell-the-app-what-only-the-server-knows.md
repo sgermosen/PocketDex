@@ -69,8 +69,8 @@ confirmed, and that a payment was cancelled. Without this the screens of T-061, 
 - [ ] `npm run check` is green.
 
 ## Where it stands
-**Works:** server and app, all steps but the part below, each with tests on the embedded and on a real PostgreSQL. **Next step:** try out whether the tests notice broken variants, play a pause in the real app, `DATA_MAP.md`, the row
-`useSession` in `docs/guides/ADD_A_SCREEN.md`, then read everything once more.
+**Works:** server and app, all steps but the part below, each with tests on the embedded and on a real PostgreSQL; 47 broken variants were tried, all are noticed. `DATA_MAP.md`, the guide for screens, the server README and `SECURITY.md` 3
+know it. **Next step:** play a pause, a closed payment sheet and a fourth place in the real app, then read everything once more.
 
 **One part of step 2 is not done and needs a decision:** `emailVerified` still says only whether the link was opened. The step wants `families.isVerified`, but `apps/server/test/accounts/register.test.ts:39` expects `false` right after the
 registration on a lenient server (`EMAIL_VERIFICATION=optional`, what development and tests use), and *Done when* forbids to change an old test. Both cannot be true. A public server is always `required` (`config.ts`), there the two answers are the

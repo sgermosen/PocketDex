@@ -20,6 +20,14 @@ test('two grown-ups and a child become one family, and a guest keeps what was fo
   expect(session).toMatchObject({ status: 'signedIn', role: 'adult', problem: null });
   expect((await mum.state()).player.stats.meters).toBeCloseTo(before, 0);
 
+  // signUp has moved the phone from its day in May into the real time: what it plays now is not too old for the server
+  const flags = await mum.do(async (g) => {
+    g.run({ type: 'flag', key: 'ui:test', value: 1 });
+    await g.save();
+    return (await g.services.net.call('GET /v1/player')).state.flags;
+  });
+  expect(flags['ui:test']).toBe(1);
+
   const kid = await anotherPhone({ age: 'kid' });
   await pair(kid, await addKid(mum));
   expect((await kid.state()).session).toMatchObject({ status: 'signedIn', role: 'kid' });

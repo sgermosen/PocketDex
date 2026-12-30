@@ -55,7 +55,7 @@ export const FORBIDDEN_WORDS: Record<string, Record<Why, readonly string[]>> = {
     otherGames: [
       'catch(es|ing|ers?)?', 'caught', 'gotcha', 'captur*', 'hunt*', 'lur(es?|ed|ing)', 'raids?',
       'fight*', 'fought', 'battl*', 'attack*', 'damag*', 'enem(y|ies)', 'kill*', 'monsters?',
-      '(?!index)*dex', 'evol*', 'trainers?', 'gyms?', 'shiny', 'stardust', 'purif*',
+      '(?!*index)*dex', 'evol*', 'trainers?', 'gyms?', 'shiny', 'stardust', 'purif*',
     ],
     pressure: [
       'hurry up', '(?<=(^|[.:!?…"“])( )?)hurry(?=( )?([,!…]|$))', 'last chances?', 'now or never', "before it('s| is) too late", 'time is running out',
@@ -94,7 +94,7 @@ export const FORBIDDEN_WORDS: Record<string, Record<Why, readonly string[]>> = {
     otherGames: [
       'capt[uú]r*', 'atr[aá]p*', 'c[aá]za*', 'cacerías?', 'cebos?', 'señuelos?', 'incursi(ón|ones)',
       'pel[eé][aeoó]*', 'luch[aeó]*', 'batall*', 'combat*', 'at[aá](c|qu)*', 'dañ*', 'enemig*', `${notAfter('una|mi|tu|cada|esta')}m[aá]t(ar|a|an|aron|ó|al[ao]s?)`, 'monstruos?',
-      '*dex', 'evol*', 'entrenador*', 'gimnasios?', 'shiny', 'polvos? (de estrellas?|estelar)', 'purific*',
+      '(?!*index)*dex', 'evol*', 'entrenador*', 'gimnasios?', 'shiny', 'polvos? (de estrellas?|estelar)', 'purific*',
     ],
     pressure: [
       '(date|dense|dese) prisa', '(ap[úu]r|apres[úu]r)[ae](te|nse|se)', 'últimas? oportunidad(es)?', 'ahora o nunca', 'antes de que sea demasiado tarde', 'se (te |nos )?(acaba|agota|termina) el tiempo',

@@ -112,7 +112,7 @@ describe('a round', () => {
 });
 
 describe('the room', () => {
-  const window = { height: 844, above: 47, below: 34 };
+  const window = { width: 390, height: 844, above: 47, below: 34 };
   it('leaves the corners free and keeps away from the edges of the phone', () => {
     const { top, hands, middle, scale } = roomOf({ origin: { x: 0, y: 0 }, width: 390, height: 844, window });
     expect(top).toBe(119);
@@ -122,9 +122,11 @@ describe('the room', () => {
     expect(scale).toBe(1);
   });
   it('begins at once where a screen has its own row of buttons and its own edge below', () => {
-    const { top, hands } = roomOf({ origin: { x: 0, y: 124 }, width: 390, height: 670, window });
+    const { top, hands, screen } = roomOf({ origin: { x: 0, y: 124 }, width: 390, height: 670, window });
     expect(top).toBe(0);
     expect(hands.bottom).toBe(670);
+    // the night reaches behind this row and down to the edge of the phone
+    expect(screen).toEqual({ left: 0, top: -124, width: 390, height: 844 });
   });
   it.each(ROOMS)('has a third for the hands on %s', (_, { height, hands, scale }) => {
     expect(hands.top).toBeGreaterThanOrEqual((height * 2) / 3 - 1);

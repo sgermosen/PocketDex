@@ -114,7 +114,7 @@ export function Statue({ round, room, creature }: ToysProps<State, StatueInput>)
   const print = size * 0.58;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-      <MistVeil amount={veil} />
+      <MistVeil amount={veil} style={room.screen} />
       <Eyes at={{ x: middle.x, y: middle.y - room.height * 0.02 }} size={104 * scale} mood={mood} />
       {RINGS.map((i) => (
         <Ring key={i} turn={i} finger={finger} rest={rest} time={time} size={size} />

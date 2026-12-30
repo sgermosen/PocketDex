@@ -22,7 +22,7 @@ import { flight, perchesOf } from '../../src/stage/scenes/garden-butterflies.ts'
 import { atHome, changed, guestsOf, sleepsAt } from '../../src/stage/scenes/garden-guests.ts';
 import type { Dweller, Idea } from '../../src/stage/scenes/garden-life.ts';
 import { createLife, MOST_WALKERS } from '../../src/stage/scenes/garden-life.ts';
-import { gardenMood, nightDress } from '../../src/stage/scenes/garden-mood.ts';
+import { GRASS, gardenMood, nightDress } from '../../src/stage/scenes/garden-mood.ts';
 import type { Garden } from '../../src/stage/scenes/garden-places.ts';
 import {
   away,
@@ -411,11 +411,11 @@ describe('furniture of the garden', () => {
 
   it('stands on a lawn that is green in every globe, by day and at night', () => {
     const lawns = content.realms.flatMap(({ id, theme }) => [
-      { id, theme },
-      { id: `${id} at night`, theme: nightDress(theme) },
+      { id, theme, grass: GRASS.day },
+      { id: `${id} at night`, theme: nightDress(theme), grass: GRASS.night },
     ]);
-    for (const { id, theme } of lawns) {
-      const part = meadow(theme).document('meadow').meshes[0]!.parts[0]!;
+    for (const { id, theme, grass } of lawns) {
+      const part = meadow(theme, grass).document('meadow').meshes[0]!.parts[0]!;
       let inside = 0;
       let green = 0;
       for (let i = 0; i < part.positions.length / 3; i++) {
