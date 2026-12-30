@@ -44,8 +44,12 @@ async function walking(game: Game, town = false): Promise<void> {
     g.give([{ type: 'creature', speciesId: 'snoozle' }]);
     g.run({ type: 'creature.buddy', uid: Object.keys(g.state().player.creatures)[0]! });
     g.run({ type: 'outing.start', together: true });
-    await g.move('steps');
   }, town);
+  // the screen switches the sensors by itself. Whoever is quicker on a slow machine is stopped again by its news from before the walk
+  const sensors = async () => (await game.state()).world.sensors;
+  await expect.poll(sensors).not.toBe('idle');
+  await game.do((g) => g.move('steps'));
+  await expect.poll(sensors).toBe('ok');
 }
 
 test('asleep it lies in the hand like a toy, and only the light of home is seen', async ({ game }) => {

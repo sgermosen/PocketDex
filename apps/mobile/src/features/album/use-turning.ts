@@ -22,6 +22,8 @@ export interface Turn {
   amount: SharedValue<number>;
   /** 1 = forwards, around the left edge; -1 = backwards, around the right one. */
   way: SharedValue<number>;
+  /** From how far away somebody looks. A larger book is looked at from further away, otherwise its page flies over half of a tablet. */
+  distance: number;
 }
 
 /** The page that a finger has in its hand. */
@@ -222,7 +224,7 @@ export function useTurning(first: number, count: number, width: number) {
     turnTo,
     turnBy,
     drag,
-    turn: { page, amount, way } satisfies Turn,
+    turn: { page, amount, way, distance: Math.max(1_500, width * 4) } satisfies Turn,
     /** The finger has moved a page: this was no touch on a sticker. */
     isTurning: () => latest.current.next !== null,
   };

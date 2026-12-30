@@ -166,7 +166,8 @@ export class Approvals {
       );
       const desk = question && this.desks.get(question.kind);
       if (!desk) throw refuse('notFound');
-      if (yes) await this.families.needVerified(t, playerId);
+      // a no as well: it is the last word, and the grown-ups who are really there could not take it back
+      await this.families.needVerified(t, playerId);
       const there = await desk.lock(t, question, playerId);
       // the grown-up may have been deleted since the request began, and then nobody is there who could sign
       const [row] = await t.query<{ answer: boolean | null; suspended: boolean }>(

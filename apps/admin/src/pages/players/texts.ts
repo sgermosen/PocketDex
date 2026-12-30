@@ -90,6 +90,7 @@ export const t = {
   stage: (n: number, all: number): string => (n >= all ? 'all stages done' : `stage ${n + 1} of ${all}`),
   members: 'The rest of the family',
   noMembers: 'Nobody else plays in this family yet.',
+  joined: (day: string): string => `since ${day}`,
 
   rules: 'Rules of the grown-up',
   radius: 'Globe',

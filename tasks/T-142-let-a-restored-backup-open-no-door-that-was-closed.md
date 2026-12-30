@@ -36,7 +36,12 @@ a one-time password that replaced one that somebody else knew is gone: the old p
    new code for that, and `infra/README.md` says so.
 4. **It says what it does.** The lines that `forget` prints also count colleagues who change and sign-ins that end, with and without `yes`.
 5. **Without a living database** nobody knows any of this. `restore` ends with two sentences, and `infra/README.md` (step 4 of the plan for that day) has them in full: open the page *Staff* first and switch off who has left since the backup; was a phone stolen or a password changed in these days, then *Log everybody out*.
-6. **`restore.test.ts`** plays it on the real PostgreSQL, and is skipped without `TEST_DATABASE_URL` or without `pg_dump`. Colleagues: switched off, another role, another password and app, invited later, one who did not change. Families: another password, a phone that was signed out, one that stays signed in. Write it first and see it red.
+6. **What was decided after the backup stays decided** (seen on 30 December with `restoredCopy` and `forget`: a gift that a colleague had refused waited for a yes again, an order that was given back was *granted* again without a line in the log, and purchases that a parent had switched off were on).
+   - *The log:* all lines since the backup, not only those with a `why`. They are append-only; T-298 shows how to compare them, because both databases may have given the same number.
+   - *Gifts:* whoever is missing in the living `pending_grants` was decided and goes. What was approved there is not given again here: it is one of the things that a restore loses, and the number is printed.
+   - *Orders:* one that is `refunded` there and not here has to take its goods along, so it goes through `settlement.refund` of the running server and not through SQL: `forget` only marks it, and a job does the rest, as for whoever has left. The money has gone back already, so nothing may ask the store again.
+   - *Rules of a family:* of `families.purchases` and `cap_cents`, and of the `safety` in the state of each player, the stricter one of both sides. A parent who has switched something off must not find it on.
+7. **`restore.test.ts`** plays it on the real PostgreSQL, and is skipped without `TEST_DATABASE_URL` or without `pg_dump`. Colleagues: switched off, another role, another password and app, invited later, one who did not change. Families: another password, a phone that was signed out, one that stays signed in. Write it first and see it red.
    In `infra/test.sh` one more line: a colleague who is switched off after the backup stays off.
 
 ## Easy to get wrong
@@ -47,6 +52,6 @@ a one-time password that replaced one that somebody else knew is gone: the old p
 - No address, no hash and no id in what the script prints
 
 ## Done when
-- [ ] `restore.test.ts` was red before and is green on PostgreSQL, with all cases of step 6
+- [ ] `restore.test.ts` was red before and is green on PostgreSQL, with all cases of steps 6 and 7
 - [ ] `sh infra/test.sh` goes through with real containers (the workflow *containers* does it after a push)
 - [ ] `infra/README.md` says what somebody has to look at when there is no living database any more

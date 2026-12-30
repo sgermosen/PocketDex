@@ -56,11 +56,14 @@ day, give at most what one person may give alone. One hole is known: that holds 
    Three signs are left out on purpose. *Perfect timing*: a careful child has a full score, and that is no fault. *Impossible luck*: the server draws the luck. *Asking for money
    back again and again*: that is a right, and our page about refunds says "we are on your side".
 9. **A pause** is decided by a person, for one player or for the whole family at once. Whoever is chosen, each confirmed grown-up gets one letter with the reason and a way to
-   answer, except when a letter could harm somebody (`danger`). Export and deletion stay open. For `takenOver` the password, all sessions and all codes are gone as well, so only the
-   mailbox opens the door again. For everybody else somebody who is paused is only not here at the moment: trades that wait go home as after a no, parcels and requests are not
+   answer, except when a letter could harm somebody (`danger`). Export and deletion stay open; about the children the other grown-up decides meanwhile, and after `danger` only our support, also when nobody else is left (`families.hasOtherGrownUp`). A link in a letter opens no more than the app. For `takenOver` the password, all sessions and all codes are gone as well, so only the
+   mailbox opens the door again. With the account of a grown-up a stranger can connect a phone as every child, so the phones of the children are logged out, too. A second grown-up
+   whom he has invited has an own mailbox: only a person can tell who does not belong there, so the console shows since when everybody is in the family, and says to pause that one alone first. For everybody else somebody who is paused is only not here at the moment: trades that wait go home as after a no, parcels and requests are not
    there until the pause ends, a code leads to nobody, and nothing ever says why (`services/pauses.ts`). Whoever is paused already can be locked out as well, or go over to `danger`,
-   without playing again in between. A pause holds the family first, then the accounts, the players and the codes, and so does everybody who logs in or pairs a phone: a stranger who
-   does all of it at once at that moment neither gets in nor keeps the pause out (`test/console/pause-storm.test.ts`).
+   without playing again in between; what is decided about one of them alone goes on when the others play again. While anybody of the family is paused for `danger`, or two grown-ups
+   after `takenOver`, no grown-up who is paused gets the data of the children or can delete one, whatever the own reason is. A pause holds the family first, then the accounts, the players and the codes, and so does everybody who logs in or pairs a phone: a stranger who
+   does all of it at once at that moment neither gets in nor keeps the pause out (`test/console/pause-storm.test.ts`). Whatever has waited behind a pause, or
+   behind the moment in which a colleague is switched off, asks once more before it changes anything (`test/console/too-late.test.ts`).
 
 **Two ways work without the app, and so without its proof:** a parent takes back the yes for a child (`/link/consent`), and leaves (`/link/leave`). The law and Google ask
 for both. The proof is the letter: its link holds 256 random bits that only this mailbox knows, can do one thing, and ends after 30 days or 24 hours. All that it can do is

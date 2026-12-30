@@ -18,6 +18,7 @@ import {
   SPACE,
   say,
   Tag,
+  tellListener,
   toSay,
   useCrowded,
   useEdges,
@@ -62,12 +63,13 @@ export function FirstPage({ species, onTalk }: FirstPageProps) {
     quiet.current = say({ text: toSay(...lines), language });
   };
   const read = (): void => speak(species.moment, closing);
-  const first = useRef({ read, readAloud });
+  const first = useRef({ read, readAloud, page: toSay(t('encounter.card.newPage'), species.moment, closing) });
   useEffect(() => {
     const now = first.current;
     const timer = setTimeout(() => {
       services.audio.play('new-page');
       if (now.readAloud) now.read();
+      else tellListener(now.page);
     }, STICK_MS + 420);
     return () => {
       clearTimeout(timer);
@@ -115,6 +117,7 @@ export function FirstPage({ species, onTalk }: FirstPageProps) {
                 onPress={() => {
                   setTalked(true);
                   if (readAloud) speak(heard);
+                  else tellListener(heard);
                   onTalk();
                 }}
                 testID="meeting-talked"

@@ -42,6 +42,7 @@ import { testing } from '../state/testing.ts';
 import { pretendKeyboard } from '../ui/keyboard.ts';
 // a phone has another file for this, so the import has no ending
 import { setLetters } from '../ui/text/letters';
+import { ears } from './ears.ts';
 import type { Air } from './registry.ts';
 import { debugTargets, useDebugWeather } from './registry.ts';
 
@@ -208,6 +209,8 @@ export const controls = {
   agreeLater: (): Promise<void> => sandboxTill.agreeLater(),
   /** Sounds, music, haptics, reminders, pictures, links and the light of the screen since the start. */
   diary: () => diary,
+  /** Plays by ear, as on an iPhone with VoiceOver. The first call switches it on, the next ones tell what was heard since then. */
+  ears,
 
   // ---------------------------------------------------------------- the game
 

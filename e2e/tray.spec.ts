@@ -104,7 +104,8 @@ test('a sheet stays when it is pushed up, and closes when it is pulled down, als
 });
 
 test('a note that is pulled down stays, and one that is pushed up goes', async ({ game }) => {
-  const note = game.page.getByTestId('toast');
+  // another one may wait behind it
+  const note = game.page.getByTestId('toast').filter({ hasText: /moves into your garden/ });
   await game.open({ age: 'kid' });
   await game.do((g) => g.give([{ type: 'creature', speciesId: 'drippopotamus' }]));
   await expect(note).toBeVisible();

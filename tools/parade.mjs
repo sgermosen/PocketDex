@@ -6,12 +6,22 @@
  * What the app shows and in which order: apps/mobile/src/debug/parade.ts
  */
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readdirSync,
+  renameSync,
+  writeFileSync,
+  writeSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { inflateSync } from 'node:zlib';
+import { lastWords } from './last-words.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BUNDLE = 'assets/index.android.bundle';
@@ -195,7 +205,9 @@ export async function revive(how, shots) {
     // anything while a program waits without a pause: then the new one finds its phone taken and ends at once (the second time none ever came back)
     await pause(1_000);
     const emulator = join(process.env.ANDROID_HOME, 'emulator', 'emulator');
-    spawn(emulator, how, { detached: true, stdio: ['ignore', words, words] }).unref();
+    const started = spawn(emulator, how, { detached: true, stdio: ['ignore', words, words] });
+    started.once('exit', (code, signal) => writeSync(words, `It has ended with ${signal ?? code}\n`));
+    started.unref();
     for (let second = 0; second < BOOT_S; second++) {
       if (ask('getprop sys.boot_completed') === '1') return true;
       if (second >= APPEARS_S && !switchedOn()) break;
@@ -205,15 +217,18 @@ export async function revive(how, shots) {
   return false;
 }
 
-/** What the machine has noted about the end of its emulator: no memory was left, or it was a fault of its own. '' = nothing. */
+/** Why did the emulator end? What it has left behind itself, and what the machine has noted: no memory was left, for example. '' = nobody knows. */
 export function obituary() {
+  return [lastWords(), notes()].filter(Boolean).join(' | ');
+}
+function notes() {
   try {
-    const notes = execFileSync('sudo', ['-n', 'dmesg'], {
+    const all = execFileSync('sudo', ['-n', 'dmesg'], {
       encoding: 'utf8',
       maxBuffer: 1e9,
       stdio: ['ignore', 'pipe', 'ignore'],
     });
-    const about = notes.split('\n').filter((line) => /qemu|emulator|out of memory|segfault/i.test(line));
+    const about = all.split('\n').filter((line) => /qemu|emulator|out of memory|segfault/i.test(line));
     return about.slice(-3).join(' | ');
   } catch {
     return '';
@@ -225,6 +240,12 @@ const FATE =
   /\b(Killing|Force (stopping|finishing|removing)|has died|ANR in|FATAL EXCEPTION|Fatal signal|Process: |START u\d|lowmemorykiller|Displayed)\b/;
 /** Its own fault, and not the wish of the phone. */
 const CRASH = /FATAL EXCEPTION|Fatal signal|ANR in/;
+/**
+ * An emulator without a graphics card can need longer for the very first picture than the five seconds that Android waits. It keeps what it has prepared, so
+ * the next start is quicker, and no scene is at fault. On a real phone: step 5 of T-315.
+ */
+export const tooSlow = (ends) =>
+  ends.some((one) => one.includes('ANR in')) && !ends.some((one) => /FATAL EXCEPTION|Fatal signal/.test(one));
 /** What the phone writes down when the engine itself has crashed: why, and in which function. */
 export const dumped = (line) => line.match(/ F DEBUG +: +(signal \d.*|Abort message.*|#\d\d pc .*)$/)?.[1] ?? null;
 export const fate = (line, app, pid) =>
@@ -293,6 +314,8 @@ async function play(apk, way) {
   let listing = false;
   /** The phone is being switched on again. */
   let asleep = false;
+  /** The phone has shown a picture since it was switched on. */
+  let drawn = false;
   const [said, whole, ends, dump] = [[], [], [], []];
   let over = false;
   let log = null;
@@ -319,16 +342,22 @@ async function play(apk, way) {
     if (!pid) return; // still on its way for the first time
     const next = missing ? [...missing][0] : '';
     photo(`gone-${tries + 1}`);
+    const slow = !drawn && tooSlow(ends);
+    const what = slow
+      ? '· The first picture took longer than Android waits, and the app begins again'
+      : ends.some((one) => CRASH.test(one))
+        ? '✘ The app has crashed'
+        : '· The phone has closed the app';
     said.push(
-      `${ends.some((one) => CRASH.test(one)) ? '✘ The app has crashed' : '· The phone has closed the app'}${next ? ` at ${next}` : ''}: ${ends.slice(-4).join(' | ') || 'nobody says why'}`,
+      `${what}${next ? ` at ${next}` : ''}: ${ends.slice(-4).join(' | ') || 'nobody says why'}`,
       ...dump.slice(0, 12).map((one) => `    ${one}`),
     );
     ends.length = dump.length = 0;
     pid = '';
     if (++tries > TRIES) return stop('It is gone too often');
     // twice at the same place: the others get their turn
-    if (next && next === stuck) missing.delete(next) && said.push(`✘ ${next}: the app ends here every time`);
-    stuck = next;
+    if (!slow && next && next === stuck) missing.delete(next) && said.push(`✘ ${next}: the app ends here every time`);
+    if (!slow) stuck = next;
     if (missing && !missing.size) return stop();
     start(missing ? [...missing][0] : '');
   }, 10_000);
@@ -367,6 +396,7 @@ async function play(apk, way) {
           continue;
         }
         if (!taken) continue;
+        drawn = true;
         if (news.name === SECRET) {
           if (!isEmpty(taken)) said.push(`✘ ${SECRET}: Android let us photograph the code of the globe`);
         } else if (isEmpty(taken)) {
@@ -418,7 +448,7 @@ async function play(apk, way) {
       stop('The phone did not come back');
       break;
     }
-    asleep = false;
+    asleep = drawn = false;
     // twice at the same place: the others get their turn
     if (next && next === stuck) missing.delete(next) && said.push(`✘ ${next}: the phone ends here every time`);
     stuck = next;

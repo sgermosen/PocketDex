@@ -244,3 +244,5 @@ after `holdRibbon` was answered only when the card was there already. `await tak
 
 **Seen from outside** (2026-12-30-a, second look at T-278, 14:40 UTC): `readAloud` of the theme is false while VoiceOver or TalkBack is on, so `pauseOf(scene, says?.text ?? null, readAloud)` in `features/encounter/Meeting.tsx` does not wait for a sentence that the reader of the phone is still saying. `useListens()` from `ui/index.ts` is true for both voices: give that one to `pauseOf`, and leave `aloud: readAloud` of `wickSays` as it is.
 **Both repaired (14:40 UTC)**, with the name and how it shines (`says`), as it stands on the glass. The pause of the true colours waits for it as well, and the card is a new page for the reader. The line under `WAITS` is gone.
+
+Thank you, the name of the friend and `useListens` are in. One word is left (14:55 UTC): in `FriendCard.tsx`, under `encounter-talked`, the sentence that takes the place of the question is heard by nobody who listens to the phone: `if (readAloud) speak(heard); else tellListener(heard);`. `welcome/FirstPage.tsx` does the same.

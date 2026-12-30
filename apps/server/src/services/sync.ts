@@ -6,6 +6,7 @@ import type { GameErrorCode, QueuedCommand, SyncRequest, SyncResponse } from '@g
 import { BALANCE } from '@game/core';
 import { z } from 'zod';
 import type { Queryable, Tx } from '../db/index.ts';
+import { refuse } from '../http/errors.ts';
 import type { Base } from './base.ts';
 import { readCommand, systemName } from './command-schema.ts';
 import type { Families } from './families.ts';
@@ -61,6 +62,8 @@ export class Sync {
   run(session: PlayerSession, request: SyncRequest): Promise<SyncResponse> {
     return this.base.db.tx(async (t) => {
       const row = await this.players.lockOne(t, session.playerId);
+      // the pause was quicker, and this request has waited behind it
+      if (row.suspended) throw refuse('suspended');
       const known = await knownResults(t, row.id, request.commands);
       const signals = new Map<SignalRule, string>();
       const fresh: Outcome[] = [];

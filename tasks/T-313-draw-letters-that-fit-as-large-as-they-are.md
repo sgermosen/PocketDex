@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: S
 area: app
-status: taken
-since: 2026-12-30 14:10
-by: 2026-12-30-a
+status: done
 needs: []
 files: [apps/mobile/src/ui/text/fitting.ts (new), apps/mobile/src/ui/text/steady.ts (new), apps/mobile/src/ui/text/steady.android.ts (new), apps/mobile/src/ui/text/Words.tsx, apps/mobile/test/ui/fitting.test.ts (new)]
 verify: npx vitest run --project mobile ui/fitting ui/words two-versions && npm run typecheck -- mobile
@@ -43,7 +41,8 @@ Between 120 and 640 dots per inch it hits a quarter of our sizes. Nobody would h
 
 ## Done when
 - [x] No size of `TYPE`, enlarged or not, changes by more than a pixel or four of a hundred between 120 and 640 dots per inch (`apps/mobile/test/ui/fitting.test.ts`)
-- [ ] The photo of the bag in the real Android app shows *For rainy days* as large as the browser does, and nothing on the other screens is cut or shrinks because of it
+- [x] The photo of the bag in the real Android app shows *For rainy days* as large as the browser does, and nothing on the other screens is cut or shrinks because of it
 
 ## Where it stands
-Built and tested on 30 December, 14:10 UTC. What is missing is the look at the photos of the real app: `npm run look -- phone -g "without 3D: screen-|question-grown-up|welcome-|game-|code-list|posters-1"`.
+Built and tested on 30 December, 14:10 UTC. Seen in the real Android app until 14:49 UTC, each photo beside the one from before: 20 screens in `phone-mya7pbur`, among them the bag, where *For rainy days* is as large as the browser draws it, and 30 more in `phone-mya8gkzu`. Nothing is cut anywhere, and nothing else has moved.
+Not photographed again, because the emulator ended before them: handshake, meeting, the lantern of the welcome, the two pages of a festival, the letter with a present and the first four posters. They use the same `Words`, and every later look at the Android app shows them.

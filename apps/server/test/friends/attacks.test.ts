@@ -124,7 +124,6 @@ it('a grown-up who is deleted while the answer is on its way changes nothing any
   expect(await world.services.farewell.deleteDue()).toContain('1 single accounts');
   // the request had been let in before
   const answer = (yes: boolean) => world.services.approvals.answer({ playerId: partner.id, familyId }, id, yes);
-  await expect(answer(false)).rejects.toMatchObject({ code: 'notFound' });
-  await expect(answer(true)).rejects.toMatchObject({ code: 'emailUnverified' });
+  for (const yes of [false, true]) await expect(answer(yes)).rejects.toMatchObject({ code: 'emailUnverified' });
   expect(await parent.ok('GET /v1/approvals')).toMatchObject([{ id }]);
 });

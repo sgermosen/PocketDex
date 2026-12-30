@@ -62,6 +62,8 @@ The game is at http://localhost:8081, the console at http://localhost:5173 ([how
 
 **1.2 The real server with a real database, as in the tests**
 
+Stop `npm run dev` first (Ctrl+C), both use the port 8787.
+
 ```bash
 docker compose -f infra/compose.test.yml up -d --build --wait
 node infra/smoke.mjs http://localhost:8787 --register
@@ -82,11 +84,11 @@ _An Android phone without a computer, five minutes._ GitHub builds the real app 
 4. This app has no server. Everybody plays as a guest, with what lies inside of it: the first globe with its friends, _Steps_ and _From the sofa_, but no family, no shop and no real streets.
 5. A newer one from GitHub goes over it, and what was played stays. The app from a store cannot be installed over it, because it has another signature: remove this one first. What was played in it is gone then.
 
-_An iPhone, or an app with a server._ You need a cable and a Mac with Xcode (iPhone) or Android Studio (Android), and phone and laptop in the same Wi-Fi.
+_An iPhone, or an app with a server._ You need a cable and a Mac with Xcode (iPhone) or Android Studio (Android), and phone and laptop in the same Wi-Fi. 1.1 has made the models.
 
 ```bash
 npm run dev -- server                                   # stays open. The rest in a second window
-cd apps/mobile                                          # there, after 1.1 has made the models
+cd apps/mobile
 export APP_VARIANT=development                          # own name and icon place, next to the app from the store
 export EXPO_PUBLIC_API_URL=http://192.168.0.10:8787     # the address of your laptop
 npx expo run:ios --device        # or: npx expo run:android --device
@@ -228,7 +230,7 @@ until it runs again. When the rules for the map change, the server begins with a
 A country is made before it opens, and again every half year. **Never on the machine of the families:** reading a country takes all of its memory and disk. Rent another one for a few days, or take your
 own computer. It holds no secret and needs none.
 
-1. Docker and Git as in 2.2, step 2, and the project with the finished image of production, so that the maps are made by the same program that will read them:
+1. Docker and Git as in 2.2, step 2, the folder as in its step 5, and the project with the finished image of production, so that the maps are made by the same program that will read them:
 
    ```bash
    git clone --branch v1.0.0 https://github.com/OWNER/REPO.git /srv/mirabrilla && cd /srv/mirabrilla
@@ -420,9 +422,12 @@ no version of the server at all (6.2).
 | **Machine**                        | See [6](#6-production). Agreement of Art. 28 GDPR, as for staging                                                                 | -                                                                                           |
 | **Mail sender** (SMTP)             | Any provider that signs the same agreement. Add the SPF, DKIM and DMARC records it shows you; without them our mails land in spam. Switch off its counting of opened mails and of clicks: it sends every link through a server of its own, and our links hold secrets. The sender is a mailbox that somebody reads: a parent may take back the yes for a child by answering | File `secrets/production/smtp_url`: `smtps://user:password@mail.example.com`. `MAIL_FROM`   |
 | **Maps**                           | A folder with every square of the countries that are open, made on another machine (2.5). No account                              | `ATLAS_PROVIDER=files`, `ATLAS_FILES_DIR=/data/maps`                                        |
-| **GitHub**                         | Settings → Environments → `stores`, with yourself as _required reviewer_                                                          | The secrets above, `ASSET_SIGNING_KEY` from 3.5, and `OPERATOR_ENV`: everything that stands in `infra/operator.env` (6.4) |
+| **GitHub**                         | Settings → Environments → _New environment_ → `stores`. Tick _Required reviewers_ and enter yourself. Then add each one under _Environment secrets_ | The secrets above, `ASSET_SIGNING_KEY` from 3.5, and `OPERATOR_ENV`: everything that stands in `infra/operator.env` (6.4) |
 |                                    | Settings → Secrets and variables → Actions → _Variables_                                                                          | `API_URL`: `https://play.example.com`. `GOOGLE_CLOUD_PROJECT`: the number of the Google Cloud project. `ASSET_PUBLIC_KEY`: from 3.5                         |
 | **A call when the server is dead** | Any "dead man's switch", for example healthchecks.io or your own Uptime Kuma                                                      | `CHECK_PING_URL`                                                                            |
+
+**A second person who may say "yes"** at GitHub: enter up to six, [one of them is enough][github-reviewers], and each only needs to be able to read the project. Leave _Prevent self-review_ off as long as you are alone:
+with it, whoever starts a release cannot say "yes" to it. Keep the project public, or pay for a plan: on a free one a private project [loses the environment][github-environments], its secrets and its question.
 
 The models of the later globes and of the festivals need no place of their own: they travel inside the image of the server (6.2).
 
@@ -438,7 +443,7 @@ The models of the later globes and of the festivals need no place of their own: 
 
 ### Way A: GitHub
 
-1. Fill the environment `stores` (3.2, 3.3, 3.6).
+1. Fill the environment `stores` (3.2, 3.3, 3.6). Did you forget one, or copy a line break along? The job _Is everything there?_ names every one of them, a minute after your first "yes". Then _Cancel workflow_, repair it, _send_ again.
 2. Rehearse without any account: _Actions → Release to test tracks → Run workflow → rehearse_. It builds both apps, looks into them like a store does, makes all pictures for
    their pages (download `store-pictures-0` to `-3` at the end of the run) and sends nothing. The tests of the charter are played by every _send_; a rehearsal plays them, too,
    when it is started by a commit with `[rehearse-release] [whole charter]` in its message.
@@ -446,13 +451,16 @@ The models of the later globes and of the festivals need no place of their own: 
    - `version` in `apps/mobile/package.json`: `1.0.0` for the first one. A version that is in the store can only be followed by a higher number ([Apple][apple-numbers]).
    - `npm run content:check -- --freeze`, then commit and push `packages/content/released-ids.json`: saves of families name creatures by these ids, for ever.
 4. The same with _send_, track `internal`. Then the apps go to TestFlight and to Google's internal track, for your own team. Everybody else: [6.5](#65-the-first-families).
-   **GitHub asks for your "yes" more than once:** at once, because the models are signed, and again after about an hour, when all tests are green, for the apps. One "yes" is for all jobs that wait at that moment
-   ([reported](https://github.com/orgs/community/discussions/174381), not tried by us). A job [waits for 30 days][github-limits] at most.
+   **GitHub asks for your "yes" more than once:** at once, for the check of the keys and because the models are signed, and again after about an hour, when all tests are green, for the apps. _Review deployments_ → `stores` → _Approve and deploy_
+   ([GitHub][github-review]). One "yes" is for all jobs that wait at that moment ([reported](https://github.com/orgs/community/discussions/174381), not tried by us). A job [waits for 30 days][github-limits] at most.
 5. **The very first Android upload** may have to be made by hand ([Google][play-edits], seen in a search result; developers report both): download `android-bundle` from the run and drop it into
    _Play Console → Testing → Internal testing → Create new release_.
-6. Afterwards copy the fingerprint (3.3, line 5) into `production.env` and into `staging.env`.
+6. Afterwards copy the fingerprint (3.3, line 5) into the vault, for `production.env` (6.3), and into `staging.env`.
 7. Add yourself as a tester in both consoles and install the app from TestFlight and from the link of the internal track. Only these builds have real proofs and
-   can buy with a test account.
+   can buy with a test account. Until production runs (6), nobody can register in them: they play like a guest.
+
+**_Google Play_ and _App Store_ are grey, and nothing was sent?** A test of the [charter](ENGAGEMENT.md) is red. Open _Store texts and charter_ or the red part of _Charter in a browser_: the end of its log names the test. The release waits until
+that is repaired; _Re-run failed jobs_ helps only when the machine was at fault.
 
 **_App Store_ ends as _cancelled_ after about 20 minutes and has no log?** GitHub had no free Mac (three times on 30 December 2026 alone), and nothing is wrong. Within three days let **only this job** run again: the two arrows
 beside its name. _Re-run all jobs_ would send the Android app under the same number, and Google takes no number twice. We have not needed it yet.
@@ -464,9 +472,12 @@ The step from the test track to everybody is always made by a person in the cons
 
 ### Way B: your computer
 
+First step 3 of [way A](#way-a-github): version and frozen ids. Then:
+
 ```bash
 read -rs ASSET_SIGNING_KEY && export ASSET_SIGNING_KEY     # paste it from the vault (3.5): with another key the app refuses the models of your server
 npm ci && npm run assets
+npm test && npm run e2e -- encounter globe outing store    # the charter is a release gate. GitHub asks before every send, here nobody does
 npm run legal -- --release                                 # privacy notice, terms ... for the app. Refuses drafts (6.4)
 cd apps/mobile
 export BUILD_NUMBER=1234                                   # the number (#) of the newest run of "Release to test tracks" at GitHub: higher than all before, lower than its next one
@@ -517,6 +528,7 @@ A line with `::error::` says what a store would refuse, or which promise to the 
    ```bash
    read -rs ASSET_SIGNING_KEY && export ASSET_SIGNING_KEY  # as in way B
    npm run assets && npm run legal -- --release
+   npm test && npm run e2e -- encounter globe outing store   # the charter is a release gate. GitHub asks before every send, here nobody does
    grep -v '^apps/mobile/assets/generated/' .gitignore > .easignore
    printf '%s\n' '/infra/secrets/' '/infra/backups/' '/infra/*.env' '!/infra/operator.env' >> .easignore
    cd apps/mobile
@@ -597,7 +609,7 @@ A product ID can never be changed or used again, not even after deleting it. Cop
 ### 6.1 The machine
 
 4 processors (Intel, AMD or ARM), 8 GB of memory, 80 GB of disk. That carries two server processes, the database and Caddy. The maps of whole countries are made on
-another machine and only copied here (2.5). Prepare the machine like in 2.2, steps 1 to 4, with `play.example.com`.
+another machine and only copied here (2.5). Prepare the machine like in 2.2, steps 1 to 4, with `play.example.com`, and make the folder as in step 5.
 
 ### 6.2 The version
 
@@ -611,8 +623,8 @@ globe along.
    - _"… is not allowed to deploy to stores"_: the environment only knows chosen branches. Settings → Environments → `stores` → _Deployment branches and tags_ → add the tags `v*`, then start the run again.
    - _"… are not a pair"_: `ASSET_SIGNING_KEY` in `stores` and the repository variable `ASSET_PUBLIC_KEY` do not come from the same call of `keys` (3.5), or one of them is missing.
    - It publishes nothing without models, and nothing that the apps would refuse. Never go around that.
-2. The package is private at first. Make it public (_Package settings → Change visibility_), or log in once on the machine: `docker login ghcr.io` with a token that may only
-   read packages.
+2. The package is private at first ([GitHub][github-package]). Make it public: your profile → _Packages_ → `REPO/server` → _Package settings_ → _Change visibility_. It holds nothing but the open code and the models, and you **cannot make it private again**. Or log in once on
+   the machine: `docker login ghcr.io -u YOUR_NAME`, and as password a token (_classic_) that may only `read:packages`.
 
 ### 6.3 The first start
 
@@ -622,8 +634,18 @@ sh infra/setup.sh production       # run it again and again: it says what is sti
 nano infra/production.env          # DOMAIN, SERVER_IMAGE and the values of section 3
 ```
 
-Copy the files of section 3 into `infra/secrets/production/`: `smtp_url`, `apple_api_private_key`, `google_service_account`, `backup_public_key`. Copy `infra/operator.env`
-(6.4, step 2) as well: the first letter to a parent says who runs the game, so the server does not start without your name, address, phone and privacy email. Then:
+Now the files of section 3, **from your laptop**, out of the vault. The name on the server is the one that counts:
+
+```bash
+to=you@play.example.com:/srv/mirabrilla/infra
+scp AuthKey_XXXXXXXXXX.p8 $to/secrets/production/apple_api_private_key        # line 6 in 3.2, not the key for uploads
+scp PROJECT-1234567890.json $to/secrets/production/google_service_account     # line 8 in 3.3
+scp backup_public_key $to/secrets/production/                                 # 3.5. Never backup-private-key.txt
+scp infra/operator.env $to/                                                   # 6.4, step 2: the first letter to a parent says who runs the game
+```
+
+`smtp_url` is a single line, so write it on the machine: `nano infra/secrets/production/smtp_url`. A sign like `@`, `:`, `/`, `#` or `%` in user or password has to be written in its other form there: `%40`, `%3A`, `%2F`, `%23`, `%25`.
+Then:
 
 ```bash
 sh infra/setup.sh production       # now it must say: nothing, you can start it
@@ -744,6 +766,7 @@ every phone with an account while the app is open (within half a minute). A gues
 
 | Turn off                                                | How                                                                                                                    | What families see                                                                                                 |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **A new version of the server that is bad**             | `sh infra/deploy.sh ghcr.io/OWNER/REPO/server:1.1.0`, the version before. One that does not even start has gone back by itself. [What happens to the models](../infra/README.md#new-version-and-the-way-back) | Hardly anything: now and then "try again", and the app does |
 | **One product**                                         | Console → Live → Shop → switch next to it                                                                              | It is not in the store any more. What was bought stays                                                            |
 | **All shortcuts for money** (Cloud Rides)               | Console → Live → Shop → _Sell rainy-day shortcuts_. Off at the beginning                                               | Same                                                                                                              |
 | **The whole family store**                              | Switch off all seven products. If the console is not reachable: `CLOSED_PATHS=/v1/shop/orders`                         | "Not available". Refunds go on                                                                                    |
@@ -755,7 +778,7 @@ every phone with an account while the app is open (within half a minute). A gues
 | **New accounts**                                        | `CLOSED_PATHS=/v1/auth/register`                                                                                       | "Try again later". Playing without an account goes on                                                             |
 | **A creature**                                          | Console → Live → Creatures → switch                                                                                    | It does not come any more. Who has it keeps it                                                                    |
 | **A festival**                                          | Console → Live → Festivals → switch                                                                                    | It ends. Finished quests still give their reward                                                                  |
-| **One player, or a whole family**                       | Console → Players → Pause the account, or _Pause this whole family_ ([which reason?](#which-reason-for-a-pause))       | "Paused". Export and deletion still work                                                                          |
+| **One player, or a whole family**                       | Console → Players → Pause the account, or _Pause this whole family_ ([which reason?](#which-reason-for-a-pause))       | "Paused". Export and deletion still work, about the children only for the other grown-up                          |
 | **A wrong place on the map**                            | `game quiet add LATITUDE LONGITUDE METRES WHY` ([how](../infra/README.md#a-wrong-or-dangerous-place-on-the-map))       | Within a day nobody waits there any more, on phones that have the map, too. A corrected map arrives the same way  |
 | **New maps**                                            | `CLOSED_PATHS=/v1/atlas/*`                                                                                             | Without a map the live map does not start. _Steps_ and _From the sofa_ go on. Phones that have the square keep it |
 | **Everybody's sessions** (a leak)                       | Two commands: [Keys, "Log everybody out"](../infra/README.md#keys)                                                     | Everybody has to log in again. Nothing is lost                                                                    |
@@ -775,9 +798,9 @@ so never write there who told us something.
 | What happened | Choose |
 |---|---|
 | Somebody bothers a child of another family | _Pause this whole family_, with _A question about contact with another family_. Whoever has a second profile could go on with that one otherwise |
-| A family writes that a stranger is in its account | _Somebody else got into the account_. All phones are logged out and the password is forgotten. Only the mailbox opens the door again |
+| A family writes that a stranger is in its account | _Somebody else got into the account_. All phones are logged out, those of the children as well, and the password is forgotten. Only the mailbox opens the door again. **Look first who has joined:** the page of the player says since when each of the others is in the family. A grown-up whom the family does not know has an own mailbox: pause that one alone, then the whole family. The pause of that one goes on when the others play again |
 | The risk queue shows play around the clock, a changed app or a receipt of somebody else | The line with these words |
-| A letter could put somebody in danger, for example after a separation | _No letter: somebody could be in danger_. Nobody gets a letter, also not at the end. Write down who decided it, and call the lawyer |
+| A letter could put somebody in danger, for example after a separation | _No letter: somebody could be in danger_. Nobody gets a letter, also not at the end. Write down who decided it, and call the lawyer. Until you end the pause, this grown-up can neither export nor delete a child, also when the other one has left the family: a request about it comes to us, and the lawyer answers it |
 
 The page _Risk queue_ lists below everybody who is paused, the longest pause first. Whoever answers us gets a second look within 14 days. Do we hear later that a
 stranger got in, or that somebody could be in danger? _Change the reason_ on the page of the player: nobody plays in between. Any other wrong reason: end the pause and begin it
@@ -813,7 +836,7 @@ that we have forgotten, phones that were logged out and friendships that have en
 ## What nobody has tried yet
 
 - No account at a store, no rented machine, no real phone, no map of a real country. Whoever is the first one corrects this page in the same hour.
-- _Seen in a search result_: the help pages of Google and GitHub did not open on this computer. Open them once before you count on them. _Reported_: developers say so, and no page of the store does.
+- _Seen in a search result_: the help pages of Google did not open on this computer. Open them once before you count on them. Those of GitHub were read in their [public source](https://github.com/github/docs) on 30 December 2026. _Reported_: developers say so, and no page of the store does.
 - GitHub plays every push with invented data: both apps on an emulator and a simulator, staging with backup and restore, production with its first start, a new version and two broken ones (`infra/test.sh`), the maps of an invented island.
   The clicks on the phone in 1.3 and the page about 16 KB come from memory.
 
@@ -862,4 +885,8 @@ that we have forgotten, phones that were logged out and friendships that have en
 [play-folds]: https://developer.android.com/blog/posts/elevating-game-quality-foldables-large-screens-google-play
 [play-adaptive]: https://developer.android.com/blog/posts/google-play-adaptive-quality-standards
 [github-limits]: https://docs.github.com/en/actions/reference/limits
+[github-reviewers]: https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#required-reviewers
+[github-environments]: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
+[github-review]: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments
+[github-package]: https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility
 [pubsub-push]: https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions

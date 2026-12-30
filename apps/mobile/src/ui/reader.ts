@@ -19,6 +19,15 @@ if (Platform.OS !== 'web') {
 /** Is a screen reader on (VoiceOver, TalkBack)? The phone takes a moment to answer, so it is asked when the app starts: a game has to know it at once. */
 export const readerIsOn = (): boolean => on;
 
+let pretended = false;
+/** Only an iPhone has to be told what is new (text/live.ts), and a browser that plays by ear in a test. */
+export const hasToBeTold = (): boolean => Platform.OS === 'ios' || pretended;
+/** From now on a browser behaves like an iPhone with VoiceOver. Only for tests, see debug/ears.ts. */
+export function pretendReader(): void {
+  pretended = true;
+  remember(true);
+}
+
 const watch = (tell: () => void): (() => void) => {
   listeners.add(tell);
   return () => void listeners.delete(tell);

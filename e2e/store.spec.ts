@@ -679,7 +679,7 @@ test('a father does not pay for what the mother has chosen to pay with cash', as
   await touch(dad, 'buy-family-outfit-bee');
   await isSeen(dad, 'It is already on its way');
   await isSeen(dad, 'Somebody in your family has chosen it.');
-  await dad.picture('father-again', { also: ['small', 'tablet'] });
+  await dad.picture('father-again', { also: ['small', 'tablet'], languages: ['en'] });
   await touch(dad, 'dialog-no');
   await expect(dad.page.getByTestId('dialog')).toHaveCount(0);
   expect(await orders(dad)).toHaveLength(1);

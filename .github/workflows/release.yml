@@ -15,7 +15,7 @@
 #   API_URL                                   https address of your server
 #   ASSET_PUBLIC_KEY                          the public half of ASSET_SIGNING_KEY
 #   GOOGLE_CLOUD_PROJECT                      its number, for Play Integrity
-# Where to get everything: docs/DEPLOYMENT.md.
+# Where to get everything: docs/DEPLOYMENT.md. The first job of a real release names whatever is missing: tools/release/ready.mjs.
 #
 # Two ways to sign the iPhone app. No account has tried either of them yet: whoever sends the first one writes here which one worked, and when.
 #   IOS_SIGNING is not set    archived without a signature, which every rehearsal does. Signed only on the way out, with the certificate that Apple keeps

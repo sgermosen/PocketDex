@@ -18,6 +18,12 @@ export const readerOf = ({ email, locale, tz }: { email: string; locale: string;
   tz,
 });
 
+/**
+ * For a WHERE that chooses who reads something about the family, `player` is the name of the table there: nobody whom we have
+ * paused because a letter could put somebody in danger.
+ */
+export const mayHear = (player: string): string => `${player}.paused_why IS DISTINCT FROM 'danger'`;
+
 interface Letter {
   subject: string;
   body: string[];
@@ -72,7 +78,7 @@ export const leavingMail = letter<{ deleteAfter: number }>({
     subject: `Your access will be deleted on ${day(deleteAfter)}`,
     body: [
       'You asked us to delete your own access: your profile, your creatures, your album and this email address.',
-      'The other members of your family keep everything.',
+      'The other members of your family keep everything, the profiles of children as well. You want those to be deleted, too? Then do it in the game before that day, or write to us.',
       `We will do that on ${day(deleteAfter)}. Until then you can log in and choose "Keep my account". This was not you? Then log in, keep the account and change your password.`,
     ],
   }),
@@ -80,7 +86,7 @@ export const leavingMail = letter<{ deleteAfter: number }>({
     subject: `Tu acceso se borrará el ${day(deleteAfter)}`,
     body: [
       'Nos pediste borrar tu propio acceso: tu perfil, tus criaturas, tu álbum y esta dirección de correo.',
-      'Las demás personas de tu familia lo conservan todo.',
+      'Las demás personas de tu familia lo conservan todo, también los perfiles de los menores. ¿Quieres que esos perfiles se borren también? Entonces bórralos en el juego antes de ese día, o escríbenos.',
       `Lo haremos el ${day(deleteAfter)}. Hasta entonces puedes entrar y elegir “Conservar mi cuenta”. ¿No fuiste tú? Entonces entra, conserva la cuenta y cambia tu contraseña.`,
     ],
   }),
@@ -138,20 +144,56 @@ export const joinedMail = letter<{ name: string; at: number }>({
   }),
 });
 
-/** Somebody tried to register with an address that has an account. Usually the owner, who forgot about it. */
-export const knownAddressMail = letter<Record<string, never>>({
-  en: () => ({
+/**
+ * For whoever has come in with an invitation, as soon as the address is confirmed. Anybody can type the address of somebody
+ * else into it, and a stranger would then decide about the children whom the owner of the address adds.
+ */
+export const invitedMail = letter<{ others: readonly string[] }>({
+  en: ({ others }) => ({
+    subject: `You are part of a ${brand.game} family now`,
+    body: [
+      `Your account was made with an invitation. So you are in a family that was there before you, together with ${others.join(', ')}.`,
+      'Every grown-up of a family sees how far and how long all its children play, can change their rules and can open their game on another phone. That is so for a child that you add, too.',
+      'Is it your family? Then you do not have to do anything. You do not know who that is? Then do not add a child, and answer this letter. A person helps you.',
+    ],
+  }),
+  es: ({ others }) => ({
+    subject: `Ahora eres parte de una familia de ${brand.game}`,
+    body: [
+      `Tu cuenta se creó con una invitación. Por eso estás en una familia que ya existía, junto con ${others.join(', ')}.`,
+      'Cada adulto de una familia ve cuánto y por cuánto tiempo juegan todos sus menores, puede cambiar sus reglas y puede abrir su juego en otro teléfono. También es así con un menor que añadas tú.',
+      '¿Es tu familia? Entonces no tienes que hacer nada. ¿No sabes quién es? Entonces no añadas a ningún menor y contesta a esta carta. Una persona te ayudará.',
+    ],
+  }),
+});
+
+/**
+ * Somebody tried to register with an address that has an account. Usually the owner, who forgot about it. Or whose address was
+ * used for an invitation by a stranger: so `others` says who is in that family as well.
+ */
+export const knownAddressMail = letter<{ others?: readonly string[] }>({
+  en: ({ others = [] }) => ({
     subject: `You already have a ${brand.game} account`,
     body: [
       'Somebody, probably you, tried to make a new account with this email address. There already is one, so nothing has changed.',
+      ...(others.length
+        ? [
+            `It belongs to a family together with ${others.join(', ')}. You do not know who that is? Then do not add a child there, and answer this letter.`,
+          ]
+        : []),
       'Just log in. If you do not remember your password, choose "New password" in the game.',
       'This was not you? Then you do not have to do anything.',
     ],
   }),
-  es: () => ({
+  es: ({ others = [] }) => ({
     subject: `Ya tienes una cuenta de ${brand.game}`,
     body: [
       'Alguien, seguramente tú, intentó crear una cuenta nueva con esta dirección de correo. Ya existe una, así que no cambió nada.',
+      ...(others.length
+        ? [
+            `Está en una familia junto con ${others.join(', ')}. ¿No sabes quién es? Entonces no añadas allí a ningún menor y contesta a esta carta.`,
+          ]
+        : []),
       'Entra con ella. Si no recuerdas tu contraseña, elige “Nueva contraseña” en el juego.',
       '¿No fuiste tú? Entonces no tienes que hacer nada.',
     ],
@@ -187,23 +229,23 @@ const WHY: Record<'en' | 'es', Record<Exclude<ToldReason, 'takenOver'>, string>>
 const GOT_IN: Record<'en' | 'es', Record<PausedWho, (nickname: string) => string>> = {
   en: {
     adult: () =>
-      'Why: it looks as if somebody else was using this account. To protect you, we have logged out its phones, and the old password does not work any more. Choose "New password" in the game to set a new one, then answer this letter.',
+      'Why: it looks as if somebody else was using this account. To protect you, we have logged out its phones and those of the children in your family, and the old password does not work any more. Choose "New password" in the game to set a new one, then answer this letter. After that you connect the phones of the children again with a new code. Is there a grown-up in your family whom you do not know? Then write that, too.',
     otherAdult: (nickname) =>
-      `Why: it looks as if somebody else was using this account. To protect it, we have logged out its phones, and the old password does not work any more. ${nickname} can choose a new one with "New password" in the game. Please answer this letter if you know more about it.`,
+      `Why: it looks as if somebody else was using this account. To protect it, we have logged out its phones and those of the children in your family, and the old password does not work any more. ${nickname} can choose a new one with "New password" in the game. You can connect the phones of the children again with a new code. Is there a grown-up in your family whom you do not know, or do you know more about it? Then please answer this letter.`,
     kid: (nickname) =>
       `Why: it looks as if somebody else was using this account. To protect you, we have logged out its phones. Please answer this letter; after that you connect the phone of ${nickname} again with a new code.`,
     family: () =>
-      'Why: it looks as if somebody else was using the accounts of your family. To protect you, we have logged out all phones, and the old passwords do not work any more. Choose "New password" in the game to set a new one, then answer this letter. After that you connect the phones of the children again with a new code.',
+      'Why: it looks as if somebody else was using the accounts of your family. To protect you, we have logged out all phones, and the old passwords do not work any more. Choose "New password" in the game to set a new one, then answer this letter. After that you connect the phones of the children again with a new code. Is there a grown-up in your family whom you do not know? Then write that, too.',
   },
   es: {
     adult: () =>
-      'El motivo: parece que otra persona usaba esta cuenta. Para protegerte cerramos la sesión en sus teléfonos, y la contraseña antigua ya no funciona. Elige “Nueva contraseña” en el juego para poner otra y después contesta a esta carta.',
+      'El motivo: parece que otra persona usaba esta cuenta. Para protegerte cerramos la sesión en sus teléfonos y en los de los niños de tu familia, y la contraseña antigua ya no funciona. Elige “Nueva contraseña” en el juego para poner otra y después contesta a esta carta. Luego conectas otra vez los teléfonos de los niños con un código nuevo. ¿Hay en tu familia algún adulto a quien no conoces? Cuéntanoslo también.',
     otherAdult: (nickname) =>
-      `El motivo: parece que otra persona usaba esta cuenta. Para protegerla cerramos la sesión en sus teléfonos, y la contraseña antigua ya no funciona. ${nickname} puede poner otra con “Nueva contraseña” en el juego. Si sabes algo más, contesta a esta carta, por favor.`,
+      `El motivo: parece que otra persona usaba esta cuenta. Para protegerla cerramos la sesión en sus teléfonos y en los de los niños de tu familia, y la contraseña antigua ya no funciona. ${nickname} puede poner otra con “Nueva contraseña” en el juego. Tú puedes conectar otra vez los teléfonos de los niños con un código nuevo. Si hay en tu familia algún adulto a quien no conoces, o si sabes algo más, contesta a esta carta, por favor.`,
     kid: (nickname) =>
       `El motivo: parece que otra persona usaba esta cuenta. Para protegerte cerramos la sesión en sus teléfonos. Contesta a esta carta, por favor; después conectas otra vez el teléfono de ${nickname} con un código nuevo.`,
     family: () =>
-      'El motivo: parece que otra persona usaba las cuentas de tu familia. Para protegerte cerramos la sesión en todos los teléfonos, y las contraseñas antiguas ya no funcionan. Elige “Nueva contraseña” en el juego para poner otra y después contesta a esta carta. Luego conectas otra vez los teléfonos de los niños con un código nuevo.',
+      'El motivo: parece que otra persona usaba las cuentas de tu familia. Para protegerte cerramos la sesión en todos los teléfonos, y las contraseñas antiguas ya no funcionan. Elige “Nueva contraseña” en el juego para poner otra y después contesta a esta carta. Luego conectas otra vez los teléfonos de los niños con un código nuevo. ¿Hay en tu familia algún adulto a quien no conoces? Cuéntanoslo también.',
   },
 };
 const MEANWHILE = {

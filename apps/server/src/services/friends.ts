@@ -323,6 +323,7 @@ export class Friends {
   /** No thank you, taking back and ending are the same: gone for both, without a word and without a reason. */
   async end(session: PlayerSession, otherId: string, whose?: string): Promise<void> {
     const me = await this.whose(session, whose);
+    if (me !== session.playerId) await this.families.needVerified(this.base.db, session.playerId);
     await this.base.db.tx(async (t) => {
       const pair = await this.lock(t, me, otherId);
       // what this player cannot see is not there: a second touch must not throw away a new request

@@ -29,7 +29,7 @@ import type { Pauses, Told } from './pauses.ts';
 import type { PlayerRow, Players } from './players.ts';
 import type { Settlement } from './settlement.ts';
 import type { StaffSession } from './staff-door.ts';
-import { forbidden } from './staff-door.ts';
+import { forbidden, needStillIn } from './staff-door.ts';
 import { addressesOf } from './staff-table.ts';
 import { findOrders, findPlayers, isWholeId, QUEUE, readOrder, readPlayer, riskQueue } from './support-table.ts';
 
@@ -109,13 +109,14 @@ export class Support {
 
   /** Small things arrive at once. What is large, or becomes large with everything of today, waits for a second person. */
   give(
-    { staffId }: StaffSession,
+    who: StaffSession,
     playerId: string,
     { grants, reason }: AdminGrantRequest,
   ): Promise<RouteReply<'POST /admin/api/players/:id/grant'>> {
     const { base, live, players, audit } = this.p;
     return base.db.tx(async (t) => {
       const row = await players.lockOne(t, playerId);
+      await needStillIn(t, who);
       const before = await this.givenAlone(t, row.id);
       // tried in both cases: a wrong id shows now, and not after a second person has agreed
       this.apply(row, grants, reason);
@@ -124,9 +125,9 @@ export class Support {
       else
         await t.query(
           'INSERT INTO pending_grants (id, player_id, requested_by, grants, reason, created_at) VALUES ($1, $2, $3, $4, $5, $6)',
-          [newId(), row.id, staffId, json(grants), reason, base.clock.now()],
+          [newId(), row.id, who.staffId, json(grants), reason, base.clock.now()],
         );
-      await audit.write(t, { staff: staffId }, 'player.grant', row.id, { grants, reason, status });
+      await audit.write(t, { staff: who.staffId }, 'player.grant', row.id, { grants, reason, status });
       return { status };
     });
   }
@@ -169,7 +170,7 @@ export class Support {
   }
 
   /** Nobody says yes to the own request. A no is always possible: that is how somebody takes it back. */
-  async decide({ staffId }: StaffSession, requestId: string, approve: boolean): Promise<void> {
+  async decide(who: StaffSession, requestId: string, approve: boolean): Promise<void> {
     const { base, players, audit } = this.p;
     await base.db.tx(async (t) => {
       const read = (lock = '') =>
@@ -179,14 +180,15 @@ export class Support {
         });
       const row = await players.lockOne(t, (await read()).player_id);
       const { grants, reason, requested_by: requestedBy } = await read('FOR UPDATE');
+      await needStillIn(t, who);
       if (approve) {
-        if (requestedBy === staffId) throw forbidden('A second person has to approve this');
+        if (requestedBy === who.staffId) throw forbidden('A second person has to approve this');
         this.apply(row, grants, reason);
         await players.save(t, row, { tell: true });
       }
       await t.query('DELETE FROM pending_grants WHERE id = $1', [requestId]);
       const action = approve ? 'grant.approve' : 'grant.reject';
-      await audit.write(t, { staff: staffId }, action, row.id, { grants, reason, requestedBy });
+      await audit.write(t, { staff: who.staffId }, action, row.id, { grants, reason, requestedBy });
     });
   }
 
@@ -228,6 +230,9 @@ export class Support {
       return pauses.begin(who, playerId, request.why, { action: 'risk.suspend', words });
     await base.db.tx(async (t) => {
       const row = await players.lockOne(t, playerId);
+      await needStillIn(t, who);
+      // the page offers this for nobody who is paused, so somebody else has decided since it was loaded
+      if (row.suspended) throw refuse('conflict', 'This player has been paused in the meantime');
       await t.query('UPDATE players SET risk_cleared_at = $2 WHERE id = $1', [row.id, base.clock.now()]);
       await audit.write(t, { staff: who.staffId }, 'risk.clear', row.id, words);
     });
@@ -242,11 +247,12 @@ export class Support {
   }
 
   /** The order only notes that it was us. Why, that is in the log and in the export. */
-  async refund({ staffId }: StaffSession, orderId: string, reason: string): Promise<AdminOrder> {
+  async refund(who: StaffSession, orderId: string, reason: string): Promise<AdminOrder> {
     const { base, settlement, audit } = this.p;
-    await settlement.refund(orderId, 'refunded by support', (t) =>
-      audit.write(t, { staff: staffId }, 'order.refund', orderId, { reason }),
-    );
+    await settlement.refund(orderId, 'refunded by support', async (t) => {
+      await needStillIn(t, who);
+      await audit.write(t, { staff: who.staffId }, 'order.refund', orderId, { reason });
+    });
     return readOrder(base, orderId);
   }
 

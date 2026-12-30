@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 13:56
 by: 2026-12-30-a
 needs: [T-104]
-files: [apps/mobile/src/ui/text/live.ts (new), apps/mobile/src/ui/text/Live.tsx (new), apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/index.ts, apps/mobile/src/ui/game/Speaker.tsx, apps/mobile/src/ui/game/StoryPlayer.tsx, apps/mobile/src/ui/controls/Stepper.tsx, apps/mobile/src/ui/controls/TextField.tsx, apps/mobile/src/ui/surfaces/Note.tsx, apps/mobile/src/ui/surfaces/Quiet.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/game/ThumbPad.tsx, apps/mobile/src/features/friends/Parcel.tsx, apps/mobile/src/features/photo/Window.tsx, apps/mobile/test/ui/gestures.test.ts, apps/mobile/src/services/grown-up/GrownUpQuestion.tsx, apps/mobile/src/features/match/use-ease.ts, apps/mobile/test/ui/live.test.ts (new), docs/guides/ADD_A_SCREEN.md, apps/mobile/README.md, apps/mobile/src/ui/reader.ts (new), apps/mobile/src/games/parts/reader.ts, apps/mobile/src/ui/surfaces/room.ts, apps/mobile/src/nav/Layer.tsx, apps/mobile/src/App.tsx, apps/mobile/src/features/safety/Rule.tsx, apps/mobile/src/features/welcome/JoinsUs.tsx, apps/mobile/src/features/settings/MeCard.tsx, apps/mobile/src/features/settings/voice.ts, apps/mobile/src/features/parents/Bars.tsx, apps/mobile/src/features/outing/Handshake.tsx, apps/mobile/src/features/globe/Panel.tsx, apps/mobile/src/features/globe/Trouble.tsx, apps/mobile/src/features/match/coop/CodePictures.tsx, apps/mobile/src/features/match/Chairs.tsx, apps/mobile/src/features/creature/CreatureScreen.tsx, apps/mobile/src/features/garden/Everybody.tsx, apps/mobile/src/stage/ar/useRealRoom.ts, apps/mobile/test/support/threads.ts, e2e/story.spec.ts]
+files: [apps/mobile/src/ui/text/live.ts (new), apps/mobile/src/ui/text/Live.tsx (new), apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/index.ts, apps/mobile/src/ui/game/Speaker.tsx, apps/mobile/src/ui/game/StoryPlayer.tsx, apps/mobile/src/ui/controls/Stepper.tsx, apps/mobile/src/ui/controls/TextField.tsx, apps/mobile/src/ui/surfaces/Note.tsx, apps/mobile/src/ui/surfaces/Quiet.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/game/ThumbPad.tsx, apps/mobile/src/features/friends/Parcel.tsx, apps/mobile/src/features/photo/Window.tsx, apps/mobile/test/ui/gestures.test.ts, apps/mobile/src/services/grown-up/GrownUpQuestion.tsx, apps/mobile/src/features/match/use-ease.ts, apps/mobile/test/ui/live.test.ts (new), docs/guides/ADD_A_SCREEN.md, apps/mobile/README.md, apps/mobile/src/ui/reader.ts (new), apps/mobile/src/games/parts/reader.ts, apps/mobile/src/ui/surfaces/room.ts, apps/mobile/src/nav/Layer.tsx, apps/mobile/src/App.tsx, apps/mobile/src/features/safety/Rule.tsx, apps/mobile/src/features/welcome/JoinsUs.tsx, apps/mobile/src/features/settings/MeCard.tsx, apps/mobile/src/features/settings/voice.ts, apps/mobile/src/features/parents/Bars.tsx, apps/mobile/src/features/outing/Handshake.tsx, apps/mobile/src/features/globe/Panel.tsx, apps/mobile/src/features/globe/Trouble.tsx, apps/mobile/src/features/match/coop/CodePictures.tsx, apps/mobile/src/features/match/Chairs.tsx, apps/mobile/src/features/creature/CreatureScreen.tsx, apps/mobile/src/features/garden/Everybody.tsx, apps/mobile/src/stage/ar/useRealRoom.ts, apps/mobile/test/support/threads.ts, e2e/story.spec.ts, apps/mobile/src/ui/listens.ts (new), apps/mobile/src/ui/surfaces/ScreenHeader.tsx, apps/mobile/src/ui/surfaces/Dialog.tsx, apps/mobile/src/features/match/EndCard.tsx, apps/mobile/src/features/saga/AsleepNote.tsx, apps/mobile/src/features/welcome/Door.tsx, apps/mobile/src/features/welcome/FirstPage.tsx, apps/mobile/src/features/welcome/TheKeeper.tsx, apps/mobile/src/features/globe/NotHere.tsx, apps/mobile/src/features/place-globe/MapPage.tsx]
 verify: npx vitest run --project mobile ui && npm run e2e -- everybody -g "ears only"
 parts: []
 ---
@@ -50,13 +50,10 @@ A keeper who cannot see the screen plays with the voice of the phone (VoiceOver,
 - Do not make a `Words` say its first text: the reader begins at the first heading of a new screen by itself (`nav/Layer.tsx`), and would be interrupted
 
 ## Done when
-- [ ] No live region stands anywhere else than in the two files of the kit, and a test holds that
-- [ ] Everything that a finger can open, close or hold answers to a double tap of both readers, and a test reads that
+- [x] No live region stands anywhere else than in the two files of the kit, and a test holds that
+- [x] Everything that a finger can open, close or hold answers to a double tap of both readers, and a test reads that
 - [x] The texts of "ears only" are the same as before
 - [x] ADD_A_SCREEN and the sheet for real phones say how it works
-
-## Where it stands
-Just started.
 
 ## Where it stands
 **Built (14:15 UTC).** What works:
@@ -68,7 +65,7 @@ Just started.
 - Nothing twice: *full* (`CreatureScreen`) and *stays with you* (`garden/Everybody`) come from the live line; the handler speaks only when the same words come again. `FamilyScreen` had no second one.
 - `doubleTap()` in `ThumbPad`, `Sheet` and `photo/Window`, and `gestures.test.ts` refuses a half of it.
 
-**Missing, and only because somebody is at work there** (the exact lines stand at the end of those tasks, and the names under `WAITS` in the two tests):
+**Was missing until 14:50 UTC (done by both since then, `WAITS` is empty)** (the exact lines stand at the end of those tasks, and the names under `WAITS` in the two tests):
 - `features/encounter/Colours.tsx`: T-033, the name of the new friend
 - `features/friends/Parcel.tsx`: T-062, the double tap that opens a parcel
 
@@ -79,3 +76,16 @@ Here: types, biome, all tests of the app. `gestures.test.ts` *has a way without 
 
 **Seen from outside** (2026-12-29-a, 14:42 UTC, from the second look at T-062): `nav/Layer.tsx`, `onAccessibilityEscape={nav.back}`: the "back" of VoiceOver (two fingers draw a Z) closes the whole screen from an inner page, and everything that was chosen there is lost. `nav.systemBack` in its place does the same as the way back of an Android
 phone: first the page behind this one (`useWayBack`, new in `nav/hooks.ts`), then the screen, and never out of the app. `features/friends/Parcel.tsx` has your double tap since 14:16, and `WAITS` in `gestures.test.ts` is empty.
+
+**Looked at by 2026-12-30-a (14:22 to 15:10 UTC).** Played with a pretended VoiceOver (a copy of the app that writes down every sentence and every jump of the focus): welcome from the attic to the garden, all screens, questions, account with mistakes, story, settings, Cheer-Off; also Spanish on 320 x 568 with the largest letters. Found and repaired:
+- **A question opened in silence**, also the sum for grown-ups: the reader stayed below. It begins at their title now (`useReadFrom` in `ui/reader.ts`). After a wrong answer the new numbers are said, not only *Try again*.
+- **A new page on the same screen came in silence** (account, gifts, joining a family): `useHeading` in `ui/surfaces/room.ts`, used by `ScreenHeader`.
+- What lay below a question talked into it on an iPhone, and Wick did with *Read to me*: `isHeard` in `useRoom()`.
+- What changed while a page was coming was cut off by its title: it waits until then.
+- *Read to me* is off while a reader is on, so pictures that wait for a voice went on too early (`JoinsUs`, the note under the shelf). `useListens()` is true for both voices.
+- Silent for a reader until now: the three safety rules at the door, the first page of the album, another name for the keeper, an empty page after the waiting. The guest at the end of a Cheer-Off spoke before the headline.
+- The first double tap on the arrow of a story only finished letters that nobody sees. With a reader the bubble is complete at once.
+- Android kept quiet about words that lie there and get their turn later: `<Live silent>`.
+- `gestures.test.ts` finds every box that calls itself a button and answers to no double tap; it named three files before.
+
+Still only for a real phone (H8): what TalkBack and VoiceOver make of it.

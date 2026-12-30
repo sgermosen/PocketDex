@@ -72,6 +72,22 @@ describe('POST /v1/player/import', () => {
     expect(results.every((r) => r.ok)).toBe(true);
   });
 
+  it('has walks for the age that the grown-up has chosen, whatever was tapped on the phone before', async () => {
+    const parent = await world.parent();
+    const kid = await world.kid(parent, { ageBand: 'little' });
+    const quest = world.services.live.content.questById.get('walk-round-the-block')!;
+    const save = copy(guest().state);
+    save.profile.ageBand = 'adult';
+    save.quests.walk = [{ id: quest.id, objective: quest.objective, progress: 0, claimed: false }];
+    save.walkGoal = { reached: 1, meters: 2100 };
+    const { state } = (await bring(kid, save)).body;
+    const [, second] = BALANCE.walkGoals.little;
+    expect(state.profile.ageBand).toBe('little');
+    expect(state.walkGoal).toEqual({ reached: 1, meters: second - 1 });
+    const walk = state.quests.walk.find(({ id }) => id === quest.id)!;
+    expect(walk.objective).toEqual({ kind: 'walk', meters: 300 });
+  });
+
   it('keeps what a grown-up has bought before the child came along with its phone', async () => {
     await sellShortcuts(world, true);
     const parent = await buyer(world);
