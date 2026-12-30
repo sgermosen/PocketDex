@@ -24,6 +24,7 @@ import { useAmbient } from '../parts/ambient.ts';
 import { Burst } from '../parts/Burst.tsx';
 import { Coach } from '../parts/Coach.tsx';
 import { Glass } from '../parts/Glass.tsx';
+import { Handle } from '../parts/Handle.tsx';
 import { Lights } from '../parts/Lights.tsx';
 import { Pad } from '../parts/Pad.tsx';
 import type { Spot } from '../room.ts';
@@ -107,21 +108,7 @@ export function TippyTap({ round, clock, room, tint }: ToysProps<Taps, 'tap'>) {
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-      <View
-        style={{
-          position: 'absolute',
-          left: at.x - matSize / 2,
-          top: at.y - matSize / 2,
-          width: matSize,
-          height: matSize,
-        }}
-        accessible
-        accessibilityRole="button"
-        accessibilityLabel={t('games.tippy-tap.feet')}
-        accessibilityActions={[{ name: 'activate' }]}
-        onAccessibilityAction={tap}
-        pointerEvents="none"
-      />
+      <Handle at={at} size={matSize} label={t('games.tippy-tap.feet')} onPress={tap} />
       <Pad at={at} size={matSize} colour={MAT} glow={glow} down={flat} />
       <Lights
         at={at}

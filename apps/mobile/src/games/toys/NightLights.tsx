@@ -27,6 +27,7 @@ import { Burst } from '../parts/Burst.tsx';
 import { Coach } from '../parts/Coach.tsx';
 import { Cords } from '../parts/Cords.tsx';
 import { Glass } from '../parts/Glass.tsx';
+import { Handle } from '../parts/Handle.tsx';
 import { Lights } from '../parts/Lights.tsx';
 import { Night } from '../parts/Night.tsx';
 import { useRowEvents } from '../parts/row-events.ts';
@@ -105,15 +106,12 @@ export function NightLights({ round, room }: ToysProps<Row, RowInput>) {
         ))}
       </View>
       {hooks.map((hook, i) => (
-        <View
+        <Handle
           key={i}
-          style={{ position: 'absolute', left: hook.x - size / 2, top: hook.y, width: size, height: size }}
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel={t(`games.night-lights.lantern.${LANTERNS[i]!}`)}
-          accessibilityActions={[{ name: 'activate' }]}
-          onAccessibilityAction={() => choose(i)}
-          pointerEvents="none"
+          at={{ x: hook.x, y: hook.y + size / 2 }}
+          size={size}
+          label={t(`games.night-lights.lantern.${LANTERNS[i]!}`)}
+          onPress={() => choose(i)}
         />
       ))}
       <Burst at={heartOf(newest)} reach={size * 0.95} run={stars} />

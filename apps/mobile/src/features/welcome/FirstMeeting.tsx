@@ -26,8 +26,6 @@ import { useCurtain } from './use-curtain.ts';
 const KEY = 'first-friend';
 /** The first ribbon of a life: half as strict as for the smallest children. */
 const TOLERANCE = 1.5;
-/** Points that belong to the friend above its page. */
-const FRIEND_ABOVE = 150;
 /** With less than this the sticker on the page is picture enough. */
 const NO_ROOM = 120;
 
@@ -192,7 +190,7 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
             <CharmTable charms={[soft]} glow={soft} chosen={soft} onChoose={onward} />
           ) : step === 'page' ? (
             <>
-              <FirstPage species={species} beside={missing ? 0 : FRIEND_ABOVE} onTalk={talk} />
+              <FirstPage species={species} onTalk={talk} />
               <Button
                 label={t('encounter.card.goOn')}
                 icon="walk"

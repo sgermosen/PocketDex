@@ -20,7 +20,7 @@ In the console colleagues can write news with a title, a text, a beginning and a
 - `apps/mobile/src/state/start.ts`: how the live configuration reaches the phone. `docs/ENGAGEMENT.md`: no countdown, no pressure, nothing that calls a child back
 
 ## Steps
-1. **Two languages.** `Announcement` has one `title` and one `body` today. It becomes `texts: Partial<Record<Language, { title: string; body: string }>>` with English as the duty and every other language as an offer. The console shows one field for each language that the game has, and the check warns when one is missing. There are no
+1. **Two languages.** `Announcement` has one `title` and one `body` today. It becomes `texts: Partial<Record<Language, { title: string; body: string }>>` with English as the duty and every other language as an offer. The console shows one field for each language that the game has, and the check warns when one is missing. Every text is compared with the forbidden words of its own language (`forbiddenWord(text, language)`): rules E10 and E11 of the charter hold for news as well. There are no
    published news yet, so nothing has to be converted; the server drops what does not fit the form.
 2. **`newsFor(live, now, language)`** in the app, pure: only what runs now, the newest first, at most three, in the language of the reader, otherwise in English.
 3. **Where:** in the grown-ups' room (`parent`, T-070) as a card *News from the workshop* on top, with the date and without a button. No red dot on the map, no window that opens by itself, no sound, never on a screen of a child.

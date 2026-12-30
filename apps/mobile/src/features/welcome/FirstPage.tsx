@@ -13,9 +13,11 @@ import {
   Portrait,
   RibbonTitle,
   ROUND,
+  SoftEdges,
   SPACE,
   say,
   Tag,
+  useEdges,
   useText,
   useTheme,
   Words,
@@ -30,17 +32,19 @@ const NARROW = 360;
 
 export interface FirstPageProps {
   species: Species;
-  /** Points above the page that belong to the friend itself. */
-  beside: number;
   onTalk(): void;
 }
 
-/** The first page of the album: a sticker, the moment that it was born from, and a question for both of them. */
-export function FirstPage({ species, beside, onTalk }: FirstPageProps) {
+/**
+ * The first page of the album: a sticker, the moment that it was born from, and a question for both of them. It takes the room that it
+ * needs. The friend stands above it, and on a small phone it looks out from behind.
+ */
+export function FirstPage({ species, onTalk }: FirstPageProps) {
   const t = useText();
   const { readAloud, language, calm } = useTheme();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const { above, below, scrolls } = useEdges();
   const [talked, setTalked] = useState(false);
   const narrow = width < NARROW;
   const sticker = narrow ? 72 : 104;
@@ -69,43 +73,47 @@ export function FirstPage({ species, beside, onTalk }: FirstPageProps) {
         <View style={styles.name}>
           <RibbonTitle title={species.name} colour={species.tint[0]} />
         </View>
-        <ScrollView
-          style={{ maxHeight: height - insets.top - insets.bottom - AROUND - beside }}
-          contentContainerStyle={[styles.page, { gap }]}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.middle}>
-            <Tag icon="tab-album" label={t('encounter.card.newPage')} colour={colours.honey} />
-          </View>
-          <View style={[styles.moment, { gap: gap + SPACE.hair }]}>
-            <Stuck after={STICK_MS} size={sticker}>
-              <Portrait species={species} size={sticker} element />
-            </Stuck>
-            <Words kind={narrow ? 'strong' : 'story'} style={styles.words} onPress={read}>
-              {species.moment}
-            </Words>
-          </View>
-          <Card look="felt" colour={species.tint[0]} stitched={false} style={styles.talk}>
-            <Icon name={talked ? 'heart' : 'talk'} size={40} />
-            <Words kind="strong" style={styles.words} onPress={read}>
-              {talked ? t('encounter.card.heard', { name: species.name }) : species.askTogether}
-            </Words>
-          </Card>
-          {talked ? null : (
-            <Button
-              label={t('encounter.card.talked')}
-              icon="emote-hug"
-              kind="secondary"
-              wide
-              feeling={null}
-              onPress={() => {
-                setTalked(true);
-                onTalk();
-              }}
-              testID="meeting-talked"
-            />
-          )}
-        </ScrollView>
+        <View>
+          <ScrollView
+            style={{ maxHeight: height - insets.top - insets.bottom - AROUND }}
+            contentContainerStyle={[styles.page, { gap }]}
+            showsVerticalScrollIndicator={false}
+            {...scrolls}
+          >
+            <View style={styles.middle}>
+              <Tag icon="tab-album" label={t('encounter.card.newPage')} colour={colours.honey} />
+            </View>
+            <View style={[styles.moment, { gap: gap + SPACE.hair }]}>
+              <Stuck after={STICK_MS} size={sticker}>
+                <Portrait species={species} size={sticker} element />
+              </Stuck>
+              <Words kind={narrow ? 'strong' : 'story'} style={styles.words} onPress={read}>
+                {species.moment}
+              </Words>
+            </View>
+            <Card look="felt" colour={species.tint[0]} stitched={false} style={styles.talk}>
+              <Icon name={talked ? 'heart' : 'talk'} size={40} />
+              <Words kind="strong" style={styles.words} onPress={read}>
+                {talked ? t('encounter.card.heard', { name: species.name }) : species.askTogether}
+              </Words>
+            </Card>
+            {talked ? null : (
+              <Button
+                label={t('encounter.card.talked')}
+                icon="emote-hug"
+                kind="secondary"
+                wide
+                feeling={null}
+                onPress={() => {
+                  setTalked(true);
+                  onTalk();
+                }}
+                testID="meeting-talked"
+              />
+            )}
+          </ScrollView>
+          <SoftEdges above={above} below={below} />
+        </View>
         <PageShine run={1} delay={STICK_MS + 420} round={ROUND.large} />
       </Card>
     </Animated.View>

@@ -23,6 +23,7 @@ import type { ToysProps } from '../Play.tsx';
 import { useAmbient } from '../parts/ambient.ts';
 import { Coach } from '../parts/Coach.tsx';
 import { Glass } from '../parts/Glass.tsx';
+import { Handle } from '../parts/Handle.tsx';
 import { Lights } from '../parts/Lights.tsx';
 import { Pad } from '../parts/Pad.tsx';
 import type { Spot } from '../room.ts';
@@ -41,6 +42,7 @@ export function Statue({ round, room, creature }: ToysProps<State, StatueInput>)
   const stage = useStageApi();
   const { steps, still } = store.getState().game;
   const mood = useStore(store, ({ game }) => game.mood);
+  const rests = useStore(store, ({ game }) => game.rests !== null);
   const done = useStore(store, ({ game }) => game.done);
   const joy = useStore(store, ({ phase }) => phase === 'rejoices');
   const { hands, middle, scale } = room;
@@ -137,14 +139,12 @@ export function Statue({ round, room, creature }: ToysProps<State, StatueInput>)
           size={18 * more}
         />
       </Animated.View>
-      <View
-        style={{ position: 'absolute', left: at.x - size / 2, top: at.y - size / 2, width: size, height: size }}
-        accessible
-        accessibilityRole="switch"
-        accessibilityLabel={t(big ? 'games.statue.look' : 'games.statue.hand')}
-        accessibilityActions={[{ name: 'activate' }]}
-        onAccessibilityAction={() => (store.getState().game.rests ? lift() : touch(at))}
-        pointerEvents="none"
+      <Handle
+        at={at}
+        size={size}
+        label={t(big ? 'games.statue.look' : 'games.statue.hand')}
+        held={big ? undefined : rests}
+        onPress={() => (rests ? lift() : touch(at))}
       />
       {big ? null : (
         <Coach round={round} room={room} gesture={{ kind: 'hold' }} at={at} label={t('games.statue.hand')} />

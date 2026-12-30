@@ -23,6 +23,7 @@ import { breathAt } from '../models/big-breaths.ts';
 import type { ToysProps } from '../Play.tsx';
 import { Coach } from '../parts/Coach.tsx';
 import { Glass } from '../parts/Glass.tsx';
+import { Handle } from '../parts/Handle.tsx';
 import { Lights } from '../parts/Lights.tsx';
 import { Pad } from '../parts/Pad.tsx';
 import type { Spot } from '../room.ts';
@@ -40,6 +41,7 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
   const stage = useStageApi();
   const { length, inward } = store.getState().game;
   const inhaling = useStore(store, ({ game }) => breathAt(game.time, game.length, game.inward).inhaling);
+  const holding = useStore(store, ({ game }) => game.holding);
   const done = useStore(store, ({ game }) => game.done);
   const steps = useStore(store, ({ game }) => game.steps);
   const waits = useStore(store, ({ phase }) => phase === 'waits');
@@ -162,20 +164,12 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
         lit={Array.from({ length: steps }, (_, i) => (done[i] ?? 0) > 0)}
         size={lights.size}
       />
-      <View
-        style={{
-          position: 'absolute',
-          left: pad.x - padSize / 2,
-          top: pad.y - padSize / 2,
-          width: padSize,
-          height: padSize,
-        }}
-        accessible
-        accessibilityRole="switch"
-        accessibilityLabel={t('games.big-breaths.pad')}
-        accessibilityActions={[{ name: 'activate' }]}
-        onAccessibilityAction={() => hold(!store.getState().game.holding)}
-        pointerEvents="none"
+      <Handle
+        at={pad}
+        size={padSize}
+        label={t('games.big-breaths.pad')}
+        held={holding}
+        onPress={() => hold(!holding)}
       />
       <Pad at={pad} size={padSize} glow={held} down={held}>
         {waits ? null : <Glove press={press} size={padSize * 0.62} />}

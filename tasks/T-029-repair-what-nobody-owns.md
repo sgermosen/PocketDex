@@ -28,7 +28,7 @@ The readers of the backlog found faults between the screens. Each is small, none
 6. **`npm run tasks -- check`** warns, without failing, when two tasks that are `taken` by different pages name the same file.
 
 ## Done when
-- [ ] Each of the six has a test or, for 2, a picture before and after
+- [x] Each of the six has a test or, for 2, a picture before and after
 - [ ] `npm run check` is green
 
 ## Seen on GitHub
