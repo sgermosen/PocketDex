@@ -29,6 +29,11 @@ function tearsIn(node: HTMLElement): boolean {
  * Whatever has a fixed height needs a smallest height instead, or letters that grow less.
  */
 const DOT = 4;
+/**
+ * Phones measure a line in whole pixels and its box not, so with a fixed height of exactly one line it is a matter of the phone. Where nobody has said
+ * a height, the box is as high as what is in it, and only we have to be careful with rounded numbers.
+ */
+const isFixed = (box: HTMLElement): boolean => String(box.computedStyleMap?.().get('height') ?? 'auto') !== 'auto';
 /** The box that is too low for this line. A page that scrolls has room without end, and a box that floats does not ask who is around it. */
 function squeezedBy(node: HTMLElement): HTMLElement | null {
   const line = Number.parseFloat(getComputedStyle(node).lineHeight);
@@ -37,7 +42,7 @@ function squeezedBy(node: HTMLElement): HTMLElement | null {
     if (display === 'contents') continue;
     if (box !== node && (overflowY === 'auto' || overflowY === 'scroll')) return null;
     const room = box.clientHeight - Number.parseFloat(paddingTop) - Number.parseFloat(paddingBottom);
-    if (room < line - 0.5) return box;
+    if (room < line + (isFixed(box) ? 0.5 : -0.5)) return box;
     if (room > line * 4 || position === 'absolute' || position === 'fixed') return null;
   }
   return null;

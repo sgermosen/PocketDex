@@ -68,7 +68,13 @@ export function IconButton({
       {badge ? (
         <View style={[styles.badge, typeof badge === 'number' && styles.numbered]} pointerEvents="none">
           {typeof badge === 'number' ? (
-            <Words kind="label" color={vinyl(colours.honey).on} lines={1}>
+            <Words
+              kind="label"
+              color={vinyl(colours.honey).on}
+              lines={1}
+              style={styles.number}
+              maxFontSizeMultiplier={1.15}
+            >
               {badge > 99 ? '99+' : badge}
             </Words>
           ) : null}
@@ -97,4 +103,6 @@ const styles = StyleSheet.create({
     borderColor: colours.paperLight,
   },
   numbered: { minWidth: 26, height: 26, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  // a line that is higher than its box becomes a dot on every phone (ui/text/shrink.ts)
+  number: { lineHeight: 18 },
 });

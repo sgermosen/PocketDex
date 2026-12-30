@@ -43,6 +43,7 @@ export function Register({ back, code }: { back: (() => void) | null; code: stri
   /** One page for each touch, also when a slow phone has not drawn the last one yet. */
   const pageBack = (): void => {
     setTried(false);
+    cameAt.current = services.clock.now();
     setAt((now) => Math.max(0, now - 1));
   };
   const goBack = busy ? () => undefined : at > 0 ? pageBack : back;

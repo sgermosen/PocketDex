@@ -110,7 +110,8 @@ test('a friend in the Mist stands on the carpet, and the Mist goes', async ({ ga
   await game.page.getByTestId('room-leave').click();
   await expect(enter(game)).toBeVisible();
   await game.page.waitForTimeout(1_500);
-  expect(await game.do((g) => g.stage(40_000, 1))).toBe(true);
+  const back = await game.do((g, ms) => g.stage(ms, 1), 40_000 * PATIENCE);
+  expect(back, `everything is there again, except ${await game.do((g) => g.awaited().join(', '))}`).toBe(true);
   await game.picture('back', { languages: ['en'] });
 });
 

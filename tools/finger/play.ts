@@ -99,9 +99,12 @@ async function campfire(p: Player): Promise<void> {
 async function again(p: Player): Promise<void> {
   await p.phone.close();
   await p.phone.open();
-  const first = await p.see('wake', 'tab-globe');
+  let first = await p.see('wake', 'tab-globe', 'encounter-later', 'to-campfire');
   if (first.id === 'wake') p.stuck('the phone has forgotten everything');
   await p.picture('opened-again');
+  // somebody got stuck on the walk, so the app goes on in the middle of it. The rest of the day is worth a look all the same
+  if (first.id === 'encounter-later') first = await p.tap('encounter-later', 'to-campfire');
+  if (first.id === 'to-campfire') await campfire(p);
 }
 
 async function garden(p: Player): Promise<void> {
