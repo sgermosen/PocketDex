@@ -139,8 +139,8 @@ Plays all eight in a real meeting, in the ways of the task and at the worst mome
 - **big-breaths with the largest letters:** the word on the lantern was a dot on a phone, its line was higher than its tag (`WORD` in `breathing.ts`)
 - **lullaby read aloud:** whoever rocked too fast heard only halves of sentences, one every three seconds. Now Wick says the same in two ways, in turn, at most every five seconds and never into his first sentence
 - **The end without a score fades** (phase `fades`, a quarter of a second). Night and Mist went out like a lamp when nobody had played
-- **With large letters on a narrow phone "That is enough" lies beside Wick's face.** Below his words it hid the lantern of the breaths nearly completely on 320 points
-- **night-lights:** a lantern that is wrong flickers at most once in a second. With six touches a second it flashed six times, and the safety concept allows three
+- **With large letters on a narrow phone "That is enough" lies beside Wick's face.** Below his words it hid the lantern of the breaths nearly completely on 320 points. The games know how far down his words reach (`head` in `room.ts`, from the letters of the phone), so bubbles, arrows and the shy eyes stay below them
+- **night-lights:** wrong lanterns flash twice in one second at most, all of them together (`ROW.flashes`), and the right one blinks once. A wild hand saw six flashes a second on one lantern and more on several, and the safety concept allows three. Filmed in the browser: with six touches a second no place of the screen has more than three, in all eight games
 - **With a switch or a screen reader** the feet hop and the pads go down as well. Before only the rules knew that something had happened
 
 ### Decisions

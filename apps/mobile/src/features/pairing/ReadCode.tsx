@@ -105,15 +105,9 @@ export function ReadCode({
   const seen = only !== 'hand' && sight === 'before' ? last?.code : undefined;
   const written = only !== 'camera' && isNew ? code : undefined;
   const ready = seen ?? written;
+  // not a big one: whoever comes back often looks for another way, and it stands right above this button
   const next = ready ? (
-    <Button
-      label={t('common.button.next')}
-      icon="sign-next"
-      size="big"
-      wide
-      onPress={() => onCode(ready)}
-      testID="next"
-    />
+    <Button label={t('common.button.next')} icon="sign-next" wide onPress={() => onCode(ready)} testID="next" />
   ) : null;
   // half of it would lie below the edge there. With large letters or a third button it would fill the screen from below, and it is better to scroll
   const atEdge = only === 'camera' && !crowded && !next;
