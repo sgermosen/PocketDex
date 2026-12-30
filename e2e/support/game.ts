@@ -28,6 +28,8 @@ export const PATIENCE = process.env.CI ? 3 : 1;
 export const SIZES = {
   phone: { width: 390, height: 844 },
   small: { width: 320, height: 568 },
+  /** The most common width of Android phones: too wide for the rules of a small phone, and narrower than the pictures we draw for. */
+  android: { width: 360, height: 780 },
   wide: { width: 430, height: 932 },
   tablet: { width: 820, height: 1180 },
   /** A phone that folds: closed, open like a book, and open to both sides. */

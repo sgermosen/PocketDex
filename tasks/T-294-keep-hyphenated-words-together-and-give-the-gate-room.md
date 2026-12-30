@@ -1,0 +1,28 @@
+---
+id: T-294
+title: Keep words with a hyphen together, and give the reason of the grown-up gate more room
+phase: 2
+tier: sonnet
+size: S
+area: app
+status: open
+needs: [T-104]
+files: [apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/voice.ts, apps/mobile/src/features/settings/settings.ts, apps/mobile/src/services/grown-up/GrownUpQuestion.tsx, apps/mobile/src/ui/surfaces/ScreenHeader.tsx, e2e/everybody.spec.ts]
+verify: npx vitest run --project mobile ui && npm run e2e -- everybody -g "large letters"
+parts: []
+---
+
+## Goal
+Three small things in the kit, seen from outside while T-104 was built. Nothing is lost through them, but a grown-up who reads *Privacy notice for grown- / ups* thinks that nobody has looked.
+
+## Steps
+1. **A hyphen inside a word does not break.** `unbroken()` in `features/settings/settings.ts` uses U+2011, and neither Nunito nor Baloo 2 has that sign, so a phone borrows it from another font. An ordinary hyphen followed by U+2060 keeps our own one and does not break either. In `Words` it would serve every text.
+   Easy to get wrong: tests look for texts on the page (`game.text('... grown-up ...')`) and would not find them any more, `ui/voice.ts` has to take the sign out again before it speaks, and a long word such as *Whisper-weight* has to give back a part of its size with large letters instead of standing out.
+   `mayBreak` in `e2e/support/friendly.ts` allows a break at a hyphen today: afterwards it does not have to.
+2. **The gate for grown-ups** (`GrownUpQuestion.tsx`) on 320 x 568 with letters of 1.3: only the first line of its reason can be seen, the rest has to be pulled. Its keys are 52 points high there and may stay so; the gaps and the box of the answer can give room.
+3. **The title and the way back** (`ScreenHeader.tsx`) with letters of 2.0 on 320 points: the tail of the ribbon nearly touches the round button (`.shots/everybody/letters-es.legal-grownUps.png`).
+
+## Done when
+- [ ] *grown-up* and *grown-ups* stand on one line on 320 points in both languages, and no text is cut
+- [ ] The gate shows at least two lines of its reason on the smallest phone with letters of 1.3
+- [ ] `npm run check` is green, and the pictures were looked at

@@ -27,6 +27,7 @@ export const festival: FestivalText = {
       moment: 'Nació en el puesto de helados, cuando alguien miró los veinte sabores, uno por uno, con toda la fila esperando, y dijo: "Azul".',
       mischief: 'Busca su fruta en todos los jardines. No es el arándano: solo es azul por fuera. Ya mordió noventa.',
       gift: 'Sabe exactamente a azul. Cómo lo hace, nadie lo sabe.',
+      wish: 'Soñó con un arándano... ¡que también era azul por adentro!',
       askTogether: '¿A qué sabe el azul? ¿Y a qué sabe el lunes?',
       // Lorca, known by heart: "Verde que te quiero verde"
       trick: 'Azul que te quiero azul',
@@ -37,6 +38,7 @@ export const festival: FestivalText = {
       moment: 'Nació después de los helados, frente al espejo del baño: cinco lenguas, cinco colores. La más larga, la de la abuela.',
       mischief: 'Te pide el helado "solo para probar" y te devuelve la servilleta. Es que goteaba.',
       gift: 'Desenrolla la lengua como una alfombra para una reina, y hasta la gente más seria le contesta: "¡Blep!".',
+      wish: 'Concierto en blep mayor. ¡A la batuta, la abuela!',
       askTogether: '¿Qué sabe hacer tu lengua? ¿Se enrolla? ¿Llega hasta la nariz?',
       trick: '¡Todo el mundo, blep!',
     },
@@ -47,6 +49,7 @@ export const festival: FestivalText = {
       moment: 'Nació de una hora llenando globos de agua y un minuto lanzándolos. ¡Pero qué minuto!',
       mischief: 'Se esconde entre las sandías del mercado. Nadie le avisó que a las sandías se les hace "toc, toc".',
       gift: 'Cae justo donde más calor hace: entre dos personas que ya echan humo.',
+      wish: 'Dos personas echando humo, un poco de hielo... ¡pssssss!',
       askTogether: '¿Qué te gusta más: salpicar o que te salpiquen?',
       trick: 'Toc, toc... ¡splash!',
     },
@@ -58,6 +61,7 @@ export const festival: FestivalText = {
       mischief: 'Sorbe la última gota como quien toca la tuba. El parque entero se queda mirando.',
       // the saying is "nunca es tarde si la dicha es buena"
       gift: 'Siempre le queda un sorbo para quien llega tarde. Nunca es tarde si la sopa es buena.',
+      wish: '¡Flores al escenario! ¡Qué solo, qué sorbo, qué última gota!',
       askTogether: '¿Qué cosa es mejor derretida?',
       // B flat is the key of a real tuba
       trick: 'Burbujas en si bemol',
